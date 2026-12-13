@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 David Vostřák
+import HurwitzEntropicMaster
+
+#print axioms HurwitzEntropicRuzsa.euler_four_square_identity
+#print axioms HurwitzEntropicRuzsa.degen_eight_square_identity
+#print axioms HurwitzEntropicRuzsa.oct16_nonassoc_triples_eq_1344
+#print axioms HurwitzEntropicRuzsa.oct16_universal_norm_associativity
+#print axioms HurwitzEntropicRuzsa.oct16_universal_classic_tsallis2_ruzsa
+#print axioms HurwitzEntropicRuzsa.oct16_universal_twosided_tsallis2_ruzsa
+#print axioms HurwitzEntropicRuzsa.q8_z3_dyadic_tsallis2_and_shannon_refutation
+#print axioms HurwitzEntropicRuzsa.sl2f3_24cell_tsallis2_and_shannon_refutation
+#print axioms HurwitzEntropicRuzsa.sedenion32_zero_divisor_and_entropic_refutation
+#print axioms HurwitzEntropicRuzsa.group_matrix_spencer_q8_lt_d4
+#print axioms HurwitzEntropicRuzsa.pauli_q8_su2_faithful_representation
+#print axioms HurwitzEntropicRuzsa.z29_prime_renyi2_ruzsa_refutation
+#print axioms HurwitzEntropicRuzsa.z22_tsallis_q_window_certificates

@@ -1,0 +1,3 @@
+import AtomicDiscrete.Farkas
+import AtomicDiscrete.WalshHadamard
+import AtomicDiscrete.CurvatureSchatten

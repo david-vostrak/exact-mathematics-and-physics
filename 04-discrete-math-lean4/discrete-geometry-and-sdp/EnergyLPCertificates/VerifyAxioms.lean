@@ -1,0 +1,51 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 David Vostřák
+import EnergyLPCertificates
+
+-- Exhaustive #print axioms audit covering all 46 public theorems in EnergyLPCertificates.
+#print axioms EnergyLPCertificates.PreOrderedRing.add_zero
+#print axioms EnergyLPCertificates.PreOrderedRing.right_distrib
+#print axioms EnergyLPCertificates.PreOrderedRing.mul_zero
+#print axioms EnergyLPCertificates.PreOrderedRing.zero_mul
+#print axioms EnergyLPCertificates.PreOrderedRing.neg_mul
+#print axioms EnergyLPCertificates.PreOrderedRing.mul_neg
+#print axioms EnergyLPCertificates.PreOrderedRing.neg_add
+#print axioms EnergyLPCertificates.PreOrderedRing.neg_neg
+#print axioms EnergyLPCertificates.PreOrderedRing.neg_zero
+#print axioms EnergyLPCertificates.PreOrderedRing.ofNat_add
+#print axioms EnergyLPCertificates.PreOrderedRing.ofNat_mul
+#print axioms EnergyLPCertificates.PreOrderedRing.ofInt_neg
+#print axioms EnergyLPCertificates.PreOrderedRing.ofInt_add
+#print axioms EnergyLPCertificates.PreOrderedRing.ofInt_mul
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uAdd
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uScale
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uMul
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uTrim
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_eq_of_uTrim_eq
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uSub
+#print axioms EnergyLPCertificates.PreOrderedRing.evalPoly_uLinComb
+#print axioms EnergyLPCertificates.PreOrderedRing.sq_nonneg
+#print axioms EnergyLPCertificates.PreOrderedRing.le_of_sub_nonneg
+#print axioms EnergyLPCertificates.q_d6_is_gegenbauer
+#print axioms EnergyLPCertificates.schlafli_gegenbauer_eq
+#print axioms EnergyLPCertificates.schlafli_riesz1_factor
+#print axioms EnergyLPCertificates.schlafli_energy_identity
+#print axioms EnergyLPCertificates.q_d7_is_gegenbauer
+#print axioms EnergyLPCertificates.gosset_gegenbauer_eq
+#print axioms EnergyLPCertificates.gosset_riesz1_factor
+#print axioms EnergyLPCertificates.gosset_energy_identity
+#print axioms EnergyLPCertificates.q_d8_is_gegenbauer
+#print axioms EnergyLPCertificates.e8_gegenbauer_eq
+#print axioms EnergyLPCertificates.e8_riesz1_factor
+#print axioms EnergyLPCertificates.e8_energy_identity
+#print axioms EnergyLPCertificates.q_d24_is_gegenbauer
+#print axioms EnergyLPCertificates.leech_gegenbauer_eq
+#print axioms EnergyLPCertificates.leech_riesz1_factor
+#print axioms EnergyLPCertificates.leech_energy_identity
+#print axioms EnergyLPCertificates.ofNat_nonneg
+#print axioms EnergyLPCertificates.evalPoly_const
+#print axioms EnergyLPCertificates.evalPoly_one_add
+#print axioms EnergyLPCertificates.e8_lower_envelope_oring
+#print axioms EnergyLPCertificates.leech_lower_envelope_oring
+#print axioms EnergyLPCertificates.schlafli_lower_envelope_oring
+#print axioms EnergyLPCertificates.gosset_lower_envelope_oring

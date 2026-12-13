@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 David Vostřák
+import HypercubeRecordsCert
+
+#print axioms HypercubeRecordsCert.vq3_beats_baber
+#print axioms HypercubeRecordsCert.vq3_below_768994_1000000
+#print axioms HypercubeRecordsCert.vq3_below_489243143_640000000
+#print axioms HypercubeRecordsCert.vq3_closes_over_41pct_baber_gap
+#print axioms HypercubeRecordsCert.c10_strict_below_third_c6
+#print axioms HypercubeRecordsCert.c10_below_646925041654677883513849_2p4e24
+#print axioms HypercubeRecordsCert.c10_beats_pejic_c6_bound
+#print axioms HypercubeRecordsCert.w3_beats_q4_sdp
+#print axioms HypercubeRecordsCert.w4_sandwich_beats_q4
+#print axioms HypercubeRecordsCert.w4_z3_dummy_lb_exact
+#print axioms HypercubeRecordsCert.c6_missing_card
+#print axioms HypercubeRecordsCert.c6_q6_is_q3_free
+#print axioms HypercubeRecordsCert.c6_all_12_q5_facets_pop26
+#print axioms HypercubeRecordsCert.c6_exact_distance_profile
+#print axioms HypercubeRecordsCert.c6_six_antipodal_pairs
+#print axioms HypercubeRecordsCert.c6_is_shifted_weight_1_5
+#print axioms HypercubeRecordsCert.c6_equiangular_third
+#print axioms HypercubeRecordsCert.c6_simplex_seidel_sq

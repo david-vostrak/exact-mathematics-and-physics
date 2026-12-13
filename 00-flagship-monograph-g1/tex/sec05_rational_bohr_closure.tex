@@ -1,0 +1,377 @@
+% =============================================================================
+% Section 5: Unconditional Linear-Dimension PFR(Z) via Polynomial DFT
+%            and M-ary Bohr Convexification
+% =============================================================================
+
+\section{Unconditional Linear-Dimension $\mathrm{PFR}(\Z)$ via Polynomial DFT and $M$-ary Bohr Convexification}
+\label{sec:r2-bohr}
+
+In this section we prove Theorem~\ref{thm:main-A} unconditionally. Two steps are required beyond the finite-step $\tau$-descent of Section~\ref{sec:psi-descent}: first, we replace complex characters on $\Z/P\Z$ by a finite-polynomial discrete Fourier transform (Theorem~\ref{thm:r2-dft}, proved in Appendix~\ref{app:trig}) to extract a large-spectrum integer Bohr set; second, after refuting naive Bohr-pullback rank preservation (Theorem~\ref{thm:r2-pullback-refute}), we upgrade Sanders's Bohr-to-convex-progression theorem~\cite[Proposition~9.2]{Sanders13} directly inside $\Z/P\Z$ to $M$-ary dissociation at $M = \Theta(k)$ and pair it with an exact one-inequality lift to $\Z$ (Theorem~\ref{thm:r2-mary-sanders}), achieving linear dimension $d_{\Z} \le 2000 k$.
+
+Propositions~\ref{prop:r2-almost-period}--\ref{prop:r2-bohr-size} adapt the Bohr-extraction arguments of Raghavan~\cite[Propositions~4.1--4.3]{Raghavan26}, Madiman~\cite{Madiman08}, and Ruzsa~\cite{Ruzsa94} to $(\Z, \Q)$ using our phase-free $2$D variance argument and minus-sign convolution. Theorems~\ref{thm:r2-dft}, \ref{thm:r2-pullback-refute}, and~\ref{thm:r2-mary-sanders} supply the polynomial DFT calculus, the pullback obstruction, and the linear-dimension $M$-ary lift.
+
+% -----------------------------------------------------------------------------
+\subsection{Non-Circular Integer Parameter Schedule and $\tau$-Descent}
+\label{subsec:r2-params}
+
+Fix a finite nonempty set $A \subset \Z$ with $|A + A| \le K |A|$ ($K \ge 1$). Translating $A$ by $-\min A$ leaves $|A + A|$ unchanged and shifts any convex progression cover by $+\min A$, so we assume
+\[
+  0 \;=\; \min A \;\le\; a \;\le\; D \;:=\; \max A \qquad \text{for all } a \in A.
+\]
+With $\bitlen(n)$ ($2^{\bitlen(n)-1} \le n < 2^{\bitlen(n)}$) as in Section~\ref{sec:intro}, put $k := \bitlen(3\lceil K \rceil) \ge 2$ and $b_k := \bitlen(k) \ge 2$. For an odd prime $P \ge 3$ and $u \in \Z/P\Z$, write $\lift_P(u)$ for the unique integer representative of $u$ in $\bigl[-\frac{P-1}{2}, \frac{P-1}{2}\bigr] \cap \Z$.
+
+From $k$ alone, define the explicit parameters:
+\begin{align}
+  d &\;:=\; 6k, &
+  M &\;:=\; 2^{b_k + 16}, \notag \\
+  r &\;:=\; 2000 k, &
+  H &\;:=\; 3(M - 1) r + 1, \label{eq:r2-params-1} \\
+  N_{\max} &\;:=\; 2^{108} k^7, &
+  L_{\max} &\;:=\; \bitlen(N_{\max}) \;\le\; 108 + 7 b_k, \label{eq:r2-params-2} \\
+  \epsilon &\;:=\; \delta \;:=\; \frac{1}{32 H} \in \Q_{>0}, &
+  \ell &\;:=\; 12288 \, k \, \bigl(\bitlen(d) + 20\bigr), \notag \\
+  E_1 &\;:=\; 46 k L_{\max} + 2, &
+  m &\;:=\; 2048 \, H^2 \, (E_1 + 2). \label{eq:r2-params-3}
+\end{align}
+Let $P$ be the least odd prime strictly exceeding $\max\bigl(2D + 1,\; 32 |A| \cdot 2^{E_1}\bigr)$. Because $P > 2D + 1$ and $A - A \subseteq [-D, D]$, the reduction $x \mapsto x \bmod P$ is injective on $A$ and satisfies $\lift_P(x \bmod P) = x$ for every $x \in A - A$.
+
+\begin{lemma}[Non-Circular Parameter Ledger]
+  \label{lem:r2-params}
+  For every integer $k \ge 1$ (in particular for $k = \bitlen(3\lceil K\rceil) \ge 2$), the parameters~\eqref{eq:r2-params-1}--\eqref{eq:r2-params-3} satisfy:
+  \begin{enumerate}
+    \item \emph{Scale containment.} $2 \ell m \le N_{\max}$, and in particular $\ell + 1 \le N_{\max}/2$ and $\ell m \le N_{\max}/2$.
+    \item \emph{Almost-periodicity margin.} $\dfrac{d \bitlen(\ell + 1) + 1}{\ell} \le \dfrac{1}{128}$.
+    \item \emph{$M$-ary dissociation ratio closure.} $64 \cdot 2^{E_1 + 160 k L_{\max}} < M^r$.
+    \item \emph{Freiman-$H$ non-wrap.} $H \delta = \dfrac{1}{32} < \dfrac{1}{16}$ and $2 H \delta = \dfrac{1}{16} < \dfrac{1}{2}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Note first that $b_k^2 \le 4k$ for all $k \ge 1$: since $2^{b_k - 1} \le k$, this reduces to $b^2 \le 2^{b + 1}$, which holds for $b \in \{1, 2, 3\}$ by inspection and for $b \ge 3$ by induction because $(b+1)^2 \le 2 b^2$. Also $N_{\max} = 2^{108} k^7 < 2^{108 + 7 b_k}$ confirms $L_{\max} = \bitlen(N_{\max}) \le 108 + 7 b_k$.
+  \begin{enumerate}
+    \item Since $M = 2^{b_k + 16} \le 2^{17} k$ and $r = 2000 k < 2^{11} k$, we have $H = 3(M-1)r + 1 < 3 \cdot 2^{28} k^2 < 2^{30} k^2$, so $H^2 < 2^{60} k^4$. Because $b_k \ge 1$, $L_{\max} \le 108 + 7 b_k \le 115 b_k$, whence $E_1 + 2 = 46 k L_{\max} + 4 \le 5294 k b_k < 2^{13} k b_k$. Consequently
+    \[
+      m \;=\; 2^{11} H^2 (E_1 + 2) \;<\; 2^{11} \cdot 2^{60} k^4 \cdot 2^{13} k b_k \;=\; 2^{84} k^5 b_k.
+    \]
+    For $\ell$, we have $6k < 2^{b_k + 3}$, so $\bitlen(6k) + 20 \le b_k + 23 \le 24 b_k$, and hence $\ell = 12288 k (\bitlen(6k) + 20) < 2^{14} k \cdot 24 b_k < 2^{19} k b_k$. Multiplying and applying $b_k^2 \le 4k$ gives
+    \[
+      2 \ell m \;<\; 2 \cdot 2^{19} k b_k \cdot 2^{84} k^5 b_k \;=\; 2^{104} k^6 b_k^2 \;\le\; 2^{106} k^7 \;<\; 2^{108} k^7 \;=\; N_{\max}.
+    \]
+    \item Using $k < 2^{b_k}$ and $b_k \le 2^{b_k - 1}$, we have $\ell < 2^{19} k b_k < 2^{18 + 2 b_k}$, so $\ell + 1 < 2^{19 + 2 b_k}$ and $\bitlen(\ell + 1) \le 19 + 2 b_k$. On the other hand, $6k \ge 6 \cdot 2^{b_k - 1} = 3 \cdot 2^{b_k} > 2^{b_k + 1}$ forces $\bitlen(6k) \ge b_k + 2$. Since $\ell = 128 \cdot 16 d (\bitlen(6k) + 20)$, we obtain
+    \[
+      16 \bigl(\bitlen(6k) + 20\bigr) \;\ge\; 16(b_k + 22) \;=\; 16 b_k + 352 \;>\; 20 + 2 b_k \;\ge\; \bitlen(\ell + 1) + 1,
+    \]
+    and multiplying by $d = 6k \ge 6$ yields $d \bitlen(\ell + 1) + 1 \le d(\bitlen(\ell + 1) + 1) \le \ell / 128$.
+    \item Comparing integer exponents of $2$, the left-hand exponent is
+    \[
+      6 + E_1 + 160 k L_{\max} \;=\; 8 + 206 k L_{\max} \;\le\; 8 + 206 k(108 + 7 b_k) \;=\; 1442 k b_k + 22248 k + 8,
+    \]
+    whereas $M^r = 2^{r(b_k + 16)} = 2^{2000 k b_k + 32000 k}$. Their difference is
+    \[
+      (2000 - 1442) k b_k + (32000 - 22248) k - 8 \;=\; 558 k b_k + 9752 k - 8 \;\ge\; 10302 \;>\; 0
+    \]
+    for every $k \ge 1$.
+    \item Immediate from $\delta = \frac{1}{32 H}$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+Applying the finite-step $\tau$-descent of Proposition~\ref{prop:w2a} (initialized at $(X_0, Y_0) = (U_A, -U_A)$) at scale $N_{\max} = 2^{108} k^7$, $L_{\max} = \bitlen(N_{\max})$, and precision $B := 20 + L_{\max} + \bitlen(L_{\max})$ halts in at most $80 k N_{\max} L_{\max}$ unsnapped iterations, or at most $160 k N_{\max} L_{\max}$ iterations under polynomial-denominator grid snapping (Theorem~\ref{thm:poly-grid-snapping}). It outputs an explicit distribution $X$ supported on $A$ (with common denominator $M_X$) satisfying~\eqref{eq:w2a-growth}--\eqref{eq:w2a-anchor}, and in fact the halting bound $\tau_{\Q}[X; Y] \le \tau_{\Q}[U_A; -U_A] \le 2k - \frac{1}{2}$ with $\lambda = \frac{1}{20 L_{\max}}$ yields the tighter anchor inequality
+\begin{equation}
+  \label{eq:r2-tau-output}
+  \HH_{\Q}(n X) - \HH_{\Q}(X) \;\le\; 6 k \bitlen(n) \quad (\forall\, 1 \le n \le N_{\max}/2),
+  \qquad
+  d_{\Q}[X; U_A] \;\le\; 40 k L_{\max} - 5 L_{\max}.
+\end{equation}
+
+% -----------------------------------------------------------------------------
+\subsection{The Finite-Polynomial DFT Calculus on $\Z/P\Z$}
+\label{subsec:r2-dft}
+
+We encapsulate the finite harmonic calculus on $\Z/P\Z$ in the following theorem, whose elementary polynomial proof is placed in Appendix~\ref{app:trig}.
+
+\begin{theorem}[Finite-Polynomial DFT Calculus on $\Z/P\Z$]
+  \label{thm:r2-dft}
+  Let $P \ge 3$ be an odd prime, let $N_{\max} \ge 1$ be an integer, and define
+  \[
+    B_{\mathrm{err}} \;:=\; 8 \bitlen(P) + 4 \bitlen(N_{\max}) + 48,
+    \qquad
+    T \;:=\; 28 + 2 \lceil B_{\mathrm{err}}/4 \rceil \;\;(\text{even}),
+    \qquad
+    B_\varpi \;:=\; B_{\mathrm{err}} + 12,
+  \]
+  and $\eta := 2^{-B_{\mathrm{err}} + 8} \in \Q_{>0}$. Then $\eta \le \frac{1}{1000 P^8 N_{\max}^4}$. Define the polynomials
+  \[
+    \Cos_T(t) \;:=\; \sum_{j=0}^{T} (-1)^j \frac{t^{2j}}{(2j)!} \;\in\; \Q[t],
+    \qquad
+    \Sin_T(t) \;:=\; \sum_{j=0}^{T-1} (-1)^j \frac{t^{2j+1}}{(2j+1)!} \;\in\; \Q[t].
+  \]
+  Then:
+  \begin{enumerate}
+    \item \emph{Finite polynomial addition law.} For all $x, y \in \Q$ with $|x|, |y| \le 7$,
+    \begin{align}
+      \bigl|\Cos_T(x)\Cos_T(y) - \Sin_T(x)\Sin_T(y) - \Cos_T(x + y)\bigr| &\;\le\; 2^{-B_{\mathrm{err}}}, \label{eq:r2-add-cos} \\
+      \bigl|\Sin_T(x)\Cos_T(y) + \Cos_T(x)\Sin_T(y) - \Sin_T(x + y)\bigr| &\;\le\; 2^{-B_{\mathrm{err}}}. \label{eq:r2-add-sin}
+    \end{align}
+    \item \emph{Dyadic rational period $\varpi$.} One has $\Cos_T(3/2) \ge \frac{3231}{46080} > \frac{1}{15}$ and $\Cos_T(13/8) < -\frac{1}{20}$. Running $B_\varpi$ deterministic dyadic bisection steps on $[3/2, 13/8]$ produces $q_* \in [3/2, 13/8] \cap \Q$ and a rational period $\varpi := 2 q_* \in [3, 13/4] \cap \Q$ satisfying
+    \[
+      \bigl|\Cos_T(2\varpi) - 1\bigr| \;\le\; 2^{-B_{\mathrm{err}} + 4},
+      \qquad
+      \bigl|\Sin_T(2\varpi)\bigr| \;\le\; 2^{-B_{\mathrm{err}} + 4}.
+    \]
+    \item \emph{Character table and Bohr--cosine sandwich.} For every $u \in \Z/P\Z$, set $\tilde{u} := \lift_P(u)$, $t_u := \frac{2\varpi \tilde{u}}{P} \in [-\varpi, \varpi] \cap \Q$, and $C(u) := \Cos_T(t_u)$, $S(u) := \Sin_T(t_u)$. Then for all $u, v \in \Z/P\Z$:
+    \begin{itemize}
+      \item \emph{Symmetry:} $C(0) = 1$, $S(0) = 0$, $C(-u) = C(u)$, $S(-u) = -S(u)$.
+      \item \emph{Unit-circle bracket:} $|C(u)^2 + S(u)^2 - 1| \le \eta$.
+      \item \emph{Approximate homomorphism:} $|C(u + v) - (C(u)C(v) - S(u)S(v))| \le \eta$ and $|S(u + v) - (S(u)C(v) + C(u)S(v))| \le \eta$.
+      \item \emph{Algebraic Bohr--cosine sandwich:}
+      \begin{equation}
+        \label{eq:r2-cos-sandwich}
+        6 \cdot \frac{\tilde{u}^2}{P^2} \;\le\; 1 - C(u) \;\le\; 22 \cdot \frac{\tilde{u}^2}{P^2},
+      \end{equation}
+      with strict inequality on the left whenever $u \not\equiv 0 \pmod P$.
+      \item \emph{Orthogonality:} For every $u \not\equiv 0 \pmod P$,
+      \begin{equation}
+        \label{eq:r2-ortho}
+        \sum_{x=0}^{P-1} S(u x) \;=\; 0,
+        \qquad
+        \left|\sum_{x=0}^{P-1} C(u x)\right| \;\le\; \frac{P^3 \eta}{6} \;\le\; \frac{1}{P^4}.
+      \end{equation}
+    \end{itemize}
+    \item \emph{Convolution and Parseval brackets.} For any probability distribution $p : \Z/P\Z \to \Q_{\ge 0}$ ($\sum_x p(x) = 1$), define
+    \[
+      \widehat{p}_C(\gamma) \;:=\; \sum_{x=0}^{P-1} p(x) C(\gamma x),
+      \qquad
+      \widehat{p}_S(\gamma) \;:=\; -\sum_{x=0}^{P-1} p(x) S(\gamma x),
+      \qquad
+      N_p(\gamma) \;:=\; \widehat{p}_C(\gamma)^2 + \widehat{p}_S(\gamma)^2.
+    \]
+    Then for all probability distributions $p, q$ on $\Z/P\Z$ and all $\gamma \in \Z/P\Z$,
+    \begin{equation}
+      \label{eq:r2-conv-parseval}
+      \bigl|N_{p * q}(\gamma) - N_p(\gamma) N_q(\gamma)\bigr| \;\le\; 10 \eta,
+      \qquad
+      \left|\frac{1}{P}\sum_{\gamma=0}^{P-1} N_p(\gamma) \;-\; \sum_{x=0}^{P-1} p(x)^2\right| \;\le\; P^2 \eta \;\le\; \frac{1}{P^4}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+% -----------------------------------------------------------------------------
+\subsection{Integer Bohr Sets and Large-Spectrum Containment}
+\label{subsec:r2-bohr-props}
+
+With the polynomial character table of Theorem~\ref{thm:r2-dft} in hand, we translate the entropy almost-periodicity of the halting distribution $X$ into containment inside a large-spectrum integer Bohr set. The three propositions below follow Raghavan's scheme~\cite[Propositions~4.1--4.3]{Raghavan26}, replacing complex phase arguments by a two-dimensional variance estimate over $\Q^2$ and minus-sign convolution.
+
+\begin{definition}[Integer Bohr Set and Large Spectrum]
+  \label{def:r2-bohr}
+  Let $P \ge 3$ be an odd prime.
+  \begin{enumerate}
+    \item For $\Gamma \subseteq \Z/P\Z$ and a positive rational $\rho = p/q \in (0, 1/2) \cap \Q$ ($p, q \in \Z_{\ge 1}$), the \emph{integer Bohr set} of radius $\rho$ is
+    \[
+      \BZ(\Gamma, p/q)
+      \;:=\; \bigl\{x \in \Z/P\Z \;:\; q\, \bigl|\lift_P(\gamma x)\bigr| \le p P \;\;\forall\, \gamma \in \Gamma\bigr\}.
+    \]
+    \item For a probability distribution $Y$ on $\Z/P\Z$ and a rational $\epsilon \in (0, 1) \cap \Q$, the \emph{large spectrum} is
+    \[
+      \LSpec_{\Q}(Y, \epsilon)
+      \;:=\; \left\{\gamma \in \Z/P\Z \;:\; N_{p_Y}(\gamma) \;\ge\; 1 - \frac{\epsilon^2}{2}\right\}.
+    \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proposition}[Entropy Almost-Periodicity; after Raghavan~{\cite[Proposition~4.1]{Raghavan26}}]
+  \label{prop:r2-almost-period}
+  Let $X$ be the distribution from~\eqref{eq:r2-tau-output} (denominator $M_X$, counts $a_x$), put $\ell = 12288 k(\bitlen(6k) + 20)$, and let $Y_{\Z} := \ell X$ ($N_Y = M_X^{\ell}$, $N_1 = M_X N_Y$). Then
+  \begin{equation}
+    \label{eq:r2-almost-period}
+    \left(\prod_{x : a_x > 0} \mathcal{K}_{N_Y}\bigl(p_{x + \ell X} \,\|\, p_{(\ell + 1)X}\bigr)^{a_x}\right)^{128}
+    \;\le\; 2^{N_1}.
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  By~\eqref{eq:exact-kl-sum-id}, Madiman submodularity (Theorem~\ref{thm:psi-calculus}(iii)), and~\eqref{eq:r2-tau-output} (with $\ell + 1 \le N_{\max}/2$ by Lemma~\ref{lem:r2-params}(i)),
+  \begin{align*}
+    \left(\prod_{x : a_x > 0} \mathcal{K}_{N_Y}\bigl(p_{x + \ell X} \,\|\, p_{(\ell + 1)X}\bigr)^{a_x}\right)^{\ell}
+    &= \left(\frac{\Psi_{N_1}((\ell + 1)X)}{\Psi_{N_1}(\ell X)}\right)^{\ell} \\
+    &\le \frac{\Psi_{N_1}((\ell + 1)X)}{\Psi_{N_1}(X)}
+    \;<\; 2^{N_1 (d \bitlen(\ell + 1) + 2 \cdot 2^{-B})}.
+  \end{align*}
+  By Lemma~\ref{lem:r2-params}(ii), $d \bitlen(\ell + 1) + 2 \cdot 2^{-B} \le \ell / 128$; raising to the $128$-th power and canceling the $\ell$-th power yields~\eqref{eq:r2-almost-period}.
+\end{proof}
+
+\begin{proposition}[Phase-Free Variance and Integer Bohr Inclusion; after Raghavan~{\cite[Proposition~4.2]{Raghavan26}}]
+  \label{prop:r2-bohr-inclusion}
+  Let $Y := \ell X \bmod P$ and $\Gamma := \LSpec_{\Q}(Y, \epsilon)$ with $\epsilon = \frac{1}{32 H}$. Then there exists an explicit subset $S \subseteq \supp(X) \subseteq A$ satisfying
+  \begin{equation}
+    \label{eq:r2-bohr-inc}
+    |S| \;\ge\; \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}
+    \qquad\text{and}\qquad
+    (S - S) \bmod P \;\subseteq\; \BZ(\Gamma, \epsilon) \;=\; \BZ(\Gamma, \delta).
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  Set $S := \{x \in \supp(X) : \mathcal{K}_{N_Y}(p_{x + \ell X} \,\|\, p_{(\ell + 1)X})^{64} \le 2^{N_Y}\}$. Multiplicative Markov pruning on~\eqref{eq:r2-almost-period} via Lemma~\ref{lem:psi-amgm}(ii) gives $M_S := \sum_{x \in S} a_x \ge \frac{1}{2} M_X$, and the chain-rule argument of~\eqref{eq:exact-density-S} (at $2 M_S \ge M_X$) with~\eqref{eq:r2-tau-output} yields $|S| \ge \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}$. For any $x_1, x_2 \in S$, Algebraic Pinsker~\eqref{eq:alg-pinsker-cor} at $\varepsilon = 1/64$ gives $\|p_{x_i + \ell X} - p_{(\ell + 1)X}\|_1 < 1/2$, whence $\sum_{z \in \Z/P\Z} \min(p_{x_1 + Y}(z), p_{x_2 + Y}(z)) > \frac{1}{2}$.
+
+  To avoid complex phases for $\gamma \in \Gamma$, work in $\Q^2$ with $v_\gamma(y) := (C(\gamma y), -S(\gamma y))$, mean $\mu_\gamma := \sum_y p_Y(y) v_\gamma(y)$ ($\|\mu_\gamma\|_2^2 = N_{p_Y}(\gamma) \ge 1 - \frac{\epsilon^2}{2}$), and the rotation matrix $R(u) := \bigl(\begin{smallmatrix} C(u) & S(u) \\ -S(u) & C(u) \end{smallmatrix}\bigr) \in \Q^{2\times 2}$. By Theorem~\ref{thm:r2-dft}(iii), the shifted variances satisfy $\sum_z p_{x_i + Y}(z)\|v_\gamma(z) - R(\gamma x_i)\mu_\gamma\|_2^2 \le \frac{\epsilon^2}{2} + 12\eta$, and weighting $\|u_1 - u_2\|_2^2 \le 2\|v - u_1\|_2^2 + 2\|v - u_2\|_2^2$ by $\min(p_{x_1+Y}, p_{x_2+Y})$ yields $\|R(\gamma x_1)\mu_\gamma - R(\gamma x_2)\mu_\gamma\|_2^2 \le 4\epsilon^2 + 96\eta$. Using $(R(u)w)\cdot(R(v)w) = (C(u)C(v) + S(u)S(v))\|w\|_2^2$ and Theorem~\ref{thm:r2-dft}(iii) gives $\|\mu_\gamma\|_2^2(2(1 - C(\gamma(x_1 - x_2))) - 4\eta) \le 4\epsilon^2 + 96\eta$. Since $\|\mu_\gamma\|_2^2 \ge 15/16$ and $\eta < \epsilon^2/1000$,~\eqref{eq:r2-cos-sandwich} forces $12 \lift_P(\gamma(x_1 - x_2))^2 / P^2 < 5\epsilon^2 < 12\epsilon^2$, proving $(S - S) \bmod P \subseteq \BZ(\Gamma, \epsilon)$.
+\end{proof}
+
+\begin{proposition}[Plancherel Upper Bound on $|\BZ(\Gamma, 1/16)|$; after Raghavan~{\cite[Proposition~4.3]{Raghavan26}}]
+  \label{prop:r2-bohr-size}
+  Let $\Gamma := \LSpec_{\Q}(\ell X \bmod P, \epsilon)$ and $B_{\mathrm{large}} := \BZ(\Gamma, 1/16)$. Then
+  \begin{equation}
+    \label{eq:r2-bohr-size}
+    |B_{\mathrm{large}}| \;\le\; 16 |A| \cdot 2^{E_1} \;=\; 16 |A| \cdot 2^{46 k L_{\max} + 2}.
+  \end{equation}
+  In particular, because $P > 32 |A| \cdot 2^{E_1}$, we have $B_{\mathrm{large}} \subsetneq \Z/P\Z$, so $\Gamma$ contains at least one nonzero residue $\gamma \not\equiv 0 \pmod P$.
+\end{proposition}
+
+\begin{proof}
+  Apply~\eqref{eq:minus-sign-1x} and~\eqref{eq:r2-tau-output} to the minus-sign convolution $W_m := (\ell m X - U_A) \bmod P$ ($\ell m \le N_{\max}/2$ by Lemma~\ref{lem:r2-params}(i)): $\Psi_{M'}(W_m) \le (|A|\cdot 2^{E_1})^{M'}$, so Lemma~\ref{lem:psi-amgm}(iii) gives $\|p_{W_m}\|_2^2 \ge 2^{-E_1}/|A|$. By iterated convolution and Parseval~\eqref{eq:r2-conv-parseval} (with $(20m + P^2)\eta \le 2/P^4$), the total spectral mass satisfies $\frac{1}{P}\sum_\gamma N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma) \ge 2^{-E_1}/|A| - 2/P^4$. Off $\Gamma$, $N_{p_{\ell X}}(\gamma) < 1 - \frac{1}{2048 H^2}$ implies $N_{p_{\ell X}}(\gamma)^m < \frac{1}{4} 2^{-E_1}$ by Bernoulli's inequality, so subtracting $\Gamma^c$ via $\|p_{U_A}\|_2^2 = 1/|A|$ and $P > 32|A|\cdot 2^{E_1}$ isolates
+  \begin{equation}
+    \label{eq:r2-gamma-mass}
+    \frac{1}{P}\sum_{\gamma \in \Gamma} N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma) \;\ge\; \frac{1}{2|A|} 2^{-E_1}.
+  \end{equation}
+  For uniform $U_{B_{\mathrm{large}}}$ on $B_{\mathrm{large}} = \BZ(\Gamma, 1/16)$,~\eqref{eq:r2-cos-sandwich} gives $C(\gamma b) > 9/10$ for every $\gamma \in \Gamma$ and $b \in B_{\mathrm{large}}$, hence $N_{p_{U_{B_{\mathrm{large}}}}}(\gamma) > 1/2$. Applying Parseval~\eqref{eq:r2-conv-parseval} to $W_m + U_{B_{\mathrm{large}}}$ (with $(10 + 40 m + P^2)\eta < 2/P^4$) and using $\|p_{W_m + U_{B_{\mathrm{large}}}}\|_2^2 \le 1/|B_{\mathrm{large}}|$ against~\eqref{eq:r2-gamma-mass} yields $1/|B_{\mathrm{large}}| \ge \frac{1}{16|A|} 2^{-E_1}$, proving~\eqref{eq:r2-bohr-size}.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Refutation of Naive Bohr Pullback and $M$-ary Convexification at Linear Dimension}
+\label{subsec:r2-mary-sanders}
+
+Before upgrading Sanders's Bohr-to-convex-progression theorem~\cite{Sanders13} to linear dimension, we rule out a direct shortcut. Section~\ref{sec:flatness-lift} produces a universal Freiman-$H$ lattice $\Lambda = \Fred(X_0)/\tors \cong \Z^{d'}$ of rank $d' < 1050 k$, yet the intrinsic Ruzsa phase lattice $\Lbohr := \operatorname{span}_{\Z}\{\tilde{R}_\Gamma(x) : x \in \BZ(\Gamma, \delta)\} \le \Z^\Gamma$ (where $(\tilde{R}_\Gamma(x))_\gamma := \lift_P(\gamma x)$) need not satisfy $d_{\mathrm{Bohr}} := \rank_{\Z}(\Lbohr) \le d'$.
+
+\begin{theorem}[Refutation of Naive Bohr-Pullback Rank Preservation]
+  \label{thm:r2-pullback-refute}
+  There exist odd primes $P$, frequency sets $\Gamma \subset \Z/P\Z$, and rational radii $\delta \in (0, 1/4) \cap \Q$ such that $X := \lift_P(\BZ(\Gamma, \delta)) \subset \Z$ has universal Freiman-$H$ rank $d' = 1$ (for $H > \max_{x \in X} |x|$), whereas its Ruzsa phase lattice $\Lbohr = \operatorname{span}_{\Z}(\tilde{R}_\Gamma(\BZ(\Gamma, \delta))) \le \Z^\Gamma$ has rank $d_{\mathrm{Bohr}} > d' = 1$:
+  \begin{enumerate}
+    \item \emph{Witness~1 ($d' = 1 < 2 = d_{\mathrm{Bohr}}$).} Take $P = 1009$, $\Gamma = \{1, 31\}$, and $\delta = 1/16$. Then $|\BZ(\Gamma, 1/16)| = 13$, $1 \in \BZ(\Gamma, 1/16)$, and $\max_{x \in \BZ(\Gamma, 1/16)} |\lift_P(x)| = 34 \le 63$, so for $H = 64$ every $x \in X$ obeys the weight-$\le 63$ relation $x = x \cdot 1$ and $\mathcal{F}_{64}^{\mathrm{red}}(X)/\tors \cong \Z^1$ ($d' = 1$), yet $\rank_{\Z}(\Lbohr) = 2$ (with $13/13$ convex-progression bijection, while $[-34, 34]$ has size $69 = 5.31 |X|$).
+    \item \emph{Witness~2 ($d' = 1 < 3 = d_{\mathrm{Bohr}}$).} Take $P = 4001$, $\Gamma = \{1, 17, 289\}$, and $\delta = 1/10$. Then $|\BZ(\Gamma, 1/10)| = 25$, $1 \in \BZ(\Gamma, 1/10)$, and $\max_{x \in \BZ(\Gamma, 1/10)} |\lift_P(x)| = 250 \le 400$, so for $H = 401$ the universal lift has rank $d' = 1$, yet $\rank_{\Z}(\Lbohr) = 3$ ($25/25$ bijection).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  In Witness~1, $\lift_{1009}(1) = 1 \le 1009/16$ and $\lift_{1009}(31) = 31 \le 1009/16$, so $1 \in \BZ(\Gamma, 1/16)$ with $\tilde{R}_\Gamma(1) = (1, 31)$. Also, $33 \in \BZ(\Gamma, 1/16)$ because $33 \le 63$ and $31 \cdot 33 = 1023 \equiv 14 \pmod{1009}$ with $|14| \le 63$, giving $\tilde{R}_\Gamma(33) = (33, 14)$. Since $\det\begin{pmatrix} 1 & 33 \\ 31 & 14 \end{pmatrix} = -1009 \neq 0$, we have $\rank_{\Z}(\Lbohr) = 2$. Direct enumeration of $[-63, 63]$ verifies $|\BZ(\Gamma, 1/16)| = 13$ with $\max |x| = 34$, so every generator $[x]$ of $\mathcal{F}_{64}^{\mathrm{red}}(X)$ equals $x \cdot [1]$, forcing $d' = 1$.
+
+  In Witness~2, $1, 14, 236 \in \BZ(\Gamma, 1/10)$ because $17 \cdot 1 = 17$, $289 \cdot 1 = 289 \le 400$; $17 \cdot 14 = 238 \le 400$ and $289 \cdot 14 \equiv 45 \pmod{4001}$; and $17 \cdot 236 \equiv 11 \pmod{4001}$ with $289 \cdot 236 \equiv 187 \pmod{4001}$. Thus $\tilde{R}_\Gamma(1) = (1, 17, 289)$, $\tilde{R}_\Gamma(14) = (14, 238, 45)$, and $\tilde{R}_\Gamma(236) = (236, 11, 187)$ lie in $\Lbohr$, and
+  \begin{align*}
+    \det \begin{pmatrix} 1 & 14 & 236 \\ 17 & 238 & 11 \\ 289 & 45 & 187 \end{pmatrix}
+    &\;=\; 1 \cdot (238 \cdot 187 - 11 \cdot 45) - 14 \cdot (17 \cdot 187 - 11 \cdot 289) \\
+    &\qquad +\; 236 \cdot (17 \cdot 45 - 238 \cdot 289)
+    \;=\; -16{,}008{,}001 \;=\; -4001^2 \;\neq\; 0,
+  \end{align*}
+  so $\rank_{\Z}(\Lbohr) = 3$. Enumeration over $[-400, 400]$ confirms $|\BZ(\Gamma, 1/10)| = 25$ and $\max |x| = 250 \le 400$, giving $d' = 1 < 3 = d_{\mathrm{Bohr}}$.
+\end{proof}
+
+To achieve linear dimension $d_{\Z} = O(k)$ unconditionally, we therefore upgrade Sanders's Proposition~9.2~\cite{Sanders13} directly inside $\Z/P\Z$ from binary to $M$-ary dissociation and combine it with an exact one-inequality lift to $\Z$.
+
+\begin{theorem}[$M$-ary Bohr-to-Proper-Convex-Progression and Exact $\Z$-Lift; upgrading Sanders~{\cite[Proposition~9.2]{Sanders13}}]
+  \label{thm:r2-mary-sanders}
+  Let $P \ge 3$ be an odd prime, let $\Gamma \subseteq \Z/P\Z$ contain at least one nonzero residue, let $M \ge 2$ and $r \ge 1$ be integers, put $H := 3(M - 1)r + 1$, and let $\delta = p/q \in \Q_{>0}$ satisfy $2 H \delta < \frac{1}{2}$ (i.e., $4 H p < q$) and
+  \begin{equation}
+    \label{eq:r2-mary-hyp}
+    \bigl|\BZ(\Gamma, H\delta)\bigr| \;<\; M^r \, \bigl|\BZ(\Gamma, \delta)\bigr|.
+  \end{equation}
+  Then:
+  \begin{enumerate}
+    \item \emph{Ruzsa phase lattice of rank $d_{\mathrm{Bohr}} \le r - 1$.} The integer phase map $\tilde{R}_\Gamma : \BZ(\Gamma, \delta) \to \Z^\Gamma$, $(\tilde{R}_\Gamma(x))_\gamma := \lift_P(\gamma x)$, is an injective Freiman-$H$ homomorphism, and $\Lbohr := \operatorname{span}_{\Z}\bigl(\tilde{R}_\Gamma(\BZ(\Gamma, \delta))\bigr) \le \Z^\Gamma$ is free abelian of rank $d_{\mathrm{Bohr}} \le r - 1$.
+    \item \emph{Proper centered convex progression in $\Z/P\Z$.} Let $v_1, \dots, v_{d_{\mathrm{Bohr}}} \in \Z^\Gamma$ be an HNF $\Z$-basis of $\Lbohr$ with integer expansions $v_j = \sum_{x \in B_\delta} z_{j, x} \tilde{R}_\Gamma(x)$ (where $B_\delta := \BZ(\Gamma, \delta)$, with empty basis and $C_{\Q} = \{0\}$ when $d_{\mathrm{Bohr}} = 0$, which occurs if and only if $B_\delta = \{0\}$), set $h_j := \sum_{x \in B_\delta} z_{j, x} x \in \Z/P\Z$ and $\phi(n) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j h_j \bmod P$, and define the bounded, centrally symmetric rational convex polytope
+    \[
+      C_{\Q} \;:=\; \left\{n \in \Q^{d_{\mathrm{Bohr}}} \;:\; q \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j (v_j)_\gamma\right| \le p P \;\;\forall\, \gamma \in \Gamma\right\}.
+    \]
+    Then $\phi$ maps $C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$ bijectively onto $\BZ(\Gamma, \delta)$.
+    \item \emph{Zero-loss $\Z$-lift of dimension $d_{\Z} \le r$.} Put $\hat{h}_j := \lift_P(h_j) \in \Z$, define $\Phi : \Z^{d_{\mathrm{Bohr}} + 1} \to \Z$ by $\Phi(n, m) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - m P$, and define the bounded, centrally symmetric rational convex polytope
+    \begin{equation}
+      \label{eq:r2-z-lift-polytope}
+      \widehat{C}_{\Q} \;:=\; \left\{(n, m) \in \Q^{d_{\mathrm{Bohr}}} \times \Q \;:\; n \in C_{\Q},\;\; \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - m P\right| \le \frac{P - 1}{2}\right\}.
+    \end{equation}
+    Then $\Phi$ maps $\widehat{C}_{\Q} \cap \Z^{d_{\mathrm{Bohr}} + 1}$ bijectively onto $\lift_P(\BZ(\Gamma, \delta)) \subset \Z$, with $|\widehat{C}_{\Q} \cap \Z^{d_{\Z}}| = |\BZ(\Gamma, \delta)|$ and $d_{\Z} := d_{\mathrm{Bohr}} + 1 \le r$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Write $B_\delta := \BZ(\Gamma, \delta)$ and $U := \tilde{R}_\Gamma(B_\delta) \subset \Z^\Gamma$. Because $P$ is odd, $\lift_P(-u) = -\lift_P(u)$, so $0 \in U = -U$.
+
+  \emph{Step~1 (Freiman-$H$ additivity and injectivity).}
+  For any $x_1, \dots, x_H \in B_\delta$ and $\gamma \in \Gamma$,
+  \[
+    \left|\sum_{i=1}^H \lift_P(\gamma x_i)\right| \;\le\; H \delta P \;<\; \frac{P}{4} \;<\; \frac{P - 1}{2},
+  \]
+  so no wrap modulo $P$ occurs: $\lift_P\!\bigl(\gamma \sum_{i=1}^H x_i\bigr) = \sum_{i=1}^H \lift_P(\gamma x_i)$, whence $H B_\delta \subseteq \BZ(\Gamma, H\delta)$ and $\tilde{R}_\Gamma$ is a Freiman-$H$ homomorphism. If $\tilde{R}_\Gamma(x) = \tilde{R}_\Gamma(y)$, then $\gamma(x - y) \equiv 0 \pmod P$ for the guaranteed nonzero $\gamma \in \Gamma$, forcing $x = y$ since $P$ is prime. Thus $|U| = |B_\delta|$ and $|H U| = |\tilde{R}_\Gamma(H B_\delta)| \le |\BZ(\Gamma, H\delta)| < M^r |U|$ by~\eqref{eq:r2-mary-hyp}.
+
+  \emph{Step~2 (Linear rank $d_{\mathrm{Bohr}} \le r - 1$).}
+  The set $U \subset \Lbohr \le \Z^\Gamma$ is finite, symmetric ($0 \in U = -U$), generates the torsion-free lattice $\Lbohr$, and obeys $|H U| < M^r |U|$. Applying the $M$-ary dissociation rank argument of Theorem~\ref{thm:m-ufl}(ii) directly in $\Lbohr$ (where every relation in $3U$ already holds identically in $\Z^\Gamma$): a deterministically chosen maximal $U$-$(M)$-dissociated subset $T \subseteq 3U$ has size $|T| \le r - 1$, and $L_T := \operatorname{span}_{\Z}(T) \le \Lbohr$ must have finite index in $\Lbohr$, since any nonzero homomorphism $\psi : \Lbohr \to \Z$ vanishing on $L_T$ attains a positive maximum $B_{\max} = \max_{u \in U} \psi(u) = \psi(u_*)$ and maximality of $T$ on $3 u_* \in 3U$ forces $3 m_0 B_{\max} \le 2 B_{\max}$ for some $m_0 \in \{1, \dots, M - 1\}$, impossible. Therefore $d_{\mathrm{Bohr}} = \rank_{\Z}(\Lbohr) = \rank_{\Z}(L_T) \le |T| \le r - 1$.
+
+  \emph{Step~3 (Bijection modulo $P$).}
+  Since $v_1, \dots, v_{d_{\mathrm{Bohr}}} \in \Z^\Gamma$ are linearly independent over $\Q$, the map $n \mapsto \sum_j n_j v_j$ is injective on $\Q^{d_{\mathrm{Bohr}}}$, so $C_{\Q}$ is bounded and centrally symmetric.
+  \begin{itemize}
+    \item \emph{Forward map:} Any $x_0 \in B_\delta$ has a unique expansion $\tilde{R}_\Gamma(x_0) = \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j v_j$ ($n \in \Z^{d_{\mathrm{Bohr}}}$), and $q |(\tilde{R}_\Gamma(x_0))_\gamma| \le p P$ gives $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$. Reducing coordinate $\gamma$ modulo $P$ yields $\gamma x_0 \equiv (\tilde{R}_\Gamma(x_0))_\gamma \equiv \gamma \sum_j n_j h_j = \gamma \phi(n) \pmod P$; evaluating at a nonzero $\gamma \in \Gamma$ forces $x_0 = \phi(n)$.
+    \item \emph{Backward map and injectivity:} Conversely, for $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$ set $v_0 := \sum_j n_j v_j \in \Z^\Gamma$. Reducing modulo $P$ gives $(v_0)_\gamma \equiv \gamma \phi(n) \pmod P$, and $n \in C_{\Q}$ with $\delta < 1/4$ gives $|(v_0)_\gamma| \le \delta P < \frac{P - 1}{2}$, so $(v_0)_\gamma = \lift_P(\gamma \phi(n))$ for all $\gamma \in \Gamma$. Hence $\phi(n) \in B_\delta$ and $\tilde{R}_\Gamma(\phi(n)) = v_0$. If $\phi(n) = \phi(n')$, then $\sum_j n_j v_j = \tilde{R}_\Gamma(\phi(n)) = \tilde{R}_\Gamma(\phi(n')) = \sum_j n'_j v_j$, forcing $n = n'$.
+  \end{itemize}
+
+  \emph{Step~4 (Zero-loss $\Z$-lift).}
+  Because $C_{\Q}$ is bounded and centrally symmetric and $P \ge 3$, $\widehat{C}_{\Q}$ in~\eqref{eq:r2-z-lift-polytope} is bounded and centrally symmetric in $\Q^{d_{\mathrm{Bohr}} + 1}$. For each $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$, oddness of $P$ ensures a unique integer $m = m(n) \in \Z$ such that $\bigl|\sum_j n_j \hat{h}_j - m P\bigr| \le \frac{P - 1}{2}$, namely
+  \[
+    \Phi\bigl(n, m(n)\bigr) \;=\; \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - m(n) P \;=\; \lift_P(\phi(n)).
+  \]
+  Hence $\Phi$ maps $\widehat{C}_{\Q} \cap \Z^{d_{\mathrm{Bohr}} + 1}$ bijectively onto $\lift_P(B_\delta)$ with $|\widehat{C}_{\Q} \cap \Z^{d_{\Z}}| = |B_\delta|$ and dimension $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r$.
+\end{proof}
+
+\begin{remark}[Binary vs.\ $M$-ary Dissociation on Witness~2]
+  \label{rem:r2-mary-vs-binary}
+  As in Subsection~\ref{subsec:mary-lift}, replacing classical binary Bohr dissociation~\cite{Bog39,Bourgain90,Ruzsa94,Chang02,GR07,Sanders12,Sanders13} by $M$-ary dissociation at $M = \Theta(k)$ absorbs the $\bitlen k$ rank factor into the base at the cost of tightening the Bohr radius from $\Theta(k^{-1})$ to $\Theta(k^{-2})$. Even on Witness~2 of Theorem~\ref{thm:r2-pullback-refute} ($P = 4001$, $\Gamma = \{1, 17, 289\}$, $\delta = 1/10$), canonical lexicographic greedy binary dissociation produces $|T_{\mathrm{bin}}| = 5$, whereas $4$-ary dissociation already attains the lattice rank $|T_{M=4}| = 3 = d_{\mathrm{Bohr}}$.
+\end{remark}
+
+% -----------------------------------------------------------------------------
+\subsection{Proof of Theorem~\ref{thm:main-A} and Benchmark Ledger}
+\label{subsec:r2-assembly}
+
+We now assemble Subsections~\ref{subsec:r2-params}--\ref{subsec:r2-mary-sanders} to complete the proof of Theorem~\ref{thm:main-A}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-A}]
+  Translate $A$ so that $0 = \min A \le \max A = D$, fix the parameters~\eqref{eq:r2-params-1}--\eqref{eq:r2-params-3} and odd prime $P > \max(2D + 1, 32|A|\cdot 2^{E_1})$, run Proposition~\ref{prop:w2a} (or Theorem~\ref{thm:poly-grid-snapping}) to obtain $X$ satisfying~\eqref{eq:r2-tau-output}, build the character table on $\Z/P\Z$ via Theorem~\ref{thm:r2-dft}, put $\Gamma := \LSpec_{\Q}(\ell X \bmod P, \epsilon)$, and extract $S \subseteq A$ via Propositions~\ref{prop:r2-almost-period} and~\ref{prop:r2-bohr-inclusion}.
+
+  By Lemma~\ref{lem:r2-params}(iv), $H \delta = \frac{1}{32} < \frac{1}{16}$, so $\BZ(\Gamma, H\delta) \subseteq B_{\mathrm{large}} = \BZ(\Gamma, 1/16)$. Since $(S - S) \bmod P \subseteq \BZ(\Gamma, \delta)$ and $S \hookrightarrow \Z/P\Z$ is injective, $|\BZ(\Gamma, \delta)| \ge |S| \ge \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}$. Combining this with Proposition~\ref{prop:r2-bohr-size} and Lemma~\ref{lem:r2-params}(iii) gives
+  \[
+    \frac{|\BZ(\Gamma, H\delta)|}{|\BZ(\Gamma, \delta)|}
+    \;\le\; \frac{|B_{\mathrm{large}}|}{|S|}
+    \;\le\; \frac{16 |A| \cdot 2^{E_1}}{\frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}}
+    \;=\; 64 \cdot 2^{E_1 + 160 k L_{\max}}
+    \;<\; M^r.
+  \]
+  Because Proposition~\ref{prop:r2-bohr-size} also guarantees a nonzero residue in $\Gamma$ and $2 H \delta = \frac{1}{16} < \frac{1}{2}$, Theorem~\ref{thm:r2-mary-sanders} applies to $\BZ(\Gamma, \delta)$ and yields the proper centered convex progression $P_{\mathrm{conv}} := \lift_P(\BZ(\Gamma, \delta)) = \Phi(\widehat{C}_{\Q} \cap \Z^{d_{\Z}}) \subset \Z$ of dimension $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r = 2000 k$ and size $|P_{\mathrm{conv}}| = |\BZ(\Gamma, \delta)| \le |B_{\mathrm{large}}| \le 16 |A| \cdot 2^{46 k L_{\max} + 2}$.
+
+  Since $S - S \subseteq [-D, D]$ and $P > 2D + 1$, Proposition~\ref{prop:r2-bohr-inclusion} implies
+  \[
+    S - S \;=\; \lift_P\bigl((S - S) \bmod P\bigr) \;\subseteq\; \lift_P\bigl(\BZ(\Gamma, \delta)\bigr) \;=\; P_{\mathrm{conv}} \qquad \text{in } \Z.
+  \]
+  Finally, deterministic Ruzsa covering (Proposition~\ref{prop:ruzsa-petridis}) produces $T \subseteq A$ with $A \subseteq T + (S - S) \subseteq T + P_{\mathrm{conv}}$ and
+  \[
+    |T| \;\le\; \frac{|A + S|}{|S|} \;\le\; \frac{K |A|}{\frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}} \;=\; 4 K \cdot 2^{160 k L_{\max}}.
+  \]
+  Shifting $T$ back by $+\min A$ completes the proof.
+\end{proof}
+
+Table~\ref{tab:r2-benchmarks} records eight explicit end-to-end realizations of the construction in Subsections~\ref{subsec:r2-params}--\ref{subsec:r2-mary-sanders}, including the universal-lift obstructions of Section~\ref{sec:flatness-lift} and the integer barriers of Section~\ref{sec:primitives}; in every case, $\Phi$ maps $\widehat{C}_{\Q} \cap \Z^{d_{\Z}}$ bijectively onto $\lift_P(\BZ(\Gamma, \delta))$, with full verification details collected in Appendix~\ref{app:atlas}. With the linear-dimension lifting theorems over $\Z$ complete, Section~\ref{sec:convex-rigidity} takes up the discrete convex geometry of their lattice images inside $\Z^r$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{End-to-end exact-arithmetic verification of Theorem~\ref{thm:main-A} across eight integer families (bijective $\Z$-lift in all eight cases). At the coarse finite-scale thresholds $\epsilon \in \{1/8, 1/12\}$, only the coarsest one or two frequency modes enter $\Gamma$, yielding $d_{\mathrm{Bohr}} = 1 \to d_{\Z} = 2$ on the first seven rows while $[0,2]^2$ reaches $d_{\mathrm{Bohr}} = 2 \to d_{\Z} = 3$; higher-rank Bohr lifting ($d_{\mathrm{Bohr}} = 3 \to d_{\Z} = 4$) is directly exercised on Witness~2 of Theorem~\ref{thm:r2-pullback-refute} and Remark~\ref{rem:r2-mary-vs-binary}.}
+\label{tab:r2-benchmarks}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Benchmark Family & Prime $P$ & $|A|$ & $K$ & $|\Gamma|$ ($\epsilon$) & $|B_{\mathrm{small}}|$ & $d_{\mathrm{Bohr}} \to d_{\Z}$ & $|T_{\mathrm{cov}}|$ \\
+\midrule
+Universal-lift hull witness~1 ($d'=1$) & $2609$ & $31$ & $6.94$ & $2$ ($1/12$) & $435$ & $1 \to 2$ & $2$ \\
+Universal-lift zero-outlier witness~2 & $821$ & $23$ & $7.70$ & $2$ ($1/12$) & $137$ & $1 \to 2$ & $4$ \\
+Wide $4$D Bohr set ($\rho = 2/3$) & $2609$ & $97$ & $9.12$ & $2$ ($1/8$) & $653$ & $1 \to 2$ & $1$ \\
+Binary-carry ladder $(3, 4, 8)$ & $2053$ & $832$ & $24.45$ & $2$ ($1/8$) & $513$ & $1 \to 2$ & $6$ \\
+$75\%$-dust Sidon/AP adversary & $2003$ & $596$ & $284.10$ & $38$ ($1/8$) & $27$ & $1 \to 2$ & $83$ \\
+Disjoint $6$-component star $C(6,3)$ & $2003$ & $157$ & $69.33$ & $4$ ($1/8$) & $251$ & $1 \to 2$ & $11$ \\
+Projected $\BW_{16}$ $33$-coset sum & $2239$ & $726$ & $180.62$ & $2$ ($1/8$) & $559$ & $1 \to 2$ & $6$ \\
+Two-dimensional grid box $[0,2]^2$ & $7919$ & $9$ & $2.78$ & $4$ ($1/8$) & $517$ & $2 \to 3$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}

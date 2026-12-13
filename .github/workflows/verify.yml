@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 David Vostřák
+
+name: Cold Verification (Quickstart + Lean 4.34.1 Atomic Seed + Zero-Float Physics Certifiers)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Verify monograph PDF manifest
+        run: cd 01-monographs && sha256sum -c MONOGRAPHS_SHA256SUMS.txt
+
+  quickstart-exact-verifiers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run offline quickstart verifier (flagship G1 + 8-domain physics)
+        run: python -I -B -u verify_quickstart.py
+
+  atomic-lean4-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.34.1
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Cold-build all 6 atomic packages and verify 406/406 literal [] axioms
+        run: python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only
+
+  physics-zero-float-certifiers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run all 10 zero-float physics & chemistry certifiers
+        run: python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py

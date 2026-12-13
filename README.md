@@ -1,0 +1,184 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (c) 2026 David Vostřák -->
+
+# Exact-Arithmetic Theorems in Additive Combinatorics, Discrete Geometry, and Mathematical Physics
+
+**Author:** David Vostřák · **Release:** `v3.0.0` · **License:** [Apache-2.0](LICENSE) · **Quickstart:** [`verify_quickstart.py`](verify_quickstart.py) · **Checksums:** [`SHA256SUMS.txt`](SHA256SUMS.txt) ([Bitcoin `.ots`](OPENTIMESTAMPS/SHA256SUMS.txt.ots))
+
+This unified repository collects **24 research manuscripts (`1,339 pp.` total)** — a **flagship monograph on unconditional linear-dimension $\mathrm{PFR}(\mathbb{Z})$ and discrete convex lattice rigidity (`85 pp.`)**, **five standalone research papers (`134 pp.`)**, and an **eighteen-volume 2026 monograph series (`1,120 pp.`)** — together with their accompanying **exact integer/rational Python 3 verifiers** and **standalone Lean `4.34.1` (`Init`-only) proof suites**.
+
+Every quantitative inequality is certified in exact integer or rational arithmetic with strict outward decimal rounding — eliminating floating-point drift and non-constructive choice — while explicitly separating finite algebraic theorems from external analytic or thermodynamic hypotheses and from remaining open problems.
+
+---
+
+## 30-Second Offline Verification
+
+All verifiers and Lean 4 modules run **completely offline** using only Python 3 (standard library `int`/`Fraction`, no third-party packages) and Lean `4.34.1` (core `Init` only, no external library downloads):
+
+```bash
+# 1. Single-command quickstart (< 20 s): SHA-256 checks on flagship + fast exact verifiers
+python -I -B -u verify_quickstart.py
+
+# 2. Flagship PFR(Z) & Convex Rigidity Lean 4.34.1 reading-order check (666 theorems, Init-only)
+(cd 00-flagship-monograph-g1/lean4 && lean MonographReadingOrderIndex.lean)
+
+# 3. Core atomic Lean 4.34.1 libraries (6 packages, 406/406 axiom-free theorems, ~14 s)
+python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only
+
+# 4. Full cryptographic integrity & Bitcoin OpenTimestamps check
+sha256sum -c SHA256SUMS.txt
+(cd 01-monographs && sha256sum -c MONOGRAPHS_SHA256SUMS.txt)
+ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots
+```
+
+---
+
+## Flagship Monograph (`00-flagship-monograph-g1/`, `85 pp.`)
+
+**PDF:** [`00-flagship-monograph-g1/Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf`](00-flagship-monograph-g1/Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`85 pp.`, `14` `.tex` files) · **Guide:** [`00-flagship-monograph-g1/README.md`](00-flagship-monograph-g1/README.md) · **Lean 4:** `10` modules + reading-order index (`666` theorems, `0` `Classical.choice`/`sorryAx`) · **Verifiers:** `8/8` exact Python scripts
+
+- **Unconditional Linear-Dimension $`\mathrm{PFR}(\mathbb{Z})`$ (Theorem A):** For every finite nonempty $`A \subset \mathbb{Z}`$ with $`\lvert A + A \rvert \le K \lvert A \rvert`$ and $`k := \mathrm{bitlen}(3\lceil K\rceil)`$, $`A`$ is covered by $`2^{O(k\log(2k))}`$ translates of a proper centered convex progression $`P_{\mathrm{conv}}`$ of size $`2^{O(k\log(2k))} \lvert A \rvert`$ and **linear dimension** $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$, improving earlier $`O(k\log k)`$ quasipolynomial dimension bounds via $`M`$-ary dissociation, a homogeneous type-likelihood potential $`\Psi_N`$, and a finite-polynomial DFT on $`\mathbb{Z}/P\mathbb{Z}`$.
+- **Fourier-Free Linear-Rank Lattice Lifting (Theorem B):** Constructs a universal Freiman $`O(k^2)`$ lattice lift of rank $`d' < 1050k`$ without Fourier analysis or Bohr sets, closing all bounded-quotient-diameter and dense-subset regimes (Regimes A–C) and isolating the large-diameter regime $`\Delta_{\mathrm{Cay}} \gg H`$ as an explicit open problem.
+- **Discrete Convex Rigidity & Reverse Minkowski (Theorem C):** General 0-symmetric covariance-ellipsoid closure $`\lvert \mathcal{E}_{\mathrm{cov}}(2r) \cap \mathbb{Z}^r \rvert \le (72r^2)^r \lvert C \cap \mathbb{Z}^r \rvert`$, sharp $`(2m-1)^r`$ discrete Brunn–Minkowski dilation, leaf-independent $`64^r \lvert S \rvert`$ peeling, logarithm-free multiplicative Harder–Narasimhan Reverse Minkowski bounds ($`256^r (\prod k_m!) D_{\mathrm{covol}}^2`$ and $`(35 B_\sharp)^r D_{\mathrm{covol}}`$), and blind Plateau-HNF sublattice recovery.
+- **Matching Obstructions (Theorem D):** Explicit uniform mod 2 Barnes–Wall family forcing $`K^{\Omega(\log\log K)}`$ ambient cover overhead, universal hull $`2^{\Omega(r b_r)}`$ and Bohr-pullback rank-jump witnesses, sharp $`3^{-(r-1)}`$ discrete convex cliffs, the torsion-free $`2X_1`$ defect $`\Omega^\Psi > 1`$, and $`\Omega(h^2 k^2)`$ single-shot $`L^{2p}`$ walls.
+
+---
+
+## Selected Main Results Across All 24 Documents
+
+| Area | Headline Result | Paper / Volume | Verification |
+| :--- | :--- | :--- | :--- |
+| **PFR($`\mathbb{Z}`$) & Convex Rigidity** | **Unconditional** exact $`(\mathbb{Z},\mathbb{Q})`$ quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ at **linear dimension** $`d_{\mathbb{Z}} \le 2000k`$, Fourier-free Freiman $`O(k^2)`$ lattice lift ($`d' < 1050k`$), general 0-symmetric convex closure $`(72r^2)^r`$, Reverse Minkowski without theta functions, and $`K^{\Omega(\log\log K)}`$ Barnes–Wall ambient barrier *(polynomial $`K^{O(1)}`$ & large-diameter $`\Delta_{\mathrm{Cay}} \gg H`$ open)*. | [`Monograph G1`](00-flagship-monograph-g1/Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`85 pp.`) | `10` Lean 4 modules + index (`666` thms) + `8` Python verifiers |
+| **Coding Theory & Gowers Norms** | Complete codeword classification and exact weight enumerator of all $`q`$-ary Grassmann codes $`C(d,n;q)`$ ($`q \ge 3`$) across all symplectic Pfaffian levels below $`w_{\mathrm{sum}}(q) = 1 + q^{-2} + q^{-3} - q^{-5}`$, the sharp $`q=2`$ binary spectrum on $`[0, 357/256]`$, and uniqueness of $`p=2`$ for classical-cubic quartic $`U^4`$ correlation barriers via $`\mathbb{Z}[\zeta_9]`$. | [`08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf) (`38 pp.`) | `4` Lean 4 modules (`60` thms) in `07-` |
+| **Additive Combinatorics (PFR Barriers)** | Exact $`\mathbb{F}_2`$-linear $`\overline{\Gamma^*}`$ lower barrier $`L^* = \frac{7{,}368{,}615{,}726{,}427}{1{,}696{,}302{,}145{,}520} \approx 4.3439 > \frac{79}{20}`$ for four-input depth-1 Marton–PFR linear programs via the $`K_4`$ edge-star ray: no homogeneous linear information inequality of any finite arity (including Zhang–Yeung, DFZ, and Matúš families) can lower the unified optimum below $`L^*`$. | [`08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf) (`25 pp.`) | Exact primal–dual rational proof + Lean 4 cores |
+| **Non-Abelian Entropic PFR** | Universal finite-index subgroup transfer without normality or solvability (yielding class-independent $`O(\ell(m))`$ PFR on wreath products $`(\mathbb{Z}/p\mathbb{Z}) \wr (\mathbb{Z}/p\mathbb{Z})`$ of class $`p`$), universal small-doubling stability ($`\sigma(X) \le 2^{-11} \implies d_G(X,U_H) \le 2\sigma(X)`$) in every finite group, sharp $`C=1`$ modular-lattice invariance, and $`C_{\mathrm{tel}} \in [5/2, 5]`$. | [`08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf) (`25 pp.`) | Lean 4 modules in `07-` |
+| **Entropy, Non-Shannon & $`\mathbb{Z}^d`$ PFR** | Constructive real-facet non-polyhedrality of $`\overline{\Gamma}_4^*`$; minimiser-free Marton covering bounds $`2K^{8.528}`$ (4-copy) and $`2K^{8.3029}`$ (5-copy), refuting $`4-\sqrt{15}`$ as the 4-copy ceiling; torsion collapse $`C_{\mathrm{ent}}(\mathbb{F}_p^n) > \frac{1}{2}\log_2 p - 0.172`$; linear PFR in finite 2-groups with $`\lvert \Phi(G) \rvert \le 2`$; and polynomial convex covering across 10 classes in $`\mathbb{Z}^d`$. | [`05-choice-free-entropy-and-pfr/paper/choice_free_entropy_and_pfr.pdf`](05-choice-free-entropy-and-pfr/paper/choice_free_entropy_and_pfr.pdf) (`33 pp.`) | `1,169` Lean 4 thms + `14/14` Python certifiers |
+| **Optimization, Coding & HDX** | Negative answer to the second question of Bandeira's Open Problem 10.3 ($`\Omega(\sqrt{L}/\ln L)`$ pure-noise SDP gap); exact Berg–Nikolaev closure $`\gamma_{\mathrm{BN}}(X_{5,7}) = 281/56`$; negative coarse Ricci curvature on the discrete Heisenberg group ($`\le -93/4096`$); universal $`3/2`$ Hypermetric–SDP Grothendieck barrier and $`\mathrm{SoS}_4`$ incomparability; `[[288,12,18]]` bivariate-bicycle qLDPC distance; Duursma's RH for all 65 Type III ($`n \le 452`$, all $`n`$ cutoff) and 476 Type II ($`g \le 1309`$) extremal self-dual codes. | [`M8`](01-monographs/Monograph_M8_HDX_Boolean_Metric_Sync_2026.pdf) (`100 pp.`), [`M7b`](01-monographs/Monograph_M7b_Grothendieck_SoS4_qLDPC_Duursma_2026.pdf) (`66 pp.`) | Lean 4 packages in `04-` & `07-` |
+| **Combinatorics, Geometry & Knots** | Exact asymptotic Lubell constant $`\ell(D_5) = 13/4`$, Chain-Reversal flag bounds for $`D_6, D_{11}, D_{12}, D_{14}`$, Frankl union-closed ceiling $`\hat{c} > 0.382885`$; 12 of 15 open codegree Turán entries in Balogh–Clemen–Lidický Table 1 strictly improved; universal Sidorenko reflection-cut barriers (`RC = 0`); $`E_8`$/Leech $`\Lambda_{24}`$ modular positivity (`82/82 []`) and 24-cell refutation; integral $`E_6(\mathbb{Z})/E_7(\mathbb{Z})`$ and unconditional two-sided Brittenham–Hermiller unknotting non-additivity. | [`M1a`](01-monographs/Monograph_M1a_Extremal_Hypergraphs_2026.pdf), [`M1b`](01-monographs/Monograph_M1b_Sidorenko_Ramsey_2026.pdf), [`M2`](01-monographs/Monograph_M2_Extremal_Posets_2026.pdf), [`M3`](01-monographs/Monograph_M3_Discrete_Geometry_2026.pdf), [`M10b`](01-monographs/Monograph_M10b_Exceptional_Algebras_Knots_Determinants_2026.pdf) | Lean 4 packages in `04-` & `07-` |
+| **Quantum Many-Body, Chemistry & Gauge Spectra** | 3D transverse-field Ising critical window $`h_c^{\mathrm{3D}} \in [5.0208, 5.4180]`$ on $`C_{33}`$ ($`2^{33}`$ states, conditional on named DLS/GKS bridges), Simon–Lieb upper bounds (`C_27 ≤ 5.4250`, `C_33 ≤ 5.4200`), and GKS-free Ehrenfest-deflated lower bound $`h_c^{\mathrm{3D}} \ge 5.00`$; exact two-sided `v2RDM` molecular bounds (exposing a $`4.2 \times 10^{-8}\,\mathrm{Ha}`$ double-precision SDP bound inversion on square $`\mathrm{H}_4`$); 2D/3D Hubbard Mott brackets, kagome/pyrochlore spin bounds; 0+1D $`SU(2)/SU(3)`$ Yang–Mills matrix-model mass gaps; and eight additional certified physics benchmarks. | [`06-`](06-eight-domain-exact-physics-certifiers/paper/exact_zero_float_eight_physics_certifiers.pdf) (`13 pp.`), [`Vol I`](01-monographs/Monograph_Vol1_Physics_Without_Choice_2026.pdf), [`M12`–`M15`](01-monographs/) | `10/10` + `8/8` exact Python certifiers + Lean 4 cores |
+
+---
+
+## Standalone Research Papers (`5` Papers, `134 pp.`)
+
+1. **Grassmann Codes & Quartic Uniformity (`38 pp.`):** [`08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf) ([TeX](08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.tex))
+2. **Exact $\mathbb{F}_2$-Linear $\Gamma^*$ Barriers for Depth-1 Marton–PFR (`25 pp.`):** [`08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf) ([TeX](08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.tex))
+3. **Metabelian & Virtually-Abelian Entropic PFR Transfer (`25 pp.`):** [`08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf) ([TeX](08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.tex))
+4. **Finitary Entropic Additive Combinatorics & PFR (`33 pp.`):** [`05-choice-free-entropy-and-pfr/paper/choice_free_entropy_and_pfr.pdf`](05-choice-free-entropy-and-pfr/paper/choice_free_entropy_and_pfr.pdf) ([TeX](05-choice-free-entropy-and-pfr/paper/choice_free_entropy_and_pfr.tex))
+5. **Exact Rational Certification Across Eight Problems in Physics & Physical Chemistry (`13 pp.`):** [`06-eight-domain-exact-physics-certifiers/paper/exact_zero_float_eight_physics_certifiers.pdf`](06-eight-domain-exact-physics-certifiers/paper/exact_zero_float_eight_physics_certifiers.pdf) ([TeX](06-eight-domain-exact-physics-certifiers/paper/exact_zero_float_eight_physics_certifiers.tex))
+
+---
+
+## Independent Verification (Full Offline Suites)
+
+All verification scripts and Lean 4 proofs run offline using only Lean `4.34.1` (core `Init`, no `Classical.choice` or `sorry`) and Python 3 (standard library `int`/`Fraction`), accompanied by negative unit tests verifying that perturbed certificates fail cleanly:
+
+```bash
+# 0. Quickstart (< 20 s): flagship SHA-256 + 5 flagship verifiers + 8-domain physics (8/8)
+python -I -B -u verify_quickstart.py
+
+# 1. Flagship Monograph G1 full Python suite (8/8 scripts) & Lean 4 index (666 theorems)
+(cd 00-flagship-monograph-g1/lean4 && lean MonographReadingOrderIndex.lean)
+python -I -B -u 00-flagship-monograph-g1/verifiers/sec08_blind_plateau_hnf_coset_verify.py
+python -I -B -u 00-flagship-monograph-g1/verifiers/sec08_adversarial_tie_deg2hop_audit.py
+
+# 2. Core atomic Lean 4 libraries (6 packages, 406/406 axiom-free theorems, ~14 s)
+python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only
+
+# 3. Quantum many-body, 2-RDM chemistry, Hubbard & Yang–Mills certifiers (10/10 PASS)
+python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py
+
+# 4. Eight-domain exact physics certifiers (8/8 PASS, < 3 s)
+python -I -X utf8 -B 06-eight-domain-exact-physics-certifiers/verifiers/verify_all_eight_physics.py
+
+# 5. Entropic additive combinatorics & PFR suites (14/14 Python certifiers + 1,169 Lean 4 theorems)
+python -I -X utf8 -B 05-choice-free-entropy-and-pfr/verifiers/verify_all_elementary_certificates.py
+python -I -X utf8 -B 05-choice-free-entropy-and-pfr/lean4/verify_all_lean4.py
+
+# 6. Cryptographic integrity verification
+sha256sum -c SHA256SUMS.txt
+(cd 01-monographs && sha256sum -c MONOGRAPHS_SHA256SUMS.txt)
+```
+
+For quick standalone checking of individual certificates, `lean 05-choice-free-entropy-and-pfr/lean4/MartonAndTorsionCertificates.lean` verifies 7/7 axiom-free Marton and torsion theorems in ~8 s, and all 20 standalone modules in [`07-additional-lean4-modules/`](07-additional-lean4-modules/MANIFEST.md) (`588` verified theorems) compile directly via `lean <file>`.
+
+---
+
+## Monograph Library (`01-monographs/`, 18 Volumes, 1,120 pp.)
+
+Every volume ships with a reviewer service card in [`01-monographs/COMPANION_SERVICE_INDEX.md`](01-monographs/COMPANION_SERVICE_INDEX.md): exact PDF SHA-256, companion Python verifiers and Lean 4 packages with copy-paste commands, main kernel-checked theorems with recorded axiom status, and an explicit list of any cited artefact distributed in the companion release archives. PDF checksums: [`01-monographs/MONOGRAPHS_SHA256SUMS.txt`](01-monographs/MONOGRAPHS_SHA256SUMS.txt) and [`01-monographs/GOLD_18_VOLUMES_MANIFEST.json`](01-monographs/GOLD_18_VOLUMES_MANIFEST.json).
+
+| Volume | PDF Monograph | Pages | Subject Scope |
+| :---: | :--- | :---: | :--- |
+| **M0** | [`Monograph_M0_Master_Index_and_Unified_Atlas_2026.pdf`](01-monographs/Monograph_M0_Master_Index_and_Unified_Atlas_2026.pdf) | 39 pp. | Master Index, Architectural Overview, and Cross-Volume Reference Atlas |
+| **Vol I** | [`Monograph_Vol1_Physics_Without_Choice_2026.pdf`](01-monographs/Monograph_Vol1_Physics_Without_Choice_2026.pdf) | 55 pp. | Do Physical Laws Require Real or Complex Number Types? Foundations Without Choice |
+| **M1a** | [`Monograph_M1a_Extremal_Hypergraphs_2026.pdf`](01-monographs/Monograph_M1a_Extremal_Hypergraphs_2026.pdf) | 64 pp. | Extremal Hypergraphs, Flag Algebras, and Hypercube Turán Bounds |
+| **M1b** | [`Monograph_M1b_Sidorenko_Ramsey_2026.pdf`](01-monographs/Monograph_M1b_Sidorenko_Ramsey_2026.pdf) | 46 pp. | Sidorenko Reflection-Cut Obstructions and Exact Ramsey Multiplicity |
+| **M2** | [`Monograph_M2_Extremal_Posets_2026.pdf`](01-monographs/Monograph_M2_Extremal_Posets_2026.pdf) | 76 pp. | Extremal Posets, Chain-Reversal Flag Algebras, LYM/EKR, and Frankl's Union-Closed Ceiling |
+| **M3** | [`Monograph_M3_Discrete_Geometry_2026.pdf`](01-monographs/Monograph_M3_Discrete_Geometry_2026.pdf) | 62 pp. | Exact Algebraic Discrete Geometry: Kissing Numbers, Sphere Packing, Equiangular Lines, and Legendre Pairs |
+| **M6a** | [`Monograph_M6a_Additive_PFR_Spencer_2026.pdf`](01-monographs/Monograph_M6a_Additive_PFR_Spencer_2026.pdf) | 61 pp. | Entropic Additive Combinatorics, Non-Abelian PFR, and Matrix Spencer |
+| **M6b** | [`Monograph_M6b_Polynomial_Method_Minrank_Regularity_2026.pdf`](01-monographs/Monograph_M6b_Polynomial_Method_Minrank_Regularity_2026.pdf) | 65 pp. | Polynomial Method, Slice-Rank, Haemers Minrank, and Szemerédi Regularity |
+| **M7a** | [`Monograph_M7a_Quantum_Nonlocality_Galois_NonShannon_2026.pdf`](01-monographs/Monograph_M7a_Quantum_Nonlocality_Galois_NonShannon_2026.pdf) | 59 pp. | Quantum Nonlocality, Galois Obstructions, and Non-Shannon Secret Sharing |
+| **M7b** | [`Monograph_M7b_Grothendieck_SoS4_qLDPC_Duursma_2026.pdf`](01-monographs/Monograph_M7b_Grothendieck_SoS4_qLDPC_Duursma_2026.pdf) | 66 pp. | Grothendieck Constants, Hypermetric vs. Degree-4 Sum-of-Squares Barriers, Bivariate Bicycle qLDPC Codes, and Duursma's Riemann Hypothesis |
+| **M8** | [`Monograph_M8_HDX_Boolean_Metric_Sync_2026.pdf`](01-monographs/Monograph_M8_HDX_Boolean_Metric_Sync_2026.pdf) | 100 pp. | High-Dimensional Expanders, Boolean Analysis, Metric Geometry, and Circulant Synchronization |
+| **M10a** | [`Monograph_M10a_Algebraic_Control_and_PQC_2026.pdf`](01-monographs/Monograph_M10a_Algebraic_Control_and_PQC_2026.pdf) | 61 pp. | Exact Algebraic Control, Lyapunov and Barrier Positivity, and Post-Quantum Cryptography |
+| **M10b** | [`Monograph_M10b_Exceptional_Algebras_Knots_Determinants_2026.pdf`](01-monographs/Monograph_M10b_Exceptional_Algebras_Knots_Determinants_2026.pdf) | 75 pp. | Integral Exceptional Algebras, Knot Invariants, and Algebraic Graph Determinants |
+| **M12** | [`Monograph_M12_Quantum_Ising_Phase_Transitions_2026.pdf`](01-monographs/Monograph_M12_Quantum_Ising_Phase_Transitions_2026.pdf) | 70 pp. | Exact 2D and 3D Quantum Ising Phase Transitions and Classical Peierls Barriers |
+| **M13a** | [`Monograph_M13a_Exact_2RDM_Quantum_Chemistry_2026.pdf`](01-monographs/Monograph_M13a_Exact_2RDM_Quantum_Chemistry_2026.pdf) | 50 pp. | Exact Two-Electron Reduced Density Matrix Quantum Chemistry and Molecular Ground-State Lower Bounds |
+| **M13b** | [`Monograph_M13b_Hubbard_Frustrated_Antiferromagnets_2026.pdf`](01-monographs/Monograph_M13b_Hubbard_Frustrated_Antiferromagnets_2026.pdf) | 70 pp. | Infinite-Lattice Hubbard Models, Frustrated Antiferromagnets, and Exact Many-Body Thermodynamics |
+| **M14** | [`Monograph_M14_Gauge_Mass_Gaps_Spectra_2026.pdf`](01-monographs/Monograph_M14_Gauge_Mass_Gaps_Spectra_2026.pdf) | 69 pp. | Exact Spectral Bounds for Spatially-Reduced Yang–Mills Matrix Mechanics, Non-Borel Instantons, Planar Matrix Models, and Atomic Hamiltonians |
+| **M15** | [`Monograph_M15_Exact_Conformal_Bootstrap_2026.pdf`](01-monographs/Monograph_M15_Exact_Conformal_Bootstrap_2026.pdf) | 32 pp. | Exact Rational Conformal Bootstrap for 1D $\mathrm{SL}(2,\mathbb{R})$, 2D Ising, and 3D Ising Benchmarks |
+
+---
+
+## Repository Structure
+
+```text
+exact-mathematics-and-physics/
+├── 00-flagship-monograph-g1/                  Flagship PFR(Z) & Convex Rigidity monograph (85 pp., 14 .tex, 11 .lean / 666 thms, 8 .py)
+├── 01-monographs/                             18 research monographs (1,120 pp.) + service index + PDF checksums
+├── 02-atomic-lean4/                           6 standalone Lean 4.34.1 libraries (406/406 axiom-free theorems)
+├── 03-quantum-physics-certifiers/             10 exact-rational physics & chemistry certifiers (verify_all_physics.py)
+├── 04-discrete-math-lean4/                    61 standalone Lean 4.34.1 packages (445 files)
+│   ├── choice-free-foundations/               49 packages (45 discrete-math pillars + 4 discrete-physics bundles)
+│   ├── extremal-combinatorics/                7 packages (Fano, hypercubes, diamond/D5/D6, kissing 8/24, pretzel)
+│   ├── discrete-geometry-and-sdp/             3 packages (Energy LP, Unified Kissing, exact rational MRA SDP)
+│   └── topology-pqc-and-qldpc/                2 packages (Integral E6/E7 over Z, two-sided unknotting)
+├── 05-choice-free-entropy-and-pfr/            Finitary entropy, Matúš/DFZ & PFR (33 pp. PDF, 1,169 Lean 4 thms, 14/14 verifiers)
+├── 06-eight-domain-exact-physics-certifiers/  8 exact-rational physics certifiers (13 pp. PDF, 8/8 PASS)
+├── 07-additional-lean4-modules/               20 standalone Init-only Lean 4.34.1 modules (588 verified theorems; MANIFEST.md)
+│   ├── additive-entropy-and-grassmann/        11 modules (235 thms: Grassmann Pfaffian/U^4, non-abelian PFR, graph AM-GM, thermo)
+│   └── physics-and-monographs/                9 modules (353 thms: Vol I, M1b/M2/M3, M7b, M8/M10a, M12–M15, Paper 06)
+├── 08-new-standalone-papers/                  3 standalone manuscripts (88 pp.): Grassmann/U^4, Γ* PFR barriers, non-abelian PFR
+├── OPENTIMESTAMPS/                            OpenTimestamps (.ots) cryptographic timestamp proofs for SHA256SUMS.txt
+├── .github/workflows/verify.yml               Automated CI: checksums, quickstart, atomic Lean 4 audit, 10/10 physics suite
+├── verify_quickstart.py                       Single-command (< 20 s) offline quickstart verifier (stdlib Python 3, zero floats)
+├── CITATION.cff                               Machine-readable citation metadata (v3.0.0)
+├── .zenodo.json                               Zenodo archive metadata (v3.0.0)
+├── LICENSE                                    Apache-2.0
+├── extended-certificates-archive-v1.1.2.zip.sha256     SHA-256 sidecar for GitHub Release archive asset
+├── extended-certificates-supplement-v1.1.2.zip.sha256  SHA-256 sidecar for GitHub Release supplement asset
+└── SHA256SUMS.txt                             SHA-256 manifest of all tracked repository files
+```
+
+The 61 standalone packages in [`04-discrete-math-lean4/`](04-discrete-math-lean4/README.md) cover $E_8$/Leech $\Lambda_{24}$ modular-forms positivity (`82/82` axiom-free), high-dimensional expanders (`72/72`), Hoffman–Delsarte bounds (`45/45`), discrete variational/field-theory/thermodynamics theorems (`1,652` theorems), integral Freudenthal–Tits $E_6/E_7$ over $\mathbb{Z}$, and two-sided Brittenham–Hermiller unknotting verification. The root `SHA256SUMS.txt` covers every tracked file in the repository (sealed under `OPENTIMESTAMPS/`), while `01-monographs/MONOGRAPHS_SHA256SUMS.txt` provides an independent manifest for the monograph library.
+
+---
+
+## Extended Certificates Archives (GitHub Release Assets)
+
+To keep this Git repository fast to clone, the extended raw JSON, SDP, binary witness, and archival Lean 4 certificate collections (`1,292` files across two archives) are distributed as companion GitHub Release assets alongside their `.sha256` sidecars:
+
+| Release Asset | Files | Compressed Size | Uncompressed Size | SHA-256 Digest |
+| :--- | ---: | ---: | ---: | :--- |
+| `extended-certificates-archive-v1.1.2.zip` | 806 | `167.49 MB` (`167,491,014 B`) | `387.50 MB` (`387,504,594 B`) | `cfd5ca223866ef1ff4440b43008920e61d69f7f9343fd11d701dddd51db037f5` |
+| `extended-certificates-supplement-v1.1.2.zip` | 486 | `4.36 MB` (`4,362,854 B`) | `20.47 MB` (`20,471,751 B`) | `0d922f68657dcbbaea234ca813369a15eb5686b60fc63b7bc4ef39d69f7e5cac` |
+
+Verify after download using the committed sidecars:
+
+```bash
+sha256sum -c extended-certificates-archive-v1.1.2.zip.sha256
+sha256sum -c extended-certificates-supplement-v1.1.2.zip.sha256
+```
+
+The primary archive (`806` files) contains raw JSON/Seidel/binary flag-algebra and packing certificate tables, extended 2D/3D lattice and QFT certificate folders, standalone Python verifiers, and additional quantum-physics Lean 4 packages. The supplement archive (`486` files) contains archival Lean 4 packages (`M7b` BB qLDPC & Duursma Type III, `M8` Ollivier–Ricci & Vershik, `M10a` control/PQC, `M10b` exceptional algebras & knots, `M13`–`M14` physics bundles) and additional witness tables referenced in `01-monographs/COMPANION_SERVICE_INDEX.md`.

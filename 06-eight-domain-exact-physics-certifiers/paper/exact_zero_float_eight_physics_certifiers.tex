@@ -1,0 +1,732 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[margin=0.95in]{geometry}
+\emergencystretch=2em
+
+\definecolor{accentnavy}{RGB}{24,48,84}
+\definecolor{boxbg}{RGB}{247,249,252}
+\definecolor{boxframe}{RGB}{180,194,214}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentnavy,
+  citecolor=green!40!black,
+  urlcolor=accentnavy,
+  pdftitle={Exact Algebraic Bounds for Dispersion Constants, Quantum Entropy, and Spectral Thresholds},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\adm}{\mathrm{ADM}}
+\newcommand{\trk}{\mathrm{TRK}}
+
+\numberwithin{equation}{section}
+
+\title[Exact Algebraic Bounds in Physics and Chemistry]{%
+  Exact Algebraic Bounds for Dispersion Constants,\\
+  Quantum Entropy, and Spectral Thresholds}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 82B20, 81Q10; Secondary 81P45, 82C40, 83C05, 92E20, 65G99}
+\keywords{exact arithmetic, Stieltjes--Pad\'e dispersion bounds, fraction-free Bareiss Pfaffian, Sylvester inertia, Sturm sequences, Turing instability, Umegaki relative entropy, Kac spectral gap, Brill waves}
+
+\begin{document}
+
+\begin{abstract}
+We develop exact algebraic algorithms over $\Z$ and $\Q$ for two-sided enclosures of physical constants, spectral gaps, and stability thresholds across eight problems in physical chemistry and mathematical physics. Our principal new physical result is a threshold-capped double-pole Stieltjes--Pad\'e quadrature rule for Casimir--Polder dispersion constants, which reduces same-data Hydrogen $C_6$ enclosure widths by more than $20.59\%$ and extends to $C_8, C_9, C_{10}$ and finite-mass $^4\mathrm{He}$ (reducing widths by up to $74.77\%$), paired with an order-$80$ polynomial enclosure reaching width $3.74 \times 10^{-24}\,\mathrm{a.u.}$ We further combine a square-root-free superoperator integral for Umegaki relative entropy, fraction-free Bareiss Pfaffians, Sylvester $LDL^\top$ inertia, Sturm principal minors, polynomial sum-of-squares criteria, and Schur-complement deflation to establish rigorous enclosures for non-commuting data-processing gaps, excited-state molecular spectra, staggered Kitaev chains, discrete heat-conduction and Kac spectral gaps, continuous-wavenumber Turing thresholds, and discrete axisymmetric Brill-wave stability.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Algebraic Overview}
+\label{sec:intro}
+% ============================================================================
+
+Numerical calculations in mathematical physics and physical chemistry routinely rely on floating-point linear algebra, mesh-sampled dispersion scans, and iterative eigensolvers. Near topological phase transitions, critical Turing bifurcations, non-commuting quantum relative entropies, or gravitational collapse thresholds, uncontrolled rounding error can invert the sign of a topological invariant, reverse a variational bound, or overlook a narrow instability band between mesh points.
+
+We show that seven classical algebraic tools over $\Z$ and $\Q$ (endpoint-capped Stieltjes--Pad\'e quadrature, square-root-free superoperator integrals with composite-midpoint Peano remainders, fraction-free Bareiss elimination~\cite{Bareiss68}, Sylvester $LDL^\top$ inertia, Sturm principal-minor recurrences~\cite{Sturm1835}, continuous-wavenumber polynomial sum-of-squares and Routh--Hurwitz positivity, and Schur-complement deflation) suffice to establish two-sided enclosures and exact identities across eight physical domains. Our sharpest new physical advance is the threshold-capped double-pole dispersion rule of Section~\ref{sec:casimir}, which tightens same-data Hydrogen $C_6$ enclosures by more than $20.59\%$ and transfers across $C_8, C_9, C_{10}$ and finite-mass $^4\mathrm{He}$ (reducing widths by up to $74.77\%$).
+
+Throughout, every bound and algebraic identity is derived using finite arithmetic over $\Z$ and $\Q$, with printed decimal intervals outward-rounded from exact endpoints. Derived differences (such as data-processing gaps and vertical excitation gaps) are subtracted from the exact rational endpoints prior to decimal outward rounding, so they may be tighter by $1\,\mathrm{ULP}$ than subtracting the printed decimal endpoints. Where a continuum model (such as a continuum Laplacian limit, the Casimir--Polder integral, matrix-logarithm functional calculus, or a continuum Sobolev PDE) supplies physical interpretation, we separate the finite algebraic theorem from the continuum modeling hypothesis explicitly. Explicit finite-matrix data, companion verification records, and formal proof artifacts are documented in Appendix~\ref{app:verifiers}.
+
+% ============================================================================
+\section{Exact Stieltjes--Pad\'e Enclosures on Casimir--Polder Dispersion}
+\label{sec:casimir}
+% ============================================================================
+
+In the continuum nonrelativistic Casimir--Polder theory~\cite{CasimirPolder48}, the ground-state Hydrogen--Hydrogen van der Waals dispersion coefficient is given by
+\begin{equation}\label{eq:cp-integral}
+  C_6(\mathrm{H\text{--}H}) \;=\; \frac{3}{\pi} \int_0^\infty \alpha(i\omega)^2\, d\omega,
+\end{equation}
+where the dynamic dipole polarizability $\alpha(i\omega) = \int_{t_{\min}}^\infty \frac{d\mu(t)}{t + \omega^2}$ is a Stieltjes function of $z = \omega^2$ supported on $[t_{\min}, \infty)$ with exact $1s \to 2p$ excitation threshold $t_{\min} = (\frac{3}{8})^2 = \frac{9}{64}$ (in atomic units) and dipole Cauchy moments $S(-2k) = \int t^{-k} d\mu(t)$ ($S(0) = 1$ by the Thomas--Reiche--Kuhn sum rule).
+
+From the radial $p$-wave Dalgarno--Lewis operator~\cite{DalgarnoLewis55} acting on $r^m e^{-r}$,
+\begin{equation}\label{eq:dalgarno-lewis}
+  h_1\bigl(r^m e^{-r}\bigr) \;=\; \Bigl(m r^{m-1} - \frac{(m-1)(m+2)}{2}\, r^{m-2}\Bigr) e^{-r},
+\end{equation}
+every dipole Cauchy moment $S(-2k) \in \Q$ is generated recursively in exact arithmetic: $S(-2) = \frac{9}{2}$, $S(-4) = \frac{319}{12}$, $S(-6) = \frac{297541}{1728}$, and so forth. For any discrete quadrature approximation $\alpha_N(i\omega) = \sum_{j=1}^N \frac{w_j}{t_j + \omega^2}$, the transcendental factor $\pi$ cancels identically in~\eqref{eq:cp-integral}:
+\begin{equation}\label{eq:cp-closed}
+  \frac{3}{\pi} \int_0^\infty \alpha_N(i\omega)^2\, d\omega \;=\; \frac{3}{2} \sum_{i=1}^N \sum_{j=1}^N \frac{w_i w_j}{\sqrt{t_i}\,\sqrt{t_j}\,(\sqrt{t_i} + \sqrt{t_j})},
+\end{equation}
+and the analogous closed algebraic cross-integrals for double-pole rules also cancel $\pi$ identically, leaving exact arithmetic over $\Q$ plus integer square-root outward enclosures.
+
+Following the classical Stieltjes--Pad\'e dispersion-bound framework of Luyckx, Delbaen, Coulon, and Lekkerkerker~\cite{LuyckxPRA79,LuyckxJCP79} (whose 1979 work established two-sided moment bounds on van der Waals constants), $N$-point Gauss quadrature on $d\nu(x) = x\,d\mu(1/x)$ (using moments $S(-2),\dots,S(-24)$ at $N = 6$) bounds $\alpha(i\omega)$ strictly from \emph{below} for every $\omega \ge 0$, while unrestricted $N$-point TRK-shifted Gauss quadrature on $d\sigma(x) = d\mu(1/x)$ (using moments $S(0)=1, S(-2),\dots,S(-22)$) yields a baseline upper bound. (Note a terminology correction: right Gauss--Radau quadrature on $d\nu$ anchored at $x_{\max} = \frac{64}{9}$ yields a \emph{lower} bound $6.4987079 < C_6$, not an upper bound.) Anchoring a double-pole upper rule on $d\sigma$ at the $1s \to 2p$ threshold cap $T = x_{\max} = 1/t_{\min} = \frac{64}{9}$ (equivalently $M_{\mathrm{cap}} = \sqrt{T} = \frac{8}{3}$ in the $\sqrt{x}$ variable) with all $13$ moments $S(0),\dots,S(-24)$ strictly tightens the upper bound on the \emph{exact same} input data. The nonnegativity guard on the quadrature weights and lower-envelope factors is necessary: removing it produces inverted dispersion inequalities already on rational test profiles (demonstrated by an explicit rational counterexample; Appendix~\ref{app:verifiers}).
+
+\begin{theorem}[Casimir--Polder $C_6(\mathrm{H\text{--}H})$ enclosures]
+\label{thm:casimir}
+From the Dalgarno--Lewis~\cite{DalgarnoLewis55} Cauchy moments over $\Q$, outward-rounded arithmetic establishes three separated enclosure tiers, each strictly containing the variational benchmark $6.4990267054\dots\,\mathrm{a.u.}$~\cite{YanBabbDalgarnoDrake96}:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Same-data $N = 6$ ($13$ moments $S(0)\dots S(-24)$):} Unrestricted TRK-shifted Gauss quadrature gives the baseline enclosure
+  \[
+    C_6(\mathrm{H\text{--}H}) \;\in\; [6.498759546168,\; 6.499234786692]\;\mathrm{a.u.}
+    \quad (\text{width } 4.75240524 \times 10^{-4}\,\mathrm{a.u.}),
+  \]
+  and incorporating the exact $1s \to 2p$ cap $M_{\mathrm{cap}} = \frac{8}{3}$ on $d\sigma$ with the \emph{exact same} $13$ moments yields the strictly sharper same-data double-pole enclosure
+  \[
+    C_6(\mathrm{H\text{--}H}) \;\in\; [6.49875954616809787751233521,\; 6.49913689513639631237848807]\;\mathrm{a.u.}
+  \]
+  (width $3.77348969 \times 10^{-4}\,\mathrm{a.u.}$, a width reduction of $20.5983\% > 20.59\%$). Increasing node-isolation precision alone at $N = 6$ leaves the first $18$ decimal places of both bounds unchanged because quadrature-rule separation dominates.
+  \item \emph{Higher-order same-method quadrature ($N = 24$, $96$ moments checked):} Extending the same quadrature rule to order $N = 24$ narrows the enclosure to
+  \[
+    C_6(\mathrm{H\text{--}H}) \;\in\; [6.499026469603277405,\; 6.499026835979645775]\;\mathrm{a.u.}
+  \]
+  (width $3.6637636837 \times 10^{-7}\,\mathrm{a.u.}$).
+  \item \emph{Extended polynomial pair-kernel enclosure (order $80$, independent construction using reciprocal excitation variable and odd moments):} Direct verification of $13{,}122$ exact polynomial identity coefficients at order $80$ produces the enclosure
+  \begin{align*}
+    C_6(\mathrm{H\text{--}H}) \;\in\; \bigl[&6.49902670540583931312819316413750,\\
+    &6.49902670540583931312819690342864\bigr]\;\mathrm{a.u.}
+  \end{align*}
+  (displayed width $3.73929114 \times 10^{-24}\,\mathrm{a.u.}$, an improvement factor $> 1.27 \times 10^{20}$ over the $N = 6$ baseline).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substituting $x = 1/t \in [0, T]$ ($T = M_{\mathrm{cap}}^2 = \frac{64}{9}$) and $d\sigma(x) = d\mu(1/x)$ with moments $c_k = \int_0^T x^k\,d\sigma(x) = S(-2k)$ ($k = 0,\dots,2N$, $c_0 = 1$) rewrites $\alpha(i\omega) = \int_0^T f_\omega(x)\,d\sigma(x)$ with kernel $f_\omega(x) = x/(1 + \omega^2 x)$. Direct differentiation yields $f_\omega^{(2N+1)}(x) = (2N+1)!\,\omega^{4N}(1 + \omega^2 x)^{-(2N+2)} \ge 0$ for all $x \in [0, T]$ and $\omega \ge 0$. For $N$ distinct interior rational-square nodes $0 < b_1 < \dots < b_N < T$ ($b_i = x_i^2$, $x_i \in \Q_{>0}$), let $p_{\mathrm{lo}}$ be the degree-$2N$ Hermite interpolant matching $f_\omega(0)=0$ and $(f_\omega(b_i), f_\omega'(b_i))$, and let $p_{\mathrm{hi}}$ match $f_\omega(T)$ and $(f_\omega(\tilde{b}_i), f_\omega'(\tilde{b}_i))$ at interior nodes $0 < \tilde{b}_1 < \dots < \tilde{b}_N < T$. By Hermite's remainder formula, there exist $\xi, \tilde{\xi} \in (0, T)$ such that for every $x \in [0, T]$,
+\begin{align*}
+  f_\omega(x) - p_{\mathrm{lo}}(x) &= \frac{f_\omega^{(2N+1)}(\xi)}{(2N+1)!}\, x \prod_{i=1}^N (x - b_i)^2 \;\ge\; 0, \\
+  f_\omega(x) - p_{\mathrm{hi}}(x) &= \frac{f_\omega^{(2N+1)}(\tilde{\xi})}{(2N+1)!}\, (x - T) \prod_{i=1}^N (x - \tilde{b}_i)^2 \;\le\; 0.
+\end{align*}
+Integrating against $d\sigma \ge 0$ matches $c_0,\dots,c_{2N}$ identically and gives
+\[
+  \alpha_{\mathrm{lo}}(i\omega) := \sum_{i=1}^N \bigl(W_i f_\omega(b_i) + D_i f_\omega'(b_i)\bigr)
+  \;\le\; \alpha(i\omega) \;\le\;
+  W_T f_\omega(T) + \sum_{i=1}^N \bigl(\widetilde{W}_i f_\omega(\tilde{b}_i) + \widetilde{D}_i f_\omega'(\tilde{b}_i)\bigr) =: \alpha_{\mathrm{hi}}(i\omega),
+\]
+where $(W_i, D_i)$ and $(W_T, \widetilde{W}_i, \widetilde{D}_i)$ solve exact $2N\times 2N$ and $(2N+1)\times(2N+1)$ rational moment systems. Since
+\[
+  W_i f_\omega(b_i) + D_i f_\omega'(b_i) \;=\; \frac{W_i b_i^2 \omega^2 + (W_i b_i + D_i)}{(1 + \omega^2 b_i)^2},
+\]
+the verified cone-positivity guards $W_i > 0$ and $W_i b_i + D_i > 0$ (and $W_T, \widetilde{W}_i, \widetilde{W}_i\tilde{b}_i + \widetilde{D}_i > 0$) enforce $0 \le \alpha_{\mathrm{lo}}(i\omega) \le \alpha(i\omega) \le \alpha_{\mathrm{hi}}(i\omega)$ for all $\omega \ge 0$. Squaring and applying~\eqref{eq:cp-integral} with $b_i = x_i^2$ cancels $\pi$ identically into exact rational pair integrals over $\Q$, producing~(i)--(ii); tier~(iii) evaluates the analogous order-$80$ pair-kernel identity directly over $\Q$.
+\end{proof}
+
+\begin{proposition}[Multi-channel positive product transfers: $C_8, C_9, C_{10}$, and Helium $C_6$]
+\label{prop:casimir-transfers}
+The algebraic $2$-channel and $3$-channel positive product transfer inequalities (where nonnegativity of the lower envelope is essential, as shown by a signed interior-zero counterexample; Appendix~\ref{app:verifiers}) extend the same $\pi$-free Hermite--Markov--Krein method across higher multipoles, three-body dispersion, and non-hydrogen atoms:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Hydrogen $C_8(\mathrm{H\text{--}H})$ (dipole--quadrupole, exact $S_2(0)=6$, cap $M_2 = \frac{9}{4}$):}
+  \[
+    C_8(\mathrm{H\text{--}H}) \;\in\; [124.392259341476592238,\; 124.401712037319359815]\;\mathrm{a.u.}
+  \]
+  (width $0.009452695842767577$, cutting the baseline width $0.011597915656335811$---from unrestricted upper bound $124.403857257132928049$---by $18.4965\%$, and enclosing $124.39908358\dots$~\cite{YanBabbDalgarnoDrake96}).
+  \item \emph{Hydrogen $C_9(\mathrm{H\text{--}H\text{--}H})$ (Axilrod--Teller~\cite{AxilrodTeller43} three-body dipole):}
+  \[
+    C_9(\mathrm{H\text{--}H\text{--}H}) \;\in\; [21.642398339892344914,\; 21.642496360435016659]\;\mathrm{a.u.}
+  \]
+  (width $\le 9.802055\times 10^{-5}$, reducing the unrestricted baseline width $1.413129\times 10^{-4}$ (from baseline upper bound $21.642539652767754322$) by $30.6358\%$, and enclosing $21.64246451\dots$~\cite{YanBabbDalgarnoDrake96}).
+  \item \emph{Hydrogen $C_{10}(\mathrm{H\text{--}H})$ (multi-channel $28 A_1 A_3 + 35 A_2 A_2$, exact octupole $S_3(0) = \frac{135}{2}$, exact $1s\to 4f$ cap $M_3 = \frac{32}{15}$):}
+  \[
+    C_{10}(\mathrm{H\text{--}H}) \;\in\; [3285.62715725603124,\; 3285.90190047433116]\;\mathrm{a.u.}
+  \]
+  (width $0.27474321829992$, cutting the unrestricted baseline width $0.33152334500280$ by $17.1270\%$).
+  \item \emph{Non-hydrogen Helium $C_6$ (conditional on cited published dipole Cauchy-moment boxes, strictly separating finite-mass $^4\mathrm{He}$ from clamped-nucleus $^\infty\mathrm{He}$):}
+  \begin{itemize}
+    \item Using published nonrelativistic finite-nuclear-mass $^4\mathrm{He}$ dipole moments $S(-2),\allowbreak\dots,\allowbreak S(-8)$ from~\cite{Puchalski16} (Table~II, $S(0)\in[2.000548,\allowbreak 2.000549]$, $1^1S \to 2^1P$ bound $\Delta E_1 \ge 0.7797\,\mathrm{Ha}$) across orders $d = 1,\dots,4$, outward linear interval propagation separates algebraic truncation width from external input-box uncertainty ($\sim 1.2\times 10^{-6}\,\mathrm{a.u.}$, $<0.005\%$ of total width at $d=4$) and reduces bracket width vs.\ the unrestricted baseline by $36.96\%$--$64.84\%$ for $^4\mathrm{He}\text{--}^4\mathrm{He}$ ($d=4$: $[1.4445883211,\allowbreak 1.4705084705]\,\mathrm{a.u.}$) and $38.50\%$--$74.77\%$ for $\mathrm{H}(1s)\text{--}^4\mathrm{He}$ ($d=4$: $[2.8015888558,\allowbreak 2.8305794631]\,\mathrm{a.u.}$).
+    \item At $d=1$ on exact clamped-nucleus (infinite-nuclear-mass) $^\infty\mathrm{He}$ inputs ($S(0)=2$, $S(-2)\in[1.383192174,\allowbreak 1.383192175]$, $\Delta E_1 \ge 0.779881\,\mathrm{Ha}$), the capped rule yields $^\infty\mathrm{He}\text{--}^\infty\mathrm{He}$ in $[1.1190632903,\allowbreak 1.7254407329]\,\mathrm{a.u.}$ ($-64.85\%$) and $\mathrm{H}(1s)\text{--}^\infty\mathrm{He}$ in $[2.3643331262,\allowbreak 3.1617770734]\,\mathrm{a.u.}$ ($-74.77\%$), strictly enclosing the clamped-nucleus variational benchmarks of~\cite{BishopPipin93,YanBabbDalgarnoDrake96} ($1.46097783768(5)$ and $2.82134391528(6)\,\mathrm{a.u.}$).
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Whenever pointwise dynamic multipole polarizability enclosures satisfy $0 \le A_{\mathrm{lo}}(\omega) \le A(\omega) \le A_{\mathrm{hi}}(\omega)$, $0 \le B_{\mathrm{lo}}(\omega) \le B(\omega) \le B_{\mathrm{hi}}(\omega)$, and $0 \le C_{\mathrm{lo}}(\omega) \le C(\omega) \le C_{\mathrm{hi}}(\omega)$ for all $\omega \ge 0$ (guaranteed by the cone-positivity guards of Theorem~\ref{thm:casimir}), nonnegativity yields the two-channel product inequality $A_{\mathrm{lo}} B_{\mathrm{lo}} \le A B \le A_{\mathrm{hi}} B_{\mathrm{hi}}$ and three-channel inequality $A_{\mathrm{lo}} B_{\mathrm{lo}} C_{\mathrm{lo}} \le A B C \le A_{\mathrm{hi}} B_{\mathrm{hi}} C_{\mathrm{hi}}$ pointwise. Integrating each rational double-pole product over $\omega \in [0,\infty)$ cancels $\pi$ identically and produces~(i)--(iii), while outward interval propagation across the published Helium moment boxes yields~(iv).
+\end{proof}
+
+% ============================================================================
+\section{Non-Commuting Quantum Relative Entropy and Data Processing}
+\label{sec:dpi}
+% ============================================================================
+
+Evaluating the Umegaki quantum relative entropy~\cite{Umegaki62} $D(\rho \,\|\, \sigma) := \Tr(\rho(\ln \rho - \ln \sigma))$ for non-commuting positive definite density matrices $\rho, \sigma \in M_d(\Q)$ (defined within the standard matrix-logarithm functional calculus) ordinarily requires matrix diagonalization and transcendental logarithms. Both can be eliminated from the computation through an exact superoperator integral identity. While monotonicity under CPTP maps~\cite{Lindblad75,Uhlmann77} and Petz recovery~\cite{Petz86,Petz88,FawziRenner15,SutterTomamichelHarrow16} are classical, and recent semidefinite hierarchies approximate regularized Umegaki \emph{channel} relative entropy to additive accuracy $\varepsilon$ in polynomial time~\cite{XuFang2026ChannelEntropy}, our method produces two-sided enclosures over $\Q$ directly for non-commuting state pairs, singular pure-state boundaries, and Petz recovery witnesses without iterative SDP solvers.
+
+\begin{lemma}[Square-root-free superoperator integral for Umegaki relative entropy]
+\label{lem:dpi-integral}
+For any positive definite density matrices $\rho, \sigma \succ 0$ with $\Tr\rho = \Tr\sigma = 1$, let $\Delta := \rho - \sigma$ and use column-major vectorization $\mathrm{vec}(A B C) = (C^\top \otimes A)\mathrm{vec}(B)$ (so $\mathrm{vec}(e f^\dagger) = \bar{f} \otimes e$). Defining the Hermitian positive definite superoperator $M_t := (1 - t)(I \otimes \rho) + t(\sigma^\top \otimes I)$ on $\mathrm{vec}(M_d) \cong \mathbb{C}^{d^2}$,
+\begin{equation}\label{eq:umegaki-int}
+  D(\rho \,\|\, \sigma) \;=\; \int_0^1 t\,\bigl\langle \mathrm{vec}(\Delta),\; M_t^{-1}\mathrm{vec}(\Delta)\bigr\rangle\, dt.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding $\rho$ and $\sigma$ in their respective orthonormal eigenbases $(e_i)$ and $(f_j)$ with positive eigenvalues $(\lambda_i)$ and $(\mu_j)$, the superoperator $M_t$ is diagonal in the orthonormal basis $\bar{f}_j \otimes e_i = \mathrm{vec}(e_i f_j^\dagger)$ with eigenvalues $(1 - t)\lambda_i + t\mu_j > 0$ (since $\sigma^\top \bar{f}_j = \overline{\sigma f_j} = \mu_j \bar{f}_j$), and $\langle \bar{f}_j \otimes e_i, \mathrm{vec}(\Delta)\rangle = \langle e_i, (\rho - \sigma) f_j\rangle = (\lambda_i - \mu_j)\langle e_i, f_j\rangle$. Setting $u = (1 - t)\lambda_i + t\mu_j$ gives the elementary scalar identity
+\[
+  \int_0^1 \frac{t\,(\lambda_i - \mu_j)^2}{(1-t)\lambda_i + t\mu_j}\,dt
+  \;=\; \int_{\mu_j}^{\lambda_i} \frac{\lambda_i - u}{u}\,du
+  \;=\; \lambda_i \ln\frac{\lambda_i}{\mu_j} - (\lambda_i - \mu_j).
+\]
+Multiplying by $|\langle e_i, f_j\rangle|^2$ and summing over $i, j$ cancels $\sum_{i,j} |\langle e_i, f_j\rangle|^2 (\lambda_i - \mu_j) = \Tr(\rho - \sigma) = 0$ and yields $\Tr(\rho(\ln\rho - \ln\sigma)) = D(\rho \,\|\, \sigma)$ identically.
+\end{proof}
+
+At every quadrature node $t \in \Q \cap (0, 1)$, for real rational $\rho, \sigma \in M_d(\Q)$, $M_t \in M_{d^2}(\Q)$ is symmetric positive definite and the integrand $g(t) := t \langle \mathrm{vec}(\Delta), M_t^{-1}\mathrm{vec}(\Delta)\rangle \in \Q$ is evaluated by Gaussian elimination over $\Q$ with zero square roots. Certifying spectral bounds $m_{\mathrm{lo}} I \preceq \rho, \sigma \preceq M_{\mathrm{hi}} I$ ($0 < m_{\mathrm{lo}} \le M_{\mathrm{hi}}$) by Bareiss $LDL^\top$ bounds $|g''(t)|$ explicitly in Frobenius norm, turning composite-midpoint quadrature plus the composite-midpoint Peano remainder (following classical DPI~\cite{Lindblad75,Uhlmann77} and Petz recovery~\cite{Petz86,Petz88,FawziRenner15,SutterTomamichelHarrow16}) into a rigorous two-sided interval over $\Q$ for $D(\rho \,\|\, \sigma)$.
+
+\begin{theorem}[Non-commuting Quantum Data Processing Inequality and Petz witness]
+\label{thm:dpi}
+For the explicit non-commuting density pairs $(\rho, \sigma)$ ($\rho\sigma \ne \sigma\rho$) and completely positive trace-preserving (CPTP) Kraus channels $\mathcal{E}$ ($\sum_k K_k^\dagger K_k = I$ identically over $\Q$; companion data archive, Appendix~\ref{app:verifiers}), outward-rounded decimal enclosures establish:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{$3 \times 3$ qutrit channel:} $D(\rho \,\|\, \sigma) \in [0.10704520,\, 0.11946805]$ and $D(\mathcal{E}(\rho) \,\|\, \mathcal{E}(\sigma)) \in [0.07350414,\, 0.08226365]$, establishing a strict DPI gap $\ge 0.02478155 > 0$ (and $D(\rho \,\|\, \rho) = 0$ identically).
+  \item \emph{$4 \times 4$ two-qubit channel:} $D(\rho \,\|\, \sigma) \in [0.08478738,\, 0.09278489]$ and $D(\mathcal{E}(\rho) \,\|\, \mathcal{E}(\sigma)) \in [0.05738650,\, 0.06356331]$, proving a strict DPI gap $\ge 0.02122408 > 0$ (subtracted from the unrounded endpoints prior to decimal rounding; subtracting the $8$-digit printed endpoints alone yields $0.02122407$).
+  \item \emph{Singular pure-state rescue ($m_{\mathrm{lo}}=0$):} For $\rho_{\mathrm{pure}}=e_2 e_2^\top = |1\rangle\langle 1| = \operatorname{diag}(0,1,0)$ and $\sigma_{\mathrm{ref}}=\operatorname{diag}(\frac{1}{2},\frac{1}{4},\frac{1}{4})$, exact series bracketing (evaluated directly on $\mathcal{E}(\rho_{\mathrm{pure}})$ and $\mathcal{E}(\sigma_{\mathrm{ref}})$) yields $D(\rho_{\mathrm{pure}}\,\|\,\sigma_{\mathrm{ref}})=\ln 4 \in [1.38629401, 1.38629438]$ and $D(\mathcal{E}(\rho_{\mathrm{pure}})\,\|\,\mathcal{E}(\sigma_{\mathrm{ref}})) \in [0.42375798, 0.42375799]$ (DPI gap $\ge 0.96253603$, subtracted from unrounded rational endpoints; subtracting the $8$-digit printed endpoints yields $0.96253602$).
+  \item \emph{Petz recovery witness over $\Q$:} For $\sigma_{\mathrm{petz}}=\frac{1}{66}\operatorname{diag}(16,25,25)$, we have $\mathcal{E}(\sigma_{\mathrm{petz}})=\frac{1}{66}\operatorname{diag}(25,25,16)$, yielding CPTP Petz Kraus operators
+  \[
+    R_k \;=\; \operatorname{diag}(4,5,5)\, K_k^\top\, \operatorname{diag}\!\Bigl(\frac{1}{5},\frac{1}{5},\frac{1}{4}\Bigr) \;\in\; M_3(\Q)
+  \]
+  with $0$ residual on $\sigma_{\mathrm{petz}}$ and $\ge 42.87\times$ Frobenius-squared error reduction (from $[0.03750156,\allowbreak 0.03750157]$ to $\le 0.00087473$) on a non-commuting qutrit perturbation.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the orthonormal eigenbasis $\bar{f}_j \otimes e_i$ of Lemma~\ref{lem:dpi-integral}, $u_{ij}(t) := (1-t)\lambda_i + t\mu_j \in [m_{\mathrm{lo}}, M_{\mathrm{hi}}]$ satisfies $\frac{d^2}{dt^2}[t / u_{ij}(t)] = 2\lambda_i(\lambda_i - \mu_j)/u_{ij}(t)^3$, so differentiating~\eqref{eq:umegaki-int} twice gives
+\[
+  |g''(t)| \;=\; \Bigl|\sum_{i,j} |\langle e_i, f_j\rangle|^2 \frac{2\lambda_i(\lambda_i - \mu_j)^3}{u_{ij}(t)^3}\Bigr|
+  \;\le\; \frac{2 M_{\mathrm{hi}}(M_{\mathrm{hi}} - m_{\mathrm{lo}})}{m_{\mathrm{lo}}^3}\,\|\rho - \sigma\|_F^2 =: B_2.
+\]
+Hence $n_{\mathrm{sub}}$-panel composite-midpoint quadrature on $[0, 1]$ has Peano error at most $B_2 / (24 n_{\mathrm{sub}}^2)$, which yields~(i)--(ii) directly via exact rational solves of $M_t x = \mathrm{vec}(\Delta)$. For~(iii), $\mathcal{E}(\rho_{\mathrm{pure}})$ and $\mathcal{E}(\sigma_{\mathrm{ref}})$ commute diagonally with rational entries, so $\ln r = 2\sum_{k=0}^{K-1} y^{2k+1}/(2k+1)$ ($y = (r-1)/(r+1)$) with geometric tail $2 y^{2K+1}/((2K+1)(1-y^2))$ encloses both entropies without $m_{\mathrm{lo}} > 0$. For~(iv), $\sqrt{66}$ cancels identically in $\sigma_{\mathrm{petz}}^{1/2} K_k^\top \mathcal{E}(\sigma_{\mathrm{petz}})^{-1/2}$, leaving exact matrix identities over $\Q$.
+\end{proof}
+
+\begin{remark}[Extended $10^{-30}$ Mercator matrix-logarithm enclosures]
+\label{rem:dpi-30d}
+For the same two specified channels in Theorem~\ref{thm:dpi}(i)--(ii), verifying $\frac{1}{10}I \preceq A \preceq I$ on each tested density matrix $A$ and expanding $-\ln A$ via the first $720$ powers of $I - A$ (with omitted scalar tail $0 \le \text{tail} \le \varepsilon = 10(9/10)^{721}/721 < 10^{-34}$, preserved by positive trace-one weights in the matrix-logarithm calculus) sharpens all six quantities to width $10^{-30}$ (strictly inside the superoperator brackets above):
+\begin{center}
+{\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+System & Quantity & Lower ($30$ dec.) & Upper ($30$ dec.) \\
+\midrule
+Qutrit & $D(\rho\,\|\,\sigma)$ & $0.113258475421967835216013978011$ & $0.113258475421967835216013978012$ \\
+Qutrit & $D(\mathcal{E}(\rho)\,\|\,\mathcal{E}(\sigma))$ & $0.077883578240064360706287220092$ & $0.077883578240064360706287220093$ \\
+Qutrit & DPI loss & $0.035374897181903474509726757919$ & $0.035374897181903474509726757920$ \\
+Two-qubit & $D(\rho\,\|\,\sigma)$ & $0.088793443236361244181686748082$ & $0.088793443236361244181686748083$ \\
+Two-qubit & $D(\mathcal{E}(\rho)\,\|\,\mathcal{E}(\sigma))$ & $0.060477577063366543515745012909$ & $0.060477577063366543515745012910$ \\
+Two-qubit & DPI loss & $0.028315866172994700665941735172$ & $0.028315866172994700665941735173$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{remark}
+
+% ============================================================================
+\section{Excited-State Spectral Enclosures and the Exact TRK Sum Rule}
+\label{sec:trk}
+% ============================================================================
+
+For a molecular Complete Active Space (CAS) Hamiltonian $H \in M_n(\Q)$ with dipole operator $X \in M_n(\Q)$ (dimension $n = 8$ in the benchmark below), Sylvester $LDL^\top$ inertia on $H - \lambda I$ counts the eigenvalues below any threshold $\lambda \in \Q$, yielding two-sided brackets on both the ground state $E_0$ and excited states $E_1, E_2$ simultaneously without variational collapse. Complementing Sylvester bisection, the Temple--Kato--Lehmann inequality~\cite{Temple28,Kato49,Lehmann49}
+\[
+  E_0 \;\ge\; \eta_0 - \frac{\|H v_0 - \eta_0 v_0\|^2}{\|v_0\|^2 (E_1^{\mathrm{lo}} - \eta_0)}
+  \qquad (\eta_0 < E_1^{\mathrm{lo}})
+\]
+gives an independent lower bound on $E_0$, while the algebraic double-commutator identity
+\begin{equation}\label{eq:trk-identity}
+  2 X H X - H X^2 - X^2 H \;=\; [X, [H, X]]
+\end{equation}
+governs the Thomas--Reiche--Kuhn (TRK) oscillator-strength sum rule~\cite{Thomas25,ReicheThomas25,Kuhn25} (in atomic units with oscillator strengths $f_{0k} = 2(E_k - E_0)|\langle \psi_k, X \psi_0 \rangle|^2$):
+\begin{equation}\label{eq:trk-sum}
+  S_{\trk} \;=\; 2 \sum_{k \ge 1} (E_k - E_0)\,\bigl|\langle \psi_k, X \psi_0 \rangle\bigr|^2
+  \;=\; \bigl\langle \psi_0, [X, [H, X]] \psi_0 \bigr\rangle.
+\end{equation}
+
+\begin{theorem}[Excited-state gaps, exact TRK sum rule, and coupled Davis--Kahan stability]
+\label{thm:trk}
+On the $8\times 8$ molecular CAS Hamiltonian $H \in M_8(\Q)$ and dipole matrix $X \in M_8(\Q)$ encoded in the companion data archive (Appendix~\ref{app:verifiers}; finite-basis CAS truncation error relative to the continuum molecular Hamiltonian lies outside this finite-matrix bound):
+\begin{enumerate}[label=(\roman*)]
+  \item Applying $36$ steps of Sylvester $LDL^\top$ bisection encloses the three lowest eigenvalues and vertical excitation gaps of $H$ to within $2\times 10^{-10}\,\mathrm{Ha}$, and extending bisection on the same matrix $H$ to $112$ steps narrows every bracket to $10^{-30}\,\mathrm{Ha}$:
+  \begin{center}
+  {\normalfont\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lll@{}}
+  \toprule
+  Quantity & $36$-bisection enclosure ($\mathrm{Ha}$) & Extended $112$-bisection enclosure ($\mathrm{Ha}$) \\
+  \midrule
+  $E_0$ & $[-1.1461406983,\; -1.1461406981]$ & $\begin{array}{@{}l@{}} [-1.146140698187788907174330232507,\\ \phantom{[}-1.146140698187788907174330232506] \end{array}$ \\[6pt]
+  $E_1$ & $[-0.5368867200,\; -0.5368867199]$ & $\begin{array}{@{}l@{}} [-0.536886719959986369477687776603,\\ \phantom{[}-0.536886719959986369477687776602] \end{array}$ \\[6pt]
+  $E_2$ & $[-0.1947273794,\; -0.1947273793]$ & $\begin{array}{@{}l@{}} [-0.194727379324619394061195516073,\\ \phantom{[}-0.194727379324619394061195516072] \end{array}$ \\[6pt]
+  $E_1 - E_0$ & $[0.6092539781,\; 0.6092539783]$ & $\begin{array}{@{}l@{}} [0.609253978227802537696642455904,\\ \phantom{[}0.609253978227802537696642455905] \end{array}$ \\[6pt]
+  $E_2 - E_0$ & $[0.9514133188,\; 0.9514133190]$ & $\begin{array}{@{}l@{}} [0.951413318863169513113134716434,\\ \phantom{[}0.951413318863169513113134716435] \end{array}$ \\
+  \bottomrule
+  \end{tabular}
+  }
+  \end{center}
+  \item The independent Temple--Lehmann residual bound yields $E_0 \ge -1.1461406982\,\mathrm{Ha}$ (matching the Rayleigh quotient $\eta_0 \in [-1.1461406982,\; -1.1461406981]\,\mathrm{Ha}$ to $10^{-10}$).
+  \item The operator identity~\eqref{eq:trk-identity} holds identically over $\Q$. Evaluating the double commutator $C_{\trk} := [X, [H, X]]$ on the $10^{14}$-denominator rational inverse-iteration trial vector $v_0$ ($\sin\theta_0 \le 2.51 \times 10^{-14}$) and adding the exact eigenvector perturbation pad $\pm 2\,\|C_{\trk}\|_2\sin\theta_0$ ($\le 1.505 \times 10^{-13}$) rigorously encloses the exact ground-state TRK sum under~\eqref{eq:trk-sum}:
+  \[
+    S_{\trk} \;\in\; [1.684816233050,\; 1.684816233051] \;\subset\; [1.68481623,\; 1.68481624]
+  \]
+  (with direct-sum vs.\ double-commutator trial discrepancy $\le 4.7 \times 10^{-15}$).
+  \item \emph{Coupled shared-error stability ($|\delta H_{ij}|,|\delta X_{ij}|\le 10^{-6}$):} Writing $\delta H, \delta X \in M_8(\Q)$ for entrywise symmetric perturbations (so $\|\delta H\|_2 \le \|\delta H\|_F \le 8\times 10^{-6}\,\mathrm{Ha}$ and $\|\delta X\|_2 \le \|\delta X\|_F \le 8\times 10^{-6}$), Weyl~\cite{Weyl12} and Davis--Kahan~\cite{DavisKahan70} bounds give perturbed gap $E_1 - E_0 \ge 0.6092379781\,\mathrm{Ha}$, Frobenius upper bound $\|\delta H\|_F / (E_1^{\mathrm{lo}} - E_0^{\mathrm{hi}} - \|\delta H\|_F) \le 1.31310 \times 10^{-5}$ (bounding $\sin\theta$ for the ground-state rotation), and coupled TRK perturbation $|\delta S_{\trk}| \le 9.4279 \times 10^{-4}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) follows from Sylvester's law of inertia applied to exact rational $LDL^\top$ factorizations of $H - \lambda I$, and~(ii) applies the Temple--Kato--Lehmann inequality using $\beta = E_1^{\mathrm{lo}} > \eta_0$. For~(iii), let $u_0 := v_0 / \|v_0\|$ and choose the exact unit ground-state eigenvector $\psi_0$ with $\langle u_0, \psi_0\rangle = \cos\theta_0 \ge 0$. Decomposing $u_0 = \cos\theta_0\,\psi_0 + \sin\theta_0\,w$ ($w \perp \psi_0$, $\|w\|=1$) gives $\sigma_0^2 = \|H u_0 - \eta_0 u_0\|^2 \ge \sin^2\theta_0 \|(H - \eta_0 I)w\|^2 \ge (E_1^{\mathrm{lo}} - \eta_0)^2\sin^2\theta_0$, hence $\sin\theta_0 \le \sigma_0 / (E_1^{\mathrm{lo}} - \eta_0)$. Because $C_{\trk}$ is symmetric,
+\begin{align*}
+  \bigl|\langle u_0, C_{\trk} u_0\rangle - \langle \psi_0, C_{\trk} \psi_0\rangle\bigr|
+  &\;=\; \bigl|\langle u_0 - \psi_0,\, C_{\trk}(u_0 + \psi_0)\rangle\bigr| \\
+  &\;\le\; \|C_{\trk}\|_2\,\|u_0 - \psi_0\|\,\|u_0 + \psi_0\|
+  \;=\; 2\|C_{\trk}\|_2\sin\theta_0,
+\end{align*}
+since $\|u_0 \mp \psi_0\|^2 = 2(1 \mp \cos\theta_0)$. Bounding $\|C_{\trk}\|_2 \le \lceil\|C_{\trk}\|_F\rceil = 3$ and $\sigma_0$ outward via integer square roots encloses $S_{\trk}$ strictly. Part~(iv) combines Weyl's eigenvalue shift $|\delta E_k| \le \|\delta H\|_2 \le \|\delta H\|_F$ with the same symmetric bilinear rotation bound and submultiplicative expansion of $\delta C_{\trk}$.
+\end{proof}
+
+\begin{remark}[Certified primary transition oscillator strength]
+Applying the same residual-angle pad to both $10^{14}$-denominator trial vectors $(v_0, v_1)$ (using $\|u_j - \psi_j\| \le \sqrt{2}\sin\theta_j \le \frac{3}{2}\sin\theta_j$ and $\delta_1 := \min(\eta_1 - E_0^{\mathrm{hi}}, E_2^{\mathrm{lo}} - \eta_1)$) certifies the exact primary $S_0 \to S_1$ oscillator strength in the two-sided enclosure $f_{01} \in [1.66446651,\; 1.66446652]$ (accounting for $> 98.79\%$ of $S_{\trk}$).
+\end{remark}
+
+% ============================================================================
+\section{Staggered Kitaev Majorana $\Z_2$ Invariants and Kasteleyn Dimers}
+\label{sec:kitaev}
+% ============================================================================
+
+For a $2n \times 2n$ skew-symmetric integer matrix $A = -A^\top \in \Z^{2n \times 2n}$, the Pfaffian $\Pf(A) \in \Z$ satisfies $\Pf(A)^2 = \det(A)$. Using fraction-free integer Bareiss $2\times 2$ block elimination (dividing by the exact previous $2\times 2$ pivot at each step~\cite{Bareiss68}), $\Pf(A)$ is evaluated directly over $\Z$ without coefficient blow-up or rounding, and checked against the independent integer Bareiss determinant identity $\Pf(A)^2 = \det(A)$. Applying this elimination to Kitaev's $\Z_2$ Pfaffian formula~\cite{Kitaev01} near narrow bulk gaps yields exact integer topological signs together with boundary-condition-specific $LDL^\top$ stability radii.
+
+\begin{theorem}[Kitaev $\Z_2$ invariant and boundary-condition stability radii]
+\label{thm:kitaev}
+On the period-$2$ staggered Bogoliubov--de~Gennes (BdG) Majorana chains with hopping $t = 1$, $p$-wave pairing $\Delta = 1$, chemical potentials $\mu_j = \bar{\mu} + (-1)^j 10^{-4}$ ($j = 0, \dots, L - 1$), periodic ($k = 0$, boundary sign $s_{L-1} = +1$) and antiperiodic ($k = \pi$, $s_{L-1} = -1$) boundary conditions, skew-symmetric $2L \times 2L$ Majorana matrix $B_{\mathrm{bc}}$ with nonzero upper entries $(B_{\mathrm{bc}})_{2j,2j+1} = -\mu_j$, $(B_{\mathrm{bc}})_{2j+1,2j_+} = s_j(t+\Delta)$, and $(B_{\mathrm{bc}})_{2j,2j_++1} = s_j(-t+\Delta)$ ($j_+ = (j+1)\bmod L$, $s_j = 1$ for $j < L-1$), and lengths $L \in \{16, 32, 64\}$ (matrix dimensions $2L \in \{32, 64, 128\}$) tuned to bulk gap scale $2 \times 10^{-4}$:
+\begin{enumerate}[label=(\roman*)]
+  \item The Kitaev invariant $\mathcal{M} = \operatorname{sgn}(\Pf(B_0)\Pf(B_\pi))$ evaluates over $\Z$ to $\mathcal{M} = -1$ (topological, $\bar{\mu} = 1.9998$) versus $+1$ (trivial, $\bar{\mu} = 2.0002$), with integer Pfaffian bit-lengths reaching $908$ and $916$ bits at $L = 64$, and $\Pf^2 = \det$ verified directly at $L \in \{4, 16\}$.
+  \item Exact $LDL^\top$ verification of $B_{\mathrm{bc}}^\top B_{\mathrm{bc}} - r_{\mathrm{bc}}^2 I \succ 0$ separates periodic ($k=0$) and antiperiodic ($k=\pi$) stability radii strictly via $r_{k=\pi}^{\mathrm{lo}} / r_{k=0}^{\mathrm{hi}}$: at $L = 16$, $r_{k=0} \in [0.00019995,\, 0.00020020]$ versus $r_{k=\pi} \ge 0.39160156$ (separation $> 1956\times$); at $L = 32$, $r_{k=0} \in [0.00019921,\, 0.00020313]$ versus $r_{k=\pi} \ge 0.18750000$ (separation $> 923\times$). This separation is matched by an explicit $\delta\mu = +4\times 10^{-4}$ phase-flip witness ($\mathcal{M}: -1 \to +1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Clearing the denominator $10^4$ places $10^4 B_{\mathrm{bc}} \in \Z^{2L\times 2L}$, where integer Bareiss $2\times 2$ block elimination computes $\Pf(10^4 B_{\mathrm{bc}}) \in \Z$ exactly and establishes~(i). For~(ii), strict positive definiteness $B_{\mathrm{bc}}^\top B_{\mathrm{bc}} \succ r^2 I$ is equivalent to $\sigma_{\min}(B_{\mathrm{bc}}) > r$; thus for any real skew-symmetric perturbation $\delta B$ with $\|\delta B\|_2 \le r$ and every $\tau \in [0, 1]$, $\sigma_{\min}(B_{\mathrm{bc}} + \tau\,\delta B) \ge \sigma_{\min}(B_{\mathrm{bc}}) - r > 0$, so $\Pf(B_{\mathrm{bc}} + \tau\,\delta B) \ne 0$ along the entire segment and $\operatorname{sgn}(\Pf(B_{\mathrm{bc}} + \delta B)) = \operatorname{sgn}(\Pf(B_{\mathrm{bc}}))$.
+\end{proof}
+
+\begin{remark}[Kasteleyn--Temperley--Fisher validation on planar hydrocarbons]
+\label{rem:kasteleyn}
+As an independent combinatorial check on the integer Bareiss Pfaffian routine and its $\Pf(K)^2 = \det(K)$ identity, constructing explicit Kasteleyn orientations~\cite{Kasteleyn61,TemperleyFisher61} with odd clockwise parity on every bounded hexagonal face reproduces the classical Kekul\'e perfect-matching counts $|\Pf(K)|$ for Benzene ($\mathrm{C}_6\mathrm{H}_6$, $6$ edges: $2$), Naphthalene ($\mathrm{C}_{10}\mathrm{H}_8$, $11$ edges: $3$), Pyrene ($\mathrm{C}_{16}\mathrm{H}_{10}$, $19$ edges: $6$), and Coronene ($\mathrm{C}_{24}\mathrm{H}_{12}$, $30$ edges: $20$), while rejecting any reversed orientation edge deterministically.
+\end{remark}
+
+% ============================================================================
+\section{Boundary-Driven Fourier Heat Conduction in KMP / SSEP Chains}
+\label{sec:kmp}
+% ============================================================================
+
+Consider the $N$-site Kipnis--Marchioro--Presutti (KMP)~\cite{KMP82} / symmetric simple exclusion (SSEP)~\cite{Derrida07} chain coupled at sites $1$ and $N$ to thermal reservoirs at temperatures $T_L = \frac{7}{3}$ and $T_R = \frac{1}{5}$. The stationary energy profile $T = (T_1, \dots, T_N)^\top$ solves the discrete Dirichlet Laplacian system $A_N T = b$ with $A_N = \operatorname{tridiag}(-1, 2, -1) \in \Z^{N \times N}$, $b = (T_L, 0, \dots, 0, T_R)^\top$, and relaxation generator $L_N = -\frac{1}{2} A_N$.
+
+For any candidate shift $\lambda = p/q \in \Q$ ($q \ge 1$), the scaled matrix $M = q A_N - p I$ has leading principal minors obeying the division-free Sturm--Bareiss recurrence~\cite{Sturm1835}
+\begin{equation}\label{eq:sturm-kmp}
+  D_0 = 1, \qquad D_1 = 2q - p, \qquad D_k = (2q - p) D_{k-1} - q^2 D_{k-2} \quad (2 \le k \le N).
+\end{equation}
+By Sylvester's criterion over $\Z$, $D_k > 0$ for all $1 \le k \le N$ if and only if $\lambda_1(A_N) > p/q$, while any sign change proves $\lambda_1(A_N) < p/q$. While the linear profile, conductivity $\kappa = \frac{1}{2}$, and trigonometric eigenvalues are classical, this $\pi$-free integer Sturm--Bareiss test pairs directly with universal all-$N \ge 1$ algebraic Barta~\cite{Barta37} and Rayleigh enclosures.
+
+\begin{theorem}[Fourier conductivity, universal all-$N$ bounds, and $10^{-30}$ gap enclosures]
+\label{thm:kmp}
+For every chain length $N \ge 1$ with boundary temperatures $T_L = \frac{7}{3}$ and $T_R = \frac{1}{5}$:
+\begin{enumerate}[label=(\roman*)]
+  \item The stationary temperature profile is exactly linear ($A_N T - b = 0$ identically over $\Q$), carrying exact heat current $J_N = \frac{1}{2}\frac{T_L - T_R}{N + 1} = \frac{16}{15(N+1)}$ and normal Fourier thermal conductivity $\kappa = \frac{J_N (N+1)}{T_L - T_R} = \frac{1}{2} = O(1)$.
+  \item The rescaled spectral gap $(N+1)^2 \Delta_N = \frac{1}{2}(N+1)^2 \lambda_1(A_N)$ satisfies the universal $\pi$-free algebraic Barta~\cite{Barta37} and Rayleigh bounds
+  \[
+    \frac{24(N+1)^2}{5(N+1)^2 + 4} \;\le\; (N+1)^2 \Delta_N \;\le\; \frac{5(N+1)^2}{(N+1)^2 + 1}
+  \]
+  for \emph{all} $N \ge 1$, verified at $N \in \{8, 16, 32, 64, 128\}$ against both $10^{-6}$ and $10^{-30}$ Sturm--Bareiss brackets over $\Z$ via~\eqref{eq:sturm-kmp}:
+  \begin{center}
+  {\normalfont\scriptsize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rlll@{}}
+  \toprule
+  $N$ & $J_N$ & Barta / Rayleigh & Exact $10^{-30}$ Sturm--Bareiss bracket for $(N+1)^2 \Delta_N$ \\
+  \midrule
+  $8$ & $16/135$ & $[1944/409,\, 405/82]$ & $\begin{array}{@{}l@{}} [4.884897716341420891617148536696,\\ \phantom{[}4.884897716341420891617148536697] \end{array}$ \\[6pt]
+  $16$ & $16/255$ & $[2312/483,\, 289/58]$ & $\begin{array}{@{}l@{}} [4.920774191352386076516783836847,\\ \phantom{[}4.920774191352386076516783836848] \end{array}$ \\[6pt]
+  $32$ & $16/495$ & $[26136/5449,\, 1089/218]$ & $\begin{array}{@{}l@{}} [4.931076317910865453107998849505,\\ \phantom{[}4.931076317910865453107998849506] \end{array}$ \\[6pt]
+  $64$ & $16/975$ & $[33800/7043,\, 21125/4226]$ & $\begin{array}{@{}l@{}} [4.933841633420164615790231780450,\\ \phantom{[}4.933841633420164615790231780451] \end{array}$ \\[6pt]
+  $128$ & $16/1935$ & $[399384/83209,\, 83205/16642]$ & $\begin{array}{@{}l@{}} [4.934558307035399106211327833170,\\ \phantom{[}4.934558307035399106211327833171] \end{array}$ \\
+  \bottomrule
+  \end{tabular}
+  }
+  \end{center}
+  Each $10^{-30}$ bracket refines the corresponding $10^{-6}$ enclosure (e.g.\ $[4.934558, 4.934559]$ at $N=128$) and increases monotonically toward the continuum limit $\pi^2 / 2 \approx 4.934802$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Setting $T_k = T_L - \frac{k}{N+1}(T_L - T_R)$ cancels $A_N T - b = 0$ identically and yields~(i). For~(ii), set $u_k := k(N+1-k) > 0$ ($1 \le k \le N$, $u_0 = u_{N+1} = 0$) and $w_k := ((N+1)^2 + 1)u_k + u_k^2 > 0$. Direct second-difference expansion gives $(A_N u)_k = 2$ and $(A_N w)_k = 12 u_k$, whence $\langle u, A_N u\rangle / \langle u, u\rangle = 10/((N+1)^2 + 1)$ yields the Rayleigh upper bound, while $u_k \le (N+1)^2/4$ implies $(A_N w)_k / w_k \ge 48/(5(N+1)^2 + 4)$ for every $k$, giving the Barta lower bound $\lambda_1(A_N) \ge \min_k (A_N w)_k / w_k$ because $A_N$ is an irreducible Stieltjes matrix. Multiplying by $\frac{1}{2}(N+1)^2$ gives both universal bounds, and~\eqref{eq:sturm-kmp} encloses the finite-$N$ gaps to $10^{-30}$.
+\end{proof}
+
+% ============================================================================
+\section{Chemical Reaction Networks and Continuous-Wavenumber Turing Instability}
+\label{sec:crn}
+% ============================================================================
+
+For a reaction--diffusion system~\cite{Turing52} $\partial_t u = f(u) + D \Delta u$ linearized about a homogeneous steady state with Jacobian $J$, the dispersion matrix at squared wavenumber $q := k^2 \in [0, \infty)$ is $M(q) = J - q D$. Rather than sampling $q$ on a finite grid (which can overlook narrow Turing instability bands), we establish stability or instability across the \emph{entire} continuous half-line $q \in [0, \infty)$ simultaneously via Routh--Hurwitz polynomials and explicit sum-of-squares (SOS) decompositions over $\Q[q]$.
+
+\begin{theorem}[Zero-grid continuous-$k$ Turing, non-oscillation, and discrete-mode bounds]
+\label{thm:crn}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Schnakenberg reaction--diffusion model~\cite{Schnakenberg79} ($a = \frac{1}{10}, b = \frac{9}{10}, D_u = 1$):} The homogeneous steady state is strictly stable ($\Tr J = -\frac{1}{5} < 0$, $\det J = 1 > 0$). Exact bisection over $\Q$ encloses the critical diffusion ratio $d_c = D_v / D_u$ to width $< 10^{-12}$ by
+  \[
+    d_c \;\in\; \Bigl[\,\frac{2141906864453}{250000000000},\; \frac{68541019662497}{8000000000000}\,\Bigr] \;=\; [8.567627457812,\; 8.567627457812125],
+  \]
+  where at $d_{\mathrm{lo}}$ an exact SOS identity over $\Q[q]$ proves $\det M(q) > 0$ for \emph{all} $q \in [0, \infty)$, while at $d_{\mathrm{hi}}$ the explicit wavenumber $q^* = \frac{117082039324994}{342705098312485} \in \Q$ exhibits $\det M(q^*) < 0$. Extending the same discriminant test ($4d > (1 - \frac{4}{5}d)^2$ at the lower endpoint, paired with an explicit $q^* \in \Q_{>0}$ giving negative quadratic value at the upper endpoint) sharpens the continuous-$q$ crossing to width $10^{-30}$:
+  \[
+    d_c \;\in\; [8.567627457812105680767200628871,\; 8.567627457812105680767200628872].
+  \]
+  \item \emph{$3$-species Oregonator-type Jacobian benchmark~\cite{FieldKorosNoyes72}:} On the fixed linearization
+  \[
+    J_{\mathrm{Or}} \;=\; \begin{pmatrix} 1 & -2 & 1/2 \\ 3 & -3 & 0 \\ 1 & 0 & -2 \end{pmatrix} \;\in\; M_3(\Q)
+  \]
+  (linear Jacobian benchmark without nonlinear ODE integration) with $D = \operatorname{diag}(1, d_y, 1)$, the homogeneous characteristic coefficients $(a_1, a_2, a_3) = (4, \frac{13}{2}, \frac{9}{2})$ satisfy the Hurwitz minor $H_2 = a_1 a_2 - a_3 = \frac{43}{2} > 0$. At $d_y = 2$, strictly positive polynomial coefficients in $q \ge 0$ prove all-$q$ Hurwitz stability ($a_1(q), a_2(q), a_3(q), H_2(q) > 0$ for all $q \in [0, \infty)$); at $d_y = 25$, $q^* = \frac{1}{2}$ yields $a_3(q^*) = -\frac{97}{8} < 0$, exhibiting a real unstable Turing mode.
+  \item \emph{Reversible Schl\"ogl-type Jacobian benchmark~\cite{Schlogl72}:} On the fixed $2\times 2$ linearization
+  \[
+    J_{\mathrm{Sch}} \;=\; \begin{pmatrix} -7/2 & 3/2 \\ 2 & -5/2 \end{pmatrix} \;\in\; M_2(\Q),
+  \]
+  exact trace $\Tr J_{\mathrm{Sch}} = -6 < 0$, determinant $\det J_{\mathrm{Sch}} = \frac{23}{4} > 0$, and discriminant $\Delta = (\Tr J_{\mathrm{Sch}})^2 - 4\det J_{\mathrm{Sch}} = 13 > 0$ (so $0 < \Delta < (\Tr J_{\mathrm{Sch}})^2$) prove strictly real negative spectrum, excluding complex eigenvalues and Hopf oscillations identically.
+  \item \emph{Finite-domain discrete-mode quantization ($[0,L]$, continuum Neumann modes $q_m = (m\pi/L)^2$, $m \ge 1$):} Continuous-$k$ instability alone does not imply a finite-domain pattern. Defining the Schnakenberg dispersion quadratic $P_9(q) := \det M(q)\big|_{d=9} = 9q^2 - \frac{31}{5}q + 1$ and enclosing $\pi^2$ outwardly over $\Q$ proves that at $d = 9 > d_c$, \emph{all} discrete Neumann modes $m \ge 1$ are proved stable on $L = 4$ ($P_9(q_1) \ge 0.600066 > 0$), whereas $m = 1$ is strictly unstable on $L = 6$ ($P_9(q_1) \le -0.023313 < 0$). Similarly, at Oregonator $d_y = 25$, all discrete modes are proved Hurwitz-stable on $L = 2$, whereas $m = 1$ is strictly unstable on $L = 5$ ($a_3(q_1) \le -10.718803 < 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $\det M(q) = d q^2 - (\frac{4}{5}d - 1)q + 1$; completing the square at $d_{\mathrm{lo}}$ expresses $\det M(q)$ as a positive sum of squares over $\Q[q]$ (equivalent to $4d_{\mathrm{lo}} > (\frac{4}{5}d_{\mathrm{lo}} - 1)^2$), while direct evaluation at $q^* > 0$ proves $\det M(q^*) < 0$ at $d_{\mathrm{hi}}$. Parts~(ii)--(iii) follow by exact expansion of the characteristic polynomials $\det(\lambda I - M(q))$ and $H_2(q) = a_1(q)a_2(q) - a_3(q)$ over $\Q[q]$. For~(iv), monotonicity of $P_9(q)$ beyond its vertex $q = \frac{31}{90}$ and positivity of the shifted polynomials $a_3(q_1 + s), H_2(q_1 + s)$ ($s \ge 0$) transfer the $m = 1$ outward $\pi^2$-bracket check to all $m \ge 1$.
+\end{proof}
+
+% ============================================================================
+\section{Kinetic Theory: Exact Kac Spectral Gap and D2Q9 Boltzmann Viscosity}
+\label{sec:kinetic}
+% ============================================================================
+
+In kinetic gas theory, transport coefficients and relaxation rates arise as deflated eigenvalues and Schur complements of conservative collision operators restricted to the orthogonal complement of their hydrodynamic invariants.
+
+\begin{theorem}[Exact Kac $4$th-moment gap, D2Q9 viscosity, and BGK vs.\ MRT positivity]
+\label{thm:kinetic}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Kac $4$th-moment spectral gap~\cite{Kac56}:} Exact $2$-dimensional energy-shell deflation of the Kac master operator on the fourth-moment symmetric subspace yields the exact $4$th-moment eigenvalue
+  \[
+    \Delta_N^{(4)} \;=\; \frac{N + 2}{4(N - 1)} \;>\; \frac{1}{4}
+  \]
+  identically over $\Q$ across $N \in \{3, 4, 5, 6, 8, 12, 64, 1000\}$ ($\Delta_3^{(4)} = \frac{5}{8}$, $\Delta_4^{(4)} = \frac{1}{2}$, $\Delta_5^{(4)} = \frac{7}{16}$, $\Delta_6^{(4)} = \frac{2}{5}$, $\Delta_8^{(4)} = \frac{5}{14}$, $\Delta_{12}^{(4)} = \frac{7}{22}$, $\Delta_{64}^{(4)} = \frac{11}{42}$, $\Delta_{1000}^{(4)} = \frac{167}{666}$). Algebraically this finite subspace calculation provides an exact upper bound on the full $L^2(S^{N-1})$ spectral gap; equality with the full $L^2(S^{N-1})$ gap is the theorem of Carlen, Carvalho, and Loss~\cite{CarlenCarvalhoLoss03}.
+  \item \emph{Exact D2Q9 discrete-velocity lattice Boltzmann viscosity~\cite{BGK54,dHumieres02}:} On the $9\times 9$ D2Q9 collision operator $L$ over $\Q$ with lattice weights $w = (\frac{4}{9}, \frac{1}{9}, \dots, \frac{1}{9}, \frac{1}{36}, \dots, \frac{1}{36})$ and exact sound speed squared $c_s^2 = \frac{1}{3}$, all $36$ weighted moment orthogonalities hold identically over $\Q$ under $\langle u, v\rangle_w := \sum_{i=0}^8 w_i u_i v_i$, the hydrodynamic kernel $\mathcal{H} = \operatorname{span}\{1, c_x, c_y\}$ has exact dimension $3$, and on the $6$-dimensional non-hydrodynamic subspace $\mathcal{H}^\perp$ (with collision restriction $L_\perp$ and stress-flux projections $A_\perp, B_\perp$ of $c_x c_y$ and $c_x^2 - c_y^2$) the deflated transport Schur complement $T = B_\perp^\top (-L_\perp)^{-1} A_\perp$ proves the exact Chapman--Enskog kinematic shear viscosity $\nu = c_s^2 \tau_\nu = \frac{\tau_\nu}{3}$ (matching isotropic normal stress identically):
+  \begin{itemize}
+    \item BGK ($\tau_\nu = \frac{7}{5}$): exact continuous Chapman--Enskog $\nu = \frac{7}{15}$ and exact discrete LBM viscosity $\nu_{\mathrm{disc}} = \frac{1}{3}(\tau_\nu - \frac{1}{2}) = \frac{3}{10}$;
+    \item MRT ($\tau_\nu = \frac{9}{7}$): exact continuous Chapman--Enskog $\nu = \frac{3}{7}$ and exact discrete LBM viscosity $\nu_{\mathrm{disc}} = \frac{11}{42}$.
+  \end{itemize}
+  \item \emph{BGK positivity and nonlinear $H$-drop vs.\ MRT positivity refutation:} Denote pre- and post-collision discrete velocity distributions by $f = (f_0,\dots,f_8)^\top$ and $f^* = C f$, where $C \in M_9(\Q)$ is the exact density transition matrix. For BGK ($\omega = \frac{5}{7}$), exact arithmetic over $\Q$ verifies mass/momentum conservation, strict positivity, exact $\chi^2$ contraction $\frac{1}{6} \to \frac{2}{147}$, and strict drop of the nonlinear Boltzmann $H$-functional $H_B(f) = \sum_{i=0}^8 f_i \ln(f_i/w_i)$ (bracketed via outward series over $\Q$: $H_B \in [0.15403270, 0.15403271] \to [0.01308005, 0.01308006]$; equivalently, letting $D_f \in \Z_{>0}$ clear all denominators of $f_i, f_i^*$, strict monotonicity $H_B(f^*) < H_B(f)$ holds directly as the logarithm-free integer-power inequality $\prod_i (f_i^*/w_i)^{D_f f_i^*} < \prod_i (f_i/w_i)^{D_f f_i}$). In contrast, for the MRT parameters ($\tau_\nu = \frac{9}{7}, \tau_{\mathrm{bulk}} = \frac{11}{5}, \tau_q = \frac{4}{3}, \tau_e = \frac{5}{4}$), the exact density transition matrix $C$ has negative entry $C_{1,3} = -\frac{677}{3960}$, yielding a strictly positive pre-collision state with negative post-collision density $f_1^* = -\frac{6759263}{39600000} < 0$. This proves rigorously over $\Q$ that positive linear shear viscosity $\nu = \tau_\nu / 3$ does \emph{not} imply positivity preservation or a nonlinear $H$-theorem (cf.\ entropic lattice Boltzmann methods~\cite{KarlinFerranteOttinger99}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), restricting the Kac generator to the $2$-dimensional symmetric fourth-moment space $\operatorname{span}\{\sum_i v_i^4, \sum_{i<j} v_i^2 v_j^2\}$ yields a $2\times 2$ rational matrix with zero energy-shell eigenvalue and exact trace $(N+2)/(4(N-1))$. For~(ii), verifying $L\mathcal{H} = 0$ and solving the $6\times 6$ Gram system $-L_\perp y = A_\perp$ over $\Q$ yields $T_{xy}/c_s^2 = T_{nn}/(4c_s^2) = c_s^2 \tau_\nu$ identically. For~(iii), exact rational evaluation gives the BGK $\chi^2$ contraction $(1-\omega)^2 = \frac{4}{49}$, the $\operatorname{artanh}$ series enclosures for $H_B$, and the explicit negative MRT post-collision component $f_1^* = (C f)_1 < 0$.
+\end{proof}
+
+% ============================================================================
+\section{Discrete Axisymmetric Brill Waves in General Relativity}
+\label{sec:brill}
+% ============================================================================
+
+For time-symmetric ($K_{ij} = 0$) axisymmetric gravitational waves with Brill metric~\cite{Brill59,Eppley77,Holz93,Alcubierre00} $ds^2 = \psi^4\bigl(e^{2q}(d\rho^2 + dz^2) + \rho^2 d\phi^2\bigr)$ and localized seed profile $q(\rho, z) = A\,\rho^2 / (1 + \rho^2 + z^2)^3$, the conformal $3$-metric $\tilde{g}$ has scalar curvature $\tilde{R} = -2 e^{-2q}(q_{\rho\rho} + q_{zz})$ and Laplacian $\Delta_{\tilde{g}}\psi = e^{-2q}\bigl(\psi_{\rho\rho} + \frac{1}{\rho}\psi_\rho + \psi_{zz}\bigr)$, with exact $2$D Laplacian
+\begin{equation}\label{eq:brill-seed-lap}
+  q_{\rho\rho} + q_{zz} \;=\; A\,\frac{2 s^2 - 36 \rho^2 s + 48 \rho^2(\rho^2 + z^2)}{s^5},
+  \qquad s := 1 + \rho^2 + z^2,
+\end{equation}
+satisfying $\Delta_{\rho,z} q(0,0) = 2A$ and $\Delta_{\rho,z} q(1,0) = -\frac{1}{2}A$. Multiplying the Hamiltonian constraint $(-\Delta_{\tilde{g}} + \frac{1}{8}\tilde{R})\psi = 0$ by $e^{2q}$ cancels the transcendental exponential $e^{-2q}$ identically, leaving the linear elliptic Lichnerowicz equation
+\begin{equation}\label{eq:brill-lich}
+  L(A)\,\psi \;:=\; -\Bigl(\psi_{\rho\rho} + \frac{1}{\rho}\psi_\rho + \psi_{zz}\Bigr) - \frac{1}{4}\bigl(q_{\rho\rho} + q_{zz}\bigr)\psi \;=\; 0,
+  \qquad \psi = 1 + u \to 1 \text{ as } r \to \infty,
+\end{equation}
+which is purely affine in the wave amplitude $A$ ($L(A) = L(0) - A V$) on any finite-difference mesh. Consequently, on a discrete $5\times 5$ cylindrical quadrant grid ($[0, \frac{5}{2}]^2$, $h = \frac{1}{2}$), Sylvester $LDL^\top$ inertia---recorded as the eigenvalue-sign triple $(n_-, n_0, n_+)$ counting negative, zero, and positive eigenvalues---determines the sign of the lowest eigenvalue $\lambda_1(L(A))$ over $\Q$ at any amplitude $A \in \Q$: because $L(0) \succ 0$ and $L(A_{\mathrm{lo}}) \succ 0$, affine convexity $A_{\mathrm{lo}} L(A) = (A_{\mathrm{lo}} - A) L(0) + A L(A_{\mathrm{lo}})$ proves $L(A) \succ 0$ for every $0 \le A \le A_{\mathrm{lo}}$, while any single negative-direction witness $v^\top L(A_{\mathrm{hi}}) v < 0$ persists for all $A \ge A_{\mathrm{hi}}$ (bracketing the discrete threshold without selecting a real root).
+
+\begin{theorem}[Discrete axisymmetric Brill-wave stability, critical amplitude, and mesh diagnostic]
+\label{thm:brill}
+On the $5\times 5$ axisymmetric cylindrical quadrant discretization of~\eqref{eq:brill-seed-lap}--\eqref{eq:brill-lich} over $\Q$ (with exact exponential cancellation and outward-rounded decimal enclosures):
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Subcritical weak field ($A = 2$):} $L(2) \succ 0$ is strictly positive definite, the conformal factor satisfies $\psi \in [0.92415660,\; 0.99986364] > 0$ at every grid node ($0$ residual over $\Q$), and the discrete Brill quadratic energy satisfies $\langle u, L(2) u \rangle \in [0.00659161,\; 0.00659162] > 0$. On the enlarged $8\times 8$ box $[0, 4]^2$ ($h = \frac{1}{2}$), both $\langle u, L(2) u \rangle \in [0.00660621,\; 0.00660622]$ and the raw discrete ADM boundary flux $\in [0.00492008,\; 0.00492009]$ are strictly positive.
+  \item \emph{Supercritical strong field ($A = 200$):} Sylvester inertia shows $1$ strictly negative eigenvalue of $L(200)$.
+  \item \emph{Critical amplitude and $7\times 7$ mesh diagnostic:} Applying $28$ steps of Sylvester bisection brackets the $5\times 5$ discrete stability threshold to width $< 10^{-6}$:
+  \[
+    A_{\mathrm{crit}}^{5\times 5} \;\in\; [111.85158460,\; 111.85158535],
+  \]
+  while shifted Sylvester inertia on $L(A_{\mathrm{hi}}) - \frac{1}{4} I$ remains $(1, 0, 24)$, proving $\lambda_2(L(A_{\mathrm{hi}})) > \frac{1}{4} > 0$ across all $24$ positive directions. On the finer same-box $7\times 7$ grid ($[0, \frac{5}{2}]^2$, $h = \frac{5}{14}$), Sylvester bisection yields $A_{\mathrm{crit}}^{7\times 7} \in [75.8904,\; 75.8935]$. The resulting mesh shift $|A_{\mathrm{crit}}^{7\times 7} - A_{\mathrm{crit}}^{5\times 5}| \in [35.9580,\; 35.9612]$ dominates the algebraic bracket width by seven orders of magnitude, cleanly separating discrete-operator bounds from continuum discretization error.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct rational differentiation of $q(\rho,z) = A\rho^2/s^3$ yields~\eqref{eq:brill-seed-lap} identically. Since $L(0) \succ 0$ is the discrete cylindrical Dirichlet Laplacian (inertia $(0,0,25)$ on $5\times 5$) and $L(A) = L(0) - A V$ is affine in $A$, exact rational Gaussian elimination solves $L(2) u = \mathrm{rhs}$ with zero residual and proves~(i), while exact Sylvester $LDL^\top$ factorizations of $L(200)$, $L(A_{\mathrm{lo}})$, $L(A_{\mathrm{hi}})$, $L(A_{\mathrm{hi}}) - \frac{1}{4} I$, and the $7\times 7$ endpoint matrices prove~(ii)--(iii) by affine convexity.
+\end{proof}
+
+\begin{remark}[Extended discrete bisection and continuum scope boundary]
+\label{rem:brill-ext}
+Theorem~\ref{thm:brill} bounds the finite-difference discrete axisymmetric Brill operator over $\Q$. As an arithmetic stress test of the $5\times 5$ matrix alone, extending bisection from $28$ to $80$ steps refines its discrete threshold to $[111.851585090319002145116,\; 111.851585090319002145117]$ (verified by $LDL^\top$ inertia $(0,0,25)$ and $(1,0,24)$ at the endpoints), though physical convergence to the continuum Sobolev $H^1$ Lichnerowicz problem requires finer meshes and a rigorous finite-element discretization remainder beyond the scope of the present note.
+\end{remark}
+
+% ============================================================================
+\appendix
+\section{Reproducibility and Formal Verification}
+\label{app:verifiers}
+% ============================================================================
+
+All primary enclosures, algebraic identities, explicit finite-matrix entries ($H, X$, Kraus operators $K_k$, staggered BdG parameters, and reaction-network Jacobians), and negative tamper-rejection checks ($24/24$ deterministic rejections of corrupted invariants, inverted bounds, or non-CPTP inputs) in Sections~\ref{sec:casimir}--\ref{sec:brill} are reproduced directly by the standalone standard-library Python verification suite \texttt{verifiers/\allowbreak verify\_all\_\allowbreak eight\_\allowbreak physics.py} (zero floating-point operations, outputting JSON certificates \texttt{cert\_phys01..08.json} from which all primary printed decimals are outward-rounded). Specifically, the bundled suite replays Theorem~\ref{thm:casimir}(i), Theorem~\ref{thm:dpi}(i)--(iv), Theorem~\ref{thm:trk}(i) ($36$-step) and~(ii)--(iv) plus the certified $f_{01}$ remark, Theorem~\ref{thm:kitaev}, Remark~\ref{rem:kasteleyn}, Theorem~\ref{thm:kmp} ($10^{-6}$ brackets), Theorem~\ref{thm:crn}(i) ($10^{-12}$ bracket) and~(ii)--(iv), Theorem~\ref{thm:kinetic}, and Theorem~\ref{thm:brill}. Higher-precision stress-test enclosures reported in the text (Remark~\ref{rem:dpi-30d} $10^{-30}$ DPI, Theorem~\ref{thm:trk}(i) $112$-step CAS, Theorem~\ref{thm:kmp} $10^{-30}$ KMP, Theorem~\ref{thm:crn}(i) $10^{-30}$ Schnakenberg, and Remark~\ref{rem:brill-ext} $80$-step Brill bisection) run the identical rational matrices with increased bisection or series orders; the extended multipole and Helium dispersion runs (Theorem~\ref{thm:casimir}(ii)--(iii), where the order-$72$ construction has also been independently replayed at width $1.93943087\times 10^{-23}\,\mathrm{a.u.}$, and Proposition~\ref{prop:casimir-transfers}) reside in the companion monographs and extended certificate archives. Core positivity guards, multi-channel positive product transfer lemmas, and the cylindrical Brill Laplacian identity~\eqref{eq:brill-seed-lap} of Sections~\ref{sec:casimir} and~\ref{sec:brill} are formally verified in a standalone \texttt{Init}-only Lean~4.34.1 module (\texttt{paper06\_\allowbreak transfer\_\allowbreak and\_\allowbreak brill\_core.lean}, $28$ public theorems). Full indexes and SHA-256 digests appear in the companion repository manifest.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Alcubierre00}
+M.~Alcubierre, G.~Allen, B.~Br\"ugmann, G.~Lanfermann, E.~Seidel, W.-M.~Suen, and M.~Tobias,
+\emph{Gravitational collapse of gravitational waves in 3D numerical relativity},
+Phys.\ Rev.\ D 61 (2000), 041501, doi:10.1103/PhysRevD.61.041501.
+
+\bibitem{AxilrodTeller43}
+B.~M.~Axilrod and E.~Teller,
+\emph{Interaction of the van der Waals type between three atoms},
+J.\ Chem.\ Phys.\ 11 (1943), 299--300, doi:10.1063/1.1723844.
+
+\bibitem{Bareiss68}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ 22 (1968), 565--578.
+
+\bibitem{Barta37}
+J.~Barta,
+\emph{Sur la vibration fondamentale d'une membrane},
+C.\ R.\ Acad.\ Sci.\ Paris 204 (1937), 472--474.
+
+\bibitem{BGK54}
+P.~L.~Bhatnagar, E.~P.~Gross, and M.~Krook,
+\emph{A model for collision processes in gases. I. Small amplitude processes in charged and neutral one-component systems},
+Phys.\ Rev.\ 94 (1954), 511--525, doi:10.1103/PhysRev.94.511.
+
+\bibitem{BishopPipin93}
+D.~M.~Bishop and J.~Pipin,
+\emph{Dipole, quadrupole, octupole, and dipole-octupole polarizabilities at real and imaginary frequencies for $\mathrm{H}$, $\mathrm{He}$, and $\mathrm{H}_2$ and the dispersion-energy coefficients for interactions between them},
+Int.\ J.\ Quantum Chem.\ 45 (1993), 349--361, doi:10.1002/qua.560450403.
+
+\bibitem{Brill59}
+D.~R.~Brill,
+\emph{On the positive definite mass of the Bondi--Weber--Wheeler time-symmetric gravitational waves},
+Ann.\ Physics 7 (1959), 466--483.
+
+\bibitem{CarlenCarvalhoLoss03}
+E.~A.~Carlen, M.~C.~Carvalho, and M.~Loss,
+\emph{Determination of the spectral gap for Kac's master equation and related stochastic evolution},
+Acta Math.\ 191 (2003), 1--54, doi:10.1007/BF02392695.
+
+\bibitem{CasimirPolder48}
+H.~B.~G.~Casimir and D.~Polder,
+\emph{The influence of retardation on the London--van der Waals forces},
+Phys.\ Rev.\ 73 (1948), 360--372, doi:10.1103/PhysRev.73.360.
+
+\bibitem{DalgarnoLewis55}
+A.~Dalgarno and J.~T.~Lewis,
+\emph{The exact calculation of long-range forces between atoms by perturbation theory},
+Proc.\ Roy.\ Soc.\ London Ser.\ A 233 (1955), 70--74.
+
+\bibitem{DavisKahan70}
+C.~Davis and W.~M.~Kahan,
+\emph{The rotation of eigenvectors by a perturbation. III},
+SIAM J.\ Numer.\ Anal.\ 7 (1970), 1--46, doi:10.1137/0707001.
+
+\bibitem{Derrida07}
+B.~Derrida,
+\emph{Non-equilibrium steady states: fluctuations and large deviations of the density and of the current},
+J.\ Stat.\ Mech.\ Theory Exp.\ (2007), P07023, doi:10.1088/1742-5468/2007/07/P07023.
+
+\bibitem{dHumieres02}
+D.~d'Humi\`eres,
+\emph{Multiple-relaxation-time lattice Boltzmann models in three dimensions},
+Philos.\ Trans.\ R.\ Soc.\ Lond.\ A 360 (2002), 437--451, doi:10.1098/rsta.2001.0955.
+
+\bibitem{Eppley77}
+K.~Eppley,
+\emph{Evolution of time-symmetric gravitational waves: initial data and apparent horizons},
+Phys.\ Rev.\ D 16 (1977), 1609--1614, doi:10.1103/PhysRevD.16.1609.
+
+\bibitem{FawziRenner15}
+O.~Fawzi and R.~Renner,
+\emph{Quantum conditional mutual information and approximate Markov chains},
+Commun.\ Math.\ Phys.\ 340 (2015), 575--611, doi:10.1007/s00220-015-2466-x.
+
+\bibitem{FieldKorosNoyes72}
+R.~J.~Field, E.~K\"or\"os, and R.~M.~Noyes,
+\emph{Oscillations in chemical systems. II. Thorough analysis of temporal oscillation in the bromate--cerium--malonic acid system},
+J.\ Am.\ Chem.\ Soc.\ 94 (1972), 8649--8664, doi:10.1021/ja00780a001.
+
+\bibitem{Holz93}
+D.~E.~Holz, W.~A.~Miller, M.~Wakano, and J.~A.~Wheeler,
+\emph{Coalescence of primal gravity waves to make cosmological mass without matter},
+in \emph{Directions in General Relativity}, Vol.~2 (B.~L.~Hu and T.~A.~Jacobson, eds.), Cambridge Univ.\ Press, 1993, pp.~339--359.
+
+\bibitem{Kac56}
+M.~Kac,
+\emph{Foundations of kinetic theory},
+Proc.\ Third Berkeley Symp.\ Math.\ Statist.\ Probab.\ 3 (1956), 171--197.
+
+\bibitem{KarlinFerranteOttinger99}
+I.~V.~Karlin, A.~Ferrante, and H.~C.~\"Ottinger,
+\emph{Perfect entropy functions of the lattice Boltzmann method},
+Europhys.\ Lett.\ 47 (1999), 182--188, doi:10.1209/epl/i1999-00370-1.
+
+\bibitem{Kasteleyn61}
+P.~W.~Kasteleyn,
+\emph{The statistics of dimers on a lattice},
+Physica 27 (1961), 1209--1225.
+
+\bibitem{Kato49}
+T.~Kato,
+\emph{On the upper and lower bounds of eigenvalues},
+J.\ Phys.\ Soc.\ Jpn.\ 4 (1949), 334--339, doi:10.1143/JPSJ.4.334.
+
+\bibitem{KMP82}
+C.~Kipnis, C.~Marchioro, and E.~Presutti,
+\emph{Heat flow in an exactly solvable model},
+J.\ Statist.\ Phys.\ 27 (1982), 65--74.
+
+\bibitem{Kitaev01}
+A.~Yu.~Kitaev,
+\emph{Unpaired Majorana fermions in quantum wires},
+Phys.-Usp.\ 44 (2001), 131--136.
+
+\bibitem{Kuhn25}
+W.~Kuhn,
+\emph{\"Uber die Gesamtst\"arke der von einem Zustande ausgehenden Absorptionslinien},
+Z.\ Phys.\ 33 (1925), 408--412, doi:10.1007/BF01328322.
+
+\bibitem{Lehmann49}
+N.~J.~Lehmann,
+\emph{Beitr\"age zur numerischen L\"osung linearer Eigenwertprobleme. I, II},
+Z.\ Angew.\ Math.\ Mech.\ 29 (1949), 341--356; 30 (1950), 1--16.
+
+\bibitem{Lindblad75}
+G.~Lindblad,
+\emph{Completely positive maps and entropy inequalities},
+Commun.\ Math.\ Phys.\ 40 (1975), 147--151, doi:10.1007/BF01609396.
+
+\bibitem{LuyckxPRA79}
+R.~Luyckx, F.~Delbaen, Ph.~Coulon, and H.~N.~W.~Lekkerkerker,
+\emph{New bounds for Van der Waals coefficients},
+Phys.\ Rev.\ A 19 (1979), no.~1, 324--331, doi:10.1103/PhysRevA.19.324.
+
+\bibitem{LuyckxJCP79}
+R.~Luyckx, Ph.~Coulon, and H.~N.~W.~Lekkerkerker,
+\emph{Sum rule expressions for bounds on van der Waals coefficients},
+J.\ Chem.\ Phys.\ 71 (1979), no.~11, 4734--4736, doi:10.1063/1.438258.
+
+\bibitem{Petz86}
+D.~Petz,
+\emph{Sufficient subalgebras and the relative entropy of states of a von Neumann algebra},
+Commun.\ Math.\ Phys.\ 105 (1986), 123--131, doi:10.1007/BF01212345.
+
+\bibitem{Petz88}
+D.~Petz,
+\emph{Sufficiency of channels over von Neumann algebras},
+Q.\ J.\ Math.\ 39 (1988), 97--108, doi:10.1093/qmath/39.1.97.
+
+\bibitem{Puchalski16}
+M.~Puchalski, K.~Piszczatowski, J.~Komasa, B.~Jeziorski, and K.~Szalewicz,
+\emph{Theoretical determination of the polarizability dispersion and the refractive index of helium},
+Phys.\ Rev.\ A 93 (2016), 032515, doi:10.1103/PhysRevA.93.032515.
+
+\bibitem{ReicheThomas25}
+F.~Reiche and W.~Thomas,
+\emph{\"Uber die Zahl der Dispersionselektronen, die einem station\"aren Zustand zugeordnet sind},
+Z.\ Phys.\ 34 (1925), 510--525, doi:10.1007/BF01328494.
+
+\bibitem{Schlogl72}
+F.~Schl\"ogl,
+\emph{Chemical reaction models for non-equilibrium phase transitions},
+Z.\ Phys.\ 253 (1972), 147--161, doi:10.1007/BF01379769.
+
+\bibitem{Schnakenberg79}
+J.~Schnakenberg,
+\emph{Simple chemical reaction systems with limit cycle behaviour},
+J.\ Theor.\ Biol.\ 81 (1979), 389--400.
+
+\bibitem{Sturm1835}
+J.~C.~F.~Sturm,
+\emph{M\'emoire sur la r\'esolution des \'equations num\'eriques},
+M\'em.\ Pr\'es.\ Divers Savants Acad.\ R.\ Sci.\ Inst.\ France 6 (1835), 271--318.
+
+\bibitem{SutterTomamichelHarrow16}
+D.~Sutter, M.~Tomamichel, and A.~W.~Harrow,
+\emph{Strengthened monotonicity of relative entropy via pinched Petz recovery map},
+IEEE Trans.\ Inform.\ Theory 62 (2016), 2907--2913, doi:10.1109/TIT.2016.2545680.
+
+\bibitem{TemperleyFisher61}
+H.~N.~V.~Temperley and M.~E.~Fisher,
+\emph{Dimer problem in statistical mechanics---an exact result},
+Philos.\ Mag.\ 6 (1961), 1061--1063, doi:10.1080/14786436108243366.
+
+\bibitem{Temple28}
+G.~Temple,
+\emph{The theory of Rayleigh's principle as applied to continuous systems},
+Proc.\ R.\ Soc.\ Lond.\ A 119 (1928), 276--293, doi:10.1098/rspa.1928.0098.
+
+\bibitem{Thomas25}
+W.~Thomas,
+\emph{\"Uber die Zahl der Dispersionselektronen, die einem station\"aren Zustande zugeordnet sind (Vorl\"aufige Mitteilung)},
+Naturwissenschaften 13 (1925), 627, doi:10.1007/BF01558908.
+
+\bibitem{Turing52}
+A.~M.~Turing,
+\emph{The chemical basis of morphogenesis},
+Philos.\ Trans.\ R.\ Soc.\ Lond.\ B 237 (1952), 37--72, doi:10.1098/rstb.1952.0012.
+
+\bibitem{Uhlmann77}
+A.~Uhlmann,
+\emph{Relative entropy and the Wigner--Yanase--Dyson--Lieb concavity in an interpolation theory},
+Commun.\ Math.\ Phys.\ 54 (1977), 21--32, doi:10.1007/BF01609834.
+
+\bibitem{Umegaki62}
+H.~Umegaki,
+\emph{Conditional expectation in an operator algebra, IV (entropy and information)},
+K\=odai Math.\ Sem.\ Rep.\ 14 (1962), 59--85.
+
+\bibitem{Weyl12}
+H.~Weyl,
+\emph{Das asymptotische Verteilungsgesetz der Eigenwerte linearer partieller Differentialgleichungen (mit einer Anwendung auf die Theorie der Hohlraumstrahlung)},
+Math.\ Ann.\ 71 (1912), 441--479, doi:10.1007/BF01456804.
+
+\bibitem{XuFang2026ChannelEntropy}
+Y.~Xu and K.~Fang,
+\emph{Finite attainment and efficient computation of regularized quantum channel relative entropy},
+arXiv:2611.02425v2 (2026).
+
+\bibitem{YanBabbDalgarnoDrake96}
+Z.-C.~Yan, J.~F.~Babb, A.~Dalgarno, and G.~W.~F.~Drake,
+\emph{Variational calculations of dispersion coefficients for interactions among $\mathrm{H}$, $\mathrm{He}$, and $\mathrm{Li}$ atoms},
+Phys.\ Rev.\ A 54 (1996), 2824--2833, doi:10.1103/PhysRevA.54.2824.
+
+\end{thebibliography}
+
+\end{document}

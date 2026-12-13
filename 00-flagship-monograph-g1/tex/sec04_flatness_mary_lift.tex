@@ -1,0 +1,589 @@
+% ==============================================================================
+% Section 4: Fourier-Free Flatness Overlap, Linear-Rank M-ary Lifting, and
+%            Universal-Lift Convex Regimes
+% ==============================================================================
+
+\section{Fourier-Free Flatness Overlap, Linear-Rank $M$-ary Lifting, and Universal-Lift Convex Regimes}
+\label{sec:flatness-lift}
+
+Proposition~\ref{prop:w2a} and Theorem~\ref{thm:poly-grid-snapping} produce a distribution $X$ supported on $A \subset \mathbb{Z}$ with polynomial entropy growth $\mathbb{H}_{\mathbb{Q}}(n X) - \mathbb{H}_{\mathbb{Q}}(X) \le 6 k \operatorname{bitlen}(n)$ for all $n \le N_{\max}/2$ and anchor distance $d_{\mathbb{Q}}[X; U_A] \le 40 k \operatorname{bitlen}(N_{\max})$. In Raghavan's proof~\cite{Raghavan26} (Section~4 and Appendix~B), passing from $X$ to a convex progression proceeds through Fourier analysis and Sanders's Bohr-to-convex-progression lemma~\cite[Proposition~9.2]{Sanders13}, incurring an ambient dimension of $O(k \log k)$.
+
+In this section we eliminate Fourier analysis and Bohr sets from the lifting step while reducing the lattice dimension from $O(k \log k)$ to strictly linear $d' < 1050 k$. Two mechanisms drive this reduction: a minus-sign flatness convolution $W := \ell' X - U_A$ (powered by an algebraic Pinsker inequality and a Bernoulli flatness bound) extracting $|H X_0| < M^r |X_0|$ for a dense symmetric core $X_0 = S - S \subset A - A$; and an $M$-ary universal Freiman-$H$ lattice lift $\pi : X_0 \hookrightarrow \Lambda := \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors} \cong \mathbb{Z}^{d'}$ at polynomial base $M = \Theta(k)$ and order $H = O(k^2)$, which breaks the $\Omega(d \log d)$ binary-dissociation barrier and forces $d' \le r - 1 < 1050 k$. We then analyze the convex geometry of $Y = \pi(X_0) \subset \Lambda$, establishing sharp $2^{\Omega(r\log r)}$ convex-hull lower bounds alongside unconditional Fourier-free convex coverings across all bounded-quotient-diameter, independent-core, and dense-subset regimes.
+
+% ------------------------------------------------------------------------------
+\subsection{Algebraic Pinsker and Bernoulli Flatness}
+\label{subsec:pinsker-flatness}
+
+Classical proofs of Pinsker's inequality~\cite{Pinsker64,Csiszar67} rely on calculus for $(1 + u)\ln(1 + u) - u$, and standard entropy-overlap bounds rely on the real extremum $\max_{u \in [0, 1]} u \log_2(1/u) = 1/(e \ln 2)$. Both are replaced below by elementary algebraic inequalities derived solely from Lemma~\ref{lem:psi-amgm}.
+
+\begin{lemma}[Algebraic Pinsker Inequality]
+\label{lem:alg-pinsker}
+Let $p$ and $q$ be distributions on a finite set $\mathcal{X}$ with $\operatorname{supp}(p) \subseteq \operatorname{supp}(q)$, realized at common integer weight $M \in \mathbb{N}_{>0}$ with counts $c_x = M p_x$. Then
+\begin{equation}
+\label{eq:alg-pinsker}
+  \mathcal{K}_M(p \| q)^{-1} \;=\; \prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x}
+  \;\le\; \left(1 - \frac{\|p - q\|_1^2}{16}\right)^M.
+\end{equation}
+Consequently, if $\mathcal{K}_M(p \| q) \le 2^{M \varepsilon}$ for a rational $\varepsilon = a/b \in \mathbb{Q} \cap (0, 1]$ (meaning $\mathcal{K}_M(p\|q)^b \le 2^{M a}$), then
+\begin{equation}
+\label{eq:alg-pinsker-cor}
+  \|p - q\|_1^2 \;<\; 16\,\varepsilon.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $x \in \operatorname{supp}(p)$, $p_x > 0$ and $q_x > 0$, and direct expansion verifies the identity
+\[
+  \frac{q_x}{p_x} \;=\; \left(\frac{p_x + q_x}{2 p_x}\right)^2 \cdot \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right).
+\]
+Raising to the integer power $c_x = M p_x$, multiplying over $x \in \operatorname{supp}(p)$, and applying Lemma~\ref{lem:psi-amgm} separately to the two resulting products of $M$ positive terms yields
+\[
+  \prod_{x : c_x > 0} \left(\frac{p_x + q_x}{2 p_x}\right)^{2 c_x}
+  \;\le\; \left(\frac{1}{M} \sum_{x : c_x > 0} c_x \cdot \frac{p_x + q_x}{2 p_x}\right)^{2 M}
+  \;=\; \left(\frac{1}{2} \sum_{x : c_x > 0} (p_x + q_x)\right)^{2 M} \;\le\; 1,
+\]
+and
+\[
+  \prod_{x : c_x > 0} \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^{c_x}
+  \;\le\; \left(1 - \sum_{x : c_x > 0} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^M.
+\]
+Let $S_+ := \{x \in \operatorname{supp}(p) : p_x > q_x\}$. Since $\sum_x (p_x - q_x) = 0$, we have $\sum_{x \in S_+} (p_x - q_x) = \frac{1}{2}\|p - q\|_1$. On $S_+$, $p_x + q_x < 2 p_x$, hence $\frac{(p_x + q_x)^2}{p_x} < 4 p_x$. By Cauchy--Schwarz on $S_+$,
+\begin{align*}
+  \frac{\|p - q\|_1^2}{4}
+  \;=\; \left(\sum_{x \in S_+} (p_x - q_x)\right)^2
+  &\;\le\; \left(\sum_{x \in S_+} p_x \frac{(p_x - q_x)^2}{(p_x + q_x)^2}\right) \left(\sum_{x \in S_+} \frac{(p_x + q_x)^2}{p_x}\right) \\
+  &\;\le\; 4 \sum_{x \in S_+} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2,
+\end{align*}
+so $\sum_{x : c_x > 0} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2 \ge \frac{1}{16}\|p - q\|_1^2$ (with equality if $p = q$), proving~\eqref{eq:alg-pinsker}.
+
+For~\eqref{eq:alg-pinsker-cor}, set $t := \|p - q\|_1^2 / 16 \in \mathbb{Q} \cap [0, 1/4]$. By~\eqref{eq:alg-pinsker} and $\mathcal{K}_M(p\|q)^b \le 2^{M a}$, we have $2^{M a} (1 - t)^{M b} \ge 1$, hence $2^a (1 - t)^b \ge 1$. Suppose for contradiction that $t \ge \varepsilon = a/b$ ($1 \le a \le b$). Applying Lemma~\ref{lem:psi-amgm} to $a$ copies of $2(1 - t)$ and $b - a$ copies of $(1 - t)$ gives
+\begin{align*}
+  2^a (1 - t)^b
+  &\;=\; \bigl(2(1 - t)\bigr)^a (1 - t)^{b - a}
+  \;\le\; \left(\frac{2 a (1 - t) + (b - a)(1 - t)}{b}\right)^b \\
+  &\;=\; \left(\left(1 + \frac{a}{b}\right)(1 - t)\right)^b
+  \;\le\; (1 - t^2)^b \;<\; 1,
+\end{align*}
+a contradiction. Thus $t < \varepsilon$, i.e., $\|p - q\|_1^2 < 16 \varepsilon$.
+\end{proof}
+
+\begin{lemma}[Bernoulli Flatness and Overlap Transfer]
+\label{lem:bern-flatness}
+\begin{enumerate}
+  \item For all integers $1 \le a \le b \le M_0$,
+  \begin{equation}
+  \label{eq:bern-flatness}
+    \left(\frac{M_0}{a}\right)^a \;\le\; 4^b \left(\frac{M_0}{b}\right)^b.
+  \end{equation}
+  \item Let $W$ be a distribution on $\mathbb{Z}$ satisfying the pointwise flatness bound $p_W(z) \le 1/|A|$ for all $z \in \mathbb{Z}$, and let $Z \subset \mathbb{Z}$ be a finite nonempty set with $\|p_{W + U_Z} - p_W\|_1 \le \frac{1}{2}$, where $U_Z$ is uniform on $Z$ and independent of $W$. Let $M' = |A|\, M_0$ be any common integer denominator of $p_W$ and $p_{W + U_Z}$. Then either $|Z| < \frac{16}{9}|A|$, or
+  \begin{equation}
+  \label{eq:cleared-overlap}
+    \left(\frac{9 |Z|}{16 |A|}\right)^{3 M'} \;\le\; \left(4^{M'} \cdot \frac{\Psi_{M'}(W)}{|A|^{M'}}\right)^4.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By~\eqref{eq:bernoulli-ad} with $d = b - a \ge 0$ and the fact that $M_0 / b \ge 1$,
+\[
+  \left(\frac{M_0}{a}\right)^a \;=\; \left(1 + \frac{b - a}{a}\right)^a \left(\frac{M_0}{b}\right)^a \;\le\; 3^{b - a} \left(\frac{M_0}{b}\right)^a \;\le\; 4^b \left(\frac{M_0}{b}\right)^b.
+\]
+(Note that~\eqref{eq:bern-flatness} also holds at $a = 0$ under $0^0 := 1$.)
+
+(ii) Define $g(z) := \min(p_W(z), p_{W + U_Z}(z))$. Since $\sum_z |p_{W+U_Z}(z) - p_W(z)| = 2(1 - \sum_z g(z))$, the total overlap mass satisfies $s := \sum_z g(z) = 1 - \frac{1}{2}\|p_{W + U_Z} - p_W\|_1 \ge \frac{3}{4}$. Write $b_z := M' p_W(z) \in \mathbb{N}$ and $a_z := M' g(z) \in \mathbb{N}$, so $\sum_z b_z = M' = |A| M_0$, $S' := \sum_z a_z = s M' \ge \frac{3}{4} M'$, and $0 \le a_z \le b_z \le M_0$ for every $z$ (since $p_W(z) \le 1/|A| = M_0 / M'$). Define the normalized overlap distribution $\tilde{g}(z) := a_z / S'$.
+
+Multiplying~\eqref{eq:bern-flatness} over all $z \in \operatorname{supp}(W)$ gives
+\[
+  \prod_{z : a_z > 0} \left(\frac{M_0}{a_z}\right)^{a_z} \;\le\; \prod_{z : b_z > 0} 4^{b_z} \left(\frac{M_0}{b_z}\right)^{b_z} \;=\; 4^{M'} \cdot \frac{(M'/|A|)^{M'}}{\prod_{b_z > 0} b_z^{b_z}} \;=\; 4^{M'} \cdot \frac{\Psi_{M'}(W)}{|A|^{M'}}.
+\]
+Meanwhile, since $M_0 = M'/|A| = S'/(s|A|)$ and $s \le 1$, the left-hand side satisfies
+\[
+  \prod_{z : a_z > 0} \left(\frac{M_0}{a_z}\right)^{a_z} \;=\; \left(\frac{1}{s}\right)^{S'} \frac{\Psi_{S'}(\tilde{g})}{|A|^{S'}} \;\ge\; \frac{\Psi_{S'}(\tilde{g})}{|A|^{S'}}.
+\]
+Because $U_Z$ is uniform on $Z$, $p_{W + U_Z}(z) \le 1/|Z|$ for every $z$, while $p_{W + U_Z}(z) \ge g(z) = s \tilde{g}(z)$. Raising to the $S'$-th power and applying Lemma~\ref{lem:psi-amgm}(iii) (R\'enyi-$2$ bound) to $\tilde{g}$,
+\[
+  \frac{1}{|Z|^{S'}} \;\ge\; \left(\sum_z p_{W + U_Z}(z)^2\right)^{S'} \;\ge\; s^{2 S'} \|\tilde{g}\|_2^{2 S'} \;\ge\; s^{2 S'} \Psi_{S'}(\tilde{g})^{-1},
+\]
+so $(s^2 |Z| / |A|)^{S'} \le \Psi_{S'}(\tilde{g}) / |A|^{S'}$. If $|Z| \ge \frac{16}{9}|A|$, then $s^2 |Z| / |A| \ge \frac{9 |Z|}{16 |A|} \ge 1$; raising to the $4$-th power and using $4 S' \ge 3 M'$ yields
+\[
+  \left(\frac{9 |Z|}{16 |A|}\right)^{3 M'} \;\le\; \left(\frac{s^2 |Z|}{|A|}\right)^{4 S'} \;\le\; \left(\frac{\Psi_{S'}(\tilde{g})}{|A|^{S'}}\right)^4 \;\le\; \left(4^{M'} \cdot \frac{\Psi_{M'}(W)}{|A|^{M'}}\right)^4. \qedhere
+\]
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Minus-Sign Flatness Overlap and $M$-ary Growth for All $k \ge 1$}
+\label{subsec:minus-sign-flatness}
+
+Convolving the $\ell'$-fold sum $\ell' X$ with $-U_A$ plays two roles simultaneously. First, because $U_A$ is uniform on $A$, every point mass of $W := \ell' X - U_A$ is bounded above by $1/|A|$, allowing the type-likelihood $\Psi_{M'}(W)$ to be compared directly against $|A|^{M'}$ through Bernoulli flatness (Lemma~\ref{lem:bern-flatness}) without Plancherel's identity or characters. Second, matching the minus sign to the Ruzsa distance $\Delta^-(X; U_A)$ feeds directly into Madiman's sumset submodularity with exponent~$1$ rather than the exponent~$3$ incurred by $\ell' X + U_A$ via the sum-difference inequality (Theorem~\ref{thm:psi-calculus}(vi)); this factor-of-$3$ saving keeps the cleared-power bit-ledger strictly positive for every $k \ge 1$.
+
+\begin{proposition}[Minus-Sign Flatness Overlap and Linear-$r$ $M$-ary Growth]
+\label{prop:w2b}
+Let $A \subset \mathbb{Z}$ be finite and nonempty with $|A + A| \le K |A|$ ($K \ge 1$), and let $k := \operatorname{bitlen}(3\lceil K \rceil) \ge 2$ and $b_k := \operatorname{bitlen}(k) \ge 2$. Define the integer parameters
+\[
+  d \;:=\; 6 k, \qquad
+  M \;:=\; 2^{b_k + 11}, \qquad
+  r \;:=\; 1050 k, \qquad
+  H \;:=\; 3(M - 1) r + 1,
+\]
+\[
+  \ell' \;:=\; 16384\, H^2 d \operatorname{bitlen}(H d), \qquad
+  N_{\max} \;:=\; 2(\ell' + 1).
+\]
+Let $X$ be the halting distribution of Proposition~\ref{prop:w2a} at scale $N_{\max}$. Then, without Fourier analysis or Bohr sets, there exists an explicit nonempty subset $S \subseteq \operatorname{supp}(X) \subseteq A$ such that $X_0 := S - S \subset A - A$ satisfies:
+\begin{enumerate}
+  \item \emph{Density and Ruzsa covering.} $|X_0| \ge |S| \ge 2^{-\lceil \frac{16}{7} d_{\mathbb{Q}}[X; U_A] \rceil - 2}\,|A| = |A| \cdot 2^{-O(k \operatorname{bitlen} k)}$, and there exists an explicit translate set $T \subseteq A$ with $A \subseteq T + X_0$ and $|T| \le |A + S|/|S| \le K |A|/|S| = 2^{O(k \operatorname{bitlen} k)}$.
+  \item \emph{$M$-ary growth inequality at linear $r = 1050 k$.}
+  \begin{equation}
+  \label{eq:mary-growth}
+    |H X_0| \;<\; M^r\, |X_0|.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1 (Bit-length bounds and Madiman average KL).}
+By definition of $b_k = \operatorname{bitlen}(k) \ge 1$, we have $2^{b_k - 1} \le k < 2^{b_k}$. Hence $M = 2^{b_k + 11}$ and $r = 1050 k < 1050 \cdot 2^{b_k}$, so
+\[
+  H \;=\; 3(M - 1) r + 1 \;<\; 3 \cdot 2^{b_k + 11} \cdot 1050 \cdot 2^{b_k} \;=\; 3150 \cdot 2^{2 b_k + 11} \;<\; 2^{2 b_k + 23},
+\]
+and $H d = 6 k H < 6 \cdot 2^{3 b_k + 23} < 2^{3 b_k + 26}$, giving $\operatorname{bitlen}(H d) \le 3 b_k + 26 \le 29 b_k$. Using $b_k \le 2^{b_k - 1}$ for every integer $b_k \ge 1$,
+\[
+  \ell' \;=\; 2^{14} H^2 d \operatorname{bitlen}(H d) \;<\; 2^{14} \cdot 2^{4 b_k + 46} \cdot (6 \cdot 2^{b_k}) \cdot (29 b_k) \;=\; 174 b_k \cdot 2^{5 b_k + 60} \;<\; 2^{6 b_k + 67}.
+\]
+Thus $\operatorname{bitlen}(\ell') \le 6 b_k + 67$, $\operatorname{bitlen}(\ell' + 1) \le 6 b_k + 68$, and $L_{\max} := \operatorname{bitlen}(N_{\max}) \le 6 b_k + 69$. In the opposite direction, $M - 1 \ge 2^{b_k + 10}$, $r > 2^{b_k + 9}$, and $d = 6 k > 2^{b_k + 1}$, so $H d > 3 \cdot 2^{3 b_k + 20} > 2^{3 b_k + 21}$ and $\operatorname{bitlen}(H d) \ge 3 b_k + 22$. Consequently, for every integer $b_k \ge 1$,
+\[
+  3 \operatorname{bitlen}(H d) \;\ge\; 9 b_k + 66 \;>\; 6 b_k + 68 \;\ge\; \operatorname{bitlen}(\ell' + 1),
+\]
+which implies $\frac{d \operatorname{bitlen}(\ell' + 1)}{\ell'} < \frac{3}{16384 H^2} < \frac{1}{4096 H^2}$.
+
+Now let $Y := \ell' X$ (the sum of $\ell'$ independent copies of $X$, realized at weight $N_Y = N_X^{\ell'}$, with $X$ independent of $Y$ at joint weight $N_1 = N_X N_Y$). Direct expansion of the multiplicative KL ratio yields the identity
+\begin{align}
+  \prod_{x : a_x > 0} \mathcal{K}_{N_Y}\bigl(p_{x + Y} \,\|\, p_{X + Y}\bigr)^{a_x}
+  &\;=\; \prod_{x, z : a_x b_{z - x} > 0} \left(\frac{b_{z - x} / N_Y}{d_z / N_1}\right)^{a_x b_{z - x}} \nonumber \\
+  &\;=\; \frac{N_X^{N_1} \bigl(\prod_y b_y^{b_y}\bigr)^{N_X}}{\prod_z d_z^{d_z}}
+  \;=\; \frac{\Psi_{N_1}(X + Y)}{\Psi_{N_1}(Y)}, \label{eq:exact-kl-sum-id}
+\end{align}
+where $a_x$, $b_y$, and $d_z = \sum_x a_x b_{z - x}$ are the integer counts of $X$, $Y$, and $X + Y = (\ell' + 1) X$. By Madiman's sumset submodularity (Theorem~\ref{thm:psi-calculus}(iii)), the ratios $\Psi_{N_1}((j + 1) X) / \Psi_{N_1}(j X)$ are non-increasing in $j \ge 1$, so
+\[
+  \left(\frac{\Psi_{N_1}((\ell' + 1) X)}{\Psi_{N_1}(\ell' X)}\right)^{\ell'} \;\le\; \frac{\Psi_{N_1}((\ell' + 1) X)}{\Psi_{N_1}(X)}.
+\]
+
+\emph{Step~2 (Multiplicative Markov pruning and Algebraic Pinsker).}
+Define the explicit finite subset
+\[
+  S \;:=\; \left\{x \in \operatorname{supp}(X) \;:\; \mathcal{K}_{N_Y}(p_{x + Y} \| p_{X + Y})^{256 H^2} \le 2^{N_Y}\right\} \;\subseteq\; A,
+\]
+and set $\rho := \mathbb{P}(X \in S) = \frac{1}{N_X}\sum_{x \in S} a_x$. If $S = \operatorname{supp}(X)$, then $\rho = 1 > \frac{7}{8}$. Otherwise $1 - \rho > 0$: since $\mathcal{K}_{N_Y}(p_{x+Y} \| p_{X+Y}) \ge 1$ for every $x$ (Lemma~\ref{lem:psi-amgm}(ii)) while $\mathcal{K}_{N_Y}(p_{x+Y}\|p_{X+Y})^{256 H^2} > 2^{N_Y}$ for every $x \notin S$, raising~\eqref{eq:exact-kl-sum-id} to the positive integer power $256 H^2 \ell' \cdot 2^B$, dropping the factors with $x \in S$, and applying Madiman's bound together with~\eqref{eq:w2a-growth} at $\ell' + 1 = N_{\max}/2$ gives
+\begin{align*}
+  2^{2^B N_1 \ell'(1 - \rho)}
+  &\;<\; \left(\frac{\Psi_{N_1}((\ell' + 1) X)}{\Psi_{N_1}(\ell' X)}\right)^{256 H^2 \ell' \cdot 2^B} \\
+  &\;\le\; \left(\frac{\Psi_{N_1}((\ell' + 1) X)}{\Psi_{N_1}(X)}\right)^{256 H^2 \cdot 2^B}
+  \;<\; 2^{2^B N_1 \cdot 256 H^2 (d \operatorname{bitlen}(\ell' + 1) + 2^{-B})}.
+\end{align*}
+Comparing exponents of $2$ and using $d \operatorname{bitlen}(\ell' + 1)/\ell' < 3/(16384 H^2)$ and $256 H^2 / \ell' < 1/64$ yields
+\[
+  1 - \rho \;<\; \frac{256 H^2 \bigl(d \operatorname{bitlen}(\ell' + 1) + 2^{-B}\bigr)}{\ell'} \;<\; \frac{3}{64} + \frac{1}{64} \;=\; \frac{1}{16} \;<\; \frac{1}{8},
+\]
+so $\rho = \mathbb{P}(X \in S) > \frac{7}{8}$. For every $x \in S$, applying Lemma~\ref{lem:alg-pinsker} (\eqref{eq:alg-pinsker-cor} with $\varepsilon = \frac{1}{256 H^2}$) yields
+\[
+  \|p_{x + Y} - p_{X + Y}\|_1^2 \;<\; \frac{16}{256 H^2} \;=\; \frac{1}{16 H^2} \quad\Longrightarrow\quad \|p_{x + Y} - p_{X + Y}\|_1 \;<\; \frac{1}{4 H}.
+\]
+Therefore, for every pair $x_1, x_2 \in S$, translation invariance and the $\ell^1$ triangle inequality give
+\[
+  \|p_{Y + (x_1 - x_2)} - p_Y\|_1 \;=\; \|p_{x_1 + Y} - p_{x_2 + Y}\|_1 \;\le\; \|p_{x_1 + Y} - p_{X + Y}\|_1 + \|p_{x_2 + Y} - p_{X + Y}\|_1 \;<\; \frac{1}{2 H}.
+\]
+
+\emph{Step~3 (Density of $X_0 = S - S$ and Ruzsa covering).}
+Let $X$ have weight $M_X$ and let $M_S := \sum_{x \in S} c_x = \rho M_X \ge \frac{7}{8} M_X$. Write $I := \mathbf{1}_S(X) \in \{0, 1\}$. By the chain rule (Theorem~\ref{thm:psi-calculus}(i)) and the uniform upper bound (Lemma~\ref{lem:psi-amgm}(i)),
+\[
+  \Psi_{M_X}(X) \;=\; \Psi_{M_X}(I)\,\Psi_{M_S}(X \mid X \in S)\,\Psi_{M_X - M_S}(X \mid X \notin S) \;\le\; 2^{M_X}\,|S|^{M_S}\,|A|^{M_X - M_S},
+\]
+so $(|A|/|S|)^{M_S} \le 2^{M_X} |A|^{M_X} / \Psi_{M_X}(X)$. By convolution monotonicity (Theorem~\ref{thm:psi-calculus}(ii)), $\Psi_{M_X |A|}(X - U_A) \ge \Psi_{M_X |A|}(U_A) = |A|^{M_X |A|}$, whence
+\[
+  \Delta_{M_X |A|}^-(X; U_A) \;=\; \frac{\Psi_{M_X |A|}(X - U_A)^2}{\Psi_{M_X}(X)^{|A|} |A|^{M_X |A|}} \;\ge\; \left(\frac{|A|^{M_X}}{\Psi_{M_X}(X)}\right)^{|A|}.
+\]
+Combining the two displays and using $8 M_S \ge 7 M_X$ yields the cleared-denominator density bound
+\begin{equation}
+\label{eq:exact-density-S}
+  \left(\frac{|A|}{|X_0|}\right)^{7 M_X |A|} \;\le\; \left(\frac{|A|}{|S|}\right)^{7 M_X |A|} \;\le\; \left(\frac{|A|}{|S|}\right)^{8 M_S |A|} \;\le\; 2^{8 M_X |A|}\,\Delta_{M_X |A|}^-(X; U_A)^8.
+\end{equation}
+Raising~\eqref{eq:exact-density-S} to the $2^B$-th power and passing to $2^{-B}$-brackets gives $(|A|/|X_0|)^{7 \cdot 2^B} \le (|A|/|S|)^{7 \cdot 2^B} < 2^{2^B(16 d_{\mathbb{Q}}[X; U_A] + 8 + 16 \cdot 2^{-B})} \le 2^{7 \cdot 2^B (\lceil \frac{16}{7} d_{\mathbb{Q}}[X; U_A] \rceil + 2)}$, whence monotonicity of $w \mapsto w^{7 \cdot 2^B}$ on $\mathbb{Q}_{>0}$ yields $|X_0| \ge |S| > 2^{-\lceil \frac{16}{7} d_{\mathbb{Q}}[X; U_A] \rceil - 2} |A|$. By Ruzsa's covering lemma (Section~\ref{sec:primitives}; \cite{Ruzsa94}), there exists an explicit translate set $T \subseteq A$ with $A \subseteq T + (S - S) = T + X_0$ and $|T| \le |A + S|/|S| \le K |A|/|S|$, establishing~(i).
+
+\emph{Step~4 (Minus-sign flatness convolution $W := \ell' X - U_A$).}
+Set $Z := H X_0$ and $W := Y - U_A = \ell' X - U_A$ (with $U_A$ independent of $Y$). Because $U_A$ is uniform on $A$, $p_W(z) = \sum_y p_Y(y)\, p_{U_A}(y - z) \le 1/|A|$ for every $z \in \mathbb{Z}$. For any $t = t_1 + \cdots + t_H \in Z$ ($t_i \in X_0$), telescoping the $\ell^1$ triangle inequality over $H$ steps gives $\|p_{Y + t} - p_Y\|_1 \le H \cdot \frac{1}{2H} = \frac{1}{2}$. Convolving with $-U_A$ preserves $\|p_{W + t} - p_W\|_1 \le \frac{1}{2}$, and averaging over $t \in Z$ yields $\|p_{W + U_Z} - p_W\|_1 \le \frac{1}{2}$.
+
+By Madiman's sumset submodularity (Theorem~\ref{thm:psi-calculus}(iii)) applied to the three independent variables $((\ell' - 1) X,\; X,\; -U_A)$ at common weight $M'$,
+\[
+  \Psi_{M'}(X)\,\Psi_{M'}(\ell' X - U_A) \;\le\; \Psi_{M'}(\ell' X)\,\Psi_{M'}(X - U_A).
+\]
+Dividing by $\Psi_{M'}(X) |A|^{M'}$ and using $\Psi_{M'}(X) \le |A|^{M'}$ (Lemma~\ref{lem:psi-amgm}(i)) gives
+\begin{equation}
+\label{eq:minus-sign-1x}
+  \left(\frac{\Psi_{M'}(W)}{|A|^{M'}}\right)^2
+  \;\le\; \left(\frac{\Psi_{M'}(\ell' X)}{\Psi_{M'}(X)}\right)^2 \cdot \frac{\Psi_{M'}(X - U_A)^2}{|A|^{2 M'}}
+  \;\le\; \left(\frac{\Psi_{M'}(\ell' X)}{\Psi_{M'}(X)}\right)^2 \cdot \Delta_{M'}^-(X; U_A).
+\end{equation}
+Notice how the minus sign in $W = \ell' X - U_A$ enters directly as $\Delta_{M'}^-(X; U_A)$ (exponent $1$), whereas $W_+ = \ell' X + U_A$ would require $\Delta_{M'}^+(X; U_A) \le \Delta_{M'}^-(X; U_A)^3$ (exponent $3$).
+
+\emph{Step~5 (Cleared-power bit-ledger closing~\eqref{eq:mary-growth} for every $k \ge 1$).}
+If $|Z| < \frac{16}{9}|A|$, then~(i) immediately gives $|Z|/|X_0| < 2 \cdot 2^{\lceil \frac{16}{7} d_{\mathbb{Q}}[X; U_A] \rceil + 2} < M^r$. Otherwise, squaring~\eqref{eq:cleared-overlap} in Lemma~\ref{lem:bern-flatness}(ii), substituting~\eqref{eq:minus-sign-1x}, raising to the $7$-th power, multiplying by~\eqref{eq:exact-density-S} raised to the $6$-th power (at common weight $M'$), and using $16/9 < 2$ yields
+\[
+  \left(\frac{|H X_0|}{|X_0|}\right)^{42 M'} \;<\; 2^{202 M'} \left(\frac{\Psi_{M'}(\ell' X)}{\Psi_{M'}(X)}\right)^{56} \Delta_{M'}^-(X; U_A)^{76}.
+\]
+Raising to the $2^B$-th power and passing to $2^{-B}$-brackets (using $\mathbb{H}_{\mathbb{Q}}(\ell' X) - \mathbb{H}_{\mathbb{Q}}(X) \le d \operatorname{bitlen}(\ell')$ and $d_{\mathbb{Q}}[X; U_A] \le 40 k L_{\max}$ from Proposition~\ref{prop:w2a}) gives $(|H X_0| / |X_0|)^{42 \cdot 2^B} < 2^{42 \cdot 2^B E}$, where
+\begin{align*}
+  E &\;:=\; \frac{4}{3}\, d \operatorname{bitlen}(\ell') + \frac{76}{21}\, d_{\mathbb{Q}}[X; U_A] + \frac{101}{21} + \frac{104}{21} \cdot 2^{-B} \\
+    &\;\le\; 8 k (6 b_k + 67) + \frac{3040}{21}\, k (6 b_k + 69) + 5 k \\
+    &\;=\; \frac{6416}{7}\, k b_k + \frac{73707}{7}\, k \;<\; 917\, k b_k + 10530\, k.
+\end{align*}
+On the right-hand side of~\eqref{eq:mary-growth}, $M^r = 2^{r(b_k + 11)} = 2^{1050 k b_k + 11550 k}$. Since $1050 > 917$ and $11550 > 10530$, the margin exceeds $133 k b_k + 1020 k > 1153$ bits for every integer $k \ge 1$, proving $|H X_0| < M^r |X_0|$.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Breaking the Binary Log-Rank Wall: The $M$-ary Universal Freiman-$H$ Lift}
+\label{subsec:mary-lift}
+
+The source of the $O(k \log k)$ dimension barrier in Sanders~\cite{Sanders13} and Raghavan~\cite{Raghavan26} is a scaling mismatch inside binary Chang dissociation. Packing $2^r$ disjoint translates of a symmetric core $X_0$ inside its $(3r + 1)$-fold sumset pits a fixed exponential base $2^r$ against polynomial volume growth $(3r)^d$: even on a noiseless $d$-dimensional box $[-L, L]^d$, the inequality $(3r)^d < 2^r$ fails until $r \gtrsim d \log_2(3d)$. Allowing integer coefficients in $\{0, \dots, M - 1\}$ lifts the packing budget to $M^r$ while inflating the Freiman order only linearly in $M$, from $3r + 1$ to $H = 3(M - 1)r + 1$. Taking $M = \Theta(k)$ absorbs the entire $\log k$ factor into the base, matching the $2^{O(k \log k)}$ volume ratio at strictly linear rank $r = O(k)$ at the mild cost of raising the Freiman order (or tightening the Bohr radius) from $O(k)$ to $O(k^2)$.
+
+\begin{proposition}[Binary Dissociation Log-Rank Wall]
+\label{prop:binary-wall}
+For any integers $d \ge 2$ and $L \ge 1$, consider the $d$-dimensional symmetric box $Q_d(L) := [-L, L]^d \subset \mathbb{Z}^d$ (with doubling $K = |2 Q_d(L)|/|Q_d(L)| < 2^d$, so $k = \operatorname{bitlen}(3\lceil K \rceil) \le d + 2$). Any integer $r \ge 1$ satisfying the binary Chang growth condition $|(3r + 1) Q_d(L)| < 2^r |Q_d(L)|$ obeys
+\[
+  2^r \;>\; (2 d)^d \quad (\forall\, L \ge 1), \qquad\text{and}\qquad 2^r \;>\; (3 d)^d \quad (\forall\, L \ge 2 r),
+\]
+so $r = \Omega(d \operatorname{bitlen} d) = \Omega(k \operatorname{bitlen} k)$ uniformly for all $L \ge 1$. By contrast, for $M := 6 d + 1$, the $M$-ary condition $|(3(M-1)r + 1) Q_d(L)| < M^r |Q_d(L)|$ holds at linear rank $r = 2 d$ for every $d \ge 2$ and every $L \ge 1$.
+\end{proposition}
+
+\begin{proof}
+For every $h \ge 1$, $|h Q_d(L)| / |Q_d(L)| = \bigl(\frac{2 h L + 1}{2 L + 1}\bigr)^d$. Setting $h = 3r + 1$, for every $L \ge 1$ we have $\frac{2(3r+1)L+1}{2L+1} = 3r + 1 - \frac{3r}{2L+1} \ge 2r + 1 > 2r$, so $(2r)^d < 2^r$; if $r \le d$, then $(2r)^d \ge 2^d \ge 2^r$, a contradiction, hence $r > d$ and $2^r > (2r)^d > (2d)^d$. Whenever $L \ge 2r$, $2L + 1 > 3r$ gives $\frac{2(3r+1)L+1}{2L+1} > 3r$, yielding $2^r > (3r)^d > (3d)^d$. Conversely, at $M = 6 d + 1$ and $r = 2 d$,
+\[
+  H \;=\; 3(M - 1) r + 1 \;=\; 3(6 d)(2 d) + 1 \;=\; 36 d^2 + 1 \;<\; (6 d + 1)^2 \;=\; M^2,
+\]
+so $|H Q_d(L)| / |Q_d(L)| < H^d < M^{2d} = M^r$ holds for every $d \ge 2$ and every $L \ge 1$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Minimal binary rank $r_{\mathrm{bin}}$ ($M = 2$) versus $M$-ary rank $r_{\mathrm{Mary}}$ on $Q_d(1000)$ (top) and on structured benchmarks after one-step sum-fibring (bottom), showing $\Theta(d \log d)$ binary growth versus linear $M$-ary rank. In the bottom block, $d_2[X; U_A]$ is the base-$2$ entropic Ruzsa distance, $r_{\mathrm{bin}}(W)$ and $r_M(W)$ denote the minimal binary and $M$-ary dissociation ranks for $W = \ell' X - U_A$, $r_M(X)$ denotes the minimal $M$-ary rank for $X$ directly, and Ratio lists $r_{\mathrm{bin}}(W)/r_M(W)$ and $r_{\mathrm{bin}}(W)/r_M(X)$ ($3.67\times$--$7.38\times$ reductions).}
+\label{tab:binary-vs-mary}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cube $Q_d(1000)$ & $k = d + 2$ & $r_{\mathrm{bin}}$ & $r_{\mathrm{bin}}/d$ & $M = 6d+1$ & $r_{\mathrm{Mary}}$ & $r_{\mathrm{Mary}}/d$ \\
+\midrule
+$d = 2$ & $4$ & $10$ & $5.000$ & $13$ & $4$ & $2.000$ \\
+$d = 8$ & $10$ & $60$ & $7.500$ & $49$ & $16$ & $2.000$ \\
+$d = 32$ & $34$ & $317$ & $9.906$ & $193$ & $64$ & $2.000$ \\
+$d = 128$ & $130$ & $1{,}561$ & $12.195$ & $769$ & $256$ & $2.000$ \\
+\midrule
+Benchmark ($N \mid K \mid k$) & $|A_{s^*}|$ & $d_2[X;U_A]$ & $r_{\mathrm{bin}}(W)$ & $r_M(W)$ & $r_M(X)$ & Ratio \\
+\midrule
+4D Bohr ($\rho=2/3$; $987 \mid 10.02 \mid 6$) & $986$ & $2.887$ & $155$ & $28$ & $27$ & $5.54{\times}/5.74{\times}$ \\
+Binary-carry ladder ($832 \mid 24.45 \mid 7$) & $192$ & $3.750$ & $158$ & $29$ & $27$ & $5.45{\times}/5.85{\times}$ \\
+4D Bohr $+$ $75\%$ Sidon ($596 \mid 284.0 \mid 10$) & $148$ & $7.288$ & $229$ & $36$ & $33$ & $6.36{\times}/6.94{\times}$ \\
+$6$-block star $C(6,3)$ ($157 \mid 69.33 \mid 8$) & $27$ & $5.545$ & $118$ & $19$ & $16$ & $6.21{\times}/7.38{\times}$ \\
+Star $C(100,9)$ ($1.97{\cdot}10^6 \mid 9.74{\cdot}10^5 \mid 22$) & $19{,}683$ & $\le 9.955$ & $66$ & $18$ & $18$ & $3.67{\times}$ \\
+Sparse $E_4$-Sidon ($40 \mid 19.43 \mid 6$) & $6$ & $3.759$ & $110$ & $20$ & $18$ & $5.50{\times}/6.11{\times}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We now prove the $M$-ary Universal Freiman-$H$ Lattice Lift, extending the binary Chang covering framework of Chang~\cite{Chang02} and Sanders~\cite[Lemma~5.2 and Corollary~5.3]{Sanders13}. Two algebraic points are needed:
+\begin{enumerate}
+  \item \emph{Reduced presentation.} Since every balanced Freiman-$H$ relation $\sum_{i=1}^h e_{x_i} - \sum_{j=1}^h e_{y_j}$ has coefficient sum $0$, quotienting $\mathbb{Z}^{X_0}$ only by balanced relations leaves a spurious augmentation summand $\mathbb{Z} \cdot [e_0]$ of rank $1$. Adjoining $e_0$ to the relation subgroup removes this summand while preserving $\operatorname{ev}(e_0) = 0$.
+  \item \emph{Factoring out torsion.} Even for symmetric $X_0 \subset \mathbb{Z}$, $\mathcal{F}_H^{\mathrm{red}}(X_0)$ can have nontrivial torsion: for $b = (1, 10^2, 10^4, 10^6, 10^8)$ and $X_0 := \{0\} \cup \{\pm(b_i + b_{i+1}),\, \pm 2 b_i : i \in \mathbb{Z}/5\mathbb{Z}\}$ ($|X_0| = 21$), Smith Normal Form gives $\mathcal{F}_2^{\mathrm{red}}(X_0) \cong \mathbb{Z}^5 \oplus \mathbb{Z}/2\mathbb{Z}$. Since $\overline{\operatorname{ev}} : \mathcal{F}_H^{\mathrm{red}}(X_0) \to \mathbb{Z}$ maps into a torsion-free group, $\operatorname{tors}(\mathcal{F}_H^{\mathrm{red}}(X_0)) \subseteq \ker(\overline{\operatorname{ev}})$, so passing to $\Lambda := \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors}$ introduces no collisions in $H X_0$.
+\end{enumerate}
+
+\begin{theorem}[$M$-ary Universal Freiman-$H$ Lattice Lift]
+\label{thm:m-ufl}
+Let $X_0 \subset \mathbb{Z}$ be a finite symmetric set ($0 \in X_0 = -X_0$) satisfying
+\[
+  |H X_0| \;<\; M^r\, |X_0|, \qquad H \;:=\; 3(M - 1) r + 1,
+\]
+for integers $r \ge 1$ and $M \ge 2$. Define the reduced finitely presented abelian group
+\begin{align*}
+  \mathcal{F}_H^{\mathrm{red}}(X_0)
+  \;:=\; \mathbb{Z}^{X_0} \Big/ \operatorname{span}_{\mathbb{Z}}\!\biggl(\{e_0\} \cup \biggl\{
+    &\sum_{i=1}^h e_{x_i} - \sum_{j=1}^h e_{y_j} \;:\; 1 \le h \le H, \\
+    &x_i, y_j \in X_0,\; \sum_{i=1}^h x_i = \sum_{j=1}^h y_j \text{ in } \mathbb{Z}
+  \biggr\}\biggr),
+\end{align*}
+and let $\Lambda := \mathcal{F}_H^{\mathrm{red}}(X_0) / \operatorname{tors}(\mathcal{F}_H^{\mathrm{red}}(X_0)) \cong \mathbb{Z}^{d'}$ (realized via finite Smith Normal Form), with canonical map $\pi : X_0 \to \Lambda$, $\pi(x) := [e_x] \bmod \operatorname{tors}$, and evaluation homomorphism $\operatorname{ev} : \Lambda \to \mathbb{Z}$, $\operatorname{ev}([e_x]) := x$. Then:
+\begin{enumerate}
+  \item \emph{Freiman-$H$ isomorphism.} $\operatorname{ev}(\pi(x)) = x$ for all $x \in X_0$, $\pi(0) = 0$, $\pi(-x) = -\pi(x)$, and $\pi : X_0 \hookrightarrow \Lambda$ is a Freiman-$H$-isomorphism (in particular $|h \pi(X_0)| = |h X_0|$ for all $1 \le h \le H$).
+  \item \emph{Linear rank bound.}
+  \[
+    d' \;=\; \operatorname{rank}_{\mathbb{Z}}(\Lambda) \;\le\; r - 1.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) The evaluation homomorphism $\widetilde{\operatorname{ev}} : \mathbb{Z}^{X_0} \to \mathbb{Z}$, $e_x \mapsto x$, vanishes on $e_0$ and on every defining balanced relation $\sum_{i=1}^h e_{x_i} - \sum_{j=1}^h e_{y_j}$, so it descends to $\overline{\operatorname{ev}} : \mathcal{F}_H^{\mathrm{red}}(X_0) \to \mathbb{Z}$. Since $\mathbb{Z}$ is torsion-free, $\operatorname{tors}(\mathcal{F}_H^{\mathrm{red}}(X_0)) \subseteq \ker(\overline{\operatorname{ev}})$, so $\operatorname{ev} : \Lambda \to \mathbb{Z}$ is well-defined and satisfies $\operatorname{ev}(\pi(x)) = x$. Immediately $\pi(0) = 0$, and the weight-$2$ relation $x + (-x) = 0 + 0$ gives $\pi(-x) = -\pi(x)$ (as $H \ge 4$). Every weight-$\le H$ equation in $X_0 \subset \mathbb{Z}$ lifts to $\Lambda$ by definition of $\mathcal{F}_H^{\mathrm{red}}(X_0)$, and every equation in $\Lambda$ projects back to $\mathbb{Z}$ under $\operatorname{ev}$.
+
+(ii) Call a subset $T \subseteq 3 X_0$ \emph{$X_0$-$(M)$-dissociated} if the $M^{|T|}$ translates $\sum_{t \in T} c_t t + X_0$ ($c \in \{0, 1, \dots, M - 1\}^T$) are pairwise disjoint in $\mathbb{Z}$. Scanning the finite set $3 X_0 \subset \mathbb{Z}$ in canonical integer order produces deterministically a maximal $X_0$-$(M)$-dissociated subset $T \subseteq 3 X_0$.
+
+We first prove $|T| \le r - 1$. Suppose for contradiction that $|T| \ge r$, and let $T' \subseteq T$ consist of its first $r$ elements. Every element of the disjoint union $\bigsqcup_{c \in \{0, \dots, M-1\}^{T'}} \bigl(\sum_{t \in T'} c_t t + X_0\bigr)$ is a sum of at most $(M - 1) r$ elements of $3 X_0$ and one element of $X_0$, hence lies in $(3(M - 1) r + 1) X_0 = H X_0$ (since $0 \in X_0$). Taking cardinalities gives $M^r |X_0| \le |H X_0| < M^r |X_0|$, a contradiction. Therefore $|T| \le r - 1$.
+
+We now prove $d' \le |T|$ via a maximal linear functional. For each $t \in T \subseteq 3 X_0$, fix one canonical representation $t = a_t + b_t + c_t$ with $a_t, b_t, c_t \in X_0$, put $\tilde{t} := \pi(a_t) + \pi(b_t) + \pi(c_t) \in \Lambda$, and set $L_T := \operatorname{span}_{\mathbb{Z}}\{\tilde{t} : t \in T\} \le \Lambda$. Form the torsion-free quotient $Q_{\mathrm{tf}} := (\Lambda / L_T) / \operatorname{tors}(\Lambda / L_T) \cong \mathbb{Z}^s$ via Smith Normal Form, with quotient homomorphism $\psi : \Lambda \to \mathbb{Z}^s$. Suppose for contradiction that $s \ge 1$. Let $\phi : \mathbb{Z}^s \to \mathbb{Z}$ be the first coordinate projection and put $f := \phi \circ \psi \circ \pi : X_0 \to \mathbb{Z}$. Since $\pi(X_0)$ generates $\Lambda$ and $X_0 = -X_0$ is finite, $f$ is not identically zero and attains its positive integer maximum $B := \max_{x \in X_0} f(x) \in \mathbb{Z}_{\ge 1}$ at some $x_* \in X_0$ (with $\min_{x \in X_0} f(x) = -B$ by symmetry). Put $u_* := 3 x_* \in 3 X_0$.
+\begin{itemize}
+  \item \emph{Case~1 ($u_* \in T$).} The weight-$3$ equation $x_* + x_* + x_* = a_{u_*} + b_{u_*} + c_{u_*}$ in $\mathbb{Z}$ lifts to $3 \pi(x_*) = \tilde{u}_* \in L_T$ (as $3 \le H$). Applying $\phi \circ \psi$ gives $3 B = 0$, contradicting $B \ge 1$.
+  \item \emph{Case~2 ($u_* \notin T$).} By maximality of $T$, $T \cup \{u_*\}$ is not $X_0$-$(M)$-dissociated, so there exist distinct pairs $(c_0, c) \neq (c'_0, c') \in \{0, \dots, M - 1\} \times \{0, \dots, M - 1\}^T$ and $s_1, s_2 \in X_0$ such that
+  \[
+    c_0 u_* + \sum_{t \in T} c_t t + s_1 \;=\; c'_0 u_* + \sum_{t \in T} c'_t t + s_2 \qquad \text{in } \mathbb{Z}.
+  \]
+  Because $T$ itself is $X_0$-$(M)$-dissociated, we must have $c_0 \neq c'_0$. Swapping sides if necessary, $m := c_0 - c'_0 \in \{1, \dots, M - 1\}$ satisfies
+  \[
+    m(x_* + x_* + x_*) + \sum_{t \in T} c_t (a_t + b_t + c_t) + s_1 \;=\; \sum_{t \in T} c'_t (a_t + b_t + c_t) + s_2 \qquad \text{in } \mathbb{Z}.
+  \]
+  Each side is a sum of at most $3(M - 1) + 3(M - 1)|T| + 1 \le 3(M - 1) r + 1 = H$ elements of $X_0$. Padding the shorter side with copies of $0 \in X_0$ yields an equal-weight Freiman-$H$ relation that lifts to $\Lambda$ (with $\pi(0) = 0$). Applying $\phi \circ \psi$ (which vanishes on $L_T$) gives
+  \[
+    3 m B \;=\; f(s_2) - f(s_1) \;\le\; B - (-B) \;=\; 2 B,
+  \]
+  contradicting $m \ge 1$ and $B \ge 1$.
+\end{itemize}
+Hence $s = 0$, meaning $\Lambda / L_T$ is finite torsion and $d' = \operatorname{rank}_{\mathbb{Z}}(\Lambda) = \operatorname{rank}_{\mathbb{Z}}(L_T) \le |T| \le r - 1$.
+\end{proof}
+
+\begin{corollary}[Linear-Dimension Fourier-Free Lift]
+\label{cor:linear-rank-payoff}
+For every finite nonempty $A \subset \mathbb{Z}$ with $|A + A| \le K |A|$ ($k = \operatorname{bitlen}(3\lceil K \rceil)$), Propositions~\ref{prop:w2a} and~\ref{prop:w2b} together with Theorem~\ref{thm:m-ufl} construct, without Fourier analysis or Bohr sets, a symmetric core $X_0 = S - S \subset A - A$ ($|X_0| \ge |A| \cdot 2^{-O(k \operatorname{bitlen} k)}$, $A \subseteq T + X_0$ with $|T| \le 2^{O(k \operatorname{bitlen} k)}$) and a Freiman-$H$-isomorphic lattice lift $\pi : X_0 \hookrightarrow \Lambda \cong \mathbb{Z}^{d'}$ ($H = O(k^2)$) of linear dimension $d' < 1050 k = O(k)$. Consequently, every $(C d')^{O(d')}$ discrete convex lattice bound of Sections~\ref{sec:convex-rigidity}--\ref{sec:reverse-minkowski} (in particular $(72 d'^2)^{d'}$ in Theorem~\ref{thm:g2b} and $256^{d'} (d')!$ in Theorem~\ref{thm:rm1}) evaluates to $2^{O(k \operatorname{bitlen} k)}$ without Bourgain's slicing theorem or $h_0$-spread hypotheses.
+\end{corollary}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, >=stealth]
+  % ==================== LEFT PANEL: DATA PLOT (Q_d(1000)) ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[thick, ->] (0,0) -- (5.8,0);
+    \draw[thick, ->] (0,0) -- (0,4.5) node[above] {$r / d$};
+    \node[anchor=north, font=\scriptsize\sffamily] at (2.9, -0.36) {$d$ (log scale)};
+    % Grid and ticks: x = 0.8 * (log2(d) - 1) + 0.5 for log2(d) in 1..7 -> 0.5..5.3
+    % y = 0.32 * (r/d) for r/d in 0..13 -> 0..4.16
+    \foreach \ld/\dval in {1/2, 2/4, 3/8, 4/16, 5/32, 6/64, 7/128} {
+      \pgfmathsetmacro{\xp}{0.5 + 0.8*(\ld - 1)}
+      \draw (\xp, 0.07) -- (\xp, -0.07) node[below] {\scriptsize $\dval$};
+    }
+    \foreach \yv in {2, 4, 6, 8, 10, 12} {
+      \pgfmathsetmacro{\yp}{0.32*\yv}
+      \draw[black!12, thin] (0, \yp) -- (5.6, \yp);
+      \draw (0.07, \yp) -- (-0.07, \yp) node[left] {\scriptsize $\yv$};
+    }
+    % Binary M=2 curve: (2,5.00), (4,6.25), (8,7.50), (16,8.75), (32,9.906), (64,11.063), (128,12.195)
+    \draw[red!75!black, very thick]
+      (0.5, 1.600) -- (1.3, 2.000) -- (2.1, 2.400) -- (2.9, 2.800)
+      -- (3.7, 3.170) -- (4.5, 3.540) -- (5.3, 3.902);
+    \foreach \xp/\yp in {0.5/1.600, 1.3/2.000, 2.1/2.400, 2.9/2.800, 3.7/3.170, 4.5/3.540, 5.3/3.902} {
+      \fill[red!75!black] (\xp, \yp) circle (1.8pt);
+    }
+    \node[red!75!black, align=left, anchor=west, font=\scriptsize\sffamily] at (0.55, 3.85) {Binary $M = 2$ \\ $r_{\mathrm{bin}}/d = \Theta(\log d)$};
+
+    % M-ary M = 6d+1 curve: flat at 2.000 -> y = 0.640
+    \draw[blue!75!black, very thick]
+      (0.5, 0.640) -- (1.3, 0.640) -- (2.1, 0.640) -- (2.9, 0.640)
+      -- (3.7, 0.640) -- (4.5, 0.640) -- (5.3, 0.640);
+    \foreach \xp in {0.5, 1.3, 2.1, 2.9, 3.7, 4.5, 5.3} {
+      \fill[blue!75!black] (\xp, 0.640) circle (1.8pt);
+    }
+    \node[blue!75!black, anchor=south, font=\scriptsize\sffamily] at (2.9, 0.74) {$M$-ary ($M = 6d+1$): $r_{\mathrm{Mary}}/d \equiv 2.00$};
+
+    \node[anchor=north, align=center, text width=5.6cm, font=\footnotesize\sffamily] at (2.9, -0.78) {(a) Cube $Q_d(1000)$: binary wall\\vs.\ linear $M$-ary lift};
+  \end{scope}
+
+  % ==================== RIGHT PANEL: M-ARY LIFT & QUOTIENT DICHOTOMY ====================
+  \begin{scope}[xshift=7.0cm, yshift=0cm]
+    \node[draw=blue!70!black, fill=blue!8, rounded corners=3pt, thick, text width=7.2cm, align=flush center, inner sep=3.5pt] (flat) at (3.8, 4.55) {%
+      Minus-Sign Flatness $W = \ell' X - U_A$\\
+      {\scriptsize $p_W \le 1/|A|$, Alg.\ Pinsker, Bern.\ Flatness}\\
+      {\scriptsize $\Rightarrow |H X_0| < M^r|X_0|$}};
+
+    \node[draw=blue!80!black, fill=blue!14, rounded corners=3pt, thick, text width=7.2cm, align=flush center, inner sep=3.5pt] (lift) at (3.8, 3.10) {%
+      $M$-ary Universal Lift $\Lambda = \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors}$\\
+      {\scriptsize $3 m B = f(s_2) - f(s_1) \le 2 B \;\Longrightarrow\; d' < 1050\, k$}};
+
+    \node[draw=black!75, fill=black!5, rounded corners=2pt, semithick, text width=7.2cm, align=flush center, inner sep=3pt] (quot) at (3.8, 1.85) {%
+      Max-$\det$ Quotient $Q = \Lambda / \Lambda_v$ ($|Q| = D_{\max}$, $\mathcal{B}^* = \{0\}$)\\
+      {\scriptsize Cayley diameter $\Delta_{\mathrm{Cay}} := \operatorname{diam}(\bar{Y}, Q)$}};
+
+    \node[draw=green!55!black, fill=green!10, rounded corners=3pt, thick, text width=3.45cm, align=flush center, inner sep=3pt] (reg) at (1.80, 0.45) {%
+      Regimes $A$, $B$, $B'$, $C$\\
+      {\scriptsize $m = d'$ or $\Delta_{\mathrm{Cay}} = O(H)$}\\
+      {\scriptsize Closed: $2^{O(k\operatorname{bitlen} k)}|A|$}};
+
+    \node[draw=red!70!black, fill=red!8, rounded corners=3pt, dashed, thick, text width=3.45cm, align=flush center, inner sep=3pt] (open) at (5.80, 0.45) {%
+      Large-$\Delta_{\mathrm{Cay}}$ Quotient\\
+      {\scriptsize $\Delta_{\mathrm{Cay}} \gg H$ (Open Prob.~\ref{op:w1-case2})}\\
+      {\scriptsize Closed via Bohr (\S\ref{sec:r2-bohr})}};
+
+    \draw[->, thick] (flat) -- (lift);
+    \draw[->, thick] (lift) -- (quot);
+    \draw[->, thick, green!55!black] (quot.south -| reg.north) -- (reg.north);
+    \draw[->, thick, red!70!black, dashed] (quot.south -| open.north) -- (open.north);
+
+    \node[anchor=north, align=flush center, text width=7.0cm, font=\footnotesize\sffamily] at (3.8, -0.78) {(b) Fourier-free linear-rank lift\\and quotient dichotomy};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a)~Binary ($M = 2$) versus $M$-ary ($M = 6d + 1$) dissociation rank on $Q_d(1000)$ (Proposition~\ref{prop:binary-wall}). (b)~Fourier-free route from minus-sign flatness (Proposition~\ref{prop:w2b}) and the $M$-ary universal lift (Theorem~\ref{thm:m-ufl}) to the quotient dichotomy (Theorem~\ref{thm:w1-regimes}, Open Problem~\ref{op:w1-case2}).}
+\label{fig:mary-lift-dichotomy}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{Universal-Lift Convexity: Lower Bounds, Cycle-Telescoping Zonotope, and \texorpdfstring{Regimes $A$, $B$, $B'$, and $C$}{Regimes A, B, B', and C}}
+\label{subsec:universal-convex-regimes}
+
+Unlike a Bohr set, the lifted image $Y := \pi(X_0) \subset \Lambda \cong \mathbb{Z}^{d'}$ produced by Theorem~\ref{thm:m-ufl} is not automatically convex. An ambient integer embedding conflates genuine additive growth with sparse linear independence at large stride, as Example~2 of Section~\ref{sec:intro} illustrates. Passing to the universal torsion-free Freiman-$H$ quotient $\Lambda = \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors}$ severs that conflation: it remembers every additive coincidence of weight at most $H$ while forgetting all accidental large-stride relations. Its dual signature is the No-Short-Projection property (Theorem~\ref{thm:no-short-proj}): no nontrivial character of the quotient $Q = \Lambda / \Lambda_v$ can compress $Y = \pi(X_0)$ into an arc narrower than $1/(2H)$, because any such character would lift to a genuine Freiman-$H$ homomorphism into $\mathbb{Z}$ and therefore vanish on the maximal-determinant basis $V$. To convert $Y$ into a symmetric convex progression of controlled volume without Fourier analysis, we first determine which convex-hull bounds hold and which fail.
+
+\begin{theorem}[Convex-Hull Refutations for Non-Universal and Universal Lifts]
+\label{thm:w1-refute}
+Let $r \ge 14$ and $h := 3r + 1$.
+\begin{enumerate}
+  \item \emph{Failure of non-universal lifts.} Dropping the universality of $\Lambda = \mathcal{F}_h^{\mathrm{red}}(X_0)/\operatorname{tors}$, no upper bound holds on $|\operatorname{conv}(Y) \cap \mathbb{Z}^{d'}|/|Y|$ or $\det(\Sigma_Y)/|Y|^2$ for a symmetric spanning Freiman-$h$ image $Y \subset \mathbb{Z}^{d'}$ obeying $|h Y| < 2^r |Y|$:
+  \begin{enumerate}[label=(\alph*)]
+    \item \emph{$d' = 1$.} For $M \ge 10$ and any $H_0 > 2 h M$, $Y := [-M, M] + H_0[-M, M] \subset \mathbb{Z}$ satisfies $|h Y| = (2 h M + 1)^2 \le h^2 |Y| < 2^r |Y|$, yet $|\operatorname{conv}(Y) \cap \mathbb{Z}| / |Y| \to \infty$ as $H_0 \to \infty$, and any $1$-dimensional interval cover $Y \subseteq T + I$ requires either $|I| \ge H_0 - 2M$ or $|T| \ge 2M + 1 = \sqrt{|Y|}$.
+    \item \emph{$d' = 2$, zero covariance outliers.} At $M = 20$, $H_0 = 10^9$, $r = 25$ ($h = 76$), $Y := [-M, M] \times \{-(H_0+1), -H_0, 0, H_0, H_0+1\} \subset \mathbb{Z}^2$ spans $\mathbb{Z}^2$, obeys $|76 Y| = 35{,}594{,}905 < 2^{25} \cdot 205$, and has covariance $\Sigma_Y = \operatorname{diag}\!\bigl(\frac{M(M+1)}{3},\, \frac{2 H_0^2 + 2(H_0+1)^2}{5}\bigr)$ with $\max_{y \in Y} y^\top \Sigma_Y^{-1} y < 4.1072 < 5$ (zero outliers), yet $|\operatorname{conv}(Y) \cap \mathbb{Z}^2| > 4 \times 10^8 |Y| \to \infty$ as $H_0 \to \infty$.
+    \item \emph{$d' = 3$, thickened Reeve simplex~\cite{Reeve57}.} At $M = 20$, $H_0 = 10^9$, $r = 26$ ($h = 79$), $Y := ([-M, M] e_1) \cup \{\pm e_2, \pm e_3, \pm(1, 1, H_0)\} \subset \mathbb{Z}^3$ spans $\mathbb{Z}^3$ and obeys $|79 Y| \le 2{,}118{,}119{,}719 < 2^{26} \cdot 47$, yet $\max_{v_i \in Y} |\det(v_1, v_2, v_3)| \ge M H_0 = 2 \times 10^{10} \to \infty$.
+  \end{enumerate}
+  Lifting any of~(a)--(c) into the universal lattice $\Lambda = \mathcal{F}_h^{\mathrm{red}}(X_0)/\operatorname{tors}$ decouples the large stride $H_0$ into a new coordinate axis, raising rank by $1$ and collapsing $|\operatorname{conv}(\pi(X_0)) \cap \Lambda| / |X_0| \le 2$.
+
+  \item \emph{Sharp $2^{\Omega(r \log r)}$ lower bound on universal lifts, even at $d' = 1$ or with zero $2d'$-Markov outliers.}
+  \begin{enumerate}[label=(\alph*)]
+    \item \emph{Base-$(3r)$ ladder at $d' = 1$.} For every $r \ge 160$, set $h := 3r + 1$, $B := 3r$, $L := \lfloor r/8 \rfloor$, $M_1 := \max(10^4,\, r)$, and
+    \[
+      X_0 \;:=\; [-M_1, M_1] \;\cup\; \bigl\{\pm 3 M_1 B^j \;:\; 0 \le j \le L\bigr\} \;\subset\; \mathbb{Z}.
+    \]
+    Then $\Lambda = \mathcal{F}_h^{\mathrm{red}}(X_0)/\operatorname{tors} = \mathbb{Z}^1$ ($d' = 1$) and $|h X_0| < 2^r |X_0|$, yet
+    \[
+      \frac{|\operatorname{conv}(X_0) \cap \mathbb{Z}|}{|X_0|} \;>\; (3 r)^{\lfloor r/8 \rfloor} \;=\; 2^{\Omega(r \log r)} \qquad \bigl(> 2^{2445} \text{ at } r = 1600\bigr).
+    \]
+    \item \emph{Zero-$2d'$-outlier universal lift at $d' = 6$.} At $r = 400$, $B = 1200$, $L = 40$, the $567$-point set
+    \[
+      Y \;:=\; \bigl(\{-1, 0, 1\}^5 \times \{\pm B^L\}\bigr) \;\cup\; \bigl(\{0\}^5 \times \{0, \pm 1, \pm B, \dots, \pm B^{L-1}\}\bigr) \;\subset\; \mathbb{Z}^6
+    \]
+    satisfies $\Lambda = \mathcal{F}_{1201}^{\mathrm{red}}(Y)/\operatorname{tors} = \mathbb{Z}^6$, $|1201 Y| < 2^{353} < 2^{409} < 2^{400}|Y|$, and $\max_{y \in Y} y^\top \Sigma_Y^{-1} y < \frac{119}{12} < 12 = 2 d'$ (zero $2 d'$-Markov covariance outliers), yet $|\operatorname{conv}(Y) \cap \mathbb{Z}^6| / |Y| \ge 2^{408} > 2^{400} = 2^r$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) In~(a), $|Y| = (2M + 1)^2$ and $|h Y| = (2 h M + 1)^2 \le h^2 |Y| < 2^r |Y|$ for $r \ge 14$ since $43^2 = 1849 < 16384 = 2^{14}$. If $Y \subseteq T + I$ with $I$ an interval, then either some translate intersects two distinct $H_0$-cosets (forcing $|I| \ge H_0 - 2M + 1$) or each translate intersects at most one $H_0$-coset (forcing $|T| \ge 2M + 1 = \sqrt{|Y|}$). In~(b), $(0, H_0 + 1) - (0, H_0) = (0, 1)$ and $(1, 0) \in Y$ generate $\mathbb{Z}^2$; since $2h < H_0$, the map $(a, b) \mapsto a H_0 + b(H_0 + 1)$ gives a Freiman-$h$-isomorphism from the $5$-point $\ell^1$-ball $\{(0,0), (\pm 1,0), (0,\pm 1)\} \subset \mathbb{Z}^2$ onto the second factor, whose $h$-fold sumset therefore has exact cardinality $2 h^2 + 2 h + 1$, yielding $|h Y| = (2 h M + 1)(2 h^2 + 2 h + 1) = 35{,}594{,}905 < 2^{25} \cdot 205$; and by symmetry the covariance matrix is diagonal with $\Sigma_{11} = \frac{M(M+1)}{3} = 140$ and $\Sigma_{22} = \frac{2 H_0^2 + 2(H_0+1)^2}{5} > \frac{4 H_0^2}{5}$, giving $\max_{y \in Y} y^\top \Sigma_Y^{-1} y = \frac{3 M}{M+1} + \frac{5(H_0+1)^2}{2 H_0^2 + 2(H_0+1)^2} < \frac{20}{7} + \frac{5}{4}\bigl(1 + H_0^{-1}\bigr)^2 < 4.1072 < 5$, while $|\operatorname{conv}(Y) \cap \mathbb{Z}^2| = (2M+1)(2H_0+3) > 4 \times 10^8 |Y|$. In~(c), the integer points generated by $e_1, e_2, e_3$ give $\operatorname{span}_{\mathbb{Z}}(Y) = \mathbb{Z}^3$, $|h Y| \le (2 h M + 1)\frac{4 h^3 + 6 h^2 + 8 h + 3}{3} = 2{,}118{,}119{,}719 < 2^{26} \cdot 47$, and $|\det(M e_1, e_2, (1, 1, H_0))| = M H_0 = 2 \times 10^{10}$.
+
+(ii)(a) Because $M_1 + M_1 + M_1 = 3 M_1$ (weight $3 \le h$) and $B \cdot (3 M_1 B^j) = 3 M_1 B^{j+1}$ (weight $B = 3r < h$), every generator of $X_0$ is tied by a weight-$\le h$ relation to $1 \in X_0$, so $\Lambda = \mathcal{F}_h^{\mathrm{red}}(X_0)/\operatorname{tors} = \mathbb{Z}^1$. Every element of $h X_0$ has the form $u + \sum_{j=0}^L c_j (3 M_1 B^j)$ with $u \in [-h M_1, h M_1]$ and $c$ in the integer $\ell^1$-ball $B_1^{L+1}(h) \cap \mathbb{Z}^{L+1} := \{c \in \mathbb{Z}^{L+1} : \sum_j |c_j| \le h\}$. By sign choice and stars-and-bars, $|B_1^{L+1}(h) \cap \mathbb{Z}^{L+1}| \le 2^{L+1}\binom{h + L + 1}{L + 1}$, while $|X_0| = 2 M_1 + 2 L + 3$ gives $(2 h M_1 + 1)/|X_0| < h$. Using the standard bound $\binom{n}{k} \le \bigl(\frac{272}{100}\frac{n}{k}\bigr)^k$ (from $(1+1/m)^m < \frac{272}{100}$), together with $L + 1 > r/8$ and $r \ge 160$ (so $\frac{h + L + 1}{L + 1} = 1 + \frac{3r + 1}{L + 1} < 25 + \frac{8}{r} \le \frac{501}{20}$ and $\frac{544}{100}\cdot\frac{h + L + 1}{L + 1} < \frac{68136}{500} < 137$), gives
+\[
+  \frac{|h X_0|}{|X_0|} \;<\; h \cdot 2^{L + 1} \binom{h + L + 1}{L + 1}
+  \;\le\; h \left(\frac{544}{100}\cdot\frac{h + L + 1}{L + 1}\right)^{L + 1} \;<\; h \cdot 137^{L + 1}.
+\]
+Because $137^8 = 124{,}097{,}929{,}967{,}680{,}321 < 2^{57}$ and $8 L \le r$, raising to the $64$-th power (noting $64 r - 57 \cdot 8 L \ge 7 r$) reduces $|h X_0| < 2^r |X_0|$ to $(3r + 1)^{64} \cdot 2^{456} \le 2^{7r}$. At $r = 160$, $481 < 2^9$ yields $481^{64} \cdot 2^{456} < 2^{1032} < 2^{1120} = 2^{7 \cdot 160}$, and passing from $r$ to $r + 1$ ($r \ge 160$) multiplies the left-hand side by $(1 + \frac{3}{3r+1})^{64} \le (1 + \frac{1}{160})^{64} < 3 < 2^7$, completing the induction for all $r \ge 160$. Meanwhile, since $M_1 \ge r$ and $L \le r/8$, we have $2 M_1 + 2 L + 3 < 6 M_1$ for all $r \ge 160$, whence
+\[
+  \frac{|\operatorname{conv}(X_0) \cap \mathbb{Z}|}{|X_0|} \;=\; \frac{6 M_1 B^L + 1}{2 M_1 + 2 L + 3} \;>\; B^L \;=\; (3 r)^{\lfloor r/8 \rfloor}.
+\]
+
+(ii)(b) Every step $B \cdot (0^5, B^j) = (0^5, B^{j+1})$ has weight $B = 1200 < 1201 = h$, and $(v, B^L) - (0, B^L) = (v, 0)$ links all five first coordinates into $\mathbb{Z}^6$, so $\Lambda = \mathbb{Z}^6$. The sumset obeys $|1201 Y| \le 2403^5 \cdot |B_1^{41}(1201) \cap \mathbb{Z}^{41}| < 2^{353} < 2^{409} < 2^{400} \cdot 567$. Direct evaluation of the diagonal covariance matrix $\Sigma_Y$ on the $567$ points gives $\Sigma_{ii} = \frac{2 \cdot 3^5 \cdot (2/3)}{567} = \frac{4}{7}$ for $1 \le i \le 5$ and $\Sigma_{66} = \frac{486 B^{2L} + 2 \sum_{j=0}^{L-1} B^{2j}}{567}$, whence $\max_{y \in Y} y^\top \Sigma_Y^{-1} y = 5 \cdot \frac{7}{4} + \frac{567 B^{2L}}{486 B^{2L} + 2 \sum_{j=0}^{L-1} B^{2j}} < \frac{35}{4} + \frac{7}{6} = \frac{119}{12} < 12 = 2 d'$. Yet $\operatorname{conv}(Y) \cap \mathbb{Z}^6$ contains $\{-1, 0, 1\}^5 \times [-B^L, B^L]$, of cardinality $243(2 \cdot 1200^{40} + 1) > 2^{408} |Y|$.
+\end{proof}
+
+Theorem~\ref{thm:w1-refute}(ii) shows that any universal-lift convex-hull bound cannot beat $2^{\Omega(r\log r)}|Y|$ without passing to a dense subset $Y' \subseteq Y$. We now prove four positive theorems covering every bounded-quotient-diameter, independent-core, and dense-subset regime.
+
+\begin{theorem}[Cycle-Telescoping Zonotope Containment]
+\label{thm:cycle-zonotope}
+Let $X_0 \subset \mathbb{Z}$ be finite symmetric ($0 \in X_0 = -X_0$) with $|(3r + 1) X_0| < 2^r |X_0|$, let $Y := \pi(X_0) \subset \Lambda := \mathcal{F}_{3r+1}^{\mathrm{red}}(X_0)/\operatorname{tors} \cong \mathbb{Z}^{d'}$ ($d' \le r - 1$), and let $\tilde{T} = \{\tilde{t}_1, \dots, \tilde{t}_m\} \subset 3 Y$ ($m \le r - 1$) be the lift of any maximal $X_0$-$(2)$-dissociated subset $T \subseteq 3 X_0$. Set $\Lambda_T := \mathbb{Z}\tilde{t}_1 + \cdots + \mathbb{Z}\tilde{t}_m \le \Lambda$ and define the rational zonotope $Z(\tilde{T}) := \bigl\{\sum_{i=1}^m \alpha_i \tilde{t}_i : \alpha_i \in [-1, 1] \cap \mathbb{Q}\bigr\} \subset \mathbb{Q} \otimes_{\mathbb{Z}} \Lambda$. Then
+\[
+  Y \;\subseteq\; Z(\tilde{T}) \cap \Lambda \qquad\text{and}\qquad \Lambda \;=\; \Lambda_T + 2 Y \quad\bigl(\text{hence } [\Lambda : \Lambda_T] \le |2 Y| < 2^r |Y|\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+By maximality of $T$ in $3 X_0$ under binary ($M = 2$) dissociation, every $u \in 3 Y$ satisfies an equation $u + \sum_{i=1}^m \sigma_i \tilde{t}_i + s_1 = \sum_{i=1}^m \sigma'_i \tilde{t}_i + s_2$ ($\sigma_i, \sigma'_i \in \{0, 1\}$, $s_1, s_2 \in Y$, lifted at weight $\le 3r + 1$). Thus every $u \in 3 Y$ admits a deterministic representation $u = b(u) + w(u)$ with $b(u) \in \{-1, 0, 1\}^m \cdot \tilde{T}$ and $w(u) \in 2 Y$ (using $Y = -Y$). Inductively, $(n + 2) Y \subseteq \Lambda_T + 2 Y$ for every $n \ge 1$; since $0 \in Y = -Y$ generates $\Lambda$, $\Lambda = \bigcup_{n \ge 1} n Y \subseteq \Lambda_T + 2 Y$, proving $[\Lambda : \Lambda_T] \le |2 Y| < 2^r |Y|$.
+
+Now fix any $y \in Y$. Define a deterministic sequence in the finite set $2 Y$ by $x_0 := 0 \in 2 Y$ and $x_{j+1} := w(x_j + y) \in 2 Y$, so that $x_j + y = b(x_j + y) + x_{j+1}$ with $b(x_j + y) = \sum_{i=1}^m \varepsilon_{j,i} \tilde{t}_i$ ($\varepsilon_{j,i} \in \{-1, 0, 1\}$). By finite pigeonhole on $\{x_0, x_1, \dots, x_{|2 Y|}\} \subseteq 2 Y$, there exist $0 \le j_1 < j_2 \le |2 Y|$ with $x_{j_1} = x_{j_2}$. Putting $q := j_2 - j_1 \in \{1, \dots, |2 Y|\}$ and telescoping $\sum_{j = j_1}^{j_2 - 1}(x_j + y - x_{j+1})$ gives
+\[
+  q y \;=\; \sum_{i=1}^{m} C_i \tilde{t}_i, \qquad C_i \;:=\; \sum_{j = j_1}^{j_2 - 1} \varepsilon_{j, i} \;\in\; [-q, q] \cap \mathbb{Z}.
+\]
+Dividing by $q \in \mathbb{Z}_{\ge 1}$ in $\mathbb{Q} \otimes_{\mathbb{Z}} \Lambda$ gives $y = \sum_{i=1}^m \frac{C_i}{q}\tilde{t}_i \in Z(\tilde{T}) \cap \Lambda$.
+\end{proof}
+
+Combining Theorem~\ref{thm:cycle-zonotope} with Petridis's Pl\"unnecke inequality~\cite{Petridis12} and Ruzsa's covering lemma~\cite{Ruzsa94} closes all bounded-quotient-diameter, independent-core, and dense-subset regimes without harmonic analysis.
+
+\begin{theorem}[Fourier-Free Convex Closure on Regimes $A$, $B$, $B'$, and $C$]
+\label{thm:w1-regimes}
+Let $Y \subset \Lambda \cong \mathbb{Z}^{d'}$ ($0 \in Y = -Y$, $\operatorname{span}_{\mathbb{Z}}(Y) = \Lambda$, $1 \le d' \le r - 1$, the case $Y = \{0\}$ being trivial) satisfy $|H Y| < M^r |Y|$ for integers $M \ge 2$, $r \ge 1$, and $H := 3(M - 1) r + 1$. Choose $V = [v_1, \dots, v_{d'}] \in Y^{d'}$ maximizing $D_{\max}(Y) := |\det_\Lambda(v_1, \dots, v_{d'})| > 0$, and define $\Lambda_v := V \mathbb{Z}^{d'}$, the symmetric parallelotope $P(V) := V([-1, 1] \cap \mathbb{Q})^{d'}$, the finite quotient group $Q := \Lambda / \Lambda_v$ ($|Q| = D_{\max}(Y)$), the projection $\bar{Y} := Y \bmod \Lambda_v \subseteq Q$, and the Cayley diameter $\Delta_{\mathrm{Cay}} := \min\{t \ge 1 : t \bar{Y} = Q\}$. Then:
+\begin{enumerate}
+  \item \emph{Cramer containment and fiber counting.} $Y \subseteq P(V) \cap \Lambda$, $|P(V) \cap \Lambda| \le 3^{d'} D_{\max}(Y)$, $\max_{c \in Q} |Y \cap (c + \Lambda_v)| \le 3^{d'}$, and $|\bar{Y}| \ge 3^{-d'} |Y|$.
+  \item \emph{Regime~$A$: linearly independent binary Chang core ($M = 2$ and $m = d'$).} If $M = 2$ and the maximal $X_0$-$(2)$-dissociated set $\tilde{T}$ of Theorem~\ref{thm:cycle-zonotope} has $m = d'$, then $Y \subseteq Z(\tilde{T}) \cap \Lambda$ and $|Z(\tilde{T}) \cap \Lambda| \le 3^{d'} [\Lambda : \Lambda_T] \le 3^{d'} |2 Y| < 6^r |Y|$.
+  \item \emph{Regime~$B$: short quotient diameter ($\Delta_{\mathrm{Cay}} \le H$).} Whenever $\Delta_{\mathrm{Cay}} \le H$,
+  \[
+    |P(V) \cap \Lambda| \;\le\; 3^{d'} D_{\max}(Y) \;=\; 3^{d'} |\Delta_{\mathrm{Cay}} \bar{Y}| \;\le\; 3^{d'} |H Y| \;<\; 3^{d'} M^r |Y|
+  \]
+  (in particular, $< 6^r |Y|$ when $M = 2$, and $2^{O(k \operatorname{bitlen} k)}|Y|$ under the $M$-ary parameters of Proposition~\ref{prop:w2b}).
+  \item \emph{Regime~$B'$: cleared-integer Petridis--Pl\"unnecke diameter-to-volume bound.} For every $\Delta_{\mathrm{Cay}} \ge 1$,
+  \begin{equation}
+  \label{eq:petridis-diam}
+    D_{\max}(Y)^{H - 1} \;<\; M^{r(H - 1 + \Delta_{\mathrm{Cay}})}\, |Y|^{H - 1}.
+  \end{equation}
+  In particular, under the $M$-ary lift of Corollary~\ref{cor:linear-rank-payoff} ($H = O(k^2)$, $d' < 1050 k$), every lift with $\Delta_{\mathrm{Cay}} = O(H)$ satisfies $|P(V) \cap \Lambda| \le 2^{O(k \operatorname{bitlen} k)} |Y|$; and at $M = 2$ ($H = 3r + 1$), every lift with $\Delta_{\mathrm{Cay}} = O(r \operatorname{bitlen} r)$ satisfies $|P(V) \cap \Lambda| \le 2^{O(r \operatorname{bitlen} r)} |Y|$.
+  \item \emph{Regime~$C$: dense-subset transfer.} If any subset $Y' \subseteq Y$ of size $|Y'| \ge |Y|/D_0$ satisfies $Y' - Y' \subseteq C \cap \Lambda'$ for a $0$-symmetric convex body $C$ in $\Lambda' := \operatorname{span}_{\mathbb{Z}}(Y' - Y')$ with $|C \cap \Lambda'| \le M_0 |Y'|$, then there exists an explicit $T_{\mathrm{cov}} \subseteq Y$ with $|T_{\mathrm{cov}}| < M^r D_0$ and $Y \subseteq T_{\mathrm{cov}} + (C \cap \Lambda')$, with $|C \cap \Lambda'| \le M_0 |Y'| \le M_0 |Y|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) For any $y \in Y$, Cramer's rule gives $(V^{-1} y)_i = \det_\Lambda(v_1, \dots, y, \dots, v_{d'}) / \det_\Lambda(V) \in [-1, 1] \cap \mathbb{Q}$ by maximality of $D_{\max}(Y)$, so $Y \subseteq P(V) \cap \Lambda$. Any $z \in P(V) \cap \Lambda$ decomposes uniquely as $z = V q + V \theta$ with $q \in \{-1, 0, 1\}^{d'}$ and $\theta \in [0, 1)^{d'} \cap \mathbb{Q}^{d'}$ (rounding coordinates to $\{-1, 0, 1\}^{d'} + [0, 1)^{d'}$). Because points in the same coset modulo $\Lambda_v = V \mathbb{Z}^{d'}$ share the same fractional part $\theta$, each coset of $Q = \Lambda/\Lambda_v$ contains at most $3^{d'}$ points of $P(V) \cap \Lambda$, proving $|P(V) \cap \Lambda| \le 3^{d'} |Q| = 3^{d'} D_{\max}(Y)$ and the remaining claims of~(i).
+
+(ii) When $m = d'$, $\tilde{T}$ is a $\mathbb{Z}$-basis of $\Lambda_T$ and $Z(\tilde{T}) = \tilde{T}([-1, 1] \cap \mathbb{Q})^{d'}$. Applying the same fractional-part decomposition modulo $\Lambda_T$ gives $|Z(\tilde{T}) \cap \Lambda| \le 3^{d'} [\Lambda : \Lambda_T] \le 3^{d'} |2 Y| < 3^{d'} 2^r |Y| < 6^r |Y|$ by Theorem~\ref{thm:cycle-zonotope}.
+
+(iii) Immediate from~(i) since $D_{\max}(Y) = |Q| = |\Delta_{\mathrm{Cay}} \bar{Y}| \le |H \bar{Y}| \le |H Y| < M^r |Y|$.
+
+(iv) Choose $s \in \{1, \dots, H - 1\}$ minimizing the ratio $\alpha_s := |(s + 1) Y| / |s Y| \in \mathbb{Q}_{\ge 1}$. Telescoping yields
+\[
+  \alpha_s^{H - 1} \;\le\; \prod_{j = 1}^{H - 1} \frac{|(j + 1) Y|}{|j Y|} \;=\; \frac{|H Y|}{|Y|} \;<\; M^r.
+\]
+By Petridis's Pl\"unnecke theorem~\cite{Petridis12} (Section~\ref{sec:primitives}), there exists a nonempty finite subset $X_s \subseteq s Y$ satisfying $|X_s + t Y| \le \alpha_s^t |X_s|$ for every integer $t \ge 1$. Evaluating at $t = \Delta_{\mathrm{Cay}}$ and raising both sides to the integer power $H - 1$,
+\begin{align*}
+  D_{\max}(Y)^{H - 1}
+  &\;\le\; |\Delta_{\mathrm{Cay}} Y|^{H - 1} \;\le\; |X_s + \Delta_{\mathrm{Cay}} Y|^{H - 1} \;\le\; \alpha_s^{\Delta_{\mathrm{Cay}}(H - 1)} |s Y|^{H - 1} \\
+  &\;<\; M^{r \Delta_{\mathrm{Cay}}}\,(M^r |Y|)^{H - 1} \;=\; M^{r(H - 1 + \Delta_{\mathrm{Cay}})} |Y|^{H - 1},
+\end{align*}
+proving~\eqref{eq:petridis-diam}. The Regime~$B'$ bounds follow from~(i).
+
+(v) By Ruzsa's covering lemma (Section~\ref{sec:primitives}; \cite{Ruzsa94}), there exists an explicit $T_{\mathrm{cov}} \subseteq Y$ with $|T_{\mathrm{cov}}| \le |Y + Y'|/|Y'| \le |2 Y|/|Y'| < M^r D_0$ and $Y \subseteq T_{\mathrm{cov}} + (Y' - Y') \subseteq T_{\mathrm{cov}} + (C \cap \Lambda')$.
+\end{proof}
+
+Two further structural properties of the universal lift $\Lambda = \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors}$ constrain the quotient $Q = \Lambda / \Lambda_v$ and explain why naive small-angle obstructions cannot survive on $\Lambda$.
+
+\begin{theorem}[No-Short-Projection Theorem]
+\label{thm:no-short-proj}
+Let $Y = \pi(X_0) \subset \Lambda = \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors} \cong \mathbb{Z}^{d'}$, let $\Lambda_v \le \Lambda' < \Lambda$ be any proper sublattice containing $\Lambda_v = V \mathbb{Z}^{d'}$, and let $\psi : \Lambda / \Lambda' \twoheadrightarrow \mathbb{Z}/q\mathbb{Z}$ ($q \ge 2$) be any surjective homomorphism. Write $\operatorname{lift}_q(u) \in (-q/2, q/2] \cap \mathbb{Z}$ for the centered integer representative of $u \in \mathbb{Z}/q\mathbb{Z}$. Then there exists $y \in Y$ such that
+\[
+  2 H \cdot \bigl|\operatorname{lift}_q\bigl(\psi(y \bmod \Lambda')\bigr)\bigr| \;\ge\; q.
+\]
+Equivalently, setting $E := |Q|$ and $Q^* := \operatorname{Hom}(Q, \mathbb{Z}/E\mathbb{Z})$, the dual Bohr set $\mathcal{B}^* := \{\psi \in Q^* : 2 H |\operatorname{lift}_E(\psi(y))| < E \;\;\forall y \in Y\}$ is $\{0\}$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $2 H |\operatorname{lift}_q(\psi(y \bmod \Lambda'))| < q$ for all $y \in Y$, and put $\phi(y) := \operatorname{lift}_q(\psi(y \bmod \Lambda')) \in \mathbb{Z}$. For any $1 \le h \le H$ and $x_1, \dots, x_h, y_1, \dots, y_h \in Y$ with $\sum_{i=1}^h x_i = \sum_{j=1}^h y_j$ in $\Lambda$, we have both $\sum_{i=1}^h \phi(x_i) - \sum_{j=1}^h \phi(y_j) \equiv \psi\bigl(\sum x_i - \sum y_j\bigr) = 0 \pmod{q}$ and $\bigl|\sum_{i=1}^h \phi(x_i) - \sum_{j=1}^h \phi(y_j)\bigr| < 2 h \cdot \frac{q}{2H} \le q$. Therefore $\sum_{i=1}^h \phi(x_i) = \sum_{j=1}^h \phi(y_j)$ in $\mathbb{Z}$, so $\phi : Y \to \mathbb{Z}$ is a Freiman-$H$ homomorphism with $\phi(0) = 0$. By the universal property of $\Lambda = \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors}$, $\phi$ extends uniquely to a group homomorphism $\tilde{\phi} : \Lambda \to \mathbb{Z}$. For every $v_i \in V \subset Y \cap \Lambda'$, $\tilde{\phi}(v_i) = \operatorname{lift}_q(0) = 0$; since $v_1, \dots, v_{d'}$ form a $\mathbb{Q}$-basis of $\Lambda$, $\tilde{\phi} \equiv 0$ on $\Lambda$. Because $Y$ generates $\Lambda$, $\psi(z \bmod \Lambda') \equiv \tilde{\phi}(z) = 0 \pmod{q}$ for all $z \in \Lambda$, contradicting surjectivity of $\psi$ onto $\mathbb{Z}/q\mathbb{Z}$ ($q \ge 2$). Finally, any nonzero $\psi \in Q^*$ has image $d\mathbb{Z}/E\mathbb{Z} \cong \mathbb{Z}/q\mathbb{Z}$ with $q := E/d \ge 2$, and factors through a surjection $\psi' : Q \twoheadrightarrow \mathbb{Z}/q\mathbb{Z}$ satisfying $\operatorname{lift}_E(\psi(y)) = d\operatorname{lift}_q(\psi'(y))$, so $2 H |\operatorname{lift}_E(\psi(y))| \ge E$ for some $y \in Y$, giving $\mathcal{B}^* = \{0\}$.
+\end{proof}
+
+\begin{proposition}[Cauchy--Binet and Jacobi Duality on Colliding GAPs]
+\label{thm:plucker-gap}
+Let $P := \sum_{j=1}^d [-L_j, L_j] a_j \subset \mathbb{Z}$ ($L_j \ge 1$) be a $d$-dimensional symmetric generalized arithmetic progression with presentation $\phi_P : \prod_{j=1}^d [-L_j, L_j] \to P$, and let $X_0 = P$ with $H \ge 2$ (or more generally, let $X_0 \subseteq P$ be any symmetric subset for which $\pi : X_0 \to \Lambda := \mathcal{F}_H^{\mathrm{red}}(X_0)/\operatorname{tors} \cong \mathbb{Z}^{d'}$ factors through $\phi_P$ via a surjective homomorphism $\rho : \mathbb{Z}^d \twoheadrightarrow \Lambda$ whose kernel $K := \ker(\rho)$ satisfies that $K \otimes \mathbb{Q}$ is spanned by pullbacks in $\mathbb{Z}^d$ of weight-$\le H$ relations of $X_0$). Then $d' \le d$ and
+\[
+  D_{\max}\bigl(\pi(X_0)\bigr) \;\le\; d!\, (2 H)^{d - d'} \prod_{j=1}^{d} L_j.
+\]
+\end{proposition}
+
+\begin{proof}
+When $X_0 = P$ and $H \ge 2$, stepping from $0$ to any $u \in \prod_{j=1}^d [-L_j, L_j]$ one coordinate step $\pm e_j$ at a time uses only weight-$2$ relations in $P$, so $\pi(\phi_P(u)) = \sum_{j=1}^d u_j \pi(a_j)$ defines a surjective homomorphism $\rho : \mathbb{Z}^d \twoheadrightarrow \Lambda$. Choosing a section $u : P \to \prod_{j=1}^d [-L_j, L_j]$ with $\phi_P(u(x)) = x$, any $w \in K := \ker(\rho)$ obeys $m \sum_{j=1}^d w_j e_{a_j} \in \mathbb{Z}^P$ lying in the defining relation subgroup of $\mathcal{F}_H^{\mathrm{red}}(P)$ for some $m \ge 1$; applying $e_x \mapsto u(x)$ maps every defining weight-$\le H$ relation $\sum_{r=1}^h e_{x_r} - \sum_{r=1}^h e_{y_r}$ to $\sum_{r=1}^h u(x_r) - \sum_{r=1}^h u(y_r) \in K$ with $j$-th entry at most $2 H L_j$ in magnitude, while the weight-$1$ collision vectors $e_j - u(a_j)$ and $u(0)$ also lie in $K$ with $j$-th entry at most $2 L_j \le 2 H L_j$, so these pullbacks span $K \otimes \mathbb{Q}$. Let $M_\rho \in \mathbb{Z}^{d' \times d}$ be the matrix of $\rho$, and let $K_{\mathrm{prim}} \in \mathbb{Z}^{(d - d') \times d}$ be a $\mathbb{Z}$-basis matrix for its saturated kernel $K = \ker(\rho) \le \mathbb{Z}^d$. By hypothesis (and the preceding paragraph when $X_0 = P$), $K \otimes \mathbb{Q}$ is spanned by pullbacks in $\mathbb{Z}^d$ of weight-$\le H$ relations of $X_0$, yielding $d - d'$ linearly independent rows forming $C \in \mathbb{Z}^{(d - d') \times d}$ with $|C_{ij}| \le 2 H L_j$ that span a finite-index sublattice $K_C \le K$. Completing $M_\rho$ to a unimodular matrix $G \in \operatorname{GL}_d(\mathbb{Z})$ whose inverse has last $d - d'$ columns $K_{\mathrm{prim}}^\top$, Jacobi's complementary minor theorem gives, for every $I \subset \{1, \dots, d\}$ of size $d'$,
+\[
+  \bigl|\det\bigl((M_\rho)_I\bigr)\bigr|
+  \;=\; \bigl|\det\bigl((K_{\mathrm{prim}})_{I^c}\bigr)\bigr|
+  \;=\; \frac{1}{[K : K_C]}\,\bigl|\det(C_{I^c})\bigr|
+  \;\le\; (d - d')!\,(2 H)^{d - d'} \prod_{j \notin I} L_j.
+\]
+For any $v_1, \dots, v_{d'} \in \pi(X_0)$, write $v_i = M_\rho u_i$ with $u_i \in \prod_{j=1}^d [-L_j, L_j]$ and set $U := [u_1, \dots, u_{d'}] \in \mathbb{Z}^{d \times d'}$. Expanding $\det(M_\rho U)$ by the Cauchy--Binet formula over all $\binom{d}{d'}$ subsets $I \subset \{1, \dots, d\}$ of size $d'$ gives
+\[
+  D_{\max}\bigl(\pi(X_0)\bigr) \;\le\; \sum_{|I| = d'} \left((d')!\, \prod_{i \in I} L_i\right)\!\left((d - d')!\,(2 H)^{d - d'} \prod_{j \notin I} L_j\right) \;=\; d!\,(2 H)^{d - d'} \prod_{j=1}^{d} L_j. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[The Large-Diameter Regime for Fourier-Free Convexification]
+\label{rem:large-diam-seam}
+Corollary~\ref{cor:linear-rank-payoff} and Theorem~\ref{thm:w1-regimes} establish Theorem~\ref{thm:B}: a Fourier-free Freiman-$H$ lift of linear rank $d' < 1050 k$ together with convex progression coverings of size $2^{O(k \operatorname{bitlen} k)}|A|$ across Regimes~$A$, $B$, $B'$, and~$C$. The remaining obstacle to an unconditional Fourier-free convex cover for arbitrary $A \subset \mathbb{Z}$ is the large-quotient-diameter regime $\Delta_{\mathrm{Cay}} \gg H$ (Open Problem~\ref{op:w1-case2}). In Section~\ref{sec:r2-bohr}, we close Theorem~\ref{thm:A} unconditionally by combining a finite-polynomial discrete Fourier transform on $\mathbb{Z}/P\mathbb{Z}$ with an $M$-ary upgrade of Sanders's Bohr-to-convex-progression theorem~\cite[Proposition~9.2]{Sanders13}, achieving strictly linear dimension $d_{\mathbb{Z}} \le 2000 k$.
+\end{remark}

@@ -1,0 +1,48 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 David Vostřák
+import HdxLocalToGlobalCat0
+
+-- Complete Axiom Footprint Audit across ALL 4 Modules of HdxLocalToGlobalCat0
+-- Strict requirement: EVERY theorem prints `does not depend on any axioms`
+-- (0 Classical.choice, 0 propext, 0 Quot.sound, 0 sorryAx, 0 native_decide).
+
+#print axioms HdxLocalToGlobalCat0.Core.n_mul_assoc
+#print axioms HdxLocalToGlobalCat0.Core.zMul_assoc
+#print axioms HdxLocalToGlobalCat0.Core.zSq_nonneg
+#print axioms HdxLocalToGlobalCat0.Core.sumZ_swap
+#print axioms HdxLocalToGlobalCat0.Core.qLe_of_qScaled
+
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.garland_dirichlet_identity
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.garland_variance_identity
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.oppenheim_operator_gap
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.psd_dirichlet_cauchy_schwarz
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.int_matrix_injective_surjective
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.connected_laplacian_surjective
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.oppenheim_trickling_down_2018_Z
+#print axioms HdxLocalToGlobalCat0.LinkSpectralLinear.oppenheim_trickling_down_2018
+
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.ratLine_nondegenerate
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.ratCat0_weighted_tri
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.ratCat0_reshetnyak_weighted
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_garland_identity
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_2step_contraction
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_local_to_global_poincare
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.ratLine_linkBarycenter_exists
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.sturm_barycentric_le_pairwise_var
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_barycentric_trickling_down
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_barycentric_canonical
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_harmonic_rigidity
+#print axioms HdxLocalToGlobalCat0.NonlinearCat0HDX.nonlinear_cat0_sturm_variance_decay
+
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.complete2Complex_connected
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.complete2Complex_link_spectral_gap
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.complete2Complex_oppenheim_lambda2_le_zero
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.complete2Complex_link_cat0_poincare
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.complete2Complex_global_cat0_poincare_sharp
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.delta4_cat0_poincare_4_over_5
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.delta4_cat0_barycentric_gap_3_over_10
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.delta4_cat0_harmonic_rigidity
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.kmm_reshetnyak_sum_bound
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.tripartite2Complex_link_cat0_poincare
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.tripartite2Complex_cat0_barycentric_gap_1_over_28
+#print axioms HdxLocalToGlobalCat0.ExplicitComplexes.tripartite2Complex_cat0_harmonic_rigidity

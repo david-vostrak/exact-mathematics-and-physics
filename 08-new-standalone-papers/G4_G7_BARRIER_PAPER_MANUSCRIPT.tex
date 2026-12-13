@@ -1,0 +1,974 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=1.5em
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Linear-Rank Information-Theoretic Barriers for Four-Input Marton-PFR Programs and the External-Anchor Boundary},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Ing}{\operatorname{Ing}}
+\newcommand{\PGL}{\operatorname{PGL}}
+\newcommand{\PGammaL}{\operatorname{P\Gamma L}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Gstar}{\overline{\Gamma^*}}
+\newcommand{\Glin}{\Gamma_{\mathrm{lin}}^*}
+\newcommand{\Unif}{\operatorname{Unif}}
+
+\title[Linear-Rank Barriers for Four-Input Marton--PFR Programs]{Linear-Rank Information-Theoretic Barriers for Four-Input Marton--PFR Programs and the External-Anchor Boundary}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 94A17, 11B30; Secondary 05B35, 90C05}
+\keywords{Polynomial Freiman--Ruzsa conjecture, entropic Marton conjecture, linear-representable polymatroids, Ingleton inequality, non-Shannon information inequalities, linear programming barriers, collision multigraphs, common information}
+
+\begin{document}
+
+\begin{abstract}
+We prove that one-step (depth-$1$) linear programming on the four-input subspace diagram over $\F_2^4$, even when augmented by arbitrary finite-arity non-Shannon information inequalities valid on $\Gstar$, cannot reduce the entropic Marton--PFR constant below $b = 79/20 = 3.95$ (covering exponent $4.95$). Introducing a sixth extreme ray $R_{K_4}$ of the four-input $(\text{Shannon}\cap\text{Ingleton})$ cone, realized over $\F_2^6$ by the edge-star subspaces of $K_4$ with identically vanishing triple-intersection multiplicity $s(K,W) = 0$ on all $175$ rank-$2$ intervals, we close both the cyclic-quotient ($2{,}312$-row) and unified flag-pair ($3{,}210$-row) depth-$1$ programs to exact primal--dual equality: $L_{\mathrm{cyc}}^* = 26033/5730 \approx 4.5433$ and $L_{\mathrm{Unified}}^*(b,g) = \frac{4g + b(7g+1)}{4(b+g)} \approx 4.3439 > 3.95$ (at the baseline flag-pair cap $g \approx 4.5315$), whereas the five-ray subcone without $R_{K_4}$ caps at $\approx 3.8864 < 3.95$. Extending scalars to $\F_{2^r}$ ($2^r \ge m+1$) and taking an $m!$-fold slope-permutation product overcomes an explicit $m = 6$ cross-ratio obstruction over $\F_8$ and realizes the unified optimum inside a single finite $\F_2$-linear uniform law in $\Glin(\F_2)$, establishing immunity to all linear inequalities on $\Gstar$. Complementing this linear barrier, we prove that i.i.d.\ nonlinear graph slots faithfully simulate generic line profiles on isolated blocks and label-only gluings, but fail at the first $\Omega(m)$-bit shared external quotient anchor $J$, and we exhibit an explicit $\F_2^2$ counterexample (factor-of-$2$ separation) showing that $I(C; C')$ cannot be replaced by $n - H(X + X')$ when $C$ is nonuniform.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The resolution of Marton's conjecture (the polynomial Freiman--Ruzsa theorem over $\F_2^n$~\cite{Ruz99}) by Gowers, Green, Manners, and Tao~\cite{GGMT25}, building on Tao's entropic framework~\cite{Tao10}, proved that every finite nonempty $A \subseteq \F_2^n$ with $|A+A| \le K|A|$ is covered by at most $2 K^C$ translates of a subgroup $V \le \F_2^n$ with $|V| \le |A|$, initially with $C = 12$, subsequently lowered to $C = 9$ by Liao~\cite{Liao24} and below $5$ ($C_{\mathrm{cov}} = 4.998086352$, corresponding to $c_{\mathrm{KL}} = 3.998086352$) via multi-branch Kullback--Leibler transfer linear programs by Ali Uyar~\cite{Uyar26}. In these reductions, one seeks the least $c_{\mathrm{KL}}$ such that a subgroup-distance functional $K(P)$ satisfies $K(P) \le c_{\mathrm{KL}}\,d(P,P)$ for all finite laws $P$ on $\F_2^n$, where $d(P,P) = H(X_1 + X_2) - H(X_1)$; the exact multiplicative conversion $C_{\mathrm{cov}} = 1 + c_{\mathrm{KL}}$ is recorded in Section~\ref{sec:framework} (Proposition~\ref{prop:conversion}).
+
+A natural threshold benchmark is $b = 79/20 = 3.95$ ($C_{\mathrm{cov}} = 4.95$): whether one-step (depth-$1$) linear programming on the four-input outer subspace lattice $\mathcal{L}(\F_2^4)$ ($67$ subspaces, $16$ $S_4$-orbits, $175$ rank-$2$ intervals $K < W$, $525$ interval--label triples $(K,W,P_i)$), even after adjoining non-Shannon inequalities such as Zhang--Yeung~\cite{ZY98}, the six Dougherty--Freiling--Zeger (DFZ) families~\cite{DFZ11}, or Mat\'u\v{s}'s infinite families~\cite{Matus07}, can prove $c_{\mathrm{KL}} \le 79/20$.
+
+At input $b = 79/20$ and the external general-flag trial cap $g := 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$ ($= 4.5315107276$), the unified depth-$1$ program comprises $3{,}210$ homogeneous linear inequalities: two copy-construction rows ($\mathrm{Sum}$, $\mathrm{Fibre}$), $2{,}310$ cyclic-quotient rows (together forming the $2{,}312$-row \emph{cyclic-quotient program}), and $898$ ordered disjoint-support flag-pair transfer rows. Under simultaneous attachment inside one linear observation space, each cyclic row incurs a triple-intersection penalty $-3b\,s(K,W)$, where $s(K,W) := \dim(P_1 \cap P_2 \cap P_3) - \dim(K) \ge 0$. Any five-ray subcone built from the previously used extreme rays $\{R_1, R_2, R_3, R_4, R_6\}$ stalls strictly below $79/20$ (at $\approx 3.8864$) once the flag-pair transfer rows are included. We break this bottleneck via a sixth extreme ray $R_{K_4}$.
+
+\subsection{Statement of Main Results}
+
+\begin{theorem}[$K_4$ Edge-Star Ray and Exact Cyclic-Quotient Closure]\label{thm:menu1}
+Let $V = \F_2^{E(K_4)} \cong \F_2^6$ be indexed by the six edges of $K_4$, and let $R_{K_4}$ be the rank function of four independent inputs $X_0, X_1, X_2, X_3 \in V$ where each $X_i$ is uniform on the $3$-dimensional subspace spanned by the three edges incident to vertex $i$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $R_{K_4}$ is an $S_4$-symmetric $\F_2$-linear extreme ray of the four-input $(\text{Shannon} \cap \text{Ingleton})$ cone satisfying $s_{R_{K_4}}(K, W) = 0$ on all $175$ rank-$2$ intervals $(K, W)$ of $\F_2^4$.
+\item At $b = 79/20$, the explicit $\F_2$-linear combination
+\[
+  H_{\mathrm{cyc}}^* \;=\; 20 R_0 + \frac{455}{1146}(R_3 + R_6) + \frac{59}{573} R_{K_4}
+\]
+satisfies $s(K, W) = 0$ on all $175$ intervals, has nonnegative integer simultaneous-attachment multiplicities on all $525$ interval--label pairs after clearing denominator $M_1 = 1146$, and attains the exact full Shannon optimum
+\[
+  L_{\mathrm{cyc}}^* \;=\; \frac{26033}{5730} \;\approx\; 4.54328098 \;>\; \frac{79}{20}
+\]
+across all $2{,}312$ rows of the cyclic-quotient program, proved by an explicit $3$-row rational Shannon dual.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unified Depth-$1$ Exact Closure and $6$-Row Ingleton Dual]\label{thm:unified}
+Define the rational active regime
+\begin{equation}\label{eq:active-regime}
+  \mathcal{R}_{\mathrm{act}} \;:=\; \bigl\{(b, g) \in \Q^2 : b \ge 2,\; g \ge b,\; 4g^2 - (3b + 4)g - b \ge 0,\; (25b - 1)g \le 24 b^2 + 29 b + 3\bigr\},
+\end{equation}
+which at $b = 79/20$ consists of all rational $g \le 49{,}201 / 9{,}775 \approx 5.033350$ satisfying $4g^2 - \frac{317}{20} g - \frac{79}{20} \ge 0$ (in particular containing the benchmark flag-pair cap $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000 \approx 4.531511$, while excluding larger values such as $g = 11/2$ that violate cyclic row~\eqref{eq:cyc-15-D}). For every $(b, g) \in \mathcal{R}_{\mathrm{act}}$, the exact optimum of the unified depth-$1$ program ($3{,}210$ rows) over the four-input $(\text{Shannon} \cap \text{Ingleton})$ cone (and equally under simultaneous linear attachment of all $525$ cyclic blocks) is
+\begin{equation}\label{eq:L-unified}
+  L_{\mathrm{Unified}}^*(b, g) \;=\; \frac{4g + b(7g + 1)}{4(b + g)}
+\end{equation}
+(evaluating at the benchmark to $7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520 \approx 4.34392879 > 79/20$). Specifically:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{(Exact parametric primal realization.)} For every $(b, g) \in \mathcal{R}_{\mathrm{act}}$, the strictly positive $\F_2$-linear combination
+\[
+  H_{\mathrm{Unified}}^*(b, g) \;=\; 20 R_0 + \frac{5g - 2b - 3}{4(b + g)}(R_3 + R_6) + \frac{4b - 3g + 3}{4(b + g)} R_{K_4}
+\]
+(at the benchmark, denominator $M_2 = 84{,}815{,}107{,}276$ with integer ray weights recorded in~\eqref{eq:M2-int}) satisfies $s(K, W) = 0$ on all $175$ intervals, has strictly positive simultaneous-attachment remainder slack on all $525$ interval--label pairs, and satisfies every one of the $3{,}210$ rows with value $\ge L_{\mathrm{Unified}}^*(b, g)$.
+\item \emph{(Exact $6$-row Ingleton dual.)} For all rational $b > 0$ and $g > 1/5$, over the full $(\text{Shannon} \cap \{\Ing : \Ing(\dim) = 0\})$ cone, an explicit strictly positive rational combination of $\mathrm{Sum}$, $\mathrm{Fibre}$, a single active general flag-pair row (Proposition~\ref{prop:active-rows}(ii)), and three tight Ingleton inequalities $\Ing_1, \Ing_2, \Ing_3$ proves $L \le L_{\mathrm{Unified}}^*(b, g)$.
+\item \emph{(Necessity of $R_{K_4}$.)} Over the five-ray subcone generated by $\{R_1, R_2, R_3, R_4, R_6\}$ alone, the exact maximum on the unified depth-$1$ program at the benchmark is $939{,}117{,}252{,}796 /\allowbreak 241{,}643{,}884{,}095 \approx 3.886369 < 79/20$, even without triple-intersection penalties.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Full $\Gstar$ Barrier Upgrade and Sharp Symmetry Scope]\label{thm:gammastar}
+Fix any integer slot count $m \ge 2$ and let $r \ge 1$ be any integer with $2^r \ge m + 1$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{(Single $\F_2$-linear realization.)} Clearing the rational ray denominators to integers $M_1, M_2 \in \N_{>0}$ (at the benchmark, $M_1 = 1146$ with outer ambient space $\F_2^{27{,}268 r}$ and $M_2 = 84{,}815{,}107{,}276$; see Section~\ref{sec:gammastar}) and extending scalars from $\F_2$ to $\F_{2^r}$ realizes both $r M_1 H_{\mathrm{cyc}}^*$ and $r M_2 H_{\mathrm{Unified}}^*$ simultaneously with all $525$ attached $m$-slot cyclic blocks inside a single finite $\F_2$-linear uniform probability space in $\Glin(\F_2)$, with conditional independence of slots given $(K, C)$ and exact cyclic gain $d = q + a + b'$.
+\item \emph{(Cross-ratio obstruction to naive $S_m$-symmetry.)} Unaveraged single-slope $\F_{2^r}$ blocks are natively $S_m$-symmetric on all joint linear observations for $m \in \{2, 3, 4\}$ (via $\PGammaL_2(\F_4) \cong S_5$) and on all raw slot subsets and pairwise sums for every $m \ge 2$, but fail native $S_m$-symmetry on general joint linear observations for $m \ge 6$: over $\F_8 = \F_2[x]/(x^3 + x + 1)$ with $m = 6$ distinct lines, the joint $3$-sum observation $(Z_1 + Z_2 + Z_3,\; Z_1 + Z_4 + Z_5,\; Z_2 + Z_4 + Z_6)$ attains $\F_8$-rank $5$ ($15$ bits) under one slope permutation and $\F_8$-rank $6$ ($18$ bits) under another.
+\item \emph{(Zero-loss $m!$-copy symmetrization and $\Gstar$ immunity.)} Taking the $m!$-fold direct product over all slope permutations (and, where reflection symmetry is required on the $402$ asymmetric interval--label choices, the $2$-chart reflection-averaged direct product) restores exact $S_m$-symmetry on every joint linear observation while remaining a single finite $\F_2$-linear uniform distribution in $\Glin(\F_2)$. Consequently, no homogeneous linear information inequality of any finite arity valid on $\Gstar$ (including Zhang--Yeung, DFZ, Mat\'u\v{s} infinite families, and arbitrary copy-lemma inequalities) can lower the unified depth-$1$ optimum below $L_{\mathrm{Unified}}^*(b, g)$ for any $(b, g) \in \mathcal{R}_{\mathrm{act}}$, or at the benchmark $(b, g)$ lower the cyclic-quotient optimum below $26033/5730$ ($\approx 4.543281$) or the unified depth-$1$ optimum below $L_{\mathrm{Unified}}^*$ ($\approx 4.343929$).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:gammastar} shows that linear rank realizations cannot be defeated by linear non-Shannon inequalities alone on the four-input depth-$1$ program. The structural feature absent from linear-rank witnesses is that the inner slots share an \emph{identical conditional probability law}, not an entropy-symmetric family of distinct subspaces. Our fourth theorem pinpoints the exact boundary where identical-law nonlinear slots depart from linear-rank profiles.
+
+\begin{theorem}[Graph-Slot Simulation and the External-Anchor Boundary]\label{thm:anchor}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item \emph{(Collision-multigraph simulation on isolated menus.)} Fix a finite menu $\mathcal{M}$ of $k$-column binary matrices $L$ and set $N = 2^m$, $D(L) = \min_{S \subseteq [k]}(k - |S| + 2 \rk_{\F_2} L_S)$, and $C = |\mathcal{M}| (2k)^{2k}$. There exists an explicit map $F \colon \F_2^m \to \F_2^m$ such that for i.i.d.\ graph slots $X_i = (U_i, F(U_i))$ ($U_i \sim \Unif(\F_2^m)$), the exact fiber counts $n_a(L) = |\{u \in (\F_2^m)^k : L(u, F(u)) = a\}|$ satisfy
+\[
+  N^{(k - D(L)) N^k} \;\le\; \prod_a n_a(L)^{n_a(L)} \;\le\; \bigl(C \, N^{k - D(L)}\bigr)^{N^k}
+\]
+for every $L \in \mathcal{M}$, matching the generic $\F_{2^m}$-line rank profile $m D(L)$ up to the constant factor $C$ independent of $m$.
+\item \emph{(Conditional-copy common-information inequality and nonuniform-$C$ refutation.)} Let $C, X$ be independent finite random variables on $\F_2^n$, set $S = C + X$, and let $(C, J), (C', J')$ be conditionally i.i.d.\ copies given $S$. Then, in additive form and equivalently in the exact multiplicative rational power form~\eqref{eq:mult-ci} using the mutual-information factor $M_D$ and uniform-$C$ doubling-deficit factor $U_D$ defined in Section~\ref{sec:anchor},
+\[
+  H(J) - H(J \mid J') \;\le\; I(C; C') + H(J \mid C) + H(J' \mid C').
+\]
+When $C$ is uniform on $\F_2^n$, $I(C; C') = n - H(X + X')$ (i.e., $M_D(C; C') = U_D(X + X')$). For nonuniform $C$, this substitution is \emph{false}: on $\F_2^2$ ($n = 2$), $P_C = (\tfrac{1}{2}, \tfrac{1}{2}, 0, 0)$ and $P_X = (\tfrac{1}{2}, 0, \tfrac{1}{4}, \tfrac{1}{4})$ yield uniform $S = C + X$ and exact rational power-product separation
+\[
+  M_8(C; C') \;=\; \frac{729}{256} \;=\; \left(\frac{27}{16}\right)^2 \;>\; \frac{27}{16} \;=\; \frac{432}{256} \;=\; U_8(X + X'),
+\]
+an exact factor-of-$2$ violation ($I(C; C') = 2[n - H(X + X')]$).
+\item \emph{(Sharp external-anchor boundary.)} For two plane blocks ($n = 2m$) with uniform labels, identical-law i.i.d.\ graph slots simulate generic line profiles on isolated blocks and label-only gluings ($C_1 = C_2$), yet fail at the first $\Omega(m)$-bit common quotient anchor $J$ of $(C_1, S_1)$ shared with Block~$2$: linear line blocks simultaneously achieve full doubling gain $m$ and an $m$-bit anchor $J$, whereas i.i.d.\ graph-slot blocks with doubling gain $m - O(1)$ are forced by~(ii) to satisfy $H(J) = O(1) + o(m)$.
+\end{enumerate}
+\end{theorem}
+
+Section~\ref{sec:framework} sets up the multiplicative entropy semantics, the covering conversion (Proposition~\ref{prop:conversion}), the $67$-subspace lattice, and the $3{,}210$-row unified linear program. Section~\ref{sec:rk4} constructs $R_{K_4}$ and proves Theorems~\ref{thm:menu1} and~\ref{thm:unified}. Section~\ref{sec:gammastar} constructs the $\F_{2^r}$ realizations and proves Theorem~\ref{thm:gammastar}. Section~\ref{sec:anchor} proves Theorem~\ref{thm:anchor}. Section~\ref{sec:open} delineates the four mechanisms needed to cross $79/20$, summarizes exact-rational verification, and states two open problems.
+
+\section{Polymatroid Framework, Linear Rank Functions, and the Unified Program}\label{sec:framework}
+
+\subsection{Multiplicative Entropy Semantics and Exact Covering Conversion}
+
+Throughout this paper, finite discrete entropies and homogeneous linear information inequalities are formulated directly in exact rational arithmetic over finite vector spaces $\F_2$ and $\F_{2^r}$.
+
+For any finite probability law $P$ on a finite set $\mathcal{A}$ with rational weights $p_a = n_a / D$ ($n_a \in \N$, $D = \sum_{a \in \mathcal{A}} n_a \in \N_{>0}$), the exact \emph{multiplicative entropy} at denominator $D$ is the positive rational number
+\begin{equation}\label{eq:mult-entropy}
+  \Phi_D(P) \;:=\; \frac{D^D}{\prod_{a \in \supp(P)} n_a^{n_a}} \;\in\; \Q_{>0},
+\end{equation}
+using the convention $0^0 = 1$. Whenever $P$ is uniform on an affine translate of a $d$-dimensional $\F_2$-subspace ($|\supp(P)| = 2^d$, $n_a = D / 2^d$), we have $\Phi_D(P) = 2^{D d}$ identically, so the exact base-2 rank entropy of any $\F_2$-linear observation $L(X)$ is simply the integer dimension $h(L) = \dim_{\F_2}(\im L) \in \N$. More generally, any homogeneous rational linear entropy inequality $\sum_i \alpha_i H(Y_i) \le \sum_j \beta_j H(Z_j)$ ($\alpha_i, \beta_j \in \Q_{\ge 0}$), upon clearing to nonnegative integers $(a_i, b_j)$ and a common denominator $D$, is literally the exact rational power inequality $\prod_i \Phi_D(Y_i)^{a_i} \le \prod_j \Phi_D(Z_j)^{b_j}$. In particular, on finite $\F_2$-linear uniform distributions, every homogeneous linear information inequality reduces to an exact $\Z$-linear inequality among subspace dimensions.
+
+We begin by recording the exact algebraic conversion between the universal subgroup-distance constant $c_{\mathrm{KL}}$ and the Marton--PFR covering exponent $C_{\mathrm{cov}}$ in purely multiplicative rational terms.
+
+\begin{proposition}[Exact Covering-Exponent Conversion]\label{prop:conversion}
+Let $c_{\mathrm{KL}} = p/q \in \Q_{>0}$ ($p, q \in \N_{>0}$). Suppose that for every nonempty finite subset $A \subseteq \F_2^n$ of size $a = |A|$ with $|A + A| \le K a$ ($K \in \Q_{\ge 1}$), there exists a subspace $V \le \F_2^n$ of size $v = |V|$ and a translate $t + V$ whose intersection $B = A \cap (t + V)$ of size $m = |B| \ge 1$ satisfies the multiplicative subgroup-distance bound
+\begin{equation}\label{eq:mult-kl}
+  \left(\frac{a v}{m^2}\right)^q \;\le\; \left(\frac{|A + A|}{a}\right)^p.
+\end{equation}
+Then $A$ is covered by $r'$ translates of a subspace $V' \le \F_2^n$ with $|V'| \le a$ and
+\[
+  (r')^q \;\le\; 2^q \, K^{q + p},
+\]
+that is, the covering exponent is identically $C_{\mathrm{cov}} = 1 + c_{\mathrm{KL}} = (q + p)/q$.
+\end{proposition}
+
+\begin{proof}
+Since $|A + A| \le K a$, inequality~\eqref{eq:mult-kl} yields $(a v / m^2)^q \le K^p$. Because $m \le a$ and $m \le v$, we have $\max(a, v)/m \le a v / m^2$, so both $(a/m)^q \le K^p$ and $(v/m)^q \le K^p$. Let $x_1, \dots, x_r \in A$ be one chosen representative from each of the $r$ distinct $V$-cosets that intersect $A$. Since $B \subseteq t + V$, the translates $x_1 + B, \dots, x_r + B$ lie in pairwise distinct $V$-cosets and are therefore pairwise disjoint subsets of $A + A$. Comparing cardinalities gives $r m \le |A + A| \le K a$, hence $r \le K a / m$.
+
+If $v \le a$, set $V' = V$ and $r' = r$; then $(r')^q \le K^q (a/m)^q \le K^{q + p} \le 2^q K^{q + p}$. If instead $v > a$, let $k \in \N$ be the unique integer with $2^k \le a < 2^{k+1}$ (so $2^k \le a < v$), and choose any subspace $V' \le V$ of size $|V'| = 2^k \le a$. Each $V$-coset partitions into $v / 2^k < 2 v / a$ cosets of $V'$, so $A$ is covered by $r' = r (v / 2^k)$ translates of $V'$, where
+\[
+  r' \;<\; \left(\frac{K a}{m}\right) \left(\frac{2 v}{a}\right) \;=\; 2 K \frac{v}{m}.
+\]
+Raising both sides to the $q$-th power gives $(r')^q < 2^q K^q (v/m)^q \le 2^q K^{q + p}$.
+\end{proof}
+
+Under this exact conversion, the four-input multi-branch bound $c_{\mathrm{KL}} = 249{,}880{,}397 / 62{,}500{,}000 = 3.998086352$~\cite{Uyar26} gives covering exponent $C_{\mathrm{cov}} = 312{,}380{,}397 / 62{,}500{,}000 = 4.998086352 < 5$, while the target threshold $b = 79/20 = 3.95$ corresponds to $C_{\mathrm{cov}} = 99/20 = 4.95$. In a one-step transfer linear program at input $b$, one maximizes the output constant $L$ subject to the linear transfer constraints; contraction below $b$ requires $L_{\max}(b) < b$, whereas any feasible witness attaining $L > b$ proves that the given linear program cannot establish $c_{\mathrm{KL}} \le b$.
+
+\subsection{The $67$-Subspace Lattice and Centered Orbit Basis}
+
+Let $\F_2^4$ be the $4$-dimensional binary vector space of linear masks acting on four inputs $(X_0, X_1, X_2, X_3)$ taking values in an ambient finite $\F_2$-vector space $G$. We identify each mask $u = (u_0, u_1, u_2, u_3) \in \F_2^4$ with the integer $\sum_{j=0}^3 u_j 2^j \in \{0, 1, \dots, 15\}$, so the four coordinate masks are $1, 2, 4, 8$, the pairwise sum mask $X_0 + X_1$ is $3$, the triple sum $X_0 + X_1 + X_2$ is $7$, and the full sum $X_0 + X_1 + X_2 + X_3$ is $15$.
+
+The subspace lattice $\mathcal{L}(\F_2^4)$ contains exactly
+\[
+  1 + 15 + 35 + 15 + 1 \;=\; 67
+\]
+subspaces $U \le \F_2^4$, ordered by cardinality and then lexicographically as $S[0], S[1], \dots, S[66]$. Under this canonical ordering, $S[0] = \{0\}$, $S[m] = \{0, m\}$ for every $1 \le m \le 15$, $S[65] = D := \{0, 3, 5, 6, 9, 10, 12, 15\}$ is the even-weight hyperplane, and $S[66] = \F_2^4$. For any subspace $U \le \F_2^4$, the associated joint linear observation is the tuple $(\sum_{j=0}^3 u_j X_j)_{u \in U}$.
+
+The symmetric group $S_4$ acts by permuting the four coordinates of $\F_2^4$, partitioning the $67$ subspaces into $16$ orbits. Table~\ref{tab:orbits} lists the canonical minimum-index representative of each orbit, its dimension, its orbit size, and its centered value under the independent-input splitting rules below.
+
+\begin{table}[ht]
+\centering
+\caption{The $16$ $S_4$-orbits of the $67$-subspace lattice $\mathcal{L}(\F_2^4)$ and their centered coordinates $E(U) = H(U) - t \dim U$ under independence splitting.}
+\label{tab:orbits}
+\small
+\begin{tabular}{@{}rrlcr@{}}
+\toprule
+Index & $\dim$ & Canonical Representative Masks & Orbit Size & Centered $E(U)$ \\
+\midrule
+$0$  & $0$ & $\{0\}$                               & $1$  & $0$ \\
+$1$  & $1$ & $\{0, 1\}$                            & $4$  & $0$ \\
+$3$  & $1$ & $\{0, 3\}$                            & $6$  & $E_3$ \\
+$7$  & $1$ & $\{0, 7\}$                            & $4$  & $E_7$ \\
+$15$ & $1$ & $\{0, 15\}$                           & $1$  & $E_{15}$ \\
+$16$ & $2$ & $\{0, 1, 2, 3\}$                      & $6$  & $0$ \\
+$18$ & $2$ & $\{0, 1, 6, 7\}$                      & $12$ & $E_3$ \\
+$22$ & $2$ & $\{0, 1, 14, 15\}$                    & $4$  & $E_7$ \\
+$30$ & $2$ & $\{0, 3, 5, 6\}$                      & $4$  & $E_{3,5}$ \\
+$33$ & $2$ & $\{0, 3, 12, 15\}$                    & $3$  & $2 E_3$ \\
+$34$ & $2$ & $\{0, 3, 13, 14\}$                    & $6$  & $E_{3,13}$ \\
+$51$ & $3$ & $\{0, 1, 2, 3, 4, 5, 6, 7\}$           & $4$  & $0$ \\
+$53$ & $3$ & $\{0, 1, 2, 3, 12, 13, 14, 15\}$       & $6$  & $E_3$ \\
+$57$ & $3$ & $\{0, 1, 6, 7, 10, 11, 12, 13\}$       & $4$  & $E_{3,5}$ \\
+$65$ & $3$ & $D = \{0, 3, 5, 6, 9, 10, 12, 15\}$    & $1$  & $E_D$ \\
+$66$ & $4$ & $\F_2^4$                              & $1$  & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{definition}[Outer Four-Input Shannon Polymatroid]\label{def:outer-shannon}
+A rational function $H \colon \mathcal{L}(\F_2^4) \to \Q_{\ge 0}$ belongs to the \emph{four-input independent outer Shannon cone} if:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{(Normalization and symmetry.)} $H(S[0]) = 0$ and $H(\sigma(U)) = H(U)$ for every $\sigma \in S_4$ and $U \in \mathcal{L}(\F_2^4)$.
+\item \emph{(Polymatroid axioms.)} $H(U + V) \ge H(U)$ (monotonicity) and $H(U) + H(V) \ge H(U + V) + H(U \cap V)$ (submodularity) for all $U, V \in \mathcal{L}(\F_2^4)$.
+\item \emph{(Coordinate-minor and independence-splitting laws.)} For every $U \in \mathcal{L}(\F_2^4)$ and every coordinate subset $J \subseteq \{0, 1, 2, 3\}$,
+\[
+  H(U) \;\ge\; H(U \cap \F_2^J) + H(\pr_{J^c}(U)),
+\]
+with equality whenever $U = (U \cap \F_2^J) \oplus (U \cap \F_2^{J^c})$, where $\pr_{J^c} \colon \F_2^4 \to \F_2^{J^c}$ is coordinate projection.
+\end{enumerate}
+\end{definition}
+
+For four mutually independent random variables $(X_0, X_1, X_2, X_3)$ with identical marginal entropy $t = H(S[1])$, property~(3) follows immediately from conditioning the linear forms in $U$ on $(X_j)_{j \in J}$ and using independence of $(X_j)_{j \in J}$ from $(X_j)_{j \in J^c}$. Define the \emph{centered coordinates}
+\[
+  E(U) \;:=\; H(U) - t \dim_{\F_2}(U) \qquad (U \in \mathcal{L}(\F_2^4)).
+\]
+Applying coordinate-minor and splitting rules yields $E(U) \ge 0$ for all $U$, and enforces the $10$ linear identities displayed in the rightmost column of Table~\ref{tab:orbits}:
+\begin{align*}
+  E_0 &= E_1 = E_{16} = E_{51} = E_{66} = 0, \\
+  E_{18} &= E_{53} = E_3, \qquad E_{22} = E_7, \qquad E_{33} = 2 E_3, \qquad E_{57} = E_{3,5}.
+\end{align*}
+For example, $S[18] = \{0, 1\} \oplus \{0, 6\}$ splits across $J = \{0\}$ and $J^c = \{1, 2, 3\}$, giving $E_{18} = E_1 + E_6 = 0 + E_3 = E_3$; similarly $S[33] = \{0, 3\} \oplus \{0, 12\}$ gives $E_{33} = 2 E_3$, and $S[57] = \{0, 1\} \oplus \{0, 6, 10, 12\}$ gives $E_{57} = E_1 + E_{3,5} = E_{3,5}$. Consequently, every centered $S_4$-symmetric outer profile lies in the $6$-dimensional rational vector space with coordinates
+\[
+  \bigl(E_3,\; E_7,\; E_{15},\; E_{3,5},\; E_{3,13},\; E_D\bigr).
+\]
+Whenever $E_3 > 0$, we normalize $E_3 = 1$ (since $E_3 = H(X_0 + X_1) - H(X_0) = d(P, P)$) and write $e := E_{15} - 1$ and $f := E_D - 1$. Observe that padding $H \mapsto H + \lambda R_0$ ($\lambda \in \Q_{\ge 0}$), where $R_0(U) := \dim_{\F_2}(U)$ is the scalar dimension profile, leaves every centered coordinate $E(U)$ completely invariant while adding $\lambda$ to every conditional rank $H(W) - H(P_i)$ across a rank-1 step.
+
+\subsection{Rank-2 Intervals, Cyclic Interfaces, and Simultaneous Attachment}
+
+A \emph{rank-2 interval} in $\mathcal{L}(\F_2^4)$ is a pair $(K, W)$ with $K < W$ and $\dim W = \dim K + 2$. Counting across $\dim K \in \{0, 1, 2\}$ yields exactly
+\[
+  35 + 15 \cdot 7 + 35 \cdot 1 \;=\; 175
+\]
+rank-2 intervals. Every rank-2 interval $(K, W)$ has quotient $W/K \cong \F_2^2$ and therefore contains exactly three distinct intermediate subspaces $P_1, P_2, P_3$ with $K < P_i < W$, producing $3 \times 175 = 525$ interval--label pairs $(K, W, P_i)$. For a fixed choice of label $C = P_i$, let $A, B$ denote the other two intermediate subspaces. Modulo $K$, $(A, B, C)$ forms a cyclic triple ($A + B = C$ in the quotient $W/K$), and we define the nonnegative interface coordinates
+\begin{align*}
+  u &\;:=\; H(W) - H(C), & c &\;:=\; H(C) - H(K), \\
+  q &\;:=\; I(A; B \mid K) \;=\; H(A) + H(B) - H(K) - H(W), \\
+  a &\;:=\; I(A; C \mid K) \;=\; H(A) + H(C) - H(K) - H(W), \\
+  b' &\;:=\; I(B; C \mid K) \;=\; H(B) + H(C) - H(K) - H(W), & r &\;:=\; \frac{a + b'}{2}.
+\end{align*}
+Direct expansion yields the identities
+\begin{equation}\label{eq:cyclic-ids}
+  c \;=\; u + a + b' - q \;=\; u + 2r - q, \qquad q + 2r \;=\; 2 \sum_{j=1}^3 E(P_j) - 3\bigl(E(K) + E(W)\bigr),
+\end{equation}
+because the $-t \dim$ centering terms cancel identically: $2(3(\dim K + 1)) - 3(\dim K + (\dim K + 2)) = 0$.
+
+In the \emph{separate-block relaxation}, each of the $525$ interval--label pairs is equipped with its own inner $m$-slot diagram $(Z_1, \dots, Z_m, C)$ conditionally independent given $C$, sharing only the scalar interface $(q, r, u, d)$ where $d := H(Z_1 + Z_2 \mid C) - u$, with slot-permutation and reflection ($Z_i \mapsto Z_i + C$) symmetry giving $H(Z_i \mid C) = u$ and $H(Z_i) = H(Z_i + C) = u + r$.
+
+\begin{lemma}[Exact Separate-Block Cyclic Projection]\label{lem:separate-proj}
+In any separate $m$-slot inner Shannon diagram ($m \ge 2$) with interface $(q, r, u, d)$, one has $0 \le d \le \min(u, q + 2r)$.
+\end{lemma}
+
+\begin{proof}
+Conditional independence of $Z_1, Z_2$ given $C$ gives $H(Z_1 + Z_2 \mid C) \ge H(Z_1 + Z_2 \mid C, Z_2) = H(Z_1 \mid C) = u$ and $H(Z_1 + Z_2 \mid C) \le H(Z_1, Z_2 \mid C) = 2u$, whence $0 \le d \le u$. Set $V := Z_1 + Z_2$. Given $V$, the variables $Z_1$ and $C + Z_1$ together determine $(Z_1, Z_2, C)$, so conditional subadditivity and ordinary subadditivity yield
+\[
+  c + 2u - H(V) \;=\; H(Z_1, Z_2, C \mid V) \;\le\; H(Z_1 \mid V) + H(C + Z_1 \mid V).
+\]
+Meanwhile, $H(Z_1 \mid V) \le H(Z_1, Z_2) - H(V)$ and $H(Z_1) + H(Z_2) = 2(u + r)$, while $H(C + Z_1, V) = H(C + Z_1, C + Z_2) \le 2(u + r)$. Thus
+\[
+  c + 2u - H(V) \;\le\; 4(u + r) - 2 H(V),
+\]
+and rearranging gives $H(V) \le 2u + 4r - c = u + q + 2r$ by~\eqref{eq:cyclic-ids}. Since $H(V \mid C) \le H(V)$, we conclude that $d = H(V \mid C) - u \le q + 2r$.
+\end{proof}
+
+When instead all $525$ inner cyclic blocks are realized \emph{simultaneously} inside a single linear observation space over a field $\F$ (with $T(U)$ denoting the row-space of linear functionals observed by subspace $U \le \F_2^4$), the triple-intersection invariant of a rank-2 interval $(K, W)$ with intermediates $P_1, P_2, P_3$ is
+\begin{equation}\label{eq:triple-s}
+  s(K, W) \;:=\; \dim_{\F}\!\bigl(T(P_1) \cap T(P_2) \cap T(P_3)\bigr) - \dim_{\F} T(K) \;\ge\; 0.
+\end{equation}
+Notice that $s(K, W)$ is symmetric in $\{P_1, P_2, P_3\}$ and additive under independent direct sums of linear representations. By the rank--nullity theorem applied to the linear map $\Psi \colon T(P_1) \oplus T(P_2) \oplus T(P_3) \to T(W) \oplus T(W)$, $(v_1, v_2, v_3) \mapsto (v_1 + v_2,\, v_1 + v_3)$, whose kernel is $\{(v, v, v) : v \in T(P_1) \cap T(P_2) \cap T(P_3)\}$, one has the exact computational identity
+\begin{equation}\label{eq:s-rank}
+  s(K, W) \;=\; \dim T(P_1) + \dim T(P_2) + \dim T(P_3) - \rk(\Psi) - \dim T(K).
+\end{equation}
+As proved in Section~\ref{sec:gammastar}, attaching fresh linear slots onto the anchored triple $(A, B, C)$ modulo $K$ is governed by the five normal-form multiplicities
+\begin{equation}\label{eq:attach-mults}
+  \bigl(s,\; q - s,\; a - s,\; b' - s,\; u - q - a - b' + 3s\bigr)
+\end{equation}
+and achieves exact cyclic gain $d = q + a + b' - 3s = (q + 2r) - 3s$.
+
+\subsection{Unified $3{,}210$-Row Linear Program and Active Constraints}
+
+We now assemble all four classes of one-step transfer inequalities on the four-mask outer diagram into a single homogeneous rational linear program for general rational parameters $(b, g) \in \Q_{>0}^2$ (evaluated at the benchmark $b = 79/20$ and external general cap $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$), normalized by $E_3 = 1$:
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Sum row ($1$ row; genuine convolution copy construction):}
+\[
+  L \;\le\; E_3 + b\bigl(E_{15} - E_3\bigr) \;=\; (1 - b) E_3 + b E_{15} \;=\; 1 + b e.
+\]
+\item \emph{Fibre / posterior row ($1$ row; genuine conditional copy construction):}
+\[
+  L \;\le\; E_3 + b\bigl(E_D - E_3\bigr) \;=\; (1 - b) E_3 + b E_D \;=\; 1 + b f.
+\]
+\item \emph{Cyclic-quotient rows ($2{,}310$ rows):} For each of the $525$ interval--label triples $(K, W, P_i)$ and each representative mask $v \in W \setminus P_i$ (there are $|W \setminus P_i| = 2^{\dim K + 1}$ representatives per triple, summing across $\dim K \in \{0, 1, 2\}$ to $35 \cdot 3 \cdot 2 + 105 \cdot 3 \cdot 4 + 35 \cdot 3 \cdot 8 = 210 + 1260 + 840 = 2{,}310$ rows), indexed by $(\mathrm{cyc}, k, w, i, v)$,
+\begin{equation}\label{eq:cyc-row}
+  L \;\le\; \bigl(2 E(v) - E(W) + E(P_i)\bigr) + b \Bigl(2 \sum_{j=1}^3 E(P_j) - 3\bigl(E(K) + E(W)\bigr) - 3 s(K, W)\Bigr),
+\end{equation}
+where $s(K, W) = 0$ in the separate-block relaxation and $s(K, W)$ is given by~\eqref{eq:triple-s} in the simultaneous linear-attachment model.
+\item \emph{General disjoint-support flag-pair rows ($898$ ordered rows):} A \emph{flag} is a triple $(K, W, v)$ with $K < W$, $\dim W = \dim K + 1$, $v \in W \setminus K$, and coordinate support $\supp(W) := \bigcup_{u \in W} \supp(u) \subsetneq \{0, 1, 2, 3\}$ of size at most $3$. Its centered height and direct cost are $h(K, W) := E(W) - E(K)$ and $R(K, W, v) := 2 E(v) - h(K, W)$. For every ordered pair of flags $(K_1, W_1, v_1)$ and $(K_2, W_2, v_2)$ with disjoint supports ($\supp(W_1) \cap \supp(W_2) = \emptyset$), setting $J := K_1 + K_2$, impose
+\begin{equation}\label{eq:gen-row}
+  L \;\le\; \frac{R_1 + R_2}{2} + g\left(E\bigl(J + \langle v_1 + v_2 \rangle\bigr) - E(J) - \frac{h_1 + h_2}{2}\right),
+\end{equation}
+indexed by $(\mathrm{gen}, k_1, w_1, v_1, k_2, w_2, v_2)$.
+\end{enumerate}
+
+In total, the \emph{cyclic-quotient program} consists of $1 + 1 + 2{,}310 = 2{,}312$ rows and the \emph{unified depth-$1$ program} consists of $2{,}312 + 898 = 3{,}210$ rows. Every row is homogeneous linear in $(E, s)$.
+
+Two specific rows govern the transition from previous five-ray candidates to the optimal solutions in Theorems~\ref{thm:menu1} and~\ref{thm:unified}:
+
+\begin{proposition}[Exact Evaluation of the Two Active Rows]\label{prop:active-rows}
+For every normalized outer profile ($E_3 = 1$) in the four-input independent Shannon cone:
+\begin{enumerate}[label=(\roman*)]
+\item On the cyclic key $(\mathrm{cyc}, 7, 57, 49, 1)$, we have $K = S[7] = \{0, 7\}$, $W = S[57] = \{0, 1, 6, 7, 10, 11, 12, 13\}$ (orbit $E_{3,5}$), intermediates $P_1 = S[18]$ (orbit $E_3$), $P_2 = S[49] = \{0, 7, 10, 13\}$ (orbit $E_{3,13}$ via $(0,1,2,3) \mapsto (1,3,0,2)$), $P_3 = S[50] = \{0, 7, 11, 12\}$ (orbit $E_{3,13}$), label $P_i = S[49]$, and representative $v = 1$ ($E_1 = 0$). Hence~\eqref{eq:cyc-row} reduces identically to
+\[
+  L \;\le\; \bigl(E_{3,13} - E_{3,5}\bigr) + b\bigl(2 E_3 + 4 E_{3,13} - 3 E_7 - 3 E_{3,5} - 3 s(7, 57)\bigr).
+\]
+On the prior simultaneous witness $H_{\mathrm{prev}} = 20 R_0 + \frac{1}{573}(118 R_2 + 198 R_3 + 257 R_6)$, one has $E_7 = 830/573$, $E_{3,5} = 889/573$, $E_{3,13} = 2$, and $s(7, 57) = 0$ identically; thus its value drops from $26033/5730$ to $257/573 + (79/20) \cdot 1 = 50407/11460$ solely because $R_2$ reduces $E_7$, not because of a triple-intersection penalty at $(7, 57)$.
+\item On the general flag-pair key $(\mathrm{gen}, 0, 1, 1, 14, 27, 2)$, we have $K_1 = S[0]$, $W_1 = S[1]$, $v_1 = 1$ (support $\{0\}$, so $h_1 = 0, R_1 = 0$) and $K_2 = S[14]$ (orbit $E_7$), $W_2 = S[27] = \{0, 2, 12, 14\}$ (orbit $S[18]$, so $E(W_2) = E_3 = 1$), $v_2 = 2$ (support $\{1, 2, 3\}$, so $h_2 = E_3 - E_7$, $R_2 = E_7 - E_3$). Then $J = S[14]$ ($E(J) = E_7$) and $J + \langle 1 + 2 \rangle = S[34] = \{0, 3, 13, 14\}$ (orbit $E_{3,13}$), so~\eqref{eq:gen-row} reduces identically to
+\begin{equation}\label{eq:active-gen}
+  L \;\le\; -\frac{g + 1}{2} E_3 + \frac{1 - g}{2} E_7 + g E_{3,13}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each orbit identification follows directly from Table~\ref{tab:orbits} and the action of $S_4$. For~(i), $2 E(1) - E(57) + E(49) = E_{3,13} - E_{3,5}$ and $2(E(18) + E(49) + E(50)) - 3(E(7) + E(57)) = 2 E_3 + 4 E_{3,13} - 3 E_7 - 3 E_{3,5}$. Substituting the orbit values of $H_{\mathrm{prev}}$ gives $2 - 889/573 = 257/573$ for the direct cost and $2 + 8 - 3(830 + 889)/573 = 10 - 9 = 1$ for the cyclic excess, with $s_{R_2}(7, 57) = 0$. For~(ii), $R_1 + R_2 = E_7 - E_3$ and $E(S[34]) - E(S[14]) - (h_1 + h_2)/2 = E_{3,13} - E_7 - (E_3 - E_7)/2 = E_{3,13} - (E_3 + E_7)/2$; combining $(R_1 + R_2)/2 + g(E_{3,13} - (E_3 + E_7)/2)$ gives~\eqref{eq:active-gen}.
+\end{proof}
+
+Evaluating~\eqref{eq:active-gen} on $H_{\mathrm{prev}}$ yields
+\[
+  \frac{257}{1146} + g \cdot \frac{889}{1146} \;=\; \frac{10{,}713{,}782{,}592{,}091}{2{,}865{,}000{,}000{,}000} \;\approx\; 3.739540 \;<\; \frac{79}{20}.
+\]
+The exact same row~\eqref{eq:active-gen} becomes the tight active dual constraint on $H_{\mathrm{Unified}}^*$ at $L_{\mathrm{Unified}}^* \approx 4.343929 > 79/20$.
+
+\section{The $\F_2^6$ $K_4$ Edge-Star Ray $R_{K_4}$ and Exact Primal--Dual Closure}\label{sec:rk4}
+
+\subsection{Coordinate-Support Linear Representations and Zero Triple Intersections}
+
+To construct linear realizations with $s(K, W) = 0$ identically across all $175$ rank-2 intervals, we establish a general structural theorem covering all four rays appearing in our optimal witnesses.
+
+\begin{definition}[Coordinate-Support Representations $R^{(k)}$]\label{def:coord-supp}
+For each nonempty subset $A \subseteq \{0, 1, 2, 3\}$, let $R_A$ be the $\F_2$-linear representation with $1$-dimensional ambient space $\F_2$ in which the inputs $\{X_j : j \in A\}$ are independent uniform bits in $\F_2$ and $X_j = 0$ for $j \notin A$. For each $k \in \{1, 2, 3, 4\}$, define the $S_4$-symmetric direct-sum representation
+\[
+  R^{(k)} \;:=\; \bigoplus_{\substack{A \subseteq \{0,1,2,3\} \\ |A| = k}} R_A,
+\]
+living in ambient space $\F_2^{\binom{4}{k}}$ and driven by $k \binom{4}{k}$ independent uniform binary coordinates.
+\end{definition}
+
+Inspecting $k = 1, 2, 3, 4$ identifies all four symmetric representations explicitly:
+\begin{itemize}[leftmargin=2em]
+\item $R^{(4)} = R_{\{0,1,2,3\}}$ is the $1$-dimensional scalar dimension profile $R_0$ ($4$ bits, ambient $\F_2^1$).
+\item $R^{(3)}$ is the four-hyperplane representation $R_3$ ($12$ bits, ambient $\F_2^4$): in coordinate $j \in \{0, 1, 2, 3\}$, input $X_j$ is zero and the remaining three inputs carry independent uniform bits.
+\item $R^{(1)}$ is the four-axis representation $R_6$ ($4$ bits, ambient $\F_2^4$): input $X_j$ carries one independent uniform bit in coordinate $j$ and zero elsewhere.
+\item $R^{(2)}$ is the \emph{$K_4$ edge-star representation} $R_{K_4}$ ($12$ bits, ambient $\F_2^6$): indexing the $6$ coordinates of $\F_2^6$ by the edges $(01, 02, 03, 12, 13, 23)$ of $K_4$, the four independent inputs are
+\begin{align*}
+  X_0 &= (a_{01},\, a_{02},\, a_{03},\, 0,\, 0,\, 0), &
+  X_1 &= (b_{01},\, 0,\, 0,\, b_{12},\, b_{13},\, 0), \\
+  X_2 &= (0,\, c_{02},\, 0,\, c_{12},\, 0,\, c_{23}), &
+  X_3 &= (0,\, 0,\, d_{03},\, 0,\, d_{13},\, d_{23}),
+\end{align*}
+where the $12$ variables $a_{01}, \dots, d_{23}$ are independent uniform bits in $\F_2$.
+\end{itemize}
+
+\begin{lemma}[Zero Triple Intersections for Coordinate-Support Representations]\label{lem:zero-s}
+For every nonempty subset $A \subseteq \{0, 1, 2, 3\}$ and every subspace $U \in \mathcal{L}(\F_2^4)$, the rank function of $R_A$ is given by $h_{R_A}(U) = \dim_{\F_2} \pr_A(U)$, and its triple-intersection invariant satisfies
+\[
+  s_{R_A}(K, W) \;=\; 0 \qquad \text{for all } 175 \text{ rank-2 intervals } (K, W) \text{ of } \F_2^4.
+\]
+Consequently, $s_{R_0} = s_{R_3} = s_{R_6} = s_{R_{K_4}} \equiv 0$ on all $175$ rank-2 intervals.
+\end{lemma}
+
+\begin{proof}
+In $R_A$, the observation associated with a mask $u = (u_0, u_1, u_2, u_3) \in \F_2^4$ is the linear form $\sum_{j \in A} u_j X_j$. Because the bits $\{X_j : j \in A\}$ are independent, the space of observed linear functionals $T_A(U)$ is canonically identified with $\pr_A(U) \le \F_2^A$, so $h_{R_A}(U) = \dim_{\F_2} \pr_A(U)$.
+
+Now let $K < W$ be any rank-2 interval in $\F_2^4$ with intermediate subspaces $P_1, P_2, P_3$. The linear projection $\pr_A$ induces an $\F_2$-linear map
+\[
+  \phi \colon W/K \;\longrightarrow\; \pr_A(W)/\pr_A(K)
+\]
+from the $2$-dimensional binary space $W/K \cong \F_2^2$, sending each line $P_j/K$ onto $\pr_A(P_j)/\pr_A(K)$. Since $\dim_{\F_2}(W/K) = 2$, we have $\rk(\phi) \in \{0, 1, 2\}$:
+\begin{itemize}[leftmargin=2em]
+\item If $\rk(\phi) = 0$, then $\pr_A(P_j) = \pr_A(K)$ for $j = 1, 2, 3$.
+\item If $\rk(\phi) = 1$, then $\ker(\phi)$ is a $1$-dimensional subspace of $W/K$ and therefore coincides with $P_r/K$ for a unique $r \in \{1, 2, 3\}$, giving $\pr_A(P_r) = \pr_A(K)$.
+\item If $\rk(\phi) = 2$, then $\phi$ is injective, so $\phi(P_1/K), \phi(P_2/K), \phi(P_3/K)$ are three distinct $1$-dimensional subspaces of $\im(\phi) \cong \F_2^2$, whose intersection is $\{0\}$.
+\end{itemize}
+In every case, $\bigcap_{j=1}^3 \pr_A(P_j) = \pr_A(K)$, whence $s_{R_A}(K, W) = 0$. Since $s$ is additive under independent direct sums, $s_{R^{(k)}}(K, W) = \sum_{|A|=k} s_{R_A}(K, W) = 0$ for all $k \in \{1, 2, 3, 4\}$.
+\end{proof}
+
+By contrast, linear representations whose inputs share ambient linear relations across coordinates (such as $R_1$, four distinct lines in $\F_4^2$ with $s > 0$ on $21$ intervals; $R_2$, four hyperplanes in $\F_2^3$ with $s > 0$ on $6$ intervals; and $R_4$, four lines in $\F_2^3$ spanned by $e_1, e_2, e_3, e_1 + e_2 + e_3$ with $s > 0$ on $7$ intervals) do incur positive triple intersections. Table~\ref{tab:rays} records the exact $6$-dimensional centered coordinates, triple-intersection counts, and Ingleton slacks of all relevant rays, including the non-Ingleton Shannon extreme ray $R_{11}$ (whose $16$ orbit values are $[0, 5, 8, 10, 12, 10, 13, 15, 15, 16, 18, 15, 18, 20, 20, 20]$).
+
+\begin{table}[ht]
+\centering
+\caption{Centered $6$-orbit profiles $(E_3, E_7, E_{15}, E_{3,5}, E_{3,13}, E_D)$, nonzero triple-intersection interval counts ($\#\{s > 0\}$ out of $175$), and slacks on $(\Ing_1, \Ing_2, \Ing_3)$ for the linear rays and the non-Ingleton extreme ray $R_{11}$.}
+\label{tab:rays}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Ray & Realization & $E_3$ & $E_7$ & $E_{15}$ & $E_{3,5}$ & $E_{3,13}$ & $E_D$ & $\#\{s > 0\}$ & $(\Ing_1, \Ing_2, \Ing_3)$ \\
+\midrule
+$R_0$     & $R^{(4)}$ ($\F_2^1$)     & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$  & $(0, 0, 0)$ \\
+$R_1$     & $4$ lines in $\F_4^2$    & $1$ & $1$ & $1$ & $1$ & $2$ & $1$ & $21$ & $(1, 0, 0)$ \\
+$R_2$     & $4$ planes in $\F_2^3$   & $1$ & $1$ & $1$ & $2$ & $2$ & $2$ & $6$  & $(0, 0, 1)$ \\
+$R_3$     & $R^{(3)}$ ($\F_2^4$)     & $1$ & $1$ & $1$ & $2$ & $2$ & $3$ & $0$  & $(0, 0, 0)$ \\
+$R_4$     & $4$ lines in $\F_2^3$    & $1$ & $2$ & $2$ & $1$ & $2$ & $1$ & $7$  & $(0, 1, 0)$ \\
+$R_6$     & $R^{(1)}$ ($\F_2^4$)     & $1$ & $2$ & $3$ & $1$ & $2$ & $1$ & $0$  & $(0, 0, 0)$ \\
+$R_{K_4}$ & $R^{(2)}$ ($\F_2^6$)     & $2$ & $3$ & $3$ & $3$ & $5$ & $3$ & $0$  & $(0, 0, 0)$ \\
+\midrule
+$R_{11}$  & Non-Ingleton ray         & $3$ & $5$ & $7$ & $5$ & $8$ & $5$ & ---  & $(-1, -2, 0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{thm:menu1}: Exact Cyclic-Quotient Simultaneous Closure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:menu1}]
+Part~(i) follows from Definition~\ref{def:coord-supp} and Lemma~\ref{lem:zero-s}: computing $h_{R_{K_4}}(U) = \sum_{|A|=2} \dim_{\F_2} \pr_A(U)$ over the $16$ orbit representatives in Table~\ref{tab:orbits} gives exact orbit ranks
+\[
+  [0,\, 3,\, 5,\, 6,\, 6,\, 6,\, 8,\, 9,\, 9,\, 10,\, 11,\, 9,\, 11,\, 12,\, 12,\, 12],
+\]
+with $t = h_{R_{K_4}}(S[1]) = 3$ and centered $6$-orbit profile $(E_3, E_7, E_{15}, E_{3,5}, E_{3,13}, E_D) = (2, 3, 3, 3, 5, 3)$. Since $R_{K_4}$ is a linear rank function over $\F_2$, it satisfies all Shannon and Ingleton inequalities; indeed, $\Ing_1 = \Ing_2 = \Ing_3 = 0$ on $R_{K_4}$, and $R_{K_4}$ is not in the positive cone of $\{R_1, R_2, R_3, R_4, R_6\}$ because every ray in that five-ray set satisfies $E_{3,13} \le 2 E_3$, whereas $R_{K_4}$ attains $E_{3,13} = 5 > 4 = 2 E_3$.
+
+For part~(ii), consider the exact rational combination
+\[
+  H_{\mathrm{cyc}}^* \;=\; 20 R_0 + \frac{455}{1146}(R_3 + R_6) + \frac{59}{573} R_{K_4}.
+\]
+Clearing the common denominator $M_1 = 1146$ yields the exact positive integer combination
+\[
+  1146\, H_{\mathrm{cyc}}^* \;=\; 22920\, R_0 + 455\, R_3 + 455\, R_6 + 118\, R_{K_4},
+\]
+which is realized directly over $\F_2$ in ambient space $\F_2^{27{,}268}$ ($22920 \cdot 1 + 455 \cdot 4 + 455 \cdot 4 + 118 \cdot 6 = 27{,}268$) with $22920 \cdot 4 + 455 \cdot 12 + 455 \cdot 4 + 118 \cdot 12 = 100{,}376$ independent uniform bits. By Lemma~\ref{lem:zero-s}, $s(K, W) = 0$ identically on all $175$ rank-2 intervals.
+
+Evaluating the $6$-dimensional centered coordinates of $H_{\mathrm{cyc}}^*$ from Table~\ref{tab:rays} yields
+\[
+  (E_3, E_7, E_{15}, E_{3,5}, E_{3,13}, E_D) \;=\; \left(1,\; \frac{3}{2},\; \frac{1087}{573},\; \frac{3}{2},\; \frac{1205}{573},\; \frac{1087}{573}\right),
+\]
+so $e = f = 514/573$. On the $\mathrm{Sum}$ and $\mathrm{Fibre}$ rows at $b = 79/20$,
+\[
+  1 + b e \;=\; 1 + b f \;=\; 1 + \frac{79}{20} \cdot \frac{514}{573} \;=\; \frac{26033}{5730}.
+\]
+On the cyclic interval $K = S[15]$, $W = S[65] = D$, the three intermediates $S[33], S[41], S[44]$ all lie in the orbit of $S[33]$ with $E = 2 E_3 = 2$, and every representative $v \in D \setminus P_i$ has weight $2$ (orbit $E_3 = 1$), so~\eqref{eq:cyc-row} with $s = 0$ evaluates to
+\begin{equation}\label{eq:cyc-15-D}
+  L \;\le\; \bigl(2 E_3 - E_D + 2 E_3\bigr) + b\bigl(12 E_3 - 3(E_{15} + E_D)\bigr) \;=\; (3 - f) + b(6 - 3e - 3f).
+\end{equation}
+At $e = f = 514/573$, the right-hand side of~\eqref{eq:cyc-15-D} equals $1205/573 + (79/20)(354/573) = 26033/5730$. Exhaustive exact rational verification across all $2{,}310$ cyclic rows and all $525$ interval--label triples confirms that every row evaluates to at least $26033/5730$ (with equality on $\mathrm{Sum}$, $\mathrm{Fibre}$, and the $12$ cyclic rows of $(S[15], D)$) and every attachment remainder $u - (q + a + b')$ of $1146\, H_{\mathrm{cyc}}^*$ is a positive integer with minimum $20{,}291 > 0$.
+
+For the matching upper bound over the entire four-input independent Shannon cone, combine $\mathrm{Sum}$ ($L \le 1 + b e$), $\mathrm{Fibre}$ ($L \le 1 + b f$), and~\eqref{eq:cyc-15-D} with the strictly positive rational multipliers
+\begin{align*}
+  w_{\mathrm{Cyc}(15, D)} &\;=\; \frac{b}{7 b + 1} \;=\; \frac{79}{573}, &
+  w_{\mathrm{Sum}} &\;=\; 3 w_{\mathrm{Cyc}(15, D)} \;=\; \frac{79}{191}, \\
+  w_{\mathrm{Fibre}} &\;=\; \frac{1 + 3 b}{b} w_{\mathrm{Cyc}(15, D)} \;=\; \frac{257}{573}.
+\end{align*}
+We verify $w_{\mathrm{Sum}} + w_{\mathrm{Fibre}} + w_{\mathrm{Cyc}(15, D)} = 1$, exact cancellation of $e$ ($b w_{\mathrm{Sum}} - 3 b w_{\mathrm{Cyc}} = 0$) and $f$ ($b w_{\mathrm{Fibre}} - (1 + 3b) w_{\mathrm{Cyc}} = 0$), and constant term
+\[
+  L \;\le\; w_{\mathrm{Sum}} + w_{\mathrm{Fibre}} + (3 + 6b) w_{\mathrm{Cyc}(15, D)} \;=\; \frac{1 + 9b + 6b^2}{7b + 1} \;=\; \frac{26033}{5730}. \qedhere
+\]
+\end{proof}
+
+\subsection{Ingleton's Inequality and Proof of Theorem~\ref{thm:unified}}
+
+Recall Ingleton's inequality~\cite{Ing71}: for any four subspaces $A, B, C, D$ of a finite-dimensional vector space over any field $\F$, setting $H(U) := \dim_{\F}(U)$ and $I(U; V \mid W) := H(U + W) + H(V + W) - H(W) - H(U + V + W)$,
+\begin{align}
+  \Ing(A, B; C, D) &\;:=\; I(A; B \mid C) + I(A; B \mid D) + I(C; D) - I(A; B) \nonumber \\
+  &\;=\; H(A + C) + H(B + C) + H(A + D) + H(B + D) + H(A + B) \nonumber \\
+  &\qquad - H(A) - H(B) - H(C + D) - H(A + B + C) \nonumber \\
+  &\qquad - H(A + B + D) \;\ge\; 0. \label{eq:ingleton}
+\end{align}
+For completeness, we recall the $4$-line linear-algebraic proof of~\eqref{eq:ingleton}: let $W = A \cap B$. Using $\dim(X + Y) = \dim X + \dim Y - \dim(X \cap Y)$, rewrite $\Ing(A, B; C, D)$ as
+\begin{align*}
+  &\dim\bigl((A + C) \cap (B + C)\bigr) - \dim(C) + \dim\bigl((A + D) \cap (B + D)\bigr) \\
+  &\qquad - \dim(D) + \dim(C \cap D) - \dim(A \cap B).
+\end{align*}
+Since $W + C \subseteq (A + C) \cap (B + C)$, $W + D \subseteq (A + D) \cap (B + D)$, and $(W \cap C) + (W \cap D) \subseteq W \cap (C + D)$, we obtain
+\begin{align*}
+  \Ing(A, B; C, D) &\;\ge\; \bigl(\dim W - \dim(W \cap C)\bigr) + \bigl(\dim W - \dim(W \cap D)\bigr) \\
+  &\qquad + \dim(C \cap D) - \dim W \\
+  &\;=\; \dim W - \dim(W \cap C) - \dim(W \cap D) + \dim(C \cap D) \\
+  &\;\ge\; \dim W - \dim\bigl(W \cap (C + D)\bigr) + \dim(C \cap D) - \dim(W \cap C \cap D) \;\ge\; 0,
+\end{align*}
+where the penultimate inequality applies Grassmann's identity $\dim(W \cap C) + \dim(W \cap D) = \dim((W \cap C) + (W \cap D)) + \dim(W \cap C \cap D) \le \dim(W \cap (C + D)) + \dim(W \cap C \cap D)$ (supermodularity of $\dim(W \cap \cdot)$) and the final inequality uses $W \cap (C + D) \subseteq W$ and $W \cap C \cap D \subseteq C \cap D$.
+
+\begin{lemma}[Three Tight Centered Ingleton Inequalities]\label{lem:three-ing}
+Every $S_4$-symmetric linear-representable rank function over any field $\F$ (and every profile in the four-input independent Shannon cone obeying all Ingleton inequalities with $\Ing(\dim) = 0$) satisfies the following three centered inequalities:
+\begin{align}
+  \Ing_1 &\;:=\; \Ing\bigl(\{0, 1\},\, \{0, 7\};\, \{0, 3\},\, \{0, 5\}\bigr) \;=\; 3 E_3 - E_7 - E_{3,5} \;\ge\; 0, \label{eq:ing1} \\
+  \Ing_2 &\;:=\; \Ing\bigl(\{0, 1\},\, \{0, 15\};\, \{0, 3\},\, \{0, 13\}\bigr) \;=\; E_3 + 2 E_7 - E_{15} - E_{3,13} \;\ge\; 0, \label{eq:ing2} \\
+  \Ing_3 &\;:=\; \Ing\bigl(\{0, 1\},\, \{0, 5, 11, 14\};\, \{0, 3\},\, \{0, 5, 9, 12\}\bigr) \nonumber \\
+         &\;=\; E_3 + 2 E_{3,5} - E_{3,13} - E_D \;\ge\; 0. \label{eq:ing3}
+\end{align}
+Since $\Ing_1(\dim) = \Ing_2(\dim) = \Ing_3(\dim) = 0$ identically, all three expressions are invariant under $H \mapsto H + \lambda R_0$.
+\end{lemma}
+
+\begin{proof}
+We expand~\eqref{eq:ingleton} on $\mathcal{L}(\F_2^4)$ for each quadruple $(A, B; C, D)$ and map each subspace to its canonical $S_4$-orbit in Table~\ref{tab:orbits}:
+\begin{itemize}[leftmargin=2em]
+\item For $\Ing_1$: $A+C = \{0,1,2,3\}$ (orbit $16$, $\dim 2$), $B+C = \{0,3,4,7\}$ (orbit $18$, $\dim 2$), $A+D = \{0,1,4,5\}$ (orbit $16$, $\dim 2$), $B+D = \{0,2,5,7\}$ (orbit $18$, $\dim 2$), $A+B = \{0,1,6,7\}$ (orbit $18$, $\dim 2$); negative terms are $A$ (orbit $1$, $\dim 1$), $B$ (orbit $7$, $\dim 1$), $C+D = \{0,3,5,6\}$ (orbit $30$, $\dim 2$), $A+B+C = \{0,\dots,7\}$ (orbit $51$, $\dim 3$), $A+B+D = \{0,\dots,7\}$ (orbit $51$, $\dim 3$). The dimension sum is $(2+2+2+2+2) - (1+1+2+3+3) = 0$, and substituting Table~\ref{tab:orbits} gives $2 E_{16} + 3 E_{18} - E_1 - E_7 - E_{30} - 2 E_{51} = 3 E_3 - E_7 - E_{3,5}$.
+\item For $\Ing_2$: positive orbit counts are $16: +1$, $18: +1$, $22: +2$, $33: +1$ (all $\dim 2$, sum $10$); negative orbit counts are $1: -1$ ($\dim 1$), $15: -1$ ($\dim 1$), $34: -1$ ($\dim 2$), $53: -2$ ($\dim 3$, sum $10$). Hence $\Ing_2(\dim) = 0$ and $\Ing_2(E) = E_3 + 2 E_7 + 2 E_3 - E_{15} - E_{3,13} - 2 E_3 = E_3 + 2 E_7 - E_{15} - E_{3,13}$.
+\item For $\Ing_3$: positive orbit counts are $16: +1$ ($\dim 2$), $51: +1$ ($\dim 3$), $53: +1$ ($\dim 3$), $57: +2$ ($\dim 3$, sum $14$); negative orbit counts are $1: -1$ ($\dim 1$), $34: -1$ ($\dim 2$), $65: -1$ ($\dim 3$), $66: -2$ ($\dim 4$, sum $14$). Hence $\Ing_3(\dim) = 0$ and $\Ing_3(E) = E_3 + 2 E_{3,5} - E_{3,13} - E_D$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unified}]
+We establish the parametric dual upper bound for all rational $b > 0, g > 1/5$, the matching parametric primal realization across all $(b, g) \in \mathcal{R}_{\mathrm{act}}$ in~\eqref{eq:active-regime}, and the explicit integer benchmark specialization at $b = 79/20$, $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$.
+
+\emph{Dual upper bound (part~(ii)).} On the $6$-dimensional centered basis $(E_3, E_7, E_{15}, E_{3,5}, E_{3,13}, E_D)$ with $E_3 = 1$, combine the three unified depth-$1$ rows $\mathrm{Sum}$, $\mathrm{Fibre}$, and $\mathrm{Gen}(0, 1, 1, 14, 27, 2)$ (Proposition~\ref{prop:active-rows}(ii)) with the three Ingleton inequalities~\eqref{eq:ing1}--\eqref{eq:ing3} using the closed-form rational multipliers
+\[
+  \beta_G = \frac{b}{b + g}, \quad
+  \alpha_2 = \frac{5g - 1}{8} \beta_G, \quad
+  \alpha_3 = \frac{3g + 1}{8} \beta_G, \quad
+  \alpha_1 = 2 \alpha_3, \quad
+  \beta_S = \frac{\alpha_2}{b}, \quad
+  \beta_F = \frac{\alpha_3}{b}.
+\]
+Because $b > 0$ and $g > 1/5$, all six multipliers are strictly positive; their exact reduced fractions are listed in Table~\ref{tab:dual}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact $6$-row rational Ingleton dual witness for the unified depth-$1$ program at $b = 79/20$ and $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$. All coefficients of $E_7, E_{15}, E_{3,5}, E_{3,13}, E_D$ sum identically to $0$.}
+\label{tab:dual}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Row / Inequality & Exact Multiplier & $E_3$ & $E_7$ & $E_{15}$ & $E_{3,5}$ & $E_{3,13}$ & $E_D$ \\
+\midrule
+$\mathrm{Sum}$ & $\beta_S = \dfrac{54{,}143{,}884{,}095}{169{,}630{,}214{,}552}$ & $1-b$ & $0$ & $b$ & $0$ & $0$ & $0$ \\[8pt]
+$\mathrm{Fibre}$ & $\beta_F = \dfrac{36{,}486{,}330{,}457}{169{,}630{,}214{,}552}$ & $1-b$ & $0$ & $0$ & $0$ & $0$ & $b$ \\[8pt]
+$\mathrm{Gen}(0,1,1,14,27,2)$ & $\beta_G = \dfrac{9{,}875{,}000{,}000}{21{,}203{,}776{,}819}$ & $-\dfrac{g+1}{2}$ & $\dfrac{1-g}{2}$ & $0$ & $0$ & $g$ & $0$ \\[8pt]
+$\Ing_1 \ge 0$ & $\alpha_1 = \dfrac{2{,}882{,}420{,}106{,}103}{1{,}696{,}302{,}145{,}520}$ & $3$ & $-1$ & $0$ & $-1$ & $0$ & $0$ \\[8pt]
+$\Ing_2 \ge 0$ & $\alpha_2 = \dfrac{855{,}473{,}368{,}701}{678{,}520{,}858{,}208}$ & $1$ & $2$ & $-1$ & $0$ & $-1$ & $0$ \\[8pt]
+$\Ing_3 \ge 0$ & $\alpha_3 = \dfrac{2{,}882{,}420{,}106{,}103}{3{,}392{,}604{,}291{,}040}$ & $1$ & $0$ & $0$ & $2$ & $-1$ & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Direct algebraic verification confirms:
+\begin{align*}
+  \beta_S + \beta_F + \beta_G &= \frac{\alpha_2 + \alpha_3}{b} + \beta_G = \frac{g}{b}\beta_G + \beta_G = \frac{b + g}{b} \cdot \frac{b}{b + g} = 1, \\
+  E_7\text{-coeff:} &\quad \frac{1 - g}{2} \beta_G - \alpha_1 + 2 \alpha_2 = \left(\frac{1 - g}{2} - \frac{3g + 1}{4} + \frac{5g - 1}{4}\right)\beta_G = 0, \\
+  E_{15}\text{-coeff:} &\quad b \beta_S - \alpha_2 = 0, \qquad E_{3,5}\text{-coeff:} \quad -\alpha_1 + 2 \alpha_3 = 0, \\
+  E_{3,13}\text{-coeff:} &\quad g \beta_G - \alpha_2 - \alpha_3 = \left(g - \frac{8g}{8}\right)\beta_G = 0, \qquad E_D\text{-coeff:} \quad b \beta_F - \alpha_3 = 0.
+\end{align*}
+Hence adding $\beta_S \mathrm{Sum} + \beta_F \mathrm{Fibre} + \beta_G \mathrm{Gen} + \alpha_1 \Ing_1 + \alpha_2 \Ing_2 + \alpha_3 \Ing_3$ leaves only the $E_3 = 1$ term:
+\begin{align*}
+  L &\;\le\; (1 - b)(\beta_S + \beta_F) - \frac{g + 1}{2}\beta_G + 3\alpha_1 + \alpha_2 + \alpha_3 \\
+    &\;=\; \frac{g(1 - b)}{b + g} + \frac{b}{b + g}\left(-\frac{g + 1}{2} + \frac{6(3g + 1) + (5g - 1) + (3g + 1)}{8}\right) \\
+    &\;=\; \frac{4g(1 - b) + b(11g + 1)}{4(b + g)} \;=\; \frac{4g + b(7g + 1)}{4(b + g)} \;=\; \frac{7{,}368{,}615{,}726{,}427}{1{,}696{,}302{,}145{,}520}.
+\end{align*}
+
+\emph{Primal lower bound (part~(i)).} Let $(b, g) \in \mathcal{R}_{\mathrm{act}}$ and write
+\[
+  w_1 \;:=\; \frac{5g - 2b - 3}{4(b + g)}, \qquad
+  w_2 \;:=\; \frac{4b - 3g + 3}{4(b + g)}, \qquad
+  e \;:=\; \frac{7g - 3}{4(b + g)}.
+\]
+Because $b \ge 2$ and $g \ge b$, we have $5g - 2b - 3 \ge 3(b - 1) \ge 3 > 0$; and because $(25b - 1)g \le 24b^2 + 29b + 3$, we have
+\[
+  (25b - 1)(4b - 3g + 3) \;\ge\; (25b - 1)(4b + 3) - 3(24b^2 + 29b + 3) \;=\; 4(b - 1)(7b + 3) \;>\; 0.
+\]
+Hence both ray weights $w_1, w_2$ are strictly positive on all of $\mathcal{R}_{\mathrm{act}}$, so $H_{\mathrm{Unified}}^*(b, g) = 20 R_0 + w_1(R_3 + R_6) + w_2 R_{K_4}$ is a strictly positive rational combination of $\F_2$-linear rays with $s(K, W) = 0$ identically on all $175$ rank-$2$ intervals by Lemma~\ref{lem:zero-s}. From Table~\ref{tab:rays}, since $w_1 = e - \frac{1}{2}$ and $w_2 = 1 - e$, the parametric $6$-orbit centered profile of $H_{\mathrm{Unified}}^*(b, g)$ is
+\[
+  \bigl(E_3,\; E_7,\; E_{15},\; E_{3,5},\; E_{3,13},\; E_D\bigr) \;=\; \left(1,\; \frac{3}{2},\; 1 + e,\; \frac{3}{2},\; 3 - e,\; 1 + e\right).
+\]
+Substituting directly into $\mathrm{Sum}$, $\mathrm{Fibre}$, and the active general flag-pair row~\eqref{eq:active-gen} gives exact equality on all three:
+\[
+  1 + b e \;=\; -\frac{g + 1}{2} + \frac{1 - g}{2} \cdot \frac{3}{2} + g(3 - e) \;=\; \frac{4g + b(7g + 1)}{4(b + g)} \;=\; L_{\mathrm{Unified}}^*(b, g).
+\]
+We verify feasibility of all remaining rows of the $3{,}210$-row unified program parametrically over $\mathcal{R}_{\mathrm{act}}$ by clearing the positive denominator $4(b + g)$ in $(\mathrm{RHS} - L_{\mathrm{Unified}}^*(b, g))$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{All $898$ general flag-pair rows:} Exact symbolic evaluation over all $898$ disjoint-support flag pairs reduces $4(b + g)(\mathrm{RHS} - L_{\mathrm{Unified}}^*)$ to $12$ distinct polynomials: $0$ (attained on the $24$ $S_4$-conjugates of $\mathrm{Gen}(0, 1, 1, 14, 27, 2)$), $Q_1(b, g) := 4g^2 - (3b + 4)g - b$, $Q_1 + 2k(b + g)$ ($k \in \{1, 2, 3, 4\}$), $2 Q_1 + 4(b + g)$, $2 Q_1 + 10(b + g)$, $2(b + g)$, $4(b + g)$, $(b + g)(g + 3)$, and $(g - b)(7g - 3)$. Every one is manifestly nonnegative on $\mathcal{R}_{\mathrm{act}}$ since $b \ge 2$, $g \ge b$, and $Q_1(b, g) \ge 0$.
+  \item \emph{All $2{,}310$ cyclic-quotient rows:} Exact symbolic evaluation across all $2{,}310$ cyclic rows reduces $4(b + g)(\mathrm{RHS} - L_{\mathrm{Unified}}^*)$ to $82$ distinct polynomials, each affine in $g$. One of these is precisely the upper boundary polynomial $Q_3(b, g) := 24b^2 + 29b + 3 - (25b - 1)g \ge 0$ (from cyclic row~\eqref{eq:cyc-15-D}). For every one of the remaining $81$ affine-in-$g$ polynomials $P(b, g)$, substituting $b = u + 2$ ($u \ge 0$) at both endpoints $g = b$ and $g = (24b^2 + 29b + 3)/(25b - 1)$ yields polynomials in $u$ with exclusively nonnegative integer coefficients (after clearing $25b - 1 > 0$). By affineness in $g$, every cyclic row is nonnegative on the entire interval $b \le g \le (24b^2 + 29b + 3)/(25b - 1)$, hence on all of $\mathcal{R}_{\mathrm{act}}$.
+  \item \emph{All $525$ attachment remainders:} Using marginal rank $t = 20 + 4 w_1 + 3 w_2 = 21 + e$, the $525$ remainders $u - (q + a + b')$ reduce to $28$ distinct rational functions of the form $(c_b b + c_g g + c_0) / (d_0(b + g))$ ($d_0 \in \{1, 2, 4\}$) with $c_b, c_g > 0$ and strictly positive numerators for all $b \ge 2, g \ge 2$ (minimum numerator value $39$ at $b = g = 2$).
+\end{itemize}
+
+Specializing to the benchmark $(b, g) = (79/20,\; 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000) \in \mathcal{R}_{\mathrm{act}}$ (where $Q_1 \approx 6.3639 > 0$ and $Q_3 \approx 49.0548 > 0$) and clearing the common denominator $M_2 = 84{,}815{,}107{,}276$ yields the exact positive integer linear combination
+\begin{equation}\label{eq:M2-int}
+  M_2 H_{\mathrm{Unified}}^* \;=\; 1{,}696{,}302{,}145{,}520\, R_0 + 29{,}393{,}884{,}095(R_3 + R_6) + 13{,}013{,}669{,}543\, R_{K_4},
+\end{equation}
+with $e = f = 71{,}801{,}437{,}733 / 84{,}815{,}107{,}276$, $E_{15} = E_D = 156{,}616{,}545{,}009 / 84{,}815{,}107{,}276$, $E_{3,13} = 182{,}643{,}884{,}095 / 84{,}815{,}107{,}276$, $L_{\mathrm{Unified}}^* = 7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520$, and strictly positive integer attachment remainders on $M_2 H_{\mathrm{Unified}}^*$ with minimum $1{,}510{,}291{,}716{,}416$.
+
+\emph{Necessity of $R_{K_4}$ (part~(iii)).} Restricting to the five-ray cone generated by $\{R_1, R_2, R_3, R_4, R_6\}$ (even with $s \equiv 0$) and solving the homogenized exact rational linear program over the $3{,}210$ rows by exact double-description enumeration yields maximum $L_{\mathrm{5-ray}}^* = 939{,}117{,}252{,}796 /\allowbreak 241{,}643{,}884{,}095 \approx 3.88636880 < 79/20$. Intuitively, every ray in $\{R_1, R_2, R_3, R_4, R_6\}$ satisfies $E_{3,13} \le 2 E_3$, which bottlenecks~\eqref{eq:active-gen}; $R_{K_4}$ breaks this bottleneck with $E_{3,13} / E_3 = 5/2$.
+\end{proof}
+
+Table~\ref{tab:cones} summarizes the complete hierarchy of exact rational optima across all cones and models.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational primal--dual optima across constraint systems and polymatroid cones at $b = 79/20 = 3.95$ and $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000 \approx 4.531511$.}
+\label{tab:cones}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\textwidth}ccc@{}}
+\toprule
+Program / Polymatroid Cone & Exact Optimum $L^*$ & Decimal & $> 79/20$? \\
+\midrule
+Cyclic-quotient ($2{,}312$ rows), Shannon \& Simultaneous $\Gstar$ & $26033/5730$ & $4.543281$ & Yes \\
+Unified depth-$1$ ($3{,}210$ rows), Shannon \& $+\text{ZY}+\text{DFZ}$ & $11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$ & $4.531511$ & Yes \\
+Unified depth-$1$ ($3{,}210$ rows), $(\text{Shannon}\cap\text{Ing})$ \& $\Gstar$ & $7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520$ & $4.343929$ & Yes \\
+Suboptimal $5$-ray subcone $\{R_1, R_2, R_3, R_4, R_6\}$ (unified) & $939{,}117{,}252{,}796 / 241{,}643{,}884{,}095$ & $3.886369$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[The Shannon + ZY + DFZ Optimum and Non-Ingleton Ray $R_{11}$]\label{rem:r11}
+Over the unrestricted four-input Shannon cone (and even after adjoining the Zhang--Yeung and six four-variable DFZ inequalities), the unified depth-$1$ program attains $L^* = g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$ ($\approx 4.531511$), bounded above by the single general row $\mathrm{Gen}(0, 1, 1, 0, 2, 2)$ ($L \le g E_3 = g$) and below by the witness $h_1 = 20 R_0 + \frac{1}{800}(221 R_3 + 168 R_4 + 137 R_{11})$ with separate inner blocks. As Table~\ref{tab:rays} records, $R_{11}$ violates $\Ing_1$ by $-1$ and $\Ing_2$ by $-2$, so $h_1$ lies outside the linear-representable cone $\Glin$.
+\end{remark}
+
+\section{Upgrade to an Exact $\Gstar$ Barrier}\label{sec:gammastar}
+
+We now prove Theorem~\ref{thm:gammastar}, constructing one single finite $\F_2$-linear uniform probability distribution realizing both the $67$ outer four-mask subspaces and all $525$ simultaneously attached $m$-slot cyclic blocks, establishing the sharp boundary of native $S_m$-symmetry, and proving immunity to every finite-arity linear non-Shannon inequality valid on $\Gstar$.
+
+\subsection{Linear Normal Form for Anchored Quotient Triples}
+
+Let $\F$ be any finite field of characteristic $2$ (specifically $\F = \F_{2^r}$ with $2^r \ge m + 1$). Given a linear representation of $(X_0, X_1, X_2, X_3)$ over $\F$ and a rank-2 interval $K < W$ with intermediate subspaces $A, B, C$ ($C = P_i$ chosen as the label), pass to the quotient space $Q := T(W) / T(K)$ of linear functionals modulo $T(K)$, and let $\bar{A} = T(A)/T(K)$, $\bar{B} = T(B)/T(K)$, $\bar{C} = T(C)/T(K)$ be the three quotient subspaces. Since $A + B = A + C = B + C = W$ in $\mathcal{L}(\F_2^4)$, we have $\bar{A} + \bar{B} = \bar{A} + \bar{C} = \bar{B} + \bar{C} = Q$.
+
+\begin{lemma}[Dual Orthogonal-Complement Normal Form]\label{lem:normal-form}
+Let $\bar{A}, \bar{B}, \bar{C} \le Q$ be pairwise-spanning subspaces of a finite-dimensional $\F$-vector space $Q$, with triple intersection $S := \bar{A} \cap \bar{B} \cap \bar{C}$ of dimension $s = \dim_{\F} S$. Set $u = \dim(Q / \bar{C})$, $q = \dim(\bar{A} \cap \bar{B})$, $a = \dim(\bar{A} \cap \bar{C})$, and $b' = \dim(\bar{B} \cap \bar{C})$. Suppose $u - q - a - b' + 3s \ge 0$. Then the dual orthogonal-complement triple $(U, V, T) := (\bar{A}^{\perp}, \bar{B}^{\perp}, \bar{C}^{\perp})$ inside $Q^*$ decomposes as a direct sum matching the five elementary linear configurations with exact nonnegative integer multiplicities
+\begin{equation}\label{eq:five-blocks}
+  \bigl(s,\; q - s,\; a - s,\; b' - s,\; u - q - a - b' + 3s\bigr) \;\in\; \N^5.
+\end{equation}
+In particular, whenever $s = 0$ and $u \ge q + a + b'$, the anchored quotient triple $(\bar{A}, \bar{B}, \bar{C})$ inside $Q$ is isomorphic to the first-slot marginal $(Z_1, Z_1 + C, C)$ of the four elementary $m$-slot blocks constructed in Subsection~\ref{subsec:f2r-blocks} with respective multiplicities $(q, a, b', u - q - a - b')$.
+\end{lemma}
+
+\begin{proof}
+Because $\bar{A}, \bar{B}, \bar{C}$ are pairwise spanning, their orthogonal complements $U = \bar{A}^{\perp}$, $V = \bar{B}^{\perp}$, $T = \bar{C}^{\perp} \le Q^*$ satisfy
+\[
+  U \cap V \;=\; U \cap T \;=\; V \cap T \;=\; \{0\},
+\]
+and $(U + V + T)^{\perp} = \bar{A} \cap \bar{B} \cap \bar{C} = S$, so $\dim(Q^* / (U + V + T)) = s$. From the quotient definitions, $\dim T = \dim(Q/\bar{C}) = u$, $\dim(Q^*/(U + V)) = q$, $\dim(Q^*/(U + T)) = a$, $\dim(Q^*/(V + T)) = b'$, and $\dim Q^* = \dim Q = u + \dim \bar{C} = 2u + a + b' - q$. In addition, $\dim \bar{A} + \dim \bar{C} = \dim Q + a$ gives $\dim U = \dim(Q/\bar{A}) = \dim \bar{C} - a = u + b' - q$, and symmetrically $\dim V = \dim(Q/\bar{B}) = u + a - q$.
+
+Define $G := T \cap (U + V) \le T$. Because $U \cap V = \{0\}$, every $t \in G$ decomposes uniquely as $t = u_t + v_t$ with $u_t \in U$ and $v_t \in V$. Since $U \cap T = V \cap T = \{0\}$, the maps $t \mapsto u_t$ and $t \mapsto v_t$ are injective linear maps onto subspaces $U_0 \le U$ and $V_0 \le V$ of common dimension $\dim G$, so $G = \{u_0 + \theta(u_0) : u_0 \in U_0\}$ is the graph of an isomorphism $\theta \colon U_0 \xrightarrow{\sim} V_0$. Computing dimensions yields
+\begin{align*}
+  \dim G &\;=\; \dim T + \dim(U + V) - \dim(U + V + T) \\
+         &\;=\; u + (\dim Q - q) - (\dim Q - s) \;=\; u - q + s, \\
+  \dim(T / G) &\;=\; \dim T - \dim G \;=\; q - s, \\
+  \dim(U / U_0) &\;=\; \dim U - \dim G \;=\; (u + b' - q) - (u - q + s) \;=\; b' - s, \\
+  \dim(V / V_0) &\;=\; \dim V - \dim G \;=\; (u + a - q) - (u - q + s) \;=\; a - s.
+\end{align*}
+Choosing complements $U = U_0 \oplus U_1$, $V = V_0 \oplus V_1$, $T = G \oplus T_1$, and $Q^* = (U + V + T) \oplus W_0$, we have $\dim W_0 = s$, $\dim T_1 = q - s$, $\dim V_1 = a - s$, $\dim U_1 = b' - s$, and $\dim U_0 = \dim V_0 = u - q + s$, with $(U_0 \oplus V_0) \cap (U_1 \oplus V_1 \oplus T_1 \oplus W_0) = \{0\}$. Thus $(Q^*; U, V, T)$ splits into five decoupled summands: $W_0$ (all three orthogonal complements zero), $T_1$ (only $T$ active), $V_1$ (only $V$ active), $U_1$ (only $U$ active), and $u - q + s$ copies of the $2$-dimensional diagonal triple $(\langle e_1^* \rangle, \langle e_2^* \rangle, \langle e_1^* + e_2^* \rangle)$ on $U_0 \oplus V_0$. Pairing one diagonal copy with each of the $a - s$ basis vectors of $V_1$ and each of the $b' - s$ basis vectors of $U_1$ leaves exactly $(u - q + s) - (a - s) - (b' - s) = u - q - a - b' + 3s \ge 0$ unpaired diagonal copies, establishing~\eqref{eq:five-blocks}.
+\end{proof}
+
+\subsection{Explicit $\F_{2^r}$ Multi-Slot Attachment Blocks}\label{subsec:f2r-blocks}
+
+Assume now that $s = 0$ (which holds identically on all $175$ intervals of $H_{\mathrm{cyc}}^*$ and $H_{\mathrm{Unified}}^*$ by Lemma~\ref{lem:zero-s}) and $u - q - a - b' \ge 0$. Fix any integer $m \ge 2$ and let $r \ge 1$ satisfy $2^r \ge m + 1$. Then the projective line $\mathbb{P}^1(\F_{2^r})$ has $2^r + 1 \ge m + 2$ points, so we may pick $m$ pairwise linearly independent vectors $v_1, \dots, v_m \in \F_{2^r}^2$ (for instance $v_j = (1, \gamma_j)$ for $m$ distinct elements $\gamma_1, \dots, \gamma_m \in \F_{2^r}$).
+
+Because all four outer ray generators $R_0, R_3, R_6, R_{K_4}$ have entries in $\F_2 \subseteq \F_{2^r}$, extending scalars from $\F_2$ to $\F_{2^r}$ scales every outer rank over $\F_2$ by the exact integer factor $r = [\F_{2^r} : \F_2]$ while leaving all $S_4$-symmetries, centered ratios, and $s \equiv 0$ invariant. On any interval--label triple $(K, W, P_i)$ with integer multiplicities $(q, a, b', \mathrm{rem})$ where $\mathrm{rem} := u - q - a - b' \ge 0$, we realize the quotient $(Z_1, \dots, Z_m, C)$ over $\F_{2^r}$ as the independent direct sum of four elementary $m$-slot linear blocks:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Block $q$ ($q$ copies; $m$ independent $\F_{2^r}$-variables $n_1, \dots, n_m$):} Set $C = 0$ and $Z_j = n_j v_j \in \F_{2^r}^2$ for $1 \le j \le m$. Here $\rk_{\F_{2^r}}(C) = 0$, $\rk(Z_j) = \rk(Z_j + C) = \rk(Z_j \mid C) = 1$, and for $j \ne \ell$, $\rk(Z_j + Z_\ell \mid C) = 2$ (gain $+1$).
+\item \emph{Block $a$ ($a$ copies; $m + 2$ independent $\F_{2^r}$-variables $c_x, c_y, n_1, \dots, n_m$):} Set $C = (c_x, c_y) \in \F_{2^r}^2$ and $Z_j = C + n_j v_j$ for $1 \le j \le m$. Here $\rk(C) = 2$, $\rk(Z_j) = 2$, $\rk(Z_j + C) = \rk(n_j v_j) = 1$, $\rk(Z_j, C) = 3$ (so $\rk(Z_j \mid C) = 1$), and $\rk(Z_j + Z_\ell \mid C) = \rk(n_j v_j + n_\ell v_\ell) = 2$ (gain $+1$). Notice that in dual orthogonal complements for $j = 1$, $Z_1 + C = n_1 v_1$ has rank $1$ while $Z_1$ and $C$ have rank $2$, matching the $(V_1 \oplus \text{diagonal})$ summand.
+\item \emph{Block $b'$ ($b'$ copies; $m + 2$ independent $\F_{2^r}$-variables $c_x, c_y, n_1, \dots, n_m$):} Set $C = (c_x, c_y) \in \F_{2^r}^2$ and $Z_j = n_j v_j$ for $1 \le j \le m$. Here $\rk(C) = 2$, $\rk(Z_j) = 1$, $\rk(Z_j + C) = 2$, $\rk(Z_j \mid C) = 1$, and $\rk(Z_j + Z_\ell \mid C) = 2$ (gain $+1$), matching the $(U_1 \oplus \text{diagonal})$ summand.
+\item \emph{Block $\mathrm{rem}$ ($\mathrm{rem} = u - q - a - b'$ copies; $m + 1$ independent $\F_{2^r}$-variables $c, n_1, \dots, n_m$):} Set $C = c \in \F_{2^r}$ and $Z_j = n_j \in \F_{2^r}$. Here $\rk(C) = \rk(Z_j) = \rk(Z_j + C) = \rk(Z_j \mid C) = \rk(Z_j + Z_\ell \mid C) = 1$ (gain $0$).
+\end{enumerate}
+
+Summing ranks across the four blocks with multiplicities $(q, a, b', \mathrm{rem})$ yields:
+\begin{align*}
+  \rk(C) &= 2a + 2b' + \mathrm{rem} = u + a + b' - q = c, \\
+  \rk(Z_1) &= q + 2a + b' + \mathrm{rem} = u + a = \dim(\bar{A}), \\
+  \rk(Z_1 + C) &= q + a + 2b' + \mathrm{rem} = u + b' = \dim(\bar{B}), \\
+  \rk(Z_1, C) &= q + 3a + 3b' + 2\,\mathrm{rem} = 2u + a + b' - q = \dim(Q), \\
+  \rk(Z_1 \mid C) &= q + a + b' + \mathrm{rem} = u, \qquad \rk(Z_1 + Z_2 \mid C) - u = q + a + b' = d.
+\end{align*}
+Because the fresh variables $(n_2, \dots, n_m)$ for each of the $525$ interval--label triples are drawn independently of all outer variables and of all other blocks, identifying the first slot $(Z_1, Z_1 + C, C)$ of each triple with $(\bar{A}, \bar{B}, \bar{C})$ via the isomorphism of Lemma~\ref{lem:normal-form} embeds all $67$ outer subspaces and all $525$ $m$-slot cyclic blocks into \emph{one single finite $\F_{2^r}$-vector space} (viewed over $\F_2$ via $\F_{2^r} \cong \F_2^r$), preserving all $67$ outer ranks, exact conditional independence of $(Z_1, \dots, Z_m)$ given $(K, C)$, and exact cyclic gain $d = q + a + b'$ simultaneously on all $525$ blocks.
+
+\subsection{The $m = 6$ Cross-Ratio Obstruction and Zero-Loss $m!$-Copy Symmetrization}
+
+In any single-slope realization using fixed vectors $v_1, \dots, v_m \in \F_{2^r}^2$, every subset of slots and every pairwise sum $Z_j + Z_\ell$ has rank independent of the choice of distinct indices, because any two distinct lines in $\F_{2^r}^2$ span $\F_{2^r}^2$. However, for higher-order joint linear observations, projective geometry intervenes sharply at $m \ge 5$:
+
+\begin{proposition}[Cross-Ratio Obstruction to Native $S_m$-Symmetry]\label{prop:m6-cross-ratio}
+Consider the elementary block~$q$ over $\F_{2^r}$ with $m$ distinct lines $v_1, \dots, v_m \in \F_{2^r}^2$ ($Z_j = n_j v_j$).
+\begin{enumerate}[label=(\roman*)]
+\item \emph{(Native symmetry for $m \le 4$ and for subsets / pairwise sums.)} For every $m \ge 2$, the ranks of all raw slot subsets and all pairwise sums $Z_j + Z_\ell$ (with or without $C$) are natively $S_m$-invariant. For $m \in \{2, 3, 4\}$ over $\F_4$, the entire joint rank function on all linear combinations of $(Z_1, \dots, Z_m, C)$ is natively $S_m$-invariant.
+\item \emph{(Exact refutation at $m = 6$ over $\F_8$.)} Let $\F_8 = \F_2[x]/(x^3 + x + 1)$ ($2^3 = 8 \ge 6 + 1$) with elements encoded as $a_0 + a_1 x + a_2 x^2 \leftrightarrow a_0 + 2 a_1 + 4 a_2 \in \{0, \dots, 7\}$, and take the six distinct lines $v_j = (1, \gamma_j) \in \F_8^2$ with $\{\gamma_1, \dots, \gamma_6\} = \{0, 1, 2, 3, 4, 5\}$. Consider the joint $3$-sum observation
+\[
+  \mathcal{O}(v_1, \dots, v_6) \;:=\; \bigl(Z_1 + Z_2 + Z_3,\; Z_1 + Z_4 + Z_5,\; Z_2 + Z_4 + Z_6\bigr) \;\in\; (\F_8^2)^3 \cong \F_8^6.
+\]
+Its $6 \times 6$ coefficient matrix over $\F_8$ is singular if and only if the cross-ratio determinant
+\begin{equation}\label{eq:cross-ratio}
+  D(v_1, \dots, v_6) \;:=\; (v_1 \wedge v_3)(v_4 \wedge v_5)(v_2 \wedge v_6) + (v_2 \wedge v_3)(v_1 \wedge v_5)(v_4 \wedge v_6) \;=\; 0,
+\end{equation}
+where $(a, b) \wedge (c, d) := a d + b c \in \F_8$. Specifically:
+\begin{itemize}[leftmargin=2em]
+\item For the ordering $(\gamma_1, \dots, \gamma_6) = (0, 1, 2, 5, 4, 3)$, we have $D = 0$, giving $\rk_{\F_8}(\mathcal{O}) = 5$ (exact binary entropy $15$ bits).
+\item For the ordering $(\gamma_1, \dots, \gamma_6) = (0, 1, 2, 3, 4, 5)$, we have $D \ne 0$, giving $\rk_{\F_8}(\mathcal{O}) = 6$ (exact binary entropy $18$ bits).
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), pairwise linear independence of $v_1, \dots, v_m$ immediately gives $\rk(Z_j) = 1$ and $\rk(Z_j + Z_\ell) = 2$ for all $j \ne \ell$. For $m \le 4$ over $\F_4$, the semilinear group $\PGammaL_2(\F_4) \cong S_5$ acts on $\mathbb{P}^1(\F_4)$ (size $5$) via invertible $\F_2$-linear maps of $\F_4^2 \cong \F_2^4$ (combining $\PGL_2(\F_4)$ with the Frobenius automorphism $z \mapsto z^2$, which is $\F_2$-linear). Since $S_5$ acts $5$-transitively on $\mathbb{P}^1(\F_4)$, every permutation of any $m \le 4$ chosen lines extends to an invertible $\F_2$-linear automorphism of $\F_4^2$ (scaling each $v_j$ by a nonzero scalar in $\F_4^{\times}$, absorbed into the uniform scalar $n_j$), preserving the $\F_2$-rank of every joint linear combination of $(Z_1, \dots, Z_m, C)$.
+
+For~(ii), the map $(n_1, \dots, n_6) \mapsto (n_1 v_1 + n_2 v_2 + n_3 v_3,\, n_1 v_1 + n_4 v_4 + n_5 v_5,\, n_2 v_2 + n_4 v_4 + n_6 v_6)$ has a nonzero kernel element iff there exist $n_1, \dots, n_6 \in \F_8$, not all zero, such that $n_3 v_3 = n_1 v_1 + n_2 v_2$, $n_5 v_5 = n_1 v_1 + n_4 v_4$, and $n_6 v_6 = n_2 v_2 + n_4 v_4$. Taking exterior products with $v_3, v_5, v_6$ respectively eliminates $n_3, n_5, n_6$ and gives the $3 \times 3$ homogeneous linear system in $(n_1, n_2, n_4)$:
+\[
+  n_1 (v_1 \wedge v_3) + n_2 (v_2 \wedge v_3) = 0, \quad
+  n_1 (v_1 \wedge v_5) + n_4 (v_4 \wedge v_5) = 0, \quad
+  n_2 (v_2 \wedge v_6) + n_4 (v_4 \wedge v_6) = 0.
+\]
+The determinant of this $3 \times 3$ system (in characteristic $2$) is precisely $D(v_1, \dots, v_6)$ in~\eqref{eq:cross-ratio}. Since any two of the six vectors are linearly independent, all six wedge factors are nonzero, so the $3 \times 3$ system has rank $2$ when $D = 0$ (giving a $1$-dimensional kernel and $\rk_{\F_8}(\mathcal{O}) = 5$) and rank $3$ when $D \ne 0$ (giving $\rk_{\F_8}(\mathcal{O}) = 6$). For $v_j = (1, \gamma_j)$, we have $v_i \wedge v_j = \gamma_i + \gamma_j$ in $\F_8$. Let $\alpha = x$ satisfy $\alpha^3 = \alpha + 1$ (so $0, 1, 2, 3, 4, 5$ represent $0, 1, \alpha, \alpha+1, \alpha^2, \alpha^2+1$).
+\begin{itemize}[leftmargin=2em]
+\item At $(\gamma_1, \dots, \gamma_6) = (0, 1, 2, 5, 4, 3)$:
+  \begin{align*}
+    \gamma_1 + \gamma_3 &= \alpha, & \gamma_4 + \gamma_5 &= (\alpha^2 + 1) + \alpha^2 = 1, \\
+    \gamma_2 + \gamma_6 &= 1 + (\alpha + 1) = \alpha, & \gamma_2 + \gamma_3 &= \alpha + 1, \\
+    \gamma_1 + \gamma_5 &= \alpha^2, & \gamma_4 + \gamma_6 &= (\alpha^2 + 1) + (\alpha + 1) = \alpha^2 + \alpha.
+  \end{align*}
+  Since $(\alpha + 1)(\alpha^2 + \alpha) = \alpha^3 + \alpha = (\alpha + 1) + \alpha = 1$, we obtain $t_1 = \alpha \cdot 1 \cdot \alpha = \alpha^2$ and $t_2 = (\alpha + 1) \cdot \alpha^2 \cdot (\alpha^2 + \alpha) = \alpha^2$, whence $D = \alpha^2 + \alpha^2 = 0$.
+\item At $(\gamma_1, \dots, \gamma_6) = (0, 1, 2, 3, 4, 5)$: $\gamma_1 + \gamma_3 = \alpha$, $\gamma_4 + \gamma_5 = \alpha^2 + \alpha + 1$, $\gamma_2 + \gamma_6 = \alpha^2$, giving $t_1 = \alpha^3(\alpha^2 + \alpha + 1) = (\alpha + 1)(\alpha^2 + \alpha + 1) = \alpha^3 + 1 = \alpha$, whereas $\gamma_2 + \gamma_3 = \alpha + 1$, $\gamma_1 + \gamma_5 = \alpha^2$, $\gamma_4 + \gamma_6 = \alpha^2 + \alpha$, giving $t_2 = \alpha^2$. Hence $D = \alpha + \alpha^2 \ne 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gammastar}]
+Part~(i) follows by clearing denominators $M_1 = 1146$ (giving outer ambient space $\F_2^{27{,}268 r}$) and $M_2 = 84{,}815{,}107{,}276$ (giving outer ambient space $\F_2^{2{,}009{,}535{,}235{,}538 r}$ and $7{,}411{,}674{,}762{,}116 r$ independent uniform outer bits), extending scalars to $\F_{2^r}$ ($2^r \ge m + 1$), and attaching the four elementary blocks of multiplicities $(q, a, b', u - q - a - b') \in \N^4$ simultaneously across all $525$ interval--label triples via Lemma~\ref{lem:normal-form}. Part~(ii) is Proposition~\ref{prop:m6-cross-ratio}.
+
+For part~(iii), take the $m!$-fold independent direct product of the construction in~(i), where the copy indexed by $\sigma \in S_m$ replaces the slope tuple $(v_1, \dots, v_m)$ by $(v_{\sigma(1)}, \dots, v_{\sigma(m)})$ simultaneously on every attached cyclic block. Because the direct product of finite $\F_2$-linear uniform distributions is again a single finite $\F_2$-linear uniform distribution, the averaged joint distribution lies in $\Glin(\F_2)$, scales every outer and inner rank by $m!$ (leaving all normalized ratios and all $3{,}210$ homogeneous menu inequalities completely unchanged), preserves exact conditional independence of $(Z_1, \dots, Z_m)$ given $(K, C)$, and is strictly $S_m$-invariant on \emph{every} joint linear observation of $(Z_1, \dots, Z_m, C)$.
+
+Similarly, on the $402$ of $525$ interval--label triples where $a \ne b'$ (i.e., $H(A \mid K) \ne H(B \mid K)$), the unreflected realization literally identifies $(Z_1, Z_1 + C) = (A, B)$ modulo $K$ without reflection symmetry; where reflection symmetry $H(\bar{Z}_1 \mid \bar{K}) = H(\bar{Z}_1 + \bar{C} \mid \bar{K})$ is also demanded, taking the $2$-fold direct product of the outer space with reflected attachments yields a coexisting $\F_2$-linear chart in $\Glin(\F_2)$ that scales every outer coordinate by $2$ and leaves all $3{,}210$ menu inequalities invariant.
+
+Finally, let $\sum_i \alpha_i H(Y_i) \le \sum_j \beta_j H(Z_j)$ be \emph{any} homogeneous rational linear information inequality of any finite arity that holds on every finite discrete probability distribution (equivalently, every valid linear inequality on the closure $\Gstar$ of the entropic region). Since the single finite $\F_2$-linear uniform distribution constructed above is a genuine finite discrete probability distribution whose joint entropy vector equals the exact integer $\F_2$-dimension vector (up to the common positive integer scaling factor $r M m!$), it satisfies every such inequality identically. Dividing by the common scaling factor shows that $H_{\mathrm{cyc}}^*$ and $H_{\mathrm{Unified}}^*$ remain feasible after adjoining any finite or infinite collection of valid linear information inequalities of any arity, proving the lower barriers $26033/5730$ ($\approx 4.543281$) and $7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520$ ($\approx 4.343929$).
+\end{proof}
+
+\section{Identical-Law Graph-Slot Simulation, External-Anchor Boundary, and Nonuniform-$C$ Refutation}\label{sec:anchor}
+
+Having shown that linear-rank distributions defeat every linear non-Shannon inequality on the unified depth-$1$ program, we now analyze what happens when inner slots are forced to share an \emph{identical nonlinear distribution}. We prove Theorem~\ref{thm:anchor} in three stages: the finite collision-multigraph simulation theorem, the conditional-copy common-information inequality with its exact $\F_2^2$ nonuniform-$C$ counterexample, and the sharp collapse at the first common external quotient anchor.
+
+\subsection{Integer Weighted AM--GM and Collision-Multigraph Simulation}
+
+We first record the elementary integer-power AM--GM bounds linking exact fiber counts $n_a$ to their sum of squares $\sum_a n_a^2$ and support size $|\supp|$.
+
+\begin{lemma}[Integer Fiber-Product Bounds]\label{lem:int-amgm}
+Let $n_1, \dots, n_M \in \N_{>0}$ be positive integers with $\sum_{a=1}^M n_a = T > 0$ and $\sum_{a=1}^M n_a^2 = S_2$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{(Support lower bound.)} $T^T \le M^T \prod_{a=1}^M n_a^{n_a}$.
+\item \emph{(Collision upper bound.)} $T^T \prod_{a=1}^M n_a^{n_a} \le S_2^T$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall the finite unweighted integer AM--GM inequality: for any $T$ positive integers $y_1, \dots, y_T$, $T^T \prod_{t=1}^T y_t \le (\sum_{t=1}^T y_t)^T$ (proved by elementary finite induction on $T$ via Bernoulli's inequality $(1 + x)^k \ge 1 + k x$).
+For~(ii), form the $T$-element multiset containing $n_a$ copies of the integer $n_a$ for each $a = 1, \dots, M$. Its product is $\prod_{a=1}^M n_a^{n_a}$ and its sum is $\sum_{a=1}^M n_a \cdot n_a = S_2$, so unweighted AM--GM gives $T^T \prod_{a=1}^M n_a^{n_a} \le S_2^T$.
+For~(i), set $P := \prod_{a=1}^M n_a \in \N_{>0}$ and form the $T$-element multiset containing $n_a$ copies of the positive integer $P / n_a$ for each $a = 1, \dots, M$. Its sum is $\sum_{a=1}^M n_a (P / n_a) = M P$, while its product is $P^T / \prod_{a=1}^M n_a^{n_a}$. Applying unweighted AM--GM yields $T^T P^T / \prod_{a=1}^M n_a^{n_a} \le (M P)^T$, and cancelling $P^T > 0$ gives $T^T \le M^T \prod_{a=1}^M n_a^{n_a}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:anchor}(i)]
+Let $m \ge 1$, $N = 2^m$, and let $\mathcal{M}$ be a finite menu of $k$-column matrices $L$ over $\F_2$ (with arbitrary row counts $r_L$). For a function $F \colon \F_2^m \to \F_2^m$, let $X_i = (U_i, F(U_i))$ ($1 \le i \le k$) with $U = (U_1, \dots, U_k) \sim \Unif((\F_2^m)^k)$, so $L X = (L U,\, L F(U))$ where $F(U) := (F(U_1), \dots, F(U_k))$. For each $a$ in the range of $L X$, let $n_a(L) := |\{u \in (\F_2^m)^k : L(u, F(u)) = a\}|$, so $\sum_a n_a(L) = N^k$.
+
+\emph{Lower bound on $\prod_a n_a(L)^{n_a(L)}$.} Fix any subset $S \subseteq [k]$. Writing $L X = L_S X_S + L_{S^c} X_{S^c}$, the pair $(X_{S^c},\, L_S X_S)$ determines $L X$. Since $X_{S^c}$ takes at most $N^{k - |S|}$ values and $L_S X_S = (L_S U_S, L_S F(U_S))$ lies inside a $(2m \rk_{\F_2} L_S)$-dimensional binary subspace (of size $N^{2 \rk_{\F_2} L_S}$), the support size $M_L := |\{a : n_a(L) > 0\}|$ satisfies $M_L \le N^{k - |S| + 2 \rk_{\F_2} L_S}$. Taking the minimum over $S \subseteq [k]$ gives $M_L \le N^{D(L)}$. Applying Lemma~\ref{lem:int-amgm}(i) with $T = N^k$ yields
+\[
+  N^{k N^k} \;\le\; N^{D(L) N^k} \prod_{a} n_a(L)^{n_a(L)} \;\Longrightarrow\; N^{(k - D(L)) N^k} \;\le\; \prod_{a} n_a(L)^{n_a(L)}.
+\]
+
+\emph{Collision-multigraph averaging.} Consider two independent uniform inputs $U = (U_1, \dots, U_k)$ and $U' = (U'_1, \dots, U'_k)$ in $(\F_2^m)^k$. Partition the $2k$ positions $\{1, \dots, k, 1', \dots, k'\}$ into $t$ nonempty blocks ($1 \le t \le 2k$) according to exact equality of the values $U_i, U'_j \in \F_2^m$. There are at most $t^{2k} \le (2k)^{2k}$ such equality partitions $\mathcal{P}$. For a fixed partition $\mathcal{P}$ with $t$ blocks:
+\begin{enumerate}[label=(\arabic*)]
+\item The number of pairs $(U, U') \in (\F_2^m)^{2k}$ realizing $\mathcal{P}$ is $N(N - 1)\cdots(N - t + 1) \le N^t$.
+\item Construct the $t$-vertex, $k$-edge multigraph $G_{\mathcal{P}}$ whose vertices are the $t$ blocks of $\mathcal{P}$ and whose $i$-th edge joins the block of $U_i$ to the block of $U'_i$ (a self-loop if $U_i = U'_i$). Because every block is nonempty, $G_{\mathcal{P}}$ has no isolated vertices. Let $E_{\mathcal{P}}$ be the $k \times t$ binary incidence matrix of $G_{\mathcal{P}}$ (with the $i$-th row equal to the sum of the two endpoint indicator vectors, hence the zero row for a self-loop).
+\item Let $u_{\mathrm{blk}} \in (\F_2^m)^t$ and $f_{\mathrm{blk}} \in (\F_2^m)^t$ list the distinct values of $U$ and $F(U)$ on the $t$ blocks. Then $U + U' = E_{\mathcal{P}} u_{\mathrm{blk}}$ and $F(U) + F(U') = E_{\mathcal{P}} f_{\mathrm{blk}}$, so the collision condition $L X = L X'$ is equivalent to $L E_{\mathcal{P}} u_{\mathrm{blk}} = 0$ and $L E_{\mathcal{P}} f_{\mathrm{blk}} = 0$.
+\item When $F$ is averaged uniformly over all $N^N$ maps $\F_2^m \to \F_2^m$, the vector $f_{\mathrm{blk}}$ is uniform on $(\F_2^m)^t$ (as the $t$ block values are distinct) independently of $u_{\mathrm{blk}}$. Let $a_{\mathcal{P}} := \rk_{\F_2}(L E_{\mathcal{P}})$. The fraction of $f_{\mathrm{blk}} \in (\F_2^m)^t$ satisfying $L E_{\mathcal{P}} f_{\mathrm{blk}} = 0$ is $N^{-a_{\mathcal{P}}}$. Likewise, the number of $u_{\mathrm{blk}} \in (\F_2^m)^t$ with distinct coordinates satisfying $L E_{\mathcal{P}} u_{\mathrm{blk}} = 0$ is at most $|\ker(L E_{\mathcal{P}})| = N^{t - a_{\mathcal{P}}}$.
+\end{enumerate}
+Hence the contribution of partition $\mathcal{P}$ to the exact collision sum $\sum_a n_a(L)^2$ averaged over all $N^N$ maps $F$ is at most $N^{t - 2 a_{\mathcal{P}}}$.
+
+We claim that $2k - t + 2 a_{\mathcal{P}} \ge D(L)$ for every partition $\mathcal{P}$. Let $S \subseteq [k]$ be the set of edges lying in all connected components of $G_{\mathcal{P}}$ that are trees.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Surjectivity onto $S$:} Given any vector $y \in \F_2^S$, assign vertex value $0$ to one chosen root in each tree component of $G_{\mathcal{P}}$, propagate unique vertex values down each tree so that every tree edge $i \in S$ receives the difference $y_i$, and set all vertices in non-tree components to $0$. This produces a vector $z \in \F_2^t$ whose image $E_{\mathcal{P}} z \in \F_2^k$ agrees with $y$ on $S$ and vanishes on $S^c$. Hence $\im(L_S) \subseteq \im(L E_{\mathcal{P}})$, so $a_{\mathcal{P}} \ge \rk_{\F_2}(L_S)$.
+\item \emph{Component vertex--edge count:} Each tree component $j$ has $e_j \ge 1$ edges (all in $S$) and $v_j = e_j + 1$ vertices, so $2 e_j - v_j = e_j - 1 \ge 0$ (and $e_j - |S_j| = 0$). Each non-tree component $j$ has $e_j \ge v_j$ edges (none in $S$), so $e_j - v_j \ge 0$ (and $e_j - |S_j| = e_j$). Summing over all components gives
+\[
+  2k - t \;=\; \sum_{\text{tree}} (2 e_j - v_j) + \sum_{\text{non-tree}} (2 e_j - v_j) \;\ge\; 0 + \sum_{\text{non-tree}} e_j \;=\; k - |S|.
+\]
+\end{itemize}
+Combining the two bounds gives $2k - t + 2 a_{\mathcal{P}} \ge k - |S| + 2 \rk_{\F_2}(L_S) \ge D(L)$, equivalently $t - 2 a_{\mathcal{P}} \le 2k - D(L)$.
+
+Summing over the at most $(2k)^{2k}$ partitions $\mathcal{P}$ and all $L \in \mathcal{M}$ gives the exact finite average
+\[
+  \frac{1}{N^N} \sum_{F \colon \F_2^m \to \F_2^m} \sum_{L \in \mathcal{M}} \frac{\sum_a n_a(L)^2}{N^{2k - D(L)}} \;\le\; |\mathcal{M}| (2k)^{2k} \;=\; C.
+\]
+Therefore there exists at least one explicit function $F \colon \F_2^m \to \F_2^m$ for which $\sum_a n_a(L)^2 \le C N^{2k - D(L)}$ simultaneously for every $L \in \mathcal{M}$. Applying Lemma~\ref{lem:int-amgm}(ii) with $T = N^k$ yields
+\[
+  N^{k N^k} \prod_a n_a(L)^{n_a(L)} \;\le\; \bigl(C N^{2k - D(L)}\bigr)^{N^k} \;\Longrightarrow\; \prod_a n_a(L)^{n_a(L)} \;\le\; \bigl(C N^{k - D(L)}\bigr)^{N^k}.
+\]
+In terms of the multiplicative entropy~\eqref{eq:mult-entropy}, this is $(N^{D(L)} / C)^{N^k} \le \Phi_{N^k}(L X) \le (N^{D(L)})^{N^k}$.
+
+Finally, to see that $m D(L)$ equals the generic $\F_{2^m}$-line profile, draw $k$ independent uniform slopes $\lambda = (\lambda_1, \dots, \lambda_k) \in \F_{2^m}^k$ and set $X_i^{\mathrm{lin}} = (U_i, \lambda_i U_i) \in \F_{2^m}^2$. For any support $S \subseteq [k]$, the vectors $u \in \F_{2^m}^k$ with $\supp(u) = S$ satisfying $L_S u_S = 0$ number at most $N^{|S| - \rk_{\F_2}(L_S)}$ (independent of $\lambda$). For each such $u$, as $\lambda$ ranges uniformly over $\F_{2^m}^k$, the coordinatewise product $\lambda_S \odot u_S := (\lambda_i u_i)_{i \in S}$ is uniform on $\F_{2^m}^S$, so the fraction of slope tuples $\lambda \in \F_{2^m}^k$ satisfying $L_S(\lambda_S \odot u_S) = 0$ is exactly $N^{-\rk_{\F_2}(L_S)}$. Summing over all $S \subseteq [k]$ (including $S = \emptyset$, which contributes $1 \le N^{k - D(L)}$) gives the exact finite average
+\[
+  \frac{1}{N^k} \sum_{\lambda \in \F_{2^m}^k} \bigl|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})\bigr|
+  \;\le\; \sum_{S \subseteq [k]} N^{|S| - 2\rk_{\F_2}(L_S)}
+  \;\le\; 2^k N^{k - D(L)},
+\]
+since $|S| - 2\rk_{\F_2}(L_S) = k - (k - |S| + 2\rk_{\F_2}(L_S)) \le k - D(L)$. Summing the normalized kernel sizes $|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})| / N^{k - D(L)}$ over all $L \in \mathcal{M}$, whenever $N > |\mathcal{M}| 2^k$ there exists a slope tuple $\lambda \in \F_{2^m}^k$ satisfying $|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})| \le |\mathcal{M}| 2^k N^{k - D(L)} < N^{k - D(L) + 1}$ for every $L \in \mathcal{M}$. On the other hand, for every $S \subseteq [k]$ the linear equations $L_S u_S = 0$ and $L_S(\lambda_S \odot u_S) = 0$ on $\F_{2^m}^S$ leave a kernel of $\F_{2^m}$-dimension at least $|S| - 2\rk_{\F_2}(L_S)$, so $|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})| \ge N^{k - D(L)}$. Because $|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})|$ is an integer power of $N$, this forces $|\ker_{\F_{2^m}}(L X^{\mathrm{lin}})| = N^{k - D(L)}$, i.e., $\rk_{\F_{2^m}}(L X^{\mathrm{lin}}) = D(L)$ (binary dimension $m D(L)$) simultaneously for all $L \in \mathcal{M}$.
+\end{proof}
+
+\begin{example}[Explicit Finite Graph-Slot Verification on $\F_{16}$]\label{ex:gf16}
+Take $k = 2$, $m = 4$ ($N = 16$), $\F_{16} = \F_2[x]/(x^4 + x + 1)$, and the cubic map $F(u) = u^3$. For $L = [1, 1]$ ($X_1 + X_2$, where $D(L) = 2$), direct enumeration of all $N^2 = 256$ pairs $(u_1, u_2) \in \F_{16}^2$ shows that the image $X_1 + X_2$ has support size $121$, consisting of $120$ fibers of multiplicity $2$ and $1$ fiber of multiplicity $16$ (the diagonal $u_1 = u_2$). Hence:
+\begin{itemize}[leftmargin=2em]
+\item $\sum_a n_a^2 = 120 \cdot 2^2 + 16^2 = 736$, giving $C_{\mathrm{eff}} = 736 / 256 = 23/8 \ll 256 = (2k)^{2k}$;
+\item $\prod_a n_a^{n_a} = 2^{240} \cdot 16^{16} = 2^{304}$, so $\Phi_{256}(X_1 + X_2) = 2^{2048 - 304} = 2^{1744} = (2^{109/16})^{256}$, corresponding to exact rational entropy $109/16 = 6.8125$ bits (doubling gain $45/16 = 2.8125$ bits over a single $4$-bit line), and the integer AM--GM bound $256^{256} \cdot 2^{304} \le 736^{256}$ holds strictly.
+\end{itemize}
+\end{example}
+
+\subsection{Conditional-Copy Common-Information Inequality and Nonuniform-$C$ Refutation}
+
+Let $C, X$ be independent finite rational random variables on $\F_2^n$, set $S := C + X$, and let $(C, J)$ and $(C', J')$ be conditionally independent identically distributed copies of $(C, J)$ given $S$. For any finite joint distribution $(Y, Z)$ with common denominator $D$, define the exact multiplicative mutual information
+\[
+  M_D(Y; Z) \;:=\; \frac{\Phi_D(Y) \, \Phi_D(Z)}{\Phi_D(Y, Z)} \;=\; \frac{\prod_{y, z} P(y, z)^{D P(y, z)}}{\bigl(\prod_y P(y)^{D P(y)}\bigr)\bigl(\prod_z P(z)^{D P(z)}\bigr)} \;\in\; \Q_{\ge 1},
+\]
+and the uniform-$C$ doubling-deficit factor on $\F_2^n$,
+\[
+  U_D(X + X') \;:=\; \frac{2^{D n}}{\Phi_D(X + X')} \;=\; 2^{D n} \prod_{z \in \F_2^n} P(X + X' = z)^{D P(X + X' = z)} \;\in\; \Q_{\ge 1}.
+\]
+(Note that by standard convexity / finite integer weighted AM--GM applied to $P(y, z) / (P(y) P(z))$, $M_D(Y; Z) \ge 1$ and $U_D(X + X') \ge 1$ unconditionally, and the data-processing and chain-rule inequalities hold identically as exact rational power inequalities in $\Phi_D$ and $M_D$.)
+
+\begin{proof}[Proof of Theorem~\ref{thm:anchor}(ii)]
+By data processing and the chain rule of mutual information (which hold as exact multiplicative identities in $\Phi_D$ and $M_D$),
+\begin{align*}
+  H(J) - H(J \mid J') \;=\; I(J; J') &\;\le\; I(C, J;\, C', J') \\
+  &\;=\; I(C; C') + I(J; C' \mid C) + I(C, J; J' \mid C') \\
+  &\;\le\; I(C; C') + H(J \mid C) + H(J' \mid C'),
+\end{align*}
+equivalently in exact rational power form,
+\begin{equation}\label{eq:mult-ci}
+  M_D(J; J') \;\le\; M_D(C; C') \cdot \frac{\Phi_D(C, J)}{\Phi_D(C)} \cdot \frac{\Phi_D(C', J')}{\Phi_D(C')}.
+\end{equation}
+
+When $C \sim \Unif(\F_2^n)$ is independent of $X$, $S = C + X$ is uniform on $\F_2^n$ and independent of $X$. Therefore the conditional law of $X$ given $S = s$ equals the unconditional law of $X$, so the conditional copies satisfy $C = S + X$ and $C' = S + X'$ where $S, X, X'$ are mutually independent. Consequently $C + C' = X + X'$ is independent of $C = S + X$, whence $\Phi_D(C, C') = \Phi_D(C, C + C') = \Phi_D(C)\,\Phi_D(X + X')$ and $\Phi_D(C) = \Phi_D(C') = 2^{D n}$, yielding the exact rational identity
+\begin{equation}\label{eq:unif-identity}
+  M_D(C; C') \;=\; \frac{2^{D n}}{\Phi_D(X + X')} \;=\; U_D(X + X'),
+\end{equation}
+i.e., $I(C; C') = n - H(X + X')$ identically. For example, on $\F_2^6$ ($n = 6$) with $C \sim \Unif(\F_2^6)$ and $X = (U, U^3)$ over $\F_8 = \F_2[x]/(x^3 + x + 1)$, direct counting over all $8^2 = 64$ pairs $(u, u')$ yields $28$ fibers of multiplicity $2$ and $1$ fiber of multiplicity $8$, so $\prod_z n_z^{n_z} = 2^{56} \cdot 8^8 = 2^{80}$, $\Phi_{64}(X + X') = 2^{384 - 80} = 2^{304} = (2^{19/4})^{64}$, and $M_{64}(C; C') = U_{64}(X + X') = 2^{80} = (2^{5/4})^{64}$ (exact $5/4 = 1.25$ bits, versus $3$ bits for a linear line block).
+
+Now let $n = 2$ ($\F_2^2 = \{0, 1, 2, 3\}$) and take the \emph{nonuniform} distribution
+\begin{align*}
+  P_C(0) &= \frac{1}{2}, & P_C(1) &= \frac{1}{2}, & P_C(2) &= P_C(3) = 0, \\
+  P_X(0) &= \frac{1}{2}, & P_X(1) &= 0, & P_X(2) &= \frac{1}{4}, \quad P_X(3) = \frac{1}{4}.
+\end{align*}
+The exact joint probabilities of $(C, S)$ where $S = C + X$ are:
+\begin{align*}
+  P(C = 0, S = 0) &= \frac{1}{4}, & P(C = 1, S = 1) &= \frac{1}{4}, \\
+  P(C = 0, S = 2) &= P(C = 1, S = 2) = \frac{1}{8}, & P(C = 0, S = 3) &= P(C = 1, S = 3) = \frac{1}{8},
+\end{align*}
+so $S$ is uniform on $\F_2^2$ ($P_S(s) = 1/4$ for all $s \in \F_2^2$). Conditioned on $S \in \{0, 1\}$, we have $C' = C$ deterministically; conditioned on $S \in \{2, 3\}$, $C$ and $C'$ are independent uniform on $\{0, 1\}$. Summing over $s \in \F_2^2$ gives the exact joint law of $(C, C')$ and the exact convolution law of $X + X'$:
+\begin{align*}
+  P_{C, C'} &= \left\{(0, 0)\!:\!\frac{3}{8},\; (1, 1)\!:\!\frac{3}{8},\; (0, 1)\!:\!\frac{1}{8},\; (1, 0)\!:\!\frac{1}{8}\right\}, \\
+  P_{X + X'} &= \left\{0\!:\!\frac{3}{8},\; 1\!:\!\frac{1}{8},\; 2\!:\!\frac{1}{4},\; 3\!:\!\frac{1}{4}\right\}.
+\end{align*}
+Evaluating $M_8(C; C')$ and $U_8(X + X')$ at denominator $D = 8$ gives
+\begin{align*}
+  M_8(C; C') &\;=\; \frac{(3/8)^3 (3/8)^3 (1/8)^1 (1/8)^1}{\bigl((1/2)^4 (1/2)^4\bigr)^2} \;=\; \frac{3^6 / 2^{24}}{2^{-16}} \;=\; \frac{3^6}{2^8} \;=\; \frac{729}{256}, \\
+  U_8(X + X') &\;=\; 2^{8 \cdot 2} \left(\frac{3}{8}\right)^3 \left(\frac{1}{8}\right)^1 \left(\frac{1}{4}\right)^2 \left(\frac{1}{4}\right)^2 \;=\; \frac{2^{16} \cdot 3^3}{2^{12} \cdot 2^8} \;=\; \frac{3^3}{2^4} \;=\; \frac{27}{16} \;=\; \frac{432}{256}.
+\end{align*}
+Since $729/256 = (27/16)^2 > 27/16 = 432/256$, we have $M_8(C; C') = U_8(X + X')^2 > U_8(X + X')$, refuting the substitution $I(C; C') \mapsto n - H(X + X')$ for nonuniform $C$ by an exact factor of $2$.
+\end{proof}
+
+\begin{remark}[Irreducibility of $H(J \mid J')$ on Growing Alphabets]\label{rem:growing-alphabet}
+In Theorem~\ref{thm:anchor}(ii), the conditional term $H(J \mid J')$ cannot be dropped or replaced by $H(J \mid S)$ when the alphabet grows with $m$. Indeed, let $S = (A, B) \sim \Unif(\F_2^m \times \F_2^m)$ and let $J$ select $A$ or $B$ via an independent fair coin flip. Conditioned on $S = (a, b)$, $J$ takes at most $2$ values (hence $\Phi_D(J \mid S) \le 2^D$, i.e., $H(J \mid S) \le 1$ bit). Yet conditioned on an independent copy $J'$, with probability $1/2$ the two coin flips differ, making $J$ uniform on $\F_2^m$ independently of $J'$, so $H(J \mid J') \ge m/2$ bits (in exact multiplicative form, $\Phi_D(J \mid J') \ge 2^{D m / 2}$). Thus all three error terms $H(J \mid J')$, $H(J \mid C)$, and $H(J' \mid C')$ must remain explicit in the common-information row.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:anchor}(iii): The Sharp External-Anchor Boundary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:anchor}(iii)]
+Consider two plane blocks in $\F_2^{2m}$ ($n = 2m$): Block~1 carries $(C_1, X_1, X_2)$ with $S_1 = C_1 + X_1$, and Block~2 carries $(C_2, Y_1, Y_2)$ with $S_2 = C_2 + Y_1$, where $C_1, C_2 \sim \Unif(\F_2^{2m})$, $X_1, X_2$ are independent of $C_1$, and $Y_1, Y_2$ are independent of $C_2$.
+
+\emph{Regime~1 (Isolated blocks and label-only gluing $C_1 = C_2 = C$).} When the two blocks share only the uniform label $C$ with no quotient constraint coupling $C$ and $S_1$, we draw independent graph-slot variables $X_1, X_2, Y_1, Y_2$ from the same map $F \colon \F_2^m \to \F_2^m$ of Theorem~\ref{thm:anchor}(i) independently of $C$. Because $S_1 = C + X_1$ and $S_2 = C + Y_1$ impose no joint constraint on $(C, S_1)$, the collision-multigraph theorem guarantees that every fixed finite menu of linear observations on each block matches the generic $\F_{2^m}$-line rank profile $m D(L)$ up to the constant factor $C$.
+
+\emph{Regime~2 (First $\Omega(m)$-bit common quotient anchor $J$).} Suppose now that $(C_1, S_1)$ shares a common quotient anchor $J$ of entropy $\Omega(m)$ with Block~2, meaning $H(J \mid C_1) = o(m)$, $H(J \mid J') = o(m)$ for conditionally independent copies $(C_1, J), (C'_1, J')$ given $S_1$, and $J$ is simultaneously coupled to $(C_2, S_2)$.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Linear line blocks:} Take $X_1$ uniform on a line $L_1 \le \F_{2^m}^2$ of slope $\lambda_1$, and $X_2$ uniform on a \emph{distinct} line $L_2 \ne L_1$ of slope $\lambda_2 \ne \lambda_1$ (and similarly $Y_1, Y_2$ on distinct lines $L'_1 \ne L'_2$). Then Block~1 achieves full doubling gain $H(X_1 + X_2) - H(X_1) = 2m - m = m$, \emph{and} simultaneously supports the exact $m$-bit common quotient anchor $J := C_1 \bmod L_1 = S_1 \bmod L_1$ (satisfying $H(J) = m$ and $H(J \mid C_1) = H(J \mid S_1) = H(J \mid J') = 0$), which may be identified with $C_2 \bmod L'_1 = S_2 \bmod L'_1$ in Block~2. This does not violate~\eqref{eq:unif-identity} because $X_1$ and $X_2$ have \emph{different} laws: the conditional copy $X'_1$ shares the slope $\lambda_1$ of $X_1$, so $H(X_1 + X'_1) = m$ and $n - H(X_1 + X'_1) = 2m - m = m \ge H(J)$.
+\item \emph{Identical-law graph-slot blocks:} Now suppose $X_1, X_2$ are identically distributed graph slots with near-full doubling gain $H(X_1 + X_2) \ge 2m - O(1)$ (as guaranteed by Theorem~\ref{thm:anchor}(i), where $\Phi_{N^2}(X_1 + X_2) \ge (N^2 / C)^{N^2}$). Because the conditional copy $X'_1$ has the \emph{exact same} nonlinear law as $X_1$ (and hence the same law as $X_2$), we have $\Phi_{N^2}(X_1 + X'_1) = \Phi_{N^2}(X_1 + X_2) \ge (N^2 / C)^{N^2}$, whence
+\[
+  U_{N^2}(X_1 + X'_1) \;=\; \frac{2^{2m N^2}}{\Phi_{N^2}(X_1 + X'_1)} \;\le\; C^{N^2}.
+\]
+Substituting this bound into the exact uniform-$C$ common-information inequality~\eqref{eq:mult-ci}--\eqref{eq:unif-identity} immediately forces $H(J) \le O(1) + H(J \mid J') + H(J \mid C_1) + H(J' \mid C'_1) = O(1) + o(m)$, making any $\Omega(m)$-bit shared common quotient anchor impossible. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Exact Scope Limits, Verification Suite, and Open Problems}\label{sec:open}
+
+\subsection{Strict Scope Limits: Four Mechanisms Required to Cross $79/20$}
+
+Our full $\Gstar$ barrier at $L_{\mathrm{Unified}}^* = 7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520 \approx 4.343929 > 79/20$ applies strictly to: (i) the four-input outer diagram on $\mathcal{L}(\F_2^4)$ ($67$ subspaces), (ii) depth-1 transfer inequalities at $b = 79/20$ and $g = 11{,}328{,}776{,}819 / 2{,}500{,}000{,}000$, (iii) the $3{,}210$ rows of the unified depth-$1$ program, and (iv) rank-glued / entropy-level slot interfaces. By Theorem~\ref{thm:gammastar}, no finite-arity linear information inequality valid on $\Gstar$ can break $4.343929$ within this framework. Consequently, any proof establishing $c_{\mathrm{KL}} \le 79/20$ (covering exponent $C_{\mathrm{cov}} \le 99/20 = 4.95$) must exploit at least one of the following four mechanisms explicitly absent from our $\F_2$-linear realization:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Identical raw outer marginal laws} ($P_{X_0} = P_{X_1}$): in $H_{\mathrm{Unified}}^*$, the four inputs are independent uniform on \emph{distinct} subspaces of $G$ (entropy-exchangeable, not identically distributed; any truly i.i.d.\ subgroup-uniform law has $E_3 = 0$).
+\item \emph{Identical raw inner slot laws coupled to a cross-block common quotient anchor}: as established by Theorem~\ref{thm:anchor}(ii)--(iii), coupling identical inner slot distributions to an $\Omega(m)$-bit shared external quotient anchor $J$ immediately activates the common-information obstruction (where $I(C; C')$ must be kept explicit whenever $C$ is nonuniform).
+\item \emph{Single-chart simultaneous identification $Z_1 = A$ together with reflection symmetry}: on exactly $402$ of the $525$ interval--label triples of $H_{\mathrm{cyc}}^*$ and $H_{\mathrm{Unified}}^*$, we have $a \ne b'$, so single-chart identification $(Z_1, Z_1 + C) = (A, B)$ and reflection symmetry $H(Z_1 \mid K) = H(Z_1 + C \mid K)$ are mutually exclusive on a single chart (the reflection-averaged realization lives on a $2$-chart direct product).
+\item \emph{Architectural extensions beyond four-input depth-1 transfers}: multi-branch coupled KL ensembles (such as $64$-branch coupled directions in~\cite{Uyar26}), recursive depth-$\ge 2$ cyclic substitutions, channel/cluster transfer rows, or outer blocks with five or more independent inputs.
+\end{enumerate}
+
+\subsection{Exact Rational Verification Suite}
+
+All rational primal--dual witnesses and finite algebraic constructions in this paper are independently checked in exact arbitrary-precision integer and rational arithmetic (with zero floating-point operations):
+\begin{itemize}[leftmargin=2em]
+\item Exact construction of the $67$-subspace lattice $\mathcal{L}(\F_2^4)$, $16$ $S_4$-orbits, $175$ rank-2 intervals, $525$ interval--label triples, and $3{,}210$ rows of the unified depth-$1$ program; independent verification of $s \equiv 0$ on $R_0, R_3, R_6, R_{K_4}$, of the $3$-row cyclic-quotient dual ($26033/5730$), of the $6$-row Ingleton dual ($7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520$), and of the $5$-ray subcone cap ($939{,}117{,}252{,}796 / 241{,}643{,}884{,}095$).
+\item Exact integer denominator clearing ($M_1 = 1146$, $M_2 = 84{,}815{,}107{,}276$), verification of strict positivity of all $525$ attachment remainders (minimum $20{,}291$ and $1{,}510{,}291{,}716{,}416$), explicit $\F_4$ multi-slot normal-form attachment verification on both symmetric and asymmetric intervals, and exhaustive permutation verification of the $m = 6$ over $\F_8$ cross-ratio determinant~\eqref{eq:cross-ratio}.
+\item Exact integer fiber-count and weighted AM--GM verification for $F(u) = u^3$ on $\F_{16}$ ($120$ fibers of size $2$, $1$ fiber of size $16$, $\sum n_a^2 = 736$) and on $\F_8$ ($28$ fibers of size $2$, $1$ fiber of size $8$), plus exact rational verification of the $\F_2^2$ nonuniform-$C$ witness ($729/256 > 432/256$).
+\end{itemize}
+
+\subsection{Open Problems}
+
+We conclude with two sharp open problems delineated by our barriers.
+
+\begin{problem}[The Non-Ingleton Gap on the Unified Depth-$1$ Program]\label{prob:non-ingleton}
+Determine the exact supremum of the unified depth-$1$ program ($3{,}210$ rows) over the full entropic closure $\Gstar$ (not merely $\Glin(\F_2)$) under simultaneous attachment. By Theorem~\ref{thm:unified} and Remark~\ref{rem:r11}, this supremum lies in the exact rational interval
+\[
+  \left[\frac{7{,}368{,}615{,}726{,}427}{1{,}696{,}302{,}145{,}520},\; \frac{11{,}328{,}776{,}819}{2{,}500{,}000{,}000}\right] \;\approx\; [4.343929,\; 4.531511].
+\]
+Although the non-Ingleton extreme ray $R_{11}$ passes Zhang--Yeung and all six DFZ families while violating $\Ing_1$ and $\Ing_2$, an explicit finite search over $58{,}561$ ordered $4$-tuples of nontrivial proper subgroups in $S_4$ ($15{,}000$ tuples), $\SL_2(\F_3)$ ($28{,}561$ exhaustive tuples), and $A_5$ ($15{,}000$ tuples) yielded zero Ingleton violations. It remains open whether any nonlinear or larger non-abelian simultaneous entropic realization surpasses $7{,}368{,}615{,}726{,}427 / 1{,}696{,}302{,}145{,}520$.
+\end{problem}
+
+\begin{problem}[Crossing $79/20$ via Cross-Block Common Information and Depth-$\ge 2$ Transfers]\label{prob:cross-395}
+Formulate an exact rational linear program combining the explicit cross-block common-information inequalities of Theorem~\ref{thm:anchor}(ii) (retaining $I(C; C')$ explicitly for nonuniform $C$ and all three error terms $H(J \mid J')$, $H(J \mid C)$, $H(J' \mid C')$) with depth-$\ge 2$ recursive cyclic substitutions and coupled multi-branch KL transfers, and determine whether the resulting exact optimum drops strictly below $b = 79/20 = 3.95$ (yielding Marton--PFR covering exponent $C_{\mathrm{cov}} < 4.95$).
+\end{problem}
+
+\begin{thebibliography}{9}
+
+\bibitem{DFZ11}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+\emph{Non-Shannon information inequalities in four random variables},
+arXiv:1104.3602 (2011).
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) 201 (2025), no.~2, 515--549 (arXiv:2311.05762).
+
+\bibitem{Ing71}
+A.~W.~Ingleton,
+\emph{Representation of matroids},
+in: Combinatorial Mathematics and its Applications (D.~J.~A.~Welsh, ed.),
+Academic Press, London, 1971, pp.~149--167.
+
+\bibitem{Liao24}
+J.-J.~Liao,
+\emph{Improved exponent for Marton's conjecture in $\mathbb{F}_2^n$},
+arXiv:2404.09639 (2024).
+
+\bibitem{Matus07}
+F.~Mat\'u\v{s},
+\emph{Infinitely many information inequalities},
+in: Proceedings of the IEEE International Symposium on Information Theory (ISIT 2007),
+pp.~41--44.
+
+\bibitem{Ruz99}
+I.~Z.~Ruzsa,
+\emph{An analog of Freiman's theorem in groups},
+Ast\'erisque 258 (1999), 323--326.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combinatorics, Probability and Computing 19 (2010), 603--639.
+
+\bibitem{Uyar26}
+A.~Uyar,
+\emph{A machine-checked sub-five covering exponent for Marton's conjecture over $\mathbb{F}_2^n$ in Lean~4},
+Zenodo preprint, doi:10.5281/zenodo.24852122 (5~December 2026).
+
+\bibitem{ZY98}
+Z.~Zhang and R.~W.~Yeung,
+\emph{On characterization of entropy function via information inequalities},
+IEEE Transactions on Information Theory 44 (1998), no.~4, 1440--1452.
+
+\end{thebibliography}
+
+\end{document}

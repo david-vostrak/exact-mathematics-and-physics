@@ -1,0 +1,80 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2026 David Vostřák
+
+-- Automated Kernel Axiom Verification Harness (Zero Mathlib)
+import DiscreteMath.MetaRingNormalizer
+import DiscreteMath.RingNormalizer
+import DiscreteMath.JetRingCore
+import DiscreteMath.VariationalEulerLagrangeNoetherCert
+
+#print axioms DiscreteMath.RingNormalizer.pev_append
+#print axioms DiscreteMath.RingNormalizer.pev_pneg
+#print axioms DiscreteMath.RingNormalizer.mev_append
+#print axioms DiscreteMath.RingNormalizer.pev_tmul
+#print axioms DiscreteMath.RingNormalizer.pev_pmul
+#print axioms DiscreteMath.RingNormalizer.pev_ppow
+#print axioms DiscreteMath.RingNormalizer.toPoly_sound
+#print axioms DiscreteMath.RingNormalizer.mev_minsert
+#print axioms DiscreteMath.RingNormalizer.mev_msort
+#print axioms DiscreteMath.RingNormalizer.pev_tinsert
+#print axioms DiscreteMath.RingNormalizer.pev_tcollect
+#print axioms DiscreteMath.RingNormalizer.pev_tprune
+#print axioms DiscreteMath.RingNormalizer.pev_canon
+#print axioms DiscreteMath.RingNormalizer.ring_sound
+#print axioms DiscreteMath.RingNormalizer.int_ring_selftest_square
+#print axioms DiscreteMath.RingNormalizer.int_ring_selftest_cancel
+#print axioms DiscreteMath.RingNormalizer.int_ring_selftest_cast
+#print axioms DiscreteMath.RingNormalizer.int_ring_selftest_symbolic_pow
+#print axioms DiscreteMath.RingNormalizer.int_ring_selftest_pow
+#print axioms DiscreteMath.JetRingCore.Jet1.ext'
+#print axioms DiscreteMath.JetRingCore.Jet1.add_assoc
+#print axioms DiscreteMath.JetRingCore.Jet1.add_comm
+#print axioms DiscreteMath.JetRingCore.Jet1.zero_add
+#print axioms DiscreteMath.JetRingCore.Jet1.add_neg
+#print axioms DiscreteMath.JetRingCore.Jet1.mul_assoc
+#print axioms DiscreteMath.JetRingCore.Jet1.mul_comm
+#print axioms DiscreteMath.JetRingCore.Jet1.one_mul
+#print axioms DiscreteMath.JetRingCore.Jet1.mul_add
+#print axioms DiscreteMath.JetRingCore.Jet1.eps_sq_zero
+#print axioms DiscreteMath.JetRingCore.Jet1.eps_ne_zero
+#print axioms DiscreteMath.JetRingCore.Jet2.ext'
+#print axioms DiscreteMath.JetRingCore.Jet2.add_assoc
+#print axioms DiscreteMath.JetRingCore.Jet2.add_comm
+#print axioms DiscreteMath.JetRingCore.Jet2.zero_add
+#print axioms DiscreteMath.JetRingCore.Jet2.add_neg
+#print axioms DiscreteMath.JetRingCore.Jet2.mul_assoc
+#print axioms DiscreteMath.JetRingCore.Jet2.mul_comm
+#print axioms DiscreteMath.JetRingCore.Jet2.one_mul
+#print axioms DiscreteMath.JetRingCore.Jet2.mul_add
+#print axioms DiscreteMath.JetRingCore.Jet2.eps_cubed_zero
+#print axioms DiscreteMath.JetRingCore.Jet2.eps_sq_ne_zero
+#print axioms DiscreteMath.JetRingCore.hs_zero
+#print axioms DiscreteMath.JetRingCore.evalP_ladd
+#print axioms DiscreteMath.JetRingCore.evalP_cons_zero
+#print axioms DiscreteMath.JetRingCore.evalP_hs_succ_cons
+#print axioms DiscreteMath.JetRingCore.evalP_derivP_cons
+#print axioms DiscreteMath.JetRingCore.jet1_deriv_proj
+#print axioms DiscreteMath.JetRingCore.jet1_tangent_linear
+#print axioms DiscreteMath.JetRingCore.jet2_hessian_proj
+#print axioms DiscreteMath.JetRingCore.hessian_is_half_second_derivative
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.jpow_re
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.jpow_ep
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.evalLJ_re
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.evalLJ_ep
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.jet_evaluation_is_exact_first_variation
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.action_value_unperturbed
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.action_first_variation
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.stationary_action_iff_discrete_euler_lagrange
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.shift_invariance_is_infinitesimal_diagonal_translation
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.discrete_noether_step
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.discrete_noether_momentum_conservation
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_lagrangian_value
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_lagrangian_shift_invariant
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_lagrangian_finite_translation_invariance
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_lagrangian_del_residual
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_lagrangian_momentum
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_particle_uniform_motion_conserves_momentum
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.free_particle_uniform_motion_solves_del
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.harmonic_lagrangian_breaks_shift_invariance
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.harmonic_lagrangian_del_residual
+#print axioms DiscreteMath.VariationalEulerLagrangeNoetherCert.discrete_variational_euler_lagrange_noether_synthesis
