@@ -1,0 +1,1298 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.78cm, right=1.78cm, top=1.65cm, bottom=1.65cm, headheight=23pt, headsep=9pt]{geometry}
+
+% --- Core Math ---
+\usepackage{amsmath, amsthm}
+
+% --- Typography (XeTeX / Tectonic compatible) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    Scale          = 0.87,
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.81,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.78,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}[Scale=0.87]
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.84]{helvet}
+  \usepackage[scaled=0.80]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{0.98}
+\setlength{\parindent}{1.30em}
+\setlength{\parskip}{0.05em}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.8pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{4.8pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.0pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.0pt plus 1pt minus 1pt}%
+  \setlength{\floatsep}{7pt plus 2pt minus 2pt}%
+  \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}%
+  \setlength{\intextsep}{7pt plus 2pt minus 2pt}%
+}
+
+% --- Float, Table, Graphics, and Header Discipline ---
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=2.5pt, itemsep=1.0pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+% --- Restrained Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{B8C4D0}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Vershik's Fundamental Metric Polytopes, Metric-Class Posets, and Signed Types B\_n and D\_n},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Fundamental Metric Polytopes, Kantorovich--Rubinstein Polytopes, Finite Metric Spaces, CAT(0) Spaces, Root Polytopes, Signed Graphs, Ehrhart Theory}
+}
+
+% --- Section Headings & Captions ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.92em}{0.30em}
+\titlespacing*{\subsection}{0pt}{0.68em}{0.22em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{SlateText} Vershik's Fundamental Metric Polytopes and Signed Types $B_n$ and $D_n$}
+\fancyhead[R]{\small\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- TikZ Styles (Monochrome / Navy Academic Diagram) ---
+\tikzset{
+  acadNode/.style={draw=NavyDark, rounded corners=1.5pt, fill=white, line width=0.6pt},
+  acadShaded/.style={draw=NavyDark, rounded corners=1.5pt, fill=NavyTint, line width=0.65pt},
+  acadArrow/.style={-{Stealth[length=4.5pt]}, line width=0.7pt, color=NavyDark}
+}
+
+% --- Standard AMS Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% --- Mathematical Macros ---
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\KR}{KR}
+\DeclareMathOperator{\LIP}{LIP}
+\DeclareMathOperator{\CUT}{CUT}
+\DeclareMathOperator{\MET}{MET}
+\DeclareMathOperator{\CAT}{CAT}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} Vershik's Fundamental Metric Polytopes,\\[0.20em]
+  Metric-Class Posets, and Signed Types $B_n$ and $D_n$\par}
+  \vspace{1.05em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.35em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.55em}
+
+\begin{quote}\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+In 2015, Anatoly Vershik proposed classifying finite metric spaces $(X, \rho)$ on $n$ points through the combinatorial type of their fundamental (Kantorovich--Rubinstein--Wasserstein) polytope $R_{X,\rho} = \conv\{(e_x - e_y)/\rho(x,y) : x \neq y\}$, highlighting the asymptotic enumeration of generic types (Problem~1.2), the separation of classical metric cones (Problem~1.4), and the extension from $A_{n-1}$ to the signed root systems $B_n$, $C_n$, and $D_n$ (Section~4). Complementing Gordon and Petrov (2017) and the type-fan analysis of Delucchi, K\"uhne, and M\"uhlherr (2026), we resolve three core parts of this program.
+
+First, using a diagonally-dominant integer Schoenberg criterion, four-cycle face recovery, and a recursive dyadic bipartite-permutation encoding, we prove that the labeled ($V_g^{\mathrm{Eucl}}(n)$) and $S_n$-unlabeled ($U^{\mathrm{Eucl}}(n)$) counts of generic strictly Euclidean combinatorial types satisfy $\log_2 V_g^{\mathrm{Eucl}}(n) \ge \log_2 U^{\mathrm{Eucl}}(n) \ge \frac{1}{2}n^2\log_2 n - O(n^2)$---explicitly $n^{n^2} \le (2^{4n^2} F(n))^2$---improving Gordon--Petrov's $\Omega(n^2)$ bound by a $\Theta(\log n)$ factor inside Euclidean metrics and yielding $2^{\frac{1}{2}n^2\log_2 n - O(n^2)}$ regular unimodular triangulations of $\cP(A_{n-1})$. Second, we determine the complete unlabeled metric-class poset at $n = 5$ among tree, Euclidean, $\CAT(0)$, $\ell_1 = \CUT$, and general metrics, and show that an explicit six-point planar $\ell_p^2$ configuration $X(p)$ undergoes a sharp four-cycle sign reversal and facet collapse precisely at $p = 2$. Third, we develop signed fundamental polytopes $\KR_{B_n}(\rho)$ and $\KR_{D_n}(\rho)$ dual to unbalanced optimal transport, proving orthant- and boundary-coherence, universal $L_{D_n}$-weighted volume conservation, exact all-$n$ Ehrhart $h$-vectors realized on a Monge supermodular open cone, and the sharp breakdown of Gordon--Petrov $f$-vector invariance via index-$2$ bases at $n = 4$ (wide $B_4$) and $n = 6$ (arbitrarily near-uniform $B_6$ and $D_6$).
+
+\medskip
+\noindent\textbf{\color{NavyDark}MSC 2020:}\; Primary 52B11, 52B20; Secondary 05C12, 17B22, 49Q22, 51F99.\\
+\noindent\textbf{\color{NavyDark}Keywords:}\; Fundamental polytope, Kantorovich--Rubinstein polytope, Lipschitz polytope, finite metric spaces, $\CAT(0)$ spaces, cut cone, root polytopes, signed graphs, Ehrhart $h^*$-vector, unbalanced optimal transport.
+\end{quote}
+
+\vspace{0.35em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND STATEMENT OF MAIN RESULTS
+% ============================================================================
+\section{Introduction and Statement of Main Results}
+\label{sec:intro}
+
+\subsection{Vershik's 2015 Fundamental Polytope Program}
+\label{subsec:vershik-program}
+
+To every finite metric space $(X, \rho)$ on $n$ points, Anatoly Vershik~\cite{Vershik2013,Vershik2015} associated a centrally symmetric $(n-1)$-dimensional convex polytope in the zero-sum hyperplane $V_0 = \{v \in \RR^n : \sum_{i=1}^n v_i = 0\}$, namely the \emph{fundamental} (or \emph{Kantorovich--Rubinstein--Wasserstein}) polytope
+\begin{equation}\label{eq:krw-def}
+  R_{X,\rho} \;:=\; \conv\left\{\frac{e_x - e_y}{\rho(x,y)} : x, y \in X,\; x \neq y\right\} \;\subset\; V_0.
+\end{equation}
+By Kantorovich--Rubinstein duality~\cite{Vershik2013}, the Minkowski gauge of $R_{X,\rho}$ is the $1$-Wasserstein (earth-mover) norm on zero-sum signed measures on $X$, and its polar dual in $V_0^* \cong \RR^n / \RR\mathbf{1}$ is the \emph{Lipschitz polytope}
+\begin{equation}\label{eq:lip-def}
+  \LIP(X,\rho) \;:=\; \left\{f \in \RR^n / \RR\mathbf{1} : |f(x) - f(y)| \le \rho(x,y) \text{ for all } x, y \in X\right\}.
+\end{equation}
+The extreme points of $R_{X,\rho}$ correspond precisely to the ordered \emph{active pairs} $(x,y)$ satisfying the strict triangle inequality $\rho(x,y) < \rho(x,z) + \rho(z,y)$ for every $z \notin \{x,y\}$, so $f_0(R_{X,\rho}) = 2|E(G_\rho)|$, where $G_\rho$ denotes the undirected active-edge graph on $X$. When $\rho$ is a \emph{strict metric} (all triangle inequalities strict), $G_\rho = K_n$ and $f_0(R_{X,\rho}) = n(n-1)$.
+
+In~\cite{Vershik2015}, Vershik proposed classifying finite metric spaces via the face-lattice (combinatorial) type of $R_{X,\rho}$ and formulated several concrete open questions: describing the admissible face lattices (Problem~1.1); determining the asymptotic growth of the number $V_g(n)$ of labeled (and $S_n$-unlabeled) combinatorial types of generic $n$-point fundamental polytopes (Problem~1.2); determining which classical metric classes---tree, Euclidean ($\ell_2$), $\CAT(0)$, and $\ell_1$ (cut-cone) metrics---can be separated purely by the combinatorial type of $R_{X,\rho}$ (Problem~1.4); deciding whether fixed-type regions in the metric cone are convex cones (Problem~1.5); and extending the theory from Type~$A_{n-1}$ to the signed root systems $B_n$, $C_n$, and $D_n$ (Section~4).
+
+Gordon and Petrov~\cite{GordonPetrov2017} laid the combinatorial foundation for generic Type~$A_{n-1}$ fundamental polytopes. They showed that for any generic metric on $n$ points, $R_{X,\rho}$ is simplicial, radial projection induces a regular unimodular triangulation of the boundary of the root polytope $\cP(A_{n-1}) = \conv\{e_i - e_j : i \neq j\}$~\cite{Ardila2011}, and consequently the $f$-vector and $h$-vector of $R_{X,\rho}$ are \emph{independent} of the generic metric $\rho$, with $h_j(R_{X,\rho}) = \binom{n-1}{j}^2$ and $f_{n-2}(R_{X,\rho}) = \binom{2n-2}{n-1}$. They also derived the alternating $k$-cycle admissibility characterization of faces of $R_{X,\rho}$ and used it to prove the double bound
+\[
+  \Omega(n^2) \;\le\; \log_2 V_g(n) \;\le\; O(n^3 \log n).
+\]
+More recently, Delucchi, K\"uhne, and M\"uhlherr~\cite{Delucchi2026} introduced the \emph{Wasserstein arrangement} of cycle-equality hyperplanes, resolving Problem~1.5 by proving that type cones are polyhedral cones in the corresponding fan and computing exact small-$n$ enumerations.
+
+Despite these advances, three central parts of Vershik's 2015 agenda remained open: (1)~breaking the quadratic $\Omega(n^2)$ barrier in Problem~1.2, especially within Euclidean metrics; (2)~mapping the complete unlabeled separation poset among $\mathrm{Tree}$, $\ell_2$, $\CAT(0)$, $\ell_1$, and $\MET$ at the minimal order $n = 5$ (where $\ell_1$ first separates from $\MET$~\cite{DezaLaurent1997}); and (3)~building the signed-root-system theory for Types $B_n$ and $D_n$, where the root incidence matrix is no longer totally unimodular.
+
+\subsection{Main Results}
+\label{subsec:main-results}
+
+Table~\ref{tab:vershik-status} summarizes the status of Vershik's 2015 questions alongside the results established in this paper. We state our three main theorems below.
+
+\begin{table}[htbp]
+\centering
+\caption{Status of Vershik's 2015 fundamental-polytope problems~\cite{Vershik2015} addressed in this paper (together with Delucchi--K\"uhne--M\"uhlherr~\cite{Delucchi2026} for Problem~1.5).}
+\label{tab:vershik-status}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Vershik Problem & Target Question & Current Status & Contribution in This Paper \\
+\midrule
+Problem~1.1 & Admissible face lattices of $R_{X,\rho}$ & Open in general & Section~\ref{sec:poset-n5} ($n=5$ cone restrictions) \\
+Problem~1.2 & Asymptotics of generic types $V_g(n)$ & $\Omega(n^2\log n)$ to $O(n^3\log n)$ & Theorem~\ref{thm:main-growth}: $\log_2 U^{\mathrm{Eucl}}(n) \ge \frac{1}{2}n^2\log_2 n - O(n^2)$ \\
+Problem~1.4 & Separating $\mathrm{Tree}, \ell_2, \CAT(0), \ell_1, \MET$ & Resolved at $n = 5$ & Theorem~\ref{thm:main-poset}: full $n=5$ poset + $6$-pt $X(p)$ \\
+Problem~1.5 & Convexity of type cones & Resolved in~\cite{Delucchi2026} & Type fans and open perturbation chambers \\
+Section~4 & Signed root systems $B_n, C_n, D_n$ & Resolved (Sections~\ref{sec:signed-bd}--\ref{sec:monge-breakdown}) & Theorem~\ref{thm:main-bd}: unbalanced OT, Ehrhart $h$, $n=4,6$ break \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{maintheorem}[Super-Quadratic Euclidean Combinatorial Growth]
+\label{thm:main-growth}
+Define $F(n) = 1$ for $n < 6$ and $F(n) := (a!)^{b-1} F(a) F(b)$ for $n \ge 6$, where $a = \lfloor n/2 \rfloor$ and $b = \lceil n/2 \rceil$. For every $n \ge 1$, an explicit family of $F(n)$ strictly Euclidean integer metrics on $[n]$ generates $F(n)$ pairwise distinct labeled face lattices of $R_{[n],\rho}$, and after arbitrarily small generic perturbations inside the Euclidean cone yields $V_g^{\mathrm{Eucl}}(n) \ge F(n)$ and $U^{\mathrm{Eucl}}(n) \ge F(n)/n!$. Moreover,
+\begin{equation}\label{eq:exact-int-growth-intro}
+  n^{n^2} \;\le\; \bigl(2^{4n^2} F(n)\bigr)^2 \quad (n \ge 1),
+  \qquad
+  (n!)^2\, n^{n^2 - 2n} \;\le\; \bigl(2^{4n^2} F(n)\bigr)^2 \quad (n \ge 2),
+\end{equation}
+so $\log_2 V_g^{\mathrm{Eucl}}(n) \ge \log_2 U^{\mathrm{Eucl}}(n) \ge \frac{1}{2}n^2 \log_2 n - 4n^2 - n\log_2 n$, beating every quadratic exponential $n!\cdot 2^{Kn^2}$ for $n \ge 2^{2K+11}$ and producing at least $2^{\frac{1}{2}n^2\log_2 n - O(n^2)}$ distinct regular unimodular triangulations of $\cP(A_{n-1})$.
+\end{maintheorem}
+
+\begin{maintheorem}[Minimal-Order $n = 5$ Metric-Class Poset and Six-Point $\ell_p^2$ Degeneration]
+\label{thm:main-poset}
+Let $\cC_{\mathcal{K}}^{\mathrm{unlab}}(5)$ denote the set of $S_5$-unlabeled combinatorial types of $R_{X,\rho}$ realized by $5$-point metrics in class $\mathcal{K}$. Then (Figure~\ref{fig:vershik-poset}, Tables~\ref{tab:vershik-n5-poset}--\ref{tab:six-point-lp}):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\cC_{\mathrm{Tree}}^{\mathrm{unlab}}(5) \parallel \cC_{\ell_2}^{\mathrm{unlab}}(5)$ (separated by a Steiner tree with $f_0 = 10 \notin \ell_2$ and a Euclidean plus-configuration with $f_0 = 16 \notin \mathrm{Tree}$);
+  \item $\cC_{\ell_2}^{\mathrm{unlab}}(5) \subsetneq \cC_{\CAT(0)}^{\mathrm{unlab}}(5)$ (every $f_0 = 14$ Euclidean metric has active graph $F_4 = P_4 + K_1$ and facet size $\le 5$, whereas the $3$-page Pythagorean $(3,4,5)$ open book $\cB_5$ has $f = (14,48,64,30)$ with two $6$-vertex octahedral facets);
+  \item $\cC_{\CUT}^{\mathrm{unlab}}(5) \not\subseteq \cC_{\CAT(0)}^{\mathrm{unlab}}(5)$ (no $f_0 = 10$ $\CAT(0)$ metric has a $5$-vertex face, whereas $C_4 + \text{pendant} \in \CUT_5$ has $f = (10,28,30,12)$ with twelve $5$-vertex facets);
+  \item $\cC_{\ell_1}^{\mathrm{unlab}}(5) = \cC_{\CUT}^{\mathrm{unlab}}(5) \subsetneq \cC_{\MET}^{\mathrm{unlab}}(5)$ (every $f_0 = 12$ cut metric has at most $4$ six-vertex facets, attained sharply by $\rho_{\mathrm{wK}} = \delta_{\{1,2\}} + \delta_{\{1,3\}} + \delta_{\{1,4\}}$, whereas the $K_{2,3}$ extreme ray has ten $6$-vertex facets);
+  \item at $n = 6$, the planar $\ell_p^2$ configuration $X(p)$ of Proposition~\ref{prop:six-point-sign} reverses its four-cycle excess $\Delta_X(p)$ sharply at $p = 2$ ($\Delta_X(3/2) < 0 = \Delta_X(2) < \Delta_X(p)$ for all integers $p \ge 3$), collapsing $30$--$34$ simplicial facets at Euclidean $p = 2$.
+\end{enumerate}
+\end{maintheorem}
+
+Addressing~\cite[\S4]{Vershik2015}, we extend fundamental polytopes to the signed root systems $\Phi(B_n) = \{\pm e_i\} \cup \{\pm e_i \pm e_j\}$, $\Phi(C_n) = \{\pm 2e_i\} \cup \{\pm e_i \pm e_j\}$, and $\Phi(D_n) = \{\pm e_i \pm e_j\}$ inside the index-$2$ checkerboard lattice $L_{D_n} = \{x \in \ZZ^n : \sum x_i \equiv 0 \pmod 2\}$, defining $\KR_{B_n}(\rho) := \conv\{\pm e_i/w_i,\, \pm(e_i \pm e_j)/w_{ij}^\pm\}$ and $\KR_{D_n}(\rho) := \conv\{\pm(e_i \pm e_j)/w_{ij}^\pm\}$ dual to \emph{unbalanced} signed optimal transport on $\RR^n$.
+
+\begin{maintheorem}[Signed Types $B_n$ and $D_n$, Ehrhart $h$-Vectors, and $n = 4, 6$ Breakdown]
+\label{thm:main-bd}
+Let $n \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Coherence and $L_{D_n}$-volume conservation:} For every strict Type~$B_n$ (resp.\ boundary-coherent strict Type~$D_n$) signed metric $\rho$, unbalanced transport weak duality and complementary slackness hold, all $2n^2$ (resp.\ $2n(n-1)$) normalized roots are extreme, and facets satisfy orthant-coherence (resp.\ the boundary-coherence digon dichotomy). For generic $\rho$, Zaslavsky's determinant formula $|\det(C_n|_F)| = 2^{c(F)}$ ($c(F) \ge 1$ unbalanced components) yields universal $L_{D_n}$-volume conservation:
+  \begin{equation}\label{eq:vol-cons-intro}
+    \sum_{F \in \cF(\KR_{B_n}(\rho))} 2^{c(F)-1} \;=\; 2^{2n-1},
+    \qquad
+    \sum_{F \in \cF(\KR_{D_n}(\rho))} 2^{c(F)-1} \;=\; 2^{n-1}(2^n - n).
+  \end{equation}
+  \item \emph{Exact Ehrhart $h$-vectors and Monge unimodularity:} In $L_{D_n}$, the Ehrhart $h^*$-vectors of $\cP(C_n)$ and $\cP(D_n)$ are
+  \begin{equation}\label{eq:ehrhart-intro}
+    h_j(\KR_{B_n}) \;=\; \binom{2n}{2j},
+    \qquad
+    h_j(\KR_{D_n}) \;=\; \binom{2n}{2j} - 2n\binom{n-2}{j-1}
+  \end{equation}
+  for $1 \le j \le n - 1$ ($h_0 = h_n = 1$), attained for every $n \ge 2$ on the explicit Monge supermodular open cone~\eqref{eq:monge-family} where every facet is $L_{D_n}$-unimodular ($c(F) = 1$).
+  \item \emph{Sharp $f$-vector breakdown at $n = 4$ and $n = 6$:} Generic $f$-vector invariance holds for $n \in \{2, 3\}$ (and for $D_4, D_5$ and threshold-bounded $B_4, B_5$), but fails via index-$2$ ($|\det| = 4$) bases: wide Type~$B_4$ reduces $f_3(\KR_{B_4})$ from $128$ to $112$ via $16$ loop-plus-$K_3$ facets, and arbitrarily near-uniform $B_6$ and $D_6$ (weight ratio $1 + \frac{1}{4M} \to 1$) reduce $f_5(\KR_{B_6})$ from $2{,}048$ to $1{,}984$ and $f_5(\KR_{D_6})$ from $1{,}856$ to $1{,}792$ via $64$ $K_3 \sqcup K_3$ facets (Table~\ref{tab:bd-census}).
+\end{enumerate}
+\end{maintheorem}
+
+\begin{remark}[Proof-layer boundaries]
+\label{rem:proof-layers}
+All finitary algebraic theorems in Sections~\ref{sec:growth}--\ref{sec:monge-breakdown}---the integer Schoenberg margin, four-cycle separation, the dyadic growth bounds~\eqref{eq:exact-int-growth-intro}, all $n = 5$ metric-poset separations, the algebraic sign reversal of $X(p)$, unbalanced transport duality, orthant- and boundary-coherence, Monge unimodularity, the algebraic $h$-vector identities, and the $n = 4, 6$ non-unimodular witnesses---are proved constructively over $(\ZZ, \QQ)$ without non-constructive choice principles or real completions. External real-geometric bridges (generic tie-breaking in the Wasserstein arrangement, Reshetnyak gluing, real convex-hull evaluations of $X(p)$, and the Zaslavsky, Betke--McMullen, and Stanley--Ehrhart polytopal correspondences) are labeled explicitly wherever used.
+\end{remark}
+
+\paragraph{Organization.}
+Section~\ref{sec:prelims} fixes notation for fundamental polytopes, scaled Lipschitz potentials, and the five metric cones. Sections~\ref{sec:growth} and~\ref{sec:poset-n5} prove Theorems~\ref{thm:main-growth} and~\ref{thm:main-poset}, respectively. Sections~\ref{sec:signed-bd} and~\ref{sec:monge-breakdown} develop Types~$B_n$ and $D_n$, proving Theorem~\ref{thm:main-bd}. Section~\ref{sec:open} states three open problems and a brief verification note.
+
+% ============================================================================
+% SECTION 2: PRELIMINARIES
+% ============================================================================
+\section{Preliminaries on Fundamental Polytopes and Metric Cones}
+\label{sec:prelims}
+
+Let $[n] = \{0, 1, \dots, n - 1\}$ with $n \ge 2$. A \emph{finite metric} on $[n]$ is a symmetric function $\rho : [n] \times [n] \to \QQ_{\ge 0}$ (by clearing denominators, we work with integer-valued metrics $\rho : [n] \times [n] \to \ZZ_{\ge 0}$ in our finitary proofs) satisfying $\rho(x,x) = 0$, $\rho(x,y) > 0$ for $x \neq y$, and $\rho(x,z) \le \rho(x,y) + \rho(y,z)$. A metric $\rho$ is \emph{strict} if $\rho(x,z) < \rho(x,y) + \rho(y,z)$ for all pairwise distinct $x, y, z \in [n]$.
+
+\subsection{Active Pairs, Scaled Lipschitz Potentials, and Exposed Faces}
+\label{subsec:active-lip}
+
+An ordered pair $(x, y) \in [n]^2$ with $x \neq y$ is \emph{active} for $\rho$ if $\rho(x,y) < \rho(x,z) + \rho(z,y)$ for every $z \notin \{x,y\}$. Because $\rho$ is symmetric, $(x,y)$ is active if and only if $(y,x)$ is active; we write $G_\rho = ([n], E(G_\rho))$ for the undirected graph of active unordered pairs.
+
+To work over $\ZZ$ without introducing fractions, fix a scaling modulus $M \in \ZZ_{>0}$. A potential $f : [n] \to \ZZ$ is \emph{$M$-scaled $1$-Lipschitz} for $\rho$ if
+\[
+  f(x) - f(y) \;\le\; M \rho(x,y) \qquad \text{for all } x, y \in [n],
+\]
+equivalently $f / M \in \LIP([n], \rho)$. The \emph{tight active set} of $(M, f)$ is
+\[
+  T_\rho(M, f) \;:=\; \bigl\{(x, y) \in [n]^2 : (x, y) \text{ is active for } \rho \text{ and } f(x) - f(y) = M\rho(x,y)\bigr\}.
+\]
+In the polar duality between $R_{[n],\rho}$ and $\LIP([n],\rho)$, the scaled potential $f/M$ evaluates on the normalized root vector $v_{xy} = (e_x - e_y)/\rho(x,y)$ to $(f(x)-f(y))/(M\rho(x,y)) \le 1$, with equality precisely on $T_\rho(M, f)$. Thus every nonempty $T_\rho(M, f)$ is the vertex set of a proper exposed face of $R_{[n],\rho}$, and the facets of $R_{[n],\rho}$ correspond bijectively to the extreme points of $\LIP([n],\rho)$ (modulo additive constants).
+
+\begin{lemma}[Basic Exposed-Face Properties]
+\label{lem:basic-face}
+Let $([n], \rho)$ be an integer metric space, $M \in \ZZ_{>0}$, and $f : [n] \to \ZZ$ be $M$-scaled $1$-Lipschitz.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Antisymmetry:} For every $x \neq y$, at most one of $(x,y)$ and $(y,x)$ lies in $T_\rho(M, f)$.
+  \item \emph{Strict-triangle ceiling:} If $\{x, y, z\}$ is a triangle with strict triangle inequalities $\rho(x,y) < \rho(x,z) + \rho(z,y)$, $\rho(y,z) < \rho(y,x) + \rho(x,z)$, and $\rho(z,x) < \rho(z,y) + \rho(y,x)$, then at most $2$ of the $6$ directed pairs on $\{x, y, z\}$ belong to $T_\rho(M, f)$.
+  \item \emph{Cycle admissibility (Gordon--Petrov~\cite{GordonPetrov2017}):} If $(x_1, y_1), \dots, (x_k, y_k) \in T_\rho(M, f)$, then for every permutation $\sigma \in S_k$,
+  \begin{equation}\label{eq:gp-cycle}
+    \sum_{r=1}^k \rho(x_r, y_r) \;\le\; \sum_{r=1}^k \rho(x_r, y_{\sigma(r)}).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), if both $f(x) - f(y) = M\rho(x,y)$ and $f(y) - f(x) = M\rho(y,x)$, adding gives $0 = 2M\rho(x,y) > 0$, a contradiction. For~(ii), by~(i) at most $3$ directed pairs on $\{x,y,z\}$ can lie in $T_\rho(M,f)$; if all $3$ undirected edges are tight, then some vertex has out-degree $1$ and in-degree $1$ (a directed path $a \to b \to c$ together with $a \to c$ or $c \to a$). If $c \to a$ is tight, summing the $3$-cycle gives $0 = M(\rho(a,b)+\rho(b,c)+\rho(c,a)) > 0$; if $a \to c$ is tight, then $M\rho(a,c) = f(a)-f(c) = (f(a)-f(b))+(f(b)-f(c)) = M(\rho(a,b)+\rho(b,c))$, contradicting the strict triangle inequality. For~(iii), summing $M\rho(x_r, y_r) = f(x_r) - f(y_r)$ over $r = 1, \dots, k$ rearranges to $\sum_{r=1}^k (f(x_r) - f(y_{\sigma(r)})) \le M\sum_{r=1}^k \rho(x_r, y_{\sigma(r)})$; canceling $M > 0$ yields~\eqref{eq:gp-cycle}.
+\end{proof}
+
+A metric $\rho$ is \emph{generic} if no proper linear relation among distances creates non-simplicial facets of $R_{[n],\rho}$---equivalently, $\rho$ avoids the finite \emph{Wasserstein hyperplane arrangement}~\cite{Delucchi2026} consisting of all triangle-equality hyperplanes $\rho(x,z) = \rho(x,y) + \rho(y,z)$ and all alternating even-cycle equalities $\sum_{r=1}^k \rho(x_r, y_r) = \sum_{r=1}^k \rho(x_r, y_{r+1})$ (indices modulo $k \ge 2$). In particular, any strict metric can be perturbed by an arbitrarily small rational vector to become generic without reversing any strict inequality.
+
+\subsection{The Five Classical Metric Classes}
+\label{subsec:five-cones}
+
+Following~\cite{DezaLaurent1997,BridsonHaefliger1999,BergNikolaev2008}, we recall the five finite-metric classes appearing in Theorem~\ref{thm:main-poset}, expressed in exact algebraic form for integer-valued metrics $\rho$ on $[n]$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Tree ($0$-hyperbolic) metrics ($\mathrm{Tree}_n$):} By Buneman's four-point theorem~\cite{Buneman1974}, $\rho \in \mathrm{Tree}_n$ if and only if for all $a, b, c, d \in [n]$,
+  \[
+    \rho(a,b) + \rho(c,d) \;\le\; \max\bigl(\rho(a,c) + \rho(b,d),\; \rho(a,d) + \rho(b,c)\bigr).
+  \]
+  (This class allows Steiner points, i.e., vertices of the representing metric tree not in $[n]$.)
+  \item \emph{Euclidean metrics ($\ell_2(n)$):} By Schoenberg's theorem~\cite{Schoenberg1938}, $\rho \in \ell_2(n)$ if and only if $\rho^2$ is of \emph{negative type}: for every $x \in \ZZ^n$ with $\sum_{i=0}^{n-1} x_i = 0$,
+  \begin{equation}\label{eq:schoenberg-neg}
+    \sum_{i=0}^{n-1}\sum_{j=0}^{n-1} x_i x_j \,\rho(i,j)^2 \;\le\; 0,
+  \end{equation}
+  equivalently the centered Gram matrix $G_{ij} = \frac{1}{2}(\rho(0,i)^2 + \rho(0,j)^2 - \rho(i,j)^2)$ ($1 \le i, j < n$) is positive semidefinite over $\QQ$. We say $\rho$ is \emph{strictly Euclidean} if $G$ is strictly positive definite ($x^\top G x > 0$ for all $x \neq 0$), so $([n], \rho)$ embeds isometrically into $\RR^{n-1}$ as the vertices of a non-degenerate $(n-1)$-simplex.
+  \item \emph{$\CAT(0)$ four-point metrics ($\CAT(0)_n$):} Every subset of a geodesic $\CAT(0)$ (Hadamard) space satisfies both the Reshetnyak quadrilateral inequality~\cite{Reshetnyak1968}
+  \begin{equation}\label{eq:resh-quad}
+    \rho(a,c)^2 + \rho(b,d)^2 \;\le\; \rho(a,b)^2 + \rho(b,c)^2 + \rho(c,d)^2 + \rho(d,a)^2
+  \end{equation}
+  and the stronger Berg--Nikolaev four-point cosine inequality~\cite{BergNikolaev2008}: for all $a, b, c, d \in [n]$,
+  \begin{equation}\label{eq:bn-4pt}
+    \rho(a,c)^2 + \rho(b,d)^2 - \rho(a,d)^2 - \rho(b,c)^2 \;\le\; 2\,\rho(a,b)\,\rho(c,d).
+  \end{equation}
+  In Section~\ref{sec:poset-n5}, every negative obstruction against $\CAT(0)_5$ uses only~\eqref{eq:resh-quad}--\eqref{eq:bn-4pt}, while our positive witness $\cB_5$ embeds isometrically into a genuine $3$-page geodesic $\CAT(0)$ open book; hence every separation in Theorem~\ref{thm:main-poset} holds simultaneously for both geodesic $\CAT(0)$ subsets and the Berg--Nikolaev $4$-point relaxation.
+  \item \emph{Cut-cone and $\ell_1$ metrics ($\CUT_n = \ell_1(n)$):} For $S \subsetneq [n]$ nonempty, the elementary cut semimetric is $\delta_S(i,j) = 1$ if $|S \cap \{i,j\}| = 1$ and $0$ otherwise. A metric lies in $\CUT_n$ if it is a nonnegative linear combination of elementary cut semimetrics; for all $n$, $\ell_1(n) = \CUT_n$~\cite{DezaLaurent1997}, and for $n \le 4$ one has $\CUT_n = \MET_n$. At $n = 5$, $\CUT_5$ is cut out inside $\MET_5$ by the $10$ \emph{pentagonal inequalities} (one for each $2+3$ partition $[5] = A \sqcup B$ with $A = \{a_0, a_1\}$ and $|B| = 3$):
+  \begin{equation}\label{eq:pentagonal}
+    \sum_{a \in A,\, b \in B} \rho(a, b) \;\ge\; \rho(a_0, a_1) + \sum_{\{b,b'\} \subset B} \rho(b, b').
+  \end{equation}
+  Indeed, on any elementary cut $\delta_S$ with $p = |S \cap A| \in \{0,1,2\}$ and $q = |S \cap B| \in \{0,1,2,3\}$, the left-hand side equals $p(3-q) + q(2-p)$ while the right-hand side equals $p(2-p) + q(3-q)$, so their difference factors identically as $(p - q)(p - q + 1) \ge 0$ (since $p - q \in \ZZ$).
+  \item \emph{General finite metrics ($\MET_n$):} All finite metrics on $[n]$.
+\end{enumerate}
+
+The elementary inclusions $\mathrm{Tree}_n \subseteq \CUT_n \subseteq \MET_n$, $\mathrm{Tree}_n \subseteq \CAT(0)_n$, and $\ell_2(n) \subseteq \CAT(0)_n$ hold for all $n$ directly over $\ZZ$: for $\ell_2(n) \subseteq \CAT(0)_n$, evaluating~\eqref{eq:schoenberg-neg} on $x = e_a - e_b + e_c - e_d$ yields~\eqref{eq:resh-quad}, while evaluating on $x_t = t(e_a - e_b) + (e_c - e_d)$ gives a nonnegative integer quadratic in $t$ whose discriminant condition is precisely~\eqref{eq:bn-4pt}; for $\mathrm{Tree}_n \subseteq \CAT(0)_n$, the four-point condition splits each quadruple into three cases where the left-hand side of~\eqref{eq:bn-4pt} factors directly below $2\rho(a,b)\rho(c,d)$.
+
+% ============================================================================
+% SECTION 3: SUPER-QUADRATIC EUCLIDEAN GROWTH (VERSHIK PROBLEM 1.2)
+% ============================================================================
+\section{Super-Quadratic Euclidean Combinatorial Growth}
+\label{sec:growth}
+
+We now prove Theorem~\ref{thm:main-growth}, improving Gordon--Petrov's $\Omega(n^2)$ lower bound on $\log_2 V_g(n)$ to $\frac{1}{2}n^2 \log_2 n - O(n^2)$ inside generic strictly Euclidean metrics. The argument has four self-contained ingredients: (1)~an integer diagonally-dominant Schoenberg margin for perturbed regular simplices; (2)~explicit four-cycle face separation via an integer $1$-Lipschitz potential; (3)~a recursive dyadic bipartite-permutation perturbation matrix with entries in $\{0, \dots, n - 1\}$; and (4)~an exact integer induction bounding the recurrence $F(n)$.
+
+\subsection{Perturbed-Simplex Schoenberg Criterion and Four-Cycle Separation}
+\label{subsec:schoenberg-four-cycle}
+
+\begin{lemma}[Diagonally-Dominant Integer Schoenberg Criterion]
+\label{lem:schoenberg-dd}
+Let $n \ge 2$, let $B > 0$ and $\Delta \ge 0$ be integers satisfying $8 n \Delta \le B$, and let $\rho : [n] \times [n] \to \ZZ$ be symmetric with $\rho(i,i) = 0$ and $B \le \rho(i,j) \le B + \Delta$ for all $i \neq j$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\rho$ is a strict metric on $[n]$;
+  \item for every $x \in \ZZ^n$ with $\sum_{i=0}^{n-1} x_i = 0$,
+  \begin{equation}\label{eq:neg-type-margin}
+    B^2 \sum_{i=0}^{n-1} x_i^2 \;\le\; 2\left(-\sum_{i=0}^{n-1}\sum_{j=0}^{n-1} x_i x_j \,\rho(i,j)^2\right);
+  \end{equation}
+  \item consequently, the centered Schoenberg Gram matrix $G_{ij} = \frac{1}{2}(\rho(0,i)^2 + \rho(0,j)^2 - \rho(i,j)^2)$ ($1 \le i, j < n$) is strictly positive definite over $\QQ$, so $([n], \rho)$ is strictly Euclidean without computing eigenvalues or square roots.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $8n\Delta \le B$ and $n \ge 2$, we have $\Delta < B$. Thus for distinct $i, j, k$, $\rho(i,k) \le B + \Delta < 2B \le \rho(i,j) + \rho(j,k)$, proving~(i).
+
+For~(ii), set $e_{ij} := \rho(i,j)^2 - B^2(1 - \delta_{ij})$. For $i = j$ we have $e_{ii} = 0$, while for $i \neq j$, using $\Delta \le B$,
+\[
+  0 \;\le\; e_{ij} \;\le\; (B + \Delta)^2 - B^2 \;=\; 2B\Delta + \Delta^2 \;\le\; 3B\Delta.
+\]
+For any $x \in \ZZ^n$ with $\sum_i x_i = 0$, we expand
+\[
+  -\sum_{i,j} x_i x_j \rho(i,j)^2
+  \;=\; -B^2 \left(\Bigl(\sum_i x_i\Bigr)^2 - \sum_i x_i^2\right) - \sum_{i,j} x_i x_j e_{ij}
+  \;=\; B^2 \sum_i x_i^2 - \sum_{i,j} x_i x_j e_{ij}.
+\]
+Because $0 \le e_{ij} \le 3B\Delta$ and $2x_i x_j \le x_i^2 + x_j^2$, summing over all pairs $(i,j) \in [n]^2$ yields
+\[
+  2\sum_{i,j} x_i x_j e_{ij}
+  \;\le\; 3B\Delta \sum_{i,j} (x_i^2 + x_j^2)
+  \;=\; 6n B \Delta \sum_{i=0}^{n-1} x_i^2
+  \;\le\; B^2 \sum_{i=0}^{n-1} x_i^2,
+\]
+since $6n\Delta \le 8n\Delta \le B$. Substituting this upper bound into the preceding identity gives~\eqref{eq:neg-type-margin}.
+
+For~(iii), for any nonzero $y \in \QQ^{n-1}$, clear denominators to obtain a nonzero integer vector $(y_1, \dots, y_{n-1}) \in \ZZ^{n-1}$ and set $x_0 = -\sum_{i=1}^{n-1} y_i$, $x_i = y_i$ ($i \ge 1$). Then $\sum_{i=0}^{n-1} x_i = 0$ and $2\sum_{i,j=1}^{n-1} y_i y_j G_{ij} = -\sum_{i,j=0}^{n-1} x_i x_j \rho(i,j)^2 \ge \frac{1}{2} B^2 \sum_{i=0}^{n-1} x_i^2 > 0$.
+\end{proof}
+
+\begin{lemma}[Four-Cycle Face Separation on Perturbed Simplices]
+\label{lem:four-cycle-sep}
+Let $B, \Delta \in \ZZ$ satisfy $\Delta \ge 0$ and $4\Delta + 2 < B$. Suppose $\rho_1, \rho_2$ are integer metrics on $[n]$ with $\rho_1$ strict and $B \le \rho_1(i,j) \le B + \Delta$ for all $i \neq j$. Suppose $a, b, c, d \in [n]$ are four pairwise distinct points satisfying opposite four-cycle inequalities:
+\begin{equation}\label{eq:four-cycle-opp}
+  \rho_1(a,c) + \rho_1(b,d) \;<\; \rho_1(a,d) + \rho_1(b,c)
+  \qquad\text{and}\qquad
+  \rho_2(a,d) + \rho_2(b,c) \;<\; \rho_2(a,c) + \rho_2(b,d).
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item there exists an explicit $1$-Lipschitz potential $f : [n] \to \ZZ$ for $\rho_1$ such that both $(a,c)$ and $(b,d)$ belong to $T_{\rho_1}(1, f)$ (hence $\{v_{ac}, v_{bd}\}$ lies in a proper exposed face of $R_{[n],\rho_1}$);
+  \item for every $M \in \ZZ_{>0}$ and every $M$-scaled $1$-Lipschitz potential $g : [n] \to \ZZ$ for $\rho_2$, it is impossible that both $(a,c)$ and $(b,d)$ belong to $T_{\rho_2}(M, g)$.
+\end{enumerate}
+In particular, $R_{[n],\rho_1}$ and $R_{[n],\rho_2}$ have distinct labeled face lattices.
+\end{lemma}
+
+\begin{proof}
+For~(i), set $t := \rho_1(a,c) - \rho_1(a,d) \in [-\Delta, \Delta]$ and $m := \lfloor B / 2 \rfloor$ (so $2m \le B \le 2m + 1$). Define $f : [n] \to \ZZ$ by
+\[
+  f(a) = \rho_1(a,c), \quad f(c) = 0, \quad f(d) = t, \quad f(b) = t + \rho_1(b,d), \quad f(z) = m \;\; (z \notin \{a,b,c,d\}).
+\]
+By construction, $f(a) - f(c) = \rho_1(a,c)$ and $f(b) - f(d) = \rho_1(b,d)$, and every pair is active because $\rho_1$ is strict. We verify $|f(x) - f(y)| \le \rho_1(x,y)$ on every remaining pair:
+\begin{itemize}
+  \item On $\{a,b,c,d\}$: $f(a) - f(d) = \rho_1(a,d)$ (tight) and $f(d) - f(a) = -\rho_1(a,d) < \rho_1(a,d)$. For $(b,c)$,
+  \[
+    f(b) - f(c) \;=\; \rho_1(a,c) + \rho_1(b,d) - \rho_1(a,d) \;<\; \rho_1(b,c)
+  \]
+  by~\eqref{eq:four-cycle-opp}, while $f(b) \ge B - \Delta > 0$ so $f(c) - f(b) < 0 < \rho_1(b,c)$. For $(a,b)$, $|f(a) - f(b)| = |\rho_1(a,d) - \rho_1(b,d)| \le \Delta < B \le \rho_1(a,b)$. For $(c,d)$, $|f(c) - f(d)| = |t| \le \Delta < B \le \rho_1(c,d)$.
+  \item Pairs involving $z \notin \{a,b,c,d\}$: since $f(a) \in [B, B+\Delta]$, $f(c) = 0$, $f(d) \in [-\Delta, \Delta]$, and $f(b) \in [B - \Delta, B + 2\Delta]$, every $x \in \{a,b,c,d\}$ satisfies
+  \[
+    |f(x) - m| \;\le\; \max\bigl(B + 2\Delta - m,\; m + \Delta\bigr) \;\le\; \frac{B + 1}{2} + 2\Delta \;<\; B \;\le\; \rho_1(x, z),
+  \]
+  where the strict inequality holds because $4\Delta + 2 < B$. Finally, $f(z) - f(z') = 0$ for all $z, z' \notin \{a,b,c,d\}$.
+\end{itemize}
+Thus $f$ is $1$-Lipschitz for $\rho_1$ and exposes both $(a,c)$ and $(b,d)$.
+
+For~(ii), if $(a,c), (b,d) \in T_{\rho_2}(M, g)$, then by Lemma~\ref{lem:basic-face}(iii) (with $k = 2$ and the transposition $\sigma = (1\,2)$), $\rho_2(a,c) + \rho_2(b,d) \le \rho_2(a,d) + \rho_2(b,c)$, contradicting the second inequality in~\eqref{eq:four-cycle-opp}.
+\end{proof}
+
+\subsection{Recursive Dyadic Bipartite-Permutation Family}
+\label{subsec:dyadic-family}
+
+Define $F(n)$ recursively by $F(n) = 1$ for $0 \le n < 6$, and for $n \ge 6$ with $a = \lfloor n/2 \rfloor \ge 3$ and $b = n - a = \lceil n/2 \rceil \ge 3$,
+\[
+  F(n) \;:=\; (a!)^{b-1}\, F(a)\, F(b).
+\]
+Every code $c \in \{0, \dots, F(n) - 1\}$ unpacks bijectively via mixed-radix division for $n \ge 6$ into a triple $(c_A, c_B, \vec{\pi})$, where $c_A \in \{0, \dots, F(a)-1\}$, $c_B \in \{0, \dots, F(b)-1\}$, and $\vec{\pi} = (\pi_1, \dots, \pi_{b-1}) \in S_a^{b-1}$ is a tuple of bijections $[a] \to [a]$.
+
+Partition $[n] = A \sqcup B$ into $A = \{0, \dots, a - 1\}$ and $B = \{a, \dots, n - 1\}$, designating $w = a \in B$ as the \emph{zero-anchor column}. Define the symmetric perturbation matrix $\eta_{n,c} : [n] \times [n] \to \{0, \dots, n - 1\}$ recursively: for $n < 6$, set $\eta_{n,c}(i,j) := 0$; for $n \ge 6$, set
+\begin{equation}\label{eq:dyadic-eta}
+  \eta_{n,c}(i,j) \;:=\;
+  \begin{cases}
+    \eta_{a, c_A}(i, j), & i, j \in A,\\
+    \eta_{b, c_B}(i - a, j - a), & i, j \in B,\\
+    0, & (i \in A,\, j = a) \text{ or } (i = a,\, j \in A),\\
+    \pi_{j - a}(i), & i \in A,\; j \in \{a+1, \dots, n-1\},\\
+    \pi_{i - a}(j), & j \in A,\; i \in \{a+1, \dots, n-1\}.
+  \end{cases}
+\end{equation}
+Because the recursion partitions the unordered pairs of $[n]$ into pairwise disjoint edge sets---internal edges of $A$, internal edges of $B$, and cross-edges $A \times B$---no scale multiplication across levels is required: every entry $\eta_{n,c}(i,j)$ lies in $\{0, 1, \dots, n - 1\}$. Define the $n$-point integer metric $\rho_{n,c}$ by
+\begin{equation}\label{eq:dyadic-metric}
+  \rho_{n,c}(i,i) := 0, \qquad \rho_{n,c}(i,j) := 8n^2 + \eta_{n,c}(i,j) \quad (i \neq j).
+\end{equation}
+
+\begin{proposition}[Injectivity and Strict Euclideanity of the Dyadic Family]
+\label{prop:dyadic-injection}
+For every $n \ge 1$ and every $c \in \{0, \dots, F(n)-1\}$, the metric $\rho_{n,c}$ is both strict and strictly Euclidean. Moreover, whenever $c_1 \neq c_2$, there exist four pairwise distinct points $x, y, z, w \in [n]$ satisfying
+\[
+  \rho_{n,c_1}(x,z) + \rho_{n,c_1}(y,w) < \rho_{n,c_1}(x,w) + \rho_{n,c_1}(y,z)
+  \quad\text{and}\quad
+  \rho_{n,c_2}(x,w) + \rho_{n,c_2}(y,z) < \rho_{n,c_2}(x,z) + \rho_{n,c_2}(y,w).
+\]
+Consequently, the $F(n)$ metrics $\{\rho_{n,c}\}_{c=0}^{F(n)-1}$ generate $F(n)$ pairwise distinct labeled face lattices of $R_{[n],\rho_{n,c}}$, and after arbitrarily small generic perturbations inside the Euclidean cone they yield at least $F(n)$ distinct generic strictly Euclidean combinatorial types: $V_g^{\mathrm{Eucl}}(n) \ge F(n)$.
+\end{proposition}
+
+\begin{proof}
+Since $0 \le \eta_{n,c}(i,j) < n$ for all $i, j$, setting $B = 8n^2$ and $\Delta = n$ satisfies $8n\Delta = 8n^2 = B$. Lemma~\ref{lem:schoenberg-dd} therefore implies immediately that $\rho_{n,c}$ is both a strict metric and strictly Euclidean for every $n \ge 2$ (the case $n = 1$ is trivial).
+
+To prove four-cycle separation for $c_1 \neq c_2$, we induct on $n$. If $n < 6$, then $F(n) = 1$, so no pair $c_1 \neq c_2$ exists. For $n \ge 6$, unpack $c_1 \mapsto (c_{A,1}, c_{B,1}, \vec{\pi}^{(1)})$ and $c_2 \mapsto (c_{A,2}, c_{B,2}, \vec{\pi}^{(2)})$. Since unpacking is bijective, at least one component differs:
+\begin{itemize}
+  \item If $c_{A,1} \neq c_{A,2}$, the induction hypothesis on $A = \{0, \dots, a-1\}$ supplies four distinct points $x, y, z, w \in A$ with opposite four-cycle inequalities for $\eta_{a, c_{A,1}}$ and $\eta_{a, c_{A,2}}$, which coincide with $\eta_{n, c_1}$ and $\eta_{n, c_2}$ on $A \times A$.
+  \item If $c_{B,1} \neq c_{B,2}$, the induction hypothesis on $B = \{a, \dots, n-1\}$ likewise supplies four distinct points $x, y, z, w \in B$.
+  \item If $\vec{\pi}^{(1)} \neq \vec{\pi}^{(2)}$, pick $r \in \{1, \dots, b - 1\}$ with $\pi_r^{(1)} \neq \pi_r^{(2)}$ in $S_a$. Any two distinct permutations $p, q \in S_a$ possess an inversion pair: letting $u_0$ minimize $p(u)$ among all $u \in [a]$ where $p(u) \neq q(u)$, we have $q(u_0) > p(u_0)$ (otherwise the preimage $v = p^{-1}(q(u_0))$ would have $p(v) < p(u_0)$ and hence $q(v) = p(v) = q(u_0)$, contradicting injectivity of $q$). Setting $v_0 := q^{-1}(p(u_0)) \neq u_0$ gives $p(u_0) = q(v_0) < q(u_0)$ and $p(v_0) > p(u_0)$ (by minimality of $p(u_0)$), hence
+  \[
+    \pi_r^{(1)}(u_0) < \pi_r^{(1)}(v_0) \qquad\text{and}\qquad \pi_r^{(2)}(v_0) < \pi_r^{(2)}(u_0).
+  \]
+  Take $x = u_0 \in A$, $y = v_0 \in A$, $z = a + r \in B \setminus \{a\}$, and the anchor $w = a \in B$. Since $\eta_{n,c}(x, w) = \eta_{n,c}(y, w) = 0$ identically for both codes while $\eta_{n,c}(x, z) = \pi_r(u_0)$ and $\eta_{n,c}(y, z) = \pi_r(v_0)$, we obtain directly
+  \[
+    \eta_{n,c_1}(x,z) + \eta_{n,c_1}(y,w) \;<\; \eta_{n,c_1}(x,w) + \eta_{n,c_1}(y,z)
+  \]
+  and the strict reverse inequality for $c_2$.
+\end{itemize}
+Adding $16n^2$ to both sides transfers these strict inequalities to $\rho_{n,c_1}$ and $\rho_{n,c_2}$. Since $n \ge 6$ implies $4\Delta + 2 = 4n + 2 < 8n^2 = B$, Lemma~\ref{lem:four-cycle-sep} certifies that $R_{[n],\rho_{n,c_1}}$ and $R_{[n],\rho_{n,c_2}}$ have distinct labeled face lattices.
+
+Finally, because strict metricity, positive definiteness of the centered Gram matrix $G$, and all strict integer four-cycle inequalities (which hold with margin at least $1$) are open conditions in the metric cone, perturbing each $\rho_{n,c}$ by an arbitrarily small generic vector avoiding the finite Wasserstein arrangement~\cite{Delucchi2026} (with $|\varepsilon_{ij}| < 1/4$) yields $F(n)$ generic strictly Euclidean metrics whose fundamental polytopes remain pairwise combinatorially distinct on the same witness quadruples $(x,y,z,w)$.
+\end{proof}
+
+\subsection{Exact Super-Quadratic Integer Bounds and Asymptotics}
+\label{subsec:growth-asymptotics}
+
+To establish~\eqref{eq:exact-int-growth-intro} completely elementarily without logarithms or Stirling's analytic formula, we first prove the integer Stirling bound $r^r \le 3^r r!$.
+
+\begin{lemma}[Elementary Integer Stirling Bound]
+\label{lem:int-stirling}
+For every integer $r \ge 0$, $r^r \le 3^r\, r!$.
+\end{lemma}
+
+\begin{proof}
+The cases $r = 0, 1$ are immediate ($1 \le 1$ and $1 \le 3$). First observe that for every $r \ge 1$,
+\[
+  2^r (r + 1)^r
+  \;=\; 2^r r^r + \sum_{k=1}^r 2^r \binom{r}{k} r^{r-k}
+  \;\le\; 2^r r^r + \sum_{k=1}^r 2^{r - k + 1} r^r
+  \;=\; 2^r r^r + (2^{r+1} - 2) r^r
+  \;\le\; 2^r \cdot 3 r^r,
+\]
+where the inequality uses $2^{k-1} \binom{r}{k} \le k! \binom{r}{k} = r(r-1)\cdots(r-k+1) \le r^k$. Canceling $2^r > 0$ gives $(r + 1)^r \le 3 r^r$. By induction on $r \ge 1$, assuming $r^r \le 3^r r!$, we obtain
+\[
+  (r + 1)^{r+1} \;=\; (r + 1)(r + 1)^r \;\le\; (r + 1) \cdot 3 r^r \;\le\; 3^{r+1} (r + 1) r! \;=\; 3^{r+1} (r + 1)!. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Proof of Theorem~\ref{thm:main-growth}]
+\label{thm:growth-proof}
+For every $n \ge 1$, the dyadic count $F(n)$ satisfies
+\begin{equation}\label{eq:exact-superquad}
+  n^{n^2} \;\le\; \bigl(2^{4n^2} F(n)\bigr)^2,
+\end{equation}
+and for every $n \ge 2$,
+\begin{equation}\label{eq:exact-unlabeled}
+  (n!)^2\, n^{n^2 - 2n} \;\le\; \bigl(2^{4n^2} F(n)\bigr)^2.
+\end{equation}
+Moreover, for every integer $K \ge 0$ and every $n \ge 2^{2K+11}$, one has $n!\cdot 2^{K n^2} < F(n)$.
+\end{theorem}
+
+\begin{proof}
+We prove~\eqref{eq:exact-superquad} by strong induction on $n$. For $1 \le n \le 5$, $F(n) = 1$ and $n \le 2^3$, so $n^{n^2} \le 2^{3n^2} \le 2^{8n^2} = (2^{4n^2} F(n))^2$.
+
+Now let $n \ge 6$, with $a = \lfloor n/2 \rfloor \ge 3$ and $b = n - a \in \{a, a + 1\}$. Then $n \le 3a$, $n \le 2b$, and $n \le 2a + 1 \le 2^a$ (verified directly for $a = 3$ and by induction for $a \ge 3$). Decompose
+\[
+  n^2 \;=\; (a + b)^2 \;=\; a^2 + b^2 + 2a(b - 1) + 2a.
+\]
+Bounding each factor of $n^{n^2}$ separately gives
+\[
+  n^{n^2} \;\le\; (3a)^{a^2} (2b)^{b^2} (3a)^{2a(b-1)} (2^a)^{2a}
+  \;=\; 3^{a^2 + 2a(b-1)} \, 2^{b^2 + 2a^2} \, a^{a^2} \, b^{b^2} \, \bigl(a^a\bigr)^{2(b-1)}.
+\]
+Apply the strong induction hypotheses to $a^{a^2}$ and $b^{b^2}$, and Lemma~\ref{lem:int-stirling} ($a^a \le 3^a a!$) to $(a^a)^{2(b-1)}$:
+\[
+  n^{n^2} \;\le\; 3^{a^2 + 4a(b-1)}\, 2^{10a^2 + 9b^2}\, F(a)^2 F(b)^2 \bigl((a!)^{b-1}\bigr)^2.
+\]
+Since $F(n) = F(a) F(b) (a!)^{b-1}$ and $3^m \le 2^{2m}$, the numerical prefactor is at most $2^{E(a,b)}$ with exponent
+\[
+  E(a,b) \;:=\; 2\bigl(a^2 + 4a(b-1)\bigr) + 10a^2 + 9b^2 \;=\; 12a^2 + 9b^2 + 8a(b-1).
+\]
+Comparing against $8n^2 = 8a^2 + 8b^2 + 16ab$ and using $b \in \{a, a+1\}$ (so $b^2 \le a^2 + 2a + 1$ and $ab \ge a^2$):
+\[
+  8n^2 - E(a,b) \;=\; 8ab + 8a - 4a^2 - b^2 \;\ge\; 8a^2 + 8a - 4a^2 - (a^2 + 2a + 1) \;=\; 3a^2 + 6a - 1 \;>\; 0.
+\]
+Hence $2^{E(a,b)} \le 2^{8n^2} = (2^{4n^2})^2$, completing the induction for~\eqref{eq:exact-superquad}.
+
+Inequality~\eqref{eq:exact-unlabeled} follows immediately from $n! \le n^n$ (so $(n!)^2 \le n^{2n}$) and $2n \le n^2$ for $n \ge 2$. Taking base-$2$ logarithms in~\eqref{eq:exact-unlabeled} and noting that each $S_n$-unlabeled class contains at most $n!$ labeled types yields the logarithmic bound in Theorem~\ref{thm:main-growth}. Finally, for $n \ge 2^{2K+11}$, we have $(n!)^2 \le (n^n)^2 \le (2^{n^2})^2 = 2^{2n^2}$, so
+\[
+  \bigl(2^{4n^2} \cdot n! \cdot 2^{Kn^2}\bigr)^2
+  \;=\; (n!)^2 \, 2^{(2K+8)n^2}
+  \;\le\; 2^{(2K+10)n^2}
+  \;<\; 2^{(2K+11)n^2}
+  \;\le\; n^{n^2}
+  \;\le\; \bigl(2^{4n^2} F(n)\bigr)^2,
+\]
+and canceling positive squares gives $n!\cdot 2^{Kn^2} < F(n)$.
+
+Since Gordon and Petrov~\cite{GordonPetrov2017} showed that radial projection of every generic $R_{[n],\rho}$ defines a regular unimodular triangulation of $\partial \cP(A_{n-1})$~\cite{Ardila2011} (and conversely the triangulation determines the face lattice of $R_{[n],\rho}$), Proposition~\ref{prop:dyadic-injection} immediately supplies at least $F(n) = 2^{\frac{1}{2}n^2\log_2 n - O(n^2)}$ distinct regular unimodular triangulations of $\cP(A_{n-1})$.
+\end{proof}
+
+Table~\ref{tab:vershik-growth} records exact outward-rounded values of $\log_2 F(n)$ and the resulting unlabeled lower bounds for dyadic orders $n = 6, 12, 24, 48, 96, 192$; already at $n = 12$, the family yields more than $2^{28.95} > 5.2 \times 10^8$ distinct unlabeled generic strictly Euclidean fundamental polytopes.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact dyadic lower bounds $F(n) = (\lfloor n/2\rfloor!)^{\lceil n/2\rceil - 1} F(\lfloor n/2\rfloor) F(\lceil n/2\rceil)$ on labeled ($V_g^{\mathrm{Eucl}}$) and unlabeled ($U^{\mathrm{Eucl}}$) generic strictly Euclidean combinatorial types (Theorem~\ref{thm:main-growth}, rounded outward to two decimal places).}
+\label{tab:vershik-growth}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $\log_2 F(n)$ & $\log_2(n!)$ & Lower Bound $\log_2 U^{\mathrm{Eucl}}(n)$ & $\frac{1}{2} n^2 \log_2 n$ \\
+\midrule
+$6$   & $5.16$     & $9.50$    & $\ge 0$         & $46.53$ \\
+$12$  & $57.80$    & $28.85$   & $\ge 28.95$     & $258.12$ \\
+$24$  & $432.78$   & $79.05$   & $\ge 353.74$    & $1320.47$ \\
+$48$  & $2683.43$  & $202.96$  & $\ge 2480.48$   & $6433.88$ \\
+$96$  & $14905.51$ & $498.29$  & $\ge 14407.23$  & $30343.51$ \\
+$192$ & $77147.35$ & $1184.44$ & $\ge 75962.92$  & $139806.03$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 4: MINIMAL-ORDER n = 5 POSET & SIX-POINT l_p^2 DEGENERATION
+% ============================================================================
+\section{The \texorpdfstring{$n = 5$}{n = 5} Metric-Class Poset and Six-Point \texorpdfstring{$\ell_p^2$}{lp2} Degeneration}
+\label{sec:poset-n5}
+
+At $n \le 4$, $\CUT_n = \MET_n$ and the classical cones collapse too far to resolve Vershik's Problem~1.4. At $n = 5$, all five classes $\mathrm{Tree}_5$, $\ell_2(5)$, $\CAT(0)_5$, $\ell_1(5) = \CUT_5$, and $\MET_5$ are distinct. We now prove every separation in Theorem~\ref{thm:main-poset}(i)--(iv) using elementary integer invariants of $R_{X,\rho}$ (the vertex count $f_0$ and the distribution of facet vertex-counts), summarized in Figure~\ref{fig:vershik-poset} and Table~\ref{tab:vershik-n5-poset}, and then prove Theorem~\ref{thm:main-poset}(v) on the six-point $\ell_p^2$ configuration $X(p)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \node[acadNode, text width=2.65cm, align=center, inner sep=4pt] (tree) at (1.00, 5.25) {\scriptsize $\cC_{\mathrm{Tree}}^{\mathrm{unlab}}(5)$\\[-1pt]\tiny Tree metrics};
+  \node[acadNode, text width=2.65cm, align=center, inner sep=4pt] (l2) at (7.10, 5.25) {\scriptsize $\cC_{\ell_2}^{\mathrm{unlab}}(5)$\\[-1pt]\tiny Euclidean};
+  \node[acadShaded, text width=3.0cm, align=center, inner sep=4pt] (cat0) at (6.75, 2.95) {\scriptsize $\cC_{\CAT(0)}^{\mathrm{unlab}}(5)$\\[-1pt]\tiny Geodesic $\CAT(0)$};
+  \node[acadNode, text width=3.25cm, align=center, inner sep=4pt] (cut) at (1.25, 1.80) {\scriptsize $\cC_{\ell_1}^{\mathrm{unlab}}(5) = \cC_{\CUT}^{\mathrm{unlab}}(5)$\\[-1pt]\tiny Cut cone};
+  \node[acadShaded, text width=3.65cm, align=center, inner sep=4pt] (met) at (4.05, 0.15) {\scriptsize $\cC_{\MET}^{\mathrm{unlab}}(5)$\\[-1pt]\tiny All $5$-point metrics};
+
+  \draw[dashed, thick, color=SlateText, <->] (tree.east) -- (l2.west) node[midway, above=2.5pt, font=\tiny\sffamily, text=SlateText] {$\parallel$ (incomparable)};
+  \node[font=\tiny, text=SlateText, align=center, fill=white, inner sep=1.5pt] at (4.05, 4.72) {Steiner $f_0{=}10 \notin \ell_2$\\[-1pt]Eucl.\ $f_0{=}16 \notin \mathrm{Tree}$};
+
+  \draw[acadArrow] (l2.south) -- (cat0.north) node[midway, right=3pt, font=\tiny, text=NavyDark, align=left] {$\subsetneq$ $\cB_5$\\[-1pt]\tiny $2$ oct.\ facets};
+  \draw[acadArrow] (tree.south) -- (cut.north) node[midway, left=3pt, font=\tiny, text=NavyDark] {$\subsetneq$};
+  \draw[acadArrow] ([xshift=0.50cm]tree.south) -- (cat0.north west) node[midway, sloped, below=2pt, font=\tiny, text=NavyDark] {$\subsetneq$};
+  \draw[acadArrow] (cut.south) -- (met.north west) node[midway, left=4pt, font=\tiny, text=NavyDark, align=right] {$\subsetneq$ $K_{2,3}$\\[-1pt]\tiny $10$ oct.\ facets};
+  \draw[acadArrow] (cat0.south) -- (met.north east) node[midway, right=4pt, font=\tiny, text=NavyDark] {$\subsetneq$};
+  \draw[dashed, thick, color=SlateText, ->] (cut.east) -- (cat0.south west) node[midway, sloped, below=2pt, font=\tiny, text=SlateText] {$\not\subseteq$ ($C_4{+}$pend.)};
+\end{tikzpicture}
+\caption{Complete $n = 5$ unlabeled fundamental-polytope metric-class poset separating tree, Euclidean, $\CAT(0)$, cut ($\ell_1$), and general finite metric spaces (Theorem~\ref{thm:main-poset}(i)--(iv)).}
+\label{fig:vershik-poset}
+\end{figure}
+
+\subsection{Algebraic Stewart Collinearity and Incomparability of \texorpdfstring{$\mathrm{Tree}_5$}{Tree5} and \texorpdfstring{$\ell_2(5)$}{l2(5)}}
+\label{subsec:tree-eucl}
+
+\begin{lemma}[Algebraic Stewart Identity from Negative Type]
+\label{lem:stewart}
+Let $([n], \rho)$ be an integer Euclidean metric (satisfying~\eqref{eq:schoenberg-neg}), and suppose $a, b, c \in [n]$ satisfy the collinearity equality $\rho(a,c) = \rho(a,b) + \rho(b,c)$. Put $u = \rho(a,b)$ and $v = \rho(b,c)$. Then for every $p \in [n]$,
+\begin{equation}\label{eq:stewart}
+  v\,\rho(a,p)^2 + u\,\rho(c,p)^2 \;=\; (u + v)\,\rho(b,p)^2 + u v (u + v).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Define $x, y \in \ZZ^n$ by $x = v e_a - (u + v) e_b + u e_c$ and $y = e_p - e_b$; both have zero coordinate sum. Direct expansion of the negative-type quadratic form $Q(z) := -\sum_{i,j} z_i z_j \rho(i,j)^2 \ge 0$ using $\rho(a,c) = u + v$ gives
+\[
+  Q(x) \;=\; 2v(u+v)u^2 + 2u(u+v)v^2 - 2uv(u+v)^2 \;=\; 0.
+\]
+Hence, for every integer $t \in \ZZ$, $0 \le Q(tx + y) = 2t B(x,y) + Q(y)$, where $B(x,y) = -\sum_{i,j} x_i y_j \rho(i,j)^2$ is the associated symmetric bilinear form. An integer linear function $2 B(x,y) t + Q(y)$ that is nonnegative for all $t \in \ZZ$ must have slope $0$, so $B(x,y) = 0$. Expanding $B(x,y) = 0$ yields
+\[
+  -v\rho(a,p)^2 + (u+v)\rho(b,p)^2 - u\rho(c,p)^2 + v u^2 + u v^2 \;=\; 0,
+\]
+which rearranges directly to~\eqref{eq:stewart}.
+\end{proof}
+
+As an immediate algebraic corollary of Lemma~\ref{lem:stewart}, if three points $\{a,b,c\}$ and three points $\{a,b,d\}$ in a Euclidean metric are each collinear (in some order), then all four points $\{a,b,c,d\}$ lie on a single line (every triple among them satisfies a triangle equality). Indeed, substituting $p = d$ into~\eqref{eq:stewart} forces $\rho(c,d) = |\rho(a,d) \pm \rho(a,c)|$ with the sign determined by betweenness on the line through $a, b$.
+
+\begin{proposition}[$\mathrm{Tree}_5 \parallel \ell_2(5)$]
+\label{prop:tree-vs-eucl}
+At $n = 5$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every metric $\rho \in \mathrm{Tree}_5$ has $f_0(R_{[5],\rho}) \le 14$ or $f_0(R_{[5],\rho}) = 20$ (never $16$ or $18$). On the other hand, the integer Euclidean metric on $\{P_0=(0,0), P_1=(-9,0), P_2=(9,0), P_3=(0,12), P_4=(0,-12)\} \subset \ZZ^2$ has $f_0 = 16$ (exact $f$-vector $(16, 60, 82, 38)$). Thus $\cC_{\ell_2}^{\mathrm{unlab}}(5) \not\subseteq \cC_{\mathrm{Tree}}^{\mathrm{unlab}}(5)$.
+  \item Every metric $\rho \in \ell_2(5)$ satisfies $f_0(R_{[5],\rho}) \notin \{10, 12\}$. On the other hand, the $5$-point Steiner tree metric $\rho_{\mathrm{St}}$ with distances $\rho_{\mathrm{St}}(0,3) = \rho_{\mathrm{St}}(0,4) = 1$, $\rho_{\mathrm{St}}(0,1) = \rho_{\mathrm{St}}(0,2) = \rho_{\mathrm{St}}(1,2) = \rho_{\mathrm{St}}(3,4) = 2$, and $\rho_{\mathrm{St}}(i,j) = 3$ for $i \in \{1,2\}, j \in \{3,4\}$ lies in $\mathrm{Tree}_5$ and has $f_0 = 10$ (exact $f$-vector $(10, 34, 48, 24)$). Thus $\cC_{\mathrm{Tree}}^{\mathrm{unlab}}(5) \not\subseteq \cC_{\ell_2}^{\mathrm{unlab}}(5)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), suppose $\rho \in \mathrm{Tree}_5$ is not strict, so there is at least one tight triple $\rho(a,c) = \rho(a,b) + \rho(b,c)$ ($a, b, c$ distinct). For each of the two remaining vertices $p \in [5] \setminus \{a,b,c\}$, apply Buneman's four-point condition to $(a,c; b,p)$:
+\[
+  \rho(a,c) + \rho(b,p) \;\le\; \max\bigl(\rho(a,b) + \rho(c,p),\; \rho(a,p) + \rho(b,c)\bigr).
+\]
+Substituting $\rho(a,c) = \rho(a,b) + \rho(b,c)$ shows that either $\rho(b,c) + \rho(b,p) \le \rho(c,p)$ (forcing $\rho(c,p) = \rho(c,b) + \rho(b,p)$, so $\{c,p\}$ is inactive) or $\rho(a,b) + \rho(b,p) \le \rho(a,p)$ (forcing $\rho(a,p) = \rho(a,b) + \rho(b,p)$, so $\{a,p\}$ is inactive). Doing this for both remaining points $p_1, p_2$ produces at least $3$ distinct inactive unordered pairs ($\{a,c\}$, one from $\{a,p_1\},\{c,p_1\}$, and one from $\{a,p_2\},\{c,p_2\}$), leaving at most $10 - 3 = 7$ active undirected edges, i.e., $f_0 \le 14$. On the Pythagorean plus-configuration $(0,0), (\pm 9, 0), (0, \pm 12)$ (all pairwise distances in $\{9, 12, 15, 18, 24\}$), the only inactive pairs are $\{1,2\}$ (via $0$: $9+9=18$) and $\{3,4\}$ (via $0$: $12+12=24$), giving $f_0 = 2(10 - 2) = 16$.
+
+For~(ii), let $\rho \in \ell_2(5)$ have $m$ inactive unordered pairs ($f_0 = 2(10 - m)$). Each inactive pair determines a collinear triple. By Lemma~\ref{lem:stewart}, any two collinear triples sharing $2$ vertices force $4$ collinear points, producing $\binom{4}{2} - 3 = 3$ inactive pairs among those $4$ points; if all $5$ points are collinear, there are $10 - 4 = 6$ inactive pairs ($f_0 = 8$). Conversely, if no $4$ points are collinear, every pair of collinear triples shares at most $1$ point. On $5$ vertices, at most $2$ triples can pairwise intersect in at most $1$ point (by pigeonhole: three $3$-subsets of a $5$-set have sum of sizes $9$, forcing two of them to share $\ge 2$ vertices). Thus the possible configurations give $0$ collinear triples ($f_0 = 20$), $1$ collinear triple ($f_0 = 18$), $2$ collinear triples sharing one point ($f_0 = 16$), $4$ collinear points plus one off-line point ($3$ inactive pairs, $f_0 = 14$), or $5$ collinear points ($6$ inactive pairs, $f_0 = 8$). Hence the Euclidean $f_0$-spectrum at $n = 5$ is $\{8, 14, 16, 18, 20\}$, omitting both $10$ and $12$. On the other hand, $\rho_{\mathrm{St}}$ is the shortest-path metric on the metric tree with internal Steiner vertex $s$ of degree $3$ adjacent to $0, 1, 2$ by edges of length $1$ and pendant leaves $3, 4$ attached to $0$ by edges of length $1$; its $5$ active undirected edges are $\{0,3\}, \{0,4\}, \{0,1\}, \{0,2\}, \{1,2\}$, giving $f_0 = 10$.
+\end{proof}
+
+\subsection{Separating Euclidean from \texorpdfstring{$\CAT(0)$}{CAT(0)} and \texorpdfstring{$\CUT_5$}{CUT5} from \texorpdfstring{$\CAT(0)$}{CAT(0)}}
+\label{subsec:eucl-cat0-cut}
+
+\begin{proposition}[$\cC_{\ell_2}^{\mathrm{unlab}}(5) \subsetneq \cC_{\CAT(0)}^{\mathrm{unlab}}(5)$]
+\label{prop:eucl-vs-cat0}
+Every metric $\rho \in \ell_2(5)$ with $f_0(R_{[5],\rho}) = 14$ satisfies $|T_\rho(M, f)| \le 5$ for every $M > 0$ and every $M$-scaled $1$-Lipschitz potential $f$ (no facet has $6$ or more vertices). In contrast, the $3$-page Pythagorean $(3,4,5)$ open book $\cB_5$ defined by
+\[
+  \cB_5(0, i) = 3,\quad \cB_5(0, 4) = 4,\quad \cB_5(4, i) = 5,\quad \cB_5(i, j) = 6 \qquad (1 \le i < j \le 3)
+\]
+embeds isometrically into a geodesic $\CAT(0)$ $3$-page open book (and lies in $\CUT_5$), satisfies $f_0 = 14$ with exact $f$-vector $(14, 48, 64, 30)$, and possesses two $6$-vertex octahedral facets exposed by $f_\pm = \pm(3, 0, 0, 0, 5)$.
+\end{proposition}
+
+\begin{proof}
+By the classification in the proof of Proposition~\ref{prop:tree-vs-eucl}(ii), any $\rho \in \ell_2(5)$ with $f_0 = 14$ has $4$ collinear points, say $p_0 - p_1 - p_2 - p_3$ in order along a line, and $p_4$ strictly off the line. The inactive pairs are precisely $\{p_0,p_2\}, \{p_0,p_3\}, \{p_1,p_3\}$, so the active-edge graph is uniquely isomorphic to the fan graph $F_4 = P_4 + K_1$ with $7$ undirected edges: the path edges $\{p_0,p_1\}, \{p_1,p_2\}, \{p_2,p_3\}$ and the four spokes $\{p_4, p_i\}$ ($0 \le i \le 3$). The two triangles $\{p_0, p_1, p_4\}$ and $\{p_2, p_3, p_4\}$ are edge-disjoint and each obeys strict triangle inequalities (since $p_4$ is off the line). By Lemma~\ref{lem:basic-face}(ii), at most $2$ of the $3$ edges in each triangle can be tight at any scaled $1$-Lipschitz potential $(M, f)$. With at most $1$ tight directed edge for the remaining edge $\{p_1, p_2\}$, we obtain $|T_\rho(M, f)| \le 2 + 2 + 1 = 5$.
+
+For $\cB_5$, consider the $3$-page open book $\mathcal{O}_3 = (\{0,1,2\} \times \RR_{\ge 0} \times \RR) / \sim$ obtained by gluing three half-planes along their common spine $\{r = 0\}$ (which is geodesic $\CAT(0)$ by Reshetnyak's gluing theorem~\cite{Reshetnyak1968}, and satisfies the exact integer CN inequality directly on coordinates). Embedding $0 \mapsto (0; 0, 0)$, $i \mapsto (i-1; 3, 0)$ for $i \in \{1,2,3\}$, and $4 \mapsto (0; 0, 4)$ realizes $\cB_5$ isometrically: distances from $4$ to $i \in \{1,2,3\}$ equal $\sqrt{3^2 + 4^2} = 5$, and between $i \neq j$ across pages equal $3 + 3 = 6$. The active edges of $\cB_5$ are $\{0,4\}$ and $\{0,i\}, \{4,i\}$ for $i = 1,2,3$ ($7$ undirected edges, $f_0 = 14$). At $f_+ = (3,0,0,0,5)$ (and symmetrically $f_- = -f_+$), we have $f_+(4) - f_+(0) = 2 < 4 = \cB_5(4,0)$, while $f_+(0) - f_+(i) = 3 = \cB_5(0,i)$ and $f_+(4) - f_+(i) = 5 = \cB_5(4,i)$ for all $i \in \{1,2,3\}$, exposing all $6$ directed active pairs $\{(0,i), (4,i) : i = 1,2,3\}$ simultaneously as a $6$-vertex octahedral facet.
+\end{proof}
+
+\begin{proposition}[$\cC_{\CUT}^{\mathrm{unlab}}(5) \not\subseteq \cC_{\CAT(0)}^{\mathrm{unlab}}(5)$]
+\label{prop:cut-not-cat0}
+Every metric $\rho \in \CAT(0)_5$ with $f_0(R_{[5],\rho}) = 10$ satisfies $|T_\rho(M, f)| \le 4$ for every $M > 0$ and every $M$-scaled $1$-Lipschitz potential $f$. In contrast, the shortest-path metric $\rho_{C_4+e}$ of the $5$-vertex graph $C_4 + \text{pendant}$ (cycle $0{-}1{-}2{-}3{-}0$ plus edge $0{-}4$, all edge weights $1$) belongs to $\CUT_5$ (as $\delta_{\{0,1,4\}} + \delta_{\{0,3,4\}} + \delta_{\{4\}}$), has $f_0 = 10$ and exact $f$-vector $(10, 28, 30, 12)$, and has a $5$-vertex facet exposed by $f = (1, 0, 1, 0, 0)$.
+\end{proposition}
+
+\begin{proof}
+We first establish two elementary $\CAT(0)$ obstructions from the Berg--Nikolaev inequality~\eqref{eq:bn-4pt}:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Unique-geodesic collinearity:} If $\rho \in \CAT(0)_n$ satisfies $\rho(a,c) = \rho(a,b) + \rho(b,c) = \rho(a,d) + \rho(d,c)$ with $a, b, c, d$ distinct, then applying~\eqref{eq:bn-4pt} to $(b, a, d, c)$ and substituting $\rho(a,c) = \rho(a,b) + \rho(b,c)$ and $\rho(d,c) = \rho(a,b) + \rho(b,c) - \rho(a,d)$ simplifies directly to $\rho(b,d)^2 \le (\rho(a,b) - \rho(a,d))^2$, forcing $\rho(b,d) = |\rho(a,b) - \rho(a,d)|$. Consequently, not both $\{a,b\}$ and $\{a,d\}$ can be active (whichever is longer factors through the other).
+  \item \emph{Alternating tight $4$-cycle obstruction:} Suppose $a, b, c, d$ have positive side lengths $w_1 = \rho(a,b), w_2 = \rho(b,c), w_3 = \rho(c,d), w_4 = \rho(d,a)$ obeying the alternating balance $w_1 + w_3 = w_2 + w_4$ and shortest-path diagonals $\rho(a,c) = \min(w_1+w_2, w_3+w_4)$, $\rho(b,d) = \min(w_1+w_4, w_2+w_3)$. Relabeling cyclically so $w_1$ is minimal among $w_1, w_2, w_3, w_4$ implies $w_1 + w_2 \le w_3 + w_4$ and $w_1 + w_4 \le w_2 + w_3$, so $\rho(a,c) = w_1 + w_2$ and $\rho(b,d) = w_1 + w_4$. Substituting $w_3 = w_2 + w_4 - w_1$ into~\eqref{eq:bn-4pt} for $(a, b, c, d)$ yields
+  \[
+    \rho(a,c)^2 + \rho(b,d)^2 - \rho(a,d)^2 - \rho(b,c)^2 - 2\rho(a,b)\rho(c,d) \;=\; 4 w_1^2 \;>\; 0,
+  \]
+  contradicting~\eqref{eq:bn-4pt}.
+\end{enumerate}
+
+Now let $\rho \in \CAT(0)_5$ have $f_0 = 10$ ($5$ active undirected edges), and suppose for contradiction that some $M$-scaled $1$-Lipschitz potential $f$ makes all $5$ active edges tight ($|T_\rho(M,f)| = 5$). By Lemma~\ref{lem:basic-face}(ii), the active graph $G_\rho$ must be triangle-free. Since $G_\rho$ is a connected graph on $5$ vertices with $5$ edges (every metric is the shortest-path metric of its active graph), a triangle-free connected $5$-vertex, $5$-edge graph is isomorphic either to $C_4 + \text{pendant}$ or to $C_5$.
+\begin{itemize}
+  \item \emph{Case 1: $G_\rho \cong C_4 + \text{pendant}$ (cycle $a{-}b{-}c{-}d{-}a$ plus pendant $a{-}e$).} Since all $4$ cycle edges are tight for $f$, each cycle edge is oriented along $f$; any orientation of a $4$-cycle with a potential $f$ cannot be a directed $4$-cycle. If the orientation has a directed path of length $3$ ($x \to y \to z \to w$ plus $x \to w$), then $\rho(x,w) = \rho(x,y) + \rho(y,z) + \rho(z,w)$, contradicting activeness of $\{x,w\}$. If it has two opposite directed $2$-paths ($a \to b \to c$ and $a \to d \to c$), then $\rho(a,c) = \rho(a,b)+\rho(b,c) = \rho(a,d)+\rho(d,c)$, contradicting obstruction~(a) since $\{a,b\}$ and $\{a,d\}$ are both active. Thus the $4$-cycle orientation must alternate ($a \to b \leftarrow c \to d \leftarrow a$), forcing $M(w_1 + w_3) = M(w_2 + w_4)$ and hence $w_1 + w_3 = w_2 + w_4$, contradicting obstruction~(b).
+  \item \emph{Case 2: $G_\rho \cong C_5$ ($p_0{-}p_1{-}p_2{-}p_3{-}p_4{-}p_0$).} Up to replacing $f$ by $-f$, at least $3$ of the $5$ tight cycle edges run clockwise ($p_i \to p_{i+1}$, indices modulo $5$). All $5$ edges cannot run clockwise (summing yields $0 = M\sum_i \rho(p_i, p_{i+1}) > 0$). If $4$ edges run clockwise and $1$ counterclockwise, say $p_0 \to p_1 \to p_2 \to p_3 \to p_4$ and $p_0 \to p_4$, then $\rho(p_0, p_4) = \sum_{i=0}^3 \rho(p_i, p_{i+1}) \ge \rho(p_0, p_2) + \rho(p_2, p_4)$, contradicting activeness of $\{p_0, p_4\}$. Thus exactly $3$ edges run clockwise and $2$ counterclockwise, giving two subcases up to cyclic relabeling:
+  \begin{itemize}
+    \item \emph{Consecutive $3 + 2$ split} ($p_0 \to p_1 \to p_2 \to p_3$ and $p_0 \to p_4 \to p_3$): Tightness along directed paths gives $\rho(p_0, p_2) = \rho(p_0, p_1) + \rho(p_1, p_2)$, $\rho(p_1, p_3) = \rho(p_1, p_2) + \rho(p_2, p_3)$, and $\rho(p_0, p_3) = \rho(p_0, p_2) + \rho(p_2, p_3) = \rho(p_0, p_4) + \rho(p_4, p_3) = \rho(p_0, p_1) + \rho(p_1, p_3)$. Applying unique-geodesic collinearity~(a) to $(p_0, p_2, p_3, p_4)$ gives $\rho(p_2, p_4) = |\rho(p_0, p_2) - \rho(p_0, p_4)|$. If $\rho(p_0, p_4) \ge \rho(p_0, p_2)$, then $\rho(p_0, p_4) = \rho(p_0, p_2) + \rho(p_2, p_4)$, contradicting activeness of $\{p_0, p_4\}$; hence $\rho(p_2, p_4) = \rho(p_0, p_1) + \rho(p_1, p_2) - \rho(p_0, p_4)$. Symmetrically, applying~(a) to $(p_3, p_1, p_0, p_4)$ and activeness of $\{p_3, p_4\}$ gives $\rho(p_1, p_4) = \rho(p_1, p_2) + \rho(p_2, p_3) - \rho(p_3, p_4)$. Adding these two identities and using $\rho(p_0, p_1) + \rho(p_1, p_2) + \rho(p_2, p_3) = \rho(p_0, p_4) + \rho(p_3, p_4)$ yields $\rho(p_1, p_4) + \rho(p_2, p_4) = \rho(p_1, p_2)$, contradicting activeness of $\{p_1, p_2\}$.
+    \item \emph{Non-consecutive $2 + 1$ split} ($p_0 \to p_1 \to p_2 \leftarrow p_3 \to p_4 \leftarrow p_0$): Tightness on $p_0 \to p_1 \to p_2$ forces $\rho(p_0, p_2) = \rho(p_0, p_1) + \rho(p_1, p_2)$, while summing around the $5$-cycle gives $\rho(p_0, p_2) + \rho(p_3, p_4) = \rho(p_2, p_3) + \rho(p_4, p_0)$. Because $\rho$ is the shortest-path metric of $C_5$, the diagonals of the $4$-tuple $(p_0, p_2, p_3, p_4)$ satisfy $\rho(p_0, p_3) = \min(\rho(p_0, p_2) + \rho(p_2, p_3),\, \rho(p_3, p_4) + \rho(p_4, p_0))$ and $\rho(p_2, p_4) = \min(\rho(p_2, p_3) + \rho(p_3, p_4),\, \rho(p_4, p_0) + \rho(p_0, p_2))$, directly contradicting the alternating $4$-cycle obstruction~(b).
+  \end{itemize}
+\end{itemize}
+Hence $|T_\rho(M,f)| \le 4$ for every $\rho \in \CAT(0)_5$ with $f_0 = 10$.
+
+Finally, on $\rho_{C_4+e} = \delta_{\{0,1,4\}} + \delta_{\{0,3,4\}} + \delta_{\{4\}} \in \CUT_5$, the $5$ active edges are the $5$ edges of $C_4 + \text{pendant}$ ($f_0 = 10$), and $f = (1, 0, 1, 0, 0)$ is $1$-Lipschitz with all $5$ directed pairs $(0,1), (0,3), (2,1), (2,3), (0,4)$ tight, giving $|T_{\rho_{C_4+e}}(1,f)| = 5$. (The $4$-cycle $(0,1,2,3)$ violates~\eqref{eq:resh-quad}: $2^2 + 2^2 = 8 > 4 = 1^2 + 1^2 + 1^2 + 1^2$, so $\rho_{C_4+e} \notin \CAT(0)_5$.)
+\end{proof}
+
+\subsection{The Sharp \texorpdfstring{$4$}{4}-Facet Ceiling in \texorpdfstring{$\CUT_5$}{CUT5} and Separation from \texorpdfstring{$\MET_5$}{MET5}}
+\label{subsec:cut-met}
+
+\begin{proposition}[$\cC_{\ell_1}^{\mathrm{unlab}}(5) = \cC_{\CUT}^{\mathrm{unlab}}(5) \subsetneq \cC_{\MET}^{\mathrm{unlab}}(5)$]
+\label{prop:cut-vs-met}
+Let $\rho \in \CUT_5$ satisfy $f_0(R_{[5],\rho}) = 12$. Then $R_{[5],\rho}$ has at most $4$ six-vertex facets. This bound is sharp, attained by the explicit cut metric
+\[
+  \rho_{\mathrm{wK}} \;:=\; \delta_{\{1,2\}} + \delta_{\{1,3\}} + \delta_{\{1,4\}} \;\in\; \CUT_5,
+\]
+which has exact $f$-vector $(12, 36, 40, 16)$ and facet vertex-count profile $\{4:6,\, 5:6,\, 6:4\}$. In contrast, the $K_{2,3}$ graph metric (with bipartition $A = \{0,1\}$, $B = \{2,3,4\}$, $\rho(a,b) = 1$, $\rho(0,1) = \rho(b,b') = 2$) lies in $\MET_5 \setminus \CUT_5$, has $f_0 = 12$ and exact $f$-vector $(12, 30, 28, 10)$, and possesses ten $6$-vertex octahedral facets.
+\end{proposition}
+
+\begin{proof}
+Suppose $\rho \in \CUT_5$ has $f_0 = 12$ ($6$ active undirected edges) and admits at least one $6$-vertex facet (all $6$ active edges tight for some scaled $1$-Lipschitz potential $(M, f)$). By Lemma~\ref{lem:basic-face}(ii), the active graph $G_\rho$ on $5$ vertices with $6$ edges must be triangle-free. By Mantel's theorem on $5$ vertices, $K_{2,3}$ is the unique triangle-free $5$-vertex graph with $6$ edges, so $G_\rho \cong K_{2,3}$ with bipartition $A = \{a_0, a_1\}$ and $B = \{b_0, b_1, b_2\}$.
+
+Any $6$-vertex facet corresponds to an acyclic orientation $\vec{G}$ of $K_{2,3}$ realized by a scaled $1$-Lipschitz potential $f$ (so every undirected edge $e = \{a, b\}$ satisfies $f(a) - f(b) = \sigma(a,b) M\rho(a,b)$ with $\sigma(a,b) \in \{\pm 1\}$). Because the cycle space of $K_{2,3}$ is spanned by the $4$-cycles $(a_0, b_i, a_1, b_j)$ ($0 \le i < j \le 2$), an orientation $\vec{G}$ can be realized by a potential $f$ only if every $4$-cycle is oriented so that its signed edge-weight sum vanishes:
+\begin{equation}\label{eq:k23-circ}
+  \sigma(a_0, b_i)\rho(a_0, b_i) - \sigma(a_1, b_i)\rho(a_1, b_i)
+  \;=\;
+  \sigma(a_0, b_j)\rho(a_0, b_j) - \sigma(a_1, b_j)\rho(a_1, b_j)
+  \;=\; C_{\vec{G}}
+\end{equation}
+for a constant $C_{\vec{G}} = (f(a_0) - f(a_1))/M$ independent of $i \in \{0, 1, 2\}$. Note that along any realization $\vec{G}$, for every $i \in \{0,1,2\}$ the sign pair $(\sigma(a_0, b_i), \sigma(a_1, b_i))$ falls into one of two types:
+\begin{itemize}
+  \item \emph{Parallel} ($\sigma(a_0, b_i) = \sigma(a_1, b_i) = s_i \in \{\pm 1\}$): then $s_i (\rho(a_0, b_i) - \rho(a_1, b_i)) = C_{\vec{G}}$;
+  \item \emph{Antiparallel} ($\sigma(a_0, b_i) = -\sigma(a_1, b_i) = s_i \in \{\pm 1\}$): then $s_i (\rho(a_0, b_i) + \rho(a_1, b_i)) = C_{\vec{G}}$.
+\end{itemize}
+We first show that no metric $\rho \in \CUT_5$ with active graph $K_{2,3}$ can realize a $6$-vertex facet with $C_{\vec{G}} = 0$. Indeed, if $C_{\vec{G}} = 0$, no $b_i$ can be antiparallel (since $\rho(a_0, b_i) + \rho(a_1, b_i) > 0$), so every $b_i$ is parallel and $x_i := \rho(a_0, b_i) = \rho(a_1, b_i) > 0$ for all $i \in \{0, 1, 2\}$. Because $G_\rho = K_{2,3}$ is the active graph, $\rho$ is the shortest-path metric on $K_{2,3}$, forcing $\rho(a_0, a_1) = 2\min_i x_i$ and $\rho(b_i, b_j) = x_i + x_j$ for $i \neq j$. Substituting these values into the pentagonal inequality~\eqref{eq:pentagonal} gives
+\[
+  \sum_{a \in A,\, b \in B} \rho(a, b) - \rho(a_0, a_1) - \sum_{0 \le i < j \le 2} \rho(b_i, b_j)
+  \;=\; 2(x_0 + x_1 + x_2) - 2\min_i x_i - 2(x_0 + x_1 + x_2)
+  \;=\; -2\min_i x_i \;<\; 0,
+\]
+contradicting $\rho \in \CUT_5$.
+
+Hence every $6$-vertex facet of $\rho \in \CUT_5$ has $C_{\vec{G}} \neq 0$. Moreover, for every $i \in \{0, 1, 2\}$, strict activeness of $\{a_0, b_i\}$ and $\{a_1, b_i\}$ implies $|\rho(a_0, b_i) - \rho(a_1, b_i)| < \rho(a_0, a_1)$, whereas the triangle inequality gives $\rho(a_0, a_1) \le \rho(a_0, b_i) + \rho(a_1, b_i)$. Because $|C_{\vec{G}}| = |f(a_0) - f(a_1)|/M \le \rho(a_0, a_1)$, a single orientation $\vec{G}$ cannot mix parallel vertices ($|C_{\vec{G}}| < \rho(a_0, a_1)$) and antiparallel vertices ($|C_{\vec{G}}| \ge \rho(a_0, a_1)$). Every realized $6$-vertex facet therefore falls into one of two disjoint branches:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{All three $b_i$ parallel:} then $|C_{\vec{G}}| = |\rho(a_0, b_0) - \rho(a_1, b_0)| > 0$ is uniquely fixed, and for each choice of sign $C_{\vec{G}} = \pm |C_{\vec{G}}|$ the relation $s_i(\rho(a_0, b_i) - \rho(a_1, b_i)) = C_{\vec{G}}$ uniquely determines $s_i \in \{\pm 1\}$ for every $i \in \{0, 1, 2\}$ (at most $2$ orientations);
+  \item \emph{All three $b_i$ antiparallel:} then $|C_{\vec{G}}| = \rho(a_0, a_1) = \rho(a_0, b_i) + \rho(a_1, b_i)$ for every $i$, and each choice of sign $C_{\vec{G}} = \pm \rho(a_0, a_1)$ uniquely forces $s_i = \operatorname{sgn}(C_{\vec{G}})$ (at most $2$ orientations).
+\end{enumerate}
+Consequently, $R_{[5],\rho}$ has at most $2 + 2 = 4$ distinct $6$-vertex facets.
+
+On $\rho_{\mathrm{wK}} = \delta_{\{1,2\}} + \delta_{\{1,3\}} + \delta_{\{1,4\}}$, we have $\rho_{\mathrm{wK}}(0, b) = 1$, $\rho_{\mathrm{wK}}(1, b) = 2$ for $b \in \{2,3,4\}$, $\rho_{\mathrm{wK}}(0,1) = 3$, and $\rho_{\mathrm{wK}}(b, b') = 2$ (tight on~\eqref{eq:pentagonal}: $9 = 9$); its four $6$-vertex facets are exposed by $\pm(1, 2, 0, 0, 0)$ (parallel, $|C| = 1$) and $\pm(1, -2, 0, 0, 0)$ (antiparallel, $|C| = 3$), attaining the ceiling $4$ sharply with $f(\rho_{\mathrm{wK}}) = (12, 36, 40, 16)$. Conversely, on the $K_{2,3}$ extreme ray (which violates~\eqref{eq:pentagonal} with $6 < 8$), all $8$ parallel orientations with $C = 0$ (namely $f(0) = f(1) = 1$, $f(B) \in \{0, 2\}^3 \setminus \{(0,0,0), (2,2,2)\}$, plus $f(0)=f(1)=1, f(B)=0$ and its opposite) and both antiparallel orientations ($f(0)=2, f(1)=0, f(B)=1$ and its opposite) are feasible $1$-Lipschitz potentials, producing $10$ distinct $6$-vertex octahedral facets and $f(K_{2,3}) = (12, 30, 28, 10)$.
+\end{proof}
+
+Table~\ref{tab:vershik-n5-poset} compiles all $n = 5$ witnesses with their exact $f$-vectors, facet vertex-count profiles, and class memberships. (Every $f$-vector and facet profile in Table~\ref{tab:vershik-n5-poset} was verified in exact rational arithmetic.)
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $n = 5$ metric witnesses separating the five unlabeled fundamental-polytope classes $\cC^{\mathrm{unlab}}(5)$ (Theorem~\ref{thm:main-poset}(i)--(iv)). For Euclidean $4$-collinear $+ 1$, symmetric and asymmetric integer witnesses place four points on the $x$-axis at $x \in \{-9,-5,0,5\}$ or $\{-16,-9,0,5\}$ together with $(0,12) \in \ZZ^2$.}
+\label{tab:vershik-n5-poset}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllccccl@{}}
+\toprule
+Witness ($n = 5$) & Exact $f(R_{X,\rho})$ & Facet Profile & Tree & $\ell_2$ & $\CAT(0)$ & $\ell_1$ & Separation Role \\
+\midrule
+Path $P_5$               & $(8, 24, 32, 16)$    & $\{4:16\}$            & $1$ & $1$ & $1$ & $1$ & $\mathrm{Tree}_5 \cap \ell_2(5)$ ($f_0 = 8$) \\
+Steiner tree $\rho_{\mathrm{St}}$ & $(10, 34, 48, 24)$   & $\{4:24\}$            & $1$ & $0$ & $1$ & $1$ & $\mathrm{Tree}_5 \not\subseteq \ell_2(5)$ \\
+Eucl.\ plus ($f_0 = 16$) & $(16, 60, 82, 38)$   & $\{4:26, 5:8, 6:4\}$  & $0$ & $1$ & $1$ & $1$ & $\ell_2(5) \not\subseteq \mathrm{Tree}_5$ \\
+Eucl.\ $4$-col.\ $+ 1$   & $(14, 54, 78, 38)$--$(14, 56, 84, 42)$ & Max size $\le 5$ & $0$ & $1$ & $1$ & $1$ & Euclidean $f_0 = 14$ ceiling \\
+Open Book $\cB_5$        & $(14, 48, 64, 30)$   & $\{4:22, 5:6, 6:2\}$  & $0$ & $0$ & $1$ & $1$ & $\ell_2(5) \subsetneq \CAT(0)_5$ \\
+$C_4 + \text{pendant}$   & $(10, 28, 30, 12)$   & $\{5:12\}$            & $0$ & $0$ & $0$ & $1$ & $\CUT_5 \not\subseteq \CAT(0)_5$ \\
+Weighted $K_{2,3}$ ($\rho_{\mathrm{wK}}$) & $(12, 36, 40, 16)$ & $\{4:6, 5:6, 6:4\}$ & $0$ & $0$ & $0$ & $1$ & Sharp $4$-facet limit in $\CUT_5$ \\
+Extreme ray $K_{2,3}$    & $(12, 30, 28, 10)$   & $\{6:10\}$            & $0$ & $0$ & $0$ & $0$ & $\ell_1(5) \subsetneq \MET_5$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Six-Point \texorpdfstring{$\ell_p^2$}{lp2} Combinatorial Degeneration at \texorpdfstring{$p = 2$}{p = 2}}
+\label{subsec:six-point-lp}
+
+We now prove Theorem~\ref{thm:main-poset}(v), showing that a single $1$-parameter family of six-point planar $\ell_p^2$ metrics crosses a four-cycle facet-degeneration hyperplane precisely at the Euclidean exponent $p = 2$.
+
+\begin{proposition}[Algebraic Four-Cycle Sign Reversal on $X(p)$]
+\label{prop:six-point-sign}
+For $p \in (1, \infty)$ set $t = t(p) := (2^p - 1)^{-1/p}$ (equivalently $(2^p - 1)t^p = 1$), and define six points in $(\RR^2, \|\cdot\|_p)$:
+\[
+  A = (-t, -1),\quad B = (1, t),\quad C = (0, 0),\quad D = (1+t, -1-t),\quad M = (t, -1),\quad N = (1, -t).
+\]
+Then $\|A - C\|_p = \|B - C\|_p = \|M - C\|_p = \|N - C\|_p = \|A - M\|_p = \|B - N\|_p = 2t$, and the four-cycle excess along $(A, C, D, M)$ (and symmetrically $(B, C, D, N)$) is
+\begin{equation}\label{eq:delta-xp}
+  \Delta_X(p)
+  \;:=\; \bigl(\|A - D\|_p + \|C - M\|_p\bigr) - \bigl(\|A - M\|_p + \|C - D\|_p\bigr)
+  \;=\; \bigl((1 + 2t)^p + t^p\bigr)^{1/p} - 2^{1/p}(1 + t).
+\end{equation}
+Moreover, the sign of $\Delta_X(p)$ reverses sharply at $p = 2$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item At $p = 2$ ($3t^2 = 1$), $\Delta_X(2) = 0$ identically;
+  \item For every integer $p \ge 3$, $\Delta_X(p) > 0$ strictly;
+  \item At $p = 3/2$, $\Delta_X(3/2) < 0$ strictly.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $(2^p - 1)t^p = 1$, we have $1 + t^p = 2^p t^p$, so $\|A - C\|_p = (t^p + 1)^{1/p} = 2t$; the same calculation applies to $B, M, N$, while $\|A - M\|_p = \|B - N\|_p = 2t$. Hence $\|C - M\|_p = \|A - M\|_p = 2t$ cancels identically in~\eqref{eq:delta-xp}, and $\|A - D\|_p = ((1 + 2t)^p + t^p)^{1/p}$ while $\|C - D\|_p = 2^{1/p}(1 + t)$. Since $x \mapsto x^p$ is strictly increasing on $\RR_{>0}$, the sign of $\Delta_X(p)$ equals the sign of
+\[
+  \Phi_p(t) \;:=\; (1 + 2t)^p + t^p - 2(1 + t)^p.
+\]
+For~(i) ($p = 2$, $3t^2 = 1$), we have directly
+\[
+  (1 + 2t)^2 + t^2 - 2(1 + t)^2 \;=\; (1 + 4t + 5t^2) - (2 + 4t + 2t^2) \;=\; 3t^2 - 1 \;=\; 0.
+\]
+For~(ii) (any integer $p \ge 3$ with $(2^p - 1)t^p = 1$), expanding $(1 + 2t)^p$ and $2(1 + t)^p$ by the binomial theorem and using $2^p t^p = (2^p - 1)t^p + t^p = 1 + t^p$ yields the exact identity
+\[
+  (1 + 2t)^p + t^p - 2(1 + t)^p
+  \;=\; \sum_{k=2}^{p-1} \binom{p}{k}(2^k - 2)\, t^k.
+\]
+Every term in the sum is strictly positive for $p \ge 3$ (the $k = 2$ term is $2\binom{p}{2} t^2 > 0$), so $\Phi_p(t) > 0$ and hence $\Delta_X(p) > 0$.
+
+For~(iii) ($p = 3/2$), the balance equation $(2^{3/2} - 1) t^{3/2} = 1$ gives $t(3/2)^3 = (2\sqrt{2} - 1)^{-2} = (9 + 4\sqrt{2})/49$. Elementary integer squaring brackets $t(3/2)^3$ strictly inside $((2/3)^3, (67/100)^3)$: since $27\cdot 9 = 243 < 392 = 8\cdot 49$ with $(392 - 243)^2 = 22{,}201 < 23{,}328 = 2\cdot (27\cdot 4)^2$, we have $(2/3)^3 < t(3/2)^3$; and since $2\cdot (4\cdot 10^6)^2 = 3.2 \times 10^{13} < (49\cdot 67^3 - 9\cdot 10^6)^2 = (5{,}737{,}387)^2$, we have $t(3/2)^3 < (67/100)^3$. Hence $t = t(3/2) \in (2/3, 67/100)$, and on this entire interval exact rational squaring gives
+\begin{align*}
+  2(1 + t)^{3/2} &\;\ge\; 2(5/3)^{3/2} \;=\; \sqrt{500/27} \;>\; \frac{43}{10} \qquad (43^2 \cdot 27 = 49{,}923 < 50{,}000),\\
+  (1 + 2t)^{3/2} &\;\le\; (234/100)^{3/2} \;<\; \frac{36}{10} \qquad (234^3 = 12{,}812{,}904 < 12{,}960{,}000 = 36^2 \cdot 10^4),\\
+  t^{3/2} &\;\le\; (67/100)^{3/2} \;<\; \frac{55}{100} \qquad (67^3 = 300{,}763 < 302{,}500 = 55^2 \cdot 10^2).
+\end{align*}
+Combining the three inequalities yields $(1 + 2t)^{3/2} + t^{3/2} < \frac{36}{10} + \frac{55}{100} = \frac{415}{100} < \frac{430}{100} < 2(1 + t)^{3/2}$, so $\Phi_{3/2}(t(3/2)) < 0$ and $\Delta_X(3/2) < 0$.
+\end{proof}
+
+In real $\ell_p^2$ convex geometry (Table~\ref{tab:six-point-lp}), evaluating the exact convex hull of $R_{X(p)} \subset \RR^5$ shows that the sign change $\Delta_X(3/2) < 0 = \Delta_X(2) < \Delta_X(3)$ collapses $30$--$34$ simplicial facets into non-simplicial facets (including two $7$-vertex facets) precisely at Euclidean $p = 2$.
+
+\begin{table}[htbp]
+\centering
+\caption{Combinatorial degeneration of the six-point planar $\ell_p^2$ configuration $X(p)$ at $p = 2$ (Proposition~\ref{prop:six-point-sign}; real $\ell_p^2$ convex-hull $f$-vectors and facet vertex-count profiles).}
+\label{tab:six-point-lp}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccll@{}}
+\toprule
+Exponent $p$ & $t(p) = (2^p - 1)^{-1/p}$ & $\Delta_X(p)$ & Exact $f(R_{X(p)})$ & Facet Profile \\
+\midrule
+$p = 3/2$ & $(2^{3/2} - 1)^{-2/3} \approx 0.6688$ & $\approx -0.07869 < 0$ & $(30, 206, 536, 586, 228)$ & $\{5:208, 6:20\}$ \\
+$p = 2$   & $1/\sqrt{3} \approx 0.5774$           & $0$ (exact)            & $(30, 198, 496, 524, 198)$ & $\{5:150, 6:46, 7:2\}$ \\
+$p = 3$   & $7^{-1/3} \approx 0.5228$             & $\approx +0.13828 > 0$ & $(30, 206, 538, 592, 232)$ & $\{5:214, 6:18\}$ \\
+$p = 4$   & $15^{-1/4} \approx 0.5081$            & $\approx +0.22481 > 0$ & $(30, 206, 538, 592, 232)$ & $\{5:214, 6:18\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 5: SIGNED FUNDAMENTAL POLYTOPES OF TYPES B_n AND D_n
+% ============================================================================
+\section{Signed Fundamental Polytopes of Types \texorpdfstring{$B_n$}{Bn} and \texorpdfstring{$D_n$}{Dn} and Ehrhart \texorpdfstring{$h$}{h}-Vectors}
+\label{sec:signed-bd}
+
+Addressing Section~4 of Vershik~\cite{Vershik2015}, we extend fundamental polytopes to the classical signed root systems $\Phi(B_n) = \{\pm e_i\} \cup \{\pm e_i \pm e_j\}$, $\Phi(C_n) = \{\pm 2e_i\} \cup \{\pm e_i \pm e_j\}$, and $\Phi(D_n) = \{\pm e_i \pm e_j\}$ in $\RR^n$ ($n \ge 2$). Both $\Phi(C_n)$ and $\Phi(D_n)$ lie in the index-$2$ checkerboard lattice $L_{D_n} := \{x \in \ZZ^n : \sum_{i=0}^{n-1} x_i \equiv 0 \pmod 2\}$ and span the root polytopes~\cite{Ardila2011}
+\begin{align*}
+  \cP(C_n) &\;=\; \conv(\Phi(C_n)) \;=\; \{x \in \RR^n : \|x\|_1 \le 2\} \;=\; 2\diamond_n,\\
+  \cP(D_n) &\;=\; \conv(\Phi(D_n)) \;=\; \{x \in \RR^n : \|x\|_1 \le 2,\; \|x\|_\infty \le 1\}.
+\end{align*}
+The polytope $\cP(D_n)$ is obtained from $\cP(C_n) = 2\diamond_n$ by chopping off the $2n$ disjoint corner pyramids $\{x \in \cP(C_n) : \epsilon x_i \ge 1\}$ ($\epsilon \in \{\pm 1\}$, $i \in [n]$), each congruent to the unit cross-section pyramid $\{(x_0,\dots,x_{n-1}) : x_0 \ge 1,\; \sum_{j=0}^{n-1}|x_j| \le 2\}$.
+
+\subsection{Strict Signed Metric Axioms and Unbalanced Optimal Transport}
+\label{subsec:signed-axioms}
+
+\begin{definition}[Strict Type~$B_n$ and Boundary-Coherent Type~$D_n$ Signed Metrics]
+\label{def:signed-metrics}
+Let $n \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item A \emph{strict Type~$B_n$ signed metric} on $[n]$ is a triple of positive integer weights $\rho = (w_i;\, w_{ij}^-, w_{ij}^+)$ (with $w_{ij}^- = w_{ji}^- > 0$ and $w_{ij}^+ = w_{ji}^+ > 0$ for $i \neq j$, and $w_i > 0$) satisfying for all distinct $i, j, k \in [n]$:
+  \begin{align}
+    w_i &< w_j + w_{ij}^-, \qquad w_i < w_j + w_{ij}^+, \label{eq:bn-ax1}\\
+    2w_i &< w_{ij}^+ + w_{ij}^-, \label{eq:bn-ax2}\\
+    w_{ij}^- &< w_i + w_j, \qquad w_{ij}^+ < w_i + w_j, \label{eq:bn-ax3}\\
+    w_{ik}^- &< w_{ij}^- + w_{jk}^-, \quad w_{ik}^+ < w_{ij}^- + w_{jk}^+, \quad w_{ik}^- < w_{ij}^+ + w_{jk}^+. \label{eq:bn-ax4}
+  \end{align}
+  \item A \emph{boundary-coherent strict Type~$D_n$ signed metric} is a symmetric pair $(w_{ij}^-, w_{ij}^+)$ of positive integer weights obeying the signed triangle inequalities~\eqref{eq:bn-ax4} together with the \emph{corner-coherence inequalities}: for all $u, a, b, c \in [n]$ with $u \notin \{a, b, c\}$ and $b \neq c$, and all signs $\sigma_1, \sigma_2 \in \{\pm\}$,
+  \begin{equation}\label{eq:dn-corner}
+    w_{ub}^{\sigma_1} + w_{uc}^{\sigma_2} \;<\; w_{ua}^+ + w_{ua}^- + w_{bc}^{\sigma_1 \sigma_2}.
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+The corresponding polar \emph{signed Lipschitz polytopes} are
+\begin{align*}
+  \LIP_{B_n}(\rho) &\;:=\; \bigl\{f \in \RR^n : |f_i| \le w_i,\; |f_i - f_j| \le w_{ij}^-,\; |f_i + f_j| \le w_{ij}^+ \;\; (\forall i \neq j)\bigr\},\\
+  \LIP_{D_n}(\rho) &\;:=\; \bigl\{f \in \RR^n : |f_i - f_j| \le w_{ij}^-,\; |f_i + f_j| \le w_{ij}^+ \;\; (\forall i \neq j)\bigr\},
+\end{align*}
+and their polar duals are the signed fundamental polytopes $\KR_{B_n}(\rho)$ and $\KR_{D_n}(\rho)$. Notice that $w_i$ represents the cost of creating or destroying one unit of signed mass at site $i$ (short root $\pm e_i$), $w_{ij}^-$ represents the cost of transporting mass between $i$ and $j$ (root $\pm(e_i - e_j)$), and $w_{ij}^+$ represents the cost of creating or annihilating a matched pair at $i$ and $j$ (root $\pm(e_i + e_j)$). An \emph{unbalanced transport plan} $\pi$ is a finite nonnegative integer combination of flows $\alpha_r \ge 0$ along roots $r \in \Phi(B_n)$, with net supply $v(\pi) := \sum_r \alpha_r r \in \ZZ^n$ (subject to no zero-sum constraint) and cost $\mathrm{Cost}_\rho(\pi) := \sum_r \alpha_r c_\rho(r)$.
+
+\begin{proposition}[Unbalanced Transport Duality and Strict Root Extremality]
+\label{prop:unbalanced-ot}
+Let $\rho$ be a strict Type~$B_n$ signed metric.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Weak duality:} For every unbalanced transport plan $\pi$ and every $f \in \LIP_{B_n}(\rho) \cap \ZZ^n$, $\langle v(\pi), f \rangle \le \mathrm{Cost}_\rho(\pi)$.
+  \item \emph{Complementary slackness:} If every root $r$ with $\alpha_r > 0$ is active at $f$ ($\langle r, f \rangle = c_\rho(r)$), then $\langle v(\pi), f \rangle = \mathrm{Cost}_\rho(\pi)$.
+  \item \emph{Strict extremality:} All $2n^2$ normalized roots $\pm e_i / w_i$ and $\pm(e_i \pm e_j)/w_{ij}^\pm$ are extreme vertices of $\KR_{B_n}(\rho)$. Similarly, for any strict Type~$D_n$ signed metric, all $2n(n-1)$ normalized roots $\pm(e_i \pm e_j)/w_{ij}^\pm$ are extreme vertices of $\KR_{D_n}(\rho)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(i) and~(ii) follow directly by linearity: $\langle v(\pi), f \rangle = \sum_r \alpha_r \langle r, f \rangle \le \sum_r \alpha_r c_\rho(r) = \mathrm{Cost}_\rho(\pi)$, with equality whenever $\alpha_r > 0 \implies \langle r, f \rangle = c_\rho(r)$. For~(iii), axioms~\eqref{eq:bn-ax1}--\eqref{eq:bn-ax4} are the exact strict dominance inequalities preventing any normalized root from lying in the convex hull of other roots: \eqref{eq:bn-ax2} places $e_i / w_i$ strictly outside the segment joining $(e_i + e_j)/w_{ij}^+$ and $(e_i - e_j)/w_{ij}^-$, \eqref{eq:bn-ax3} places $(e_i \pm e_j)/w_{ij}^\pm$ strictly outside the segment joining $e_i/w_i$ and $\pm e_j/w_j$, and~\eqref{eq:bn-ax1}, \eqref{eq:bn-ax4} rule out all $2$-root triangular decompositions.
+\end{proof}
+
+\subsection{Orthant-Coherence, Boundary-Coherence, and Universal \texorpdfstring{$L_{D_n}$}{LDn}-Volume Conservation}
+\label{subsec:coherence-vol}
+
+A root $r$ is \emph{active} at $f \in \LIP_{B_n}(\rho)$ (resp.\ $\LIP_{D_n}(\rho)$) if $\langle r, f \rangle = c_\rho(r)$. Two roots $r_1, r_2$ have \emph{opposite sign at coordinate $k$} if $(r_1)_k (r_2)_k < 0$.
+
+\begin{theorem}[Orthant-Coherence for $B_n$ and Boundary-Coherence for $D_n$]
+\label{thm:coherence}
+Let $n \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Type~$B_n$ orthant-coherence and single-loop bound:} Let $\rho$ be a strict Type~$B_n$ signed metric and $f \in \LIP_{B_n}(\rho)$. Then no two active roots at $f$ have opposite sign in any coordinate $k \in [n]$, and at most one short root $\pm e_i$ can be active at $f$. Consequently, every facet of $\KR_{B_n}(\rho)$ lies inside a single closed orthant $\epsilon \in \{\pm 1\}^n$, and the corresponding $C_n$-roots (scaling short roots $\pm e_i \mapsto \pm 2e_i$) all lie on the facet hyperplane $\sum_{k=0}^{n-1} \epsilon_k x_k = 2$ of $\cP(C_n) = 2\diamond_n$.
+  \item \emph{Type~$D_n$ boundary-coherence digon dichotomy:} Let $\rho$ be a boundary-coherent strict Type~$D_n$ signed metric and $f \in \LIP_{D_n}(\rho)$. If two active roots of $\Phi(D_n)$ at $f$ have opposite sign in coordinate $k$, then they share their other coordinate $u \neq k$ with identical sign $s_u \in \{\pm 1\}$ (forming a \emph{coordinate digon} $\{s_u e_u + e_k,\, s_u e_u - e_k\}$); moreover, whenever such a digon is active at $f$, no root disjoint from $u$ and no root with coefficient $-s_u$ at $u$ can be active at $f$. Consequently, every facet of $\KR_{D_n}(\rho)$ lies either on a single orthant facet $\sum_k \epsilon_k x_k = 2$ or on a single coordinate facet $s_u x_u = 1$ of $\cP(D_n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), suppose $r_1, r_2$ are active at $f \in \LIP_{B_n}(\rho)$ with opposite sign at coordinate $k$. Adding $\langle r_1, f \rangle = c_\rho(r_1)$ and $\langle r_2, f \rangle = c_\rho(r_2)$ cancels $f_k$ identically:
+\begin{itemize}
+  \item If both are short roots ($+e_k, -e_k$), adding gives $0 = 2w_k > 0$, impossible.
+  \item If $r_1 = s_1 e_k$ and $r_2 = -s_1 e_k + s_2 e_j$ ($j \neq k$), adding gives $s_2 f_j = w_k + w_{kj}^\sigma$, so $w_j \ge s_2 f_j = w_k + w_{kj}^\sigma$, contradicting~\eqref{eq:bn-ax1} (with $i, j$ swapped).
+  \item If $r_1 = s_1 e_k + s_2 e_{o_1}$ and $r_2 = -s_1 e_k + s_3 e_{o_2}$ with $o_1 = o_2 = u$, then: if $s_2 = -s_3$, adding gives $0 = w_{ku}^+ + w_{ku}^- > 0$; if $s_2 = s_3$, adding gives $2 s_2 f_u = w_{ku}^+ + w_{ku}^-$, contradicting $2 s_2 f_u \le 2w_u < w_{ku}^+ + w_{ku}^-$ by~\eqref{eq:bn-ax2}.
+  \item If $o_1 \neq o_2$, adding gives $s_2 f_{o_1} + s_3 f_{o_2} = w_{k,o_1}^{\sigma_1} + w_{k,o_2}^{\sigma_2}$, whereas $f \in \LIP_{B_n}(\rho)$ bounds the left-hand side by $w_{o_1,o_2}^{\sigma_1\sigma_2}$, contradicting~\eqref{eq:bn-ax4}.
+\end{itemize}
+For the single-loop bound, if two distinct short roots $s_i e_i$ and $s_j e_j$ ($i \neq j$) are active at $f$, then $s_i f_i + s_j f_j = w_i + w_j$, contradicting $s_i f_i + s_j f_j \le w_{ij}^\sigma < w_i + w_j$ by~\eqref{eq:bn-ax3}. Finally, if every active root is orthant-coherent with sign vector $\epsilon \in \{\pm 1\}^n$, then each scaled $C_n$-root $\pm 2e_i$ or $\pm e_i \pm e_j$ satisfies $\sum_k \epsilon_k (r_{C_n})_k = 2$.
+
+For~(ii), the exact same long-root case analysis (using only~\eqref{eq:bn-ax4} and positivity of $w_{ku}^\pm$) shows that two active $D_n$-roots with opposite signs at $k$ cannot have $o_1 \neq o_2$ and cannot have $o_1 = o_2 = u$ with opposite signs at $u$; hence $o_1 = o_2 = u$ and $s_2 = s_3 =: s_u$, yielding $2s_u f_u = w_{uk}^+ + w_{uk}^-$. Now suppose another root $r_3 = s_b e_b + s_c e_c$ disjoint from $u$ ($b, c \neq u$, $b \neq c$) were active at $f$. Since $f \in \LIP_{D_n}(\rho)$ gives $s_u f_u - s_b f_b \le w_{ub}^{\sigma_1}$ and $s_u f_u - s_c f_c \le w_{uc}^{\sigma_2}$ (for the appropriate signs $\sigma_1 = -s_u s_b$, $\sigma_2 = -s_u s_c$), adding the two inequalities gives
+\[
+  w_{uk}^+ + w_{uk}^- - w_{bc}^{\sigma_1\sigma_2}
+  \;=\; 2s_u f_u - (s_b f_b + s_c f_c)
+  \;\le\; w_{ub}^{\sigma_1} + w_{uc}^{\sigma_2},
+\]
+contradicting corner-coherence~\eqref{eq:dn-corner}. Likewise, any active root $-s_u e_u + s_d e_d$ would have opposite sign at coordinate $u$ to both $s_u e_u + e_k$ and $s_u e_u - e_k$, forcing $d = k$ and $s_d = +1 = -1$ simultaneously by the first part of~(ii). Thus every active root has coefficient $s_u$ at coordinate $u$, placing the entire facet on the coordinate facet $s_u x_u = 1$ of $\cP(D_n)$.
+\end{proof}
+
+\begin{corollary}[Universal $L_{D_n}$-Weighted Volume Conservation]
+\label{cor:vol-conservation}
+For any generic strict Type~$B_n$ (resp.\ boundary-coherent strict Type~$D_n$) signed metric $\rho$, radial projection from the origin maps the simplicial facets of $\KR_{B_n}(\rho)$ (resp.\ $\KR_{D_n}(\rho)$) bijectively to a regular triangulation of $\partial \cP(C_n)$ (resp.\ $\partial \cP(D_n)$). Writing $c(F) \ge 1$ for the number of connected unbalanced components of the signed basis graph of facet $F$, Zaslavsky's bidirected determinant formula~\cite{Zaslavsky1982} gives $|\det(C_n|_F)| = 2^{c(F)}$ in $\ZZ^n$ (index $2^{c(F)-1}$ in $L_{D_n}$), and summing normalized $L_{D_n}$-volumes across all facets yields~\eqref{eq:vol-cons-intro}:
+\[
+  \sum_{F \in \cF(\KR_{B_n}(\rho))} 2^{c(F)-1} \;=\; 2^{2n-1},
+  \qquad
+  \sum_{F \in \cF(\KR_{D_n}(\rho))} 2^{c(F)-1} \;=\; 2^{n-1}(2^n - n).
+\]
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:coherence}, every facet $F$ lies inside a single boundary facet of $\cP(C_n)$ (resp.\ $\cP(D_n)$), so radial projection induces a triangulation of $\partial \cP(C_n)$ (resp.\ $\partial \cP(D_n)$) into $n$-simplices $\conv(\{0\} \cup F)$ with vertices in $L_{D_n}$. By Zaslavsky~\cite{Zaslavsky1982}, an $n \times n$ nonsingular root basis $M_F$ of $\Phi(C_n)$ decomposes into $c(F) \ge 1$ vertex-disjoint connected unbalanced unicyclic components (each either a tree with one doubled loop $\pm 2e_i$ or a tree with one odd cycle), and each component contributes determinant $\pm 2$, giving $|\det(M_F)| = 2^{c(F)}$ in $\ZZ^n$ and hence normalized $L_{D_n}$-volume $|\det(M_F)|/[\ZZ^n : L_{D_n}] = 2^{c(F)-1}$.
+
+The normalized $\ZZ^n$-volume of $\cP(C_n) = 2\diamond_n$ is $n!\,\Vol(2\diamond_n) = 2^n \cdot 2^n = 2^{2n}$, so its normalized $L_{D_n}$-volume is $2^{2n-1}$. Each of the $2n$ disjoint corner pyramids $\{x \in \cP(C_n) : \epsilon x_i \ge 1\}$ has height $1$ over a unit $(n-1)$-cross-polytope $\diamond_{n-1}$ of $(n-1)$-volume $2^{n-1}/(n-1)!$, hence normalized $\ZZ^n$-volume $2^{n-1}$. Subtracting all $2n$ corners gives the exact integer identity
+\[
+  2^{2n} - 2n \cdot 2^{n-1} \;=\; 2 \cdot 2^{n-1}(2^n - n),
+\]
+so $\cP(D_n)$ has normalized $L_{D_n}$-volume $2^{n-1}(2^n - n)$, establishing~\eqref{eq:vol-cons-intro}.
+\end{proof}
+
+\subsection{Exact All-\texorpdfstring{$n$}{n} Ehrhart \texorpdfstring{$h^*$}{h*}-Vectors in \texorpdfstring{$L_{D_n}$}{LDn}}
+\label{subsec:ehrhart-h}
+
+\begin{theorem}[Exact Ehrhart $h^*$-Vectors and Algebraic Identities]
+\label{thm:ehrhart-h}
+For every $n \ge 2$, the Ehrhart series of $\cP(C_n)$ and $\cP(D_n)$ with respect to the root lattice $L_{D_n}$ are
+\begin{align}
+  \sum_{k=0}^\infty |k\cP(C_n) \cap L_{D_n}|\, t^k
+  &\;=\; \frac{\sum_{j=0}^n \binom{2n}{2j} t^j}{(1 - t)^{n+1}}, \label{eq:ehrhart-cn}\\
+  \sum_{k=0}^\infty |k\cP(D_n) \cap L_{D_n}|\, t^k
+  &\;=\; \frac{1 + t^n + \sum_{j=1}^{n-1} \bigl(\binom{2n}{2j} - 2n\binom{n-2}{j-1}\bigr) t^j}{(1 - t)^{n+1}}. \label{eq:ehrhart-dn}
+\end{align}
+Setting $h_j^{(B_n)} := \binom{2n}{2j}$ and $h_j^{(D_n)} := \binom{2n}{2j} - 2n\binom{n-2}{j-1}$ ($1 \le j \le n-1$, $h_0^{(D_n)} = h_n^{(D_n)} = 1$), both sequences satisfy over $\NN$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Non-negativity: $2n\binom{n-2}{j-1} \le \binom{2n}{2j}$ for all $1 \le j \le n - 1$;
+  \item Dehn--Sommerville symmetry: $h_{n-j}^{(B_n)} = h_j^{(B_n)}$ and $h_{n-j}^{(D_n)} = h_j^{(D_n)}$ for all $0 \le j \le n$;
+  \item Exact vertex counts: $h_1^{(B_n)} + n = 2n^2$ and $h_1^{(D_n)} + n = 2n(n-1)$;
+  \item Exact facet sums: $\sum_{j=0}^n h_j^{(B_n)} = 2^{2n-1}$ and $\sum_{j=0}^n h_j^{(D_n)} = 2^{n-1}(2^n - n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+A lattice point $x \in \ZZ^n$ lies in $k\cP(C_n) \cap L_{D_n}$ if and only if $\|x\|_1 \le 2k$ and $\|x\|_1$ is even (since $\sum x_i \equiv \sum |x_i| \pmod 2$). Over $\ZZ^n$, the $1$-norm generating function is
+\[
+  \sum_{x \in \ZZ^n} z^{\|x\|_1} \;=\; \left(1 + 2\sum_{m=1}^\infty z^m\right)^n \;=\; \left(\frac{1 + z}{1 - z}\right)^n.
+\]
+Multiplying by $\frac{1}{1 - z^2}$ sums over all even-parity thresholds $2k - \|x\|_1 \in 2\NN$; extracting the even part $\frac{1}{2}(F(z) + F(-z))$ with $t = z^2$ gives
+\[
+  \sum_{k=0}^\infty |k\cP(C_n) \cap L_{D_n}|\, t^k
+  \;=\; \frac{1}{2(1 - t)}\left[\left(\frac{1 + z}{1 - z}\right)^n + \left(\frac{1 - z}{1 + z}\right)^n\right]
+  \;=\; \frac{\frac{1}{2}\bigl((1+z)^{2n} + (1-z)^{2n}\bigr)}{(1 - z^2)^{n+1}}
+  \;=\; \frac{\sum_{j=0}^n \binom{2n}{2j} t^j}{(1 - t)^{n+1}},
+\]
+proving~\eqref{eq:ehrhart-cn}.
+
+For $\cP(D_n) = \{x \in \cP(C_n) : \|x\|_\infty \le 1\}$, a point $x \in k\cP(C_n) \cap L_{D_n}$ fails to lie in $k\cP(D_n)$ if and only if $|x_i| \ge k + 1$ for some $i \in [n]$. Because $\|x\|_1 \le 2k$, at most one coordinate can satisfy $|x_i| \ge k + 1$, so the $2n$ overflow sets $O_{i,\epsilon}(k) := \{x \in k\cP(C_n) \cap L_{D_n} : \epsilon x_i \ge k + 1\}$ are pairwise disjoint. Writing $x_i = \epsilon(k + 1 + r)$ ($r \ge 0$) and letting $y \in \ZZ^{n-1}$ be the remaining $n - 1$ coordinates, the membership conditions $\|x\|_1 \le 2k$ and $\|x\|_1 \equiv 0 \pmod 2$ become $r + \|y\|_1 \le k - 1$ and $k - 1 - r - \|y\|_1 \in 2\NN$. Setting $2s = k - 1 - r - \|y\|_1$ ($s \ge 0$) parametrizes $k = 1 + r + 2s + \|y\|_1$ bijectively over $(r, s, y) \in \NN \times \NN \times \ZZ^{n-1}$, so the generating function of a single overflow cone is
+\begin{align*}
+  \sum_{k=1}^\infty |O_{i,\epsilon}(k)|\, t^k
+  &\;=\; t \cdot \frac{1}{1 - t} \cdot \frac{1}{1 - t^2} \sum_{y \in \ZZ^{n-1}} t^{\|y\|_1}
+   \;=\; \frac{t}{(1 - t)(1 - t^2)} \left(\frac{1 + t}{1 - t}\right)^{n-1}\\
+  &\;=\; \frac{t(1 + t)^{n-2}}{(1 - t)^{n+1}}
+   \;=\; \frac{\sum_{j=1}^{n-1} \binom{n-2}{j-1} t^j}{(1 - t)^{n+1}}.
+\end{align*}
+Subtracting all $2n$ disjoint overflow cones from~\eqref{eq:ehrhart-cn} yields~\eqref{eq:ehrhart-dn}.
+
+Now we verify properties~(i)--(iv) purely algebraically:
+\begin{itemize}
+  \item For~(i), Pascal's identity gives $2\binom{n-2}{j-1} \le \binom{n}{j}$ and $n \le \binom{n}{j}$ for $1 \le j \le n - 1$, while Vandermonde convolution gives $\binom{n}{j}^2 \le \binom{2n}{2j}$; hence $2n\binom{n-2}{j-1} \le n\binom{n}{j} \le \binom{n}{j}^2 \le \binom{2n}{2j}$.
+  \item For~(ii), $\binom{2n}{2(n-j)} = \binom{2n}{2j}$ and $\binom{n-2}{(n-j)-1} = \binom{n-2}{(n-2)-(j-1)} = \binom{n-2}{j-1}$.
+  \item For~(iii), $h_1^{(B_n)} + n = \binom{2n}{2} + n = n(2n-1) + n = 2n^2$, and $h_1^{(D_n)} + n = 2n^2 - 2n\binom{n-2}{0} = 2n(n-1)$.
+  \item For~(iv), $\sum_{j=0}^n \binom{2n}{2j} = 2^{2n-1}$, and subtracting $\sum_{j=1}^{n-1} 2n\binom{n-2}{j-1} = 2n \cdot 2^{n-2} = n \cdot 2^{n-1}$ gives $2^{2n-1} - n\cdot 2^{n-1} = 2^{n-1}(2^n - n)$. \qedhere
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+% SECTION 6: MONGE SUPERMODULAR UNIMODULARITY & BREAKDOWN AT n = 4, 6
+% ============================================================================
+\section{Monge Supermodular Unimodularity and Breakdown of \texorpdfstring{$f$}{f}-Vector Invariance}
+\label{sec:monge-breakdown}
+
+By Betke--McMullen~\cite{BetkeMcMullen1985} and Stanley~\cite{Stanley1980}, a regular boundary triangulation of $\cP(C_n)$ or $\cP(D_n)$ attains the Ehrhart $h^*$-vector~\eqref{eq:ehrhart-intro} as its simplicial $h$-vector if and only if every facet simplex is $L_{D_n}$-unimodular---that is, $c(F) = 1$ for every facet $F$ (no disconnected active basis with $c(F) \ge 2$). We now construct an explicit open cone of metrics achieving $c(F) = 1$ for every $n \ge 2$, and then prove that Gordon--Petrov $f$-vector invariance fails sharply at $n = 4$ (for wide $B_4$) and at $n = 6$ (for arbitrarily near-uniform $B_6$ and $D_6$).
+
+\subsection{Eliminating Disconnected Bases via the Monge Supermodular Cone}
+\label{subsec:monge-cone}
+
+By Theorem~\ref{thm:coherence}(i), any facet of $\KR_{B_n}(\rho)$ (or any orthant facet of $\KR_{D_n}(\rho)$) can be reflected into the nonnegative orthant $\RR_{\ge 0}^n$ by changing coordinate signs, where active long roots satisfy $f_u + f_v = w_{uv}$ (with $f_u + f_v \le w_{uv}$ for all $u \neq v$) and an active short root satisfies $f_a = w_a$ (with $f_i \le w_i$ for all $i$). A disconnected basis ($c(F) \ge 2$) contains at least two vertex-disjoint connected unbalanced components, each containing either a loop (active short root) or an active simple odd cycle. Because Theorem~\ref{thm:coherence}(i) already forbids two active loops, only two disconnected configurations remain: \emph{loop $+$ odd cycle} and \emph{two vertex-disjoint odd cycles}.
+
+\begin{lemma}[Loop-plus-Odd-Cycle Elimination]
+\label{lem:loop-odd-cycle}
+Let $w : [n] \times [n] \to \ZZ$ be symmetric with $w_{\min}^{\mathrm{long}} \le w_{uv} \le w_{\max}^{\mathrm{long}}$ for all $u \neq v$, and suppose $f : [n] \to \ZZ$ satisfies $f_u + f_v \le w_{uv}$ for all $u \neq v$. If $2w_{\max}^{\mathrm{long}} < 2w_{\min}^{\mathrm{short}} + w_{\min}^{\mathrm{long}}$, then $f$ cannot simultaneously admit a vertex $a$ with $f_a \ge w_{\min}^{\mathrm{short}}$ and a vertex-disjoint active simple odd cycle $C = (v_0, v_1, \dots, v_{2m})$ ($m \ge 1$, $f_{v_t} + f_{v_{t+1}} = w_{v_t, v_{t+1}}$).
+\end{lemma}
+
+\begin{proof}
+Summing the active edge equations around the odd cycle $C$ of length $L = 2m + 1$ gives
+\[
+  2\sum_{t=0}^{L-1} f_{v_t} \;=\; \sum_{t=0}^{L-1} w_{v_t, v_{t+1}} \;\ge\; L\, w_{\min}^{\mathrm{long}}.
+\]
+By finite pigeonhole on $\{0, \dots, L-1\}$, there exists $t$ with $2f_{v_t} \ge w_{\min}^{\mathrm{long}}$. Since $a \notin C$, feasibility on $\{a, v_t\}$ yields
+\[
+  2w_{\min}^{\mathrm{short}} + w_{\min}^{\mathrm{long}} \;\le\; 2f_a + 2f_{v_t} \;\le\; 2w_{a, v_t} \;\le\; 2w_{\max}^{\mathrm{long}},
+\]
+contradicting the hypothesis.
+\end{proof}
+
+\begin{lemma}[Monge Supermodular Nesting and Disjoint Odd-Cycle Contradiction]
+\label{lem:monge-nesting}
+Let $B, E \in \ZZ$ with $E > 0$, let $\tau : [n] \times [n] \to \ZZ$ be symmetric with $|4\tau_{uv}| < E$ for all $u, v$, and define $w_{uv} := B + E \cdot u v + \tau_{uv}$. Suppose $f : [n] \to \ZZ$ satisfies $f_u + f_v \le w_{uv}$ for all $u \neq v$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Strict nesting of disjoint active edges:} Any two vertex-disjoint active edges $\{u_1 < v_1\}$ and $\{u_2 < v_2\}$ (so $f_{u_1}+f_{v_1}=w_{u_1 v_1}$ and $f_{u_2}+f_{v_2}=w_{u_2 v_2}$) are strictly nested: either $u_1 < u_2 < v_2 < v_1$ or $u_2 < u_1 < v_1 < v_2$.
+  \item \emph{No disjoint odd cycles:} There do not exist two vertex-disjoint active simple odd cycles $C_1, C_2$ at $f$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), adding the two active equalities and subtracting the feasibility inequalities on the cross-pairs $(u_1, u_2)$, $(v_1, v_2)$ gives
+\[
+  E(u_1 v_1 + u_2 v_2 - u_1 u_2 - v_1 v_2) \;+\; (\tau_{u_1 v_1} + \tau_{u_2 v_2} - \tau_{u_1 u_2} - \tau_{v_1 v_2}) \;\le\; 0.
+\]
+Because $|4\tau| < E$, the four perturbation terms sum to strictly more than $-E$; hence the integer factor satisfies
+\[
+  (u_1 - v_2)(v_1 - u_2) \;=\; u_1 v_1 + u_2 v_2 - u_1 u_2 - v_1 v_2 \;\le\; 0.
+\]
+Using the other cross-pairs $(u_1, v_2)$ and $(v_1, u_2)$ identically gives
+\[
+  (u_1 - u_2)(v_1 - v_2) \;=\; u_1 v_1 + u_2 v_2 - u_1 v_2 - v_1 u_2 \;\le\; 0.
+\]
+Since the four vertices are pairwise distinct, $(u_1 - u_2)(v_1 - v_2) < 0$; if $u_1 < u_2$ then $v_2 < v_1$, and if $u_2 < u_1$ then $v_1 < v_2$, proving strict nesting.
+
+For~(ii), suppose $C_1, C_2$ are vertex-disjoint active odd cycles. Without loss of generality, $m_1 := \min(C_1) < m_2 := \min(C_2)$, and let $M_2 := \max(C_2) > m_2$. Pick an edge $\{m_2, q\}$ of $C_2$ incident to $m_2$ ($m_2 < q \le M_2$) and an edge $\{p, M_2\}$ of $C_2$ incident to $M_2$ ($m_2 \le p < M_2$). By~(i), every edge $\{u, v\}$ of $C_1$ is strictly nested with both $\{m_2, q\}$ and $\{p, M_2\}$:
+\begin{itemize}
+  \item If $u < m_2$, then $\min(u,v) \le u < m_2 \le p$; strict nesting with $\{p, M_2\}$ therefore forces $\max(u,v) > M_2$, and since $u < m_2 < M_2$ we must have $v > M_2$.
+  \item If $u > M_2$, then $\max(u,v) \ge u > M_2 \ge q$; strict nesting with $\{m_2, q\}$ therefore forces $\min(u,v) < m_2$, and since $u > M_2 > m_2$ we must have $v < m_2$.
+\end{itemize}
+Starting at the vertex $m_1 < m_2$ and walking around $C_1$, induction on step $s \ge 0$ shows that every even step lands in $\{x < m_2\}$ and every odd step lands in $\{x > M_2\}$. Since $C_1$ has odd length $2m + 1$, step $2m + 1$ returns to $m_1$, forcing $m_1 > M_2 > m_2 > m_1$, a contradiction.
+\end{proof}
+
+\begin{theorem}[All-$n$ Monge Supermodular Unimodularity]
+\label{thm:monge-all-n}
+For every $n \ge 2$, every integer $E > 0$, $B_0 := 4n^2 E + 4E$, and arbitrary symmetric integer tie-breaks $\tau_i, \tau_{ij}^-, \tau_{ij}^+$ satisfying $|4\tau| < E$, the signed weight tuple
+\begin{equation}\label{eq:monge-family}
+  w_i \;=\; 3B_0 + \tau_i,
+  \qquad
+  w_{ij}^- \;=\; 4B_0 + E\cdot ij + \tau_{ij}^-,
+  \qquad
+  w_{ij}^+ \;=\; 4B_0 + E\cdot ij + \tau_{ij}^+
+  \qquad (0 \le i < j < n)
+\end{equation}
+defines both a strict Type~$B_n$ signed metric and (restricting to $w_{ij}^\pm$) a boundary-coherent strict Type~$D_n$ signed metric. Moreover, every facet of $\KR_{B_n}(\rho)$ and $\KR_{D_n}(\rho)$ is $L_{D_n}$-unimodular ($c(F) = 1$), and for generic tie-breaks both polytopes attain the exact Ehrhart $h$-vectors~\eqref{eq:ehrhart-intro} for all $n \ge 2$.
+\end{theorem}
+
+\begin{proof}
+Put $S := E n^2$, so $B_0 = 4S + 4E$ and $0 \le E\cdot ij \le S$ for all $i, j \in [n]$. Using $|\tau| < E$, all axioms of Definition~\ref{def:signed-metrics} hold with strict margin: $w_i \le 3B_0 + E < 7B_0 - 2E \le w_j + w_{ij}^\pm$; $2w_i \le 6B_0 + 2E < 8B_0 - 2E \le w_{ij}^+ + w_{ij}^-$; $w_{ij}^\pm \le 4B_0 + S + E < 6B_0 - 2E \le w_i + w_j$ (since $2B_0 = 8S + 8E > S + 3E$); signed triangle inequalities~\eqref{eq:bn-ax4} hold since $4B_0 + S + E < 8B_0 - 2E$; and corner-coherence~\eqref{eq:dn-corner} holds since $2(4B_0 + S + E) = 8B_0 + 2S + 2E < 12B_0 - 3E$. Furthermore, with $w_{\min}^{\mathrm{short}} = 3B_0 - E$, $w_{\min}^{\mathrm{long}} = 4B_0 - E$, and $w_{\max}^{\mathrm{long}} = 4B_0 + S + E$, the loop-plus-odd-cycle threshold of Lemma~\ref{lem:loop-odd-cycle} holds:
+\[
+  2w_{\max}^{\mathrm{long}} \;=\; 8B_0 + 2S + 2E \;<\; 10B_0 - 3E \;=\; 2w_{\min}^{\mathrm{short}} + w_{\min}^{\mathrm{long}},
+\]
+since $2B_0 = 8S + 8E > 2S + 5E$.
+For any facet $F$ of $\KR_{B_n}(\rho)$ or any orthant facet of $\KR_{D_n}(\rho)$, reflecting into $\RR_{\ge 0}^n$ preserves $w_{ij}^\pm = 4B_0 + E\cdot ij + \tau_{ij}^\pm$ identically, so Theorem~\ref{thm:coherence}(i), Lemma~\ref{lem:loop-odd-cycle}, and Lemma~\ref{lem:monge-nesting} eliminate loop$+$loop, loop$+$odd-cycle, and odd-cycle$+$odd-cycle bases alike, forcing $c(F) = 1$. On any coordinate-facet $s_u x_u = 1$ of $\KR_{D_n}(\rho)$, every active root is incident to $u$, so the active graph is connected (a spanning tree on $[n]$ plus one extra edge forming a digon at $u$, hence $c(F) = 1$ automatically). Therefore every facet simplex is $L_{D_n}$-unimodular, and by Betke--McMullen~\cite{BetkeMcMullen1985} and Stanley~\cite{Stanley1980} its $h$-vector equals the Ehrhart $h^*$-vector~\eqref{eq:ehrhart-intro}.
+\end{proof}
+
+\subsection{Sharp Breakdown of Gordon--Petrov \texorpdfstring{$f$}{f}-Vector Invariance at \texorpdfstring{$n = 4$}{n = 4} and \texorpdfstring{$n = 6$}{n = 6}}
+\label{subsec:f-breakdown}
+
+For Type~$A_{n-1}$, Gordon and Petrov~\cite{GordonPetrov2017} proved that every generic metric yields the exact same $f$-vector because the incidence matrix of $\Phi(A_{n-1})$ is totally unimodular. In Types $B_n$ and $D_n$, total unimodularity fails precisely when a facet basis splits into $c(F) \ge 2$ unbalanced components. Since an unbalanced odd cycle needs at least $3$ vertices and two loops are forbidden:
+\begin{itemize}
+  \item For $n \in \{2, 3\}$, no basis can have $c(F) \ge 2$, so generic $f$-vector invariance holds unconditionally for $B_2, D_2, B_3, D_3$.
+  \item For $n \in \{4, 5\}$, two disjoint odd cycles require at least $6$ vertices, so Type~$D_4$ and Type~$D_5$ (which have no short roots) and threshold-bounded Type~$B_4, B_5$ remain $L_{D_n}$-unimodular and $f$-vector invariant; only a loop$+$triangle basis ($1 + 3 = 4$ vertices) can break invariance in wide Type~$B_4$.
+  \item Starting at $n = 6$, two disjoint triangles $K_3 \sqcup K_3$ fit inside $[6]$, breaking $f$-vector invariance in both $B_6$ and $D_6$ even arbitrarily close to the uniform metric.
+\end{itemize}
+
+\begin{theorem}[Sharp Index-$2$ Breakdowns at $n = 4$ and $n = 6$]
+\label{thm:n4-n6-breakdown}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Wide Type~$B_4$ ($n = 4$):} Define $w_0 = 7$, $w_1 = w_2 = w_3 = 10$, $w_{0j}^\pm = 14$ ($1 \le j \le 3$), and $w_{ij}^\pm = 12$ ($1 \le i < j \le 3$). This weight tuple is a strict Type~$B_4$ signed metric. For every $\epsilon \in \{\pm 1\}^4$ (all $16$ orthants), the point $f_\epsilon = (7\epsilon_0, 6\epsilon_1, 6\epsilon_2, 6\epsilon_3)$ is an isolated extreme vertex of $\LIP_{B_4}(\rho)$ with exact active root set $\{\epsilon_0 e_0,\, \epsilon_1 e_1 + \epsilon_2 e_2,\, \epsilon_1 e_1 + \epsilon_3 e_3,\, \epsilon_2 e_2 + \epsilon_3 e_3\}$, whose $C_4$-determinant is $2 \cdot (-2) = -4$ (index $2$ in $L_{D_4}$), while every non-active inequality holds with strict slack at least $1$. Under any sufficiently small generic perturbation, all $16$ index-$2$ facets persist, reducing $f_3(\KR_{B_4})$ from $128$ to $112$ ($96\cdot 1 + 16\cdot 2 = 128$).
+  \item \emph{Arbitrarily near-uniform $B_6$ and $D_6$ ($n = 6$):} For every integer $M \ge 2$, define $w_i = 3M$ ($0 \le i \le 5$), $w_{ij}^\pm = 4M$ if $\{i,j\} \subset \{0,1,2\}$ or $\{i,j\} \subset \{3,4,5\}$, and $w_{ij}^\pm = 4M + 1$ across the cut $\{0,1,2\} \times \{3,4,5\}$ (long-root weight ratio $1 + \frac{1}{4M} \to 1$ as $M \to \infty$). This defines both a strict Type~$B_6$ signed metric and a boundary-coherent strict Type~$D_6$ signed metric. For every orthant $\epsilon \in \{\pm 1\}^6$ (all $64$ orthants), $f_\epsilon = 2M\epsilon$ is an isolated extreme vertex of both $\LIP_{B_6}(\rho)$ and $\LIP_{D_6}(\rho)$ whose exact active root set is the disjoint double-triangle $K_3 \sqcup K_3$ in orthant $\epsilon$ with determinant $(-2)(-2) = +4$ (index $2$ in $L_{D_6}$), while every short root has strict slack $M \ge 2$ and every cross-cut edge has strict slack $1$. Under any sufficiently small generic perturbation, all $64$ index-$2$ facets persist, reducing $f_5(\KR_{B_6})$ from $2{,}048$ to $1{,}984$ ($1{,}920\cdot 1 + 64\cdot 2 = 2{,}048$) and $f_5(\KR_{D_6})$ from $1{,}856$ to $1{,}792$ ($1{,}728\cdot 1 + 64\cdot 2 = 1{,}856$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), all strict Type~$B_4$ axioms~\eqref{eq:bn-ax1}--\eqref{eq:bn-ax4} hold with positive margins: $7 < 10 + 14$, $10 < 7 + 14$, $10 < 10 + 12$; $14 < 28$, $20 < 24$; $14 < 7 + 10 = 17$, $12 < 10 + 10 = 20$; and $14 < 14 + 12$, $12 < 14 + 14$, $12 < 12 + 12$. By sign symmetry, take $\epsilon = (+1,+1,+1,+1)$, so $f = (7, 6, 6, 6)$. Then $f_0 = 7 = w_0$ and $f_i + f_j = 12 = w_{ij}^+$ for $1 \le i < j \le 3$ (the four active roots), while every non-active inequality is strictly satisfied: $f_i = 6 < 10 = w_i$ ($i \ge 1$), $f_0 + f_j = 13 < 14 = w_{0j}^+$ ($j \ge 1$), $|f_0 - f_j| = 1 < 14$, and $|f_i - f_j| = 0 < 12$. The $C_4$-matrix of the four active roots is block-diagonal with blocks $(2)$ and $\bigl(\begin{smallmatrix}1&1&0\\1&0&1\\0&1&1\end{smallmatrix}\bigr)$, whose determinant is $2 \cdot (-2) = -4$. Because the active system is nonsingular and every non-active constraint has slack $\ge 1$, the unique solution $f_\epsilon$ remains an isolated extreme vertex under any generic perturbation of amplitude $< 1/8$.
+
+For~(ii), fix $M \ge 2$. Every axiom of Definition~\ref{def:signed-metrics} holds with slack at least $1$: $3M < 7M$, $6M < 8M$, $4M + 1 < 6M$ (since $2M \ge 4 > 1$), $4M + 1 < 8M$, and corner-coherence $2(4M + 1) = 8M + 2 < 12M$ (since $4M \ge 8 > 2$). For any $\epsilon \in \{\pm 1\}^6$ and $f_\epsilon = 2M\epsilon$, the six intra-block roots $\epsilon_i e_i + \epsilon_j e_j$ within $\{0,1,2\}$ and $\{3,4,5\}$ achieve exact equality $2M + 2M = 4M$, while:
+\begin{itemize}
+  \item every short root satisfies $|\pm (f_\epsilon)_i| = 2M < 3M = w_i$ (slack $M \ge 2$);
+  \item every cross-block root in orthant $\epsilon$ satisfies $2M + 2M = 4M < 4M + 1$ (slack $1$);
+  \item every long root with at least one sign opposite to $\epsilon$ evaluates to $0$ or $-4M < 4M$ (slack $\ge 4M \ge 8$).
+\end{itemize}
+The active matrix is block-diagonal with two $K_3$ blocks of determinant $-2$, giving $\det = (-2)(-2) = +4$. Since all $64$ vertices $f_\epsilon$ are nonsingular and strictly isolated with slack $\ge 1$, every sufficiently small generic perturbation preserves all $64$ index-$2$ facets. By Corollary~\ref{cor:vol-conservation}, each index-$2$ facet absorbs $2$ units of normalized $L_{D_6}$-volume (reducing the facet count by $1$ relative to the unimodular baseline), giving $f_5(\KR_{B_6}) = 2{,}048 - 64 = 1{,}984$ and $f_5(\KR_{D_6}) = 1{,}856 - 64 = 1{,}792$ (verified directly by convex-hull computation in Section~\ref{sec:open}).
+\end{proof}
+
+Table~\ref{tab:bd-census} summarizes the exact $f$-vectors, $h$-vectors, determinant distributions, and $L_{D_n}$-volume conservation across $n = 2, \dots, 6$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $f$-vectors, $h$-vectors, and weighted $L_{D_n}$-volume conservation for signed fundamental polytopes of Types $B_n$ and $D_n$ for $n = 2, \dots, 6$ (Theorems~\ref{thm:ehrhart-h}, \ref{thm:monge-all-n}, and~\ref{thm:n4-n6-breakdown}).}
+\label{tab:bd-census}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+$n$ & Regime & $B_n$ $f$-Vector ($f_0 = 2n^2$) & $B_n$ $h$-Vector / $\sum 2^{c-1}$ & $D_n$ $f$-Vector ($f_0 = 2n(n{-}1)$) & $D_n$ $h$-Vector / $\sum 2^{c-1}$ \\
+\midrule
+$2$ & All strict & $(8, 8)$ & $(1, 6, 1)$ ($f_1 = 8$) & $(4, 4)$ & $(1, 2, 1)$ ($f_1 = 4$) \\
+$3$ & All strict & $(18, 48, 32)$ & $(1, 15, 15, 1)$ ($f_2 = 32$) & $(12, 30, 20)$ & $(1, 9, 9, 1)$ ($f_2 = 20$) \\
+$4$ & Monge unimod. & $(32, 160, 256, 128)$ & $(1, 28, 70, 28, 1)$ ($f_3 = 128$) & $(24, 120, 192, 96)$ & $(1, 20, 54, 20, 1)$ ($f_3 = 96$) \\
+$4$ & Wide loop+$K_3$ & $f_0 = 32,\; f_3 = 112 < 128$ & $\{2:96,\, 4:16\} \Rightarrow 128$ & $(24, 120, 192, 96)$ & Unimodular (no loops) \\
+$5$ & Monge unimod. & $(50, 400, 1120, 1280, 512)$ & $(1, 45, 210, 210, 45, 1)$ & $(40, 330, 940, 1080, 432)$ & $(1, 35, 180, 180, 35, 1)$ \\
+$6$ & Monge unimod. & $(72, 840, 3584, 6912, 6144, 2048)$ & $(1, 66, 495, 924, 495, 66, 1)$ & $(60, 732, 3200, 6240, 5568, 1856)$ & $(1, 54, 447, 852, 447, 54, 1)$ \\
+$6$ & Near-unif.\ $K_3\sqcup K_3$ & $f_0 = 72,\; f_5 = 1984 < 2048$ & $\{2:1920,\, 4:64\} \Rightarrow 2048$ & $f_0 = 60,\; f_5 = 1792 < 1856$ & $\{2:1728,\, 4:64\} \Rightarrow 1856$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\FloatBarrier
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND VERIFICATION NOTE
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open}
+
+Three natural questions remain open from the results developed here:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Closing the Vershik Problem~1.2 growth band.} Narrow the gap between the Euclidean lower bound $\log_2 V_g^{\mathrm{Eucl}}(n) \ge \frac{1}{2}n^2\log_2 n - O(n^2)$ (Theorem~\ref{thm:main-growth}) and Gordon--Petrov's upper bound $O(n^3 \log n)$~\cite{GordonPetrov2017}: can $k \ge 3$ alternating cycle admissibility inequalities encode $\Theta(n^3)$ independent bits inside generic (or Euclidean) metrics, or is $\log_2 V_g(n) = \Theta(n^2 \log n)$?
+  \item \emph{Remaining $n = 5$ poset relation and $\ell_p^2$ separation.} Decide whether $\cC_{\CAT(0)}^{\mathrm{unlab}}(5) \subseteq \cC_{\CUT}^{\mathrm{unlab}}(5)$ (our $\CAT(0)_5 \setminus \ell_2(5)$ witness $\cB_5$ lies in $\CUT_5$), and determine whether every pair of distinct exponents $1 < p_1 < p_2 < \infty$ can be separated by the unlabeled combinatorial type of $R_{X,\rho}$ on finite subsets $X \subset \ell_p^2$.
+  \item \emph{Signed type-fan enumeration and non-unimodular density.} Enumerate the labeled and Weyl-group-unlabeled generic combinatorial types of $\KR_{B_n}(\rho)$ and $\KR_{D_n}(\rho)$ for $n = 3, 4, 5$, and determine the asymptotic fraction of non-unimodular chambers ($c(F) \ge 2$) for $n \ge 6$.
+\end{enumerate}
+
+\paragraph{Computational and formalization note.}
+All finitary algebraic theorems in Sections~\ref{sec:growth}--\ref{sec:monge-breakdown}---including the integer Schoenberg margin, four-cycle separation, the dyadic injection and exact integer growth inequalities~\eqref{eq:exact-int-growth-intro}, all $n = 5$ metric-poset separations and obstructions, the algebraic sign reversal of $X(p)$, unbalanced transport duality, orthant- and boundary-coherence, the Monge supermodular unimodularity theorem, the algebraic $h$-vector identities, and the $n = 4, 6$ non-unimodular witnesses---have been independently machine-checked in standalone Lean~4 proof scripts without external mathematical libraries. All $f$-vectors and facet profiles in Tables~\ref{tab:vershik-n5-poset} and~\ref{tab:bd-census} (and the real $\ell_p^2$ hull evaluations in Table~\ref{tab:six-point-lp}) were verified directly by exact rational and convex-hull computations.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\small
+
+\bibitem{Ardila2011}
+F.~Ardila, M.~Beck, S.~Ho\c{s}ten, J.~Pfeifle, and K.~Seashore,
+\newblock \emph{Root polytopes and growth series of root lattices},
+\newblock SIAM J.\ Discrete Math.\ \textbf{25} (2011), no.~1, 360--378.
+
+\bibitem{BergNikolaev2008}
+I.~D.~Berg and I.~G.~Nikolaev,
+\newblock \emph{Quasilinearization and curvature of Aleksandrov spaces},
+\newblock Geom.\ Dedicata \textbf{133} (2008), 195--218.
+
+\bibitem{BetkeMcMullen1985}
+U.~Betke and P.~McMullen,
+\newblock \emph{Lattice points in lattice polytopes},
+\newblock Monatsh.\ Math.\ \textbf{99} (1985), 253--265.
+
+\bibitem{BridsonHaefliger1999}
+M.~R.~Bridson and A.~Haefliger,
+\newblock \emph{Metric Spaces of Non-Positive Curvature},
+\newblock Grundlehren der mathematischen Wissenschaften, vol.~319, Springer-Verlag, Berlin, 1999.
+
+\bibitem{Buneman1974}
+P.~Buneman,
+\newblock \emph{A note on the metric properties of trees},
+\newblock J.\ Combin.\ Theory Ser.\ B \textbf{17} (1974), 48--50.
+
+\bibitem{Delucchi2026}
+E.~Delucchi, L.~K\"uhne, and L.~M\"uhlherr,
+\newblock \emph{Combinatorial invariants of finite metric spaces and the Wasserstein arrangement},
+\newblock Preprint, arXiv:2408.15584v4, 2026.
+
+\bibitem{DezaLaurent1997}
+M.~M.~Deza and M.~Laurent,
+\newblock \emph{Geometry of Cuts and Metrics},
+\newblock Algorithms and Combinatorics, vol.~15, Springer-Verlag, Berlin, 1997.
+
+\bibitem{GordonPetrov2017}
+J.~Gordon and F.~Petrov,
+\newblock \emph{Combinatorics of the Lipschitz polytope},
+\newblock Arnold Math.\ J.\ \textbf{3} (2017), no.~2, 205--218.
+
+\bibitem{Reshetnyak1968}
+Yu.~G.~Reshetnyak,
+\newblock \emph{Non-expansive maps in a space of curvature no greater than $K$},
+\newblock Sibirsk.\ Mat.\ Zh.\ \textbf{9} (1968), 918--927.
+
+\bibitem{Schoenberg1938}
+I.~J.~Schoenberg,
+\newblock \emph{Metric spaces and positive definite functions},
+\newblock Trans.\ Amer.\ Math.\ Soc.\ \textbf{44} (1938), no.~3, 522--536.
+
+\bibitem{Stanley1980}
+R.~P.~Stanley,
+\newblock \emph{Decompositions of rational convex polytopes},
+\newblock Ann.\ Discrete Math.\ \textbf{6} (1980), 333--342.
+
+\bibitem{Vershik2013}
+A.~M.~Vershik,
+\newblock \emph{Long history of the Monge--Kantorovich transportation problem},
+\newblock Math.\ Intelligencer \textbf{35} (2013), no.~4, 1--9.
+
+\bibitem{Vershik2015}
+A.~M.~Vershik,
+\newblock \emph{Classification of finite metric spaces and combinatorics of convex polytopes},
+\newblock Arnold Math.\ J.\ \textbf{1} (2015), no.~1, 75--81.
+
+\bibitem{Zaslavsky1982}
+T.~Zaslavsky,
+\newblock \emph{Signed graphs},
+\newblock Discrete Appl.\ Math.\ \textbf{4} (1982), no.~1, 47--74.
+
+\end{thebibliography}
+
+\end{document}

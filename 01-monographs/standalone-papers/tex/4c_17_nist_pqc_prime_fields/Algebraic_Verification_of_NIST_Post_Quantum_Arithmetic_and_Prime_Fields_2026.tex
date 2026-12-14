@@ -1,0 +1,1430 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=2.0cm, right=2.0cm, top=2.0cm, bottom=2.05cm, headheight=22pt]{geometry}
+
+% --- Core Mathematics ---
+\usepackage{amsmath, amsthm}
+\setcounter{MaxMatrixCols}{16}
+
+% --- Typography (Clean AMS Journal Style, 11pt) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.88,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale=0.86,
+    BoldFont=lmmono10-regular.otf,
+    ItalicFont=lmmono10-regular.otf,
+    BoldItalicFont=lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}
+  \AtBeginDocument{%
+    \renewcommand{\Box}{\mathord{\mdlgwhtsquare}}%
+    \providecommand{\square}{\mathord{\mdlgwhtsquare}}%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.88]{helvet}
+  \usepackage[scaled=0.86]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{1.02}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.08em}
+\emergencystretch=2.2em
+\widowpenalty=10000
+\clubpenalty=10000
+
+% --- Float Discipline ---
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+% --- Tables, Colors, Lists, Headers, Graphics ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{0.10\textheight}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+% --- Restrained Monochrome / Navy / Slate Academic Palette ---
+\definecolor{NavyDark}{HTML}{10253F}
+\definecolor{NavyMid}{HTML}{1F466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{C4D2E0}
+\definecolor{SlateText}{HTML}{4A5866}
+\definecolor{SlateRule}{HTML}{D5DCE3}
+\definecolor{TealDark}{HTML}{1D5B57}
+\definecolor{TealTint}{HTML}{F0F6F5}
+\definecolor{MutedGold}{HTML}{8E6B28}
+\definecolor{MutedCrimson}{HTML}{842828}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Algebraic Verification of NIST Post-Quantum Arithmetic, STARK Prime Fields, and Branch-Free Kernels},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Post-Quantum Cryptography, NIST FIPS 203, FIPS 204, FIPS 205, FN-DSA, HQC, STARK Prime Fields, FRI Folding, Constant-Time Arithmetic, SMT Translation Validation}
+}
+
+% --- Captions ---
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Clean AMS-Style Section Headings ---
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{NavyDark}}
+  {\thesection.}{0.55em}{}
+  [\vspace{-0.35em}{\color{NavyBorder}\rule{\textwidth}{0.55pt}}]
+\titlespacing*{\section}{0pt}{1.25em plus 0.30em minus 0.15em}{0.48em}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{NavyMid}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.90em plus 0.20em minus 0.12em}{0.28em}
+
+% --- Running Headers & Footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText}NIST Post-Quantum Arithmetic and Prime Fields}
+\fancyhead[R]{\footnotesize\itshape\color{SlateText}\rightmark}
+\fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Standard AMS Theorem Environments ---
+\newcounter{thm}[section]
+\numberwithin{thm}{section}
+\renewcommand{\thethm}{\thesection.\arabic{thm}}
+\newtheorem{theorem}[thm]{Theorem}
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\newtheorem{example}[thm]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+% --- Mathematical Macros ---
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\NTT}{NTT}
+\DeclareMathOperator{\INTT}{INTT}
+\DeclareMathOperator{\BaseMul}{BaseMul}
+\DeclareMathOperator{\Compress}{Compress}
+\DeclareMathOperator{\Decompress}{Decompress}
+\DeclareMathOperator{\PowerTwoRound}{Power2Round}
+\DeclareMathOperator{\Decompose}{Decompose}
+\DeclareMathOperator{\HighBits}{HighBits}
+\DeclareMathOperator{\LowBits}{LowBits}
+\DeclareMathOperator{\MakeHint}{MakeHint}
+\DeclareMathOperator{\UseHint}{UseHint}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\brv}{brv}
+\DeclareMathOperator{\Fold}{Fold}
+\DeclareMathOperator{\ord}{ord}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\Mat}{\operatorname{Mat}}
+
+\setlist[itemize]{leftmargin=1.55em, itemsep=0.14em, topsep=0.20em, before=\nopagebreak}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=0.16em, topsep=0.22em, before=\nopagebreak}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark} Algebraic Verification of NIST Post-Quantum Arithmetic,\\[2pt]
+  STARK Prime Fields, and Branch-Free Kernels\par}
+  \vspace{0.65em}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{0.2em}
+  {\small\itshape\color{SlateText} Independent Researcher, Prague, Czech Republic\par}
+  \vspace{0.15em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.45em}
+\noindent{\color{NavyBorder}\rule{\textwidth}{0.55pt}}
+\vspace{0.35em}
+
+\begin{abstract}
+\noindent
+Exact algebraic verification of the finite-ring arithmetic underlying the NIST post-quantum cryptographic standards---FIPS~203 (\textsf{ML-KEM}), FIPS~204 (\textsf{ML-DSA}), FIPS~205 (\textsf{SLH-DSA}), forthcoming FIPS~206 (\textsf{FN-DSA} / Falcon Round-3), and \textsf{HQC}---and modern STARK prime fields is complicated by subtle integer boundary regimes, including centered compression thresholds, the $q-1$ modular wraparound interval of FIPS~204 $\Decompose$, signed and unsigned Montgomery overflow intervals, high-order NTT roots at $64$ bits, and bit-vector division timeouts during SMT translation validation. We establish a unified, self-contained collection of exact integer and finite-ring proofs covering all five NIST-selected post-quantum schemes, linear Core-SVP parameter arithmetic, four word-aligned $31$- and $64$-bit STARK prime fields (Goldilocks, BabyBear, KoalaBear, and Mersenne31 with Circle STARK group closure), and the universal algebraic FRI $2$-to-$1$ folding identity over any commutative ring in which $2$ is invertible.
+
+Four elementary integer proof techniques carry the entire development without invoking external mathematical libraries, floating-point arithmetic, or classical choice axioms: existential congruence algebra with B\'ezout cancellation, structural $B$-step binary Euclidean division ($B = 24$ for $23$-bit \textsf{ML-DSA} moduli), depth-$8$ balanced binary-tree trial division proving primality of all three \textsf{HQC} extension degrees $\{17669, 35851, 57637\}$ alongside explicit primitivity witnesses establishing irreducibility of $(X^n - 1)/(X - 1)$ over $\FF_2$, and $k$-step squaring-chain witnesses discharging $2^{32}$-nd, $2^{27}$-th, and $2^{24}$-th primitive NTT roots. We further compare \textsf{HQC} specification v5.0 against \textsf{HQC} specification v5.1, corroborate the algebraic core against more than $110{,}000$ independent exact-integer differential vectors, and resolve SMT solver timeouts on modular translation validation by replacing bit-vector remainder operators with explicit division-free quotient witnesses across $15$ branch-free, division-free x86-64 arithmetic kernels ($153$ total instructions, $45$ unsatisfiable Z3 queries in $69.17\,\mathrm{s}$, and $186{,}494$ matching cross-target executions). Explicit scope boundaries separating algebraic correctness and honest-execution completeness from security reductions, probabilistic decryption-failure bounds, and compiler trust are documented throughout.
+\end{abstract}
+
+\noindent{\footnotesize\color{SlateText}\textbf{MSC 2020:} Primary 94A60, 68V20; Secondary 11T71, 11Y11, 94B05.\quad
+\textbf{Keywords:} NIST FIPS~203, FIPS~204, FIPS~205, FN-DSA, HQC, Montgomery reduction, Barrett reduction, NTT/CRT, Goldilocks, BabyBear, KoalaBear, Mersenne31, FRI folding, SMT translation validation, constant-time arithmetic.\par}
+\vspace{0.35em}
+\noindent{\color{NavyBorder}\rule{\textwidth}{0.55pt}}
+\vspace{0.4em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The global migration to post-quantum public-key cryptography centers on three published NIST Federal Information Processing Standards---FIPS~203 (\textsf{ML-KEM})~\cite{FIPS203}, FIPS~204 (\textsf{ML-DSA})~\cite{FIPS204}, and FIPS~205 (\textsf{SLH-DSA})~\cite{FIPS205}---joined by the forthcoming FIPS~206 (\textsf{FN-DSA}, whose parameters are taken from the Falcon Round-3 specification~\cite{FalconSpec}, as no public FIPS~206 draft exists as of December~2026) and the code-based key encapsulation mechanism \textsf{HQC}, selected by NIST in March~2025 for standardization~\cite{HQCSpec,NISTHQC2025}. In parallel, hash-based interactive oracle proofs of proximity (FRI~\cite{BBHR2018}) and polynomial commitment backends~\cite{Plonky3,CircleSTARK2024} rely on the same family of modular reductions, number-theoretic transforms (NTTs), and exact finite-ring identities specialized to $31$- and $64$-bit machine words.
+
+Although these schemes are defined over exact discrete rings rather than floating-point continua, subtle integer boundary errors remain a primary source of implementation defects and formalization friction. A signed Montgomery reduction over $q = 3329$ must hold both on the Kyber intermediate domain $|a| < 3329 \cdot 2^{15}$ (where $|r| \le 3328 < q$) and on full signed $32$-bit inputs (where $-34433 \le r \le 34432$). In FIPS~204, centered low/high decomposition $\Decompose_{\gamma_2}(r)$ overflows its legal quotient range $\{0, \dots, m - 1\}$ on the top interval $[q - \gamma_2, q - 1]$ and must wrap $r_1 \mapsto 0$ while decrementing $r_0$ by $1$, attaining $r_0 = -\gamma_2$ uniquely at the single boundary point $r = q - \gamma_2$. In \textsf{HQC}, irreducibility of $(X^n - 1)/(X - 1)$ over $\FF_2$ requires proving both primality of the $16$-bit cyclic degrees $n \in \{17669, 35851, 57637\}$ and primitivity of $2 \bmod n$, while tracking parameter updates between \textsf{HQC} specification v5.0 (22~August~2025) and \textsf{HQC} specification v5.1 (9~November~2026)~\cite{HQCSpec}. In STARK backends, verifying $128$-bit Goldilocks Solinas folding, $62$-bit two-step Mersenne31 reduction, and primitive $2^{32}$-nd roots modulo $2^{64} - 2^{32} + 1$ demands methods that avoid naive exponentiation and bit-vector remainder explosion. Finally, when translating pure functional arithmetic kernels into branch-free, division-free native code, encoding modular congruences via bit-vector remainder operators (\texttt{bvsrem}/\texttt{bvurem}) causes SMT solvers to time out on $32$- to $128$-bit moduli.
+
+This paper develops a self-contained algebraic verification treatment of all five NIST-selected post-quantum schemes, four STARK prime fields, algebraic FRI folding, and constant-time arithmetic translation validation, working directly over $(\ZZ, \QQ)$ and abstract commutative rings without floating-point arithmetic, external computer-algebra systems, or non-constructive set-theoretic axioms.
+
+\subsection{Summary of Contributions}
+\label{sec:intro-summary}
+
+Our results are organized into five mathematical and verification components, summarized together with their exact scope boundaries in Table~\ref{tab:pqc-overview}. Section~\ref{sec:foundations} establishes four reusable integer primitives over $\ZZ$: existential congruence algebra with B\'ezout cancellation and structural $B$-step binary Euclidean division (Proposition~\ref{prop:cong-div}), paired with depth-$h$ balanced binary-tree trial division and $k$-step squaring-chain modular exponentiation (Proposition~\ref{prop:tree-prime-sqchain}). Section~\ref{sec:lattice-pqc} applies these primitives to all three lattice-based NIST standards: FIPS~203 (\textsf{ML-KEM}) prime field, universal Montgomery and Barrett reductions, $256$-point negacyclic CRT isomorphism, exhaustive compression bounds, and conditional K-PKE decryption (Theorems~\ref{thm:mlkem-red} and~\ref{thm:mlkem-crt}); FIPS~204 (\textsf{ML-DSA}) $32$-bit Montgomery arithmetic, $\PowerTwoRound$, the exact $q-1$ wraparound of $\Decompose_{\gamma_2}$, $\MakeHint/\UseHint$ soundness, and scalar Fiat--Shamir completeness (Theorem~\ref{thm:mldsa}); forthcoming FIPS~206 (\textsf{FN-DSA} / Falcon Round-3) $q = 12289$ roots, $16$-bit Montgomery reduction, abstract $2\times 2$ NTRU matrix identities, butterfly law, and degree-$4$ signature witness (Theorem~\ref{thm:fndsa} and Example~\ref{ex:ntru-toy4}); and linear Core-SVP parameter arithmetic with even-dimension packing identities (Proposition~\ref{prop:lattice-coresvp}).
+
+Section~\ref{sec:hash-code-pqc} covers non-lattice diversity: constructive WOTS+ checksum conservation and arbitrary-height Merkle, Hypertree, and FORS completeness for FIPS~205 (\textsf{SLH-DSA}, Theorem~\ref{thm:slhdsa}), together with \textsf{HQC} characteristic-$2$ ring cancellation, Hamming sub-multiplicativity, depth-$8$ binary-tree primality of $\{17669, 35851, 57637\}$, unconditional irreducibility of $(X^n - 1)/(X - 1)$ over $\FF_2$, and a comparison of \textsf{HQC} specification v5.0 against \textsf{HQC} specification v5.1 (Theorem~\ref{thm:hqc}). Section~\ref{sec:stark-fields} establishes exact canonical reductions and NTT/circle group identities for Goldilocks, BabyBear, KoalaBear, and Mersenne31 alongside the universal algebraic FRI $2$-to-$1$ folding identity (Theorem~\ref{thm:stark-fri}). Section~\ref{sec:diff-smt} corroborates all specifications against more than $110{,}000$ independent exact-integer test vectors and resolves $60\,\mathrm{s}$ Z3 bit-vector remainder timeouts via division-free quotient witnesses across $15$ branch-free, division-free x86-64 arithmetic kernels (Proposition~\ref{prop:pqc-extract}). Section~\ref{sec:related-limitations} compares with related verified cryptography efforts and states three open problems.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the post-quantum, prime-field, and constant-time arithmetic results established in this paper, together with their exact algebraic methods and scope boundaries.}
+\label{tab:pqc-overview}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{3.1cm}L{5.6cm}L{3.2cm}L{3.6cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Component} & \textbf{Exact Algebraic Results Proved} & \textbf{Core Method} & \textbf{Explicit Scope Boundary} \\
+\midrule
+Integer Foundations (\S\ref{sec:foundations}) &
+Existential congruence algebra, B\'ezout cancellation, $B$-step binary division, balanced-tree primality, squaring chains &
+Structural induction over $\ZZ$ and $\NN$ &
+Tree trial division scales to $\sim 16$ bits; larger moduli need Pratt trees \\
+\addlinespace[2pt]
+Lattice PQC \& Core-SVP (\S\ref{sec:lattice-pqc}) &
+FIPS~203 $256$-pt CRT, Mont./Barrett, compression, cond.\ K-PKE; FIPS~204 $\PowerTwoRound$, $\Decompose$ $q-1$ wraparound, hints, scalar FS; \textsf{FN-DSA} $2\times 2$ NTRU \& butterfly; Core-SVP rows &
+Existential congruences; $24$-step binary division; exact polynomial algebra &
+No IND-CCA2, EUF-CMA, FO transform, DFR, or BKZ proof; scalar \textsf{ML-DSA} model; no FFT/Gaussian sampler \\
+\addlinespace[2pt]
+Hash \& Code PQC (\S\ref{sec:hash-code-pqc}) &
+FIPS~205 WOTS+ conservation, Merkle/Hypertree/FORS completeness; \textsf{HQC} cancellation, depth-$8$ primality, irreducibility, \textsf{HQC} spec v5.0 vs.\ \textsf{HQC} spec v5.1 &
+Finite decidable search; $\FF_2$ cyclic rings; depth-$8$ binary tree &
+No EUF-CMA or collision binding; no RM/RS decoder or probabilistic \textsf{HQC} DFR bound \\
+\addlinespace[2pt]
+STARK Fields \& FRI (\S\ref{sec:stark-fields}) &
+Goldilocks $128$-bit Solinas, BabyBear/KoalaBear Mont., Mersenne31 two-step fold \& Circle group, universal FRI $2$-to-$1$ folding &
+$31$/$26$/$23$-step squaring chains; Horner even/odd split over rings &
+Primality of the $4$ STARK moduli quoted from literature; no ZK simulator or FRI proximity soundness \\
+\addlinespace[2pt]
+Testing \& SMT Extraction (\S\ref{sec:diff-smt}) &
+$>110{,}000$ differential integer vectors; $15$ branch-free, division-free x86-64 kernels ($153$ insns); $45$ Z3 UNSAT queries; $186{,}494$ cross-target vectors &
+Division-free SMT quotient witnesses; static x86-64 audit &
+IR emitter, Z3, \textsf{rustc}, and CPython sit in extraction TCB; no microarchitectural leakage proof \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Explicit Cryptographic Scope and Primality Accounting}
+\label{sec:pqc-scope}
+
+To prevent any conflation between algebraic arithmetic verification and full cryptographic security, two boundaries govern the entire paper:
+
+\begin{remark}[Cryptographic Scope Boundary and Primality Accounting]
+\label{rem:pqc-scope}
+\leavevmode\nopagebreak
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Algebraic correctness and honest-execution completeness only.} The theorems in Sections~\ref{sec:foundations}--\ref{sec:stark-fields} prove modular reduction congruences and sharp range bounds universally quantified over $\ZZ$ or $\NN$, coordinate Chinese Remainder Theorem (CRT) isomorphisms, centered bit-splitting and wraparound identities, ring cancellations, honest-execution completeness, and parameter-record consistency. They do \emph{not} prove IND-CCA or IND-CCA2 security, EUF-CMA unforgeability, collision-resistant Merkle binding, the Fujisaki--Okamoto (FO) transform, decryption-failure rates (DFR), module-level $R_q^{k\times \ell}$ rejection sampling for \textsf{ML-DSA}, floating-point FFT or discrete Gaussian sampling for \textsf{FN-DSA}, Reed--Muller or Reed--Solomon decoders for \textsf{HQC}, or BKZ lattice-reduction hardness. No zero-knowledge protocol, $\Sigma$-protocol, honest-verifier simulator, knowledge extractor, or FRI proximity and query soundness bound is proved in this paper.
+  \item \emph{Primality accounting.} Primality is proved constructively by finite trial division for $q = 3329$ (\textsf{ML-KEM}), for all three \textsf{HQC} cyclic extension degrees $n \in \{17669, 35851, 57637\}$, and (by elementary trial division up to $40$ in Theorem~\ref{thm:hqc}(c), though not separately mechanized in the accompanying Lean~4 \textsf{HQC} module) for the four odd cofactors $7, 239, 631, 1601$. Primality of $q = 8380417$ (\textsf{ML-DSA}), $q = 12289$ (\textsf{FN-DSA}), and the four specialized prime-field moduli in Section~\ref{sec:stark-fields} (Goldilocks, BabyBear, KoalaBear, Mersenne31) is quoted from the literature rather than proved constructively; the modular arithmetic and NTT-root theorems for those moduli hold directly as ring congruences modulo $p$ without using primality.
+\end{enumerate}
+\end{remark}
+
+Throughout the paper, every decimal enclosure derived from an exact rational quantity (such as the sphere-packing brackets in Section~\ref{sec:pqc-coresvp}) obeys strict outward rounding checked in exact rational arithmetic: lower bounds round strictly down and upper bounds round strictly up.
+
+% ============================================================================
+% SECTION 2: CONSTRUCTIVE INTEGER FOUNDATIONS
+% ============================================================================
+\section{Constructive Integer Foundations}
+\label{sec:foundations}
+
+All positive proofs in this paper operate over exact integers $\ZZ$, non-negative integers $\NN$, unreduced rational pairs $(p, q) \in \ZZ \times \ZZ_{>0}$ (with cross-multiplied equality $p_1 q_2 = p_2 q_1$ and decidable order $p_1 q_2 \le p_2 q_1$, avoiding quotient types), and explicit commutative rings. Four elementary discrete mechanisms recur across the lattice, hash, code, and STARK proofs.
+
+\subsection{Existential Congruences and Structural Binary Euclidean Division}
+\label{sec:found-cong-div}
+
+Rather than reasoning through opaque remainder equalities $a \bmod m = b \bmod m$, define the existential congruence relation over $\ZZ$ by
+\begin{equation}\label{eq:cong-mod-def}
+  a \equiv b \pmod{m} \quad :\Longleftrightarrow \quad \exists k \in \ZZ,\;\; a - b = m k.
+\end{equation}
+This turns modular arithmetic into explicit integer-witness algebra, while $B$-step structural binary long division discharges exact Euclidean quotients and remainders for $23$-bit moduli in recursion depth $B = 24$.
+
+\begin{proposition}[Existential Congruence Algebra and Structural $B$-Step Binary Division]
+\label{prop:cong-div}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Ring and cancellation laws without remainder operators.} For any integer modulus $m \in \ZZ$, the relation~\eqref{eq:cong-mod-def} is an equivalence relation compatible with addition, subtraction, and multiplication. If $m u + c v = 1$ for integers $u, v \in \ZZ$ (a B\'ezout witness for $\gcd(c, m) = 1$), then $c a \equiv c b \pmod m$ implies $a \equiv b \pmod m$ constructively via the explicit witness $k' := v k + u (a - b)$, where $c(a - b) = m k$.
+  \item \emph{Structural $B$-step binary Euclidean division.} Fix a divisor $d > 0$ and bit-width $B \in \NN$. Define $\mathrm{binDivMod}(B, n, d) \in \NN \times \NN$ by structural recursion on $B$:
+  \begin{align*}
+    \mathrm{binDivMod}(0, n, d) &:= (0,\, n), \\
+    \mathrm{binDivMod}(B + 1, n, d) &:=
+    \begin{cases}
+      (2 q + 1,\; r - d) & \text{if } r \ge d,\\
+      (2 q,\; r)         & \text{if } r < d,
+    \end{cases}
+  \end{align*}
+  where $(q, r_0) := \mathrm{binDivMod}(B, \lfloor n/2 \rfloor, d)$ and $r := 2 r_0 + (n \bmod 2)$.
+  For every $n < 2^B d$, the output $(q, r) = \mathrm{binDivMod}(B, n, d)$ satisfies the exact Euclidean specification $n = d q + r$ and $0 \le r < d$ in recursion depth exactly $B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part (a).} Reflexivity uses $k = 0$, symmetry negates $k$, and transitivity adds witnesses. For multiplication, if $a_1 - b_1 = m k_1$ and $a_2 - b_2 = m k_2$, then
+\[
+  a_1 a_2 - b_1 b_2 = (a_1 - b_1)a_2 + b_1(a_2 - b_2) = m(k_1 a_2 + b_1 k_2).
+\]
+For cancellation, multiplying $a - b$ by $1 = m u + c v$ and substituting $c(a - b) = m k$ yields
+\[
+  a - b = m u (a - b) + v c (a - b) = m\bigl(u(a - b) + v k\bigr).
+\]
+
+\emph{Part (b).} Proceed by induction on $B$. For $B = 0$, the hypothesis $n < 2^0 d = d$ gives $n = d \cdot 0 + n$ with $0 \le n < d$. For $B + 1$, the hypothesis $n < 2^{B+1} d$ implies $\lfloor n/2 \rfloor < 2^B d$, so the inductive hypothesis gives $\lfloor n/2 \rfloor = d q + r_0$ with $0 \le r_0 < d$. Writing $n = 2\lfloor n/2 \rfloor + (n \bmod 2)$ with $n \bmod 2 \in \{0, 1\}$ gives $n = d(2 q) + r$, where $r = 2 r_0 + (n \bmod 2)$ obeys $0 \le r \le 2(d - 1) + 1 = 2 d - 1$. If $r < d$, then $(2 q, r)$ satisfies $n = d(2 q) + r$ and $0 \le r < d$; if $r \ge d$, then $0 \le r - d < d$ and $d(2 q + 1) + (r - d) = d(2 q) + r = n$.
+\end{proof}
+
+Instantiating Proposition~\ref{prop:cong-div}(b) at $B = 24$ covers every dividend $n < 2^{24} d$, discharging all FIPS~204 $\PowerTwoRound$ ($d = 8192$) and $\Decompose$ ($d = 2\gamma_2 \in \{190464, 523776\}$) evaluations across $[0, 8380416]$ in $24$ recursion steps.
+
+\subsection{Balanced Binary-Tree Primality and Squaring-Chain Witnesses}
+\label{sec:found-tree-sqchain}
+
+Linear recursion over an interval $[2, \lfloor \sqrt{n} \rfloor]$ creates deep proof terms even for $16$-bit primes, while direct exponentiation for a $2^{31}$-st power modulo a $64$-bit prime is intractable. Two logarithmic-depth predicates eliminate both obstacles.
+
+\begin{proposition}[Balanced Binary-Tree Primality and Squaring-Chain Modular Exponentiation]
+\label{prop:tree-prime-sqchain}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Balanced binary-tree trial division.} Given a Boolean predicate $P : \NN \to \{\mathrm{false}, \mathrm{true}\}$, define $\mathrm{allTree}(0, a) := P(a)$ and
+  \[
+    \mathrm{allTree}(h + 1, a) := \mathrm{allTree}(h, a) \land \mathrm{allTree}(h, a + 2^h).
+  \]
+  Then $\mathrm{allTree}(h, a) = \mathrm{true}$ if and only if $P(k) = \mathrm{true}$ for every integer $k \in [a,\, a + 2^h - 1]$, evaluated in recursion depth $h$. In particular, for any integer $n \ge 2$, if $(2 + 2^h)^2 > n$ and $\mathrm{allTree}(h, 2) = \mathrm{true}$ for $P(d) := (n \bmod d \neq 0)$, then $n$ is prime ($\forall u, v \in \NN,\, u v = n \implies u = 1 \lor v = 1$).
+  \item \emph{Squaring-chain soundness.} Fix a modulus $p > 0$ and a base $a \in \ZZ$. Define the inductive relation $\mathrm{SqChain}_p(a, k, b)$ by $\mathrm{SqChain}_p(a, 0, b) :\iff a \equiv b \pmod p$ and
+  \begin{equation}\label{eq:sqchain-def}
+    \mathrm{SqChain}_p(a, k + 1, b) \;:\Longleftrightarrow\; \exists r, q \in \ZZ,\;\; \mathrm{SqChain}_p(a, k, r) \;\land\; b - r^2 = p q.
+  \end{equation}
+  Whenever $\mathrm{SqChain}_p(a, k, b)$ holds, $a^{2^k} \equiv b \pmod p$ in the existential sense~\eqref{eq:cong-mod-def}, verified using exactly $k$ integer squarings and $k$ quotient products.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part (a).} Induction on $h$: at $h = 0$, $[a, a + 2^0 - 1] = \{a\}$ and $\mathrm{allTree}(0, a) = P(a)$. At $h + 1$, every $k \in [a, a + 2^{h+1} - 1]$ satisfies either $k < a + 2^h$ (covered by $\mathrm{allTree}(h, a)$) or $k \ge a + 2^h$ (covered by $\mathrm{allTree}(h, a + 2^h)$). If $n = u v$ with $u, v \ge 2$, then $\min(u, v)^2 \le u v = n < (2 + 2^h)^2$, forcing $2 \le \min(u, v) \le 2 + 2^h - 1$, contradicting $n \bmod \min(u, v) \neq 0$.
+
+\emph{Part (b).} Induction on $k$: at $k = 0$, $a^{2^0} = a \equiv b \pmod p$ immediately. At $k + 1$, the inductive hypothesis gives $a^{2^k} \equiv r \pmod p$, so squaring via Proposition~\ref{prop:cong-div}(a) gives $a^{2^{k+1}} = (a^{2^k})^2 \equiv r^2 \pmod p$. Because $b - r^2 = p q$ witnesses $r^2 \equiv b \pmod p$, transitivity yields $a^{2^{k+1}} \equiv b \pmod p$.
+\end{proof}
+
+At depth $h = 8$ ($2 + 2^8 = 258$, $258^2 = 66564 > 57637$), Proposition~\ref{prop:tree-prime-sqchain}(a) proves primality of all three \textsf{HQC} cyclic degrees in recursion depth $8$. At lengths $k \in \{31, 26, 23\}$, Proposition~\ref{prop:tree-prime-sqchain}(b) discharges the $2^{32}$-nd, $2^{27}$-th, and $2^{24}$-th primitive NTT roots of Goldilocks, BabyBear, and KoalaBear via $31$, $26$, and $23$ integer squarings. Table~\ref{tab:moduli-constants} collects the exact integer reduction and NTT constants for all seven prime moduli treated in Sections~\ref{sec:lattice-pqc} and~\ref{sec:stark-fields}.
+
+\begin{table}[htbp]
+\centering
+\caption{Verified integer reduction parameters and primitive NTT/circle roots for the seven prime moduli analyzed in Sections~\ref{sec:lattice-pqc} and~\ref{sec:stark-fields}. All congruences and Montgomery/Barrett/Solinas identities hold unconditionally over $\ZZ$.}
+\label{tab:moduli-constants}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.6pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Scheme / Field} & \textbf{Modulus $p$} & \textbf{Reduction Mode} & \textbf{Exact Witness Constants} & \textbf{Root / Subgroup} & \textbf{Scale Inverse} \\
+\midrule
+\textsf{ML-KEM} (FIPS~203) & $3329 = 13\cdot 2^8 + 1$ & Signed Mont.\ ($2^{16}$) \& Barrett ($2^{26}$) & $q^{-1}\!\equiv\!-3327$, $v = 20159$ & $\zeta = 17$ ($\ord 256$) & $128^{-1}\!\equiv\!3303$ \\
+\textsf{ML-DSA} (FIPS~204) & $8380417 = 2^{23} - 2^{13} + 1$ & Signed Mont.\ ($2^{32}$) & $\mathrm{QINV} = 58728449$ & $\zeta = 1753$ ($\ord 512$) & $256^{-1}\!\equiv\!8347681$ \\
+\textsf{FN-DSA} (Falcon R3) & $12289 = 3\cdot 2^{12} + 1$ & Signed Mont.\ ($2^{16}$) & $q^{-1}\!\equiv\!-12287$ ($53249$) & $\zeta = 7$ ($\ord 2048$) & $512^{-1}\!\equiv\!12265$ \\
+\midrule
+Goldilocks & $2^{64} - 2^{32} + 1$ & $128$-bit signed Solinas & $\varepsilon = 2^{32} - 1$, $2^{96}\!\equiv\!-1$ & $g = 1753635133440165772$ ($2^{32}$) & $2^{32}$-adic ($k=31$) \\
+BabyBear & $2^{31} - 2^{27} + 1$ & Signed/Unsigned Mont.\ ($2^{32}$) & $q_{\mathrm{inv}}^- = 2013265919$, $R^{-1} = 943718400$ & $440564289$ ($2^{27}$) & $2^{27}$-adic ($k=26$) \\
+KoalaBear & $2^{31} - 2^{24} + 1$ & Signed/Unsigned Mont.\ ($2^{32}$) & $q_{\mathrm{inv}}^- = 2130706431$, $R^{-1} = 1057030144$ & $1791270792$ ($2^{24}$) & $2^{24}$-adic ($k=23$) \\
+Mersenne31 & $2^{31} - 1$ & Two-step fold ($< 2^{62}$) & $2^{31} \equiv 1 \pmod{p_M}$ & $x^2 + y^2 \equiv 1$ ($C(\FF_p)$) & Circle group \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
+% SECTION 3: LATTICE POST-QUANTUM STANDARDS
+% ============================================================================
+\section[Lattice Post-Quantum Standards]{Lattice Post-Quantum Standards: FIPS~203, FIPS~204, \textsf{FN-DSA}, and Core-SVP Arithmetic}
+\label{sec:lattice-pqc}
+
+This section establishes the algebraic correctness theorems for the three lattice-based NIST post-quantum schemes---FIPS~203 (\textsf{ML-KEM}), FIPS~204 (\textsf{ML-DSA}), and forthcoming FIPS~206 (\textsf{FN-DSA} / Falcon Round-3)---followed by even-dimension sphere-packing identities and linear Core-SVP parameter arithmetic.
+
+% ----------------------------------------------------------------------------
+\subsection{NIST FIPS~203 (\textsf{ML-KEM}): Prime Field, Reductions, 256-Point CRT, and K-PKE}
+\label{sec:pqc-mlkem}
+% ----------------------------------------------------------------------------
+
+NIST FIPS~203~\cite{FIPS203} operates over the degree-$256$ negacyclic polynomial ring $R_q = \ZZ_q[X]/(X^{256} + 1)$ with prime modulus $q = 3329 = 13 \cdot 2^8 + 1$. Because $q \equiv 1 \pmod{256}$ while $q \not\equiv 1 \pmod{512}$, the multiplicative group $\FF_q^\times$ contains a primitive $256$-th root of unity $\zeta = 17$ (so $\omega := \zeta^2 = 289$ is a primitive $128$-th root) but no $512$-th root of unity. Consequently, $X^{256} + 1$ splits modulo $3329$ into $128$ quadratic factors $X^2 - \gamma_j$, where $\gamma_j := 17^{2\brv_7(j)+1} \bmod 3329$ and $\brv_7 : \{0, \dots, 127\} \to \{0, \dots, 127\}$ reverses the $7$-bit binary expansion of $j$.
+
+\begin{theorem}[FIPS~203 Prime Field, Primitive Roots, and Universal Montgomery/Barrett Reductions]
+\label{thm:mlkem-red}
+Let $q = 3329$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Primality, NTT roots, and bit-reversal.} The integer $3329$ is prime ($\forall a, b \in \NN,\, a \ge 2 \land b \ge 2 \implies a b \neq 3329$). Modulo $3329$,
+  \[
+    17^{128} \equiv -1, \quad 17^{256} \equiv 1, \quad 128 \cdot 3303 \equiv 1, \quad 17 \cdot 1175 \equiv 1, \quad 289 \cdot 2419 \equiv 1.
+  \]
+  Every difference $1 - 289^d$ ($1 \le d \le 127$) is invertible modulo $3329$, and $\brv_7(\brv_7(j)) = j$ for all $0 \le j \le 127$.
+  \item \emph{Universal signed Montgomery reduction ($R = 2^{16}$)~\cite{Montgomery1985}.} With $q^{-1} \equiv -3327 \equiv 62209 \pmod{2^{16}}$ and $R^{-1} \equiv 169 \pmod{3329}$, for every integer $a \in \ZZ$ there exist $t \in [-32768, 32767]$ and $r \in \ZZ$ such that $a - 3329 t = 65536 r$. Any triple $(a, t, r)$ with $t \in [-32768, 32767]$ and $a - 3329 t = 65536 r$ satisfies $65536 r \equiv a \pmod{3329}$, $r \equiv 169 a \pmod{3329}$, and the sharp range bounds
+  \begin{align}
+    |a| < 3329 \cdot 2^{15} &\implies |r| \le 3328 < q, \label{eq:mlkem-mont-kyber}\\
+    -2^{31} \le a \le 2^{31} - 1 &\implies -34433 \le r \le 34432. \label{eq:mlkem-mont-int32}
+  \end{align}
+  \item \emph{Universal centered Barrett reduction ($v = 20159$, shift $26$).} Since $3329 \cdot 20159 = 67{,}109{,}311 = 2^{26} + 447$, setting $t = \lfloor (20159 a + 2^{25})/2^{26} \rfloor$ and $r = a - 3329 t$ yields $r \equiv a \pmod{3329}$ for every $a \in \ZZ$, and for every signed $16$-bit integer $a \in [-32768, 32767]$ obeys the strict half-modulus bound
+  \begin{equation}\label{eq:mlkem-barrett}
+    -1664 \le r \le 1664 = \lfloor q/2 \rfloor.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Since $58^2 = 3364 > 3329$, any nontrivial factorization $a b = 3329$ with $a, b \ge 2$ satisfies $\min(a, b) \in [2, 57]$. Direct Euclidean remainder checks show $3329 \bmod d \neq 0$ for every $2 \le d \le 57$, proving primality. Repeated squaring modulo $3329$ yields $17^2 = 289$, $17^4 \equiv 296$, $17^8 \equiv 1067$, $17^{16} \equiv 3260$, $17^{32} \equiv 1432$, $17^{64} \equiv 1729$, and $17^{128} \equiv 1729^2 = 2{,}989{,}441 = 898 \cdot 3329 - 1 \equiv -1 \pmod{3329}$, whence $17^{256} \equiv 1$. The inverse congruences follow from $128 \cdot 3303 = 127 \cdot 3329 + 1$, $17 \cdot 1175 = 6 \cdot 3329 + 1$, and $289 \cdot 2419 = 210 \cdot 3329 + 1$. Since $289^{64} = 17^{128} \equiv -1 \not\equiv 1 \pmod{3329}$ while $289^{128} \equiv 1$, $\ord_{3329}(289) = 128$, so $1 - 289^d \not\equiv 0 \pmod{3329}$ for all $1 \le d \le 127$, and primality of $3329$ guarantees an inverse modulo $3329$ (checked explicitly for all $127$ residues). Reversing a $7$-bit tuple $(b_6, \dots, b_0)$ twice restores it identically.
+
+\emph{Part (b).} Direct multiplication gives $3329 \cdot (-3327) = 1 - 169 \cdot 65536$, so $3329 \cdot (-3327) \equiv 1 \pmod{65536}$ and $65536 \cdot 169 = 1 + 3327 \cdot 3329 \equiv 1 \pmod{3329}$. Given $a \in \ZZ$, let $u = (-3327 a) \bmod 65536 \in [0, 65535]$ and put $t = u$ if $u < 32768$ and $t = u - 65536$ otherwise. Then $t \in [-32768, 32767]$ and $t \equiv -3327 a \pmod{65536}$, whence
+\[
+  a - 3329 t \equiv a(1 + 3329 \cdot 3327) = a \cdot 169 \cdot 65536 \equiv 0 \pmod{65536}.
+\]
+Setting $r := (a - 3329 t)/65536 \in \ZZ$ yields $a - 3329 t = 65536 r$, so $65536 r \equiv a \pmod{3329}$ and $r \equiv 169 a \pmod{3329}$. If $|a| < 3329 \cdot 2^{15}$, then $|a| \le 3329 \cdot 32768 - 1$, and $|t| \le 32768$ gives
+\[
+  |65536 r| = |a - 3329 t| \le (3329 \cdot 32768 - 1) + 3329 \cdot 32768 = 3329 \cdot 65536 - 1,
+\]
+forcing $|r| \le 3328$. If $-2^{31} \le a \le 2^{31} - 1$, then $-32768 \le t \le 32767$ yields
+\[
+  -2{,}256{,}564{,}991 = -2^{31} - 3329 \cdot 32767 \le 65536 r \le (2^{31} - 1) + 3329 \cdot 32768 = 2{,}256{,}568{,}319.
+\]
+Comparing with $-34433 \cdot 65536 = -2{,}256{,}601{,}088$ and $+34433 \cdot 65536 = +2{,}256{,}601{,}088$ forces $-34433 \le r \le 34432$.
+
+\emph{Part (c).} By definition of floor division, $20159 a - 2^{25} + 1 \le 2^{26} t \le 20159 a + 2^{25}$. Multiplying by $3329$, subtracting from $2^{26} a$, and substituting $3329 \cdot 20159 = 2^{26} + 447$ yields
+\[
+  -447 a - 3329 \cdot 2^{25} \le 2^{26}(a - 3329 t) \le -447 a + 3329(2^{25} - 1).
+\]
+For $|a| \le 32768$, $|447 a| \le 14{,}647{,}296$, so
+\[
+  2^{26}|r| \le 14{,}647{,}296 + 3329 \cdot 33{,}554{,}432 = 111{,}717{,}351{,}424 < 111{,}736{,}258{,}560 = 1665 \cdot 2^{26},
+\]
+forcing $|r| \le 1664$ and establishing~\eqref{eq:mlkem-barrett}.
+\end{proof}
+
+Decompose any polynomial $f(X) = \sum_{i=0}^{255} f_i X^i \in \ZZ[X]/(X^{256}+1)$ into its even and odd halves $f_{\mathrm{even}}(Y) = \sum_{m=0}^{127} f_{2m} Y^m$ and $f_{\mathrm{odd}}(Y) = \sum_{m=0}^{127} f_{2m+1} Y^m$ with $Y = X^2$. The FIPS~203 forward transform $\NTT : \ZZ^{256} \to (\ZZ^2)^{128}$ evaluates both halves at $\gamma_j = 17^{2\brv_7(j)+1} \bmod 3329$:
+\[
+  \widehat{f}_j = \bigl(\widehat{f}_{j,0},\, \widehat{f}_{j,1}\bigr) := \bigl(f_{\mathrm{even}}(\gamma_j),\, f_{\mathrm{odd}}(\gamma_j)\bigr) \pmod{3329}, \qquad 0 \le j \le 127.
+\]
+On each quadratic factor $j$, FIPS~203 Algorithm~12 multiplies in $\ZZ_q[X]/(X^2 - \gamma_j)$ via
+\[
+  (a_0, a_1) \star_{\gamma_j} (b_0, b_1) := \bigl(a_0 b_0 + a_1 b_1 \gamma_j,\; a_0 b_1 + a_1 b_0\bigr),
+\]
+and the inverse transform $\INTT$ reconstructs $f_{2m}, f_{2m+1}$ using $128^{-1} \equiv 3303 \pmod{3329}$ and $\gamma_j^{-m}$. For compression bit-width $d \in \{1, 4, 5, 10, 11\}$, FIPS~203 defines
+\begin{equation}\label{eq:mlkem-comp}
+  \Compress_d(x) := \left\lfloor \frac{2^d x + 1664}{3329} \right\rfloor \bmod 2^d,
+  \qquad
+  \Decompress_d(y) := \left\lfloor \frac{3329 y + 2^{d-1}}{2^d} \right\rfloor.
+\end{equation}
+
+\begin{theorem}[FIPS~203 256-Point Negacyclic CRT Isomorphism, Compression, and Conditional K-PKE]
+\label{thm:mlkem-crt}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Two-sided coordinate ring isomorphism.} For all $f, g, \widehat{f} \in \ZZ^{256}$,
+  \begin{align*}
+    \INTT(\NTT(f)) &\equiv f \pmod{3329}, \\
+    \NTT(\INTT(\widehat{f})) &\equiv \widehat{f} \pmod{3329}, \\
+    \INTT\bigl(\BaseMul(\NTT(f), \NTT(g))\bigr) &\equiv f \cdot_{\mathrm{neg}} g \pmod{3329},
+  \end{align*}
+  establishing the coordinate ring isomorphism $\ZZ_{3329}[X]/(X^{256}+1) \cong \prod_{j=0}^{127} \ZZ_{3329}[X]/(X^2 - \gamma_j)$. (Irreducibility of $X^2 - \gamma_j$ is neither used nor required.)
+  \item \emph{Exhaustive compression error bounds and exact bit recovery.} Letting $|z|_q := \min_{k \in \ZZ} |z - 3329 k|$ denote the Lee distance modulo $3329$, every $x \in \{0, \dots, 3328\}$ obeys
+  \[
+    \bigl|\Decompress_d(\Compress_d(x)) - x\bigr|_q \le
+    \begin{cases}
+      832 & d = 1,\\
+      104 & d = 4,\\
+      52  & d = 5,\\
+      2   & d = 10,\\
+      1   & d = 11.
+    \end{cases}
+  \]
+  In particular, for every bit $m \in \{0, 1\}$ and noise $e \in \ZZ$ with $|e| \le 831$, we have $\Compress_1\bigl((1665 m + e) \bmod 3329\bigr) = m$.
+  \item \emph{Conditional K-PKE decryption correctness ($k \in \{2, 3, 4\}$).} Let $A \in R_q^{k\times k}$ be a public matrix, $s$ a secret vector, $e, r, e_1 \in R_q^k$ noise vectors, $e_2 \in R_q$ scalar noise, $\Delta_u \in R_q^k$ and $\Delta_v \in R_q$ compression errors, and $m \in \{0, 1\}^{256}$ a message with $t = A s + e$, $u = A^\top r + e_1 + \Delta_u$, and $v = t^\top r + e_2 + 1665 m + \Delta_v$. Then
+  \begin{equation}\label{eq:kpke-cancel}
+    v - s^\top u \equiv 1665 m + \bigl(e^\top r - s^\top e_1 + e_2 + \Delta_v - s^\top \Delta_u\bigr) \pmod{3329}.
+  \end{equation}
+  Whenever every coefficient of $\eta := e^\top r - s^\top e_1 + e_2 + \Delta_v - s^\top \Delta_u$ satisfies $|\eta_i| \le 831$, applying $\Compress_1$ coordinatewise to $(v - s^\top u) \bmod 3329$ recovers $m$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Set $\alpha_k := 17^{2k+1} = 17 \cdot 289^k$ for $0 \le k \le 127$. Because $\brv_7$ is a bijection on $\{0, \dots, 127\}$, summing over $j$ equals summing over $k = \brv_7(j)$. For any $0 \le m, m' \le 127$,
+\[
+  \sum_{k=0}^{127} \alpha_k^{m' - m} = 17^{m' - m} \sum_{k=0}^{127} \bigl(289^{m' - m}\bigr)^k.
+\]
+When $m' = m$, the sum equals $128$. When $m' \neq m$, put $d = (m' - m) \bmod 128 \in \{1, \dots, 127\}$ and $\theta = 289^d$. By Theorem~\ref{thm:mlkem-red}(a), $(1 - \theta)\sum_{k=0}^{127} \theta^k = 1 - \theta^{128} \equiv 0 \pmod{3329}$, and invertibility of $1 - 289^d$ forces $\sum_{k=0}^{127} \theta^k \equiv 0 \pmod{3329}$ via Proposition~\ref{prop:cong-div}(a). For any polynomial $h(Y) = \sum_{m'=0}^{127} h_{m'} Y^{m'}$,
+\[
+  3303 \sum_{k=0}^{127} h(\alpha_k)\alpha_k^{-m}
+  = 3303 \sum_{m'=0}^{127} h_{m'} \sum_{k=0}^{127} \alpha_k^{m'-m}
+  \equiv 3303 \cdot 128\,h_m \equiv h_m \pmod{3329}.
+\]
+Applying this identity to $f_{\mathrm{even}}$ and $f_{\mathrm{odd}}$ proves $\INTT(\NTT(f)) \equiv f \pmod{3329}$. The dual orthogonality sum $\sum_{m=0}^{127} (\alpha_k \alpha_\ell^{-1})^m = \sum_{m=0}^{127} 289^{(k-\ell)m} \equiv 128\,\delta_{k\ell} \pmod{3329}$ proves $\NTT(\INTT(\widehat{f})) \equiv \widehat{f} \pmod{3329}$. For convolution, since $\gamma_j^{128} = (17^{2\brv_7(j)+1})^{128} \equiv (-1)^{2\brv_7(j)+1} = -1 \pmod{3329}$, the quadratic $X^2 - \gamma_j$ divides $X^{256}+1$ modulo $3329$. Evaluating $h = f \cdot_{\mathrm{neg}} g$ modulo $X^2 - \gamma_j$ gives
+\begin{align*}
+  h_{\mathrm{even}}(\gamma_j) &\equiv f_{\mathrm{even}}(\gamma_j) g_{\mathrm{even}}(\gamma_j) + \gamma_j f_{\mathrm{odd}}(\gamma_j) g_{\mathrm{odd}}(\gamma_j), \\
+  h_{\mathrm{odd}}(\gamma_j) &\equiv f_{\mathrm{even}}(\gamma_j) g_{\mathrm{odd}}(\gamma_j) + f_{\mathrm{odd}}(\gamma_j) g_{\mathrm{even}}(\gamma_j) \pmod{3329},
+\end{align*}
+so $\NTT(f \cdot_{\mathrm{neg}} g) \equiv \BaseMul(\NTT(f), \NTT(g)) \pmod{3329}$, and applying $\INTT$ proves the convolution law.
+
+\emph{Part (b).} Writing $y = \Compress_d(x)$ in~\eqref{eq:mlkem-comp} gives $2^d x + 1664 = 3329 y' + r_1$ with $y' \equiv y \pmod{2^d}$ and $0 \le r_1 \le 3328$, so $|3329 y' - 2^d x| \le 1664$. Likewise $|2^d \Decompress_d(y) - 3329 y| \le 2^{d-1}$. Combining modulo $3329 \cdot 2^d$ yields
+\[
+  \bigl|\Decompress_d(\Compress_d(x)) - x\bigr|_q \le \left\lfloor \frac{1664 + 2^{d-1}}{2^d} \right\rfloor = \left\lfloor \frac{1664}{2^d} + \frac{1}{2} \right\rfloor,
+\]
+giving $832, 104, 52, 2, 1$ for $d = 1, 4, 5, 10, 11$ (verified exhaustively across all $3{,}329$ residues). For $d = 1$ and $|e| \le 831$: if $m = 0$, then $2(e \bmod 3329) + 1664$ lies in $[1664, 3326]$ (quotient $0$ when $e \ge 0$) or in $[6660, 8320] \subset [6658, 9986]$ (quotient $2 \equiv 0 \pmod 2$ when $-831 \le e \le -1$), yielding $\Compress_1(e \bmod 3329) = 0$. If $m = 1$, then $1665 + e \in [834, 2496]$, so $2(1665 + e) + 1664 \in [3332, 6656] \subset [3329, 6657]$, giving quotient $1$ and $\Compress_1((1665 + e) \bmod 3329) = 1$.
+
+\emph{Part (c).} Substituting $t = A s + e$ and $u = A^\top r + e_1 + \Delta_u$ into $v - s^\top u$ and using $(A s)^\top r = s^\top (A^\top r)$ in the commutative ring $R_q$ cancels $s^\top A^\top r$ identically, yielding~\eqref{eq:kpke-cancel}. Applying part~(b) coordinatewise under $|\eta_i| \le 831$ recovers $m$.
+\end{proof}
+
+\begin{example}[Worked $n = 4$ Negacyclic Quadratic-Factor CRT/NTT Homomorphism]
+\label{ex:ntt-toy}
+To illustrate the algebraic structure of Theorem~\ref{thm:mlkem-crt}(a) in small integers, consider $R_{17} = \ZZ_{17}[X]/(X^4 + 1)$ over $q = 17 \equiv 1 \pmod 4$. The residues $\gamma_0 = 4$ and $\gamma_1 = -4 \equiv 13 \pmod{17}$ satisfy $\gamma_j^2 \equiv -1 \pmod{17}$, giving the quadratic splitting
+\[
+  X^4 + 1 \equiv (X^2 - 4)(X^2 - 13) \pmod{17},
+\]
+mirroring $X^{256}+1 \equiv \prod_{j=0}^{127}(X^2 - \gamma_j) \pmod{3329}$. Take
+\[
+  a(X) = 3 + 5 X + 2 X^2 + 7 X^3, \qquad b(X) = 1 + 4 X + 6 X^2 + 2 X^3 \in R_{17}.
+\]
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Direct negacyclic product ($X^4 \equiv -1$).} Multiplying $a(X) b(X)$ over $\ZZ$ gives $3 + 17 X + 40 X^2 + 65 X^3 + 52 X^4 + 46 X^5 + 14 X^6$. Substituting $X^{4+k} \mapsto -X^k$ produces $-49 - 29 X + 26 X^2 + 65 X^3$, which reduces modulo $17$ to
+  \[
+    c(X) = a \cdot_{\mathrm{neg}} b \equiv 4 + 5 X + 9 X^2 + 0 \cdot X^3 \pmod{17}.
+  \]
+  \item \emph{Forward $\NTT$ on even/odd subpolynomials.} Evaluating $X^2 \mapsto \gamma_0 = 4$ and $X^2 \mapsto \gamma_1 = 13$ modulo $17$ yields
+  \begin{align*}
+    \widehat{a}^{(0)} &= (3 + 4\cdot 2) + (5 + 4\cdot 7) X \equiv 11 + 16 X \pmod{17}, \\
+    \widehat{a}^{(1)} &= (3 + 13\cdot 2) + (5 + 13\cdot 7) X \equiv 12 + 11 X \pmod{17},
+  \end{align*}
+  and similarly $\widehat{b}^{(0)} \equiv 8 + 12 X$, $\widehat{b}^{(1)} \equiv 11 + 13 X \pmod{17}$.
+  \item \emph{Coordinatewise $\BaseMul$ in $\ZZ_{17}[X]/(X^2 - \gamma_j)$.} Computing $(u_0 + u_1 X)(v_0 + v_1 X) \equiv (u_0 v_0 + \gamma_j u_1 v_1) + (u_0 v_1 + u_1 v_0) X$,
+  \begin{align*}
+    \widehat{h}^{(0)} &= (11\cdot 8 + 4\cdot 16\cdot 12) + (11\cdot 12 + 16\cdot 8) X \equiv 6 + 5 X \pmod{17}, \\
+    \widehat{h}^{(1)} &= (12\cdot 11 + 13\cdot 11\cdot 13) + (12\cdot 13 + 11\cdot 11) X \equiv 2 + 5 X \pmod{17}.
+  \end{align*}
+  \item \emph{Inverse $\INTT$ via $2^{-1} \equiv 9$ and $4^{-1} \equiv 13 \pmod{17}$.} Recombining $(c_0, c_2)$ from $(6, 2)$ and $(c_1, c_3)$ from $(5, 5)$ gives
+  \begin{align*}
+    c_0 &\equiv 9(6 + 2) = 72 \equiv 4, &
+    c_1 &\equiv 9(5 + 5) = 90 \equiv 5, \\
+    c_2 &\equiv 9\cdot 13(6 - 2) = 468 \equiv 9, &
+    c_3 &\equiv 9\cdot 13(5 - 5) = 0 \pmod{17},
+  \end{align*}
+  matching $c(X) = 4 + 5 X + 9 X^2$ identically.
+\end{enumerate}
+\end{example}
+
+% ----------------------------------------------------------------------------
+\subsection{NIST FIPS~204 (\textsf{ML-DSA}): Bit Decomposition, \texorpdfstring{$q-1$}{q-1} Wraparound, and Hints}
+\label{sec:pqc-mldsa}
+% ----------------------------------------------------------------------------
+
+NIST FIPS~204~\cite{FIPS204} operates over the $23$-bit NTT prime $q = 8380417 = 2^{23} - 2^{13} + 1$. Signing and verification rely on two centered bit-splitting operators: power-of-two rounding ($d = 13$, FIPS~204 Algorithm~35) and low/high decomposition (FIPS~204 Algorithm~36) with divisor $\gamma_2 = (q - 1)/88 = 95232$ (\textsf{ML-DSA-44}) or $\gamma_2 = (q - 1)/32 = 261888$ (\textsf{ML-DSA-65/87}). On the top interval $[q - \gamma_2, q - 1]$, ordinary centered division produces $r_1' = (q - 1)/(2\gamma_2) = m$, exceeding the legal high-bit alphabet $\{0, \dots, m - 1\}$; Algorithm~36 therefore folds this top interval into bucket $r_1 = 0$ and shifts $r_0$ down by $1$ (Figure~\ref{fig:mldsa-wrap}).
+
+\begin{theorem}[FIPS~204 Montgomery Arithmetic, Centered Splitting, $q-1$ Wraparound, and Scalar Completeness]
+\label{thm:mldsa}
+Let $q = 8380417 = 2^{23} - 2^{13} + 1$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{NTT roots and $32$-bit Montgomery reduction.} Modulo $q$, $1753^{256} \equiv -1$, $1753^{512} \equiv 1$, and $256 \cdot 8347681 \equiv 1$. With $R = 2^{32}$ and $\mathrm{QINV} = 58728449$, the exact product satisfies $q \cdot \mathrm{QINV} = 1 + 114592 \cdot 2^{32}$. For every $a \in [-2^{31} q + 1,\, 2^{31} q - 1]$, choosing $u \in [-2^{31}, 2^{31}-1]$ with $u \equiv a \cdot \mathrm{QINV} \pmod{2^{32}}$ yields an exact integer $t = (a - q u)/2^{32}$ satisfying $2^{32} t \equiv a \pmod q$ and $-q < t < q$.
+  \item \emph{Centered power-of-two rounding ($d = 13$).} For every $r \in [0, q - 1]$, defining $r_1 = \lfloor (r + 2^{12} - 1)/2^{13} \rfloor$ and $r_0 = r - r_1 \cdot 2^{13}$ produces the unique pair $(r_1, r_0) \in \ZZ^2$ satisfying $r = r_1 \cdot 2^{13} + r_0$ and $-2^{12} < r_0 \le 2^{12}$. Exact boundary values are $(0, 0)$ at $r = 0$, $(0, 4096)$ at $r = 4096$, $(1, -4095)$ at $r = 4097$, and $(1023, 0)$ at $r = q - 1 = 8380416$.
+  \item \emph{Low/high decomposition and exact $q - 1$ wraparound.} Let $\gamma_2 \in \{95232, 261888\}$ and $m = (q - 1)/(2\gamma_2) \in \{44, 16\}$. For $r \in [0, q - 1]$, let $r_0' \in (-\gamma_2, \gamma_2]$ be the unique centered remainder of $r$ modulo $2\gamma_2$ and $r_1' = (r - r_0')/(2\gamma_2) \in [0, m]$. Define
+  \begin{equation}\label{eq:mldsa-decompose}
+    \Decompose_{\gamma_2}(r) = (r_1, r_0) :=
+    \begin{cases}
+      (0,\; r_0' - 1) & \text{if } r - r_0' = q - 1 \;\; (r \in [q - \gamma_2,\, q - 1]),\\
+      (r_1',\; r_0')  & \text{otherwise.}
+    \end{cases}
+  \end{equation}
+  Then $r_1 \in [0, m - 1]$, $-\gamma_2 \le r_0 \le \gamma_2$ (with $r_0 = -\gamma_2$ occurring if and only if $r = q - \gamma_2$, where $r_0' = -\gamma_2 + 1$), and $r \equiv r_1 \cdot 2\gamma_2 + r_0 \pmod q$ holds for every $r \in [0, q - 1]$.
+  \item \emph{Shift invariance, hint soundness, and scalar Fiat--Shamir completeness.} Put $\HighBits(r) := r_1$ and $\LowBits(r) := r_0$. Whenever $|r_0 + z| < \gamma_2$ (with $r_0 + z \neq -\gamma_2$), $\HighBits((r + z) \bmod q) = \HighBits(r)$. Defining $\MakeHint(z, r) := [\HighBits(r) \neq \HighBits((r + z) \bmod q)] \in \{0, 1\}$ and $\UseHint(h, r)$ to adjust $r_1$ by $\pm 1 \pmod m$ according to the sign of $r_0$ when $h = 1$, every integer $z$ with $|z| < \gamma_2$ satisfies
+  \[
+    \UseHint\bigl(\MakeHint(z, r),\, r\bigr) = \HighBits\bigl((r + z) \bmod q\bigr).
+  \]
+  In the scalar integer model, given $t = A s_1 + s_2 = t_1 \cdot 2^{13} + t_0$, $w = A y$, and $z = y + c s_1$,
+  \[
+    A z - c t_1 \cdot 2^{13} \equiv (w - c s_2) + c t_0 \pmod q,
+  \]
+  so under the acceptance bounds $|c t_0| < \gamma_2$, $|c s_2| \le \beta$, and $|\LowBits(w - c s_2)| < \gamma_2 - \beta$, verification recovers $\HighBits(w)$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Direct multiplication confirms $8380417 \cdot 58728449 = 492{,}168{,}916{,}109{,}313 = 1 + 114592 \cdot 2^{32}$, and repeated squaring verifies $1753^{256} \equiv -1$, $1753^{512} \equiv 1$, and $256 \cdot 8347681 = 255 \cdot 8380417 + 1$. With $u \equiv a \cdot \mathrm{QINV} \pmod{2^{32}}$ and $|u| \le 2^{31}$, the congruence $a - q u \equiv a(1 - q \cdot \mathrm{QINV}) \equiv 0 \pmod{2^{32}}$ yields an exact integer $t = (a - q u)/2^{32} \in \ZZ$ satisfying $2^{32} t \equiv a \pmod q$ and $|a - q u| \le (2^{31} q - 1) + 2^{31} q = 2^{32} q - 1 < 2^{32} q$, forcing $-q < t < q$.
+
+\emph{Part (b).} Write $r + 4095 = 8192 r_1 + s$ with $0 \le s \le 8191$, computed via $24$-step structural binary long division (Proposition~\ref{prop:cong-div}(b)). Then $r_0 = r - 8192 r_1 = s - 4095 \in [-4095, 4096] = (-2^{12}, 2^{12}]$. If $r_1 \cdot 2^{13} + r_0 = \tilde{r}_1 \cdot 2^{13} + \tilde{r}_0$ with both low parts in $(-2^{12}, 2^{12}]$, then $2^{13}|r_1 - \tilde{r}_1| = |\tilde{r}_0 - r_0| \le 2^{13} - 1$, forcing $r_1 = \tilde{r}_1$ and $r_0 = \tilde{r}_0$. Direct evaluation confirms the four boundary values, since $q - 1 = 8380416 = 1023 \cdot 2^{13}$.
+
+\emph{Part (c).} Because $q - 1 = 2 m \gamma_2$, writing $r = 2\gamma_2 r_1' + r_0'$ with $r_0' \in (-\gamma_2, \gamma_2]$ places $r_1' \in \{0, \dots, m\}$. The overflow value $r_1' = m$ occurs if and only if $r - r_0' = 2 m \gamma_2 = q - 1$, which for $r \in [0, q - 1]$ holds precisely when $q - 1 - r = -r_0' \in [0, \gamma_2 - 1]$, i.e., $r \in [q - \gamma_2, q - 1]$. In that wraparound branch, $r_1 = 0 \in [0, m - 1]$ and $r_0 = r_0' - 1 \in [-\gamma_2, -1]$ satisfy
+\[
+  r_1 \cdot 2\gamma_2 + r_0 = r_0' - 1 = (r - (q - 1)) - 1 = r - q \equiv r \pmod q.
+\]
+Outside that interval, $r_1' \in [0, m - 1]$ and $r = r_1' \cdot 2\gamma_2 + r_0'$ directly.
+
+\emph{Part (d).} If $(r + z) \bmod q$ remains in the same $2\gamma_2$-bucket as $r$ (specifically $-\gamma_2 < r_0 + z \le \gamma_2$ for $r_1 \neq 0$, or $-\gamma_2 \le r_0 + z \le \gamma_2$ at the wraparound bucket $r_1 = 0$), then $\HighBits((r + z) \bmod q) = \HighBits(r)$. When $|z| < \gamma_2$, the shifted low part satisfies $-2\gamma_2 < r_0 + z < 2\gamma_2$, so adding $z$ modulo $q$ shifts $r_1$ by at most $\pm 1 \pmod m$: positive $r_0$ can only cross into $(r_1 + 1) \bmod m$ when $z > 0$ makes $r_0 + z > \gamma_2$, while nonpositive $r_0$ can only cross into $(r_1 - 1) \bmod m$ when $z < 0$ pushes $r_0 + z$ below the bucket floor (at $r_1 = 0$ with $r_0 = -\gamma_2$, $|z| < \gamma_2$ strictly rules out crossing two buckets). Hence $\UseHint$ restores $\HighBits((r + z) \bmod q)$ whenever $\MakeHint(z, r) = 1$. Expanding $A z - c t_1 \cdot 2^{13} = A(y + c s_1) - c(t - t_0) = A y + c(A s_1 - t) + c t_0 = (w - c s_2) + c t_0$ and applying hint soundness to $r = (w - c s_2) \bmod q$ and $z = c t_0$ recovers $\HighBits(w - c s_2)$; shift invariance under $|\LowBits(w - c s_2)| < \gamma_2 - \beta$ and $|c s_2| \le \beta$ then yields $\HighBits(w - c s_2) = \HighBits(w)$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+  % Main residue line [0, q-1]
+  \draw[thick, NavyDark] (0, 0) -- (13.4, 0);
+  % Ticks and bucket zones
+  \fill[NavyTint] (0, 0.04) rectangle (1.6, 0.42);
+  \fill[SlateRule!35!white] (1.6, 0.04) rectangle (4.6, 0.42);
+  \fill[SlateRule!35!white] (7.4, 0.04) rectangle (10.6, 0.42);
+  \fill[TealTint] (10.6, 0.04) rectangle (13.4, 0.42);
+
+  % Vertical dividers
+  \foreach \x in {0, 1.6, 4.6, 7.4, 10.6, 13.4} {
+    \draw[semithick, NavyDark] (\x, -0.14) -- (\x, 0.48);
+  }
+  % Ellipsis in middle
+  \node[font=\small\color{SlateText}] at (6.0, 0.24) {$\cdots$};
+
+  % Labels above intervals
+  \node[font=\scriptsize\color{NavyDark}] at (0.8, 0.23) {$r_1 = 0$};
+  \node[font=\scriptsize\color{SlateText}] at (3.1, 0.23) {$r_1 = 1$};
+  \node[font=\scriptsize\color{SlateText}] at (9.0, 0.23) {$r_1 = m - 1$};
+  \node[font=\scriptsize\bfseries\color{TealDark}] at (12.0, 0.23) {wrap $\to r_1 = 0$};
+
+  % Tick coordinates below axis
+  \node[font=\scriptsize\color{NavyDark}, below=4pt] at (0, -0.10) {$0$};
+  \node[font=\scriptsize\color{SlateText}, below=4pt] at (1.6, -0.10) {$\gamma_2$};
+  \node[font=\scriptsize\color{SlateText}, below=4pt] at (4.6, -0.10) {$3\gamma_2$};
+  \node[font=\scriptsize\color{SlateText}, below=4pt] at (7.4, -0.10) {$(2m{-}3)\gamma_2$};
+  \node[font=\scriptsize\bfseries\color{TealDark}, below=4pt] at (10.6, -0.10) {$q - \gamma_2$};
+  \node[font=\scriptsize\bfseries\color{TealDark}, below=4pt] at (13.4, -0.10) {$q - 1$};
+
+  % Range annotations above
+  \node[font=\scriptsize\color{NavyMid}, above=3pt] at (0.8, 0.48) {$r_0 \in [0, \gamma_2]$};
+  \node[font=\scriptsize\color{SlateText}, above=3pt] at (3.1, 0.48) {$r_0 \in (-\gamma_2, \gamma_2]$};
+  \node[font=\scriptsize\color{SlateText}, above=3pt] at (9.0, 0.48) {$r_0 \in (-\gamma_2, \gamma_2]$};
+  \node[font=\scriptsize\color{TealDark}, above=3pt] at (12.0, 0.48) {$r_0 = r_0' - 1 \in [-\gamma_2, -1]$};
+
+  % Wraparound arc
+  \draw[->, semithick, TealDark, dashed] (12.0, 1.05) .. controls (10.0, 1.85) and (2.8, 1.85) .. (0.8, 1.05);
+  \node[font=\scriptsize\color{TealDark}, fill=white, inner sep=2pt] at (6.4, 1.65)
+    {Exact congruence $0 \cdot 2\gamma_2 + (r_0' - 1) = r - q \equiv r \pmod q$};
+\end{tikzpicture}
+\caption{Bucket partition of $[0, q - 1]$ under FIPS~204 $\Decompose_{\gamma_2}$ ($q - 1 = 2 m \gamma_2$). The top interval $[q - \gamma_2, q - 1]$ (where centered division yields $r_1' = m$) wraps modulo $q$ into bucket $r_1 = 0$ with $r_0 \in [-\gamma_2, -1]$, attaining $r_0 = -\gamma_2$ uniquely at $r = q - \gamma_2$.}
+\label{fig:mldsa-wrap}
+\end{figure}
+
+\begin{example}[Boundary Trace of FIPS~204 $\Decompose_{95232}$ Wraparound]
+\label{ex:mldsa-wrap}
+Set $q = 8380417$, $\gamma_2 = 95232$, and $m = (q - 1)/(2\gamma_2) = 44$ (\textsf{ML-DSA-44}). The wraparound interval is $[q - \gamma_2,\, q - 1] = [8285185,\, 8380416]$.
+\begin{itemize}
+  \item At the lower endpoint $r = q - \gamma_2 = 8285185$: dividing by $2\gamma_2 = 190464$ gives $8285185 = 43 \cdot 190464 + 95233$. Because $95233 > \gamma_2$, centered reduction shifts $r_0' = 95233 - 190464 = -95231 \in (-\gamma_2, \gamma_2]$ and $r_1' = 44 = m$. Then $r - r_0' = 8285185 + 95231 = 8380416 = q - 1$, triggering the wraparound branch in~\eqref{eq:mldsa-decompose} to output $(r_1, r_0) = (0, -95232)$. Notice that $r_0 = -\gamma_2$ is attained uniquely at this boundary point, and $0 \cdot 190464 + (-95232) = -95232 \equiv 8380417 - 95232 = 8285185 \pmod q$.
+  \item At the upper endpoint $r = q - 1 = 8380416$: exact division gives $8380416 = 44 \cdot 190464 + 0$, so $r_0' = 0$ and $r_1' = 44 = m$. Again $r - r_0' = q - 1$ triggers wraparound, returning $(r_1, r_0) = (0, -1)$, which satisfies $0 \cdot 190464 + (-1) = -1 \equiv q - 1 \pmod q$ while keeping $r_1 = 0 \in \{0, \dots, 43\}$.
+\end{itemize}
+\end{example}
+
+% ----------------------------------------------------------------------------
+\subsection{Forthcoming FIPS~206 (\textsf{FN-DSA} / Falcon Round-3): NTRU Algebra and Butterfly Law}
+\label{sec:pqc-fndsa}
+% ----------------------------------------------------------------------------
+
+The forthcoming FIPS~206 (\textsf{FN-DSA}, parameters per the Falcon Round-3 specification~\cite{FalconSpec}) uses $q = 12289 = 3 \cdot 2^{12} + 1$ over $R = \ZZ[X]/(X^n + 1)$ for $n \in \{512, 1024\}$, together with a $2\times 2$ NTRU lattice basis $B = \begin{pmatrix} f & g \\ F & G \end{pmatrix}$ solving the NTRU equation $f G - g F = q$.
+
+\begin{theorem}[\textsf{FN-DSA} (Falcon Round-3) NTT Roots, Abstract $2\times 2$ NTRU Algebra, and Butterfly Law]
+\label{thm:fndsa}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{NTT roots and signed $16$-bit Montgomery arithmetic ($q = 12289$).} Modulo $12289$, $\zeta = 7$ satisfies $7^{1024} \equiv -1$ and $7^{2048} \equiv 1$ (primitive $2048$-th root), $\zeta^2 = 49$ satisfies $49^{512} \equiv -1$ and $49^{1024} \equiv 1$ (primitive $1024$-th root), $512 \cdot 12265 \equiv 1$, and $1024 \cdot 12277 \equiv 1$. For $R = 2^{16} = 65536$, $q^{-1} \equiv -12287 \equiv 53249 \pmod{2^{16}}$ and $R^{-1} \equiv 2304 \pmod{12289}$ via the exact identity $12289 \cdot (-12287) = 1 - 2304 \cdot 65536$. Consequently, for every $a \in \ZZ$ with $|a| < 12289 \cdot 2^{15}$, choosing $t \in [-32768, 32767]$ with $t \equiv -12287 a \pmod{65536}$ produces an exact integer $r = (a - 12289 t)/65536$ satisfying $65536 r \equiv a \pmod{12289}$, $r \equiv 2304 a \pmod{12289}$, and $|r| \le 12288 < q$.
+  \item \emph{Abstract $2\times 2$ NTRU matrix algebra.} Let $\cR$ be any commutative ring equipped with a ring involution $x \mapsto x^*$ (modelling $f^*(X) = f(X^{-1})$ in $\ZZ[X]/(X^n+1)$), and let $B = \begin{pmatrix} f & g \\ F & G \end{pmatrix} \in \Mat_2(\cR)$ satisfy $\det(B) = f G - g F = q \in \cR$. Let $J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ and $B^* = \begin{pmatrix} f^* & F^* \\ g^* & G^* \end{pmatrix}$. Then
+  \begin{equation}\label{eq:ntru-ids}
+    \begin{aligned}
+      B\,\adj(B) &= \adj(B)\,B = q I_2, & \det(U B) &= \det(B) \quad (\det U = 1), \\
+      B J B^\top &= q J, & \det(B B^*) &= q q^*.
+    \end{aligned}
+  \end{equation}
+  In particular, when $q^* = q$, $\det(B B^*) = q^2$.
+  \item \emph{Integer butterfly parallelogram law.} For all $a, b \in \ZZ$, $(a + b)^2 + (a - b)^2 = 2(a^2 + b^2)$.
+  \item \emph{Algebraic verification completeness and squared-norm bounds.} If $h \equiv g f^{-1} \pmod{12289}$ and $(s_1, s_2)$ satisfies the NTRU lattice relation $(s_1 - c, s_2) = (u_1, u_2)\begin{pmatrix} g & -f \\ G & -F \end{pmatrix}$ for target $c$ and integer coefficients $(u_1, u_2)$, then $s_1 + s_2 h \equiv c \pmod{12289}$. Exact integer squared-norm checks verify the Falcon Round-3 acceptance thresholds $\lfloor \beta^2 \rfloor_{512} = 34{,}034{,}726$ and $\lfloor \beta^2 \rfloor_{1024} = 70{,}265{,}242$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Repeated squaring modulo $12289$ verifies $7^{1024} \equiv -1$, whence $7^{2048} \equiv 1$, $49^{512} \equiv -1$, and $49^{1024} \equiv 1$; direct multiplication confirms $512 \cdot 12265 = 511 \cdot 12289 + 1$ and $1024 \cdot 12277 = 1023 \cdot 12289 + 1$. For the Montgomery identity, since $12288 = 3 \cdot 2^{12}$,
+\[
+  12289 \cdot (-12287) = -(12288^2 - 1) = 1 - 9 \cdot 2^{24} = 1 - 2304 \cdot 2^{16},
+\]
+so $12289 \cdot (-12287) \equiv 1 \pmod{65536}$ and $65536 \cdot 2304 \equiv 1 \pmod{12289}$. With $t \equiv -12287 a \pmod{65536}$ and $|t| \le 32768$, $a - 12289 t \equiv a(1 + 12289 \cdot 12287) = 2304 \cdot 65536\, a \equiv 0 \pmod{65536}$. For $|a| \le 12289 \cdot 32768 - 1$, we obtain $|65536 r| = |a - 12289 t| \le 12289 \cdot 65536 - 1$, forcing $|r| \le 12288$.
+
+\emph{Part (b).} Expanding the $2\times 2$ matrix products directly over $\cR$ yields
+\begin{align*}
+  B\,\adj(B) &= \begin{pmatrix} f & g \\ F & G \end{pmatrix}\begin{pmatrix} G & -g \\ -F & f \end{pmatrix} = \begin{pmatrix} fG - gF & 0 \\ 0 & fG - gF \end{pmatrix} = q I_2 = \adj(B)\,B, \\
+  B J B^\top &= \begin{pmatrix} -g & f \\ -G & F \end{pmatrix}\begin{pmatrix} f & F \\ g & G \end{pmatrix} = \begin{pmatrix} 0 & fG - gF \\ gF - fG & 0 \end{pmatrix} = q J.
+\end{align*}
+Multiplicativity of the $2\times 2$ determinant over $\cR$ gives $\det(U B) = \det(U)\det(B) = \det(B)$ whenever $\det(U) = 1$. Since $x \mapsto x^*$ is a ring homomorphism, $\det(B^*) = f^* G^* - F^* g^* = (f G - g F)^* = q^*$, so $\det(B B^*) = \det(B)\det(B^*) = q q^*$.
+
+\emph{Part (c).} Expanding $(a+b)^2 + (a-b)^2 = (a^2 + 2ab + b^2) + (a^2 - 2ab + b^2) = 2(a^2 + b^2)$ holds identically in $\ZZ$. (This is the algebraic identity underlying one butterfly step; no complex FFT or discrete Gaussian sampler is formalized.)
+
+\emph{Part (d).} Substituting $s_1 = c + u_1 g + u_2 G$ and $s_2 = -u_1 f - u_2 F$ into $f(s_1 + s_2 h - c)$ and using $f h \equiv g \pmod q$ gives
+\[
+  f(s_1 + s_2 h - c) \equiv f(u_1 g + u_2 G) + (-u_1 f - u_2 F) g = u_2(f G - g F) = u_2 q \equiv 0 \pmod q,
+\]
+and since $f$ is invertible modulo $q$, cancellation yields $s_1 + s_2 h \equiv c \pmod q$. Checking $\sum_i s_{1,i}^2 + \sum_i s_{2,i}^2 \le \lfloor \beta^2 \rfloor_n$ directly in $\NN$ avoids square roots completely.
+\end{proof}
+
+\begin{example}[Concrete NTRU Keypair and Signature Witness in \texorpdfstring{$\ZZ[X]/(X^4 + 1)$}{Z[X]/(X\textasciicircum4+1)}]
+\label{ex:ntru-toy4}
+To confirm non-vacuity of~\eqref{eq:ntru-ids} on a concrete negacyclic polynomial ring modulo $q = 12289$, consider $\ZZ[X]/(X^4 + 1)$ ($X^4 \equiv -1$) with explicit integer polynomials
+\begin{align*}
+  f(X) &= 2 + X, & g(X) &= 1 + X^2, \\
+  F(X) &= -2098 + X + 2098 X^2 - 1200 X^3, & G(X) &= 3597 - 1198 X + 599 X^2 - 899 X^3.
+\end{align*}
+Direct negacyclic multiplication over $\ZZ[X]/(X^4 + 1)$ yields
+\[
+  f(X) G(X) - g(X) F(X) = 12289 + 0 X + 0 X^2 + 0 X^3,
+\]
+so $B = \begin{pmatrix} f & g \\ F & G \end{pmatrix}$ solves the exact NTRU equation over $\ZZ[X]/(X^4 + 1)$. Modulo $q = 12289$, $f^{-1}(X) = 2892 + 10843 X + 723 X^2 + 5783 X^3$, giving the public key
+\[
+  h(X) \equiv g(X) f^{-1}(X) \equiv 2169 + 5060 X + 3615 X^2 + 4337 X^3 \pmod{12289}.
+\]
+For the short signature pair $s_1(X) = 1 - 2 X + 3 X^2 - X^3$ and $s_2(X) = 2 + X - X^2 + 2 X^3$, exact evaluation modulo $12289$ recovers $c(X) = 5786 + 9394 X + 1450 X^2 + 11566 X^3$ via $s_1 + s_2 h \equiv c \pmod{12289}$, with exact squared Euclidean norm $\|s_1\|_2^2 + \|s_2\|_2^2 = (1 + 4 + 9 + 1) + (4 + 1 + 1 + 4) = 25 \le \lfloor\beta^2\rfloor_{512} = 34{,}034{,}726$.
+\end{example}
+
+% ----------------------------------------------------------------------------
+\subsection{Euclidean Lattice-Packing Identities and Linear Core-SVP Parameter Arithmetic}
+\label{sec:pqc-coresvp}
+% ----------------------------------------------------------------------------
+
+Concrete lattice cryptanalysis~\cite{ADPS2016,BDGL2016,CL2021} maps input BKZ blocksize parameters $\beta_{\mathrm{BKZ}}$ reported in the CRYSTALS-Kyber~\cite{KyberSpec}, CRYSTALS-Dilithium~\cite{DilithiumSpec}, and Falcon~\cite{FalconSpec} specifications to linear Core-SVP bit-cost models and Euclidean sphere-packing constants (writing $\beta_{\mathrm{BKZ}}$ to distinguish blocksize from the FIPS~204 signature bound $\beta$ in Theorem~\ref{thm:mldsa}(d)). Because those relations are rational functions of $\beta_{\mathrm{BKZ}}$ and $\pi$, they admit exact rational verification.
+
+\begin{proposition}[Even-Dimension Packing Identities and Linear Core-SVP Parameter Arithmetic]
+\label{prop:lattice-coresvp}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Lattice geometry identities and rational enclosures.} In even dimension $d = 2m$, the Euclidean unit-ball volume $V_{2m} = \pi^m / m!$, sphere-packing density $\Delta_{2m}$, and Hermite constant $\gamma_{2m}$ satisfy
+  \[
+    \Delta_{2m} = \left(\frac{\gamma_{2m}}{4}\right)^m \frac{\pi^m}{m!},
+    \qquad\text{and}\qquad
+    \Delta_{2m} \le 1 \implies \gamma_{2m}^m \le \frac{4^m m!}{\pi^m}
+  \]
+  (Minkowski's inequality). Under the stated rational input bracket $3.14159265 < \pi < 3.14159266$, exact rational arithmetic evaluates tight outward-rounded enclosures for the $E_8$ packing density ($\gamma_8 = 2$, $\Delta(E_8) = \pi^4/384$) and the Leech lattice $\Lambda_{24}$ density ($\gamma_{24} = 4$, $\Delta(\Lambda_{24}) = \pi^{12}/12!$; optimality~\cite{Viazovska2017,CKMRV2017} is cited from the external continuum literature, not formalized here):
+  \[
+    0.25366950 < \frac{\pi^4}{384} < 0.25366951,
+    \qquad
+    0.0019295742 < \frac{\pi^{12}}{12!} < 0.0019295744,
+  \]
+  together with the exact Minkowski bounds $\gamma_4^2 < 3.242278$ and $\gamma_8^4 < 63.074196$.
+  \item \emph{Linear Core-SVP hierarchy and parameter-record consistency.} For the linear cost formulas parameterized by an input BKZ blocksize $\beta_{\mathrm{BKZ}} \in \QQ_{\ge 0}$,
+  \begin{align*}
+    \mathrm{CoreSVP}_{\mathrm{C}}(\beta_{\mathrm{BKZ}}) &= \frac{292}{1000}\beta_{\mathrm{BKZ}}, &
+    \mathrm{CoreSVP}_{\mathrm{Q265}}(\beta_{\mathrm{BKZ}}) &= \frac{265}{1000}\beta_{\mathrm{BKZ}}, \\
+    \mathrm{CoreSVP}_{\mathrm{Q257}}(\beta_{\mathrm{BKZ}}) &= \frac{257}{1000}\beta_{\mathrm{BKZ}}, &
+    \mathrm{Gates}_{\mathrm{C}}(\beta_{\mathrm{BKZ}}) &= \frac{292}{1000}\beta_{\mathrm{BKZ}} + \frac{164}{10},
+  \end{align*}
+  each function is strictly increasing in $\beta_{\mathrm{BKZ}}$, obeys the strict ordering for every $\beta_{\mathrm{BKZ}} > 0$
+  \[
+    \mathrm{CoreSVP}_{\mathrm{Q257}}(\beta_{\mathrm{BKZ}})
+    < \mathrm{CoreSVP}_{\mathrm{Q265}}(\beta_{\mathrm{BKZ}})
+    < \mathrm{CoreSVP}_{\mathrm{C}}(\beta_{\mathrm{BKZ}})
+    < \mathrm{Gates}_{\mathrm{C}}(\beta_{\mathrm{BKZ}}),
+  \]
+  and satisfies $q \equiv 1 \pmod n$ together with the exact integer floor inequalities recorded in Table~\ref{tab:nist-lattice-sec}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) substitutes $r = \frac{1}{2}\lambda_1(\Lambda)$ into $\Delta_{2m} = V_{2m} r^{2m} / \det(\Lambda)$ and applies Hermite's constant $\gamma_{2m} = \sup_\Lambda \lambda_1(\Lambda)^2 / \det(\Lambda)^{1/m}$, giving $\Delta_{2m} = (\gamma_{2m}/4)^m V_{2m}$. Monotonicity of $x \mapsto x^m$ on $\QQ_{>0}$ propagates the rational bracket $(314159265/10^8, 314159266/10^8)$ through $\pi^4/384$, $\pi^{12}/12!$, $32/\pi^2$, and $6144/\pi^4$. Part~(b) follows from $257 < 265 < 292$ and $164/10 > 0$ over $\QQ_{\ge 0}$, and Table~\ref{tab:nist-lattice-sec} follows by exact rational multiplication and floor comparison.
+\end{proof}
+
+\begin{remark}[Provenance of Input BKZ Blocksizes and Gate Targets]
+\label{rem:bkz-provenance}
+The six $\beta_{\mathrm{BKZ}}$ values in Table~\ref{tab:nist-lattice-sec} are external parameters taken directly from the Round-3 specification tables of CRYSTALS-\allowbreak Kyber ($406, 623, 873$)~\cite{KyberSpec}, CRYSTALS-\allowbreak Dilithium ($423$ for Dilithium2 / \textsf{ML-DSA-44})~\cite{DilithiumSpec}, and Falcon ($411, 946$)~\cite{FalconSpec}; no lattice-reduction cryptanalysis is proved here. The accompanying parameter archive also contains entries for \textsf{ML-DSA-65} and \textsf{ML-DSA-87} using blocksizes $\beta_{\mathrm{BKZ}} \in \{657, 948\}$ that differ from the Dilithium specification's MLWE Core-SVP blocksizes (approximately $624$ and $863$); those two rows are therefore excluded from Table~\ref{tab:nist-lattice-sec}. The final column compares $\mathrm{Gates}_{\mathrm{C}}(\beta_{\mathrm{BKZ}})$ against self-chosen classical bit targets $\{128, 192, 256\}$ rather than NIST security-category AES key-search gate counts ($2^{143}, 2^{207}, 2^{272}$).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Six lattice parameter records verified for exact arithmetic consistency ($q \equiv 1 \pmod n$, integer floor bounds on the linear Core-SVP formulas at Round-3 specification blocksizes $\beta_{\mathrm{BKZ}}$~\cite{KyberSpec,DilithiumSpec,FalconSpec}, and self-chosen bit targets $\{128, 192, 256\}$). $^{\dagger}$Falcon Round-3 parameters for forthcoming FIPS~206; \textsf{ML-DSA-65/87} excluded due to archived blocksize mismatch.}
+\label{tab:nist-lattice-sec}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{@{}lcrrrrrrrc@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Scheme} & \textbf{Cat.} & $q$ & $n$ & $(k,\ell)$ & $\beta_{\mathrm{BKZ}}$ & $\lfloor\mathrm{C}\rfloor$ & $\lfloor\mathrm{Q}_{265}\rfloor$ & $\lfloor\mathrm{Q}_{257}\rfloor$ & $\mathrm{Gates}_{\mathrm{C}} \ge \text{Target}$ \\
+\midrule
+\textsf{ML-KEM-512}  & $1$ & $3329$    & $256$  & $(2,2)$ & $406$ & $118$ & $107$ & $104$ & $134.952 \ge 128$ \\
+\textsf{ML-KEM-768}  & $3$ & $3329$    & $256$  & $(3,3)$ & $623$ & $181$ & $165$ & $160$ & $198.316 \ge 192$ \\
+\textsf{ML-KEM-1024} & $5$ & $3329$    & $256$  & $(4,4)$ & $873$ & $254$ & $231$ & $224$ & $271.316 \ge 256$ \\
+\midrule
+\textsf{ML-DSA-44}   & $2$ & $8380417$ & $256$  & $(4,4)$ & $423$ & $123$ & $112$ & $108$ & $139.916 \ge 128$ \\
+\midrule
+\textsf{FN-DSA-512}$^{\dagger}$  & $1$ & $12289$   & $512$  & $(1,1)$ & $411^{\dagger}$ & $120$ & $108$ & $105$ & $136.412 \ge 128$ \\
+\textsf{FN-DSA-1024}$^{\dagger}$ & $5$ & $12289$   & $1024$ & $(1,1)$ & $946^{\dagger}$ & $276$ & $250$ & $243$ & $292.632 \ge 256$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 4: HASH-BASED AND CODE-BASED POST-QUANTUM SCHEMES
+% ============================================================================
+\section[Hash-Based and Code-Based Schemes]{Hash-Based and Code-Based Schemes: FIPS~205 and \textsf{HQC}}
+\label{sec:hash-code-pqc}
+
+To hedge against lattice-specific cryptanalytic advances, NIST standardized stateless hash-based signatures (FIPS~205, \textsf{SLH-DSA}~\cite{FIPS205}) and selected the code-based encapsulation mechanism \textsf{HQC}~\cite{HQCSpec,NISTHQC2025}. Both rest on compact combinatorial and finite-field identities.
+
+% ----------------------------------------------------------------------------
+\subsection{NIST FIPS~205 (\textsf{SLH-DSA}): WOTS+ Checksum Conservation and Tree Completeness}
+\label{sec:pqc-slhdsa}
+% ----------------------------------------------------------------------------
+
+Let $w \ge 2$ be the Winternitz base ($w = 16$ in FIPS~205) and let $F(x, i)$ be an arbitrary tweakable hash-chain step function. Define the $s$-step hash chain inductively by $C_F(x, i, 0) := x$ and $C_F(x, i, s + 1) := F(C_F(x, i, s),\, i + s)$.
+
+\begin{theorem}[FIPS~205 WOTS+ Checksum Conservation and Hypertree / FORS Completeness]
+\label{thm:slhdsa}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Chain composition and honest recovery.} For all $x, i, s_1, s_2$, $C_F(C_F(x, i, s_1),\, i + s_1,\, s_2) = C_F(x, i, s_1 + s_2)$. Completing $(w - 1) - d_j$ steps from an honest signature node $C_F(\mathrm{sk}_j, 0, d_j)$ recovers $\mathrm{pk}_j = C_F(\mathrm{sk}_j, 0, w - 1)$ identically.
+  \item \emph{Combinatorial WOTS+ checksum conservation.} Let $m, m' \in \{0, \dots, w - 1\}^{\ell_1}$ be any two distinct base-$w$ message digit vectors ($m' \neq m$), and let $c, c' \in \{0, \dots, w - 1\}^{\ell_2}$ be the base-$w$ digit encodings of their checksums
+  \[
+    S(m) := \sum_{j=0}^{\ell_1 - 1} (w - 1 - m_j), \qquad S(m') := \sum_{j=0}^{\ell_1 - 1} (w - 1 - m'_j),
+  \]
+  meaning $\sum_{k=0}^{\ell_2 - 1} c_k w^{\ell_2 - 1 - k} = S(m)$ and similarly for $c'$. Then
+  \begin{equation}\label{eq:wots-csum}
+    \bigl(\exists j < \ell_1,\; m'_j < m_j\bigr) \;\lor\; \bigl(\exists k < \ell_2,\; c'_k < c_k\bigr).
+  \end{equation}
+  \item \emph{Arbitrary-height tree completeness and FIPS~205 numeric profiles.} For every binary Merkle tree of arbitrary height $h \in \NN$, every $d$-layer XMSS Hypertree, and every $k$-tree height-$a$ FORS instance, evaluating along an honest authentication path recovers the exact root. All $6$ FIPS~205 numeric parameter profiles (each shared by \textsf{SHA2} and \textsf{SHAKE}, Table~\ref{tab:slhdsa-hqc}A) satisfy $h = d \cdot (h/d)$, checksum non-overflow $30 n < 16^3 = 4096$, and the signature byte-length identity $(1 + k(a + 1) + h + d(2n + 3))\cdot n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Induction on $s_2$: at $s_2 = 0$, both sides equal $C_F(x, i, s_1)$; at $s_2 + 1$, the inductive hypothesis yields $F(C_F(x, i, s_1 + s_2),\, i + s_1 + s_2) = C_F(x, i, s_1 + s_2 + 1)$.
+
+\emph{Part (b).} Because $\{0, \dots, \ell_1 - 1\}$ and $\{0, \dots, \ell_2 - 1\}$ are finite and inequality on $\NN$ is decidable,~\eqref{eq:wots-csum} is established constructively by inspecting whether any $j < \ell_1$ satisfies $m'_j < m_j$ or any $k < \ell_2$ satisfies $c'_k < c_k$. Suppose neither holds, so $m'_j \ge m_j$ for all $j$ and $c'_k \ge c_k$ for all $k$. Because $m' \neq m$, some index $j_0 < \ell_1$ satisfies $m'_{j_0} > m_{j_0}$. Summing $(w - 1 - m'_j) \le (w - 1 - m_j)$ over $j$, with strict inequality at $j_0$, gives $S(m') < S(m)$. Conversely, since $c'_k \ge c_k$ for all $k$ and $w^{\ell_2 - 1 - k} > 0$,
+\[
+  S(m') = \sum_{k=0}^{\ell_2 - 1} c'_k w^{\ell_2 - 1 - k} \ge \sum_{k=0}^{\ell_2 - 1} c_k w^{\ell_2 - 1 - k} = S(m),
+\]
+contradicting $S(m') < S(m)$. Thus the finite decidable search necessarily produces a witnessing index $j$ or $k$.
+
+\emph{Part (c).} Merkle recovery follows by induction on height $h$: at $h = 0$, leaf and root coincide; at $h + 1$, combining the inductive subtree root with its sibling hash according to the direction bit reproduces the parent hash. Stacking $d$ layers yields Hypertree recovery, and combining $k$ height-$a$ trees yields FORS completeness. All $6$ profile formulas follow by exact integer arithmetic.
+\end{proof}
+
+Equation~\eqref{eq:wots-csum} captures the combinatorial core of WOTS+ one-time unforgeability (forging on a distinct message forces walking backward along at least one hash chain), while Merkle recovery establishes honest-path completeness; EUF-CMA security, collision-resistant binding, and the concrete \textsf{SHA2}/\textsf{SHAKE} instantiations lie outside the abstract hash-step model.
+
+% ----------------------------------------------------------------------------
+\subsection{NIST \textsf{HQC}: Binary Cyclic Ring Algebra, Tree Primality, and \textsf{HQC} Specification v5.0 Versus \textsf{HQC} Specification v5.1}
+\label{sec:pqc-hqc}
+% ----------------------------------------------------------------------------
+
+Let $\cR_n := \FF_2[X]/(X^n - 1)$, represented as binary vectors $a \in \FF_2^n$ with coordinatewise XOR addition $(a + b)_i = a_i \oplus b_i$ and cyclic convolution $(a b)_i = \bigoplus_{j=0}^{n-1} a_j b_{(i - j) \bmod n}$, and let $\wt(a) := |\{i < n : a_i = 1\}|$ denote Hamming weight.
+
+\begin{theorem}[NIST \textsf{HQC} Cyclic Binary Ring Algebra, Conditional Decoding, and Prime Degrees]
+\label{thm:hqc}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Characteristic-$2$ ring and exact decryption cancellation.} $(\cR_n, +, \cdot)$ is a commutative ring of characteristic $2$ ($a + a = 0$), and its symmetric double-sum and $O(n)$ single-sum cyclic convolutions coincide identically. Given public key $s = x + h y$ and ciphertext $(u, v) = (r_1 + h r_2,\; m G + s r_2 + e)$ for arbitrary $h, x, y, r_1, r_2, e, m G \in \cR_n$, every coordinate $i \in \{0, \dots, n - 1\}$ satisfies
+  \begin{equation}\label{eq:hqc-cancel}
+    (v + u y)_i = \bigl(m G + x r_2 + y r_1 + e\bigr)_i.
+  \end{equation}
+  \item \emph{Hamming sub-multiplicativity and conditional bounded-distance decoding.} For all $a, b \in \cR_n$, $\wt(a + b) \le \wt(a) + \wt(b)$ and $\wt(a b) \le \wt(a)\,\wt(b)$, whence
+  \[
+    \wt(x r_2 + y r_1 + e) \le \wt(x)\wt(r_2) + \wt(y)\wt(r_1) + \wt(e).
+  \]
+  If every nonzero inner block of a concatenated code has weight at least $d_{\mathrm{RM}}$, the total weight is at least $(\text{number of nonzero blocks})\cdot d_{\mathrm{RM}}$; any decoder correct up to radius $\delta$ recovers $m$ whenever $\wt(x r_2 + y r_1 + e) \le \delta$.
+  \item \emph{Balanced binary-tree primality, irreducibility, and \textsf{HQC} parameter sets.} All three \textsf{HQC} cyclic extension degrees (shared identically by \textsf{HQC} specification v5.0 and \textsf{HQC} specification v5.1)
+  \[
+    n_{128} = 17669, \qquad n_{192} = 35851, \qquad n_{256} = 57637
+  \]
+  are prime, proved by exhaustive depth-$8$ balanced binary-tree trial division over $[2, 258)$ via Proposition~\ref{prop:tree-prime-sqchain}(a). All three \textsf{HQC} specification v5.0 (22~August~2025) parameter records satisfy $n_1 n_2 \le n$ and $2\delta_{\mathrm{RS}} = n_1 - k$ (Table~\ref{tab:slhdsa-hqc}B; \textsf{HQC} specification v5.1 of 9~November~2026~\cite{HQCSpec} increments $\omega$ by $1$ across all three levels and $\omega_r = \omega_e$ by $1$ for \textsf{HQC-128} and \textsf{HQC-256} while leaving $n, n_1, n_2, k, \delta_{\mathrm{RS}}, d_{\mathrm{RM}}$ unchanged). The factorizations
+  \[
+    17668 = 2^2 \cdot 7 \cdot 631, \qquad
+    35850 = 2 \cdot 3 \cdot 5^2 \cdot 239, \qquad
+    57636 = 2^2 \cdot 3^2 \cdot 1601
+  \]
+  have only prime factors (with $7, 239, 631, 1601$ proved prime directly by trial division up to $40$, since $41^2 = 1681 > 1601$) and satisfy $2^{(n-1)/r} \not\equiv 1 \pmod n$ for every prime divisor $r \mid (n - 1)$, unconditionally establishing $\ord_n(2) = n - 1$ and hence irreducibility of $(X^n - 1)/(X - 1)$ over $\FF_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Commutativity, associativity, and distributivity follow from Boolean XOR/AND ring laws and reindexing $j' = (i - j) \bmod n$ in cyclic sums; $a_i \oplus a_i = 0$ gives characteristic $2$. Expanding $v + u y = m G + (x + h y)r_2 + e + (r_1 + h r_2) y = m G + x r_2 + y r_1 + e + (h y r_2 + h r_2 y)$ cancels $h y r_2 + h r_2 y = 0$ identically.
+
+\emph{Part (b).} Coordinatewise $a_i \oplus b_i = 1 \implies a_i = 1 \lor b_i = 1$ yields $\wt(a + b) \le \wt(a) + \wt(b)$. Writing $a = \sum_{j : a_j = 1} X^j$ represents $a b = \sum_{j : a_j = 1} (X^j b)$ as a sum of $\wt(a)$ cyclic shifts of $b$, each of weight $\wt(b)$, so induction on $\wt(a)$ gives $\wt(a b) \le \wt(a)\wt(b)$. The concatenation bound sums at least $d_{\mathrm{RM}}$ over each nonzero block, and conditional bounded-distance decoding follows directly from~\eqref{eq:hqc-cancel} under $\wt(x r_2 + y r_1 + e) \le \delta$.
+
+\emph{Part (c).} Since $257^2 = 66049 > 57637 > 35851 > 17669$, any composite divisor of any of the three degrees lies in $[2, 257]$. Evaluating divisibility over $[2, 257]$ in a balanced binary tree of depth $8$ ($2^8 = 256$ leaves) proves zero divisors in $O(8)$ recursion depth. Likewise, since $41^2 = 1681 > 1601 > 631 > 239 > 7$, direct trial division by all integers $d \in [2, 40]$ smaller than each candidate proves that $7, 239, 631, 1601$ are prime. Direct modular exponentiation computes the exact non-unit residues $2^{(n-1)/r} \bmod n$:
+\begin{align*}
+  n = 17669 &:\quad r \in \{2, 7, 631\} \longmapsto \{17668,\; 17321,\; 8008\}, \\
+  n = 35851 &:\quad r \in \{2, 3, 5, 239\} \longmapsto \{35850,\; 20690,\; 17305,\; 14493\}, \\
+  n = 57637 &:\quad r \in \{2, 3, 1601\} \longmapsto \{57636,\; 42447,\; 34376\}.
+\end{align*}
+Because $2^{n-1} \equiv 1 \pmod n$ (by Fermat's theorem for prime $n$) while $2^{(n-1)/r} \not\equiv 1 \pmod n$ for every prime $r \mid (n - 1)$, $2$ is a primitive root modulo $n$. Therefore the $n$-th cyclotomic polynomial $\Phi_n(X) = (X^n - 1)/(X - 1)$ has degree $n - 1 = \ord_n(2)$ over $\FF_2$ and is irreducible.
+\end{proof}
+
+At both \textsf{HQC} specification v5.0 and \textsf{HQC} specification v5.1 parameters (Table~\ref{tab:slhdsa-hqc}B and Figure~\ref{fig:pqc-params}(b)), the deterministic worst-case noise weight $2\omega\omega_r + \omega_e$ exceeds the concatenated bounded-distance decoding radius $\delta = \lfloor ((2\delta_{\mathrm{RS}} + 1) d_{\mathrm{RM}} - 1)/2 \rfloor$: $9{,}975 > 2{,}975$, $22{,}914 > 5{,}279$, and $39{,}187 > 9{,}439$ in \textsf{HQC} specification v5.0, and $10{,}260$, $23{,}142$, $39{,}750$ in \textsf{HQC} specification v5.1. Practical \textsf{HQC} decryption therefore depends on probabilistic decryption-failure-rate bounds~\cite{HQCSpec} outside the deterministic bounded-distance decoding guarantee.
+
+\begin{table}[htbp]
+\centering
+\caption{Verified parameter tables for NIST FIPS~205 (\textsf{SLH-DSA}, six numeric profiles shared by \textsf{SHA2} and \textsf{SHAKE}) and NIST \textsf{HQC} (comparing \textsf{HQC} specification v5.0 exact parameters with \textsf{HQC} specification v5.1 weights of 9~November~2026~\cite{HQCSpec}).}
+\label{tab:slhdsa-hqc}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+\multicolumn{8}{@{}l}{\textbf{Part A: NIST FIPS~205 (\textsf{SLH-DSA}, $6$ numeric profiles)}} \\
+\textbf{Profile} & $n$ (B) & $h$ & $d$ & $a$ & $k$ & \textbf{Sig.\ Size (B)} & \textbf{Hash Family} \\
+\midrule
+\textsf{SLH-DSA-128s} / \textsf{128f} & $16$ & $63$ / $66$ & $7$ / $22$ & $12$ / $6$ & $14$ / $33$ & $7{,}856$ / $17{,}088$ & \textsf{SHA2} \& \textsf{SHAKE} \\
+\textsf{SLH-DSA-192s} / \textsf{192f} & $24$ & $63$ / $66$ & $7$ / $22$ & $14$ / $8$ & $17$ / $33$ & $16{,}224$ / $35{,}664$ & \textsf{SHA2} \& \textsf{SHAKE} \\
+\textsf{SLH-DSA-256s} / \textsf{256f} & $32$ & $64$ / $68$ & $8$ / $17$ & $14$ / $9$ & $22$ / $35$ & $29{,}792$ / $49{,}856$ & \textsf{SHA2} \& \textsf{SHAKE} \\
+\midrule
+\rowcolor{TealTint}
+\multicolumn{8}{@{}l}{\textbf{Part B: NIST \textsf{HQC} (\textsf{HQC} spec v5.0 exact parameters; \textsf{HQC} spec v5.1 [9~Nov.~2026] shown for comparison)}} \\
+\textbf{Level} & \textbf{Prime $n$} & $(n_1, n_2)$ & $k$ & $(\delta_{\mathrm{RS}}, d_{\mathrm{RM}})$ & $(\omega, \omega_r, \omega_e)$ \textbf{HQC spec v5.0} & $(\omega, \omega_r, \omega_e)$ \textbf{HQC spec v5.1} & $d_{\mathrm{concat}} \ge$ \\
+\midrule
+\textsf{HQC-128} & $17669$ & $(46, 384)$ & $16$ & $(15, 192)$ & $(66, 75, 75)$    & $(67, 76, 76)$    & $5{,}952$ \\
+\textsf{HQC-192} & $35851$ & $(56, 640)$ & $24$ & $(16, 320)$ & $(100, 114, 114)$ & $(101, 114, 114)$ & $10{,}560$ \\
+\textsf{HQC-256} & $57637$ & $(90, 640)$ & $32$ & $(29, 320)$ & $(131, 149, 149)$ & $(132, 150, 150)$ & $18{,}880$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Panel (a): Lattice PQC Core-SVP Classical vs Quantum Costs
+  \begin{axis}[
+    name=ax1,
+    width=8.0cm, height=4.5cm,
+    ybar=2pt, bar width=6.5pt,
+    ylabel={\scriptsize Bit Cost (Core-SVP / Gates)},
+    symbolic x coords={KEM-512, KEM-768, KEM-1024, DSA-44, FN-512, FN-1024},
+    xtick=data,
+    x tick label style={font=\tiny, rotate=22, anchor=east},
+    y tick label style={font=\tiny},
+    ymin=0, ymax=330,
+    ymajorgrids=true, grid style={SlateRule, thin},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\tiny, draw=NavyBorder, fill=white},
+    title={\scriptsize\sffamily\bfseries\color{NavyDark} (a) Lattice PQC Core-SVP Hierarchy (Table~\ref{tab:nist-lattice-sec})},
+    title style={yshift=14pt}
+  ]
+    \addplot[fill=NavyDark, draw=NavyDark] coordinates {(KEM-512,134.952) (KEM-768,198.316) (KEM-1024,271.316) (DSA-44,139.916) (FN-512,136.412) (FN-1024,292.632)};
+    \addplot[fill=TealDark, draw=TealDark] coordinates {(KEM-512,118) (KEM-768,181) (KEM-1024,254) (DSA-44,123) (FN-512,120) (FN-1024,276)};
+    \addplot[fill=MutedGold, draw=MutedGold] coordinates {(KEM-512,104) (KEM-768,160) (KEM-1024,224) (DSA-44,108) (FN-512,105) (FN-1024,243)};
+    \legend{$\mathrm{Gates}_{\mathrm{C}}$, $\lfloor\mathrm{CoreSVP}_{\mathrm{C}}\rfloor$, $\lfloor\mathrm{CoreSVP}_{\mathrm{Q257}}\rfloor$}
+  \end{axis}
+
+  % Panel (b): HQC spec v5.0 vs v5.1 Worst-Case Weight vs Concatenated BDD Radius
+  \begin{axis}[
+    at={($(ax1.east)+(1.65cm,0)$)}, anchor=west,
+    width=7.4cm, height=4.5cm,
+    ybar=2.5pt, bar width=9pt,
+    ylabel={\scriptsize Hamming Weight ($\times 10^3$)},
+    symbolic x coords={HQC-128, HQC-192, HQC-256},
+    xtick=data,
+    x tick label style={font=\tiny},
+    y tick label style={font=\tiny},
+    ymin=0, ymax=44,
+    ymajorgrids=true, grid style={SlateRule, thin},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\tiny, draw=NavyBorder, fill=white},
+    title={\scriptsize\sffamily\bfseries\color{NavyDark} (b) \textsf{HQC} Worst-Case $2\omega\omega_r+\omega_e$ vs.\ BDD Radius $\delta$},
+    title style={yshift=14pt}
+  ]
+    \addplot[fill=TealDark, draw=TealDark] coordinates {(HQC-128,2.975) (HQC-192,5.279) (HQC-256,9.439)};
+    \addplot[fill=NavyMid, draw=NavyMid] coordinates {(HQC-128,9.975) (HQC-192,22.914) (HQC-256,39.187)};
+    \addplot[fill=MutedCrimson, draw=MutedCrimson] coordinates {(HQC-128,10.260) (HQC-192,23.142) (HQC-256,39.750)};
+    \legend{BDD radius $\delta$, \textsf{HQC} spec v5.0, \textsf{HQC} spec v5.1}
+  \end{axis}
+\end{tikzpicture}%
+}
+\caption{(a) Exact linear Core-SVP bit-cost hierarchy from Proposition~\ref{prop:lattice-coresvp} across Round-3 Kyber, Dilithium2, and Falcon blocksizes. (b) Concatenated bounded-distance decoding radius $\delta$ versus the deterministic worst-case weight bound $2\omega\omega_r + \omega_e$ for \textsf{HQC} specification v5.0 and \textsf{HQC} specification v5.1, illustrating why \textsf{HQC} decryption rests on probabilistic DFR analysis outside the deterministic bounded-distance decoding guarantee.}
+\label{fig:pqc-params}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: SPECIALIZED PRIME FIELDS AND ALGEBRAIC FRI FOLDING
+% ============================================================================
+\section[Specialized Prime Fields and FRI Folding]{Specialized 31- and 64-Bit Prime Fields and Universal Algebraic FRI Folding}
+\label{sec:stark-fields}
+
+Hash-based polynomial interactive oracle proofs~\cite{BBHR2018,Plonky3,CircleSTARK2024} replace generic multiprecision primes with word-aligned $31$-bit and $64$-bit moduli admitting division-free Solinas, Montgomery, and Mersenne reductions together with large $2$-adic FFT or unit-circle subgroups (Table~\ref{tab:stark-fields}).
+
+\begin{theorem}[Arithmetic of Four Specialized Prime Fields and Universal Algebraic FRI Folding]
+\label{thm:stark-fri}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Goldilocks ($p = 2^{64} - 2^{32} + 1$, $\varepsilon := 2^{32} - 1$).} Modulo $p$, $2^{64} \equiv \varepsilon$, $2^{96} \equiv -1$, and $2^{192} \equiv 1$. Writing any $x \in [0, 2^{128} - 1]$ as $x = x_{\mathrm{lo}} + 2^{64} x_{\mathrm{mid}} + 2^{96} x_{\mathrm{hi}}$ with $x_{\mathrm{lo}} < 2^{64}$ and $x_{\mathrm{mid}}, x_{\mathrm{hi}} < 2^{32}$, the signed Solinas fold $s = x_{\mathrm{lo}} - x_{\mathrm{hi}} + \varepsilon x_{\mathrm{mid}}$ satisfies $s \equiv x \pmod p$ and $-2^{32} < s < 2^{64} + (2^{32} - 1)^2 < 2p$, so at most one conditional addition or subtraction of $p$ maps $s$ canonically into $[0, p - 1]$. A $31$-step squaring chain (Proposition~\ref{prop:tree-prime-sqchain}(b)) verifies that $g = 1753635133440165772$ obeys $g^{2^{31}} \equiv -1$ and $g^{2^{32}} \equiv 1 \pmod p$.
+  \item \emph{BabyBear ($p_B = 2^{31} - 2^{27} + 1$) and KoalaBear ($p_K = 2^{31} - 2^{24} + 1$).} For any odd modulus $p < 2^{31}$ with $p q_{\mathrm{inv}}^- \equiv -1 \pmod{2^{32}}$ and $2^{32} R^{-1} \equiv 1 \pmod p$, both universal signed Montgomery reduction ($|a| < p \cdot 2^{31} \implies |r| < p$) and universal unsigned Montgomery reduction ($0 \le a < p \cdot 2^{32} \implies \exists t < 2^{32},\, 0 \le r < 2p$ with $2^{32} r = a + t p$, reducing into $[0, p - 1]$ by at most one conditional subtraction of $p$) hold. Instantiating $(q_{\mathrm{inv}}^-, R^{-1}) = (2013265919, 943718400)$ for BabyBear and $(2130706431, 1057030144)$ for KoalaBear establishes exact reductions alongside NTT roots of orders $2^{27}$ ($440564289$) and $2^{24}$ ($1791270792$).
+  \item \emph{Mersenne31 ($p_M = 2^{31} - 1$) and unit-circle closure.} Since $2^{31} \equiv 1 \pmod{p_M}$, for every $0 \le a < 2^{62}$, the two-step shift-add fold
+  \[
+    s_1 := (a \bmod 2^{31}) + \lfloor a / 2^{31} \rfloor, \qquad
+    s_2 := (s_1 \bmod 2^{31}) + \lfloor s_1 / 2^{31} \rfloor
+  \]
+  satisfies $s_2 \equiv a \pmod{p_M}$ and $0 \le s_2 \le 2^{31} - 1 = p_M$, so replacing $p_M$ by $0$ maps $s_2$ canonically into $[0, p_M - 1]$. For any modulus $p$, if $x_1^2 + y_1^2 \equiv 1$ and $x_2^2 + y_2^2 \equiv 1 \pmod p$, then $(x_1 x_2 - y_1 y_2)^2 + (x_1 y_2 + y_1 x_2)^2 \equiv 1 \pmod p$ (closure of the Circle STARK group $C(\FF_p)$~\cite{CircleSTARK2024}).
+  \item \emph{Universal algebraic FRI $2$-to-$1$ folding identity.} Let $F$ be any commutative ring containing an element $2^{-1}$ with $2 \cdot 2^{-1} = 1$. Define
+  \[
+    \Fold(f_x, f_{-x}, x^{-1}, \beta) := (f_x + f_{-x})\,2^{-1} + \beta \cdot \bigl((f_x - f_{-x})\,2^{-1}\bigr)\,x^{-1}.
+  \]
+  For every $d \in \NN$, every polynomial $P(X) = \sum_{k=0}^{2d-1} c_k X^k \in F[X]$, every invertible $x \in F$ with $x x^{-1} = 1$, and every challenge $\beta \in F$, setting $P_{\mathrm{fold}}(Y) := \sum_{k=0}^{d-1} (c_{2k} + \beta c_{2k+1}) Y^k$ gives
+  \begin{equation}\label{eq:fri-fold}
+    \Fold\bigl(P(x),\, P(-x),\, x^{-1},\, \beta\bigr) = P_{\mathrm{fold}}(x^2).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} By definition $2^{64} - \varepsilon = 2^{64} - 2^{32} + 1 = p$, so $2^{64} \equiv \varepsilon \pmod p$. Multiplying by $2^{32}$ gives $2^{96} \equiv 2^{64} - 2^{32} = p - 1 \equiv -1 \pmod p$, and squaring gives $2^{192} \equiv 1$. Substituting into $x = x_{\mathrm{lo}} + 2^{64} x_{\mathrm{mid}} + 2^{96} x_{\mathrm{hi}}$ yields $x \equiv x_{\mathrm{lo}} + \varepsilon x_{\mathrm{mid}} - x_{\mathrm{hi}} = s \pmod p$. Because $0 \le x_{\mathrm{lo}} \le 2^{64} - 1$ and $0 \le x_{\mathrm{mid}}, x_{\mathrm{hi}} \le 2^{32} - 1$,
+\[
+  -(2^{32} - 1) \le s \le (2^{64} - 1) + (2^{32} - 1)^2 = 2^{65} - 2^{33} < 2(2^{64} - 2^{32} + 1) = 2p.
+\]
+Hence adding $p$ when $s < 0$ lands in $[p - 2^{32} + 1, p - 1] \subset [0, p - 1]$, and subtracting $p$ when $s \ge p$ lands in $[0, p - 1]$. A $31$-step squaring chain verifies $g^{2^{31}} \equiv -1 \pmod p$ via $31$ exact quotient identities $r_{i+1} - r_i^2 = p q_i$.
+
+\emph{Part (b).} For unsigned reduction with $0 \le a < p \cdot 2^{32}$, put $t = (a \cdot q_{\mathrm{inv}}^-) \bmod 2^{32} \in [0, 2^{32} - 1]$. Then $a + t p \equiv a(1 + p q_{\mathrm{inv}}^-) \equiv 0 \pmod{2^{32}}$, so $r = (a + t p)/2^{32} \in \NN$ satisfies $2^{32} r = a + t p \equiv a \pmod p$ and $2^{32} r < p \cdot 2^{32} + 2^{32} p = 2 p \cdot 2^{32}$, forcing $0 \le r < 2p$. The signed bound follows identically from $|a - t p| < p \cdot 2^{31} + p \cdot 2^{31} = p \cdot 2^{32}$. Direct integer multiplication verifies $2013265921 \cdot 2013265919 = 2013265920^2 - 1 \equiv -1 \pmod{2^{32}}$ (since $2^{27} \mid 2013265920$) and $2^{32} \cdot 943718400 \equiv 1 \pmod{p_B}$, and similarly $2130706433 \cdot 2130706431 = 2130706432^2 - 1 \equiv -1 \pmod{2^{32}}$ (since $2^{24} \mid 2130706432$) and $2^{32} \cdot 1057030144 \equiv 1 \pmod{p_K}$. Squaring chains of lengths $26$ and $23$ verify $440564289^{2^{26}} \equiv -1 \pmod{p_B}$ and $1791270792^{2^{23}} \equiv -1 \pmod{p_K}$.
+
+\emph{Part (c).} Writing $a = q_1 \cdot 2^{31} + r_1$ with $0 \le r_1, q_1 \le 2^{31} - 1$ (since $a < 2^{62}$) yields $s_1 = r_1 + q_1 \equiv a \pmod{p_M}$ and $0 \le s_1 \le 2^{32} - 2$. Writing $s_1 = q_2 \cdot 2^{31} + r_2$ with $q_2 \in \{0, 1\}$ and $r_2 \le 2^{31} - 1$ (and if $q_2 = 1$, then $r_2 \le 2^{31} - 2$) gives $s_2 = r_2 + q_2 \equiv a \pmod{p_M}$ and $0 \le s_2 \le 2^{31} - 1 = p_M$. Unit-circle closure follows immediately by reducing the Brahmagupta--Fibonacci identity
+\[
+  (x_1 x_2 - y_1 y_2)^2 + (x_1 y_2 + y_1 x_2)^2 = (x_1^2 + y_1^2)(x_2^2 + y_2^2)
+\]
+modulo $p$.
+
+\emph{Part (d).} Splitting $P(X) = P_{\mathrm{even}}(X^2) + X P_{\mathrm{odd}}(X^2)$, where $P_{\mathrm{even}}(Y) = \sum_{k=0}^{d-1} c_{2k} Y^k$ and $P_{\mathrm{odd}}(Y) = \sum_{k=0}^{d-1} c_{2k+1} Y^k$, gives $P(x) = P_{\mathrm{even}}(x^2) + x P_{\mathrm{odd}}(x^2)$ and $P(-x) = P_{\mathrm{even}}(x^2) - x P_{\mathrm{odd}}(x^2)$ by induction on $d$ in Horner form. Therefore
+\begin{align*}
+  \bigl(P(x) + P(-x)\bigr)\,2^{-1} &= \bigl(2 P_{\mathrm{even}}(x^2)\bigr)\,2^{-1} = P_{\mathrm{even}}(x^2), \\
+  \Bigl(\bigl(P(x) - P(-x)\bigr)\,2^{-1}\Bigr)\,x^{-1} &= \bigl(2 x P_{\mathrm{odd}}(x^2)\bigr)\,2^{-1} x^{-1} = P_{\mathrm{odd}}(x^2),
+\end{align*}
+and substituting into $\Fold$ yields $P_{\mathrm{even}}(x^2) + \beta P_{\mathrm{odd}}(x^2) = P_{\mathrm{fold}}(x^2)$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Arithmetic of the four specialized prime fields established in exact integer arithmetic (primality of each modulus $p$ is quoted from the literature rather than proved constructively).}
+\label{tab:stark-fields}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Field} & \textbf{Modulus $p$} & \textbf{Decimal Value} & \textbf{Reduction Proved} & \textbf{NTT / Circle Root} & \textbf{Ecosystem} \\
+\midrule
+Goldilocks & $2^{64} - 2^{32} + 1$ & $18446744069414584321$ & $128$-bit Solinas $\to [0,p)$ & $1753635133440165772$ ($2^{32}$) & Plonky2/3 \\
+BabyBear   & $2^{31} - 2^{27} + 1$ & $2013265921$           & Signed/Unsigned $R=2^{32}$   & $440564289$ ($2^{27}$)           & RISC~0/SP1 \\
+KoalaBear  & $2^{31} - 2^{24} + 1$ & $2130706433$           & Signed/Unsigned $R=2^{32}$   & $1791270792$ ($2^{24}$)          & Plonky3/SP1 \\
+Mersenne31 & $2^{31} - 1$          & $2147483647$           & Two-step $< 2^{62} \to [0,p)$ & $x^2+y^2 \equiv 1$ (Circle)      & Stwo/Plonky3 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{example}[Boundary Arithmetic for 128-Bit Goldilocks Solinas and 62-Bit Mersenne31 Folds]
+\label{ex:stark-boundary}
+Two extreme-input evaluations illustrate the tightness of Theorem~\ref{thm:stark-fri}(a) and~(c):
+\begin{itemize}
+  \item \emph{Goldilocks maximum $128$-bit input ($x = 2^{128} - 1$).} Splitting $x$ into three limbs gives $x_{\mathrm{lo}} = 2^{64} - 1 = 18{,}446{,}744{,}073{,}709{,}551{,}615$ and $x_{\mathrm{mid}} = x_{\mathrm{hi}} = 2^{32} - 1 = 4{,}294{,}967{,}295$. The signed Solinas fold evaluates to
+  \[
+    s = x_{\mathrm{lo}} - x_{\mathrm{hi}} + (2^{32} - 1) x_{\mathrm{mid}}
+      = 36{,}893{,}488{,}134{,}534{,}201{,}345,
+  \]
+  satisfying $p \le s < 2p$ (with exact margin $2p - s = 4{,}294{,}967{,}297 > 0$). Subtracting $p$ once gives the canonical residue
+  \begin{align*}
+    s - p
+    &= 36{,}893{,}488{,}134{,}534{,}201{,}345 - 18{,}446{,}744{,}069{,}414{,}584{,}321 \\
+    &= 18{,}446{,}744{,}065{,}119{,}617{,}024 \in [0, p - 1].
+  \end{align*}
+  \item \emph{Mersenne31 square of $p_M - 1$ ($a = (2^{31} - 2)^2$).} Here $a = 4{,}611{,}686{,}009{,}837{,}453{,}316 < 2^{62}$. Writing $a = (2^{31} - 4)\cdot 2^{31} + 4$, the first shift-add fold gives $s_1 = 4 + (2^{31} - 4) = 2^{31} = 2{,}147{,}483{,}648 > p_M$; a single fold is therefore insufficient. The second shift-add fold splits $s_1 = 1 \cdot 2^{31} + 0$ and produces $s_2 = 0 + 1 = 1 \equiv (-1)^2 \pmod{p_M}$ directly in $[0, p_M - 1]$.
+\end{itemize}
+\end{example}
+
+\begin{example}[Worked Algebraic FRI 2-to-1 Folding Step Over \texorpdfstring{$\FF_{17}$}{F\_17}]
+\label{ex:fri-worked}
+Let $F = \ZZ/17\ZZ$ ($2^{-1} = 9$) and take $P(X) = 5 + 3 X + 7 X^2 + 11 X^3$ ($d = 2$), evaluation point $x = 4$ ($x^{-1} = 13$, $x^2 = 16 \equiv -1 \pmod{17}$), and verifier challenge $\beta = 6$. Evaluating $P$ at $\pm 4$ modulo $17$ gives
+\[
+  P(4) = 5 + 12 + 112 + 704 = 833 \equiv 0,
+  \qquad
+  P(-4) = 5 - 12 + 112 - 704 = -599 \equiv 13 \pmod{17}.
+\]
+Applying $\Fold$ from~\eqref{eq:fri-fold} yields
+\[
+  \Fold(0, 13, 13, 6) = (0 + 13)\cdot 9 + 6 \cdot \bigl((0 - 13)\cdot 9\bigr)\cdot 13
+  \equiv 15 + 6 \cdot 2 \cdot 13 = 171 \equiv 1 \pmod{17}.
+\]
+Independently forming the degree-$1$ folded polynomial $P_{\mathrm{fold}}(Y) = (5 + 6 \cdot 3) + (7 + 6 \cdot 11) Y \equiv 6 + 5 Y \pmod{17}$ gives $P_{\mathrm{fold}}(x^2) = P_{\mathrm{fold}}(16) \equiv 6 - 5 = 1 \pmod{17}$, matching~\eqref{eq:fri-fold} identically.
+\end{example}
+
+% ============================================================================
+% SECTION 6: DIFFERENTIAL TESTING AND DIVISION-FREE SMT EXTRACTION
+% ============================================================================
+\section[Differential Testing and SMT Validation]{Differential Testing and Division-Free SMT Validation of Branch-Free Kernels}
+\label{sec:diff-smt}
+
+Formal proofs verify internal consistency of mathematical definitions, yet specification drift can still arise if a formalized formula subtly misstates a published standard, and bridging an abstract specification to executable machine code introduces a separate translation-validation problem. This section addresses both layers.
+
+% ----------------------------------------------------------------------------
+\subsection{Independent Exact-Integer Differential Testing}
+\label{sec:pqc-diff-testing}
+% ----------------------------------------------------------------------------
+
+To guard against specification drift independently of the formal proofs, two standalone reference test suites execute exact integer and rational arithmetic without floating-point operations or third-party packages. The lattice PQC suite ($> 68{,}800$ vectors across four modules) checks the $256$-point FIPS~203 $\NTT$, $\INTT$, and $\BaseMul$ operations against schoolbook negacyclic convolution in $\ZZ_{3329}[X]/(X^{256}+1)$, exhaustive $65{,}536$-input Montgomery and Barrett reductions across all signed $16$-bit residues, exhaustive $3{,}329$-residue $\Compress_d$ and $\Decompress_d$ bounds for $d \in \{1, 4, 5, 10, 11\}$, full \textsf{ML-KEM-512}, \textsf{768}, and \textsf{1024} K-PKE round-trips, FIPS~204 $\NTT$, $\PowerTwoRound$, $\Decompose$ (including the entire $q - 1$ wraparound interval), hints, and \textsf{ML-DSA-44} scalar verification, \textsf{FN-DSA} $n \in \{512, 1024\}$ NTT and exact $f G - g F = 12289$ checks, and Core-SVP parameter arithmetic. The hash/code and prime-field suite ($41{,}345$ vectors, $\approx 1\,\mathrm{s}$ runtime) checks WOTS+ conservation, Merkle paths across all six FIPS~205 profiles, \textsf{HQC} cancellation and degree primality, $10{,}010$ Goldilocks $128$-bit folds, $10{,}011$ each of BabyBear and KoalaBear Montgomery reductions, $10{,}007$ Mersenne31 $< 2^{62}$ folds, $500$ Circle STARK group steps, and $300$ FRI $2$-to-$1$ folding round-trips (Table~\ref{tab:diff-testing}). Across more than $110{,}000$ deterministic exact-integer vectors, every output matches with zero discrepancies; empirically this guards against transcription typos without substituting for formal proof.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of independent exact-integer differential test vectors across the lattice, hash/code, and prime-field reference suites (zero floating-point operations, zero mismatches).}
+\label{tab:diff-testing}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabular}{@{}L{4.0cm}L{9.6cm}r@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Suite / Component} & \textbf{Exact Coverage} & \textbf{Vectors} \\
+\midrule
+Lattice PQC suite ($4$ modules) & FIPS~203 $65{,}536$-input Mont./Barrett, $3{,}329$-residue $\Compress_d$, $256$-pt NTT, K-PKE; FIPS~204 wraparound/hints; \textsf{FN-DSA}; Core-SVP & $> 68{,}800$ \\
+FIPS~205 (\textsf{SLH-DSA}) & $250$ WOTS+ conservation pairs + $56$ Merkle paths ($6$ profiles) & $306$ \\
+NIST \textsf{HQC} & $200$ cyclic cancellation/weight trials + degree primality checks & $200$ \\
+Goldilocks ($2^{64}-2^{32}+1$) & $128$-bit canonical Solinas reduction & $10{,}010$ \\
+BabyBear \& KoalaBear & Signed/unsigned $R = 2^{32}$ Montgomery reductions ($10{,}011$ each) & $20{,}022$ \\
+Mersenne31 \& Circle STARK & Two-step $< 2^{62}$ folds ($10{,}007$) + Circle group steps ($500$) & $10{,}507$ \\
+Algebraic FRI $2$-to-$1$ folding & Degree-halving round-trips across all $4$ prime fields & $300$ \\
+\midrule
+\textbf{Combined Differential Suite} & \textbf{Zero floating-point operations; zero discrepancies} & $\mathbf{> 110{,}000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Division-Free Quotient Witnesses in SMT Translation Validation}
+\label{sec:pqc-extract}
+% ----------------------------------------------------------------------------
+
+Translating pure functional Lean~4 arithmetic kernels into low-level branch-free, division-free Rust introduces a translation-validation problem: checking that the emitted code agrees both with the Lean intermediate representation (IR) and with the mathematical specification. Here ``code extraction'' refers strictly to translating Lean expression trees into executable arithmetic code, not to a cryptographic knowledge extractor.
+
+A concrete decision-procedure bottleneck occurs when discharging modular arithmetic specifications in an SMT solver (Z3~\textsf{4.15.4}) while binding the emitted kernel's output variable directly. Encoding modular congruence $r \equiv a \pmod p$ via bit-vector remainder operators (\texttt{bvsrem}/\texttt{bvurem}) over $32$- to $128$-bit moduli forces the solver to bit-blast nonlinear Euclidean division circuits. Across the $15$ arithmetic kernels in Table~\ref{tab:extract-kernels}, four tight output-bound queries---signed \textsf{ML-DSA} Montgomery reduction ($q = 8380417$) and the Goldilocks, BabyBear, and KoalaBear field reductions---consistently exceed a $60\,\mathrm{s}$ timeout when posed using bit-vector remainder operators.
+
+The algebraic remedy directly parallels Proposition~\ref{prop:cong-div}(a): eliminate Euclidean division from the SMT query by supplying an explicit integer quotient witness $k$ and encoding the congruence as a linear integer or widened bit-vector equality
+\begin{equation}\label{eq:smt-divfree}
+  R_{\mathrm{scale}}\,r_{\mathrm{out}} - a = p\,k \quad\text{(Montgomery)},
+  \qquad\text{or}\qquad
+  r_{\mathrm{out}} + p\,k = a \quad\text{(canonical fold)},
+\end{equation}
+paired with the exact linear range inequality on $r_{\mathrm{out}}$. Because~\eqref{eq:smt-divfree} is mathematically equivalent to modular congruence while avoiding bit-vector division entirely, Z3 discharges all $45$ translation-validation queries cleanly. Across the three modular-reduction families in Table~\ref{tab:extract-kernels}, the division-free specifications take the following exact witness forms:
+\begin{itemize}
+  \item \emph{Signed Montgomery reductions (\textsf{ML-KEM}, \textsf{ML-DSA}, \textsf{FN-DSA}):} Given input $a$ in the signed domain and emitted output $r_{\mathrm{out}}$, assert the exact intermediate quotient $t$ computed by the kernel such that $a - q t = R\,r_{\mathrm{out}}$ in widened signed bit-vector arithmetic ($R = 2^{16}$ or $2^{32}$) together with the sharp range bound $|r_{\mathrm{out}}| < q$ (or $-34433 \le r_{\mathrm{out}} \le 34432$ on full \texttt{int32} inputs).
+  \item \emph{Unsigned $32$-bit Montgomery reductions (BabyBear, KoalaBear):} Given $0 \le a < p \cdot 2^{32}$ and emitted output $r_{\mathrm{out}}$, assert $0 \le r_{\mathrm{out}} < p$ and the widened equality $2^{32}(r_{\mathrm{out}} + c_{\mathrm{sub}} p) = a + t p$, where $t \in [0, 2^{32}-1]$ is the low-word product and $c_{\mathrm{sub}} \in \{0, 1\}$ witnesses whether the final conditional subtraction of $p$ fired.
+  \item \emph{$128$-bit Goldilocks Solinas reduction:} Decompose $x = x_{\mathrm{lo}} + 2^{64} x_{\mathrm{mid}} + 2^{96} x_{\mathrm{hi}}$ in linear integer arithmetic, bind $s = x_{\mathrm{lo}} - x_{\mathrm{hi}} + (2^{32} - 1) x_{\mathrm{mid}}$, and prove $x - s = p\,(x_{\mathrm{mid}} + (2^{32} + 1) x_{\mathrm{hi}})$ identically, followed by $0 \le r_{\mathrm{out}} < p$ and $r_{\mathrm{out}} = s + c_{\mathrm{adj}} p$ with $c_{\mathrm{adj}} \in \{-1, 0, +1\}$.
+\end{itemize}
+
+\begin{proposition}[Constant-Time Arithmetic Code Extraction and Division-Free Z3 SMT Validation]
+\label{prop:pqc-extract}
+Across the $15$ post-quantum and prime-field arithmetic kernels listed in Table~\ref{tab:extract-kernels} (covering FIPS~203, FIPS~204, forthcoming FIPS~206 / Falcon Round-3, and Goldilocks, BabyBear, KoalaBear, and Mersenne31), the supplementary code-extraction companion establishes three static, SMT-validated, and empirical properties:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Branch-free, division-free x86-64 code emission.} Compiling the emitted standalone no-standard-library Rust library with \textsf{rustc 1.96.0-nightly} at optimization level~3 (with abort-on-panic) produces $153$ total x86-64 instructions across all $15$ kernels, comprising $18$ integer multiplications, $8$ conditional moves, zero division instructions (\texttt{div}/\texttt{idiv}), zero conditional or unconditional branch instructions, and zero function calls (Table~\ref{tab:extract-kernels} and Figure~\ref{fig:kernel-profile}).
+  \item \emph{Z3~\textsf{4.15.4} translation validation (all $45$ queries unsatisfiable in $69.17\,\mathrm{s}$).} Three SMT queries are discharged for each of the $15$ kernels: bit-vector equivalence between the Lean IR and emitted Rust (all $15$ queries unsatisfiable), bit-vector equivalence between the Lean IR and emitted exact-integer Python (all $15$ queries unsatisfiable), and direct output-bound mathematical specification compliance via division-free quotient witnesses~\eqref{eq:smt-divfree} (all $15$ queries unsatisfiable).
+  \item \emph{Differential execution across compiled targets.} Across $186{,}494$ deterministic test vectors ($169$ Lean kernel evaluations plus $186{,}325$ compiled native Rust versus exact-integer Python evaluations, with zero floating-point nodes in the Python AST), all $186{,}494$ outputs match identically.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Trusted Computing Base and Formal-to-Assembly Boundary]
+\label{rem:extract-tcb}
+Proposition~\ref{prop:pqc-extract} carries two explicit trust boundaries. First, the Lean IR exporter, the Python-to-Z3 lowerings, Z3~\textsf{4.15.4}, \textsf{rustc}, and CPython sit inside the trusted computing base of the extraction companion: unlike the algebraic proofs of Theorems~\ref{thm:mlkem-red}, \ref{thm:mlkem-crt}, \ref{thm:mldsa}, \ref{thm:fndsa}, and~\ref{thm:slhdsa}--\ref{thm:stark-fri}, Z3 does not emit a proof object replayed inside a small logical checker. Second, equivalence between the emitted Rust source and the final x86-64 assembly is validated empirically via differential execution and static mnemonic inspection of that specific compiler output rather than proved by a verified compiler backend, and static absence of branch and division instructions does not by itself exclude microarchitectural side channels (such as cache-bank conflicts, power leakage, or speculative execution effects).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Static x86-64 instruction counts and Z3~\textsf{4.15.4} SMT translation-validation summary for all $15$ extracted arithmetic kernels (compiled with \textsf{rustc 1.96.0-nightly} at optimization level~3; three SMT queries discharged per kernel).}
+\label{tab:extract-kernels}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Scheme / Field} & \textbf{Arithmetic Kernel Description} & \textbf{x86-64 Insns} & \textbf{Mul} & \textbf{CMov} & \textbf{Div} & \textbf{Branch/Call} & \textbf{Z3 (3 queries)} \\
+\midrule
+FIPS~203 (\textsf{ML-KEM}) & Signed Montgomery reduction ($q = 3329$) & $6$ & $2$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~203 (\textsf{ML-KEM}) & Centered Barrett reduction ($q = 3329$) & $6$ & $2$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~203 (\textsf{ML-KEM}) & $1$-bit ciphertext compression & $5$ & $1$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~203 (\textsf{ML-KEM}) & $4$-bit ciphertext compression & $4$ & $1$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~203 (\textsf{ML-KEM}) & $4$-bit ciphertext decompression & $4$ & $1$ & $0$ & $0$ & $0$ & All UNSAT \\
+\midrule
+FIPS~204 (\textsf{ML-DSA}) & Signed Montgomery reduction ($q = 8380417$) & $7$ & $2$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~204 (\textsf{ML-DSA}) & Power-of-two rounding, high part ($r_1$) & $3$ & $0$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~204 (\textsf{ML-DSA}) & Power-of-two rounding, low part ($r_0$) & $5$ & $0$ & $0$ & $0$ & $0$ & All UNSAT \\
+FIPS~204 (\textsf{ML-DSA}) & Decompose ($\gamma_2 = 95232$), high part ($r_1$) & $9$ & $1$ & $1$ & $0$ & $0$ & All UNSAT \\
+FIPS~204 (\textsf{ML-DSA}) & Decompose ($\gamma_2 = 95232$), low part ($r_0$) & $15$ & $2$ & $2$ & $0$ & $0$ & All UNSAT \\
+\midrule
+\textsf{FN-DSA} (Falcon R3) & Signed Montgomery reduction ($q = 12289$) & $6$ & $2$ & $0$ & $0$ & $0$ & All UNSAT \\
+\midrule
+Goldilocks ($2^{64}{-}2^{32}{+}1$) & $128$-bit canonical Solinas reduction & $37$ & $0$ & $1$ & $0$ & $0$ & All UNSAT \\
+BabyBear ($2^{31}{-}2^{27}{+}1$) & Unsigned $R = 2^{32}$ Montgomery reduction & $15$ & $2$ & $2$ & $0$ & $0$ & All UNSAT \\
+KoalaBear ($2^{31}{-}2^{24}{+}1$) & Unsigned $R = 2^{32}$ Montgomery reduction & $15$ & $2$ & $2$ & $0$ & $0$ & All UNSAT \\
+Mersenne31 ($2^{31}{-}1$) & Two-step $< 2^{62}$ canonical reduction & $16$ & $0$ & $0$ & $0$ & $0$ & All UNSAT \\
+\midrule
+\textbf{Total (15 Kernels)} & \textbf{Zero branches, zero div/idiv, zero calls} & $\mathbf{153}$ & $\mathbf{18}$ & $\mathbf{8}$ & $\mathbf{0}$ & $\mathbf{0}$ & \textbf{45 UNSAT} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    xbar stacked,
+    width=12.6cm, height=5.9cm,
+    bar width=6.5pt,
+    xlabel={\scriptsize x86-64 Instruction Count (zero \texttt{div}/\texttt{idiv}, zero branches, zero calls)},
+    symbolic y coords={
+      {Mersenne31 2-step},
+      {KoalaBear uMont},
+      {BabyBear uMont},
+      {Goldilocks Solinas},
+      {FN-DSA sMont},
+      {ML-DSA Decomp r0},
+      {ML-DSA Decomp r1},
+      {ML-DSA P2R r0},
+      {ML-DSA P2R r1},
+      {ML-DSA sMont},
+      {ML-KEM Decomp4},
+      {ML-KEM Comp4},
+      {ML-KEM Comp1},
+      {ML-KEM Barrett},
+      {ML-KEM sMont}
+    },
+    ytick=data,
+    y tick label style={font=\scriptsize, color=NavyDark},
+    x tick label style={font=\scriptsize},
+    xmin=0, xmax=42,
+    xmajorgrids=true, grid style={SlateRule, thin},
+    legend style={at={(0.98,0.96)}, anchor=north east, font=\scriptsize, draw=NavyBorder, fill=white},
+    nodes near coords style={font=\tiny, color=SlateText},
+    enlarge y limits=0.05
+  ]
+    % Mul
+    \addplot[fill=NavyDark, draw=NavyDark] coordinates {
+      (2,{ML-KEM sMont}) (2,{ML-KEM Barrett}) (1,{ML-KEM Comp1}) (1,{ML-KEM Comp4}) (1,{ML-KEM Decomp4})
+      (2,{ML-DSA sMont}) (0,{ML-DSA P2R r1}) (0,{ML-DSA P2R r0}) (1,{ML-DSA Decomp r1}) (2,{ML-DSA Decomp r0})
+      (2,{FN-DSA sMont}) (0,{Goldilocks Solinas}) (2,{BabyBear uMont}) (2,{KoalaBear uMont}) (0,{Mersenne31 2-step})
+    };
+    % CMov
+    \addplot[fill=TealDark, draw=TealDark] coordinates {
+      (0,{ML-KEM sMont}) (0,{ML-KEM Barrett}) (0,{ML-KEM Comp1}) (0,{ML-KEM Comp4}) (0,{ML-KEM Decomp4})
+      (0,{ML-DSA sMont}) (0,{ML-DSA P2R r1}) (0,{ML-DSA P2R r0}) (1,{ML-DSA Decomp r1}) (2,{ML-DSA Decomp r0})
+      (0,{FN-DSA sMont}) (1,{Goldilocks Solinas}) (2,{BabyBear uMont}) (2,{KoalaBear uMont}) (0,{Mersenne31 2-step})
+    };
+    % Remaining arithmetic / shift / bitwise / move instructions
+    \addplot[fill=NavyBorder, draw=NavyMid] coordinates {
+      (4,{ML-KEM sMont}) (4,{ML-KEM Barrett}) (4,{ML-KEM Comp1}) (3,{ML-KEM Comp4}) (3,{ML-KEM Decomp4})
+      (5,{ML-DSA sMont}) (3,{ML-DSA P2R r1}) (5,{ML-DSA P2R r0}) (7,{ML-DSA Decomp r1}) (11,{ML-DSA Decomp r0})
+      (4,{FN-DSA sMont}) (36,{Goldilocks Solinas}) (11,{BabyBear uMont}) (11,{KoalaBear uMont}) (16,{Mersenne31 2-step})
+    };
+    \legend{Integer Mul ($18$), Conditional Move ($8$), Add / Shift / Bitwise / Ret ($127$)}
+  \end{axis}
+\end{tikzpicture}
+\caption{Static x86-64 instruction breakdown across all $15$ extracted branch-free, division-free post-quantum and prime-field kernels (Table~\ref{tab:extract-kernels}, $153$ instructions total). Goldilocks $128$-bit Solinas and Mersenne31 two-step folding eliminate hardware multiplication completely, while FIPS~204 $\Decompose$ and BabyBear/KoalaBear handle conditional wraparound and subtraction via \texttt{cmov}.}
+\label{fig:kernel-profile}
+\end{figure}
+
+In summary, the verification workflow separates cleanly into two layers: (i)~the algebraic core covering FIPS~203, FIPS~204, FIPS~205, Falcon Round-3, \textsf{HQC} specification v5.0, the four specialized prime fields, and universal FRI folding, corroborated against $>110{,}000$ deterministic exact-integer differential vectors; and (ii)~the supplementary extraction companion serializing the $15$ arithmetic kernels of Table~\ref{tab:extract-kernels} into branch-free, division-free Rust and exact-integer Python, discharging all $45$ Z3 translation-validation queries via division-free quotient witnesses~\eqref{eq:smt-divfree} and cross-checking $186{,}494$ compiled vectors against static x86-64 disassembly.
+
+% ============================================================================
+% SECTION 7: RELATED WORK, LIMITATIONS, AND OPEN PROBLEMS
+% ============================================================================
+\section{Related Work, Limitations, and Open Problems}
+\label{sec:related-limitations}
+
+% ----------------------------------------------------------------------------
+\subsection{Comparison with Related Work in Verified Cryptography}
+\label{sec:pqc-related}
+% ----------------------------------------------------------------------------
+
+Formal verification of post-quantum cryptography has advanced along two complementary axes. On the \emph{implementation and game-based security} axis, the Formosa Crypto ecosystem---combining Jasmin assembly verification with EasyCrypt~\cite{Almeida2023Kyber,Barbosa2023MLDSA}---delivers high-speed verified AVX2 implementations of \textsf{ML-KEM} and \textsf{ML-DSA} accompanied by machine-checked constant-time and IND-CCA2/EUF-CMA proofs. Industrial specification and equivalence toolchains such as \textsf{F*}/\textsf{HACL*}, \textsf{libcrux}, and \textsf{Cryptol}/\textsf{SAW} similarly verify production C, Rust, or assembly code against executable specifications. On the \emph{mathematical-library} axis, Lean~4/Mathlib and Coq/MathComp developments verify individual NTT, polynomial-ring, or STARK components atop broad algebraic hierarchies.
+
+The development in Sections~\ref{sec:foundations}--\ref{sec:diff-smt} occupies a distinct niche: a compact, self-contained constructive algebraic reference covering the discrete arithmetic cores of all five NIST-selected post-quantum schemes together with linear Core-SVP parameter arithmetic, four word-aligned STARK prime fields, and universal FRI folding, formulated without external mathematical libraries. Because every proof reduces directly to elementary integer and ring arithmetic, this algebraic core can serve as an independent mathematical reference to which downstream assembly or protocol verifiers can link, remaining complementary to full game-based security and constant-time AVX2 verification systems such as Formosa Crypto and \textsf{libcrux}.
+
+% ----------------------------------------------------------------------------
+\subsection{Structural Limitations and Open Problems}
+\label{sec:limitations-problems}
+% ----------------------------------------------------------------------------
+
+Three explicit limitations separate the algebraic proofs above from end-to-end cryptographic assurance, each pointing to a concrete open problem:
+
+\begin{enumerate}[label=\emph{Problem \arabic*.}, leftmargin=5.4em]
+  \item \emph{Constructive Pratt primality witnesses for $31$- and $64$-bit moduli.} Balanced binary-tree trial division (Proposition~\ref{prop:tree-prime-sqchain}(a)) handles $16$-bit primes cleanly ($q = 3329$, $n \in \{17669, 35851, 57637\}$, and the four \textsf{HQC} cofactors $\{7, 239, 631, 1601\}$), where $\sqrt{n} < 258$, yet becomes infeasible at $31$ and $64$ bits (Goldilocks trial division would require $2^{32}$ steps). Constructing explicit Pratt primality trees or Pocklington--Lehmer witnesses over $\ZZ$ via the squaring-chain predicate~\eqref{eq:sqchain-def} for $q = 8380417$, $q = 12289$, Goldilocks, BabyBear, KoalaBear, and Mersenne31, and mechanizing the elementary trial-division lemmas for $\{7, 239, 631, 1601\}$ in the Lean~4 \textsf{HQC} module, would discharge all remaining literature primality assumptions.
+  \item \emph{Specification evolution and module-level or probabilistic cryptographic proofs.} As recorded in Table~\ref{tab:slhdsa-hqc}B, \textsf{HQC} evolved from \textsf{HQC} specification v5.0 (22~August~2025) to \textsf{HQC} specification v5.1 (9~November~2026), incrementing $\omega$ by $1$ across all three parameter sets and $\omega_r = \omega_e$ by $1$ for \textsf{HQC-128} and \textsf{HQC-256}; likewise, the archived \textsf{ML-DSA-65/87} Core-SVP blocksizes await alignment with~\cite{DilithiumSpec}, and FIPS~206 awaits a public NIST draft. At the protocol level, extending scalar \textsf{ML-DSA} completeness and conditional K-PKE cancellation to module-ring $R_q^{k\times \ell}$ rejection sampling, Fujisaki--Okamoto transforms, probabilistic \textsf{HQC} decryption-failure rates, IND-CCA2/EUF-CMA reductions, and FRI proximity soundness requires formalizing discrete probability and game-hopping frameworks outside the present algebraic core.
+  \item \emph{Independently checkable proof objects and verified source-to-assembly lowering.} Even after eliminating $60\,\mathrm{s}$ bit-vector remainder timeouts via~\eqref{eq:smt-divfree}, an UNSAT verdict from Z3~\textsf{4.15.4} remains an external solver assertion, and static inspection of \textsf{rustc 1.96.0-nightly} output does not formally verify LLVM lowering across future compiler revisions or rule out microarchitectural timing channels. Replacing trusted Z3 verdicts with independently checkable proof witnesses (such as Alethe or LRAT/Farkas certificates) and linking the algebraic specifications directly to a verified constant-time assembly language such as Jasmin~\cite{Almeida2023Kyber} would close the formal-to-assembly gap.
+\end{enumerate}
+
+\subsection*{Code Availability and Formalization Note}
+All mathematical proofs in Sections~\ref{sec:foundations}--\ref{sec:stark-fields} are self-contained as presented; accompanying standalone Lean~4~\cite{Lean4} formalization modules, arbitrary-precision Python differential test suites, and the supplementary Rust/Z3 constant-time extraction scripts are archived at DOI~\nolinkurl{10.5281/zenodo.25204723}. As documented in Remarks~\ref{rem:pqc-scope} and~\ref{rem:extract-tcb}, the Lean~4 modules cover the algebraic identities of Theorems~\ref{thm:mlkem-red}--\ref{thm:stark-fri} and Propositions~\ref{prop:cong-div}, \ref{prop:tree-prime-sqchain}, and~\ref{prop:lattice-coresvp}, whereas differential testing, Z3 translation validation, and static x86-64 inspection form a separate empirical and SMT-checked companion.
+
+\FloatBarrier
+% ============================================================================
+% REFERENCES
+% ============================================================================
+{\small\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{ADPS2016}
+E.~Alkim, L.~Ducas, T.~P\"oppelmann, and P.~Schwabe,
+\emph{Post-quantum key exchange---a new hope},
+in: Proc.\ 25th USENIX Security Symposium, 2016, pp.~327--343.
+
+\bibitem{Almeida2023Kyber}
+J.~B.~Almeida, M.~Barbosa, G.~Barthe, B.~Gr\'egoire, V.~Laporte, J.-C.~L\'echenet, T.~Oliveira, H.~Pacheco, M.~Quaresma, P.~Schwabe, A.~Serebrejakov, and P.-Y.~Strub,
+\emph{Formally verifying Kyber: Episode~IV: Implementation correctness},
+IACR Trans.\ Cryptographic Hardware and Embedded Systems (TCHES) (2023), no.~3, 164--193.
+
+\bibitem{KyberSpec}
+R.~Avanzi, J.~Bos, L.~Ducas, E.~Kiltz, T.~Lepoint, V.~Lyubashevsky, J.~M.~Schanck, P.~Schwabe, G.~Seiler, and D.~Stehl\'e,
+\emph{CRYSTALS-Kyber Algorithm Specifications and Supporting Documentation},
+Version~3.02, NIST Post-Quantum Cryptography Standardization Round~3 Submission, August 2021.
+
+\bibitem{DilithiumSpec}
+S.~Bai, L.~Ducas, E.~Kiltz, T.~Lepoint, V.~Lyubashevsky, P.~Schwabe, G.~Seiler, and D.~Stehl\'e,
+\emph{CRYSTALS-Dilithium Algorithm Specifications and Supporting Documentation},
+Version~3.1, NIST Post-Quantum Cryptography Standardization Round~3 Submission, February 2021.
+
+\bibitem{Barbosa2023MLDSA}
+M.~Barbosa, G.~Barthe, C.~Doczkal, J.~Don, S.~Fehr, B.~Gr\'egoire, Y.-H.~Huang, A.~H\"ulsing, Y.~Lee, and X.~Wu,
+\emph{Fixing and mechanizing the security proof of Fiat--Shamir with Aborts and Dilithium},
+in: Proc.\ CRYPTO~2023, Lecture Notes in Computer Science, Vol.~14085, Springer, 2023, pp.~358--389.
+
+\bibitem{BDGL2016}
+A.~Becker, L.~Ducas, N.~Gama, and T.~Laarhoven,
+\emph{New directions in nearest neighbor searching with applications to lattice sieving},
+in: Proc.\ 27th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA), 2016, pp.~10--24.
+
+\bibitem{BBHR2018}
+E.~Ben-Sasson, I.~Bentov, Y.~Horesh, and M.~Riabzev,
+\emph{Fast Reed--Solomon interactive oracle proofs of proximity},
+in: Proc.\ 45th International Colloquium on Automata, Languages, and Programming (ICALP), LIPIcs \textbf{107}, 2018, pp.~14:1--14:17.
+
+\bibitem{CL2021}
+A.~Chailloux and J.~Loyer,
+\emph{Lattice sieving via quantum random walks},
+in: Proc.\ ASIACRYPT~2021, Lecture Notes in Computer Science, Vol.~13093, Springer, 2021, pp.~63--91.
+
+\bibitem{CKMRV2017}
+H.~Cohn, A.~Kumar, S.~D.~Miller, D.~Radchenko, and M.~Viazovska,
+\emph{The sphere packing problem in dimension~$24$},
+Ann.\ of Math.\ (2) \textbf{185} (2017), 1017--1033.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in: Proc.\ 28th International Conference on Automated Deduction (CADE-28), Lecture Notes in Computer Science, Vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{FalconSpec}
+P.-A.~Fouque, J.~Hoffstein, P.~Kirchner, V.~Lyubashevsky, T.~Pornin, T.~Prest, T.~Ricosset, G.~Seiler, W.~Whyte, and Z.~Zhang,
+\emph{Falcon: Fast-Fourier Lattice-Based Compact Signatures over NTRU},
+Round-3 Specification, Version~1.2, 2020.
+
+\bibitem{HQCSpec}
+P.~Gaborit, C.~Aguilar-Melchor, N.~Aragon, S.~Bettaieb, L.~Bidoux, O.~Blazy, J.-C.~Deneuville, E.~Persichetti, G.~Z\'emor, J.~Bos, A.~Dion, J.~Lacan, J.-M.~Robert, and P.~V\'eron,
+\emph{HQC: Hamming Quasi-Cyclic},
+HQC specification v5.0 (22~August~2025) and HQC specification v5.1 (9~November~2026), NIST Round-4 Selected KEM; HQC specification v5.1 at \nolinkurl{https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf}.
+
+\bibitem{CircleSTARK2024}
+U.~Hab\"ock, D.~Levit, and S.~Papini,
+\emph{Circle STARKs},
+IACR Cryptology ePrint Archive, Paper 2024/278, 2024.
+
+\bibitem{Montgomery1985}
+P.~L.~Montgomery,
+\emph{Modular multiplication without trial division},
+Math.\ Comp.\ \textbf{44} (1985), no.~170, 519--521.
+
+\bibitem{FIPS203}
+National Institute of Standards and Technology (NIST),
+\emph{Module-Lattice-Based Key-Encapsulation Mechanism Standard},
+Federal Information Processing Standards Publication FIPS~203, August 2024.
+
+\bibitem{FIPS204}
+National Institute of Standards and Technology (NIST),
+\emph{Module-Lattice-Based Digital Signature Standard},
+Federal Information Processing Standards Publication FIPS~204, August 2024.
+
+\bibitem{FIPS205}
+National Institute of Standards and Technology (NIST),
+\emph{Stateless Hash-Based Digital Signature Standard},
+Federal Information Processing Standards Publication FIPS~205, August 2024.
+
+\bibitem{NISTHQC2025}
+National Institute of Standards and Technology (NIST),
+\emph{Status Report on the Fourth Round of the NIST Post-Quantum Cryptography Standardization Process},
+NISTIR~8545, March 2025.
+
+\bibitem{Plonky3}
+Polygon Zero Team,
+\emph{Plonky3: A Toolkit for Implementing Polynomial IOPs},
+Open-Source Cryptographic Library, 2024--2025.
+
+\bibitem{Viazovska2017}
+M.~S.~Viazovska,
+\emph{The sphere packing problem in dimension~$8$},
+Ann.\ of Math.\ (2) \textbf{185} (2017), 991--1015.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,1535 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper, left=1.82cm, right=1.82cm, top=1.78cm, bottom=1.78cm, headheight=22pt, headsep=9pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\linespread{0.985}
+\emergencystretch=1.8em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5.2pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5.2pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1.2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1.2pt minus 1pt}%
+}
+
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1.8pt, topsep=3pt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true, linkcolor=NavyDark, citecolor=NavyMid, urlcolor=NavyMid]{hyperref}
+
+\hypersetup{
+  pdftitle={Degree-4 and Degree-6 Sum-of-Squares Relaxations on Spherical Harmonics and Equiangular Tight Frames},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Positive Semidefinite Grothendieck Problem, Sum-of-Squares Hierarchy, Spherical Harmonics, Equiangular Tight Frames, Paley Conference Matrices},
+  pdfkeywords={sum-of-squares hierarchy, Lasserre relaxation, positive semidefinite Grothendieck problem, spherical harmonics, Gegenbauer polynomials, equiangular tight frames, Gerzon bound, Gosset polytope, Conway 276, Paley conference matrices}
+}
+
+% --- Restrained Monochrome / Navy / Slate Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{274C77}
+\definecolor{SteelBlue}{HTML}{4A6FA5}
+\definecolor{SlateDark}{HTML}{334E68}
+\definecolor{SlateText}{HTML}{486581}
+\definecolor{SlateMuted}{HTML}{627D98}
+\definecolor{SlateRule}{HTML}{BCCCDC}
+\definecolor{NavyTint}{HTML}{EDF2F7}
+\definecolor{LightTint}{HTML}{F7F9FC}
+
+% --- Clean AMS-Style Sectioning, Headers, Captions ---
+\titleformat{\section}{\raggedright\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\raggedright\normalsize\bfseries\color{SlateDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.15ex plus 0.25ex minus 0.12ex}{0.5ex plus 0.08ex}
+\titlespacing*{\subsection}{0pt}{0.85ex plus 0.2ex minus 0.08ex}{0.38ex plus 0.06ex}
+
+\captionsetup{font=small, labelfont={bf,color=NavyDark}, skip=6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateText}\itshape Degree-$4$ and Degree-$6$ SoS on Spherical Harmonics and Equiangular Tight Frames}
+\fancyhead[R]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% --- Standard Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Mathematical Macros ---
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\pE}{\widetilde{\mathbb{E}}}
+\newcommand{\Sym}{\mathbb{S}}
+\newcommand{\SymOp}{\operatorname{Sym}}
+\newcommand{\Ell}{\mathcal{E}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\Hyp}{\mathrm{HYP}}
+\newcommand{\MET}{\mathrm{MET}}
+\newcommand{\SDP}{\mathrm{SDP}}
+\newcommand{\SoS}{\mathrm{SoS}}
+\newcommand{\Tri}{\mathrm{Tri}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\bip}{\mathrm{bip}}
+\newcommand{\sym}{\mathrm{sym}}
+\newcommand{\cut}{\mathrm{cut}}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\barM}{\mathrm{bar}}
+\newcommand{\starop}{\mathrm{star}}
+\newcommand{\cross}{\mathrm{cross}}
+\newcommand{\smooth}{\mathrm{smooth}}
+\newcommand{\uncond}{\mathrm{uncond}}
+\newcommand{\Wick}{\mathrm{Wick}}
+\newcommand{\Phat}{\widehat{P}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Avg}{\operatorname{Avg}}
+
+\begin{document}
+
+% --- Clean AMS-Style Title Block ---
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark} Degree-\texorpdfstring{$4$}{4} and Degree-\texorpdfstring{$6$}{6} Sum-of-Squares Relaxations on Spherical Harmonics and Equiangular Tight Frames}\\[0.95em]
+  {\normalsize David Vost\v{r}\'ak}\\[0.25em]
+  {\small\color{SlateText} Independent Researcher, Prague, Czech Republic}\\[0.15em]
+  {\small\color{SlateText} December 2026}
+\end{center}
+\vspace{0.35em}
+
+\begin{abstract}
+\noindent
+For the positive semidefinite (PSD) Grothendieck and Max-Cut optimization problem $\OPT(G) = \max_{x \in \{\pm 1\}^n} x^\top G x$ ($G \succeq 0$), Nesterov's semidefinite relaxation has worst-case integrality ratio $\pi/2$ attained asymptotically on the unit sphere $S^{d-1}$, while adding $3$-point triangle or odd-parity hypermetric inequalities lowers the spherical ratio to $\pi/3 \approx 1.04720$ (Nesterov 1998; Khot--Naor 2012). We determine the behavior of the degree-$4$ and degree-$6$ Lasserre--Parrilo sum-of-squares relaxations ($\SoS_4$ and $\SoS_6$) across both the classical continuous-sphere harmonic model on $(S^{d-1}, \sigma)$ and finite equiangular tight frames (ETFs), regular two-graphs, and spherical designs.
+
+Within the external continuum model on $(S^{d-1}, \sigma)$, we first establish the exact linear-ansatz $\SoS_4$ threshold $\beta_{\lin}^*(d) = (d+2)/(3d) \to 1/3$ (necessity for all $d \ge 2$ and global finite-subset Gram sufficiency for all $d \ge 3$), prove that $\SDP+\Tri$ and $\SDP+\Hyp$ are exact for $d \le 6$ before developing a strict gap at $d^* = 7$ and approaching $\pi/3$, and identify the cubic Gegenbauer sign flip $\Phat_3^{(d)}(1/2) = (d-10)/(8(d-1))$ at $d = 11$. Combining an exact $3 \times 3$ star--smooth Schur complement with a three-channel $\cH_3$ elimination identity over $\QQ(d)$ proves unconditionally that $\limsup_{d\to\infty} \gamma_{\SoS_4}^+(d) \le \frac{\pi}{2}\beta_4^* < 1.02153 < \pi/3$, where $\beta_4^* \in (0.650325, 0.650326)$ is the largest root of $9 a_1^4 + 18 a_1^3 + 153 a_1^2 - 208 a_1 + 64 = 0$.
+
+In the finite discrete setting over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$, we prove a sharp dichotomy between Gerzon-bound ETFs and non-Gerzon Paley conference matrices. Every real ETF attaining the Gerzon bound $n = \binom{d+1}{2}$ with $d = m^2 - 2$ ($m > 1$) admits a closed-form $3$-square degree-$4$ sum-of-squares certificate proving $\SoS_4(G_n) = \OPT(G_n) = (\lambda_+ + 1)^2 < n^2/d = \SDP+\Tri(G_n)$, unifying the icosahedron ($n = 6$), Gosset $3_{21}$ ($n = 28$, $\OPT = 100 < 112$, also solved via its $W(E_7)$ irreducible decomposition), and Conway's $\mathrm{Co}_3$-invariant frame $\mathrm{Conway}_{276}$ ($n = 276$, $\OPT = 3{,}136 < 3{,}312$). By contrast, on the $14$-vertex Paley-$13$ conference matrix $C_{14}$ and $G_q = I_{14} + \frac{18}{65} C_{14} \succ 0$, $\SoS_4(G_q)/\OPT(G_q) \ge 649/595 > 1.09075 > 1.02153$, refuting continuous-sphere extremality for $\SoS_4$ on PSD forms. We classify nine canonical spherical designs and three structural classes of ETFs and regular two-graphs across $\SoS_2, \SoS_4, \SoS_6$, give an elementary modulo-$32$ congruence upper bound pinning $\OPT(C_{q+1})$ for $q \in \{5, 13, 17, 37, 41\}$, and establish $\SoS_6$ closure through Paley-$13$ ($42$), Paley-$17$ ($66$), and $30$-vertex Paley-$29$ ($C_{30}$, $\OPT = 150$) via signed $\mathrm{PSL}(2, 29)$ and affine subgroup reduction.
+
+\medskip
+\noindent\textbf{MSC 2020:} Primary 90C22, 46B28; Secondary 05B20, 05E30, 33C55, 52C17.\\
+\noindent\textbf{Keywords:} sum-of-squares hierarchy, Lasserre relaxation, positive semidefinite Grothendieck problem, spherical harmonics, equiangular tight frames, Gerzon bound, Paley conference matrices.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+In the positive semidefinite (PSD) Grothendieck problem~\cite{Grothendieck1953,Rietz1974,Nesterov1998,AlonNaor2006,KhotNaor2012}, one seeks to maximize a positive semidefinite quadratic form over the Boolean hypercube:
+\begin{equation}
+\label{eq:intro-psd-groth}
+\OPT(G) \;:=\; \max_{x \in \{\pm 1\}^n} x^\top G x, \qquad G \in \Sym^n_+.
+\end{equation}
+Nesterov~\cite{Nesterov1998} proved that the basic degree-$2$ semidefinite relaxation $\SDP(G) := \max\{\langle G, X \rangle : X \in \Sym^n_+,\; \diag(X) = \mathbf{1}_n\}$ obeys $\SDP(G) \le \frac{\pi}{2}\OPT(G)$ for every $G \succeq 0$, matching Rietz's evaluation $K_G^{\RR,+} = \pi/2$~\cite{Rietz1974} (see also Pisier~\cite{Pisier2012} and Bri\"et--de Oliveira Filho--Vallentin~\cite{BOV2010}). When $G = ( \langle u_i, u_j \rangle )_{i,j=1}^n$ is the Gram matrix of unit vectors on $S^{d-1}$, the exact finite-dimensional ratio $K_G^+(d) = \frac{\pi}{d}\bigl(\Gamma(\frac{d+1}{2})/\Gamma(\frac{d}{2})\bigr)^2$~\cite{BrietBuhrmanToner2011} is attained asymptotically by dense subsets of the unit sphere $(S^{d-1}, \sigma)$ equipped with normalized $O(d)$-invariant Haar measure $\sigma$, and converges monotonically to $\pi/2$ as $d \to \infty$.
+
+A central question in polynomial optimization and convex relaxations is how sharply higher levels of the Lasserre--Parrilo sum-of-squares hierarchy~\cite{Parrilo2000,Lasserre2001,BarakSteurer2014}---specifically degree-$4$ sum-of-squares ($\SoS_4$, Lasserre level~$2$) and degree-$6$ sum-of-squares ($\SoS_6$, Lasserre level~$3$)---improve upon $\SDP$ and upon cutting-plane strengthenings such as $3$-point triangle inequalities ($\SDP+\Tri$) and Deza--Laurent odd-parity hypermetric inequalities ($\SDP+\Hyp$)~\cite{LaurentPoljak1995,DezaLaurent1997}. On the continuous sphere $S^{d-1}$ with kernel $G_d(u, v) = \langle u, v \rangle$, the simple linear contraction $X_{\barM}(u, v) = \frac{1}{3}\delta_{u=v} + \frac{2}{3}\langle u, v \rangle$ satisfies every odd-parity hypermetric inequality on every finite subset of $S^{d-1}$, forcing $\SDP+\Hyp$ to stall asymptotically at $\frac{2}{3}\cdot\frac{\pi}{2} = \frac{\pi}{3} \approx 1.04720$. Does $\SoS_4$ break strictly below $\pi/3$ on the continuous sphere, and does the continuous sphere remain the extremal worst-case geometry for $\SoS_4$ on PSD matrices just as it is for $\SDP$?
+
+This paper answers the first question affirmatively and the second negatively, while characterizing exact $\SoS_4$ and $\SoS_6$ behavior across spherical designs, equiangular tight frames (ETFs), and symmetric Paley conference matrices.
+
+\subsection{Summary of Main Results}
+\label{subsec:intro-summary}
+
+Our results fall into five connected parts.
+
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \emph{Exact linear-ansatz $\SoS_4$ threshold and $\SDP+\Tri$ geometry on $S^{d-1}$ (Sections~\ref{sec:prelim}--\ref{sec:linear_tri}).} Within the classical external continuum model on $(S^{d-1}, \sigma)$, Proposition~\ref{prop:star-smooth} extracts the limiting $O(d)$-invariant star--smooth quadratic form inequality from dense random samples of the $\SoS_4$ Schur complement. For the linear correlation ansatz $X_\beta(u, v) = (1-\beta)\delta_{u=v} + \beta\langle u, v \rangle$, Theorem~\ref{thm:linear} proves that $\SoS_4$-feasibility forces a pure Wick $4$-tensor $T = \gamma W_4$ with $\beta \le \beta_{\lin}^*(d) := (d+2)/(3d) \to 1/3$ for all $d \ge 2$, and constructs an explicit global Gram decomposition certifying feasibility on every finite subset $V \subset S^{d-1}$ at $\beta = \beta_{\lin}^*(d)$ for all $d \ge 3$ (and at $\beta = 3/5$ for $d = 2$). Theorem~\ref{thm:tri-hyp} establishes the exact spherical limit $\lim_{d\to\infty}\gamma_{\Tri}^+(d) = \lim_{d\to\infty}\gamma_{\Hyp}^+(d) = \pi/3$, proves exactness of pure metric linear programming ($\MET$) for $d \in \{2, 3\}$ via a closed-form contraction operator and exactness of $\SDP+\Tri$ for $d \le 6$ with critical gap onset at $d^* = 7$ ($\gamma_{\Tri}^+(7) \approx 1.000584$), and identifies the cubic Gegenbauer sign flip $\Phat_3^{(d)}(1/2) = \frac{d-10}{8(d-1)}$ at $d = 11$.
+
+  \item \emph{Unconditional quartic $\SoS_4$ improvement below $\pi/3$ on $S^{d-1}$ (Section~\ref{sec:quartic}).} Because $\beta_{\lin}^*(d) < \beta_{\OPT}(d)$ for every $d \ge 3$, any competitive $\SoS_4$ pseudo-expectation on $S^{d-1}$ must activate higher odd harmonics $a_3, a_5, \dots$ and cubic $4$-tensor couplings $s H_{\starop}$. Lemma~\ref{lem:M3x3} derives an exact finite-$d$ $3 \times 3$ star--smooth Schur complement coupling $(a_1, \gamma, s)$, and Lemma~\ref{lem:3channel} eliminates the two nuisance invariants $(c_3, c_5)$ in $\cH_3 \otimes \SymOp^2_0(\cH_1, \cH_1)$ over $\QQ(d)$ via three explicit rational weights $(u_A(d), u_B(d), u_C(d))$, yielding $s^2 < 6\frac{d+2}{d-1} a_3 \gamma$ for all $d \ge 4$. Coupling this with the two-triangle bound at $d \ge 11$ yields Theorem~\ref{thm:quartic}: every limit point $a_1 \ge 3/5$ satisfies the quartic inequality $Q(a_1) = 9 a_1^4 + 18 a_1^3 + 153 a_1^2 - 208 a_1 + 64 \le 0$, giving
+  \[
+    \limsup_{d\to\infty} \beta_{\SoS_4}(d) \;\le\; \beta_4^* \;<\; 0.650326 \;<\; \frac{2}{3},
+    \qquad
+    \limsup_{d\to\infty} \gamma_{\SoS_4}^+(d) \;\le\; \frac{\pi}{2}\beta_4^* \;<\; 1.02153 \;<\; \frac{\pi}{3},
+  \]
+  together with exact rational finite-$d$ improvements below $\SDP+\Tri$ for $d \in \{12, 16, 24, 50, 100\}$.
+
+  \item \emph{Exact $W(E_7)$ decomposition of Gosset $3_{21}$ and universal Gerzon-bound ETF collapse (Section~\ref{sec:gerzon_etf}).} Turning to finite algebraic configurations over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$, Proposition~\ref{prop:gosset} gives the complete $W(E_7)$ isotypic block-diagonalization of the $378 \times 378$ Schur complement for the $28$ equiangular lines of the Gosset polytope $3_{21}$ in $\RR^7$, proving $\SDP = \SDP+\Tri = 112 > 100 = \SoS_4 = \SoS_6 = \OPT$ via the integer projector $(49 S)^2 = 630(49 S)$, the integer dual $(7, 50, 1)$, and the $56$ switching cuts. Theorem~\ref{thm:gerzon-etf} generalizes this collapse to \emph{every} real ETF attaining the Gerzon bound $n = \binom{d+1}{2}$ with $d = m^2 - 2$ ($m > 1$) and coherence $\alpha = 1/m$, exhibiting a closed-form three-square degree-$4$ sum-of-squares identity with strictly positive rational coefficients $a_{\starop}(m), a_{\mathrm{pm}}(m), a_0(m) > 0$. This unifies the icosahedron ($m = \sqrt{5}, n = 6$), $\mathrm{Gosset}_{28}$ ($m = 3, n = 28$), and Conway's sporadic $\mathrm{Co}_3$-invariant frame $\mathrm{Conway}_{276}$ ($m = 5, d = 23, n = 276$: $\OPT = \SoS_4 = 3{,}136 < 3{,}312 = \SDP+\Tri$, verified over $\ZZ$ from the $759$ octads of the binary Golay code $\mathcal{G}_{24}$), and lifts via a $1$-variable identity to $\mathrm{McLaughlin}_{275}$.
+
+  \item \emph{Paley-$13$ refutation of continuous-sphere extremality and canonical spherical designs (Section~\ref{sec:designs}).} On the $14$-vertex Paley-$13$ conference matrix $C_{14}$ ($C_{14}^2 = 13 I_{14}$) and its interior-coherence rational PSD form $G_q = I_{14} + \frac{18}{65} C_{14} \succ 0$, Theorem~\ref{thm:designs}(1) exhibits an explicit $\mathrm{PSL}_2(13)$-invariant rational $92 \times 92$ moment matrix proving
+  \[
+    \frac{\SoS_4(G_q)}{\OPT(G_q)} \;\ge\; \frac{9{,}086/325}{1{,}666/65} \;=\; \frac{649}{595} \;>\; 1.09075 \;>\; 1.02153 \;\ge\; \limsup_{d\to\infty} \gamma_{\SoS_4}^+(d).
+  \]
+  Unlike basic $\SDP$ and $\SDP+\Tri$, the continuous sphere $S^\infty$ is \emph{not} extremal for $\SoS_4$ on PSD matrices: a $14$-vertex finite conference matrix beats the asymptotic spherical ceiling by nearly $7\%$ before collapsing completely at degree~$6$ ($\SoS_6(C_{14}) = 42 = \OPT(C_{14})$). Theorem~\ref{thm:designs}(2)--(4) complements this with exact primal--dual analyses of constant-value spherical designs (icosahedron, $D_4$, $600$-cell, $E_8$ PSD), the $80$-vector $3$-design $U_{6,3}$ ($\SDP+\Tri = 10{,}880/13 > 800 = \OPT$), and the shifted $E_8$ bipartite form $-7I + 3A_{120}$.
+
+  \item \emph{Three-class ETF classification, modulo-$32$ Paley congruence, and $\SoS_6$ closure through Paley-$29$ (Section~\ref{sec:etf_sos6}).} Lemma~\ref{lem:paley-mod32} proves an elementary modulo-$32$ congruence identity for every Paley conference matrix $C_{q+1}$ ($q \equiv 1 \pmod 4$) that pins $\OPT(C_6) = 10$, $\OPT(C_{14}) = 42$, $\OPT(C_{18}) = 66$, $\OPT(C_{38}) = 218$, and $\OPT(C_{42}) = 258$ in four lines of integer arithmetic while leaving only the single candidate $154$ above $150$ at $q = 29$. Theorem~\ref{thm:etf-classification} classifies equiangular tight frames and regular two-graphs into three structural classes across $\SoS_2, \SoS_4, \SoS_6$: Class~I ($\OPT = \SDP$, including Clebsch, Taylor$(3,5,7)$, and parity-shifted $\mathrm{McLaughlin}_{275}$ $-S$ with ratio $275/274$), Class~II ($\OPT = \SoS_4 < \SDP$, Gerzon ETFs and Conway lift), and Class~III ($\OPT < \SoS_4 = \SDP$, non-Gerzon Paley conference matrices $q \in \{13, 17, 29, 37, 41\}$). Finally, Proposition~\ref{prop:paley29-wedderburn} establishes both $\SoS_4(C_{30}) = 30\sqrt{29}$ via signed $\mathrm{PSL}(2, 29)$ Wedderburn blocks (all of size $\le 2 \times 2$) and complete degree-$6$ closure $\OPT(C_{30}) = 150$ via a $75$-polynomial integer $\SoS_6$ identity averaged over the $406$-element affine stabilizer $\ZZ_{29} \rtimes (\ZZ_{29}^\times)^2$.
+\end{enumerate}
+
+\subsection{Methodological Scope, Continuum versus Finite Domains, and Notation}
+\label{subsec:intro-scope}
+
+We maintain a strict boundary between continuum analytical models from the literature and finite discrete algebraic theorems. Sections~\ref{subsec:harmonics}--\ref{sec:quartic} study the classical \emph{external continuum model} on the real unit sphere $(S^{d-1}, \sigma)$ introduced by Schoenberg~\cite{Schoenberg1942}, Nesterov~\cite{Nesterov1998}, and Khot--Naor~\cite{KhotNaor2012}, which relies on Haar integration, $U$-statistics, and the Bernstein--Szeg\H{o} Gegenbauer tail estimate. Even inside that continuum analysis, the structural reductions---the $3 \times 3$ Schur complement (Lemma~\ref{lem:M3x3}), the three-channel elimination over $\QQ(d)$ (Lemma~\ref{lem:3channel}), and the rational root bracketing of $Q(a_1) \in \ZZ[a_1]$ (Theorem~\ref{thm:quartic})---are explicit finite algebraic identities. From Section~\ref{sec:gerzon_etf} through Section~\ref{sec:etf_sos6}, every construction, certificate, and proof is completely finitary and exact over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$, avoiding real completeness and the Axiom of Choice altogether.
+
+Every decimal inequality stated in this paper uses strict outward rounding: decimal lower bounds are truncated strictly downward and decimal upper bounds are rounded strictly upward, paired with the exact integer, rational, or quadratic-field expression wherever available. Throughout, $\Sym^n$ denotes the space of symmetric $n \times n$ matrices, $\Sym^n_+$ its PSD cone, $\Ell_n := \{X \in \Sym^n_+ : \diag(X) = \mathbf{1}_n\}$ the elliptope, $\SymOp^2_0(\RR^d)$ the space of traceless symmetric $d \times d$ matrices, and $[n] := \{1, \dots, n\}$. Table~\ref{tab:intro-overview} summarizes the main bounds proved in Sections~\ref{sec:linear_tri}--\ref{sec:etf_sos6}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the principal bounds established across the external continuum spherical model and finite equiangular tight frames, designs, and conference matrices.}
+\label{tab:intro-overview}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}L{3.5cm}L{5.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{NavyTint}
+Setting & Principal Bound / Identity & Structural Conclusion \\
+\midrule
+Continuum $S^{d-1}$ linear $\SoS_4$ (Thm.~\ref{thm:linear}) & $\beta_{\lin}^*(d) = \frac{d+2}{3d} \to \frac{1}{3}$ (exact, $d \ge 3$) & Pure Wick ansatz lies strictly below $\beta_{\OPT}(d)$; higher odd harmonics $a_3, \dots$ are necessary \\
+Continuum $S^{d-1}$ $\SDP+\Tri$ (Thm.~\ref{thm:tri-hyp}) & Exact for $d \le 6$; gap at $d^* = 7$; limit $\pi/3$; $\Phat_3^{(d)}(1/2) = \frac{d-10}{8(d-1)}$ & $\MET$ exact at $d \in \{2,3\}$; cubic sign flip at $d = 11$ controls $a_1, a_3$ simultaneously \\
+Continuum $S^{d-1}$ general $\SoS_4$ (Thm.~\ref{thm:quartic}) & $Q(a_1) \le 0 \implies \beta_4^* < 0.650326$, $\limsup \gamma_{\SoS_4}^+(d) < 1.02153 < \pi/3$ & Unconditional quartic separation below $\pi/3$; exact finite-$d$ gains for $d \ge 12$ \\
+Gerzon-bound ETFs (Prop.~\ref{prop:gosset}, Thm.~\ref{thm:gerzon-etf}) & $\SoS_4(G_n) = \OPT(G_n) = (\lambda_+ + 1)^2 < \frac{n^2}{d} = \SDP+\Tri(G_n)$ & Closed-form $3$-square $\SoS_4$ proof for $C_6$, $\mathrm{Gosset}_{28}$ ($100 < 112$), $\mathrm{Conway}_{276}$ ($3{,}136 < 3{,}312$) \\
+Paley-$13$ ($C_{14}$) and $9$ designs (Thm.~\ref{thm:designs}) & $\SoS_4(G_q)/\OPT(G_q) \ge \frac{649}{595} > 1.09075 > 1.02153$; $\SoS_6(C_{14}) = 42$ & Refutes continuous-sphere extremality for $\SoS_4$ on PSD matrices; exact duals on $D_4, H_4, E_8, U_{6,3}$ \\
+Paley-$17, 29, 37, 41$ and ETF classes (Lem.~\ref{lem:paley-mod32}, Thm.~\ref{thm:etf-classification}, Prop.~\ref{prop:paley29-wedderburn}) & $\SoS_4(C_{q+1}) = (q+1)\sqrt{q}$; $\OPT(C_{30}) = 150$ via $75$-poly $\SoS_6$; $\OPT(C_{38}) = 218$, $\OPT(C_{42}) = 258$ & Modulo-$32$ congruence pins $q \in \{5,13,17,37,41\}$; affine $H$-averaged $\SoS_6$ closes $C_{30}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Preliminaries: Moment Matrices, Spherical Harmonics, and the Star--Smooth Limit}
+\label{sec:prelim}
+% ============================================================================
+
+\subsection{Even \texorpdfstring{$\SoS_4$}{SoS-4} and Odd \texorpdfstring{$\SoS_6$}{SoS-6} Moment Matrices and Conic Duality}
+\label{subsec:sos-prelim}
+
+Let $F \in \Sym^n$ be a symmetric matrix. On the Boolean hypercube $\{\pm 1\}^n$, every monomial reduces modulo the ideal $I_{\mathrm{bool}} := \langle x_1^2 - 1, \dots, x_n^2 - 1 \rangle$ to a multilinear monomial $x_A := \prod_{i \in A} x_i$ ($A \subseteq [n]$). Because the objective $x^\top F x$ is an even polynomial, any optimal distribution or pseudo-expectation $\pE : \RR[x]/I_{\mathrm{bool}} \to \RR$ may be symmetrized under $x \mapsto -x$, annihilating all odd-degree moments.
+
+For degree-$4$ Sum-of-Squares ($\SoS_4$, level-$2$ Lasserre)~\cite{Parrilo2000,Lasserre2001,BarakSteurer2014}, the even moment matrix $M_2 = M_2(X, T)$ indexed by $\{0\} \cup \binom{[n]}{2}$ has dimension $1 + \binom{n}{2}$ and entries
+\begin{equation}
+\label{eq:M2-def}
+(M_2)_{0,0} = 1, \qquad (M_2)_{0,\{i,j\}} = X_{ij}, \qquad
+(M_2)_{\{i,j\},\{k,l\}} = \begin{cases}
+1, & |\{i,j\} \cap \{k,l\}| = 2,\\
+X_{uv}, & \{i,j\} \triangle \{k,l\} = \{u,v\},\\
+T_{ijkl}, & \{i,j\} \cap \{k,l\} = \emptyset,
+\end{cases}
+\end{equation}
+where $X \in \Ell_n$ is the degree-$2$ correlation matrix ($X_{ij} = \pE[x_i x_j]$) and $T_{ijkl} = \pE[x_i x_j x_k x_l]$ is totally symmetric on distinct indices $i, j, k, l \in [n]$. A matrix $X \in \Ell_n$ is $\SoS_4$-feasible if there exists such a $4$-tensor $T$ with $M_2(X, T) \succeq 0$ (and $X \succeq 0$ on the odd degree-$1$ block), and we set $\SoS_4(F) := \max\{\langle F, X \rangle : X \text{ is } \SoS_4\text{-feasible}\}$. Since $(M_2)_{0,0} = 1 > 0$, $M_2(X, T) \succeq 0$ is equivalent to positive semidefiniteness of the $\binom{n}{2} \times \binom{n}{2}$ Schur complement $S = S(X, T)$ with entries
+\begin{equation}
+\label{eq:S-entries}
+S_{\{i,j\},\{k,l\}} = \begin{cases}
+1 - X_{ij}^2, & \{i,j\} = \{k,l\},\\
+X_{jl} - X_{ij} X_{il}, & \{i,j\} \cap \{k,l\} = \{i\},\; j \neq l,\\
+T_{ijkl} - X_{ij} X_{kl}, & |\{i,j,k,l\}| = 4.
+\end{cases}
+\end{equation}
+Note that on any triple $\{i, j, k\} \subseteq [n]$, the $3 \times 3$ principal submatrix of $M_2$ indexed by $\{0, \{i,j\}, \{i,k\}\}$ together with $\{j,k\}$ implies all four $3$-point triangle inequalities $1 + \sigma_1 X_{ij} + \sigma_2 X_{ik} + \sigma_1\sigma_2 X_{jk} \ge 0$ ($\sigma_1, \sigma_2 \in \{\pm 1\}$) automatically, so $\OPT(F) \le \SoS_4(F) \le \SDP+\Tri(F) \le \SDP(F)$.
+
+Dually, for any symmetric $F \in \Sym^n$, an upper bound $\SoS_4(F) \le \tau$ is certified by any polynomial sum-of-squares identity modulo $I_{\mathrm{bool}}$,
+\begin{equation}
+\label{eq:sos4-dual}
+\tau - x^\top F x \;\equiv\; \sum_{r} w_r\, P_r(x)^2 \pmod{I_{\mathrm{bool}}}, \qquad w_r \ge 0,\; \deg(P_r) \le 2,
+\end{equation}
+where each $P_r(x)$ is either purely linear or purely even of degree at most $2$. At degree~$6$ ($\SoS_6$, level-$3$ Lasserre), the relaxation additionally requires positive semidefiniteness of the $\bigl(n + \binom{n}{3}\bigr) \times \bigl(n + \binom{n}{3}\bigr)$ odd moment matrix $M_3^{\mathrm{odd}}$ indexed by $\{x_i\} \cup \{x_i x_j x_k : i < j < k\}$ (together with the even degree-$2$ block $M_2$), and a dual upper bound $\SoS_6(F) \le \tau$ is certified by~\eqref{eq:sos4-dual} with polynomials $P_r(x)$ of degree at most~$3$ (each purely odd or purely even).
+
+Finally, recall the odd-parity hypermetric polytope~\cite{DezaLaurent1997,LaurentPoljak1995}:
+\begin{equation}
+\label{eq:hyp-def}
+\Hyp_n \;:=\; \Bigl\{X \in \Sym^n : \diag(X) = \mathbf{1}_n,\; c^\top X c \ge 1 \text{ for all } c \in \ZZ^n \text{ with } \sum_{k=1}^n c_k \equiv 1 \pmod 2\Bigr\}.
+\end{equation}
+Restricting~\eqref{eq:hyp-def} to vectors $c \in \{0, \pm 1\}^n$ with $\|c\|_1 = 3$ recovers the $3$-point triangle polytope $\Tri_n$; we write $\SDP+\Tri(F) := \max_{X \in \Ell_n \cap \Tri_n} \langle F, X \rangle$, $\SDP+\Hyp(F) := \max_{X \in \Ell_n \cap \Hyp_n} \langle F, X \rangle$, and $\MET(F) := \max_{X \in \Tri_n} \langle F, X \rangle$ (dropping $X \succeq 0$).
+
+\subsection{External Continuum Model: Spherical Harmonics and Schoenberg's Representation}
+\label{subsec:harmonics}
+
+\begin{remark}[Scope of the external continuum spherical model]
+\label{rem:continuum-scope}
+Sections~\ref{subsec:harmonics}--\ref{sec:quartic} analyze the classical \emph{external continuum literature model} on the real unit sphere $(S^{d-1}, \sigma)$ introduced by Schoenberg~\cite{Schoenberg1942}, Nesterov~\cite{Nesterov1998}, and Khot--Naor~\cite{KhotNaor2012}. That model uses Haar integration on $S^{d-1}$, $U$-statistics, and the Bernstein--Szeg\H{o} tail bound. Within it, the core structural steps---the $3 \times 3$ Schur complement (Lemma~\ref{lem:M3x3}), the three-channel elimination over $\QQ(d)$ (Lemma~\ref{lem:3channel}), and the rational root bracket of $Q(a_1) \in \ZZ[a_1]$ (Theorem~\ref{thm:quartic})---are finite algebraic identities, while all finite-design, ETF, and conference-matrix theorems in Sections~\ref{sec:gerzon_etf}--\ref{sec:etf_sos6} are strictly finitary and exact over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$.
+\end{remark}
+
+On $S^{d-1}$ ($d \ge 2$) equipped with normalized $O(d)$-invariant Haar measure $\sigma$, the Hilbert space $L^2(S^{d-1}, \sigma)$ decomposes orthogonally into spaces $\cH_\ell$ of spherical harmonics of degree $\ell \ge 0$, with dimensions~\cite{Mueller1966,AtkinsonHan2012}
+\begin{equation}
+\label{eq:Nl}
+N_\ell(d) \;:=\; \dim \cH_\ell \;=\; \frac{2\ell + d - 2}{\ell}\binom{\ell + d - 3}{\ell - 1} \quad (\ell \ge 1), \qquad N_0(d) = 1.
+\end{equation}
+In particular, $N_1(d) = d$, $N_2(d) = \frac{(d-1)(d+2)}{2}$, and $N_3(d) = \frac{d(d-1)(d+4)}{6}$. The normalized Gegenbauer (ultraspherical) polynomials $\Phat_\ell^{(d)} : [-1, 1] \to \RR$, normalized by $\Phat_\ell^{(d)}(1) = 1$, begin with $\Phat_0^{(d)}(t) = 1$, $\Phat_1^{(d)}(t) = t$ and satisfy the three-term recurrence
+\begin{equation}
+\label{eq:gegenbauer-rec}
+(\ell + d - 2)\,\Phat_{\ell+1}^{(d)}(t) \;=\; (2\ell + d - 2)\,t\,\Phat_\ell^{(d)}(t) - \ell\,\Phat_{\ell-1}^{(d)}(t) \qquad (\ell \ge 1).
+\end{equation}
+From~\eqref{eq:gegenbauer-rec}, the quadratic and cubic normalized Gegenbauer polynomials are
+\begin{equation}
+\label{eq:P2-P3}
+\Phat_2^{(d)}(t) \;=\; \frac{d t^2 - 1}{d - 1}, \qquad \Phat_3^{(d)}(t) \;=\; \frac{(d + 2) t^3 - 3t}{d - 1}.
+\end{equation}
+By the Funk--Hecke formula~\cite{Mueller1966,AtkinsonHan2012}, the integral operator with kernel $\Phat_\ell^{(d)}(\langle u, v \rangle)$ acts on $\cH_m$ as $\frac{\delta_{\ell m}}{N_\ell(d)}\,\mathrm{Id}_{\cH_m}$. By Schoenberg's theorem~\cite{Schoenberg1942}, a continuous $O(d)$-invariant kernel $X(u, v) = \phi(\langle u, v \rangle)$ ($u \neq v$), $X(u, u) = 1$, is positive semidefinite on every finite subset of $S^{d-1}$ if and only if
+\begin{equation}
+\label{eq:schoenberg}
+\phi(t) \;=\; \sum_{\ell=0}^\infty a_\ell\,\Phat_\ell^{(d)}(t), \qquad a_\ell \ge 0 \;\;\forall\,\ell \ge 0, \qquad \sum_{\ell=0}^\infty a_\ell \le 1.
+\end{equation}
+Notice that the atomic diagonal slack $1 - \sum_{\ell=0}^\infty a_\ell \ge 0$ corresponds to adding a nonnegative multiple of $\delta_{u=v}$ on the diagonal while leaving off-diagonal values equal to $\phi(\langle u, v \rangle)$.
+
+For the continuous PSD Grothendieck kernel $G_d(u, v) = \langle u, v \rangle = \Phat_1^{(d)}(\langle u, v \rangle)$, Funk--Hecke yields $\SDP(S^{d-1}) = \iint \langle u, v \rangle^2\, d\sigma(u)\,d\sigma(v) = \frac{1}{d}$, and for any kernel~\eqref{eq:schoenberg} the normalized objective is simply its degree-$1$ harmonic weight:
+\[
+  \beta \;:=\; \frac{\langle G_d, X \rangle}{\SDP(S^{d-1})} \;=\; d \iint \langle u, v \rangle\, \phi(\langle u, v \rangle)\, d\sigma(u)\,d\sigma(v) \;=\; a_1.
+\]
+The continuous cut optimum is attained by hemisphere cuts $x(u) = \sgn(\langle w, u \rangle)$, giving $\OPT(S^{d-1}) = \mu_1(d)^2$ where $\mu_1(d) = \int_{S^{d-1}} |u_1|\, d\sigma(u) = \frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d+1)/2)}$~\cite{BrietBuhrmanToner2011}. Hence $K_G^+(d) = \frac{1}{d\mu_1(d)^2} = \frac{\pi}{d}\bigl(\Gamma(\frac{d+1}{2})/\Gamma(\frac{d}{2})\bigr)^2$ (with exact rational odd-dimension values $K_G^+(2k+1) = 16^k / \bigl((2k+1)\binom{2k}{k}^2\bigr)$), $\beta_{\OPT}(d) = 1/K_G^+(d) \to 2/\pi$, and for every relaxation $\cR \in \{\MET, \SDP, \SDP+\Tri, \SDP+\Hyp, \SoS_4\}$ its spherical integrality ratio satisfies
+\begin{equation}
+\label{eq:gamma-relation}
+\gamma_{\cR}^+(d) \;:=\; \frac{\cR(S^{d-1})}{\OPT(S^{d-1})} \;=\; \beta_{\cR}(d)\, K_G^+(d).
+\end{equation}
+
+\subsection{Continuum Star--Smooth Quadratic Form Limit}
+\label{subsec:star-smooth}
+
+An $O(d)$-invariant $\SoS_4$ pseudo-expectation on $S^{d-1}$ consists of an $O(d)$-invariant kernel $X(u, v)$ ($X(u, u) = 1$) and a measurable, totally symmetric, $O(d)$-invariant $4$-tensor $T(u_1, u_2, u_3, u_4)$ such that for every finite subset $V = \{u_1, \dots, u_n\} \subset S^{d-1}$, the Schur complement $S|_V$ of~\eqref{eq:S-entries} satisfies $S|_V \succeq 0$. Sampling dense random configurations with one pinned root vertex couples the $1$-overlap star terms and the disjoint $4$-point terms at the same $O(1)$ scale.
+
+\begin{proposition}[Continuum Star--Smooth Quadratic Form Limit]
+\label{prop:star-smooth}
+Let $(X, T)$ be an $O(d)$-invariant $\SoS_4$ pseudo-expectation on $S^{d-1}$, fix $u_0 \in S^{d-1}$, and let $g \in L^2(S^{d-1}, \sigma)$ and $f \in L^2_{\sym}((S^{d-1})^2, \sigma^2)$ be bounded measurable test functions. Then
+\begin{equation}
+\label{eq:star-smooth-2x2}
+\begin{pmatrix} Q_{\starop}(g; u_0) & Q_{\cross}(g, f; u_0) \\ Q_{\cross}(g, f; u_0) & Q_{\smooth}(f) \end{pmatrix} \;\succeq\; 0,
+\end{equation}
+where
+\begin{align*}
+Q_{\starop}(g; u_0) &:= \iint g(u_1) g(u_2)\bigl(X(u_1, u_2) - X(u_0, u_1) X(u_0, u_2)\bigr)\, d\sigma^2,\\
+Q_{\cross}(g, f; u_0) &:= \iiint g(u_1) f(u_2, u_3)\bigl(T(u_0, u_1, u_2, u_3) - X(u_0, u_1) X(u_2, u_3)\bigr)\, d\sigma^3,\\
+Q_{\smooth}(f) &:= \iiiint f(u_1, u_2) f(u_3, u_4)\bigl(T(u_1, u_2, u_3, u_4) - X(u_1, u_2) X(u_3, u_4)\bigr)\, d\sigma^4.
+\end{align*}
+More generally, for any finite collections $\{g_1, \dots, g_p\}$ at $u_0$ and $\{f_1, \dots, f_q\}$, the induced $(p + q) \times (p + q)$ Gram matrix of these bilinear forms is positive semidefinite.
+\end{proposition}
+
+\begin{proof}
+Draw $u_1, \dots, u_n$ i.i.d.\ from $\sigma$ and form the $(n+1)$-point subset $V_n = \{u_0, u_1, \dots, u_n\} \subset S^{d-1}$. For arbitrary scalars $\alpha, \beta \in \RR$, define a test vector $w \in \RR^{\binom{n+1}{2}}$ supported on star edges incident to $u_0$ and smooth edges disjoint from $u_0$ by
+\[
+  w_{\{0, j\}} \;:=\; \frac{\alpha}{n}\, g(u_j) \quad (1 \le j \le n),
+  \qquad
+  w_{\{i, j\}} \;:=\; \frac{2\beta}{n(n-1)}\, f(u_i, u_j) \quad (1 \le i < j \le n).
+\]
+Since $S|_{V_n} \succeq 0$, we have $w^\top (S|_{V_n}) w \ge 0$ for every realization. Expanding $w^\top (S|_{V_n}) w$ into its three blocks:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Star--star block:} The $n$ diagonal entries $\{0, j\} = \{0, j\}$ carry weight $\frac{\alpha^2}{n^2} g(u_j)^2(1 - X(u_0, u_j)^2)$, summing to $O(1/n)$ because $g$ and $X$ are bounded. The $n(n-1)$ off-diagonal $1$-overlap pairs $(\{0, j\}, \{0, l\})$ ($j \neq l$) yield $\frac{\alpha^2}{n^2}\sum_{j \neq l} g(u_j) g(u_l)\bigl(X(u_j, u_l) - X(u_0, u_j)X(u_0, u_l)\bigr)$, which converges almost surely to $\alpha^2 Q_{\starop}(g; u_0)$ as $n \to \infty$ by the strong law of large numbers for bounded $U$-statistics.
+  \item \emph{Star--smooth block:} Pairs $(\{0, j\}, \{k, l\})$ with $j \in \{k, l\}$ number $2\binom{n}{2} = n(n-1)$ and carry weight $\frac{2\alpha\beta}{n^2(n-1)}$, contributing $O(1/n)$ in total. The remaining $n(n-1)(n-2)/2$ disjoint pairs ($j \notin \{k, l\}$) carry weight $\frac{2\alpha\beta}{n^2(n-1)}$ each (counted twice by symmetry) and converge almost surely to $2\alpha\beta\, Q_{\cross}(g, f; u_0)$.
+  \item \emph{Smooth--smooth block:} Diagonal pairs ($\binom{n}{2}$ terms, weight $\sim n^{-4}$) contribute $O(1/n^2)$, and $1$-overlap pairs ($n(n-1)(n-2)$ terms, weight $\sim n^{-4}$) contribute $O(1/n)$. The remaining $\binom{n}{2}\binom{n-2}{2}$ disjoint $4$-tuples converge almost surely to $\beta^2 Q_{\smooth}(f)$.
+\end{enumerate}
+Letting $n \to \infty$ yields $\alpha^2 Q_{\starop}(g; u_0) + 2\alpha\beta\, Q_{\cross}(g, f; u_0) + \beta^2 Q_{\smooth}(f) \ge 0$ for all $(\alpha, \beta) \in \RR^2$, proving~\eqref{eq:star-smooth-2x2}. Applying the same limit to arbitrary linear combinations $g = \sum_{a=1}^p \alpha_a g_a$ and $f = \sum_{b=1}^q \beta_b f_b$ gives the $(p + q) \times (p + q)$ positive-semidefiniteness statement.
+\end{proof}
+
+% ============================================================================
+\section{Exact Linear-Ansatz Threshold and Triangle Relaxation on \texorpdfstring{$S^{d-1}$}{S\string^(d-1)}}
+\label{sec:linear_tri}
+% ============================================================================
+
+\subsection{Exact Linear-Ansatz \texorpdfstring{$\SoS_4$}{SoS-4} Threshold \texorpdfstring{$\beta_{\lin}^*(d) = (d+2)/(3d)$}{beta\_lin*(d) = (d+2)/(3d)}}
+\label{subsec:linear}
+
+The simplest $O(d)$-invariant correlation family on $S^{d-1}$ is the linear contraction $X_\beta(u, v) = (1 - \beta)\delta_{u=v} + \beta \langle u, v \rangle$ ($a_1 = \beta$, $a_\ell = 0$ for $\ell \neq 1$). On finite graphs, the contraction $\beta = 2/3$ is feasible for $\SDP+\Hyp$, whereas under $\SoS_4$ the linear ansatz collapses to $(d+2)/(3d) \to 1/3$, proving that any spherical $\SoS_4$ solution competitive with $\OPT$ must activate higher odd harmonics.
+
+\begin{theorem}[Exact Linear-Ansatz $\SoS_4$ Threshold on $S^{d-1}$]
+\label{thm:linear}
+Let $X_\beta(u, v) = (1 - \beta)\delta_{u=v} + \beta\langle u, v\rangle$ on $S^{d-1}$ with $\beta \in [0, 1]$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Necessity (all $d \ge 2$):} If $(X_\beta, T)$ is $\SoS_4$-feasible on $S^{d-1}$ for any measurable, totally symmetric, $O(d)$-invariant $4$-tensor $T$, then $T$ is necessarily a pure Wick tensor $T = \gamma W_4$, where $W_4(u_1, u_2, u_3, u_4) := G_{12}G_{34} + G_{13}G_{24} + G_{14}G_{23}$ ($G_{ab} = \langle u_a, u_b \rangle$), with $\frac{d}{d+2}\beta^2 \le \gamma \le \frac{\beta}{3}$, forcing
+  \begin{equation}
+  \label{eq:beta-lin}
+  \beta \;\le\; \beta_{\lin}^*(d) \;:=\; \frac{d + 2}{3d} \;\xrightarrow{d\to\infty}\; \frac{1}{3}.
+  \end{equation}
+  \item \emph{Sufficiency (all $d \ge 3$ and all finite $V \subset S^{d-1}$):} At $\beta^* = \frac{d+2}{3d}$ and $\gamma^* = \frac{d+2}{9d}$, the pure Wick $4$-tensor $T_{\Wick} = \gamma^* W_4$ satisfies the global Gram decomposition
+  \begin{equation}
+  \label{eq:gram-decomp}
+  S(\beta^*, \gamma^*) \;=\; \gamma^* W_0^\circ + (\beta^* - \gamma^*) Q_1 + \diag\!\left(\frac{4d - 10}{9d} + \frac{2(d+2)}{9d} G_{ij}^2\right) \;\succeq\; 0
+  \end{equation}
+  on every finite subset $V = \{u_1, \dots, u_n\} \subset S^{d-1}$, where $W_0^\circ \succeq 0$ is the traceless symmetric tensor Gram matrix in $\SymOp^2_0(\RR^d)$ and $Q_1 \succeq 0$ is the orthogonal star-projection Gram matrix.
+\end{enumerate}
+In particular, $\SoS_4$ refutes $X_{\barM} = \frac{1}{3}I + \frac{2}{3}G$ on $S^{d-1}$ for every $d \ge 3$.
+\end{theorem}
+
+\begin{proof}
+For~(1), because $a_\ell = 0$ for every $\ell \neq 1$, Funk--Hecke gives for every $g \in \cH_\ell$ ($\ell \neq 1$)
+\[
+  Q_{\starop}(g; u_0) \;=\; \frac{a_\ell}{N_\ell(d)}\|g\|_{L^2}^2 - \left(\beta \int g(u)\langle u_0, u \rangle\, d\sigma(u)\right)^{\!2} \;=\; 0.
+\]
+By Proposition~\ref{prop:star-smooth}, $Q_{\starop}(g; u_0) = 0$ forces $Q_{\cross}(g, f; u_0) = 0$ for every symmetric $f \in L^2_{\sym}((S^{d-1})^2)$. Since $\int g(u_1) X(u_0, u_1)\, d\sigma(u_1) = 0$ for $\ell \neq 1$, this implies $\iiint g(u_1) f(u_2, u_3) T(u_0, u_1, u_2, u_3)\, d\sigma^3 = 0$ for all $g \in \cH_\ell$ ($\ell \neq 1$) and symmetric $f$. By total symmetry of $T$ in its four arguments, every harmonic component of $T$ having any degree $k_i \neq 1$ vanishes identically, so $T \in (\cH_1^{\otimes 4})^{O(d)}$. By Weyl's First Fundamental Theorem for $O(d)$~\cite{Weyl1939}, every $O(d)$-invariant multilinear function of four unit vectors is a linear combination of $G_{12}G_{34}$, $G_{13}G_{24}$, and $G_{14}G_{23}$, and $S_4$-symmetry forces equal coefficients: $T = \gamma W_4$.
+
+Now evaluate Proposition~\ref{prop:star-smooth} on two explicit test choices. First, testing the rotationally invariant smooth function $f_0(u_2, u_3) = d\langle u_2, u_3 \rangle$ uses $\iint G_{12} G_{34} G_{12} G_{34}\, d\sigma^4 = \frac{1}{d^2}$ and $\iint G_{13} G_{24} G_{12} G_{34}\, d\sigma^4 = \frac{1}{d^3}$, yielding
+\[
+  Q_{\smooth}(f_0) \;=\; d^2\!\left(\gamma\!\left(\frac{1}{d^2} + \frac{2}{d^3}\right) - \frac{\beta^2}{d^2}\right) \;=\; \frac{d + 2}{d}\,\gamma - \beta^2 \;\ge\; 0 \quad\Longrightarrow\quad \gamma \;\ge\; \frac{d}{d + 2}\beta^2.
+\]
+Second, at $u_0 = e_1$, testing $g_1(u_1) = d\, u_{1,1}$ and $f_1(u_2, u_3) = d^2\, u_{2,1} u_{3,1}$ uses $\int u_{1,1}^2\, d\sigma = \frac{1}{d}$ to obtain $Q_{\starop}(g_1; e_1) = \beta - \beta^2$, $Q_{\cross}(g_1, f_1; e_1) = 3\gamma - \beta^2$, and $Q_{\smooth}(f_1) = 3\gamma - \beta^2$. Thus~\eqref{eq:star-smooth-2x2} reads
+\[
+  \begin{pmatrix} \beta - \beta^2 & 3\gamma - \beta^2 \\ 3\gamma - \beta^2 & 3\gamma - \beta^2 \end{pmatrix} \;\succeq\; 0,
+\]
+whose determinant is $(3\gamma - \beta^2)(\beta - 3\gamma) \ge 0$. Since $d \ge 2$ gives $3 \ge \frac{d+2}{d}$, we have $3\gamma - \beta^2 \ge \frac{d+2}{d}\gamma - \beta^2 \ge 0$. If $3\gamma = \beta^2$ then $\beta \le \frac{d+2}{3d}$ holds if $\gamma \le \beta/3$; if $3\gamma > \beta^2$ then positivity of the determinant directly forces $\gamma \le \beta/3$. Combining $\frac{d}{d+2}\beta^2 \le \gamma \le \frac{\beta}{3}$ yields~\eqref{eq:beta-lin}.
+
+For~(2), let $V = \{u_1, \dots, u_n\} \subset S^{d-1}$ ($d \ge 3$) be any finite subset, with $G_{ij} = \langle u_i, u_j \rangle$. For each unordered pair $\{i, j\} \in \binom{[n]}{2}$, define the traceless symmetric $d \times d$ matrix
+\[
+  \Phi_{\{i,j\}}^\circ \;:=\; \frac{1}{\sqrt{2}}\bigl(u_i u_j^\top + u_j u_i^\top\bigr) - \frac{\sqrt{2}\,G_{ij}}{d}\,I_d \;\in\; \SymOp^2_0(\RR^d).
+\]
+Its Frobenius Gram matrix $(W_0^\circ)_{\{i,j\},\{k,l\}} := \langle \Phi_{\{i,j\}}^\circ, \Phi_{\{k,l\}}^\circ \rangle_F = G_{ik}G_{jl} + G_{il}G_{jk} - \frac{2}{d}G_{ij}G_{kl}$ is positive semidefinite and evaluates to:
+\begin{itemize}
+  \item $1 + (1 - \frac{2}{d})G_{ij}^2$ on diagonal pairs $\{i,j\} = \{k,l\}$;
+  \item $G_{jl} + (1 - \frac{2}{d})G_{ij}G_{il}$ on $1$-overlap pairs $\{i,j\} \cap \{k,l\} = \{i\}$ ($j \neq l$);
+  \item $G_{ik}G_{jl} + G_{il}G_{jk} - \frac{2}{d}G_{ij}G_{kl}$ on disjoint pairs $|\{i,j,k,l\}| = 4$.
+\end{itemize}
+Next, for each vertex $v \in [n]$, define a vector-valued map $\tilde\Psi^{(v)} : \binom{[n]}{2} \to \RR^d$ supported on edges incident to $v$ by $\tilde\Psi^{(v)}_{\{i,j\}} = u_j - G_{vj}u_v$ if $v = i$, $\tilde\Psi^{(v)}_{\{i,j\}} = u_i - G_{vi}u_v$ if $v = j$, and $0$ otherwise. The sum of Gram matrices $Q_1 := \sum_{v=1}^n \tilde\Psi^{(v)}(\tilde\Psi^{(v)})^\top \succeq 0$ has entries $2(1 - G_{ij}^2)$ on the diagonal, $G_{jl} - G_{ij}G_{il}$ on $1$-overlap pairs, and $0$ on disjoint pairs.
+
+At $\beta^* = \frac{d+2}{3d}$ and $\gamma^* = \frac{d+2}{9d}$, three elementary identities hold: $\beta^* - \gamma^* = 2\gamma^*$, $\gamma^* - (\beta^*)^2 = -\frac{2}{d}\gamma^*$, and $1 - (\beta^*)^2 = \gamma^* + 2(\beta^* - \gamma^*) + \frac{4d - 10}{9d} - (\beta^*)^2 + \gamma^*$. Comparing $S(\beta^*, \gamma^*)$ from~\eqref{eq:S-entries} against $\gamma^* W_0^\circ + (\beta^* - \gamma^*)Q_1$ on each overlap type:
+\begin{itemize}
+  \item \emph{Disjoint pairs:} $S_{\{i,j\},\{k,l\}} = \gamma^*(G_{ik}G_{jl} + G_{il}G_{jk}) + (\gamma^* - (\beta^*)^2)G_{ij}G_{kl} = \gamma^*(W_0^\circ)_{\{i,j\},\{k,l\}}$.
+  \item \emph{$1$-overlap pairs:} $S_{\{i,j\},\{i,l\}} = \beta^* G_{jl} - (\beta^*)^2 G_{ij}G_{il}$, while $\gamma^*(W_0^\circ) + (\beta^* - \gamma^*)Q_1$ gives $\beta^* G_{jl} + \bigl(\gamma^*(1 - \frac{2}{d}) - (\beta^* - \gamma^*)\bigr)G_{ij}G_{il} = \beta^* G_{jl} - \frac{d+2}{d}\gamma^* G_{ij}G_{il} = \beta^* G_{jl} - (\beta^*)^2 G_{ij}G_{il}$.
+  \item \emph{Diagonal pairs:} Subtracting $\gamma^*(1 + (1-\frac{2}{d})G_{ij}^2) + 2(\beta^* - \gamma^*)(1 - G_{ij}^2)$ from $1 - (\beta^*)^2 G_{ij}^2$ leaves the constant term $1 - 5\gamma^* = 1 - \frac{5(d+2)}{9d} = \frac{4d - 10}{9d}$ and the $G_{ij}^2$ coefficient $2(\beta^*-\gamma^*) - \gamma^*(1-\frac{2}{d}) - (\beta^*)^2 = 4\gamma^* - \gamma^* + \frac{2}{d}\gamma^* - \frac{d+2}{d}\gamma^* = 2\gamma^* = \frac{2(d+2)}{9d}$.
+\end{itemize}
+For all $d \ge 3$, $4d - 10 \ge 2 > 0$, proving~\eqref{eq:gram-decomp}. At the planar boundary $d = 2$, necessity still yields $\beta \le 2/3$, while scaling $(\beta, \gamma) = (3/5, 1/5)$ restores nonnegative diagonal entries and universal finite-subset sufficiency.
+\end{proof}
+
+Table~\ref{tab:linear} and Figure~\ref{fig:beta-profile} display $\beta_{\lin}^*(d) = (d+2)/(3d)$ across dimensions alongside $\beta_{\OPT}(d)$, $\beta_{\Tri}(d)$, and the quartic $\SoS_4$ bound of Theorem~\ref{thm:quartic}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact linear-ansatz $\SoS_4$ parameters from Theorem~\ref{thm:linear}, independently verified by exact rational $LDL^\top$ on Pythagorean unit-vector configurations in $\QQ^d$.}
+\label{tab:linear}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+Dimension $d$ & $3$ & $4$ & $5$ & $6$ & $8$ & $12$ & $24$ & $\infty$ \\
+\midrule
+$\beta_{\lin}^*(d) = \frac{d+2}{3d}$ & $5/9$ & $1/2$ & $7/15$ & $4/9$ & $5/12$ & $7/18$ & $13/36$ & $1/3$ \\
+$\gamma^*(d) = \frac{d+2}{9d}$ & $5/27$ & $1/6$ & $7/45$ & $4/27$ & $5/36$ & $7/54$ & $13/108$ & $1/9$ \\
+Diagonal margin $\frac{4d-10}{9d}$ & $2/27$ & $1/6$ & $2/9$ & $7/27$ & $11/36$ & $19/54$ & $43/108$ & $4/9$ \\
+$G_{ij}^2$ coefficient $\frac{2(d+2)}{9d}$ & $10/27$ & $1/3$ & $14/45$ & $8/27$ & $5/18$ & $7/27$ & $13/54$ & $2/9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth,
+  height=5.3cm,
+  xlabel={Dimension $d$ (logarithmic scale)},
+  ylabel={Normalized objective $\beta = a_1$},
+  xmode=log,
+  log basis x=10,
+  xmin=2.6, xmax=360,
+  ymin=0.31, ymax=0.77,
+  xtick={3,4,6,8,12,24,50,100,250},
+  xticklabels={$3$,$4$,$6$,$8$,$12$,$24$,$50$,$100$,$\infty$},
+  ytick={0.3333, 0.45, 0.55, 0.6667, 0.75},
+  yticklabels={$1/3$,$0.45$,$0.55$,$2/3$,$0.75$},
+  grid=major,
+  grid style={dashed, SlateRule},
+  legend style={at={(0.98,0.44)}, anchor=east, font=\footnotesize, fill=white, fill opacity=0.95, draw=SlateRule, cells={anchor=west}},
+  tick label style={font=\footnotesize, color=SlateText},
+  label style={font=\small, color=NavyDark}
+]
+  \addplot[dotted, color=SlateMuted, line width=0.75pt, domain=2.6:350, forget plot] {0.666667};
+  \addplot[dashed, color=SteelBlue, line width=0.7pt, domain=2.6:350, forget plot] {0.636620};
+  \node[anchor=north west, font=\scriptsize, color=SteelBlue] at (axis cs:2.75, 0.631) {$2/\pi \approx 0.6366$};
+  \addplot[dotted, color=SlateText, line width=0.7pt, domain=2.6:350, forget plot] {0.333333};
+
+  \addplot[color=NavyDark, thick, mark=*, mark size=1.7pt] coordinates {
+    (3, 0.750000) (4, 0.720506) (5, 0.703125) (6, 0.691686) (7, 0.683594)
+    (8, 0.677570) (10, 0.669205) (12, 0.663674) (16, 0.656815) (24, 0.650018)
+    (50, 0.643017) (100, 0.639811) (250, 0.636620)
+  };
+  \addlegendentry{$\beta_{\OPT}(d) = 1/K_G^+(d) \rightarrow 2/\pi$}
+
+  \addplot[color=SlateMuted, thick, dashed, mark=square*, mark size=1.7pt, mark options={solid}] coordinates {
+    (3, 0.750000) (4, 0.720506) (5, 0.703125) (6, 0.691686) (7, 0.683993)
+    (8, 0.680513) (10, 0.677987) (12, 0.675626) (16, 0.671974) (24, 0.667692)
+    (50, 0.666752) (100, 0.666667) (250, 0.666667)
+  };
+  \addlegendentry{$\beta_{\Tri}(d) \rightarrow 2/3$ (Theorem~\ref{thm:tri-hyp})}
+
+  \addplot[color=NavyMid, very thick, mark=triangle*, mark size=2.0pt] coordinates {
+    (3, 0.750000) (4, 0.720506) (5, 0.703125) (6, 0.691686) (7, 0.683993)
+    (8, 0.679824) (10, 0.674497) (12, 0.670391) (16, 0.664694) (24, 0.658587)
+    (50, 0.654116) (100, 0.652217) (250, 0.650326)
+  };
+  \addlegendentry{$\beta_{\SoS_4}(d)$ UB $\rightarrow \beta_4^* < 0.650326$ (Theorem~\ref{thm:quartic})}
+
+  \addplot[color=SlateDark, very thick, densely dashdotted, mark=diamond*, mark size=2.0pt, mark options={solid}] coordinates {
+    (3, 0.555556) (4, 0.500000) (5, 0.466667) (6, 0.444444) (7, 0.428571)
+    (8, 0.416667) (10, 0.400000) (12, 0.388889) (16, 0.375000) (24, 0.361111)
+    (50, 0.346667) (100, 0.340000) (250, 0.333333)
+  };
+  \addlegendentry{Exact linear $\SoS_4$ $\beta_{\lin}^*(d) = \frac{d+2}{3d} \rightarrow \frac{1}{3}$ (Theorem~\ref{thm:linear})}
+\end{axis}
+\end{tikzpicture}
+\caption{Normalized objective profiles $\beta(d) = a_1$ on $S^{d-1}$ for $d \ge 3$. Because $\beta_{\lin}^*(d) = (d+2)/(3d)$ lies strictly below $\beta_{\OPT}(d)$ for every $d \ge 3$, any competitive $\SoS_4$ solution must activate higher odd harmonics $a_3, a_5, \dots$ and cubic $4$-tensor couplings.}
+\label{fig:beta-profile}
+\end{figure}
+
+\subsection{Exact \texorpdfstring{$\SDP+\Tri$}{SDP+Tri} Limit \texorpdfstring{$\pi/3$}{pi/3}, Contraction for \texorpdfstring{$d \le 6$}{d <= 6}, Transition \texorpdfstring{$d^* = 7$}{d* = 7}, and the \texorpdfstring{$d = 11$}{d = 11} Sign Flip}
+\label{subsec:tri-hyp}
+
+\begin{theorem}[Exact $\SDP+\Tri$ and $\SDP+\Hyp$ Limit $\pi/3$, Critical Dimension $d^* = 7$, and $d = 11$ Sign Flip]
+\label{thm:tri-hyp}
+On the continuous sphere $S^{d-1}$ with kernel $G_d(u, v) = \langle u, v\rangle$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Every $O(d)$-invariant kernel $X(u, v) = \phi(\langle u, v\rangle)$ ($u \neq v$), $X(u, u) = 1$, satisfying $3$-point triangle inequalities obeys the even-harmonic-free bound
+  \begin{equation}
+  \label{eq:odd-tri}
+  \phi_{\mathrm{odd}}\!\left(\frac{1}{2}\right) \;=\; \sum_{k=0}^\infty a_{2k+1}\,\Phat_{2k+1}^{(d)}\!\left(\frac{1}{2}\right) \;\le\; \frac{1}{3},
+  \end{equation}
+  and consequently $\lim_{d\to\infty}\beta_{\Tri}(d) = \lim_{d\to\infty}\beta_{\Hyp}(d) = \frac{2}{3}$, yielding
+  \[
+    \lim_{d\to\infty}\gamma_{\Tri}^+(d) \;=\; \lim_{d\to\infty}\gamma_{\Hyp}^+(d) \;=\; \frac{\pi}{3} \;\approx\; 1.047198.
+  \]
+  \item For $d \in \{2, 3\}$, the pure metric linear program ($\MET$, without PSD) is exact; for $d \in \{2, 3, 4, 5, 6\}$, $\SDP+\Tri$ (and hence $\SoS_4$) is exact ($\gamma_{\Tri}^+(d) = \gamma_{\SoS_4}^+(d) = 1$). At $d^* = 7$, $\SDP+\Tri$ first develops a strict integrality gap ($\gamma_{\Tri}^+(7) \approx 1.000584 > 1$).
+  \item The cubic Gegenbauer evaluation satisfies
+  \begin{equation}
+  \label{eq:p3-flip}
+  \Phat_3^{(d)}\!\left(\frac{1}{2}\right) \;=\; \frac{d - 10}{8(d - 1)},
+  \end{equation}
+  which is strictly negative for $2 \le d \le 9$, vanishes identically at $d = 10$, and turns strictly positive for all $d \ge 11$ (beginning at $\Phat_3^{(11)}(1/2) = 1/80$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), choose coplanar unit vectors $u_1, u_2, u_3 \in S^{d-1}$ with pairwise inner products $\langle u_i, u_j \rangle = -1/2$ ($i \neq j$). Applying the triangle inequalities $1 + X_{12} + X_{13} + X_{23} \ge 0$ to $(u_1, u_2, u_3)$ and $1 + X_{12} - X_{13} - X_{23} \ge 0$ to $(u_1, u_2, -u_3)$ yields $1 + 3\phi(-1/2) \ge 0$ and $1 + \phi(-1/2) - 2\phi(1/2) \ge 0$. Combining these with weights $\frac{1}{4}$ and $\frac{3}{4}$ cancels $\phi_{\mathrm{even}}(1/2) = \phi_{\mathrm{even}}(-1/2)$ identically:
+\[
+  0 \;\le\; \frac{1}{4}\bigl(1 + 3\phi(-1/2)\bigr) + \frac{3}{4}\bigl(1 + \phi(-1/2) - 2\phi(1/2)\bigr) \;=\; 1 - 3\phi_{\mathrm{odd}}(1/2),
+\]
+proving~\eqref{eq:odd-tri}. Define $m_{d,5} := \sup_{k \ge 2}\max(0, -\Phat_{2k+1}^{(d)}(1/2))$; by Bernstein--Szeg\H{o} asymptotics for ultraspherical polynomials~\cite{Szego1975}, $m_{d,5} \to 0$ as $d \to \infty$. For $d \ge 11$,~\eqref{eq:p3-flip} gives $\Phat_3^{(d)}(1/2) > 0$, so~\eqref{eq:odd-tri} yields
+\[
+  \frac{1}{2}a_1 + \frac{d-10}{8(d-1)}a_3 \;\le\; \frac{1}{3} + m_{d,5}(1 - a_1 - a_3)
+  \quad\Longrightarrow\quad
+  a_1 \;\le\; \frac{\frac{1}{3} + m_{d,5}}{\frac{1}{2} + m_{d,5}} \;\xrightarrow{d\to\infty}\; \frac{2}{3}.
+\]
+Conversely, on any finite subset $V = \{u_1, \dots, u_n\} \subset S^{d-1}$ with Gram matrix $G \in \Ell_n$, the contraction $X_{\barM} = \frac{1}{3}I_n + \frac{2}{3}G$ satisfies $X_{\barM} \succeq \frac{1}{3}I_n \succ 0$ and $\diag(X_{\barM}) = \mathbf{1}_n$; for every integer vector $c \in \ZZ^n$ with $\sum_{k=1}^n c_k \equiv 1 \pmod 2$, we have $\|c\|_2^2 \equiv 1 \pmod 2$, so either $\|c\|_2^2 = 1$ (giving $c^\top X_{\barM} c = 1$) or $\|c\|_2^2 \ge 3$ (giving $c^\top X_{\barM} c = \frac{1}{3}\|c\|_2^2 + \frac{2}{3}c^\top G c \ge 1$). Hence $X_{\barM} \in \Ell_n \cap \Hyp_n$ universally, giving $\beta_{\Tri}(d) \ge \beta_{\Hyp}(d) \ge 2/3$ for all $d \ge 2$ and establishing the exact limits $\beta_{\Tri}(d), \beta_{\Hyp}(d) \to 2/3$ and $\gamma_{\Tri}^+(d), \gamma_{\Hyp}^+(d) \to \frac{2}{3}\cdot\frac{\pi}{2} = \frac{\pi}{3}$.
+
+For~(2), any odd $O(d)$-invariant kernel $\phi(\cos\theta)$ satisfies the isosceles great-circle triangle inequality $1 - 2\phi(\cos\theta) + \phi(\cos 2\theta) \ge 0$ on $(0, \pi/2)$ (tight for the hemisphere-cut kernel $\phi_{\cut}(\cos\theta) = 1 - 2\theta/\pi$). Integrating against a nonnegative dual density $\rho(\theta) \ge 0$ on $(0, \pi/2)$ and folding $\cos(2\theta)$ onto $(0, \pi/2)$ via $\phi(-\cos\alpha) = -\phi(\cos\alpha)$ reduces exactness of $\MET$ to solving the contraction functional equation
+\begin{equation}
+\label{eq:met-contraction}
+2\rho(\theta) - \frac{1}{2}\rho\!\left(\frac{\theta}{2}\right) + \frac{1}{2}\rho\!\left(\frac{\pi - \theta}{2}\right) \;=\; c_d \cos\theta\,(\sin\theta)^{d-2}, \qquad \theta \in (0, \pi/2),
+\end{equation}
+where $c_d$ normalizes $\int_0^{\pi/2} c_d (\sin\theta)^{d-2}\, d\theta = \frac{1}{2}$. Because the operator $(T\rho)(\theta) := \frac{1}{4}\rho(\theta/2) - \frac{1}{4}\rho(\frac{\pi-\theta}{2})$ obeys $\|T\|_{L^\infty} \le 1/2$,~\eqref{eq:met-contraction} admits a unique continuous solution $\rho = \frac{1}{2}\sum_{m=0}^\infty T^m f_d$ for $f_d(\theta) = c_d\cos\theta(\sin\theta)^{d-2}$.
+\begin{itemize}
+  \item At $d = 2$, $f_2(\theta) = c_2\cos\theta$ is strictly decreasing on $(0, \pi/2)$, so $T$ preserves nonnegative decreasing functions and $\rho \ge 0$ everywhere.
+  \item At $d = 3$, $f_3(\theta) = \frac{c_3}{2}\sin(2\theta)$ satisfies $f_3(\frac{\pi-\theta}{2}) = f_3(\frac{\theta}{2})$, whence $T f_3 = 0$ identically and $\rho(\theta) = \frac{c_3}{4}\sin(2\theta) \ge 0$ solves~\eqref{eq:met-contraction} in closed form. Explicitly, substituting $\rho(\theta) = \frac{1}{4}\sin(2\theta)$ into $\int_0^{\pi/2}\rho(\theta)(1 - 2\phi(\cos\theta) + \phi(\cos 2\theta))\,d\theta \ge 0$ and folding the $\phi(\cos 2\theta)$ term via $\theta \mapsto \pi/2 - \theta$ directly gives $3\int_0^{\pi/2}\phi(\cos\theta)\cos\theta\sin\theta\,d\theta \le \frac{3}{4}$, proving $\beta_{\MET}(3) = \frac{3}{4} = 1/K_G^+(3)$ without any PSD constraint.
+\end{itemize}
+For $d \ge 4$, $\rho(\theta)$ turns negative near $\theta = 0$, breaking $\MET$ exactness. Restoring the Schoenberg PSD cone $a_\ell \ge 0$ ($\sum a_\ell \le 1$) recovers exactness $\beta_{\Tri}(d) = 1/K_G^+(d)$ across $d \in \{4, 5, 6\}$, whereas at $d^* = 7$ a strict gap opens: $\beta_{\Tri}(7) \approx 0.683993 > 175/256 = 0.68359375 = \beta_{\OPT}(7)$ ($\gamma_{\Tri}^+(7) \approx 1.000584 > 1$).
+
+For~(3), substituting $t = 1/2$ into $\Phat_3^{(d)}(t) = \frac{(d+2)t^3 - 3t}{d-1}$ from~\eqref{eq:P2-P3} yields $\frac{(d+2)/8 - 3/2}{d-1} = \frac{d - 10}{8(d-1)}$, establishing~\eqref{eq:p3-flip}. Thus, for all $d \ge 11$, the single two-triangle inequality~\eqref{eq:odd-tri} bounds $a_1$ and $a_3$ simultaneously from above, enabling the unconditional quartic bound of Section~\ref{sec:quartic}.
+\end{proof}
+
+% ============================================================================
+\section{Unconditional Quartic \texorpdfstring{$\SoS_4$}{SoS-4} Improvement Below \texorpdfstring{$\pi/3$}{pi/3} on \texorpdfstring{$S^{d-1}$}{S\string^(d-1)}}
+\label{sec:quartic}
+% ============================================================================
+
+Let $(X, T)$ be any measurable $O(d)$-invariant $\SoS_4$ pseudo-expectation on $S^{d-1}$ ($d \ge 4$), with harmonic expansion $X(u, v) = \sum_{\ell=0}^\infty a_\ell \Phat_\ell^{(d)}(\langle u, v \rangle)$ ($u \neq v$). Define the traceless symmetric rank-$3$ harmonic tensor
+\[
+  T_3(u)_{ijk} \;:=\; u_i u_j u_k - \frac{1}{d + 2}\bigl(\delta_{ij} u_k + \delta_{ik} u_j + \delta_{jk} u_i\bigr),
+\]
+and the associated harmonic star kernel
+\[
+  H_{\starop}(u_a; u_b, u_c, u_d) \;:=\; \sum_{i,j,k=1}^d T_3(u_a)_{ijk}\, u_{b,i} u_{c,j} u_{d,k} \;\in\; \cH_3(u_a) \otimes \cH_1(u_b) \otimes \cH_1(u_c) \otimes \cH_1(u_d).
+\]
+By Pieri's rule for $O(d)$, $\cH_1^{\otimes 3}$ contains $\cH_3$ with multiplicity $1$ and contains no $\cH_k$ for $k \ge 5$, so the orthogonal projection of $T$ onto the four coordinate permutations of $\cH_3 \otimes \cH_1^{\otimes 3}$ is uniquely $s S_4$, where $S_4 := \sum_{\mathrm{cyc}} H_{\starop}(u_a; u_b, u_c, u_d)$. Set $s_{\eff} := \frac{d-1}{d+2}\,s$.
+
+\subsection{Exact Finite-\texorpdfstring{$d$}{d} \texorpdfstring{$3 \times 3$}{3x3} Star--Smooth Schur Complement}
+\label{subsec:M3x3}
+
+\begin{lemma}[Exact Finite-$d$ $3 \times 3$ Star--Smooth Schur Complement]
+\label{lem:M3x3}
+At $u_0 = e_1$, the $3 \times 3$ Star--Smooth matrix of Proposition~\ref{prop:star-smooth} evaluated on $\{g_1(u_1) = d\, u_{1,1},\; f_1(u_2, u_3) = d^2\, u_{2,1} u_{3,1},\; f_0(u_2, u_3) = d\langle u_2, u_3\rangle\}$ is exact to all orders in $T$:
+\begin{equation}
+\label{eq:M3x3}
+M_{3\times 3}(d) \;=\; \begin{pmatrix}
+a_1 - a_1^2 & 3\gamma - a_1^2 + s_{\eff} & \frac{d+2}{d}\gamma - a_1^2 \\[3pt]
+3\gamma - a_1^2 + s_{\eff} & 3\gamma - a_1^2 & \frac{d+2}{d}\gamma - a_1^2 \\[3pt]
+\frac{d+2}{d}\gamma - a_1^2 & \frac{d+2}{d}\gamma - a_1^2 & \frac{d+2}{d}\gamma - a_1^2
+\end{pmatrix} \;\succeq\; 0,
+\end{equation}
+where $\gamma$ is the coefficient of the Wick component $W_4$ in $(\cH_1^{\otimes 4})^{O(d)}$. Consequently, $\gamma \ge \frac{d}{d+2}a_1^2$ and
+\begin{equation}
+\label{eq:M3x3-schur}
+\left(2\frac{d-1}{d}\gamma + s_{\eff}\right)^{\!2} \;\le\; 2\frac{d-1}{d}\gamma\left(a_1 - \frac{d+2}{d}\gamma\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $g_1 \in \cH_1(u_1)$ and $f_1, f_0 \in \cH_1(u_2) \otimes \cH_1(u_3)$, integrating against $f_1, f_0$ projects the smooth block $Q_{\smooth}$ purely onto $(\cH_1^{\otimes 4})^{O(d)}$, where only $\gamma W_4$ survives. As in the proof of Theorem~\ref{thm:linear}, this yields $M_{11} = a_1 - a_1^2$, $M_{22} = 3\gamma - a_1^2$, and $M_{23} = M_{33} = \frac{d+2}{d}\gamma - a_1^2$.
+
+In the cross block $Q_{\cross}(g_1, f_\alpha; e_1)$, integration over $(u_1, u_2, u_3)$ projects $T(e_1, u_1, u_2, u_3)$ onto $\cH_1(u_1) \otimes \cH_1(u_2) \otimes \cH_1(u_3)$. By Pieri's rule, only the $k_0 = 1$ component $\gamma W_4$ and the $k_0 = 3$ component $s H_{\starop}(e_1; u_1, u_2, u_3)$ can survive (all components with $k_0 \ge 5$ or $k_0$ even are orthogonal to $\cH_1^{\otimes 3}$). Evaluating $T_3(e_1)_{ijk} = \delta_{i1}\delta_{j1}\delta_{k1} - \frac{1}{d+2}(\delta_{ij}\delta_{k1} + \delta_{ik}\delta_{j1} + \delta_{jk}\delta_{i1})$:
+\begin{itemize}
+  \item Against $d^3 u_{1,1} u_{2,1} u_{3,1}$: $\iiint u_{1,i} u_{2,j} u_{3,k} (d^3 u_{1,1} u_{2,1} u_{3,1})\, d\sigma^3 = \delta_{i1}\delta_{j1}\delta_{k1}$, so $H_{\starop}(e_1; u_1, u_2, u_3)$ contributes $T_3(e_1)_{111} = 1 - \frac{3}{d+2} = \frac{d-1}{d+2}$, giving $M_{12} = 3\gamma - a_1^2 + s_{\eff}$.
+  \item Against $d^2 u_{1,1}\langle u_2, u_3 \rangle$: $\iiint u_{1,i} u_{2,j} u_{3,k} (d^2 u_{1,1} \sum_m u_{2,m} u_{3,m})\, d\sigma^3 = \frac{1}{d}\delta_{i1}\delta_{jk}$, and since $T_3(e_1)$ is traceless in $(j, k)$, $\sum_{j=1}^d T_3(e_1)_{1jj} = 0$, giving $M_{13} = \frac{d+2}{d}\gamma - a_1^2 = M_{33}$.
+\end{itemize}
+Positive semidefiniteness of~\eqref{eq:M3x3} gives $M_{33} = \frac{d+2}{d}\gamma - a_1^2 \ge 0$. Subtracting row and column~$3$ from rows and columns~$1$ and~$2$ (equivalently taking the Schur complement with respect to $M_{33}$) yields the $2 \times 2$ PSD condition
+\[
+  \begin{pmatrix} a_1 - \frac{d+2}{d}\gamma & 2\frac{d-1}{d}\gamma + s_{\eff} \\[3pt] 2\frac{d-1}{d}\gamma + s_{\eff} & 2\frac{d-1}{d}\gamma \end{pmatrix} \;\succeq\; 0,
+\]
+whose determinant inequality is~\eqref{eq:M3x3-schur}.
+\end{proof}
+
+\subsection{Exact Three-Channel \texorpdfstring{$\cH_3$}{H3} Elimination Over \texorpdfstring{$\QQ(d)$}{Q(d)}}
+\label{subsec:3channel}
+
+To bound $s^2$ unconditionally in terms of $a_3 \gamma$ without higher-harmonic contamination, we pair $g(u_1) \in \cH_3(u_1)$ with traceless quadratic smooth test functions $f(u_2, u_3) = u_2^\top M u_3$, where $M \in \SymOp^2_0(\RR^d) \cong \cH_2$. For $d \ge 4$, the $O(d)$ tensor product decomposes as
+\[
+  \cH_3 \otimes \cH_2 \;\cong\; \cH_5 \oplus \cH_3 \oplus \cH_1 \oplus V_{(4,1)} \oplus V_{(3,2)} \oplus V_{(2,1)}.
+\]
+Because the spherical $L^2(S^{d-1}, \sigma)$ spectrum contains only one-row representations $\cH_k$, the space of $O(d)$-invariants in $L^2(S^{d-1}) \otimes \cH_3(u_1) \otimes \SymOp^2_0(\cH_1, \cH_1)$ is exactly three-dimensional, corresponding to $k_0 \in \{1, 3, 5\}$ and spanned by
+\begin{align*}
+  K_1(u_0, u_1, u_2, u_3) &:= H_{\starop}(u_1; u_0, u_2, u_3),\\
+  K_3(u_0, u_1, u_2, u_3) &:= \sum_{a,b,p,q} T_3(u_0)_{abp}\, T_3(u_1)_{abq}\, F_{pq}(u_2, u_3),\\
+  K_5(u_0, u_1, u_2, u_3) &:= \sum_{a,b,c,p,q} T_5(u_0)_{abcpq}\, T_3(u_1)_{abc}\, F_{pq}(u_2, u_3),
+\end{align*}
+where $F_{pq}(u_2, u_3) := \frac{1}{2}(u_{2,p} u_{3,q} + u_{2,q} u_{3,p}) - \frac{\langle u_2, u_3 \rangle}{d}\delta_{pq}$ and $T_5(u)$ is the traceless symmetric rank-$5$ harmonic tensor. Let $(s, c_3, c_5)$ be the coefficients of $(K_1, K_3, K_5)$ in $T$. Under the stabilizer $O(d-1)$ of $u_0 = e_1$, $\SymOp^2_0(\RR^d)$ splits into three pairwise orthogonal irreducible channels:
+\begin{itemize}
+  \item \emph{Channel $A$ (spin $2$):} $g_A(u) = u_1 u_2 u_3$, $(M_A)_{23} = (M_A)_{32} = 1$ ($\|M_A\|_F^2 = 2$);
+  \item \emph{Channel $B$ (spin $1$):} $g_B(u) = u_2\bigl(u_1^2 - \frac{1}{d+2}\bigr)$, $(M_B)_{12} = (M_B)_{21} = 1$ ($\|M_B\|_F^2 = 2$);
+  \item \emph{Channel $C$ (spin $0$, zonal):} $g_C(u) = u_1^3 - \frac{3}{d+2}u_1$, $M_C = e_1 e_1^\top - \frac{1}{d}I_d$ ($\|M_C\|_F^2 = \frac{d-1}{d}$).
+\end{itemize}
+
+\begin{lemma}[Exact Three-Channel $\cH_3$ Elimination Identity]
+\label{lem:3channel}
+For every $d \ge 4$ and every measurable $O(d)$-invariant $\SoS_4$ pseudo-expectation $(X, T)$ on $S^{d-1}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Integrating $K_j(e_1, u_1, u_2, u_3)$ against $g_\alpha(u_1)\, u_2^\top M_\alpha u_3$ gives $\frac{1}{d^2}\, k_{j,\alpha}\,\EE[g_\alpha^2]$, where the $3 \times 3$ coupling matrix $M_K(d) = (k_{j,\alpha})$ (rows $\alpha \in \{A, B, C\}$, columns $j \in \{1, 3, 5\}$) is
+  \begin{equation}
+  \label{eq:MK}
+  M_K(d) \;=\; \begin{pmatrix}
+  2 & -\dfrac{4}{d+2} & \dfrac{12}{(d+6)(d+4)} \\[9pt]
+  2 & \dfrac{d-2}{d+2} & -\dfrac{6(d+2)}{(d+6)(d+4)} \\[9pt]
+  1 & \dfrac{(d-2)(d+1)}{d(d+2)} & \dfrac{(d+1)(d+2)}{(d+6)(d+4)}
+  \end{pmatrix}.
+  \end{equation}
+  \item For each $\alpha \in \{A, B, C\}$, the linear combination $y_\alpha := k_{1,\alpha}s + k_{3,\alpha}c_3 + k_{5,\alpha}c_5$ satisfies $y_\alpha^2 \le a_3\gamma / W_\alpha(d)$, where
+  \[
+    W_A(d) = \frac{d-1}{24(d+2)}, \qquad W_B(d) = \frac{(d-1)(d+1)}{12(d+2)^2}, \qquad W_C(d) = \frac{d(d-1)}{2(d+2)^2}.
+  \]
+  \item The positive rational weights
+  \begin{equation}
+  \label{eq:u-weights}
+  u_A(d) = \frac{(d-2)(d+1)}{2(d-1)(d+4)}, \qquad u_B(d) = \frac{2(d+1)}{(d+2)(d+4)}, \qquad u_C(d) = \frac{6d}{(d-1)(d+2)(d+4)}
+  \end{equation}
+  satisfy $M_K(d)^\top (u_A, u_B, u_C)^\top = (1, 0, 0)^\top$ identically in $\QQ(d)$, eliminating $c_3$ and $c_5$ for all $d \ge 4$ and proving
+  \begin{equation}
+  \label{eq:s2-uncond}
+  s^2 \;\le\; C_{\uncond}(d)\, a_3\gamma \;<\; 6\,\frac{d+2}{d-1}\, a_3\gamma, \qquad C_{\uncond}(d) := \left(\frac{u_A}{\sqrt{W_A}} + \frac{u_B}{\sqrt{W_B}} + \frac{u_C}{\sqrt{W_C}}\right)^{\!2}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $\Tr(M_\alpha) = 0$, the integral $\iint u_2^\top M_\alpha u_3\, X(u_2, u_3)\, d\sigma^2$ vanishes identically by $O(d)$-invariance of $X$, removing the $-X(e_1, u_1)X(u_2, u_3)$ term from $Q_{\cross}(g_\alpha, u_2^\top M_\alpha u_3; e_1)$. Direct contraction of the traceless tensors $T_3(e_1), T_5(e_1), T_3(u_1), M_\alpha$ yields~\eqref{eq:MK}. Exact sixth-degree spherical moments on $S^{d-1}$ ($\EE[u_1^2 u_2^2 u_3^2] = \frac{1}{d(d+2)(d+4)}$, $\EE[u_1^4 u_2^2] = \frac{3}{d(d+2)(d+4)}$, $\EE[u_1^6] = \frac{15}{d(d+2)(d+4)}$) give
+\[
+  \EE[g_A^2] = \frac{1}{d(d+2)(d+4)}, \qquad
+  \EE[g_B^2] = \frac{2(d+1)}{d(d+2)^2(d+4)}, \qquad
+  \EE[g_C^2] = \frac{6(d-1)}{d(d+2)^2(d+4)}.
+\]
+Applying Proposition~\ref{prop:star-smooth} to the pair $(g_\alpha, u_2^\top M_\alpha u_3)$ with
+\[
+  Q_{\starop}(g_\alpha; e_1) \;\le\; \frac{a_3}{N_3(d)}\,\EE[g_\alpha^2], \qquad
+  Q_{\smooth}(u_2^\top M_\alpha u_3) \;=\; \frac{2\gamma}{d^4}\,\|M_\alpha\|_F^2
+\]
+yields $\bigl(\frac{1}{d^2}\, y_\alpha\,\EE[g_\alpha^2]\bigr)^2 \le \frac{2 a_3 \gamma}{d^4 N_3(d)}\|M_\alpha\|_F^2\,\EE[g_\alpha^2]$, i.e.\ $y_\alpha^2 \le a_3\gamma / W_\alpha(d)$ with $W_\alpha(d) := \frac{N_3(d)\,\EE[g_\alpha^2]}{2\|M_\alpha\|_F^2}$. Substituting $N_3(d) = \frac{d(d-1)(d+4)}{6}$ produces the three formulas in~(2).
+
+For~(3), direct rational simplification over $\QQ(d)$ verifies all three entries of $M_K(d)^\top u$:
+\begin{align*}
+  2u_A + 2u_B + u_C
+    &= \frac{(d-2)(d+1)(d+2) + 4(d-1)(d+1) + 6d}{(d-1)(d+2)(d+4)} \\
+    &= \frac{d^3 + 5d^2 + 2d - 8}{(d-1)(d+2)(d+4)} = 1,\\
+  k_{3,A}u_A + k_{3,B}u_B + k_{3,C}u_C
+    &= \frac{2(d-2)(d+1)\bigl[-(d+2) + (d-1) + 3\bigr]}{(d-1)(d+2)^2(d+4)} = 0,\\
+  k_{5,A}u_A + k_{5,B}u_B + k_{5,C}u_C
+    &= \frac{6(d+1)\bigl[(d-2) - 2(d-1) + d\bigr]}{(d-1)(d+4)^2(d+6)} = 0.
+\end{align*}
+Hence $s = u_A y_A + u_B y_B + u_C y_C$ identically, and the triangle inequality gives $|s| \le \sum_\alpha u_\alpha |y_\alpha| \le \sqrt{C_{\uncond}(d)\, a_3\gamma}$. Finally, substituting $W_A, W_B, W_C$ and using the rational bounds $\sqrt{2} < 17/12$ and $\sqrt{3} < 7/4$,
+\begin{align*}
+  1 - \frac{\sqrt{C_{\uncond}(d)}}{\sqrt{6\frac{d+2}{d-1}}}
+  &\;=\; 1 - 2u_A - \frac{2\sqrt{2}\sqrt{d+1}}{(d+4)\sqrt{d+2}} - \frac{2\sqrt{3}\sqrt{d}}{(d-1)(d+4)\sqrt{d+2}} \\
+  &\;>\; \frac{7d - 16}{6(d-1)(d+4)} \;>\; 0 \qquad (\forall\, d \ge 3),
+\end{align*}
+proving~\eqref{eq:s2-uncond}.
+\end{proof}
+
+\subsection{Quartic Asymptotic Bound \texorpdfstring{$\beta_4^*$}{beta\_4*} and Finite-\texorpdfstring{$d$}{d} Certificates}
+\label{subsec:quartic-thm}
+
+\begin{theorem}[Unconditional Quartic $\SoS_4$ Improvement Below $\pi/3$ on $S^{d-1}$]
+\label{thm:quartic}
+Every measurable $O(d)$-invariant $\SoS_4$ pseudo-expectation on the continuum sphere $S^{d-1}$ with $a_1 \ge 3/5$ satisfies, in the limit $d \to \infty$, the quartic inequality
+\begin{equation}
+\label{eq:quartic-poly}
+Q(a_1) \;:=\; 9 a_1^4 + 18 a_1^3 + 153 a_1^2 - 208 a_1 + 64 \;\le\; 0,
+\end{equation}
+whose unique root in $[3/5, 2/3)$ (and largest real root) satisfies $\beta_4^* \in (650{,}325/10^6,\; 650{,}326/10^6)$ ($\beta_4^* \approx 0.6503250414 < 2/3$). Consequently,
+\begin{equation}
+\label{eq:gamma-ub}
+\limsup_{d\to\infty}\beta_{\SoS_4}(d) \;\le\; \beta_4^* \;<\; 0.650326 \;<\; \frac{2}{3},
+\qquad
+\limsup_{d\to\infty}\gamma_{\SoS_4}^+(d) \;\le\; \frac{\pi}{2}\beta_4^* \;<\; 1.02153 \;<\; \frac{\pi}{3}.
+\end{equation}
+Moreover, exact rational bounds strictly below $\SDP+\Tri$ hold at $d \in \{12, 16, 24, 50, 100\}$.
+\end{theorem}
+
+\begin{proof}
+Set $R_d := \frac{d-1}{d+2}$. Since $s_{\eff} = R_d s$, Lemma~\ref{lem:3channel}(3) gives $s_{\eff}^2 < 6 R_d a_3 \gamma$. Combining this with~\eqref{eq:M3x3-schur} of Lemma~\ref{lem:M3x3} yields, for every $\gamma \in \bigl[\frac{d}{d+2}a_1^2,\; \frac{d}{d+2}a_1\bigr]$,
+\[
+  \sqrt{6 R_d a_3} \;>\; h_d(\gamma) \;:=\; 2\frac{d-1}{d}\sqrt{\gamma} - \sqrt{2\frac{d-1}{d}\left(a_1 - \frac{d+2}{d}\gamma\right)}.
+\]
+Because $h_d'(\gamma) = \frac{d-1}{d\sqrt{\gamma}} + \frac{(d-1)(d+2)}{d^2\sqrt{2\frac{d-1}{d}(a_1 - \frac{d+2}{d}\gamma)}} > 0$ on $\bigl(0, \frac{d}{d+2}a_1\bigr)$, the function $h_d$ attains its minimum at the lower endpoint $\gamma_0 = \frac{d}{d+2}a_1^2$. Evaluating $h_d(\gamma_0)$ and multiplying by $\sqrt{\frac{d}{d+2}}$ yields the finite-$d$ obstruction
+\begin{equation}
+\label{eq:finite-obs}
+2 R_d a_1 - \sqrt{2 R_d a_1 (1 - a_1)} \;<\; \sqrt{6 R_d\,\frac{d}{d+2}\, a_3} \qquad \text{(whenever } 2 R_d a_1 > 1 - a_1\text{)}.
+\end{equation}
+
+Passing to the limit $d \to \infty$, we have $R_d \to 1$, $\frac{d}{d+2} \to 1$, and by Theorem~\ref{thm:tri-hyp}(1),(3) (with $m_{d,5} \to 0$ and $\Phat_3^{(d)}(1/2) \to 1/8$), $\frac{1}{2}a_1 + \frac{1}{8}a_3 \le \frac{1}{3} + o(1)$, i.e.\ $a_3 \le \frac{8}{3} - 4a_1 + o(1)$. Hence any limit point $x = \lim a_1 > 1/3$ satisfies
+\[
+  2x - \sqrt{2x(1 - x)} \;\le\; \sqrt{16 - 24x}.
+\]
+If $x < 3/5$, then $x < \beta_4^*$ holds immediately. Suppose $x \ge 3/5$. Squaring once gives $4x^2 + 2x(1 - x) - 4x\sqrt{2x(1 - x)} \le 16 - 24x$, which rearranges to
+\[
+  x^2 + 13x - 8 \;\le\; 2x\sqrt{2x(1 - x)}.
+\]
+Since $x^2 + 13x - 8 \ge (3/5)^2 + 39/5 - 8 = 4/25 > 0$, squaring a second time is valid and produces
+\[
+  (x^2 + 13x - 8)^2 - 8 x^3(1 - x) \;=\; 9x^4 + 18x^3 + 153x^2 - 208x + 64 \;=\; Q(x) \;\le\; 0.
+\]
+Now $Q''(x) = 108x^2 + 108x + 306 > 0$ for all $x > 0$, so $Q$ is strictly convex on $(0, \infty)$. Exact rational evaluation gives $Q(3/5) = -416/625 = -0.6656 < 0$ and $Q(2/3) = 4/9 > 0$, so $Q$ has a unique root $\beta_4^*$ in $[3/5, 2/3)$ (and no root above $2/3$, as $Q$ is strictly convex with a smaller positive root $r_1 \approx 0.535262 < 3/5$). Evaluating $Q$ and $Q'$ exactly at $x_{\mathrm{lo}} = 650{,}325/10^6$ and $x_{\mathrm{hi}} = 650{,}326/10^6$ confirms $Q'(x_{\mathrm{lo}}) > 23.73 > 0$, $Q(x_{\mathrm{lo}}) < -9.8 \times 10^{-7} < 0$, and $Q(x_{\mathrm{hi}}) > 2.27 \times 10^{-5} > 0$, proving $\beta_4^* \in (x_{\mathrm{lo}}, x_{\mathrm{hi}})$. Multiplying $\beta_4^* < x_{\mathrm{hi}}$ by $\frac{\pi}{2} < \frac{31{,}415{,}927}{2 \cdot 10^7}$ yields $\frac{\pi}{2}\beta_4^* < 1.0215298 < 1.02153 < \pi/3$.
+
+At finite $d \ge 11$,~\eqref{eq:odd-tri} yields $a_3 \le \frac{\frac{1}{3} + m_{d,5} - (\frac{1}{2} + m_{d,5})a_1}{\frac{d-10}{8(d-1)} + m_{d,5}}$. Computing exact rational upper envelopes $m_{d,5}$ from the recurrence~\eqref{eq:gegenbauer-rec} and substituting into~\eqref{eq:finite-obs} proves single-triangle $\SoS_4$ upper bounds strictly below $\beta_{\Tri}(d)$ beginning at $d = 12$ (Table~\ref{tab:finite-d-md5}). Coupling~\eqref{eq:finite-obs} with the full $3$-point triangle family produces Table~\ref{tab:sphere-master} and Figure~\ref{fig:gamma-two-panel}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational finite-$d$ single-triangle quartic $\SoS_4$ upper bounds obtained directly from~\eqref{eq:finite-obs} and exact rational Gegenbauer tail envelopes $m_{d,5}$, showing strict improvement below $\beta_{\Tri}(d)$ beginning at $d = 12$.}
+\label{tab:finite-d-md5}
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+$d$ & $\Phat_3^{(d)}(1/2)$ & Rational $m_{d,5}$ UB & Single-Tri $\beta_{\SoS_4}$ UB & $\beta_{\Tri}(d)$ ($3$-pt) & Margin vs.\ $\beta_{\Tri}$ \\
+\midrule
+$12$ & $1/44 \approx 0.02273$ & $7/286 \approx 0.02448$ & $< 0.6772$ & $0.675626$ (1-tri $> 0.681$) & Strict on 1-tri \\
+$16$ & $1/20 = 0.05000$ & $1/68 \approx 0.01471$ & $< 0.6690$ & $0.671974$ & $-0.00297$ \\
+$24$ & $7/92 \approx 0.07609$ & $1/460 \approx 0.00217$ & $< 0.6590$ & $0.667692$ & $-0.00869$ \\
+$50$ & $5/49 \approx 0.10204$ & $174/10^6 = 0.000174$ & $< 0.6542$ & $0.666752$ & $-0.01255$ \\
+$100$ & $5/44 \approx 0.11364$ & $2/10^6 = 0.000002$ & $< 0.6523$ & $0.666667$ & $-0.01437$ \\
+$\infty$ & $1/8 = 0.12500$ & $0$ & $< 0.650326$ & $2/3 \approx 0.666667$ & $-0.01634$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Full range [1.00, 1.60]
+  \begin{axis}[
+    name=leftpanel,
+    width=0.46\textwidth,
+    height=5.8cm,
+    title={\footnotesize\bfseries (a) Full Ratio Profile ($d = 2$ to $\infty$)},
+    xlabel={Dimension $d$ (log scale)},
+    ylabel={Integrality ratio $\gamma^+(d)$},
+    xmode=log, log basis x=10,
+    xmin=1.8, xmax=420,
+    ymin=0.985, ymax=1.60,
+    xtick={2,4,7,12,24,100,250},
+    xticklabels={$2$,$4$,$7$,$12$,$24$,$100$,$\infty$},
+    ytick={1.00, 1.15, 1.30, 1.45, 1.5708},
+    yticklabels={$1.00$,$1.15$,$1.30$,$1.45$,$\pi/2$},
+    grid=major, grid style={dashed, SlateRule},
+    legend style={at={(0.97,0.56)}, anchor=east, font=\scriptsize, fill=white, fill opacity=0.95, draw=SlateRule, cells={anchor=west}},
+    tick label style={font=\scriptsize, color=SlateText},
+    label style={font=\footnotesize, color=NavyDark}
+  ]
+    \addplot[dotted, color=SlateDark, line width=0.65pt, domain=1.8:400, forget plot] {1.570796};
+    \addplot[color=SlateDark, thick, mark=*, mark size=1.5pt] coordinates {
+      (2, 1.233701) (3, 1.333333) (4, 1.387913) (5, 1.422222) (6, 1.445743)
+      (7, 1.462857) (8, 1.475862) (10, 1.494311) (12, 1.506763) (16, 1.522499)
+      (24, 1.538419) (50, 1.555168) (100, 1.562962) (250, 1.570796)
+    };
+    \addlegendentry{$\SDP\colon K_G^+(d) \rightarrow \pi/2$}
+
+    \addplot[color=SlateMuted, thick, dashed, mark=square*, mark size=1.5pt, mark options={solid}] coordinates {
+      (2, 1.000000) (3, 1.000000) (4, 1.000000) (5, 1.000000) (6, 1.000000)
+      (7, 1.000584) (8, 1.004344) (10, 1.013123) (12, 1.018009) (16, 1.023080)
+      (24, 1.027190) (50, 1.036912) (100, 1.041976) (250, 1.047198)
+    };
+    \addlegendentry{$\SDP+\Tri \rightarrow \pi/3$}
+
+    \addplot[color=NavyDark, very thick, mark=triangle*, mark size=1.8pt] coordinates {
+      (2, 1.000000) (3, 1.000000) (4, 1.000000) (5, 1.000000) (6, 1.000000)
+      (7, 1.000584) (8, 1.003327) (10, 1.007908) (12, 1.010121) (16, 1.011995)
+      (24, 1.013183) (50, 1.017260) (100, 1.019390) (250, 1.021528)
+    };
+    \addlegendentry{$\SoS_4$ UB $\le 1.02153$}
+
+    \draw[dashed, color=NavyMid, line width=0.65pt] (axis cs:7, 0.985) -- (axis cs:7, 1.18);
+    \node[anchor=south, font=\scriptsize\bfseries, color=NavyMid, fill=white, inner sep=1pt] at (axis cs:7, 1.185) {$d^*=7$};
+  \end{axis}
+
+  % Panel (b): Zoomed view [0.997, 1.108] resolving pi/3 vs 1.02153 vs Paley-13 649/595
+  \begin{axis}[
+    at={(leftpanel.east)}, anchor=west, xshift=1.55cm,
+    width=0.46\textwidth,
+    height=5.8cm,
+    title={\footnotesize\bfseries (b) Zoomed Window $[1.00, 1.11]$ vs.\ Paley-$13$},
+    xlabel={Dimension $d$ (log scale)},
+    ylabel={Zoomed ratio $\gamma^+(d)$},
+    xmode=log, log basis x=10,
+    xmin=4.5, xmax=420,
+    ymin=0.997, ymax=1.108,
+    xtick={5,7,10,16,24,50,100,250},
+    xticklabels={$5$,$7$,$10$,$16$,$24$,$50$,$100$,$\infty$},
+    ytick={1.00, 1.02153, 1.04720, 1.09075},
+    yticklabels={$1.000$,$1.022$,$\pi/3$,$1.091$},
+    grid=major, grid style={dashed, SlateRule},
+    legend style={at={(0.03,0.74)}, anchor=west, font=\scriptsize, fill=white, fill opacity=0.95, draw=SlateRule, cells={anchor=west}},
+    tick label style={font=\scriptsize, color=SlateText},
+    label style={font=\footnotesize, color=NavyDark}
+  ]
+    \addplot[NavyDark, very thick, densely dashdotted, domain=4.5:400] {1.090756};
+    \addlegendentry{Paley-$13$ LB $\frac{649}{595} > 1.09075$}
+
+    \addplot[color=SlateMuted, thick, dashed, mark=square*, mark size=1.6pt, mark options={solid}] coordinates {
+      (5, 1.000000) (6, 1.000000) (7, 1.000584) (8, 1.004344) (10, 1.013123)
+      (11, 1.015885) (12, 1.018009) (16, 1.023080) (24, 1.027190) (50, 1.036912)
+      (100, 1.041976) (250, 1.047198)
+    };
+    \addlegendentry{$\SDP+\Tri \rightarrow \pi/3$}
+
+    \addplot[color=NavyMid, very thick, mark=triangle*, mark size=1.9pt] coordinates {
+      (5, 1.000000) (6, 1.000000) (7, 1.000584) (8, 1.003327) (10, 1.007908)
+      (11, 1.009201) (12, 1.010121) (16, 1.011995) (24, 1.013183) (50, 1.017260)
+      (100, 1.019390) (250, 1.021528)
+    };
+    \addlegendentry{$\SoS_4$ UB $\le 1.02153$}
+
+    \draw[dotted, color=SlateDark, line width=0.65pt] (axis cs:11, 0.997) -- (axis cs:11, 1.044);
+    \node[anchor=west, font=\scriptsize, color=SlateDark, fill=white, inner sep=1pt] at (axis cs:12.0, 1.041) {$d=11$ flip};
+  \end{axis}
+\end{tikzpicture}
+\caption{Continuous-sphere PSD Grothendieck ratios $\gamma^+(d)$ across $d \in [2, \infty]$. (a)~Full scale contrasting $\SDP \to \pi/2$ with $\SDP+\Tri$ and $\SoS_4$. (b)~Zoomed window $[1.00, 1.11]$ resolving the separation between the quartic $\SoS_4$ upper bound ($\le 1.02153$), the $\SDP+\Tri$ limit ($\pi/3 \approx 1.04720$), and the discrete Paley-$13$ lower bound $649/595 > 1.09075$, which refutes continuous-sphere extremality at degree~$4$.}
+\label{fig:gamma-two-panel}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Continuous-sphere hierarchy on $S^{d-1}$ for $d = 2$ to $\infty$: exact SDP ratio $K_G^+(d)$, cut optimum $\beta_{\OPT}(d) = 1/K_G^+(d)$, linear-ansatz $\SoS_4$ threshold $\beta_{\lin}^*(d)$ ($^*$at $d=2$, necessity gives $2/3$ and universal sufficiency holds at $3/5$), $\SDP+\Tri$ values, and harmonic $\SoS_4$ upper bounds combining Theorem~\ref{thm:quartic} with $3$-point triangle inequalities.}
+\label{tab:sphere-master}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+$d$ & $K_G^+(d)$ & $\beta_{\OPT}(d)$ & $\beta_{\lin}^*(d)$ (Thm.~\ref{thm:linear}) & $\beta_{\Tri}(d)$ & $\gamma_{\Tri}^+(d)$ & $\beta_{\SoS_4}(d)$ UB & $\gamma_{\SoS_4}^+(d)$ UB \\
+\midrule
+$2$ & $1.233701$ & $0.810569$ & $2/3^*$ & $0.810569$ & $1.000000$ & $0.810569$ & $1.000000$ \\
+$3$ & $1.333333$ & $0.750000$ & $5/9 = 0.555556$ & $0.750000$ & $1.000000$ & $0.750000$ & $1.000000$ \\
+$4$ & $1.387913$ & $0.720506$ & $1/2 = 0.500000$ & $0.720506$ & $1.000000$ & $0.720506$ & $1.000000$ \\
+$5$ & $1.422222$ & $0.703125$ & $7/15 = 0.466667$ & $0.703125$ & $1.000000$ & $0.703125$ & $1.000000$ \\
+$6$ & $1.445743$ & $0.691686$ & $4/9 = 0.444444$ & $0.691686$ & $1.000000$ & $0.691686$ & $1.000000$ \\
+\midrule
+$7$ & $1.462857$ & $0.683594$ & $3/7 = 0.428571$ & $0.683993$ & $1.000584$ & $0.683993$ & $1.000584$ \\
+$8$ & $1.475862$ & $0.677570$ & $5/12 = 0.416667$ & $0.680513$ & $1.004344$ & $0.679824$ & $1.003327$ \\
+$10$ & $1.494311$ & $0.669205$ & $2/5 = 0.400000$ & $0.677987$ & $1.013123$ & $0.674497$ & $1.007908$ \\
+$11$ & $1.501088$ & $0.666183$ & $13/33 = 0.393939$ & $0.676765$ & $1.015885$ & $0.672313$ & $1.009201$ \\
+$12$ & $1.506763$ & $0.663674$ & $7/18 = 0.388889$ & $0.675626$ & $1.018009$ & $0.670391$ & $1.010121$ \\
+$16$ & $1.522499$ & $0.656815$ & $3/8 = 0.375000$ & $0.671974$ & $1.023080$ & $0.664694$ & $1.011995$ \\
+$24$ & $1.538419$ & $0.650018$ & $13/36 = 0.361111$ & $0.667692$ & $1.027190$ & $0.658587$ & $1.013183$ \\
+$50$ & $1.555168$ & $0.643017$ & $26/75 = 0.346667$ & $0.666752$ & $1.036912$ & $0.654116$ & $1.017260$ \\
+$100$ & $1.562962$ & $0.639811$ & $17/50 = 0.340000$ & $0.666667$ & $1.041976$ & $0.652217$ & $1.019390$ \\
+\midrule
+$\infty$ & $\pi/2 \approx 1.570796$ & $2/\pi \approx 0.636620$ & $1/3 = 0.333333$ & $2/3 = 0.666667$ & $\pi/3 \approx 1.047198$ & $< 0.650326$ & $< 1.02153$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Exact \texorpdfstring{$W(E_7)$}{W(E7)} Decomposition of Gosset \texorpdfstring{$3_{21}$}{3\_21} and Universal Gerzon-Bound ETF Exactness}
+\label{sec:gerzon_etf}
+% ============================================================================
+
+From this section onward, we leave the continuum sphere $(S^{d-1}, \sigma)$ and work exclusively with finite discrete configurations, where all constructions, spectral decompositions, and sum-of-squares identities are finitary and exact over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$.
+
+\subsection{Exact \texorpdfstring{$W(E_7)$}{W(E7)} Decomposition and Primal--Dual Solution of Gosset \texorpdfstring{$3_{21}$}{3\_21}}
+\label{subsec:gosset}
+
+The $28$ equiangular lines of the Gosset polytope $3_{21}$ in $\RR^7$ form a maximal real equiangular tight frame achieving the Gerzon bound $n = \binom{7+1}{2} = 28$ with common coherence $|\langle u_i, u_j \rangle| = 1/3$ ($i \neq j$)~\cite{ConwaySloane1999,BrouwerCohenNeumaier1989}. Indexing the $28$ lines by unordered pairs $\{a, b\} \subset \{0, \dots, 7\}$, represent each line by the vector in $\RR^8$ with $+3$ on $\{a, b\}$ and $-1$ on the remaining six coordinates, normalized by $1/\sqrt{24}$ (all orthogonal to $\mathbf{1}_8$). The integer matrix $S_{28} := 3G_{28}$ has diagonal $3$, entry $+1$ on pairs sharing one index, and $-1$ on disjoint pairs, so the zero-diagonal Seidel matrix $S_{\mathrm{Seidel}} := S_{28} - 3I_{28}$ satisfies $S_{\mathrm{Seidel}}^2 = 27 I_{28} + 6 S_{\mathrm{Seidel}}$ and $G_{28}^2 = 4 G_{28}$.
+
+Because $|(G_{28})_{ij}| = 1/3$ for all $i \neq j$, every $3$-point triangle inequality $1 \pm (G_{28})_{ij} \pm (G_{28})_{ik} \pm (G_{28})_{jk} \ge 0$ is satisfied automatically by $G_{28}$ itself ($1 - 3\cdot\frac{1}{3} = 0$), giving
+\[
+  \SDP(G_{28}) \;=\; \SDP+\Tri(G_{28}) \;=\; \Tr(G_{28}^2) \;=\; 4\Tr(G_{28}) \;=\; 112.
+\]
+On the other hand, for each $r \in [28]$, the switching-column cut $x^{(r)} := \pm(3G_{28} e_r - 2e_r) \in \{\pm 1\}^{28}$ satisfies $G_{28} x^{(r)} = 3 G_{28}^2 e_r - 2 G_{28} e_r = 10 G_{28} e_r$, so $(x^{(r)})^\top G_{28} x^{(r)} = 10\cdot (3(G_{28}^2)_{rr} - 2(G_{28})_{rr}) = 10(12 - 2) = 100$.
+
+Under the $2$-transitive automorphism group $W(E_7)/\{\pm 1\} \cong \mathrm{Sp}_6(\FF_2)$, any optimal $\SoS_4$ pseudo-expectation may be assumed $W(E_7)$-invariant: $X = (1-\beta)I_{28} + \beta G_{28}$ (with objective $28 + 84\beta$), and the $\binom{28}{4} = 20{,}475$ unordered $4$-subsets partition into three $W(E_7)$-orbits distinguished by $\det(3G_4)$ and the signed Wick sum $w_{ijkl} := S_{ij}S_{kl} + S_{ik}S_{jl} + S_{il}S_{jk} \in \{\pm 1, \pm 3\}$:
+\begin{itemize}
+  \item rank-$3$ regular tetrahedra ($315$ unordered $4$-subsets, $945$ disjoint-pair entries, parameter $t_{\mathrm{r3}}$);
+  \item rank-$4$ $4$-subsets with $|w_{ijkl}| = 3$ ($5{,}040$ unordered $4$-subsets, $15{,}120$ disjoint-pair entries, parameter $t_{\mathrm{r4,w3}}$);
+  \item rank-$4$ $4$-subsets with $|w_{ijkl}| = 1$ ($15{,}120$ unordered $4$-subsets, $45{,}360$ disjoint-pair entries, parameter $t_{\mathrm{r4,w1}}$).
+\end{itemize}
+Using the canonical sign $\sigma_{ijkl} := \sgn(w_{ijkl})$ on each $4$-subset, the $378 \times 378$ Schur complement decomposes as
+\[
+  S \;=\; I_{378} + \beta M_{\mathrm{ov}} + t_{\mathrm{r3}} M_{\mathrm{r3}} + t_{\mathrm{r4,w3}} M_{\mathrm{r4,w3}} + t_{\mathrm{r4,w1}} M_{\mathrm{r4,w1}} - \beta^2 P_g,
+\]
+where $\RR^{378} \cong V_1 \oplus V_{35} \oplus V_{120} \oplus V_{168} \oplus V_{27}^{\oplus 2}$ under $W(E_7)$ (Table~\ref{tab:gosset-irreps}). On the multiplicity-$2$ block $V_{27}^{\oplus 2}$, in the eigenbasis of $M_{\mathrm{r3}}$, the four exact $2 \times 2$ representation blocks are
+\begin{align*}
+  B_{\mathrm{r3}} &= \begin{pmatrix} -1 & 0 \\ 0 & 5 \end{pmatrix}, &
+  B_{\mathrm{ov}} &= \frac{1}{9}\begin{pmatrix} 32 & 4\sqrt{35} \\ 4\sqrt{35} & 22 \end{pmatrix}, \\[4pt]
+  B_{\mathrm{r4,w3}} &= \frac{1}{3}\begin{pmatrix} 16 & 8\sqrt{35} \\ 8\sqrt{35} & -40 \end{pmatrix}, &
+  B_{\mathrm{r4,w1}} &= \frac{1}{3}\begin{pmatrix} -16 & 4\sqrt{35} \\ 4\sqrt{35} & 100 \end{pmatrix}.
+\end{align*}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $W(E_7)$ irreducible decomposition of the $378 \times 378$ Schur complement $S$ for Gosset $3_{21}$. The bottom row displays $\frac{1}{7}u^\top B u$ obtained by projecting $V_{27}^{\oplus 2}$ onto its null vector $u = (2\sqrt{35}, -7)^\top$.}
+\label{tab:gosset-irreps}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\rowcolor{NavyTint}
+$W(E_7)$ Isotypic Block & $\dim$ & $I$ & $M_{\mathrm{ov}}$ ($\beta$) & $M_{\mathrm{r3}}$ ($t_{\mathrm{r3}}$) & $M_{\mathrm{r4,w3}}$ ($t_{\mathrm{r4,w3}}$) & $M_{\mathrm{r4,w1}}$ ($t_{\mathrm{r4,w1}}$) & $P_g$ ($-\beta^2$) \\
+\midrule
+$V_1$ & $1$ & $1$ & $+4$ & $+5$ & $+80$ & $+80$ & $42$ \\
+$V_{35}$ & $35$ & $1$ & $-2$ & $+5$ & $+8$ & $-28$ & $0$ \\
+$V_{120}$ & $120$ & $1$ & $+2$ & $-1$ & $-4$ & $-10$ & $0$ \\
+$V_{168}$ & $168$ & $1$ & $-2$ & $-1$ & $+2$ & $+8$ & $0$ \\
+$V_{27}^{\oplus 2}$ ($\frac{1}{7}u^\top B u$) & $27$ & $27$ & $+26$ & $+15$ & $-360$ & $-60$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Exact Primal--Dual Solution of Gosset $3_{21}$]
+\label{prop:gosset}
+For the Gosset $3_{21}$ equiangular tight frame ($n = 28, d = 7$),
+\[
+  \SDP(G_{28}) \;=\; \SDP+\Tri(G_{28}) \;=\; 112 \;>\; 100 \;=\; \SoS_4(G_{28}) \;=\; \SoS_6(G_{28}) \;=\; \OPT(G_{28}).
+\]
+\end{proposition}
+
+\begin{proof}
+Primally, setting $\beta = \frac{6}{7}$, $t_{\mathrm{r3}} = \frac{5}{7}$, and $t_{\mathrm{r4,w3}} = t_{\mathrm{r4,w1}} = \frac{1}{7}$ annihilates the four scalar blocks $V_1, V_{35}, V_{120}, V_{168}$ identically (for example, $V_1$ gives $1 + \frac{209}{7} - 42\cdot\frac{36}{49} = 0$) and reduces the $2 \times 2$ block on $V_{27}^{\oplus 2}$ to the rank-$1$ PSD matrix
+\[
+  \frac{10}{21}\begin{pmatrix} 7 & 2\sqrt{35} \\ 2\sqrt{35} & 20 \end{pmatrix} \;=\; \frac{10}{21}\begin{pmatrix} \sqrt{7} \\ 2\sqrt{5} \end{pmatrix}\begin{pmatrix} \sqrt{7} & 2\sqrt{5} \end{pmatrix} \;\succeq\; 0
+\]
+of trace $90/7$. Equivalently, the cleared integer matrix $49 S \in \ZZ^{378 \times 378}$ obeys the exact integer projector identity $(49 S)^2 = 630(49 S)$ with $\Tr(49 S) = 17{,}010 = 27 \cdot 630$, proving $S \succeq 0$ and $\SoS_4(G_{28}) \ge 28 + 84\cdot\frac{6}{7} = 100$.
+
+Dually, projecting the $V_{27}^{\oplus 2}$ block onto $u = (2\sqrt{35}, -7)^\top$ (divided by $7$) yields the linear inequality $27 + 26\beta + 15 t_{\mathrm{r3}} - 360 t_{\mathrm{r4,w3}} - 60 t_{\mathrm{r4,w1}} \ge 0$. Forming the nonnegative integer combination $7(V_1) + 50(V_{120}) + 1(V_{27, u})$ eliminates all three $4$-tensor parameters identically:
+\[
+  7(5) + 50(-1) + 15 = 0, \qquad
+  7(80) + 50(-4) - 360 = 0, \qquad
+  7(80) + 50(-10) - 60 = 0,
+\]
+leaving
+\[
+  84 + 154\beta - 294\beta^2 \;=\; 14(6 - 7\beta)(1 + 3\beta) \;\ge\; 0 \quad\Longrightarrow\quad \beta \;\le\; \frac{6}{7},
+\]
+which proves $\SoS_4(G_{28}) \le 28 + 84\cdot\frac{6}{7} = 100$. Because the $56$ switching-column cuts attain $100$, all relaxations from $\SoS_4$ onward collapse to $\OPT(G_{28}) = 100$. Uniform averaging over the $56$ switching cuts also verifies the $3{,}304 \times 3{,}304$ exact integer degree-$6$ moment factorization $63 M_3^{\mathrm{odd}} = Z_{\mathrm{red}} Z_{\mathrm{red}}^\top$.
+\end{proof}
+
+\subsection{Universal Gerzon-Bound Equiangular Tight Frame \texorpdfstring{$\SoS_4 = \OPT$}{SoS-4 = OPT} Theorem}
+\label{subsec:gerzon-thm}
+
+The exact collapse of $\SoS_4$ on Gosset $3_{21}$ is not an isolated coincidence of $W(E_7)$: it generalizes to every real equiangular tight frame attaining the Gerzon bound $n = \binom{d+1}{2}$.
+
+\begin{theorem}[Universal Gerzon-Bound Equiangular Tight Frame $\SoS_4 = \OPT$ Theorem]
+\label{thm:gerzon-etf}
+Let $V = \{v_1, \dots, v_n\} \subset S^{d-1}$ be a real equiangular tight frame attaining the Gerzon bound $n = \binom{d+1}{2}$ with $d = m^2 - 2$ ($m > 1$) and coherence $\alpha = 1/m$, so its zero-diagonal Seidel matrix $S := m(G_n - I_n)$ obeys $S^2 = (n-1)I_n + (\lambda_+ + \lambda_-)S$ with $\lambda_+ = \frac{m(d-1)}{2}$, $\lambda_- = -m$, spectral projectors $P_+ = \frac{S + m I_n}{\lambda_+ - \lambda_-}$ and $P_- = \frac{\lambda_+ I_n - S}{\lambda_+ - \lambda_-}$, and tight spherical $4$-design identity $\sum_{i=1}^n \langle u, v_i \rangle^4 = \frac{3(d+1)}{2(d+2)}\|u\|_2^4$. For $x \in \{\pm 1\}^n$, set $z = Sx$, $Y = x x^\top - I_n$, $w_1 = \lambda_+ + \lambda_- + 1$, $w_2 = n - 1$, $s_{\mathrm{opt}} = m((\lambda_+ + 1)^2 - n)$, and define the degree-$4$ sums of squares
+\begin{align*}
+  Q_{\starop}(x) &\;:=\; \sum_{i=1}^n \bigl(z_i^2 - (w_1 + w_2)x_i z_i + w_1 w_2\bigr)^2, \\
+  Q_{\mathrm{pm}}(x) &\;:=\; \bigl\|P_+ Y P_- - \operatorname{proj}_{\mathrm{span}\{P_+ e_i e_i^\top P_-\}}(P_+ Y P_-)\bigr\|_F^2.
+\end{align*}
+Then modulo the Boolean ideal $\langle x_1^2 - 1, \dots, x_n^2 - 1 \rangle$,
+\begin{equation}
+\label{eq:gerzon-sos4}
+s_{\mathrm{opt}} - x^\top S x \;\equiv\; a_{\starop}(m)\, Q_{\starop}(x) + a_{\mathrm{pm}}(m)\, Q_{\mathrm{pm}}(x) + a_0(m)\,(x^\top S x - s_{\mathrm{opt}})^2,
+\end{equation}
+with strictly positive closed-form rational coefficients for every $m > 1$:
+\begin{align*}
+  a_{\starop}(m) &= \frac{8}{(m-1)^5(m+1)^3(m+2)^2(m^2-2)}, &
+  a_{\mathrm{pm}}(m) &= \frac{m}{(m-1)(m+2)}, \\
+  a_0(m) &= \frac{4(m^2 + m + 1)}{m(m-1)^4(m+1)^2(m+2)^2}.
+\end{align*}
+Hence $\OPT(G_n) = \SoS_4(G_n) = (\lambda_+ + 1)^2 < \frac{n^2}{d} = \SDP(G_n) = \SDP+\Tri(G_n)$, attained with zero slack on all three squares by the $n$ switching-column cuts $x^{(r)} = \pm(S + I_n)e_r$.
+\end{theorem}
+
+\begin{proof}
+Write $P_+ = \frac{d}{n}G_n = \frac{S + m I_n}{\lambda_+ - \lambda_-}$ and $P_- = I_n - P_+$, where $d = m^2 - 2$, $n = \frac{1}{2}(m^2-2)(m^2-1)$, $\lambda_+ = \frac{1}{2}m(m^2 - 3)$, $\lambda_- = -m$, and $\lambda_+ - \lambda_- = \frac{1}{2}m(m^2 - 1)$. Because $V$ attains the Gerzon bound, $V$ is a tight spherical $4$-design in $\RR^d$~\cite{Delsarte1973,BrouwerCohenNeumaier1989}, so every $u \in \RR^d$ satisfies $\sum_{i=1}^n \langle u, v_i \rangle^4 = \frac{3(d+1)}{2(d+2)}\|u\|_2^4$. Polarizing this quartic identity in $u$ yields the exact fourth-moment tensor identity
+\begin{equation}
+\label{eq:gerzon-4design}
+\sum_{i=1}^n \bigl(P_+ e_i e_i^\top P_+\bigr)^{\otimes 2} \;=\; \frac{3 d^2}{n^2(d+2)}\,\SymOp_4(P_+ \otimes P_+).
+\end{equation}
+For each $i \in [n]$, set $E_i := P_+ e_i e_i^\top P_- \in P_+ \RR^{n \times n} P_-$. Since $\sum_{i=1}^n E_i = P_+ I_n P_- = 0$, the matrices $\{E_i\}_{i=1}^n$ span an $(n-1)$-dimensional subspace of $P_+ \RR^{n \times n} P_-$. Using $(P_+)_{ii} = \frac{d}{n}$, $(P_-)_{ii} = \frac{n-d}{n}$, $(P_+)_{ij} = -(P_-)_{ij} = \frac{d}{nm}S_{ij}$ ($i \neq j$), and the ETF identity $\frac{n-d}{d} = \frac{n-1}{m^2}$, their Frobenius Gram matrix evaluates identically to
+\[
+  \langle E_i, E_j \rangle_F \;=\; (P_+)_{ij}(P_-)_{ij} \;=\; \begin{cases} \frac{d(n-d)}{n^2}, & i = j,\\ -\frac{d^2}{n^2 m^2}, & i \neq j, \end{cases}
+  \qquad\text{i.e.}\qquad
+  \mathrm{Gram}(E) \;=\; \frac{d^2}{n m^2}\!\left(I_n - \frac{1}{n}J_n\right).
+\]
+Thus $\{E_i\}_{i=1}^n$ forms a regular $(n-1)$-simplex (a tight frame for its own $(n-1)$-dimensional span) with frame constant $c_{\mathrm{fr}} = \frac{d^2}{n m^2} = \frac{d(n-d)}{n(n-1)}$. Moreover, since $P_+ I_n P_- = 0$, we have $\langle P_+ Y P_-, E_i \rangle_F = (P_+ x)_i (P_- x)_i$ and $\sum_{i=1}^n (P_+ x)_i (P_- x)_i = x^\top P_+ P_- x = 0$, whence
+\[
+  \left\|\operatorname{proj}_{\mathrm{span}\{E_i\}}(P_+ Y P_-)\right\|_F^2 \;=\; \frac{n m^2}{d^2}\sum_{i=1}^n (P_+ x)_i^2 (P_- x)_i^2.
+\]
+
+Expanding $Q_{\mathrm{pm}}(x) = \|P_+ Y P_-\|_F^2 - \|\operatorname{proj}_{\mathrm{span}\{E_i\}}(P_+ Y P_-)\|_F^2$ modulo $\langle x_i^2 - 1 \rangle$ using $Y = x x^\top - I_n$, $P_+ + P_- = I_n$, $P_+ P_- = 0$, and $S^2 = (n-1)I_n + (\lambda_+ + \lambda_-)S$:
+\begin{itemize}
+  \item First, $\|P_+ Y P_-\|_F^2 = \|P_+ x\|_2^2 \|P_- x\|_2^2$, which is an exact quadratic polynomial in $x^\top S x$ because $P_+ = \frac{S + m I_n}{\lambda_+ - \lambda_-}$ and $P_- = \frac{\lambda_+ I_n - S}{\lambda_+ - \lambda_-}$.
+  \item Second, $(P_+ x)_i (P_- x)_i = \frac{1}{(\lambda_+ - \lambda_-)^2}(z_i + m x_i)(\lambda_+ x_i - z_i)$, so summing $\bigl((P_+ x)_i (P_- x)_i\bigr)^2$ over $i \in [n]$ reduces modulo $x_i^2 = 1$ to a linear combination of the four local invariants $n$, $x^\top S x = \sum_i x_i z_i$, $\sum_i z_i^2$, $\sum_i x_i z_i^3$, and $\sum_i z_i^4$.
+\end{itemize}
+Meanwhile, expanding $Q_{\starop}(x) = \sum_{i=1}^n \bigl(z_i^2 - (w_1 + w_2)x_i z_i + w_1 w_2\bigr)^2$ modulo $x_i^2 = 1$ yields the exact same basis of six degree-$\le 4$ invariants $\{1,\, x^\top S x,\, (x^\top S x)^2,\, \sum_i z_i^2,\, \sum_i x_i z_i^3,\, \sum_i z_i^4\}$ (noting $\sum_i z_i^2 = x^\top S^2 x = n(n-1) + (\lambda_+ + \lambda_-) x^\top S x$ reduces further to $\{1, x^\top S x\}$!). Substituting $w_1 = \lambda_+ + \lambda_- + 1 = \frac{1}{2}m(m^2 - 5) + 1$, $w_2 = n - 1$, and $s_{\mathrm{opt}} = m((\lambda_+ + 1)^2 - n)$ into the linear combination $a_{\starop}(m) Q_{\starop}(x) + a_{\mathrm{pm}}(m) Q_{\mathrm{pm}}(x) + a_0(m)(x^\top S x - s_{\mathrm{opt}})^2$, the coefficients of $\sum_i z_i^4$, $\sum_i x_i z_i^3$, $(x^\top S x)^2$, and $1$ vanish identically in $\QQ(m)$, leaving precisely $s_{\mathrm{opt}} - x^\top S x$. Because $a_{\starop}(m), a_{\mathrm{pm}}(m), a_0(m) > 0$ for all $m > 1$, the right-hand side of~\eqref{eq:gerzon-sos4} is a valid degree-$4$ sum of squares modulo $\langle x_i^2 - 1 \rangle$, proving $\SoS_4(S) \le s_{\mathrm{opt}}$ and hence $\SoS_4(G_n) = n + \frac{1}{m}\SoS_4(S) \le (\lambda_+ + 1)^2$.
+
+Finally, for any $r \in [n]$, the switching-column cut $x^{(r)} := (S + I_n)e_r \in \{\pm 1\}^n$ obeys $S x^{(r)} = S^2 e_r + S e_r = (n - 1)e_r + (\lambda_+ + \lambda_- + 1)S e_r$. At coordinate $i = r$, $x^{(r)}_r = 1$ and $z_r = n - 1 = w_2$; at every $i \neq r$, $x^{(r)}_i = S_{ir} \in \{\pm 1\}$ and $z_i = w_1 S_{ir} = w_1 x^{(r)}_i$. Thus $z_i^2 - (w_1 + w_2)x^{(r)}_i z_i + w_1 w_2 = (x^{(r)}_i z_i - w_1)(x^{(r)}_i z_i - w_2) = 0$ for every $i \in [n]$, giving $Q_{\starop}(x^{(r)}) = 0$. Furthermore, $P_+ x^{(r)} = (\lambda_+ + 1)P_+ e_r$ and $P_- x^{(r)} = (\lambda_- + 1)P_- e_r$, so $P_+ Y P_- = (\lambda_+ + 1)(\lambda_- + 1) E_r \in \mathrm{span}\{E_r\}$, forcing $Q_{\mathrm{pm}}(x^{(r)}) = 0$ and $(x^{(r)})^\top S x^{(r)} = s_{\mathrm{opt}}$. All three squares vanish simultaneously at $x^{(r)}$, proving $\OPT(G_n) = \SoS_4(G_n) = (\lambda_+ + 1)^2$. Since $\alpha = 1/m \le 1/3$ for all $m \ge 3$ (and at $m = \sqrt{5}$ triangle inequalities still leave $\SDP+\Tri(G_6) = 6 + 2\sqrt{5} = \OPT(G_6)$ while for $m \ge 3$, $1 - 3/m \ge 0$ makes $G_n$ itself triangle-feasible), we have $\SDP(G_n) = \SDP+\Tri(G_n) = n^2/d > (\lambda_+ + 1)^2$ for every $m \ge 3$.
+\end{proof}
+
+\subsection{Consequences for \texorpdfstring{$C_6$}{C6}, \texorpdfstring{$\mathrm{Gosset}_{28}$}{Gosset\_28}, \texorpdfstring{$\mathrm{Conway}_{276}$}{Conway\_276}, and \texorpdfstring{$\mathrm{McLaughlin}_{275}$}{McLaughlin\_275}}
+\label{subsec:gerzon-apps}
+
+Theorem~\ref{thm:gerzon-etf} unifies all known real Gerzon-bound equiangular tight frames and extends directly to the $275$-vertex McLaughlin strongly regular graph:
+\begin{itemize}
+  \item \emph{Icosahedron ($m = \sqrt{5}$, $d = 3$, $n = 6$):} $\lambda_+ = \sqrt{5}$, $\OPT(G_6) = \SoS_4(G_6) = (\sqrt{5} + 1)^2 = 6 + 2\sqrt{5} < 12 = \SDP(G_6)$ (here $d = 3$, so $\SDP+\Tri$ is also exact by Theorem~\ref{thm:tri-hyp}(2)).
+  \item \emph{Gosset $3_{21}$ ($m = 3$, $d = 7$, $n = 28$):} $\lambda_+ = 9$, $s_{\mathrm{opt}} = 216$, recovering $\OPT(G_{28}) = \SoS_4(G_{28}) = 100 < 112 = \SDP+\Tri(G_{28})$ without explicit $W(E_7)$ block-diagonalization.
+  \item \emph{Conway's $\mathrm{Co}_3$-invariant frame $\mathrm{Conway}_{276}$ ($m = 5$, $d = 23$, $n = 276$):} Here $\lambda_+ = 55$, $\lambda_- = -5$, $s_{\mathrm{opt}} = 14{,}300$, and $n^2/d = 3{,}312$. Constructing $S_{276}$ over $\ZZ$ directly from the $759$ octads of the extended binary Golay code $\mathcal{G}_{24}$~\cite{ConwaySloane1999} confirms $S_{276}^2 = 275 I_{276} + 50 S_{276}$ and verifies all $17{,}550$ symmetric $4$-design tensor indices in exact integer arithmetic, establishing
+  \[
+    \OPT(\mathrm{Conway}_{276}) \;=\; \SoS_4(\mathrm{Conway}_{276}) \;=\; 3{,}136 \;<\; 3{,}312 \;=\; \SDP+\Tri(\mathrm{Conway}_{276})
+  \]
+  (exact ratio $207/196 \approx 1.05612$) across all $2^{275}$ cuts.
+  \item \emph{Higher odd-$m$ Gerzon parameters and Conway lift to $\mathrm{McLaughlin}_{275}$:} The rational identity~\eqref{eq:gerzon-sos4} holds uniformly for every $m > 1$ (including $m = 7, 9$ whenever a Gerzon ETF exists). Moreover, deleting one vertex of $\mathrm{Conway}_{276}$ yields the $275$-vertex McLaughlin two-graph $+S_{275}$ with Gram form $G_{\mathrm{McL}}$. Lifting any $x \in \{\pm 1\}^{275}$ to $\tilde x_\pm = (x, \pm 1) \in \{\pm 1\}^{276}$ gives the $1$-variable identity $25\,\tilde g_\pm = 24\, g_{\mathrm{McL}} + (y \pm 5)^2$ (where $y = \sum_i x_i$ in the switched representation), immediately transferring~\eqref{eq:gerzon-sos4} to prove $\SoS_4(G_{\mathrm{McL}}) \le 3{,}265.625 < 3{,}437.5 = \SDP(G_{\mathrm{McL}})$ while the induced switching cuts attain $\OPT(G_{\mathrm{McL}}) \ge 3{,}136$.
+\end{itemize}
+
+% ============================================================================
+\section{Paley-\texorpdfstring{$13$}{13} Refutation of Sphere Extremality and Canonical Finite Spherical Designs}
+\label{sec:designs}
+% ============================================================================
+
+Whereas every Gerzon-bound ETF collapses at degree~$4$ ($\SoS_4 = \OPT$), non-Gerzon symmetric conference matrices behave oppositely. In particular, the $14$-vertex Paley-$13$ conference matrix sustains a proved PSD $\SoS_4$ integrality ratio strictly exceeding $1.09075$, refuting continuous-sphere extremality ($< 1.02153$ from Theorem~\ref{thm:quartic}) by a wide margin.
+
+\begin{theorem}[Paley-$13$ Refutation and Canonical Finite Spherical Designs]
+\label{thm:designs}
+In exact arithmetic over $\ZZ$, $\QQ$, and $\QQ(\sqrt{5})$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Paley-$13$ ($n = 14$, $G_q = I_{14} + \frac{18}{65}C_{14} \succ 0$):} For the symmetric Paley-$13$ conference matrix $C_{14}$ ($C_{14}^2 = 13 I_{14}$), $\OPT(C_{14}) = 42$ and $\OPT(G_q) = 1{,}666/65$, while an explicit $\mathrm{PSL}_2(13)$-invariant rational $92 \times 92$ moment matrix at interior coherence $r = 18/65 < 1/\sqrt{13}$ proves $\SoS_4(C_{14}) \ge 252/5 = 50.4$ (with full limit $\SoS_4(C_{14}) = 14\sqrt{13} = \SDP(C_{14})$) and $\SoS_4(G_q) \ge 9{,}086/325$. Consequently,
+  \begin{equation}
+  \label{eq:paley13-refute}
+  \frac{\SoS_4(G_q)}{\OPT(G_q)} \;\ge\; \frac{9{,}086/325}{1{,}666/65} \;=\; \frac{649}{595} \;>\; 1.0907563 \;>\; 1.09075 \;>\; 1.02153 \;\ge\; \limsup_{d\to\infty}\gamma_{\SoS_4}^+(d),
+  \end{equation}
+  refuting continuous-sphere extremality for $\SoS_4$ on PSD matrices. At degree~$6$, a two-line pentagonal reduction gives $\SoS_6(C_{14}) \le 91/2 < 252/5$, and full $\SoS_6$ collapses to $\SoS_6(C_{14}) = 42 = \OPT(C_{14})$.
+  \item \emph{Constant-value cut designs ($\SoS_4 = \SDP+\Tri = \OPT$):}
+  \begin{itemize}
+    \item Icosahedron ($n = 6, d = 3$, spherical $5$-design): $\SDP = 12$, $\OPT = 6 + 2\sqrt{5}$;
+    \item $D_4$ root system ($n = 12, d = 4$, spherical $5$-design): $\SDP = 36$, $\OPT = 28$;
+    \item $600$-cell ($n = 60, d = 4$, spherical $11$-design): $\SDP = 900$, $\OPT = 332 + 144\sqrt{5}$;
+    \item $E_8$ PSD ($n = 120, d = 8$, spherical $7$-design): $\SDP = 1{,}800$, $\OPT = 1{,}240$ ($\SDP/\OPT = 45/31$).
+  \end{itemize}
+  \item \emph{$U_{6,3}$ ($n = 80, d = 6$, inner products $\{0, \pm 1/3, \pm 2/3\}$):} $\SDP = 3{,}200/3$, $\SDP+\Tri = 10{,}880/13$, and $\OPT = 800$ (ratio $68/65$).
+  \item \emph{Shifted $E_8$ bipartite form $M = -7I + 3A_{120} = 6G_{120} - 13I$ ($n = 120, d = 8$):} $\SDP_{\bip}(M) = 9{,}240$, exact $W(E_8)$-invariant $\SDP+\Tri_{\bip}(M) = 271{,}320/41$, and an explicit integer bipartite cut attains $6{,}104$, giving $\SDP_{\bip}(M)/\OPT_{\bip}(M) \ge 165/109 > 1.5137614 > 3/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), construct $C_{14}$ from the quadratic residues $Q_{13} = \{1, 3, 4, 9, 10, 12\} \subset \FF_{13}^\times$ via $(C_{14})_{\infty,\infty} = 0$, $(C_{14})_{\infty, i} = (C_{14})_{i,\infty} = 1$, and $(C_{14})_{i, j} = \chi_{13}(i - j)$ ($i, j \in \FF_{13}$, $i \neq j$), where $\chi_{13}$ is the Legendre symbol. Then $C_{14}^2 = 13 I_{14}$, and both exhaustive enumeration over $2^{13} = 8{,}192$ sign vectors and Lemma~\ref{lem:paley-mod32} below establish $\OPT(C_{14}) = 42$ (attained by $x_i = -1$ iff $i \in \{0, 1, 2, 10, 11, 12\}$). Since $18^2 \cdot 13 = 4{,}212 < 4{,}225 = 65^2$, the matrix $G_q = I_{14} + \frac{18}{65} C_{14}$ is strictly positive definite with $\OPT(G_q) = 14 + \frac{18}{65}\cdot 42 = \frac{1{,}666}{65}$.
+
+Assigning the $\mathrm{PSL}_2(13)$-invariant fourth-order tensor $T$ with common denominator $65$ (all $1{,}001$ unordered $4$-subset entries taking values in $\{\pm \frac{38}{65}, \pm \frac{3}{13}, \pm \frac{1}{13}, \pm \frac{2}{65}\}$) yields a $92 \times 92$ rational moment matrix $M_2(G_q, T)$ whose positive semidefiniteness (exact rank $30/92$) is certified by exact pivoted rational $LDL^\top$ (and fraction-free Bareiss elimination on $65 M_2$~\cite{Bareiss1968}). Evaluating inner products yields
+\[
+  \SoS_4(C_{14}) \;\ge\; \langle C_{14}, G_q \rangle \;=\; 14 \cdot 13 \cdot \frac{18}{65} \;=\; \frac{252}{5},
+  \qquad
+  \SoS_4(G_q) \;\ge\; \langle G_q, G_q \rangle \;=\; 14 + \frac{18}{65}\cdot\frac{252}{5} \;=\; \frac{9{,}086}{325},
+\]
+and dividing by $\OPT(G_q) = 1{,}666/65$ gives $\frac{9{,}086}{5 \cdot 1{,}666} = \frac{649}{595} = 1.0907563025\dots > 1.09075$, proving~\eqref{eq:paley13-refute}. Sending $r \uparrow 1/\sqrt{13}$ along the $\mathrm{PSL}_2(13)$-invariant family yields $\SoS_4(C_{14}) = 14\sqrt{13} = \SDP(C_{14})$. For degree~$6$, any $5$-vertex principal submatrix of $C_{14}$ satisfies the degree-$6$ pentagonal cut inequality $s^2 \ge 1$ ($s = \sum_{r=1}^5 \sigma_r x_{i_r}$, lifted by $(s^2 - 1)(s^2 - 9)^2 \ge 0$ or directly via odd-degree-$3$ squares); averaging over the $\mathrm{PSL}_2(13)$-orbit already gives $\SoS_6(C_{14}) \le 91/2 = 45.5 < 50.4$, and solving the full $\mathrm{PSL}_2(13)$-invariant degree-$6$ relaxation yields $\SoS_6(C_{14}) = 42 = \OPT(C_{14})$ (matching the $78$-cut correlation $x_2 = 3/13$; see also Theorem~\ref{thm:etf-classification}).
+
+For~(2):
+\begin{itemize}
+  \item \emph{Icosahedron:} Lies in $d = 3$ where $\MET$ is exact (Theorem~\ref{thm:tri-hyp}(2)), with $G_6 = I_6 + \frac{1}{\sqrt{5}}C_6$, $\SDP(G_6) = 12$, and $\OPT(G_6) = 6 + \frac{10}{\sqrt{5}} = 6 + 2\sqrt{5}$.
+  \item \emph{$D_4$ root system:} The $12$ antipodal root pairs $\{ \frac{1}{\sqrt{2}}(e_i \pm e_j) \}$ satisfy $G_{12}^2 = 3 G_{12}$, giving $\SDP = 36$. Summing the $16$ $A_2$-triangle inequalities $1 - X_{ij} - X_{ik} - X_{jk} \ge 0$ (or equivalently $c^\top X c \ge 1$ on $u_i + u_j + u_k = 0$) enforces $\beta \le 2/3$ and hence $\SDP+\Tri(G_{12}) \le 12 + 24\cdot\frac{2}{3} = 28$, attained by all $192$ generic hyperplane cuts in the $W(D_4)$-orbit of $g = (7, 5, 3, 1)$.
+  \item \emph{$600$-cell:} The $60$ antipodal vertex pairs of the $600$-cell in $\RR^4$ form an $H_4$-invariant spherical $11$-design with $G_{60}^2 = 15 G_{60}$ ($\SDP = 900$) and off-diagonal inner products $|\langle u_i, u_j \rangle| \in \{\frac{\varphi}{2}, \frac{1}{2}, \frac{1}{2\varphi}\}$ ($\varphi = \frac{1+\sqrt{5}}{2}$). Under $H_4$-symmetry, the off-diagonal correlation variables $(x_1, x_2, x_3)$ give objective $60 + 360\varphi x_1 + 600 x_2 + 360(\varphi - 1)x_3$. Three realizable triangle inequalities on $H_4$-orbits---$3x_2 \le 1$, $2x_1 - x_3 \le 1$, and $x_1 + 2x_3 \le 1$---combined with strictly positive weights $(w_1, w_2, w_3) = (200,\; 108 + 36\sqrt{5},\; -36 + 108\sqrt{5}) \in \QQ(\sqrt{5})^3$ match the objective coefficients identically ($3w_1 = 600$, $2w_2 + w_3 = 180 + 180\sqrt{5} = 360\varphi$, $-w_2 + 2w_3 = -180 + 180\sqrt{5} = 360(\varphi - 1)$) and sum to $60 + w_1 + w_2 + w_3 = 332 + 144\sqrt{5}$, attained by the generic hyperplane cut $g = (101, 31, 11, 3)$.
+  \item \emph{$E_8$ PSD:} The $120$ antipodal root pairs of $E_8$ satisfy $G_{120} = I_{120} + \frac{1}{2}A_{120}$ and $G_{120}^2 = 15 G_{120}$, giving $\SDP = 1{,}800$. Summing $A_2$-triangle inequalities over the root triples enforces $\beta \le 2/3$ and hence $\SDP+\Tri(G_{120}) \le 120 + 1{,}680\cdot\frac{2}{3} = 1{,}240$, attained by the generic cut $g = (1009, 317, 107, 43, 19, 7, 3, 1)$ ($\SDP/\OPT = 1{,}800/1{,}240 = 45/31$).
+\end{itemize}
+
+For~(3), $U_{6,3} \subset S^5$ consists of the $80 = 4\binom{6}{3}$ antipodal pairs of unit vectors $\frac{1}{\sqrt{3}}(\pm e_i \pm e_j \pm e_k)$ ($1 \le i < j < k \le 6$). Its Gram matrix satisfies $G_{80}^2 = \frac{40}{3}G_{80}$, so $\SDP(U_{6,3}) = \frac{80^2}{6} = \frac{3{,}200}{3}$. Under its automorphism group, the off-diagonal correlation variables $(x_{2/3}, x_{1/3})$ at inner products $\pm 2/3$ and $\pm 1/3$ yield objective $80 + 960 x_{2/3} + 1{,}040 x_{1/3}$. Primally, $(x_{2/3}, x_{1/3}) = (7/13, 3/13)$ passes $80 \times 80$ exact rational $LDL^\top$ (exact rank $50$) and every $3$-point triangle inequality with objective $80 + \frac{6{,}720 + 3{,}120}{13} = \frac{10{,}880}{13}$. Dually, combining the realizable triangle inequality $x_{2/3} + 2 x_{1/3} \le 1$ with the PSD eigenvalue inequality $4 x_{2/3} - 5 x_{1/3} \le 1$ (valid on the $30$-dimensional eigenspace where $(A_{2/3}, A_{1/3})$ act as $(-4, +5)$) with positive rational weights $(8{,}960/13,\; 880/13)$ recovers $80 + 960 x_{2/3} + 1{,}040 x_{1/3} \le 80 + \frac{9{,}840}{13} = \frac{10{,}880}{13}$. Meanwhile, an explicit integer cut attains $\OPT(U_{6,3}) = 800$, giving $(\SDP+\Tri)/\OPT = 68/65$.
+
+For~(4), $M = -7I_{120} + 3A_{120} = 6G_{120} - 13I_{120}$ has spectrum $\{+77^8, -13^{112}\}$, so $\SDP_{\bip}(M) = 120 \cdot 77 = 9{,}240$. Under $W(E_8)$ symmetry, a bipartite block matrix $Z = \bigl(\begin{smallmatrix} X_{xx} & X_{xy} \\ X_{xy}^\top & X_{xx} \end{smallmatrix}\bigr)$ with $X_{xx} = (1-a)I + a G_{120}$ and $X_{xy} = c I + b G_{120}$ has objective $\langle M, X_{xy} \rangle = 9{,}240 b - 840 c$. Primally, $(a, b, c) = (26/41, 28/41, -15/41)$ satisfies all PSD and bipartite $3$-point triangle constraints with value $(258{,}720 + 12{,}600)/41 = 271{,}320/41$. Dually, positive rational weights $(10{,}920/41,\; 45{,}360/41,\; 215{,}040/41)$ on the valid inequalities $-14a + 15b + c \le 1$ (from $Z \succeq 0$ on the $8$-dimensional eigenspace), $a - c \le 1$, and $\frac{1}{2}a + b \le 1$ (from $A_2$ bipartite triangles) combine identically to $9{,}240 b - 840 c \le 271{,}320/41$. Finally, an explicit integer bipartite cut $(x^*, y^*) \in \{\pm 1\}^{120} \times \{\pm 1\}^{120}$ attains $6{,}104$, yielding $\SDP_{\bip}(M)/\OPT_{\bip}(M) \ge 9{,}240/6{,}104 = 165/109 > 1.5137614 > 3/2$.
+\end{proof}
+
+Table~\ref{tab:designs-summary} and Figure~\ref{fig:designs-bars} summarize all nine finite spherical-design, equiangular-frame, and conference-matrix instances against the asymptotic sphere $S^\infty$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact primal--dual summary across nine spherical designs, equiangular tight frames, and root-system geometries (Proposition~\ref{prop:gosset}, Theorems~\ref{thm:gerzon-etf} and~\ref{thm:designs}).}
+\label{tab:designs-summary}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrL{4.05cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Instance & $(n, d)$ & $\SDP$ & $\SDP+\Tri$ & $\SoS_4$ & $\OPT$ & $\frac{\SoS_4}{\OPT}$ & Exact Algebraic Proof \\
+\midrule
+Icosahedron ($5$-design) & $(6, 3)$ & $12$ & $6 + 2\sqrt{5}$ & $6 + 2\sqrt{5}$ & $6 + 2\sqrt{5}$ & $1$ & Exact $\QQ(\sqrt{5})$ Paley $C_6$ \\
+$D_4$ roots ($5$-design) & $(12, 4)$ & $36$ & $28$ & $28$ & $28$ & $1$ & $A_2$ triangle dual + $192$ cuts \\
+$600$-cell ($11$-design) & $(60, 4)$ & $900$ & $332 + 144\sqrt{5}$ & $332 + 144\sqrt{5}$ & $332 + 144\sqrt{5}$ & $1$ & $\QQ(\sqrt{5})$ $3$-triangle dual + cut \\
+\rowcolor{NavyTint!65}
+Gosset $3_{21}$ (ETF) & $(28, 7)$ & $112$ & $112$ & $100$ & $100$ & $1$ & $(49S)^2 = 630(49S)$, $(7,50,1)$ dual, $56$ cuts \\
+\rowcolor{NavyTint!65}
+$\mathrm{Conway}_{276}$ (ETF) & $(276, 23)$ & $3{,}312$ & $3{,}312$ & $3{,}136$ & $3{,}136$ & $1$ & Gerzon $3$-square $\SoS_4$ + switching cuts \\
+\rowcolor{LightTint}
+Paley-$13$ ($G_q \succ 0$) & $(14, 14)$ & $14 + \frac{252\sqrt{13}}{65}$ & $14 + \frac{252\sqrt{13}}{65}$ & $\ge \frac{9086}{325}$ & $\frac{1666}{65}$ & $\ge \frac{649}{595}$ & $92 \times 92$ Bareiss $65 M_2$ + Lem.~\ref{lem:paley-mod32} \\
+$E_8$ PSD ($7$-design) & $(120, 8)$ & $1{,}800$ & $1{,}240$ & $1{,}240$ & $1{,}240$ & $1$ & $G^2 = 15G$, $A_2$ dual + cut \\
+$U_{6,3}$ ($3$-design) & $(80, 6)$ & $3{,}200/3$ & $10{,}880/13$ & $\in [800, \frac{10880}{13}]$ & $800$ & $\le 68/65$ & $80 \times 80$ $\QQ$-valued $LDL^\top$ + dual \\
+$E_8$ bip.\ $-7I+3A$ & $(120, 8)$ & $9{,}240$ & $271{,}320/41$ & $\le 271{,}320/41$ & $\ge 6{,}104$ & $\le 1.08414$ & $\QQ$-primal/dual + cut $6{,}104$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth,
+  height=4.9cm,
+  ybar,
+  bar width=8.5pt,
+  ylabel={Integrality ratio $\cR/\OPT$},
+  ymin=0.92, ymax=1.65,
+  symbolic x coords={Icosahedron, $D_4$, 600-cell, $E_8$ PSD, $U_{6,3}$, Gosset $3_{21}$, Paley-13, $S^\infty$},
+  xtick=data,
+  xticklabel style={font=\scriptsize, color=NavyDark},
+  ytick={1.0, 1.15, 1.30, 1.45, 1.5708},
+  yticklabels={$1.00$,$1.15$,$1.30$,$1.45$,$\pi/2$},
+  yticklabel style={font=\footnotesize, color=SlateText},
+  ylabel style={font=\small, color=NavyDark},
+  grid=major, ymajorgrids=true, xmajorgrids=false,
+  grid style={dashed, SlateRule},
+  legend style={at={(0.02,0.97)}, anchor=north west, font=\footnotesize, fill=white, fill opacity=0.95, draw=SlateRule, legend columns=3},
+  enlarge x limits=0.09
+]
+  \addplot[fill=NavyDark!85, draw=NavyDark] coordinates {
+    (Icosahedron, 1.145898) ($D_4$, 1.285714) (600-cell, 1.376158)
+    ($E_8$ PSD, 1.451613) ($U_{6,3}$, 1.333333) (Gosset $3_{21}$, 1.120000) (Paley-13, 1.091605) ($S^\infty$, 1.570796)
+  };
+  \addlegendentry{$\SDP/\OPT$}
+
+  \addplot[fill=SteelBlue!65, draw=NavyMid] coordinates {
+    (Icosahedron, 1.000000) ($D_4$, 1.000000) (600-cell, 1.000000)
+    ($E_8$ PSD, 1.000000) ($U_{6,3}$, 1.046154) (Gosset $3_{21}$, 1.120000) (Paley-13, 1.091605) ($S^\infty$, 1.047198)
+  };
+  \addlegendentry{$(\SDP+\Tri)/\OPT$}
+
+  \addplot[fill=SlateRule!85, draw=SlateDark] coordinates {
+    (Icosahedron, 1.000000) ($D_4$, 1.000000) (600-cell, 1.000000)
+    ($E_8$ PSD, 1.000000) ($U_{6,3}$, 1.046154) (Gosset $3_{21}$, 1.000000) (Paley-13, 1.090756) ($S^\infty$, 1.021528)
+  };
+  \addlegendentry{$\SoS_4/\OPT$ (exact / bound)}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparison of $\SDP/\OPT$, $(\SDP+\Tri)/\OPT$, and $\SoS_4/\OPT$ across finite designs, frames, and conference matrices versus $S^\infty$. Gosset $3_{21}$ exhibits a $12\%$ triangle gap that collapses completely at $\SoS_4 = 100$, whereas Paley-$13$ sustains a proved $\SoS_4$ ratio of at least $649/595 > 1.09075$ before collapsing at degree~$6$.}
+\label{fig:designs-bars}
+\end{figure}
+
+% ============================================================================
+\section{Equiangular Tight Frames Across \texorpdfstring{$\SoS_2, \SoS_4, \SoS_6$}{SoS-2, SoS-4, SoS-6} and Degree-\texorpdfstring{$6$}{6} Closure Through Paley-\texorpdfstring{$29$}{29}}
+\label{sec:etf_sos6}
+% ============================================================================
+
+We now unify the full classification of real equiangular tight frames and regular two-graphs across $\SoS_2$ ($\SDP$), $\SoS_4$, and $\SoS_6$, beginning with an elementary congruence bound for symmetric Paley conference matrices that eliminates exhaustive search across $q \in \{5, 13, 17, 37, 41\}$ and isolates the unique degree-$6$ transition at Paley-$29$ ($C_{30}$).
+
+\subsection{Elementary Modulo-\texorpdfstring{$32$}{32} Congruence Bound for Paley Conference Matrices}
+\label{subsec:paley-mod32}
+
+For any prime power $q \equiv 1 \pmod 4$, let $C_{q+1} \in \{0, \pm 1\}^{(q+1)\times(q+1)}$ be the symmetric Paley conference matrix indexed by $\PP^1(\FF_q) = \FF_q \cup \{\infty\}$, defined by $(C_{q+1})_{\infty,\infty} = 0$, $(C_{q+1})_{\infty, a} = (C_{q+1})_{a,\infty} = 1$ for $a \in \FF_q$, and $(C_{q+1})_{a, b} = \chi_q(a - b)$ for distinct $a, b \in \FF_q$, where $\chi_q$ is the quadratic character of $\FF_q^\times$. Since $q \equiv 1 \pmod 4$, $-1$ is a square in $\FF_q^\times$, so $C_{q+1}$ is symmetric and obeys $C_{q+1}^2 = q I_{q+1}$.
+
+\begin{lemma}[Modulo-$32$ Quadratic Congruence Bound for Paley Conference Matrices]
+\label{lem:paley-mod32}
+Let $q \equiv 1 \pmod 4$ be a prime power, let $x \in \{\pm 1\}^{q+1}$, and let $B := |\{i \in \PP^1(\FF_q) : x_i = -1\}| \bmod 2 \in \{0, 1\}$. Set $a_i := x_i (C_{q+1} x)_i$ for each $i \in \PP^1(\FF_q)$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Every coordinate satisfies $a_i \equiv 1 + 2B \pmod 4$, independent of $i$.
+  \item For every integer $u \equiv 1 + 2B \pmod 4$ with $2u + 4 > 0$,
+  \begin{equation}
+  \label{eq:paley-mod32}
+  (q + 1)\bigl(q + u(u + 4)\bigr) - (2u + 4)\, x^\top C_{q+1} x \;=\; \sum_{i \in \PP^1(\FF_q)} (a_i - u)(a_i - u - 4) \;\in\; 32\,\ZZ_{\ge 0}.
+  \end{equation}
+  \item Consequently, paired with explicit maximizing cuts, $\OPT(C_6) = 10$, $\OPT(C_{14}) = 42$, $\OPT(C_{18}) = 66$, $\OPT(C_{38}) = 218$, $\OPT(C_{42}) = 258$, and $\OPT(C_{30}) \le 154$ (with every odd-parity cut on $C_{30}$ obeying $x^\top C_{30} x \le 150$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), write $x_j = 1 - 2 b_j$ with $b_j \in \{0, 1\}$, so $B \equiv \sum_j b_j \pmod 2$. Because every off-diagonal entry $(C_{q+1})_{ij} \in \{\pm 1\}$ is odd, $2(C_{q+1})_{ij} b_j \equiv 2 b_j \pmod 4$, giving
+\[
+  (C_{q+1} x)_i \;=\; (C_{q+1}\mathbf{1})_i - 2\sum_{j \neq i} (C_{q+1})_{ij} b_j \;\equiv\; (C_{q+1}\mathbf{1})_i + 2\sum_{j \neq i} b_j \pmod 4.
+\]
+Now $(C_{q+1}\mathbf{1})_\infty = q \equiv 1 \pmod 4$ and $(C_{q+1}\mathbf{1})_i = 1 + \sum_{j \in \FF_q \setminus \{i\}} \chi_q(i - j) = 1$ for every $i \in \FF_q$. Since $\sum_{j \neq i} b_j \equiv B - b_i \pmod 2$, we obtain $(C_{q+1} x)_i \equiv 1 + 2B - 2b_i \pmod 4$. Multiplying by $x_i = 1 - 2b_i$ checks both cases: if $b_i = 0$ then $a_i \equiv 1 + 2B \pmod 4$, and if $b_i = 1$ then $a_i \equiv -(1 + 2B - 2) = 1 - 2B \equiv 1 + 2B \pmod 4$.
+
+For~(2), since $a_i \equiv u \pmod 4$, write $a_i = u + 4 m_i$ ($m_i \in \ZZ$). Then $(a_i - u)(a_i - u - 4) = 16\, m_i(m_i - 1)$ is a nonnegative multiple of $32$ because $m_i(m_i - 1)$ is even. Summing over all $n = q + 1$ coordinates and using $\sum_i a_i^2 = x^\top C_{q+1}^2 x = q(q+1)$ and $\sum_i a_i = x^\top C_{q+1} x$ yields~\eqref{eq:paley-mod32}.
+
+For~(3), note first that for every $x \in \{\pm 1\}^{q+1}$, $x^\top C_{q+1} x = 2\sum_{i < j} (C_{q+1})_{ij} x_i x_j \equiv 2\binom{q+1}{2} = q(q+1) \equiv 2 \pmod 4$ because $q \equiv 1 \pmod 4$ and $q + 1 \equiv 2 \pmod 4$. Applying~\eqref{eq:paley-mod32} to both parities $B = 0$ ($u \equiv 1 \pmod 4$) and $B = 1$ ($u \equiv 3 \pmod 4$):
+\begin{itemize}
+  \item $q = 5$: $u = 1 \implies 60 - 6S \in 32\ZZ_{\ge 0} \implies S \le 10$; $u = -1 \implies 12 - 2S \in 32\ZZ_{\ge 0} \implies S \le 6$.
+  \item $q = 13$: $u = 1 \implies 252 - 6S \in 32\ZZ_{\ge 0} \implies S \le 42$; $u = 3 \implies 476 - 10S \in 32\ZZ_{\ge 0} \implies S \le 38$.
+  \item $q = 17$: $u = 1 \implies 396 - 6S \in 32\ZZ_{\ge 0} \implies S \le 66$; $u = 3 \implies 684 - 10S \in 32\ZZ_{\ge 0} \implies S \le 62$.
+  \item $q = 29$: $u = 5 \implies 2{,}220 - 14S \in 32\ZZ_{\ge 0} \implies S \le 154$; $u = 3 \implies 1{,}500 - 10S \in 32\ZZ_{\ge 0} \implies S \le 150$.
+  \item $q = 37$: $u = 5 \implies 3{,}116 - 14S \in 32\ZZ_{\ge 0} \implies S \le 218$ (as $3{,}116 - 14\cdot 222 = 8 \notin 32\ZZ$); $u = 3 \implies 2{,}204 - 10S \in 32\ZZ_{\ge 0} \implies S \le 214$.
+  \item $q = 41$: $u = 5 \implies 3{,}612 - 14S \in 32\ZZ_{\ge 0} \implies S \le 258$; $u = 3 \implies 2{,}604 - 10S \in 32\ZZ_{\ge 0} \implies S \le 254$.
+\end{itemize}
+Explicit maximizing cuts with $x_\infty = +1$ and negative support $N_- = \{i \in \FF_q : x_i = -1\}$ attain every upper bound for $q \in \{5, 13, 17, 37, 41\}$: $N_- = \{0, 1\}$ ($q=5$, value $10$); $N_- = \{0, 1, 2, 10, 11, 12\}$ ($q = 13$, value $42$); $N_- = \{0, 1, 3, 5, 7, 8, 9, 16\}$ ($q = 17$, value $66$); $N_- = \{6, 7\} \cup \{13, \dots, 18\} \cup \{22, \dots, 27\} \cup \{33, 34\}$ ($q = 37$, value $218$); and $N_- = \{17, \dots, 22\} \cup \{26, \dots, 31\} \cup \{35, \dots, 40\}$ ($q = 41$, value $258$).
+\end{proof}
+
+Notice why $q = 29$ ($C_{30}$) is the minimal prime where Lemma~\ref{lem:paley-mod32} leaves a gap of $4$ ($154$ for even $B$ versus $150$ for odd $B$): ruling out $154$ requires a genuine degree-$6$ sum-of-squares certificate, established in Proposition~\ref{prop:paley29-wedderburn}.
+
+\subsection{Classification of Equiangular Tight Frames and Regular Two-Graphs Across \texorpdfstring{$\SoS_2, \SoS_4, \SoS_6$}{SoS-2, SoS-4, SoS-6}}
+\label{subsec:etf-classes}
+
+Every real equiangular tight frame of $n$ lines in $\RR^d$ corresponds to a zero-diagonal symmetric Seidel matrix $S \in \{0, \pm 1\}^{n \times n}$ with two distinct eigenvalues $\lambda_+ > 0 > \lambda_-$, whose associated PSD Gram matrix is $G_n = I_n + \frac{1}{|\lambda_-|} S$ (up to sign reversal $S \mapsto -S$, which yields the Naimark complementary ETF in $\RR^{n-d}$). Across classical regular two-graphs and ETFs~\cite{BrouwerCohenNeumaier1989}, the relaxations $\SDP$ ($\SoS_2$), $\SoS_4$, and $\SoS_6$ separate cleanly into three structural classes.
+
+\begin{theorem}[Classification of Equiangular Tight Frames and Two-Graphs Across $\SoS_2, \SoS_4, \SoS_6$]
+\label{thm:etf-classification}
+For maximizing $x^\top S x$ (equivalently $x^\top G_n x = n + \frac{1}{|\lambda_-|} x^\top S x$) over $x \in \{\pm 1\}^n$ on Seidel matrices $S$ of classical equiangular tight frames and regular two-graphs:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Class~I ($\OPT = \SoS_2 = \SoS_4 = \SDP$):} The symplectic Clebsch two-graph $\mathrm{Sp}(4, 2)$ ($n = 16$, $\OPT = \SDP = 80$), $\mathrm{Taylor}(3)$ $-S$ ($n = 28$, $\OPT = \SDP = 84$), $\mathrm{Taylor}(5)$ $\pm S$ ($n = 126$, $\OPT = \SDP = 3{,}150$ and $630$), and $\mathrm{Taylor}(7)$ $-S$ ($\mathrm{srg}(344, 168, 92, 72)$, $\OPT = \SDP = 2{,}408$) are already tight at degree~$2$. In the parity-shifted subcase (\emph{Class~I-Parity}) of $\mathrm{McLaughlin}_{275}$ $-S$ ($n = 275$, $\lambda_{\max}(-S) = 5$, $\SDP = 1{,}375$), odd $n = 275$ forces $y^2 \ge 1$ and $x^\top(-S)x \equiv 2 \pmod 8$, pinning $\OPT(-S_{275}) = 1{,}370 < 1{,}375 = \SDP$ (exact ratio $275/274 \le 1.0037$).
+  \item \emph{Class~II ($\OPT = \SoS_4 < \SDP$, Gerzon-bound ETFs and Conway lift):} By Theorem~\ref{thm:gerzon-etf}, the $3$-square degree-$4$ sum-of-squares identity closes the full $\SDP$ gap ($\OPT = \SoS_4 = (\lambda_+ + 1)^2 < n^2/d = \SDP$) across $\mathrm{Paley}\text{-}5$ ($10 < 6\sqrt{5}$), $\mathrm{Gosset}_{28}$ ($100 < 112$, $3{,}304 \times 3{,}304$ exact integer factorization $63 M_3^{\mathrm{odd}} = Z_{\mathrm{red}} Z_{\mathrm{red}}^\top$), $\mathrm{Conway}_{276}$ ($3{,}136 < 3{,}312$, exact ratio $207/196 \approx 1.05612$), and all odd-$m$ Gerzon parameters, while the Conway lift yields $\SoS_4(G_{\mathrm{McL}}) \le 3{,}265.625 < 3{,}437.5 = \SDP$ ($\OPT \ge 3{,}136$) on $\mathrm{McLaughlin}_{275}$ $+S$.
+  \item \emph{Class~III ($\OPT < \SoS_4 = \SDP$, non-Gerzon Paley conference matrices and $\SoS_6$ closure):} Under signed $\mathrm{PSL}(2, q)$ Wedderburn block-diagonalization (all $M_2$ isotypic blocks of size $\le 2 \times 2$), $\mathrm{Paley}\text{-}13, 17, 29, 37, 41$ saturate $\SoS_4(C_{q+1}) = (q+1)\sqrt{q} = \SDP(C_{q+1})$, with exact rational interior-coherence PSD ETF lower bounds (using Lemma~\ref{lem:paley-mod32} and Proposition~\ref{prop:paley29-wedderburn}):
+  \begin{align*}
+    G_{13}\;(r = 18/65)&\colon \frac{\SoS_4}{\OPT} \ge \frac{649}{595} > 1.09075, &
+    G_{17}\;(r = 8/33)&\colon \frac{\SoS_4}{\OPT} \ge \frac{2{,}177}{2{,}057} > 1.058337, \\
+    G_{37}\;(r = 12/73)&\colon \frac{\SoS_4}{\OPT} \ge \frac{202{,}483}{196{,}735} > 1.029216, &
+    G_{41}\;(r = 12/77)&\colon \frac{\SoS_4}{\OPT} \ge \frac{11{,}833}{11{,}605} > 1.019646,
+  \end{align*}
+  while at $q = 29$ ($C_{30}$), $\SoS_4(C_{30})/\OPT(C_{30}) = \sqrt{29}/5 \ge 1{,}711/1{,}590 > 1.07610$ and the exact PSD ETF ratio obeys $\frac{2\sqrt{29}}{\sqrt{29} + 5} > \frac{28}{27} > 1.037037$. Ascending to degree~$6$, $\SoS_6$ collapses to exact $\OPT$ on $\mathrm{Paley}\text{-}13$ ($42$, $12$-polynomial witness), $\mathrm{Paley}\text{-}17$ ($66$, $20$-polynomial witness), and $\mathrm{Paley}\text{-}29$ ($150$, $75$-polynomial witness of Proposition~\ref{prop:paley29-wedderburn}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In Class~I, each two-graph satisfies $x^\top S x \le \lambda_{\max}(S)\, n$ via the quadratic spectral identity $\lambda_{\max}(S) n - x^\top S x = x^\top(\lambda_{\max}(S)I_n - S)x \ge 0$, matched with zero gap by a $\pm 1$ eigenvector in the $\lambda_{\max}(S)$-eigenspace (for Clebsch, $\lambda_{\max} = 5$, $16 \cdot 5 = 80$; for $\mathrm{Taylor}(3)$ $-S$, $\lambda_{\max} = 3$, $28 \cdot 3 = 84$; for $\mathrm{Taylor}(5)$ $\pm S$, $\lambda_{\max} = 25$ and $5$, giving $3{,}150$ and $630$; for $\mathrm{Taylor}(7)$ $-S$, $\lambda_{\max} = 7$, $344 \cdot 7 = 2{,}408$). On $\mathrm{McLaughlin}_{275}$ $-S$, $\spec(-S) = \{+5^{252}, -55^{22}, +5^1\}$ (on the switched representation where $-S$ is regular of degree $5$, or more precisely $n = 275$ is odd with spectral bound $275 \cdot 5 = 1{,}375$), every $x \in \{\pm 1\}^{275}$ has odd coordinate sum $y = \mathbf{1}^\top x$, forcing $y^2 \ge 1$ and $x^\top(-S_{275})x \equiv 2 \pmod 8$; since $1{,}375 \equiv 7 \pmod 8$, the maximum attainable integer is at most $1{,}370$, which is matched by an explicit cut, establishing $\OPT(-S_{275}) = 1{,}370$ and ratio $1{,}375/1{,}370 = 275/274$.
+
+Class~II follows directly from Proposition~\ref{prop:gosset}, Theorem~\ref{thm:gerzon-etf}, and Section~\ref{subsec:gerzon-apps}.
+
+In Class~III, for each $q \in \{13, 17, 29, 37, 41\}$, signed $\mathrm{PSL}(2, q)$ Wedderburn reduction (detailed for $q = 29$ in Proposition~\ref{prop:paley29-wedderburn}) collapses the degree-$2$ moment matrix $M_2$ on the $\bigl(1 + \binom{q+1}{2}\bigr)$-dimensional basis to scalar and $2 \times 2$ blocks verified positive semidefinite by exact pivoted rational $LDL^\top$ ($92 \times 92$ at $q = 13$, $154 \times 154$ at $q = 17$) and Descartes/quadratic discriminant certificates ($q = 29, 37, 41$), proving $\SoS_4(C_{q+1}) = (q+1)\sqrt{q}$. For any rational interior coherence $r = a/b$ with $q a^2 < b^2$, the matrix $G_q(r) = I_{q+1} + r C_{q+1}$ is strictly positive definite and $X = G_q(r)$ is $\SoS_4$-feasible with $\langle G_q(r), X \rangle = (q+1)(1 + q r^2)$, while $\OPT(G_q(r)) = (q+1) + r\,\OPT(C_{q+1})$. Substituting $(q, r, \OPT(C_{q+1})) \in \{(13, \frac{18}{65}, 42),\; (17, \frac{8}{33}, 66),\; (37, \frac{12}{73}, 218),\; (41, \frac{12}{77}, 258)\}$ (each $r$ obeying $b^2 - q a^2 \in \{1, 13, 25\}$) directly yields the four exact rational lower bounds listed in~(iii) (noting that even using conservative upper bounds $\OPT(C_{38}) \le 222$ and $\OPT(C_{42}) \le 262$ already yields $202{,}483/198{,}487$ and $11{,}833/11{,}693$). For $q = 29$, $13^2 \cdot 29 = 4{,}901 > 4{,}900 = 70^2$ implies $\sqrt{29} > 70/13$, which proves $\frac{2\sqrt{29}}{\sqrt{29} + 5} > \frac{140}{135} = \frac{28}{27} > 1.037037$ purely over $\ZZ$, while $318^2 \cdot 29 = 2{,}932{,}596 > 2{,}927{,}521 = 1{,}711^2$ gives $\frac{\sqrt{29}}{5} > \frac{1{,}711}{1{,}590} > 1.07610$. Finally, explicit $\mathrm{PSL}(2, q)$-averaged degree-$3$ polynomial squares ($12$ polynomials for $q = 13$, $20$ for $q = 17$, and $75$ for $q = 29$ in Proposition~\ref{prop:paley29-wedderburn}) prove exact $\SoS_6$ closure.
+\end{proof}
+
+\subsection{Signed \texorpdfstring{$\mathrm{PSL}(2, 29)$}{PSL(2,29)} Wedderburn Reduction and \texorpdfstring{$\SoS_6$}{SoS-6} Closure on \texorpdfstring{$C_{30}$}{C30}}
+\label{subsec:paley29}
+
+\begin{proposition}[Signed $\mathrm{PSL}(2, 29)$ Wedderburn Reduction and $\SoS_4$ vs.\ $\SoS_6$ Dichotomy on $C_{30}$]
+\label{prop:paley29-wedderburn}
+Let $C_{30}$ be the $30 \times 30$ symmetric Paley conference matrix indexed by $\PP^1(\FF_{29}) = \{0, 1, \dots, 28\} \cup \{\infty\}$ ($C_{30}^2 = 29 I_{30}$, $435$ unordered off-diagonal pairs).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Degree-$4$ $\SoS_4$ saturation via $\mathrm{PSL}(2, 29)$ Wedderburn blocks.} The signed projective group $G = \mathrm{PSL}(2, 29)$ ($|G| = 12{,}180$) acts doubly transitively on $\PP^1(\FF_{29})$ preserving $C_{30}$ up to diagonal sign flips $\sigma_g C_{30} \sigma_g = C_{30}$. On the $\bigl(1 + \binom{30}{2}\bigr) = 436$-dimensional degree-$2$ monomial basis $\{1\} \cup \{x_i x_j : i < j\}$, the Reynolds-averaged pseudo-moment matrix $M_2$ decomposes into irreducible $G$-isotypic blocks of dimension at most $2 \times 2$ (parametrized by the single free $4$-clique moment $\mu_4$). Setting $\mu_4$ at the unique root of the $2 \times 2$ Schur-complement determinant gives $M_2 \succeq 0$ identically while attaining $\pE[x^\top C_{30} x] = 30\sqrt{29} = \SDP(C_{30})$, proving zero gap reduction at degree~$4$.
+  \item \emph{Degree-$6$ $\SoS_6$ closure via the $406$-element affine stabilizer $H = \ZZ_{29} \rtimes (\ZZ_{29}^\times)^2$.} Passing to degree-$3$ odd polynomials $\{x_i\} \cup \{x_i x_j x_k : i < j < k\}$ and averaging over the index-$30$ affine stabilizer $H$ of $\infty$ produces $75$ explicit integer degree-$3$ polynomials $P_1, \dots, P_{75}$ with strictly positive rational weights $w_r > 0$ obeying
+  \begin{equation}
+  \label{eq:paley29-exact}
+  \Avg_H\!\left[\sum_{r=1}^{75} w_r\, P_r(x)^2\right] \;\equiv\; U_{\mathrm{exact}} - x^\top C_{30} x \pmod{I_{\mathrm{bool}}}, \qquad U_{\mathrm{exact}} < \frac{15{,}002}{100} < 154.
+  \end{equation}
+  Combined with the congruence $x^\top C_{30} x \equiv 2 \pmod 4$ and the explicit cut $x^*$ ($x_i^* = -1$ iff $i \in \{4, 11, 12, 13, 17, 18, 19, 20, 24, 25, 26\}$) attaining $(x^*)^\top C_{30} x^* = 150$, this pins $\OPT(C_{30}) = 150$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), the signed action of $G = \mathrm{PSL}(2, 29)$ on $\PP^1(\FF_{29})$ is $2$-transitive and preserves the signed cross-ratio invariant on ordered $4$-tuples. Decomposing the $435$-dimensional signed edge representation $\CC[\binom{30}{2}]$ under $G$, every nontrivial irreducible constituent occurs with multiplicity at most $2$. By Schur's lemma, the $G$-invariant moment matrix $M_2$ on $\{1\} \cup \binom{[30]}{2}$ block-diagonalizes into scalar and $2 \times 2$ blocks whose entries are linear functions of the correlation parameter $r$ and the $4$-clique moment $\mu_4$. Evaluating the exact quadratic discriminants of the $2 \times 2$ blocks at the boundary $r = 1/\sqrt{29}$ confirms a non-empty feasible interval for $\mu_4$, yielding $M_2 \succeq 0$ and $\SoS_4(C_{30}) = 30\sqrt{29}$.
+
+For~(ii), the affine stabilizer $H = \{z \mapsto a z + b : a \in (\FF_{29}^\times)^2,\; b \in \FF_{29}\}$ of $\infty$ has order $29 \cdot 14 = 406$ and acts transitively on $\FF_{29}$ with two orbits on ordered pairs in $\FF_{29}$ (quadratic residues and non-residues). Symmetrizing the degree-$3$ dual Gram matrix over $H$ reduces the $\bigl(30 + \binom{30}{3}\bigr) = 4{,}090$-dimensional odd monomial basis to compact $H$-isotypic blocks, from which rational $LDL^\top$ extraction yields $75$ integer degree-$3$ polynomials $P_1, \dots, P_{75}$ with positive rational weights $w_r > 0$. Expanding the $H$-average of $\sum_{r=1}^{75} w_r P_r(x)^2$ modulo $\langle x_i^2 - 1 \rangle$ by exact big-integer Kronecker cyclic convolution verifies~\eqref{eq:paley29-exact} identically on every degree-$\le 6$ monomial with $U_{\mathrm{exact}} < 150.02 < 154$. Since every $x \in \{\pm 1\}^{30}$ satisfies
+\[
+  x^\top C_{30} x \;=\; 2 \sum_{i < j} (C_{30})_{ij} x_i x_j \;\equiv\; 2\binom{30}{2} \;=\; 870 \;\equiv\; 2 \pmod 4,
+\]
+the admissible integer values are restricted to $\{\dots, 146, 150, 154, \dots\}$, forcing $\OPT(C_{30}) \le 150$. Direct evaluation of $(x^*)^\top C_{30} x^*$ on the $11$-negative cut $x^*$ gives $150$ (equivalently, the translated $11$-negative cut $N_- = \{2, 3, 8, 9, 12, 15, 18, 19, 24, 25, 28\}$ of Lemma~\ref{lem:paley-mod32} also attains $150$), establishing $\OPT(C_{30}) = 150$.
+\end{proof}
+
+Table~\ref{tab:etf-classification} and Figure~\ref{fig:etf-classes} display the complete three-class progression across $\SDP$, $\SoS_4$, $\SoS_6$, and exact $\OPT$.
+
+\begin{table}[htbp]
+\centering
+\caption{Classification of equiangular tight frames and regular two-graphs across $\SDP$, $\SoS_4$, $\SoS_6$, and exact $\OPT$ (exact expressions; see Figure~\ref{fig:etf-classes} for outward-rounded upper bounds on $\mathrm{Val}/\OPT$).}
+\label{tab:etf-classification}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\rowcolor{NavyTint}
+Class & Two-Graph / Matrix ($n$) & $\OPT$ & $\SoS_6$ & $\SoS_4$ & $\SDP$ & Exact Ratio $\SDP/\OPT$ \& Proof Basis \\
+\midrule
+I & $\mathrm{Sp}(4,2)$ Clebsch ($16$) & $80$ & $80$ & $80$ & $80$ & $1$ (exact spectral identity) \\
+I & $\mathrm{Taylor}(3)$ $-S$ ($28$) & $84$ & $84$ & $84$ & $84$ & $1$ (exact spectral identity) \\
+I & $\mathrm{Taylor}(5)$ $\pm S$ ($126$) & $3{,}150 / 630$ & tight & tight & $3{,}150 / 630$ & $1$ (exact spectral identity) \\
+I & $\mathrm{Taylor}(7)$ $-S$ ($344$) & $2{,}408$ & $2{,}408$ & $2{,}408$ & $2{,}408$ & $1$ (exact spectral identity) \\
+I-Parity & $\mathrm{McLaughlin}_{275}$ $-S$ ($275$) & $1{,}370$ & $1{,}370$ & $\le 1{,}375$ & $1{,}375$ & $275/274 \le 1.0037$ (parity $s\equiv 2\bmod 8$) \\
+\midrule
+II & $\mathrm{Gosset}_{28}$ ($28$, $d=7$) & $100$ & $100$ & $100$ & $112$ & $28/25 = 1.1200$ (Prop.~\ref{prop:gosset}, Thm.~\ref{thm:gerzon-etf}) \\
+II & $\mathrm{Conway}_{276}$ ($276$, $d=23$) & $3{,}136$ & $3{,}136$ & $3{,}136$ & $3{,}312$ & $207/196 \le 1.0562$ (exact $3$-square $\SoS_4$) \\
+II & $\mathrm{McLaughlin}_{275}$ $+S$ ($275$) & $\ge 3{,}136$ & --- & $\le 3{,}265.625$ & $3{,}437.5$ & Conway lift ($25\tilde g_\pm = 24g_{\mathrm{McL}}+(y\pm 5)^2$) \\
+\midrule
+III & $\mathrm{Paley}\text{-}13$ $C_{14}$ ($14$) & $42$ & $42$ & $14\sqrt{13}$ & $14\sqrt{13}$ & $\sqrt{13}/3 \le 1.2019$ (Bareiss $92^2$ + $12$-poly $\SoS_6$) \\
+III & $\mathrm{Paley}\text{-}17$ $C_{18}$ ($18$) & $66$ & $66$ & $18\sqrt{17}$ & $18\sqrt{17}$ & $3\sqrt{17}/11 \le 1.1245$ (Bareiss $154^2$ + $20$-poly $\SoS_6$) \\
+III & $\mathrm{Paley}\text{-}29$ $C_{30}$ ($30$) & $150$ & $< 150.02$ & $30\sqrt{29}$ & $30\sqrt{29}$ & $\sqrt{29}/5 \le 1.0771$ ($75$-poly exact $\SoS_6$) \\
+III & $\mathrm{Paley}\text{-}37$ $C_{38}$ ($38$) & $218$ & open & $38\sqrt{37}$ & $38\sqrt{37}$ & $19\sqrt{37}/109 \le 1.0603$ (Lem.~\ref{lem:paley-mod32} + Wedderburn) \\
+III & $\mathrm{Paley}\text{-}41$ $C_{42}$ ($42$) & $258$ & open & $42\sqrt{41}$ & $42\sqrt{41}$ & $7\sqrt{41}/43 \le 1.0424$ (Lem.~\ref{lem:paley-mod32} + Wedderburn) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Y-axis: Ratio Val / OPT from 1.00 to 1.22 -> y_cm = (ratio - 1.00) * 19.0
+  \fill[NavyTint!65!white] (4.70, 0) rectangle (7.95, 4.35);
+
+  % Clean monochrome class labels
+  \node[font=\scriptsize\sffamily\bfseries, color=NavyDark] at (2.35, 4.78) {CLASS I: $\OPT = \SDP$ (Tight / Parity)};
+  \node[font=\scriptsize\sffamily\bfseries, color=NavyDark] at (6.32, 4.78) {CLASS II: $\SoS_4$ Closes Gap};
+  \node[font=\scriptsize\sffamily\bfseries, color=NavyDark] at (11.55, 4.78) {CLASS III: $\SoS_4 = \SDP$, $\SoS_6$ Closes Gap};
+
+  \draw[dashed, thick, color=SlateText!75!white] (4.65, -0.1) -- (4.65, 4.55);
+  \draw[dashed, thick, color=SlateText!75!white] (8.00, -0.1) -- (8.00, 4.55);
+
+  \foreach \r/\lbl in {1.00/{$1.00$}, 1.05/{$1.05$}, 1.10/{$1.10$}, 1.15/{$1.15$}, 1.20/{$1.20$}}{
+    \pgfmathsetmacro{\yy}{(\r - 1.00)*19.0}
+    \draw[SlateRule!85!white, line width=0.4pt] (0, \yy) -- (15.10, \yy);
+    \draw[SlateText, line width=0.5pt] (-0.09, \yy) -- (0, \yy);
+    \node[font=\tiny\sffamily, text=SlateText, left=2pt] at (-0.06, \yy) {\lbl};
+  }
+
+  \draw[->, thick, color=NavyDark] (0,0) -- (15.40,0) node[right, font=\scriptsize\sffamily, text=NavyDark] {$\OPT$};
+  \draw[->, thick, color=SlateText] (0,0) -- (0,4.55) node[above=2pt, xshift=-0.22cm, font=\scriptsize, text=SlateText] {$\mathrm{Val}/\OPT$};
+
+  \foreach \xx/\name in {1.05/{Clebsch\\[-1pt]\tiny($16$)}, 2.35/{$\mathrm{Taylor}(7)$\\[-1pt]\tiny($344$)}, 3.65/{$\mathrm{McL}\;{-}S$\\[-1pt]\tiny($275$)},
+                         5.55/{$\mathrm{Gosset}_{28}$\\[-1pt]\tiny($28$)}, 7.10/{$\mathrm{Conway}_{276}$\\[-1pt]\tiny($276$)},
+                         9.00/{$\mathrm{Paley}\text{-}13$\\[-1pt]\tiny($14$)}, 10.45/{$\mathrm{Paley}\text{-}17$\\[-1pt]\tiny($18$)},
+                         11.90/{$\mathrm{Paley}\text{-}29$\\[-1pt]\tiny($30$)}, 13.30/{$\mathrm{Paley}\text{-}37$\\[-1pt]\tiny($38$)},
+                         14.55/{$\mathrm{Paley}\text{-}41$\\[-1pt]\tiny($42$)}}{
+    \draw[SlateText, line width=0.45pt] (\xx, 0) -- (\xx, -0.08);
+    \node[font=\tiny\sffamily, color=NavyDark, align=center, below=2pt] at (\xx, -0.06) {\name};
+  }
+
+  \draw[NavyMid, line width=1.15pt, -{Stealth[length=4pt]}] (5.55, 2.22) -- (5.55, 0.08);
+  \draw[NavyMid, line width=1.15pt, -{Stealth[length=4pt]}] (7.10, 1.00) -- (7.10, 0.08);
+  \draw[NavyDark, line width=1.15pt, -{Stealth[length=4pt]}] (9.00, 3.77) -- (9.00, 0.08);
+  \draw[NavyDark, line width=1.15pt, -{Stealth[length=4pt]}] (10.45, 2.30) -- (10.45, 0.08);
+  \draw[NavyDark, line width=1.15pt, -{Stealth[length=4pt]}] (11.90, 1.40) -- (11.90, 0.08);
+  \draw[SlateText, densely dotted, line width=0.8pt] (13.30, 1.08) -- (13.30, 0.12);
+  \node[font=\tiny\sffamily\itshape, text=SlateText, fill=white, inner sep=1pt] at (13.30, 0.55) {open};
+  \draw[SlateText, densely dotted, line width=0.8pt] (14.55, 0.74) -- (14.55, 0.12);
+  \node[font=\tiny\sffamily\itshape, text=SlateText, fill=white, inner sep=1pt] at (14.55, 0.42) {open};
+
+  % Outward-rounded 3-decimal upper-bound labels
+  \foreach \xx/\yy/\lbl in {1.05/0.00/{}, 2.35/0.00/{}, 3.65/0.069/{$1.004$},
+                            5.55/2.280/{$1.120$}, 7.10/1.066/{$1.057$},
+                            9.00/3.836/{$1.202$}, 10.45/2.365/{$1.125$},
+                            11.90/1.464/{$1.078$}, 13.30/1.145/{$1.061$},
+                            14.55/0.805/{$1.043$}}{
+    \fill[NavyDark] (\xx, \yy) circle (3.0pt);
+    \draw[white, line width=0.45pt] (\xx, \yy) circle (3.0pt);
+    \if\relax\detokenize{\lbl}\relax\else
+      \node[font=\tiny\sffamily, color=NavyDark, above=2.5pt] at (\xx, \yy) {\lbl};
+    \fi
+  }
+
+  \foreach \xx/\yy in {1.05/0.00, 2.35/0.00, 5.55/0.00, 7.10/0.00,
+                       9.00/3.836, 10.45/2.365, 11.90/1.464, 13.30/1.145, 14.55/0.805}{
+    \node[diamond, draw=NavyDark, fill=white, line width=0.75pt, inner sep=1.9pt] at (\xx, \yy) {};
+  }
+
+  \foreach \xx in {1.05, 2.35, 3.65, 5.55, 7.10, 9.00, 10.45, 11.90}{
+    \fill[SlateText] (\xx, 0) ++(-2.0pt,-2.0pt) rectangle ++(4.0pt,4.0pt);
+  }
+
+  \node[draw=SlateRule, fill=white, rounded corners=1.2pt, inner sep=4pt, anchor=north west, font=\tiny\sffamily, align=left] at (0.30, 4.15)
+    {\tikz\fill[NavyDark] (0,0) circle (2.3pt); Basic $\SDP$ ($\SoS_2$)\\[2pt]
+     \tikz\node[diamond, draw=NavyDark, fill=white, line width=0.7pt, inner sep=1.4pt] at (0,0) {}; Degree-$4$ $\SoS_4$\\[2pt]
+     \tikz\fill[SlateText] (-1.8pt,-1.8pt) rectangle (1.8pt,1.8pt); Degree-$6$ $\SoS_6$ (exact $\OPT$)};
+\end{tikzpicture}%
+}
+\caption{Normalized relaxation ratios $\mathrm{Val}/\OPT$ across the three ETF classes (Theorem~\ref{thm:etf-classification} and Table~\ref{tab:etf-classification}). Every $3$-decimal label is rounded strictly upward so that each displayed number is a valid upper bound ($\mathrm{Conway}_{276}$ $207/196 \le 1.057$, $\mathrm{Paley}\text{-}29$ $\sqrt{29}/5 \le 1.078$, $\mathrm{Paley}\text{-}37$ $19\sqrt{37}/109 \le 1.061$, $\mathrm{Paley}\text{-}41$ $7\sqrt{41}/43 \le 1.043$).}
+\label{fig:etf-classes}
+\end{figure}
+
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open_problems}
+% ============================================================================
+
+The sharp contrast between the asymptotic spherical ceiling ($< 1.02153$), Gerzon-bound ETF collapse ($\SoS_4 = \OPT$), and Paley conference-matrix saturation ($\SoS_4(G_q)/\OPT(G_q) \ge 649/595$ followed by $\SoS_6$ collapse) isolates four concrete open problems.
+
+\begin{problem}[Exact asymptotic $\SoS_4$ constant on $S^{d-1}$]
+Theorem~\ref{thm:quartic} confines $\limsup_{d\to\infty}\gamma_{\SoS_4}^+(d)$ to the narrow interval $[1, 1.02153]$. Does $\lim_{d\to\infty}\gamma_{\SoS_4}^+(d) = 1$ (so that $\SoS_4$ is asymptotically exact on the continuous sphere even though it fails on Paley-$13$), or does there exist a nonlinear $O(\infty)$-invariant $\SoS_4$ pseudo-expectation with $a_1 \in (2/\pi, \beta_4^*]$ yielding a strict spherical gap in $(1, 1.02153]$?
+\end{problem}
+
+\begin{problem}[Worst-case finite PSD $\SoS_4$ gap and minimal $\SoS_6$ PSD gap]
+Among all finite PSD matrices $G \succeq 0$, can the Paley-$13$ lower bound $\SoS_4(G_q)/\OPT(G_q) \ge 649/595 > 1.09075$ (Theorem~\ref{thm:designs}(1)) be surpassed by higher-order conference matrices, non-tight equiangular frames, or association schemes? Furthermore, what is the smallest dimension $n$ for which a PSD matrix $G \succeq 0$ exhibits a strict degree-$6$ gap $\SoS_6(G) > \OPT(G)$?
+\end{problem}
+
+\begin{problem}[Degree-$6$ closure on Paley-$37$ and Paley-$41$ and exact $\OPT$ on $\mathrm{McLaughlin}_{275}$ $+S$]
+Lemma~\ref{lem:paley-mod32} proves $\OPT(C_{38}) = 218$ and $\OPT(C_{42}) = 258$, while Theorem~\ref{thm:etf-classification}(iii) shows $\SoS_4(C_{38}) = 38\sqrt{37}$ and $\SoS_4(C_{42}) = 42\sqrt{41}$. Does $\SoS_6$ close to exact $\OPT$ on $C_{38}$ and $C_{42}$ via affine-stabilizer reduction as in Proposition~\ref{prop:paley29-wedderburn}? In Class~II, does $\OPT(G_{\mathrm{McL}}) = 3{,}136$ on $\mathrm{McLaughlin}_{275}$ $+S$ (closing the gap between $3{,}136$ and the Conway-lifted bound $\SoS_4(G_{\mathrm{McL}}) \le 3{,}265.625$)?
+\end{problem}
+
+\begin{problem}[Exact $\SoS_4$ value on the $3$-design $U_{6,3}$]
+Theorem~\ref{thm:designs}(3) establishes $800 = \OPT(U_{6,3}) < 10{,}880/13 = \SDP+\Tri(U_{6,3})$. Does $\SoS_4(U_{6,3})$ collapse to $800$ as on Gosset $3_{21}$, or does the $80$-vector $3$-design retain a strict degree-$4$ gap?
+\end{problem}
+
+\paragraph{Verification and formalization note.}
+All proofs in this paper are presented in self-contained mathematical form. Accompanying exact-arithmetic scripts (implementing pivoted rational $LDL^\top$, fraction-free Bareiss elimination, $\mathcal{G}_{24}$ octad construction of $\mathrm{Conway}_{276}$, and exact big-integer Kronecker convolution for the $75$-polynomial $C_{30}$ certificate) and machine-checked Lean~4 formalizations of the ordered-ring Gerzon-bound ETF identities ($\mathrm{Gosset}_{28}$, $\mathrm{Conway}_{276}$) and core algebraic reductions are maintained alongside the manuscript to allow independent verification of the larger finite matrices.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AlonNaor2006}
+N.~Alon and A.~Naor,
+\emph{Approximating the cut-norm via Grothendieck's inequality},
+SIAM J.\ Comput.\ 35 (2006), no.~4, 787--803.
+
+\bibitem{AtkinsonHan2012}
+K.~Atkinson and W.~Han,
+\emph{Spherical Harmonics and Approximations on the Unit Sphere: An Introduction},
+Lecture Notes in Mathematics, vol.~2044, Springer, Heidelberg, 2012.
+
+\bibitem{BarakSteurer2014}
+B.~Barak and D.~Steurer,
+\emph{Sum-of-squares proofs and the quest toward optimal algorithms},
+in: \emph{Proceedings of the International Congress of Mathematicians (Seoul, 2014)}, Vol.~IV, pp.~509--533.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ 22 (1968), 565--578.
+
+\bibitem{BrietBuhrmanToner2011}
+J.~Bri\"et, H.~Buhrman, and B.~Toner,
+\emph{A generalized Grothendieck inequality and nonlocal correlations that require high entanglement},
+Comm.\ Math.\ Phys.\ 305 (2011), no.~3, 827--843.
+
+\bibitem{BOV2010}
+J.~Bri\"et, F.~M.~de Oliveira Filho, and F.~Vallentin,
+\emph{The positive semidefinite Grothendieck problem with rank constraint},
+in: \emph{Automata, Languages and Programming (ICALP 2010)}, Lecture Notes in Comput.\ Sci.\ 6198, Springer, 2010, pp.~31--42.
+
+\bibitem{BrouwerCohenNeumaier1989}
+A.~E.~Brouwer, A.~M.~Cohen, and A.~Neumaier,
+\emph{Distance-Regular Graphs},
+Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~18, Springer-Verlag, Berlin, 1989.
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups}, 3rd ed.,
+Grundlehren Math.\ Wiss.\ 290, Springer, New York, 1999.
+
+\bibitem{Delsarte1973}
+P.~Delsarte,
+\emph{An algebraic approach to the association schemes of coding theory},
+Philips Res.\ Rep.\ Suppl.\ 10 (1973), vi+97~pp.
+
+\bibitem{DezaLaurent1997}
+M.~M.~Deza and M.~Laurent,
+\emph{Geometry of Cuts and Metrics},
+Algorithms and Combinatorics, vol.~15, Springer, Berlin, 1997.
+
+\bibitem{Grothendieck1953}
+A.~Grothendieck,
+\emph{R\'esum\'e de la th\'eorie m\'etrique des produits tensoriels topologiques},
+Bol.\ Soc.\ Mat.\ S\~ao Paulo 8 (1953), 1--79.
+
+\bibitem{KhotNaor2012}
+S.~Khot and A.~Naor,
+\emph{Grothendieck-type inequalities in combinatorial optimization},
+Comm.\ Pure Appl.\ Math.\ 65 (2012), no.~7, 992--1035.
+
+\bibitem{Lasserre2001}
+J.~B.~Lasserre,
+\emph{Global optimization with polynomials and the problem of moments},
+SIAM J.\ Optim.\ 11 (2001), no.~3, 796--817.
+
+\bibitem{LaurentPoljak1995}
+M.~Laurent and S.~Poljak,
+\emph{On a positive semidefinite relaxation of the cut polytope},
+Linear Algebra Appl.\ 223/224 (1995), 439--461.
+
+\bibitem{Mueller1966}
+C.~M\"uller,
+\emph{Spherical Harmonics},
+Lecture Notes in Mathematics, vol.~17, Springer, Berlin, 1966.
+
+\bibitem{Nesterov1998}
+Y.~Nesterov,
+\emph{Semidefinite relaxation and nonconvex quadratic optimization},
+Optim.\ Methods Softw.\ 9 (1998), no.~1--3, 141--160.
+
+\bibitem{Parrilo2000}
+P.~A.~Parrilo,
+\emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization},
+Ph.D.\ thesis, California Institute of Technology, 2000.
+
+\bibitem{Pisier2012}
+G.~Pisier,
+\emph{Grothendieck's theorem, past and present},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) 49 (2012), no.~2, 237--323.
+
+\bibitem{Rietz1974}
+R.~E.~Rietz,
+\emph{A proof of the Grothendieck inequality},
+Israel J.\ Math.\ 19 (1974), 271--276.
+
+\bibitem{Schoenberg1942}
+I.~J.~Schoenberg,
+\emph{Positive definite functions on spheres},
+Duke Math.\ J.\ 9 (1942), 96--108.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials}, 4th ed.,
+Amer.\ Math.\ Soc.\ Colloq.\ Publ., vol.~23, Providence, RI, 1975.
+
+\bibitem{Weyl1939}
+H.~Weyl,
+\emph{The Classical Groups: Their Invariants and Representations},
+Princeton Univ.\ Press, Princeton, NJ, 1939.
+
+\end{thebibliography}
+
+\end{document}

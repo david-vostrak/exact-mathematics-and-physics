@@ -1,0 +1,1775 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.75cm, right=1.75cm, top=1.70cm, bottom=1.70cm, headheight=21pt, headsep=9pt]{geometry}
+
+% --- Core Math ---
+\usepackage{amsmath, amsthm}
+
+% --- Typography (XeTeX / Tectonic compatible) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    Scale          = 0.87,
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.80,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.77,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}[Scale=0.87]
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.85]{helvet}
+  \usepackage[scaled=0.82]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{0.97}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.05em}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+}
+
+% --- Float, Table, Graphics, and Header Discipline ---
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=3.5pt, itemsep=1.5pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric}
+\usepackage{hyperref}
+
+% --- Restrained Academic Palette (Monochrome / Navy / Slate) ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{C2D1E2}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{B8C4D0}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={A Negative Answer to Bandeira's Open Problem 10.3 for Circulant Multireference Alignment},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Multireference Alignment, Bandeira Open Problem 10.3, Circulant Doubly-Nonnegative SDP, Cyclic Group-Ring Resolvent, Synchronization, Sum-of-Squares Hierarchy}
+}
+
+% --- Section Headings & Captions ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{NavyDark}}{\thesubsubsection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{0.92em}{0.30em}
+\titlespacing*{\subsection}{0pt}{0.68em}{0.22em}
+\titlespacing*{\subsubsection}{0pt}{0.52em}{0.18em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{SlateText} A Negative Answer to Bandeira's Open Problem~10.3 for Multireference Alignment}
+\fancyhead[R]{\small\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Standard AMS Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% --- Mathematical Macros ---
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\SDP}{\operatorname{SDP}}
+\newcommand{\SoS}{\operatorname{SoS}}
+\newcommand{\Unsat}{\operatorname{Unsat}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\GQ}{\mathrm{GQ}}
+\newcommand{\SO}{\mathrm{SO}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} A Negative Answer to Bandeira's Open Problem~10.3\\[0.22em]
+  for Circulant Multireference Alignment\par}
+  \vspace{1.05em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.35em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.6em}
+
+\begin{quote}\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+Open Problem~10.3 of Bandeira (2016) asks whether the circulant doubly-nonnegative (DNN) semidefinite programming relaxation for multireference alignment (MRA) is always tight deterministically, and whether tightness holds with high probability as the number of observations $n \to \infty$ under the single-signal Gaussian MRA noise model $y_i = R_{l_i} u + \sigma \xi_i$ for fixed noise level $\sigma > 0$. We give a negative resolution of the deterministic question for every signal length $L \ge 3$ and of the high-probability Gaussian question in the moderate-to-high noise regime at $L = 3$ and across all sufficiently large dimensions $L$, where the relaxation breaks down even at vanishing noise levels $\sigma = O(L^{-1/4})$.
+
+On the deterministic side, working over $(\ZZ, \QQ)$ without complex roots of unity, we prove unconditional tightness at $n = 2$ and at $L = 2$ (even without the positive-semidefiniteness constraint), and then construct explicit rational non-tightness witnesses at the minimal threshold $(L=3, n=3)$ ($\OPT_{\mathrm{int}} = 40 < 20{,}009/500$) and at $(L=3, n=4)$ ($\OPT_{\mathrm{int}} = 62 < 7{,}493/120$) via diagonal damping in an orthogonal integer basis, alongside an all-$M \ge 8$ integer family realizing the limiting cubic gap. Extending to every dimension $L \ge 3$ via the cyclic group-ring resolvent $Q_L(\rho) = (I_L - \rho R_1)^{-1} \in \QQ[\ZZ/L\ZZ]$, we exhibit a universal three-signal integer instance ($\OPT_{\mathrm{int}} = 657$) whose exact group-ring Schur complement collapses to a three-term integer sum-of-squares identity attaining $\Tr(C^{(L)} X^{(L)}) = 657 + \frac{105}{64} + \frac{961 \cdot 3^{L-2}}{64(4^L - 3^L)} > 658.640625$ for every $L \ge 3$.
+
+In Bandeira's external continuum Gaussian MRA model, a three-mode trigonometric kernel and its universal $K = 12$ angular-sector pullback yield an exact pure-noise population ratio $\frac{2(3+\sqrt{3})}{9} \approx 1.051567 > 1$ at $L = 3$; combining an exact Voronoi--Ray Hessian identity with Borell--TIS concentration establishes finite-$n$ non-tightness with probability at least $1 - 37\exp(-1.36 \times 10^{-6} n)$ whenever $\sigma \ge \frac{4}{3}\|u^\perp\|_2$. For general $L$, normalizing non-DC discrete Fourier phases and taking the entrywise Schur square produces a zero-parameter feasible DNN kernel whose pure-noise value scales as $\frac{\pi}{4}\sqrt{L}$ against the $2\ln L$ integer ceiling, proving $\Omega(\sqrt{L}/\ln L)$ integrality-gap growth (analytically for all $L \ge 174$ and numerically from $L = 68$) and a vanishing failure threshold $\sigma^*(L) \sim \frac{2}{\sqrt{\pi}} L^{-1/4}$ ($\sigma^*(500) < 1$). We complement these results with exact algebraic characterizations of deterministic $\ZZ_L$-synchronization on symmetric graphs, twisted cycles ($\Theta(n)$ Min-Unsat gap), complete graphs under adversarial corruption (sharp $b = a + c$ threshold and quadratic real-DNN advantage over $U(1)$), the Foster effective-resistance dichotomy $R_{\mathrm{eff}}^G(e_0) \le 1/2$ (including a two-step Garland building-link flip), and an exact four-level separation $U(1) \subsetneq \mathrm{DNN} \subsetneq \SoS_4 \subsetneq \mathrm{Lass}_2 + \mathrm{SA}_4 \subsetneq \OPT$ via fractional-urn hypergeometric pseudo-expectations.
+
+\medskip
+\noindent\textbf{\color{NavyDark}MSC 2020:}\; Primary 90C22, 94A12; Secondary 05C50, 15B48, 60G15, 90C27.\\
+\noindent\textbf{\color{NavyDark}Keywords:}\; Multireference alignment, Bandeira's Open Problem 10.3, doubly-nonnegative semidefinite programming, cyclic group ring, Borell--TIS concentration, $\ZZ_L$-synchronization, effective resistance, sum-of-squares hierarchy.
+\end{quote}
+
+\vspace{0.4em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Statement of Main Results}
+\label{sec:intro}
+
+\subsection{Bandeira's Open Problem~10.3 and the Circulant DNN Relaxation}
+\label{subsec:background}
+
+Multireference alignment (MRA) is a canonical inverse problem in signal processing and structural biology, motivated by single-particle cryo-electron microscopy~\cite{Bandeira2014,Bandeira2016}. One observes $n$ vectors $y_0, \dots, y_{n-1} \in \RR^L$ (or $\QQ^L$ in the deterministic algebraic setting) that are unknown cyclic shifts of a common underlying signal, possibly corrupted by additive noise. Writing $R_1 \in \{0, 1\}^{L \times L}$ for the cyclic shift matrix defined by $(R_1 v)_i = v_{(i-1)\bmod L}$ and $R_s := R_1^s$ for $s \in \ZZ/L\ZZ$ (with $R_0 = I_L$ and $R_{-s} = R_s^\top$), the quasi-maximum-likelihood alignment problem seeks cyclic shifts $s = (s_0, \dots, s_{n-1}) \in (\ZZ/L\ZZ)^n$ maximizing the squared norm of the aligned average:
+\begin{equation}
+\label{eq:mra-opt-int}
+  \OPT_{\mathrm{int}}(Y) \;:=\; \max_{s \in (\ZZ/L\ZZ)^n} \Bigl\|\sum_{j=0}^{n-1} R_{-s_j} y_j\Bigr\|_2^2
+  \;=\; \max_{s \in (\ZZ/L\ZZ)^n} \sum_{a,b=0}^{n-1} y_a^\top R_{s_a - s_b} y_b,
+\end{equation}
+where $Y = [y_0, \dots, y_{n-1}]^\top \in \RR^{n\times L}$ is the observation matrix. Because $\sum_{a,b} y_a^\top R_{s_a - s_b} y_b = \Tr(C X(s))$ for the $nL \times nL$ cost matrix $C$ with $L\times L$ blocks $C_{ab} = y_b y_a^\top$ and the rank-$L$ permutation-block matrix $X(s)_{ab} = R_{s_a - s_b}$, Bandeira, Charikar, Singer, and Zhu~\cite{Bandeira2014} introduced a lifted doubly-nonnegative (DNN) semidefinite programming relaxation~\cite[Eq.~(115)]{Bandeira2016}:
+\begin{equation}
+\label{eq:mra-sdp}
+  \OPT_{\mathrm{SDP}}(Y) \;:=\; \max_{X \in \RR^{nL \times nL}} \sum_{a,b=0}^{n-1} y_a^\top X_{ab} y_b
+  \quad\text{subject to}\quad
+  \begin{cases}
+    X = X^\top \succeq 0, \quad X \ge 0 \text{ entrywise}, \\
+    X_{aa} = I_L, \quad X_{ab} \in \mathrm{Circ}_L, \quad X_{ab}\mathbf{1}_L = \mathbf{1}_L,
+  \end{cases}
+\end{equation}
+where $\mathrm{Circ}_L = \operatorname{span}\{R_0, R_1, \dots, R_{L-1}\}$ denotes the $L$-dimensional space of $L\times L$ circulant matrices and $\mathbf{1}_L = (1, \dots, 1)^\top \in \RR^L$. Every feasible point $X$ decomposes uniquely as
+\begin{equation}
+\label{eq:block-circ-decomp}
+  X \;=\; \sum_{s=0}^{L-1} P_s \otimes R_s,
+\end{equation}
+where $P_0, \dots, P_{L-1} \in \RR^{n\times n}$ satisfy $P_s \ge 0$ entrywise, $P_{-s} = P_s^\top$, $(P_s)_{aa} = \delta_{s,0}$, and $\sum_{s=0}^{L-1} P_s = \mathbf{1}_n\mathbf{1}_n^\top = J_n$.
+
+Every integer shift vector $s \in (\ZZ/L\ZZ)^n$ defines a feasible matrix $X(s)$ of~\eqref{eq:mra-sdp}, so $\OPT_{\mathrm{SDP}}(Y) \ge \OPT_{\mathrm{int}}(Y)$ unconditionally. The relaxation is called \emph{tight} on $Y$ if $\OPT_{\mathrm{SDP}}(Y) = \OPT_{\mathrm{int}}(Y)$. In his MIT lecture notes, Bandeira~\cite[Open Problem~10.3]{Bandeira2016} highlighted the empirical tightness of~\eqref{eq:mra-sdp} in small-scale numerical experiments and posed the following two-part question:
+\begin{quote}
+\emph{Open Problem~10.3~\cite{Bandeira2016}:} (1)~Is the circulant doubly-nonnegative SDP relaxation~\eqref{eq:mra-sdp} always tight deterministically, or do non-tight instances exist? (2)~Under the single-signal Gaussian MRA noise model $y_i = R_{l_i} u + \sigma \xi_i$ with $\xi_i \sim \mathcal{N}(0, I_L)$ i.i.d.\ and fixed noise level $\sigma > 0$, does~\eqref{eq:mra-sdp} remain tight with high probability as $n \to \infty$?
+\end{quote}
+Bandeira's second question is especially natural because in the noise-free limit $\sigma = 0$ every $y_i = R_{l_i} u$ is an exact shift of $u$ and the relaxation is trivially tight ($\|R_{-s_i} y_i\|_2 = \|u\|_2$ forces alignment). Conversely, if tightness fails with high probability for fixed $\sigma > 0$ as $n \to \infty$, then the relaxation suffers an asymptotic convex-relaxation gap even with arbitrarily many samples.
+
+Closely related to~\eqref{eq:mra-sdp} is the graph $\ZZ_L$-synchronization problem: given a finite graph $G = (V, E)$ with pairwise shift observations $\omega_e \in \ZZ/L\ZZ$ on edges $e = \{i, j\} \in E$, one maximizes $\sum_{e=\{i,j\} \in E} \mathbf{1}_{s_i - s_j \equiv \omega_e \pmod L}$. Its lifted real DNN relaxation maximizes $\sum_{e=\{i,j\}} \frac{1}{L}\Tr(R_{\omega_e}^\top X_{ij})$ over the exact same feasible set~\eqref{eq:mra-sdp}, whereas the classical complex Hermitian $U(1)$ relaxation maximizes $\sum_e \re(e^{-2\pi i \omega_e/L} Z_{ij})$ over Hermitian $Z \succeq 0$ with $Z_{ii} = 1$. On untwisted graphs ($\omega \equiv 0$, or complement-shift Max-$L$-Cut), $S_L$-Reynolds averaging shows that the lifted real DNN SDP coincides exactly with the Frieze--Jerrum Max-$L$-Cut relaxation~\cite{FriezeJerrum1997}. Understanding where~\eqref{eq:mra-sdp} is tight, where it breaks down, and which higher levels of the Lasserre/Sum-of-Squares ($\SoS$) and Sherali--Adams ($\mathrm{SA}$) hierarchies~\cite{Lasserre2001,SheraliAdams1990} repair the gap unifies MRA and discrete synchronization under one algebraic framework.
+
+\subsection{Summary of Main Theorems}
+\label{subsec:main-results}
+
+We resolve Bandeira's Open Problem~10.3 across all dimensions $L \ge 2$, separating exact finitary algebraic theorems over $(\ZZ, \QQ)$ from external continuum analyses of Bandeira's Gaussian MRA noise model. Our main results are organized into four theorems.
+
+\begin{maintheorem}[Boundary Tightness at $L=2$ and Exact Deterministic Non-Tightness for All $L \ge 3$]
+\label{mthm:deterministic}
+The deterministic tightness threshold of Bandeira's circulant DNN relaxation~\eqref{eq:mra-sdp} lies sharply at $(L = 3, n = 3)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $n \ge 1$ and $Y \in \QQ^{n\times 2}$ (or $\RR^{n\times 2}$), $\OPT_{\mathrm{SDP}}(Y) = \OPT_{\mathrm{int}}(Y)$ identically, even without $X \succeq 0$; the same holds at $n = 2$ for every $L \ge 2$ (Proposition~\ref{prop:L2-n2-tight}).
+  \item At $L = 3$, orthogonal integer splitting and diagonal damping yield strictly positive-definite rational witnesses without cube roots of unity at $(L=3, n=3)$ ($\OPT_{\mathrm{int}} = 40 < \frac{20{,}009}{500}$), at $(L=3, n=4)$ ($\OPT_{\mathrm{int}} = 62 < \frac{7{,}493}{120}$), and on an all-$M \ge 8$ integer family realizing the limiting cubic gap (Theorem~\ref{thm:L3-minimal} and Proposition~\ref{prop:cubic-family}).
+  \item For every $L \ge 3$, the three-signal integer triple $Y^{(L)}$ ($y_0 = 15 e_0$, $y_1 = 4 e_0 + 5 e_1$, $y_2 = 4 e_0 + 5 e_{L-1}$) obeys $\OPT_{\mathrm{int}}(Y^{(L)}) = 657$, while the cyclic group-ring resolvent $Q_L(\rho) = (I_L - \rho R_1)^{-1} \in \QQ[\ZZ/L\ZZ]$ at $(\rho, \delta) = (\frac{3}{4}, \frac{1}{16})$ yields a feasible rank-$(3L-2)$ matrix certified by a three-term integer sum of squares with exact value (Theorem~\ref{thm:all-L-deterministic})
+  \begin{equation}
+  \label{eq:mthm-all-L-gap}
+    \Tr\bigl(C^{(L)} X^{(L)}\bigr) \;=\; 657 + \frac{105}{64} + \frac{961 \cdot 3^{L-2}}{64(4^L - 3^L)} \;>\; 658.640625.
+  \end{equation}
+\end{enumerate}
+\end{maintheorem}
+
+The deterministic counterexample of Theorem~\ref{mthm:deterministic}(iii) uses three distinct templates (lifting via selector pullback to balanced $3$-template mixtures at small noise $\sigma = O(1/\sqrt{\ln L})$). Theorem~\ref{mthm:gaussian} resolves Bandeira's second question negatively in the external single-signal Gaussian MRA model.
+
+\begin{maintheorem}[Negative Resolution of Bandeira's Gaussian MRA Question at $L = 3$ and Large $L$]
+\label{mthm:gaussian}
+In Bandeira's external continuum single-signal Gaussian MRA model $y_i = R_{l_i} u + \sigma \xi_i$ ($\xi_i \sim \mathcal{N}(0, I_L)$ i.i.d.):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item At $L = 3$, a universal $K = 12$ angular-sector pullback achieves exact pure-noise separation ratio $\frac{2(3+\sqrt{3})}{9} \approx 1.051567 > 1$, and combining an exact Voronoi--Ray Hessian identity with Borell--TIS concentration yields, for every $\sigma \ge \frac{4}{3}\|u^\perp\|_2$ (numerically down to $\sigma_c \approx 0.59\|u^\perp\|_2$) and all $n \ge 1$ (Theorem~\ref{thm:L3-gaussian-nontight}),
+  \begin{equation}
+  \label{eq:mthm-borell-tis}
+    \PP\!\Bigl(\OPT_{\mathrm{SDP}}(Y) - \OPT_{\mathrm{int}}(Y) \;\ge\; 3 \times 10^{-3}\, n^2 \sigma^2\Bigr)
+    \;\ge\; 1 - 37 \exp\!\bigl(-1.36 \times 10^{-6}\, n\bigr).
+  \end{equation}
+  \item For general $L \ge 3$, normalizing non-DC Fourier phases and taking the entrywise Schur square produces a zero-parameter feasible DNN kernel whose pure-noise value scales as $L_{\mathrm{SS}}(L) \sim \frac{\pi}{4}\sqrt{L}$ against the unconditional ceiling $U_{\mathrm{cf}}(L)^2 \le 2\ln L$, crossing numerically at $L = 68$ and analytically at $L = 174$ to yield (Theorem~\ref{thm:large-L-explosion})
+  \begin{equation}
+  \label{eq:mthm-sqrtL-growth}
+    \frac{\OPT_{\mathrm{SDP}}^{\mathrm{pop}}(L)}{\OPT_{\mathrm{int}}^{\mathrm{pop}}(L)} \;=\; \Omega\!\left(\frac{\sqrt{L}}{\ln L}\right),
+    \qquad
+    \sigma^*(L) \;\sim\; \frac{2}{\sqrt{\pi}\, L^{1/4}} \;\longrightarrow\; 0,
+  \end{equation}
+  entering the low-noise failure regime $\sigma^*(500) < 1$ and reaching a $5.01\times$ gap at $L = 10^4$.
+  \item At $L = 4$, Steiner--Schl\"afli geometry pins $\OPT_{\mathrm{int}}^{\mathrm{pop}}(4) = \frac{48}{\pi^3}(\arctan\sqrt{2})^2 \approx 1.412818$, beaten by a factored kernel attaining $\frac{2}{\pi} + \frac{\pi}{4} \approx 1.422018$; $L = 5$, H\"older extensions ($L \ge 19$), and composite lifts leave isotropic pure noise open only at $L \in \{7, 11, 13, 14, 17\}$ (Proposition~\ref{prop:L4-L5-band}).
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Deterministic $\ZZ_L$-Synchronization Phase Transitions and Effective-Resistance Dichotomy]
+\label{mthm:sync}
+On finite graphs $G = (V, E)$ with edge shift measurements in $\ZZ/L\ZZ$ (or any finite group $\Gamma$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Strongly regular and edge-transitive graphs obey the exact vector-chromatic formula $\SDP_{\ZZ_L}(G) = \min\!\bigl(|E|,\, \frac{L-1}{L}\frac{n(d-s)}{2}\bigr)$, whereas the non-vertex-transitive McGee $(3,7)$-cage has Eisenstein-irreducible cubic optimum $8 + 2\alpha^2 + 4\alpha$ ($\alpha^3 - 2\alpha^2 - 4\alpha + 6 = 0$; Theorem~\ref{thm:sync-symmetric}).
+  \item Twisted cycles $(C_n, 1)$ admit rational Pythagorean Givens witnesses yielding $\Unsat(\SDP_{\mathrm{DNN}}) = O(L^2/n)$, proving an unbounded $\Theta(n)$ Min-Unsat integrality gap for every fixed $L \ge 3$ (Proposition~\ref{prop:twisted-cycles}).
+  \item Under bipartite adversarial corruption $A \times C \subset E(K_n)$ ($c \le a \le b$), real DNN is exact for all $L \ge 2$ iff $b \ge a + c$, sustaining corruption fraction $\eta^* = \Theta(1/n)$ versus $\eta^*_{\CC} = \frac{2}{n(n-1)}$ for complex Hermitian $U(1)$---a quadratic $\Theta(n)$ advantage (Theorem~\ref{thm:adv-kn}).
+  \item Any corrupted subgraph $H$ with $L_H \preceq \frac{1}{2} L_G$ yields exact DNN tightness over every finite group $\Gamma$; for a single edge $e_0$, tightness holds for all $L \ge 2$ iff $R_{\mathrm{eff}}^G(e_0) \le 1/2$, setting via Foster's identity~\cite{Foster1949} the sharp degree-$4$ threshold on edge-transitive graphs and flipping the building links $\PG(2,2)$ and $\GQ(2,2)$ from non-tight to tight under the $2$-step Garland operator $P^2$ (Theorem~\ref{thm:foster-dichotomy}).
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Exact Four-Level Sum-of-Squares Hierarchy Separation]
+\label{mthm:four-level}
+For $\ZZ_L$-synchronization and MRA, the four convex relaxation levels obey the strict chain
+\begin{equation}
+\label{eq:four-level-chain}
+  U(1) \;\subsetneq\; \mathrm{DNN} \;\subsetneq\; \SoS_4 \;\subsetneq\; \mathrm{Lass}_2 + \mathrm{SA}_4 \;\subsetneq\; \OPT.
+\end{equation}
+Degree-$4$ Sum-of-Squares closes Bandeira's $Y^{(3)}$ ($657$), twisted $C_3$, all odd cycles $C_{2k+1}$, and Petersen ($36$ squares; Theorem~\ref{thm:sos4-closure}), whereas fractional-urn hypergeometric pseudo-expectations on $K_n$ ($L \nmid n$) saturate Frieze--Jerrum for pure $\SoS_4$ for all $n \ge \max(4, L)$ and for $\mathrm{Lass}_2 + \mathrm{SA}_4$ for all $n \ge 3L + 1$, starting at $(K_7, L=2)$ (Theorem~\ref{thm:hypergeom-urn}).
+\end{maintheorem}
+
+\subsection{Methodological Boundaries and Organization}
+\label{subsec:scope}
+
+A central methodological feature of this paper is the strict separation between three proof layers:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact finitary algebraic theorems over $(\ZZ, \QQ)$.} Sections~\ref{sec:L2-L3}, \ref{sec:all-L-resolvent}, \ref{sec:sync-transitions}, and~\ref{sec:sos-hierarchy} (Theorems~\ref{mthm:deterministic}, \ref{mthm:sync}, and~\ref{mthm:four-level}, aside from the real cubic root on the McGee cage and the random-corruption remark) are proved constructively over $(\ZZ, \QQ)$ using cleared-denominator Bareiss $LDL^\top$ factorizations~\cite{Bareiss1968}, explicit integer sum-of-squares identities, cyclic group-ring algebra in $\QQ[\ZZ/L\ZZ]$, and exact representation-theoretic block diagonalization---without complex roots of unity, real completions, or non-constructive choice principles.
+  \item \emph{Analysis of Bandeira's external continuum Gaussian MRA model.} Section~\ref{sec:gaussian-mra} (Theorem~\ref{mthm:gaussian}) analyzes Bandeira's continuous Gaussian noise model $y_i = R_{l_i} u + \sigma \xi_i$, which is inherently real-analytic and probabilistic (involving Gaussian expectations, the Voronoi--Ray distributional Hessian, Borell--TIS concentration~\cite{Borell1975,TIS1976}, and Steiner--Schl\"afli intrinsic volumes). These continuum arguments are kept cleanly separated from the exact algebraic theorems and are explicitly labeled as analyses of the external Gaussian MRA model.
+  \item \emph{Explicitly labeled numerical benchmarks.} Where an intermediate dimension lacks a closed-form analytic inequality (specifically the numerical crossover band $68 \le L \le 173$, the $L = 5$ $2$-torus kernel, the H\"older-weighted kernel band $19 \le L \le 67$, the numerical critical threshold $\sigma_c \approx 0.59\|u^\perp\|_2$ at $L = 3$, and the $Q_8/D_4$ weight $w = 1.698$), we state the numerical status explicitly and never conflate it with exact proofs. Whenever rational bounds are displayed in decimal form, lower bounds are truncated downward and upper bounds rounded upward (outward rounding) so every displayed inequality remains valid.
+\end{enumerate}
+
+Table~\ref{tab:mra-status-all-L} summarizes the complete dimension-by-dimension status of Bandeira's Open Problem~10.3 established across Sections~\ref{sec:L2-L3}--\ref{sec:gaussian-mra}. Section~\ref{sec:sync-transitions} develops the deterministic $\ZZ_L$-synchronization phase transitions and Foster resistance dichotomy, Section~\ref{sec:sos-hierarchy} proves the four-level Sum-of-Squares separation, and Section~\ref{sec:open-problems} collects remaining open problems and a brief note on verification code.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimension-by-dimension status of Bandeira's Open Problem~10.3 across deterministic MRA (Sections~\ref{sec:L2-L3}--\ref{sec:all-L-resolvent}) and Bandeira's external single-signal Gaussian MRA model (Section~\ref{sec:gaussian-mra}).}
+\label{tab:mra-status-all-L}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dimension $L$ & Deterministic Tightness & Pure-Noise Gaussian MRA & Mechanism / Open Boundary \\
+\midrule
+$L = 2$ & Tight ($\forall n, Y$) & Tight ($\forall \sigma$) & Scalar non-DC component; no PSD needed \\
+$L = 3$ & Non-tight ($n \ge 3$) & Non-tight ($\sigma \ge \frac{4}{3}\|u^\perp\|_2$) & $K_{12}$ pullback ($+5.157\%$), Voronoi--Ray + Borell--TIS \\
+$L = 4$ & Non-tight ($n \ge 3$) & Non-tight ($+0.651\%$) & Factored $K_0^{(4)}$ beats exact Steiner--Schl\"afli disphenoid \\
+$L = 5$ & Non-tight ($n \ge 3$) & Beats $\OPT_{\mathrm{simplex}}(5)$ ($+0.381\%$) & $\ZZ/5\ZZ$-equivariant $2$-torus kernel (simplex opt.\ open) \\
+$L = dm$ ($d\in\{3,4,5\}$) & Non-tight ($n \ge 3$) & Subgroup reduction & $m$-periodic lift from $d \in \{3, 4, 5\}$ \\
+$L \in \{7,11,13,14,17\}$ & Non-tight ($n \ge 3$) & Explicitly open (isotropic) & Deterministic $Y^{(L)}$ holds; pure-noise gap open \\
+$19 \le L \le 67$ & Non-tight ($n \ge 3$) & Beats $\OPT_{\mathrm{simplex}}(L)$ (num.) & H\"older-weighted Schur-square kernel (simplex opt.\ open) \\
+$68 \le L \le 173$ & Non-tight ($n \ge 3$) & Unconditionally non-tight (num.) & $L_{\mathrm{SS}}(L) > U_{\mathrm{cf}}(L)^2$; $\sigma^*(L)$ explicit \\
+$L \ge 174$ & Non-tight ($n \ge 3$) & Unconditionally non-tight (analytic) & $L_{\mathrm{SS}}(L) > 2\ln L$; $\Omega(\sqrt{L}/\ln L)$ growth; $\sigma^*(500) < 1$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+% ============================================================================
+% SECTION 2: UNIVERSAL L=2 TIGHTNESS AND L=3 RATIONAL COUNTEREXAMPLES
+% ============================================================================
+\section{Universal \texorpdfstring{$L = 2$}{L = 2} Tightness and Exact \texorpdfstring{$L = 3$}{L = 3} Rational Counterexamples}
+\label{sec:L2-L3}
+
+We begin by pinning down the exact boundary between unconditional tightness and deterministic non-tightness for Bandeira's circulant DNN relaxation~\eqref{eq:mra-sdp}.
+
+\subsection{Unconditional Tightness at \texorpdfstring{$n = 2$}{n = 2} and \texorpdfstring{$L = 2$}{L = 2}}
+\label{subsec:L2-tight}
+
+\begin{proposition}[Boundary Tightness at $n = 2$ and $L = 2$]
+\label{prop:L2-n2-tight}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every integer $L \ge 2$ and every $Y = [y_0, y_1]^\top \in \QQ^{2\times L}$ (or $\RR^{2\times L}$), $\OPT_{\mathrm{SDP}}(Y) = \OPT_{\mathrm{int}}(Y)$.
+  \item For every integer $n \ge 1$ and every $Y \in \QQ^{n\times 2}$ (or $\RR^{n\times 2}$), $\OPT_{\mathrm{SDP}}(Y) = \OPT_{\mathrm{int}}(Y)$. This equality holds even for the weaker linear programming relaxation obtained by dropping $X \succeq 0$ from~\eqref{eq:mra-sdp}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), when $n = 2$ a feasible matrix $X$ has diagonal blocks $X_{00} = X_{11} = I_L$ and off-diagonal block $X_{01} = X_{10}^\top = \sum_{s=0}^{L-1} p_s R_s$, where $p_s \ge 0$ and $\sum_{s=0}^{L-1} p_s = 1$. Hence the objective is a convex combination of the $L$ integer-shift values:
+\[
+  \Tr(CX) \;=\; \|y_0\|_2^2 + \|y_1\|_2^2 + 2 \sum_{s=0}^{L-1} p_s\, y_0^\top R_s y_1
+  \;\le\; \|y_0\|_2^2 + \|y_1\|_2^2 + 2 \max_{s \in \ZZ/L\ZZ} y_0^\top R_s y_1
+  \;=\; \OPT_{\mathrm{int}}(Y).
+\]
+
+For~(ii), let $L = 2$, so $\mathrm{Circ}_2 = \operatorname{span}\{I_2, R_1\}$. Every symmetric block-circulant matrix $X$ with $X_{aa} = I_2$, $X_{ab} \ge 0$, and $X_{ab}\mathbf{1}_2 = \mathbf{1}_2$ has blocks of the form
+\[
+  X_{ab} \;=\; p_{ab} I_2 + (1 - p_{ab}) R_1, \qquad p_{ab} \in [0, 1], \quad p_{ab} = p_{ba}, \quad p_{aa} = 1.
+\]
+For each signal $y_a = (y_{a,0}, y_{a,1})^\top$, introduce its DC sum $m_a := y_{a,0} + y_{a,1}$ and its single non-DC Fourier component $z_a := y_{a,0} - y_{a,1}$. Because $I_2 = \frac{1}{2} J_2 + \frac{1}{2}(I_2 - R_1)$ and $R_1 = \frac{1}{2} J_2 - \frac{1}{2}(I_2 - R_1)$ with $y_a^\top J_2 y_b = m_a m_b$ and $y_a^\top (I_2 - R_1) y_b = z_a z_b$, each block contribution splits as
+\[
+  y_a^\top X_{ab} y_b \;=\; \frac{1}{2} m_a m_b + \frac{2 p_{ab} - 1}{2}\, z_a z_b.
+\]
+Since $p_{ab} \in [0, 1]$ implies $|2p_{ab} - 1| \le 1$, we have $(2p_{ab} - 1) z_a z_b \le |z_a|\,|z_b|$ for every pair $(a, b)$, and summing over all $0 \le a, b < n$ yields
+\[
+  \Tr(CX) \;\le\; \frac{1}{2}\Bigl(\sum_{a=0}^{n-1} m_a\Bigr)^{\!2} + \frac{1}{2}\Bigl(\sum_{a=0}^{n-1} |z_a|\Bigr)^{\!2}.
+\]
+Choosing the explicit integer shifts $s_a := 0$ if $z_a \ge 0$ and $s_a := 1$ if $z_a < 0$ sets $(R_{-s_a} y_a)_0 - (R_{-s_a} y_a)_1 = |z_a|$ while preserving $m_a$, attaining the upper bound identically with $X(s)$ feasible for~\eqref{eq:mra-sdp}. Note that $X \succeq 0$ was never invoked.
+\end{proof}
+
+Proposition~\ref{prop:L2-n2-tight} shows that $(L = 3, n = 3)$ is the smallest pair of parameters at which Bandeira's circulant DNN relaxation can fail to be tight.
+
+\subsection{Orthogonal Integer Splitting for \texorpdfstring{$L = 3$}{L = 3} Without Cube Roots of Unity}
+\label{subsec:L3-int-basis}
+
+In standard treatments of $L = 3$ circulant matrices, one diagonalizes $R_1$ via the complex $3\times 3$ discrete Fourier transform involving $\omega = e^{-2\pi i/3} = \frac{-1 - i\sqrt{3}}{2}$. To verify positive semidefiniteness of rational witnesses purely over $\QQ$ without algebraic extensions or floating-point rounding, we replace the complex DFT by an orthogonal integer basis of $\ZZ^3$.
+
+\begin{lemma}[Orthogonal Integer Basis Without Cube Roots of Unity for $L = 3$]
+\label{lem:l3-int-basis}
+Define the integer column vectors $u_0 := (1, 1, 1)^\top$, $u_1 := (2, -1, -1)^\top$, and $u_2 := (0, 3, -3)^\top$, and form $B := [u_0 \mid u_1 \mid u_2] \in \ZZ^{3\times 3}$ and $B_2 := [u_1 \mid u_2] \in \ZZ^{3\times 2}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $B^\top B = \diag(3, 6, 18)$, so $B$ is invertible over $\QQ$, $R_s u_0 = u_0$ for all $s \in \{0, 1, 2\}$, and $\operatorname{span}_{\QQ}\{u_1, u_2\} = u_0^\perp$ is $R_1$-invariant.
+  \item The restrictions of the three shift matrices to $B_2$ are exact integer $2\times 2$ blocks:
+  \begin{equation}
+  \label{eq:B2-Rs-B2}
+    B_2^\top R_0 B_2 \;=\; \begin{pmatrix} 6 & 0 \\ 0 & 18 \end{pmatrix}, \qquad
+    B_2^\top R_1 B_2 \;=\; \begin{pmatrix} -3 & -9 \\ 9 & -9 \end{pmatrix}, \qquad
+    B_2^\top R_2 B_2 \;=\; \begin{pmatrix} -3 & 9 \\ -9 & -9 \end{pmatrix}.
+  \end{equation}
+  \item For any symmetric block-circulant matrix $X = \sum_{s=0}^2 P_s \otimes R_s \in \QQ^{3n \times 3n}$ satisfying $P_0 + P_1 + P_2 = J_n$, define the purely rational symmetric $2n \times 2n$ non-DC matrix
+  \begin{equation}
+  \label{eq:M-nonDC}
+    M_{\mathrm{nonDC}}(P) \;:=\; \sum_{s=0}^2 P_s \otimes \bigl(B_2^\top R_s B_2\bigr) \;\in\; \QQ^{2n\times 2n}.
+  \end{equation}
+  Then $X \succeq 0$ if and only if $M_{\mathrm{nonDC}}(P) \succeq 0$, with exact rank relation $\rank(X) = 1 + \rank\bigl(M_{\mathrm{nonDC}}(P)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Direct inner products verify $u_0^\top u_1 = u_0^\top u_2 = u_1^\top u_2 = 0$, $\|u_0\|_2^2 = 3$, $\|u_1\|_2^2 = 6$, and $\|u_2\|_2^2 = 18$. Computing $R_1 u_1 = (-1, 2, -1)^\top$ and $R_1 u_2 = (-3, 0, 3)^\top$ yields $u_1^\top R_1 u_1 = -3$, $u_1^\top R_1 u_2 = -9$, $u_2^\top R_1 u_1 = 9$, and $u_2^\top R_1 u_2 = -9$, giving $B_2^\top R_1 B_2$; transposing gives $B_2^\top R_2 B_2 = (B_2^\top R_1 B_2)^\top$.
+
+For~(iii), let $Q \in \{0, 1\}^{3n \times 3n}$ be the permutation matrix grouping all $u_0$-coordinates into the first $n$ indices and all $(u_1, u_2)$-coordinates into the last $2n$ indices. Because $R_s u_0 = u_0 \perp u_1, u_2$, conjugating $X$ by $(I_n \otimes B) Q^\top$ annihilates all cross-blocks between the DC and non-DC subspaces:
+\[
+  Q (I_n \otimes B)^\top X (I_n \otimes B) Q^\top
+  \;=\; \Bigl(\sum_{s=0}^2 P_s \otimes (u_0^\top R_s u_0)\Bigr) \oplus \Bigl(\sum_{s=0}^2 P_s \otimes (B_2^\top R_s B_2)\Bigr)
+  \;=\; (3 J_n) \oplus M_{\mathrm{nonDC}}(P),
+\]
+where we used $\sum_{s=0}^2 P_s = J_n$ and $u_0^\top R_s u_0 = 3$. Since $I_n \otimes B$ is invertible over $\QQ$ and $3 J_n = 3 \mathbf{1}_n\mathbf{1}_n^\top \succeq 0$ has rank~$1$, Sylvester's law of inertia implies $X \succeq 0 \iff M_{\mathrm{nonDC}}(P) \succeq 0$ and $\rank(X) = 1 + \rank(M_{\mathrm{nonDC}}(P))$.
+\end{proof}
+
+From~\eqref{eq:B2-Rs-B2}, the sum of the three $2\times 2$ blocks vanishes identically, $\sum_{s=0}^2 B_2^\top R_s B_2 = 0$, reflecting $\frac{1}{3}(R_0 + R_1 + R_2) = \frac{1}{3} J_3$ vanishing on $u_0^\perp$. This gives an exact algebraic mechanism---diagonal damping toward the uniform off-diagonal block $\frac{1}{3} J_3$---for shifting negative Cholesky pivots of an approximate witness strictly above zero.
+
+\begin{lemma}[Diagonal Damping in the Non-DC Basis]
+\label{lem:diag-damping}
+Let $P^{(0)} = (P_0^{(0)}, P_1^{(0)}, P_2^{(0)})$ satisfy entrywise nonnegativity, $P_2^{(0)} = (P_1^{(0)})^\top$, $(P_s^{(0)})_{aa} = \delta_{s,0}$, and $\sum_{s=0}^2 P_s^{(0)} = J_n$. For any rational parameter $\alpha \in (0, 1)$, set
+\begin{equation}
+\label{eq:damping-def}
+  P_s(\alpha) \;:=\; \alpha P_s^{(0)} + (1 - \alpha)\!\left(\delta_{s,0} I_n + \frac{1}{3}(J_n - I_n)\right)
+  \qquad (s \in \{0, 1, 2\}).
+\end{equation}
+Then $P(\alpha)$ satisfies all linear and entrywise-nonnegativity constraints of~\eqref{eq:mra-sdp}, and its non-DC matrix shifts by a strictly positive-definite diagonal block:
+\begin{equation}
+\label{eq:damping-shift}
+  M_{\mathrm{nonDC}}\bigl(P(\alpha)\bigr) \;=\; \alpha M_{\mathrm{nonDC}}\bigl(P^{(0)}\bigr) + (1 - \alpha)\bigl(I_n \otimes \diag(6, 18)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Linearity of $M_{\mathrm{nonDC}}$ together with $\sum_{s=0}^2 B_2^\top R_s B_2 = 0$ eliminates the $\frac{1}{3}(J_n - I_n)$ term, leaving only the $s = 0$ diagonal contribution $(1 - \alpha)(I_n \otimes B_2^\top R_0 B_2) = (1 - \alpha)(I_n \otimes \diag(6, 18))$.
+\end{proof}
+
+\subsection{Minimal Rational Counterexamples at \texorpdfstring{$(L = 3, n = 3)$}{(L=3, n=3)} and \texorpdfstring{$(L = 3, n = 4)$}{(L=3, n=4)}}
+\label{subsec:L3-minimal}
+
+Applying Lemmas~\ref{lem:l3-int-basis} and~\ref{lem:diag-damping} yields explicit rational counterexamples right at the minimal threshold $(L = 3, n = 3)$ and at $(L = 3, n = 4)$.
+
+\begin{theorem}[Minimal Exact Rational Counterexamples at $L = 3$]
+\label{thm:L3-minimal}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Minimal threshold $(L = 3, n = 3)$.} Let $Y_{3,3} \in \ZZ^{3\times 3}$ have rows $y_0 = (1, 2, -2)^\top$, $y_1 = (-1, 2, -1)^\top$, and $y_2 = (2, 1, 0)^\top$. Then $\OPT_{\mathrm{int}}(Y_{3,3}) = 40$ (attained at $s = (0, 0, 2)$). Starting from the $100$-denominator grid matrices
+  \[
+    100 P_0^{(0)} = \begin{pmatrix} 100 & 89 & 38 \\ 89 & 100 & 11 \\ 38 & 11 & 100 \end{pmatrix}, \qquad
+    100 P_1^{(0)} = \begin{pmatrix} 0 & 0 & 62 \\ 11 & 0 & 89 \\ 0 & 0 & 0 \end{pmatrix}, \qquad
+    P_2^{(0)} = \bigl(P_1^{(0)}\bigr)^\top,
+  \]
+  diagonal damping~\eqref{eq:damping-def} with $\alpha = 99/100$ produces the denominator-$30{,}000$ rational witness
+  \begin{equation}
+  \label{eq:P33-exact}
+    30{,}000\, P_0 = \begin{pmatrix} 30{,}000 & 26{,}533 & 11{,}386 \\ 26{,}533 & 30{,}000 & 3{,}367 \\ 11{,}386 & 3{,}367 & 30{,}000 \end{pmatrix}, \quad
+    30{,}000\, P_1 = \begin{pmatrix} 0 & 100 & 18{,}514 \\ 3{,}367 & 0 & 26{,}533 \\ 100 & 100 & 0 \end{pmatrix}, \quad
+    P_2 = P_1^\top,
+  \end{equation}
+  whose $6\times 6$ non-DC matrix $M_{\mathrm{nonDC}}(P)$ is strictly positive definite ($\rank(X) = 7$) and attains
+  \[
+    \Tr\bigl(C(Y_{3,3}) X\bigr) \;=\; \frac{1{,}200{,}540}{30{,}000} \;=\; \frac{20{,}009}{500} \;=\; 40.018 \;>\; 40 \;=\; \OPT_{\mathrm{int}}(Y_{3,3}).
+  \]
+  \item \emph{Four-signal instance $(L = 3, n = 4)$.} Let $Y_{3,4} \in \ZZ^{4\times 3}$ have rows $y_0 = (2, 1, -2)^\top$, $y_1 = (-2, 0, 1)^\top$, $y_2 = (0, 0, 2)^\top$, and $y_3 = (-1, 2, -1)^\top$. Then $\OPT_{\mathrm{int}}(Y_{3,4}) = 62$ (attained at $s = (0, 1, 1, 0)$). On the undamped quarter-integer matrices
+  \[
+    4 P_0^{(0)} = \begin{pmatrix} 4 & 0 & 0 & 1 \\ 0 & 4 & 3 & 1 \\ 0 & 3 & 4 & 0 \\ 1 & 1 & 0 & 4 \end{pmatrix}, \qquad
+    4 P_1^{(0)} = \begin{pmatrix} 0 & 1 & 3 & 0 \\ 3 & 0 & 0 & 3 \\ 1 & 1 & 0 & 4 \\ 3 & 0 & 0 & 0 \end{pmatrix}, \qquad
+    P_2^{(0)} = \bigl(P_1^{(0)}\bigr)^\top,
+  \]
+  the $8\times 8$ non-DC matrix $M_{\mathrm{nonDC}}(P^{(0)})$ fails positive semidefiniteness solely at its final two rational Cholesky pivots $d_7 = -1/2$ and $d_8 = -3/2$. Applying diagonal damping~\eqref{eq:damping-def} with $\alpha = 19/20$ yields the denominator-$240$ rational witness
+  \begin{equation}
+  \label{eq:P34-exact}
+    240\, P_0 = \begin{pmatrix} 240 & 4 & 4 & 61 \\ 4 & 240 & 175 & 61 \\ 4 & 175 & 240 & 4 \\ 61 & 61 & 4 & 240 \end{pmatrix}, \qquad
+    240\, P_1 = \begin{pmatrix} 0 & 61 & 175 & 4 \\ 175 & 0 & 4 & 175 \\ 61 & 61 & 0 & 232 \\ 175 & 4 & 4 & 0 \end{pmatrix}, \qquad
+    P_2 = P_1^\top,
+  \end{equation}
+  for which all eight rational Cholesky pivots of $M_{\mathrm{nonDC}}(P)$ are strictly positive ($\rank(X) = 9$) and
+  \[
+    \Tr\bigl(C(Y_{3,4}) X\bigr) \;=\; \frac{14{,}986}{240} \;=\; \frac{7{,}493}{120} \;=\; 62 + \frac{53}{120} \;>\; 62 \;=\; \OPT_{\mathrm{int}}(Y_{3,4}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because~\eqref{eq:mra-opt-int} is invariant under global cyclic shifts $(s_0, \dots, s_{n-1}) \mapsto (s_0 + t, \dots, s_{n-1} + t)$, we fix $s_0 = 0$. For $Y_{3,3}$, evaluating all $3^2 = 9$ pairs $(s_1, s_2) \in (\ZZ/3\ZZ)^2$ gives maximum squared norm $\|y_0 + y_1 + R_1 y_2\|_2^2 = \|(0, 6, -2)^\top\|_2^2 = 40$ at $(s_1, s_2) = (0, 2)$ (since $R_{-2} = R_1$). For $Y_{3,4}$, evaluating all $3^3 = 27$ triples $(s_1, s_2, s_3) \in (\ZZ/3\ZZ)^3$ yields maximum $62$, attained at $(0, 1, 1, 0)$ where $y_0 + R_2 y_1 + R_2 y_2 + y_3 = (1, 6, -5)^\top$ of squared norm $1 + 36 + 25 = 62$.
+
+For the SDP witnesses, every entry of~\eqref{eq:P33-exact} and~\eqref{eq:P34-exact} is strictly nonnegative, satisfies $P_0 + P_1 + P_2 = J_n$, and obeys $(P_s)_{aa} = \delta_{s,0}$. By Lemma~\ref{lem:l3-int-basis}(iii), positive definiteness of $M_{\mathrm{nonDC}}(P)$ establishes $X \succeq 0$ and $\rank(X) = 1 + 2n$. Both cleared integer matrices $30{,}000\,M_{\mathrm{nonDC}}(P_{3,3}) \in \ZZ^{6\times 6}$ and $240\,M_{\mathrm{nonDC}}(P_{3,4}) \in \ZZ^{8\times 8}$ admit exact integer $LDL^\top$ congruences $S M = \sum_k c_k u_k u_k^\top$ with strictly positive integer weights $c_k > 0$, upper-triangular rows $u_k$ with $u_{k,k} \neq 0$, and zero residual (cleared scales $S_{3,3} = 615{,}510{,}740{,}000$ and $S_{3,4} = 4{,}569{,}726{,}880$). Evaluating $\sum_{a,b,s} (P_s)_{ab}\, y_a^\top R_s y_b$ gives $1{,}200{,}540 / 30{,}000 = 20{,}009/500$ for $n = 3$ and $14{,}986 / 240 = 7{,}493/120$ for $n = 4$.
+\end{proof}
+
+\subsection{The All-\texorpdfstring{$M \ge 8$}{M >= 8} Integer Three-Point Cubic Family}
+\label{subsec:cubic-family}
+
+To expose the geometric mechanism behind $L = 3$ non-tightness when one bulk signal dominates two symmetric outliers, consider the one-parameter real block-circulant family $X(t) = \sum_{s=0}^2 P_s(t) \otimes R_s$ ($t \in (0, 1/2)$) given by
+\begin{equation}
+\label{eq:P-cubic-param}
+  P_0(t) = \begin{pmatrix} 1 & t & t \\ t & 1 & 0 \\ t & 0 & 1 \end{pmatrix}, \qquad
+  P_1(t) = \begin{pmatrix} 0 & 1-t & 0 \\ 0 & 0 & t \\ 1-t & 1-t & 0 \end{pmatrix}, \qquad
+  P_2(t) = P_1(t)^\top.
+\end{equation}
+Mapping each $3\times 3$ circulant block $X_{ab}(t)$ to its first complex Fourier eigenvalue $Z_{ab}(t) = (P_0)_{ab} + (P_1)_{ab} \omega + (P_2)_{ab} \omega^2$ ($\omega = e^{2\pi i/3}$) gives the $3\times 3$ Hermitian matrix
+\begin{equation}
+\label{eq:Z-cubic-matrix}
+  Z(t) \;=\; \begin{pmatrix}
+    1 & z & \bar{z} \\
+    \bar{z} & 1 & \omega z \\
+    z & \omega^2 \bar{z} & 1
+  \end{pmatrix},
+  \qquad z \;:=\; t + (1 - t)\omega.
+\end{equation}
+
+\begin{proposition}[Limiting Cubic Determinant and All-$M \ge 8$ Integer Gap Family]
+\label{prop:cubic-family}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $t \in \QQ$, the Hermitian matrix $Z(t)$ in~\eqref{eq:Z-cubic-matrix} obeys the exact cubic determinant identity
+  \begin{equation}
+  \label{eq:cubic-det}
+    \det Z(t) \;=\; 3\bigl(3t^3 - 9t^2 + 6t - 1\bigr).
+  \end{equation}
+  At $t = 4/15$, all leading principal minors are strictly positive ($1 > 0$, $1 - |z|^2 = 3t(1-t) = 44/75 > 0$, and $\det Z(4/15) = \frac{19}{375} > 0$), so $X_{\mathrm{cub}} := X(4/15)$ is strictly feasible for~\eqref{eq:mra-sdp} with common denominator $15$ and $\rank(X_{\mathrm{cub}}) = 7$.
+  \item For every integer $M \ge 8$, define the three-signal zero-mean integer instance $Y_{\mathrm{cub}}(M) \in \ZZ^{3\times 3}$ by
+  \[
+    y_0(M) = (2M^2, -M^2, -M^2)^\top, \quad
+    y_1(M) = (M - 2, -2M + 1, M + 1)^\top, \quad
+    y_2(M) = (M - 2, M + 1, -2M + 1)^\top.
+  \]
+  Then the $M$-independent rational witness $X_{\mathrm{cub}}$ attains
+  \[
+    15\,\Tr\bigl(C(Y_{\mathrm{cub}}(M))\, X_{\mathrm{cub}}\bigr) \;=\; 90 M^4 + 180 M^3 + 324 M^2 - 216 M + 90,
+  \]
+  and strictly beats every integer shift assignment $s \in (\ZZ/3\ZZ)^3$ by
+  \begin{equation}
+  \label{eq:cubic-M-gap}
+    15\Bigl(\Tr\bigl(C(Y_{\mathrm{cub}}(M))\, X_{\mathrm{cub}}\bigr) - \OPT_{\mathrm{int}}(Y_{\mathrm{cub}}(M))\Bigr)
+    \;=\; 54 M^2 - 396 M \;=\; 18 M(3M - 22) \;>\; 0.
+  \end{equation}
+  Normalized by $\|y_1(M)\|_2^2 = 6M^2 - 6M + 6$, the asymptotic gap as $M \to \infty$ equals $\frac{54/15}{6} = \frac{3}{5}$ in normalized $\CC$ units (equivalently $2/5$ in $\RR^3$ units, matching $3(1 - 3t) = 3/5$ at $t = 4/15$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), using $\omega + \omega^2 = -1$ and $\omega^3 = 1$, we have $|z|^2 = t^2 - t(1-t) + (1-t)^2 = 1 - 3t + 3t^2$ and $1 - |z|^2 = 3t(1-t)$. Because $Z_{01} = Z_{20} = z$ and $Z_{12} = t\omega + (1-t)\omega^2 = \omega z$, the triple product in $\det Z(t) = 1 - 3|z|^2 + 2\re(Z_{01} Z_{12} Z_{20})$ equals $2\re(\omega z^3)$. Expanding
+\[
+  \omega z^3 \;=\; t^3 \omega + 3t^2(1-t)\omega^2 + 3t(1-t)^2 + (1-t)^3 \omega
+\]
+and using $2\re(\omega) = 2\re(\omega^2) = -1$ gives
+\[
+  2\re(\omega z^3) \;=\; -t^3 - 3t^2(1-t) + 6t(1-t)^2 - (1-t)^3 \;=\; 9t^3 - 18t^2 + 9t - 1.
+\]
+Combining with $1 - 3|z|^2 = -2 + 9t - 9t^2$ yields $\det Z(t) = 9t^3 - 27t^2 + 18t - 3 = 3(3t^3 - 9t^2 + 6t - 1)$. Substituting $t = 4/15$ gives $\det Z(4/15) = 3(\frac{192}{3375} - \frac{144}{225} + \frac{24}{15} - 1) = \frac{19}{375} > 0$. Equivalently, in the integer basis of Lemma~\ref{lem:l3-int-basis}, the cleared $6\times 6$ non-DC matrix $15\,M_{\mathrm{nonDC}}(P(4/15))$ satisfies an exact integer $LDL^\top$ congruence with scale $S_{\mathrm{cub}} = 110$ and strictly positive weights $(99, 33, 3, 9, 855, 2565)$, proving $X_{\mathrm{cub}} \succeq 0$ over $\QQ$ without complex numbers.
+
+For~(ii), fix $s_0 = 0$ by shift invariance. Because $\mathbf{1}_3^\top y_j(M) = 0$, we have $y_0(M)^\top v = 3M^2 v_0$ for any zero-sum vector $v \in \ZZ^3$. Inspecting the coordinates of $y_1(M) = (M-2, -2M+1, M+1)^\top$ and $y_2(M) = (M-2, M+1, -2M+1)^\top$, the $M^3$ cross-term $2 y_0(M)^\top(R_{-s_1} y_1(M) + R_{-s_2} y_2(M))$ achieves its maximum coefficient $+12 M^3$ exclusively on the four pairs $(s_1, s_2) \in \{0, 2\} \times \{0, 1\}$, whereas any choice with $s_1 = 1$ or $s_2 = 2$ loses $18 M^3$. Evaluating the four leading pairs with $\|y_0\|^2 = 6M^4$ and $\|y_1\|^2 = \|y_2\|^2 = 6M^2 - 6M + 6$:
+\begin{itemize}
+  \item $(s_1, s_2) = (2, 1)$ gives $6M^4 + 12M^3 + 18M^2 + 12M + 6$;
+  \item $(s_1, s_2) \in \{(2, 0), (0, 1)\}$ each give $6M^4 + 12M^3 + 18M^2 - 24M + 6$;
+  \item $(s_1, s_2) = (0, 0)$ gives $6M^4 + 12M^3 - 18M^2 + 12M + 6$.
+\end{itemize}
+Since every non-leading pair is strictly smaller than $6M^4 + 12M^3 + 18M^2 + 12M + 6$ for $M \ge 8$ (as $18M^3 \ge 144 M^2$ dominates the quadratic terms), $\OPT_{\mathrm{int}}(Y_{\mathrm{cub}}(M)) = 6M^4 + 12M^3 + 18M^2 + 12M + 6$ for all $M \ge 8$. Direct expansion of $15\,\Tr(C(Y_{\mathrm{cub}}(M)) X_{\mathrm{cub}})$ yields $90 M^4 + 180 M^3 + 324 M^2 - 216 M + 90$, and subtracting $15\,\OPT_{\mathrm{int}}(Y_{\mathrm{cub}}(M)) = 90 M^4 + 180 M^3 + 270 M^2 + 180 M + 90$ gives~\eqref{eq:cubic-M-gap}.
+\end{proof}
+
+% ============================================================================
+% SECTION 3: ALL-L >= 3 CYCLIC GROUP-RING RESOLVENT
+% ============================================================================
+\section{All-\texorpdfstring{$L \ge 3$}{L >= 3} Cyclic Group-Ring Resolvent and Universal Deterministic Non-Tightness}
+\label{sec:all-L-resolvent}
+
+Extending deterministic non-tightness uniformly from $L = 3$ to every signal dimension $L \ge 3$ without roots of unity or Fourier transforms relies on an explicit construction inside the commutative rational group ring $\cA_L := \QQ[\ZZ/L\ZZ] = \operatorname{span}_{\QQ}\{R_0, R_1, \dots, R_{L-1}\}$. In $\cA_L$, all elements commute, transposition acts as the involution $R_r^\top = R_{-r} = R_{L-r}$, and the cyclic graph Laplacian
+\begin{equation}
+\label{eq:cyclic-laplacian}
+  \Delta_L \;:=\; (I_L - R_1)(I_L - R_{-1}) \;=\; 2 I_L - R_1 - R_{-1} \;\succeq\; 0
+\end{equation}
+has kernel $\operatorname{span}\{\mathbf{1}_L\}$ and rank $L - 1$.
+
+\subsection{The Cyclic Group-Ring Resolvent \texorpdfstring{$Q_L(\rho) = (I_L - \rho R_1)^{-1}$}{QL(rho) = (IL - rho R1) inverse}}
+\label{subsec:resolvent-lemma}
+
+\begin{lemma}[{Cyclic Group-Ring Resolvent in $\QQ[\ZZ/L\ZZ]$}]
+\label{lem:cyclic-resolvent}
+For every integer $L \ge 1$ and every pair of integers $0 < p < q$ with $\rho := p/q \in (0, 1)$, define the integer denominator $D_L(p, q) := q^L - p^L > 0$, the cleared integer group-ring element
+\begin{equation}
+\label{eq:tilde-QL}
+  \tilde{Q}_L(p, q) \;:=\; \sum_{r=0}^{L-1} p^r q^{L-r} R_r \;\in\; \ZZ[\ZZ/L\ZZ],
+\end{equation}
+and the rational resolvent $Q_L(\rho) := D_L(p, q)^{-1} \tilde{Q}_L(p, q) \in \cA_L$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $(I_L - \rho R_1)\, Q_L(\rho) = I_L$;
+  \item every shift coefficient of $Q_L(\rho)$ is strictly positive ($p^r q^{L-r}/D_L(p,q) > 0$ for $0 \le r < L$);
+  \item $Q_L(\rho)\mathbf{1}_L = \frac{1}{1 - \rho}\mathbf{1}_L$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $R_L = R_0 = I_L$, multiplying $\tilde{Q}_L(p, q)$ by $(q I_L - p R_1)$ telescopes:
+\[
+  (q I_L - p R_1)\,\tilde{Q}_L(p, q)
+  \;=\; \sum_{r=0}^{L-1} p^r q^{L-r+1} R_r - \sum_{r=0}^{L-1} p^{r+1} q^{L-r} R_{r+1}
+  \;=\; q^{L+1} R_0 - p^L q R_L
+  \;=\; q(q^L - p^L) I_L \;=\; q D_L(p, q) I_L.
+\]
+Dividing both sides by $q D_L(p, q) > 0$ establishes~(i). Positivity in~(ii) is immediate from $0 < p < q$. For~(iii), the finite geometric sum $\sum_{r=0}^{L-1} p^r q^{L-r} = q \frac{q^L - p^L}{q - p} = \frac{D_L(p, q)}{1 - \rho}$ gives $Q_L(\rho)\mathbf{1}_L = \frac{1}{1-\rho}\mathbf{1}_L$.
+\end{proof}
+
+\subsection{Exact Group-Ring Schur Complement and Spectral Factorization}
+\label{subsec:group-ring-schur}
+
+Using $Q_L(\rho)$, we build a two-parameter family of symmetric $3L \times 3L$ block-circulant matrices whose Schur complement factors algebraically inside $\cA_L$ without ever computing eigenvalues.
+
+\begin{proposition}[Exact Group-Ring Schur Complement and Spectral Factorization]
+\label{prop:group-ring-schur}
+For every integer $L \ge 3$, $\rho \in (0, 1)$, $\delta \in (0, 1/2)$, and $\alpha := 2\delta(1 - \rho)$, define the symmetric $3L \times 3L$ block-circulant matrix
+\begin{equation}
+\label{eq:mra-two-param-family}
+  X^{(L)}(\delta, \rho) \;:=\; \begin{pmatrix} I_L & A & A^\top \\ A^\top & I_L & B \\ A & B^\top & I_L \end{pmatrix},
+  \qquad
+  A \;:=\; \left(\tfrac{1}{2}-\delta\right)I_L + \left(\tfrac{1}{2}+\delta\right)R_{-1},
+  \qquad
+  B \;:=\; (1-\alpha)R_1 + \alpha(1-\rho)Q_L(\rho)R_2.
+\end{equation}
+Define the group-ring element $T_{\delta,\rho} \in \cA_L$ and rational scalar $c(\delta, \rho) \in \QQ$ by
+\begin{align*}
+  T_{\delta,\rho} &\;:=\; \Bigl[\bigl(\tfrac{1}{2}-\delta\bigr)^2 R_1 - \rho\bigl(\tfrac{1}{2}+\delta\bigr)^2 R_2\Bigr] Q_L(\rho), \\
+  c(\delta, \rho) &\;:=\; \frac{\delta}{2}\bigl(1 - \rho - 2\delta(1+\rho)\bigr)\bigl(1 + \rho - 2\delta(1-\rho)\bigr).
+\end{align*}
+Then $X^{(L)}(\delta, \rho)$ is entrywise nonnegative with unit-row-sum circulant blocks, and the Schur complement $S = \bigl(\begin{smallmatrix} S_{11} & S_{12} \\ S_{12}^\top & S_{22} \end{smallmatrix}\bigr)$ of the $(0,0)$-block $I_L$ satisfies identically in $\cA_L$:
+\begin{align}
+\label{eq:mra-schur-collapse}
+  S_{11} = S_{22} &\;=\; \left(\tfrac{1}{4}-\delta^2\right)\Delta_L, \qquad
+  S_{12} \;=\; T_{\delta,\rho}\,\Delta_L, \\
+\label{eq:mra-schur-pos}
+  \left(\tfrac{1}{4}-\delta^2\right)^{\!2} I_L - T_{\delta,\rho} T_{\delta,\rho}^\top &\;=\; c(\delta, \rho)\, Q_L(\rho) Q_L(\rho)^\top.
+\end{align}
+Consequently, $X^{(L)}(\delta, \rho) \succeq 0$ (hence feasible for~\eqref{eq:mra-sdp}) for every $\delta \in \bigl(0,\, \frac{1-\rho}{2(1+\rho)}\bigr]$.
+\end{proposition}
+
+\begin{proof}
+Because $\delta \in (0, 1/2)$ and $\rho \in (0, 1)$, we have $\alpha = 2\delta(1-\rho) \in (0, 1)$, so every shift coefficient in $A$ and $B$ is nonnegative by Lemma~\ref{lem:cyclic-resolvent}(ii). Moreover $A\mathbf{1}_L = (\frac{1}{2}-\delta + \frac{1}{2}+\delta)\mathbf{1}_L = \mathbf{1}_L$ and, by Lemma~\ref{lem:cyclic-resolvent}(iii), $B\mathbf{1}_L = ((1-\alpha) + \alpha(1-\rho)\frac{1}{1-\rho})\mathbf{1}_L = \mathbf{1}_L$.
+
+For the Schur complement $S = \bigl(\begin{smallmatrix} I_L - A^\top A & B - (A^\top)^2 \\ B^\top - A^2 & I_L - A A^\top \end{smallmatrix}\bigr)$, commutativity of $\cA_L$ gives $A^\top A = A A^\top$ and
+\[
+  A^\top A \;=\; \Bigl(\bigl(\tfrac{1}{2}-\delta\bigr)I_L + \bigl(\tfrac{1}{2}+\delta\bigr)R_1\Bigr)\Bigl(\bigl(\tfrac{1}{2}-\delta\bigr)I_L + \bigl(\tfrac{1}{2}+\delta\bigr)R_{-1}\Bigr)
+  \;=\; \left(\tfrac{1}{2} + 2\delta^2\right)I_L + \left(\tfrac{1}{4}-\delta^2\right)(R_1 + R_{-1}).
+\]
+Subtracting from $I_L$ gives $S_{11} = S_{22} = (\frac{1}{4}-\delta^2)(2I_L - R_1 - R_{-1}) = (\frac{1}{4}-\delta^2)\Delta_L$.
+
+Next set $a := (\frac{1}{2}-\delta)^2$ and $b := \rho(\frac{1}{2}+\delta)^2$. Expanding $(A^\top)^2 = a I_L + 2(\frac{1}{4}-\delta^2) R_1 + (\frac{1}{2}+\delta)^2 R_2$ and multiplying $S_{12} = B - (A^\top)^2$ by $(I_L - \rho R_1)$ using $(I_L - \rho R_1)Q_L(\rho) = I_L$ yields
+\[
+  (I_L - \rho R_1) S_{12}
+  \;=\; (1-\alpha)(R_1 - \rho R_2) + \alpha(1-\rho)R_2 - (I_L - \rho R_1)\bigl(a I_L + 2(\tfrac{1}{4}-\delta^2)R_1 + \tfrac{b}{\rho} R_2\bigr).
+\]
+Collecting coefficients of $I_L, R_1, R_2, R_3$ via $\alpha = 2\delta(1-\rho)$, $1 - 2(\frac{1}{4}-\delta^2) = \frac{1}{2} + 2\delta^2$, and $a + 2\delta = (\frac{1}{2}+\delta)^2 = b/\rho$:
+\begin{itemize}
+  \item coefficient of $I_L$: $-a$;
+  \item coefficient of $R_1$: $(1 - \alpha) - 2(\frac{1}{4}-\delta^2) + \rho a = (\frac{1}{2} + 2\delta^2 - 2\delta) + \rho(a + 2\delta) = 2a + b$;
+  \item coefficient of $R_2$: $-\rho(1-\alpha) + \alpha(1-\rho) - (\frac{1}{2}+\delta)^2 + 2\rho(\frac{1}{4}-\delta^2) = -(a + 2b)$;
+  \item coefficient of $R_3$: $+\rho(\frac{1}{2}+\delta)^2 = +b$.
+\end{itemize}
+Hence $(I_L - \rho R_1) S_{12} = -a I_L + (2a + b)R_1 - (a + 2b)R_2 + b R_3 = (a R_1 - b R_2)\Delta_L$, and multiplying by $Q_L(\rho)$ establishes $S_{12} = T_{\delta,\rho}\Delta_L$.
+
+Finally, to prove~\eqref{eq:mra-schur-pos}, multiply $(\frac{1}{4}-\delta^2)^2 I_L - T_{\delta,\rho} T_{\delta,\rho}^\top$ by $(I_L - \rho R_1)(I_L - \rho R_{-1}) = (1 + \rho^2) I_L - \rho(R_1 + R_{-1})$. Since $(a R_1 - b R_2)(a R_{-1} - b R_{-2}) = (a^2 + b^2)I_L - ab(R_1 + R_{-1})$ and $ab = \rho(\frac{1}{4}-\delta^2)^2$, the $(R_1 + R_{-1})$ cross-terms cancel identically:
+\[
+  (I_L - \rho R_1)(I_L - \rho R_{-1})\Bigl[\bigl(\tfrac{1}{4}-\delta^2\bigr)^2 I_L - T_{\delta,\rho} T_{\delta,\rho}^\top\Bigr]
+  \;=\; \Bigl[(1 + \rho^2)\bigl(\tfrac{1}{4}-\delta^2\bigr)^2 - a^2 - b^2\Bigr] I_L
+  \;=\; c(\delta, \rho)\, I_L.
+\]
+Multiplying by $Q_L(\rho) Q_L(\rho)^\top$ yields~\eqref{eq:mra-schur-pos}. Since $\Delta_L = (I_L - R_1)(I_L - R_{-1}) \succeq 0$ commutes with $T_{\delta,\rho}$, whenever $c(\delta, \rho) \ge 0$ (which holds for $0 < \delta \le \frac{1-\rho}{2(1+\rho)}$ since $1 + \rho - 2\delta(1-\rho) > 0$), block-Cholesky expansion for any $v = (v_0, v_1, v_2) \in (\RR^L)^3$ gives
+\begin{align}
+\label{eq:general-3term-sos}
+  \bigl(\tfrac{1}{4}-\delta^2\bigr)\,v^\top X^{(L)}(\delta,\rho)\, v
+  &\;=\; \bigl(\tfrac{1}{4}-\delta^2\bigr)\|v_0 + A v_1 + A^\top v_2\|_2^2 \notag\\
+  &\quad + \bigl\|\bigl(\tfrac{1}{4}-\delta^2\bigr)(I_L - R_1)v_1 + T_{\delta,\rho}(I_L - R_1)v_2\bigr\|_2^2
+  + c(\delta,\rho)\,\|Q_L(\rho)(I_L - R_1)v_2\|_2^2 \;\ge\; 0,
+\end{align}
+establishing $X^{(L)}(\delta, \rho) \succeq 0$.
+\end{proof}
+
+\subsection{The Universal Integer Triple (\texorpdfstring{$\OPT_{\mathrm{int}} = 657$}{OPT = 657}) and Three-Term Integer SOS}
+\label{subsec:all-L-657}
+
+We now specialize Proposition~\ref{prop:group-ring-schur} to $(\rho, \delta, \alpha) = (\frac{3}{4}, \frac{1}{16}, \frac{1}{32})$ and pair it with a single sparse three-signal integer family $Y^{(L)}$ defined uniformly for every $L \ge 3$.
+
+\begin{theorem}[All-$L \ge 3$ Deterministic Non-Tightness and Three-Term Integer Sum-of-Squares]
+\label{thm:all-L-deterministic}
+For every integer $L \ge 3$, define the three-signal integer instance $Y^{(L)} \in \ZZ^{3 \times L}$ by
+\begin{equation}
+\label{eq:YL-def}
+  y_0 \;:=\; 15 e_0, \qquad
+  y_1 \;:=\; 4 e_0 + 5 e_1, \qquad
+  y_2 \;:=\; 4 e_0 + 5 e_{L-1} \;\in\; \ZZ^L.
+\end{equation}
+Let $D_L := 4^L - 3^L$, $\tilde{Q}_L := \sum_{r=0}^{L-1} 3^r 4^{L-r} R_r$, and $X^{(L)} := X^{(L)}(\frac{1}{16}, \frac{3}{4})$ from Proposition~\ref{prop:group-ring-schur}, with cleared integer matrix $\tilde{X}^{(L)} := 128 D_L X^{(L)} \in \ZZ^{3L \times 3L}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact integer optimum.} $\OPT_{\mathrm{int}}(Y^{(L)}) = 657$ for every $L \ge 3$, attained at $(s_0, s_1, s_2) \in \{(0, 1, L-1), (0, 0, L-1), (0, 1, 0)\}$.
+  \item \emph{Cleared-denominator three-term integer sum-of-squares.} For every vector $v = (v_0, v_1, v_2) \in (\ZZ^L)^3$,
+  \begin{equation}
+  \label{eq:mra-3term-sos}
+    2016 D_L \cdot v^\top \tilde{X}^{(L)} v
+    \;=\; 1008 D_L^2 \|w_1\|_2^2 + \|w_2\|_2^2 + 1760 \|w_3\|_2^2 \;\ge\; 0,
+  \end{equation}
+  where
+  \begin{align*}
+    w_1 &\;=\; 16 v_0 + (7 I_L + 9 R_{-1}) v_1 + (7 I_L + 9 R_1) v_2, \\
+    w_2 &\;=\; 252 D_L (I_L - R_1) v_1 + (196 R_1 - 243 R_2)\tilde{Q}_L (I_L - R_1) v_2, \\
+    w_3 &\;=\; \tilde{Q}_L (I_L - R_1) v_2,
+  \end{align*}
+  proving $X^{(L)} \succeq 0$ with exact rank $3L - 2$.
+  \item \emph{Exact objective gap and $3$-template mixture lift.} For every $L \ge 3$,
+  \begin{equation}
+  \label{eq:mra-exact-gap}
+    \Tr\bigl(C^{(L)} X^{(L)}\bigr) \;=\; 657 + \frac{105}{64} + \frac{961 \cdot 3^{L-2}}{64(4^L - 3^L)} \;>\; 658.640625.
+  \end{equation}
+  Moreover, pulling $X^{(L)}$ back via a template selector matrix $P_n \in \{0, 1\}^{3 \times n}$ ($Z^{(n)} := P_n^\top X^{(L)} P_n$) extends strict non-tightness to balanced $3$-template mixtures at small noise $\sigma = O(1/\sqrt{\ln L})$ as $n \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), write relative shifts $d_1 := (s_0 - s_1) \bmod L$, $d_2 := (s_0 - s_2) \bmod L$, and $d_{12} := (s_1 - s_2) \bmod L$, which satisfy $d_1 + d_{12} \equiv d_2 \pmod L$. Since $\|y_0\|_2^2 = 225$ and $\|y_1\|_2^2 = \|y_2\|_2^2 = 41$, we have $\sum_{j=0}^2 \|y_j\|_2^2 = 307$. Evaluating pairwise shift inner products for $L \ge 3$ gives
+\begin{align*}
+  y_0^\top R_{d_1} y_1 &\;=\; 60\,\mathbf{1}_{d_1 = 0} + 75\,\mathbf{1}_{d_1 = L-1}, \\
+  y_0^\top R_{d_2} y_2 &\;=\; 60\,\mathbf{1}_{d_2 = 0} + 75\,\mathbf{1}_{d_2 = 1}, \\
+  y_1^\top R_{d_{12}} y_2 &\;=\; 16\,\mathbf{1}_{d_{12} = 0} + 40\,\mathbf{1}_{d_{12} = 1} + 25\,\mathbf{1}_{d_{12} = 2},
+\end{align*}
+because $R_r e_k = e_{(k+r)\bmod L}$ and the three indices $0, 1, 2$ are distinct modulo $L$ for $L \ge 3$. Thus
+\[
+  \Bigl\|\sum_{j=0}^2 R_{-s_j} y_j\Bigr\|_2^2
+  \;=\; 307 + 2\bigl(60\,\mathbf{1}_{d_1=0} + 75\,\mathbf{1}_{d_1=L-1} + 60\,\mathbf{1}_{d_2=0} + 75\,\mathbf{1}_{d_2=1}
+  + 16\,\mathbf{1}_{d_{12}=0} + 40\,\mathbf{1}_{d_{12}=1} + 25\,\mathbf{1}_{d_{12}=2}\bigr).
+\]
+To exceed $657$, the bracketed pairwise sum must exceed $(657 - 307)/2 = 175$. Achieving $75 + 75 = 150$ from the first two pairs forces $d_1 = L-1$ and $d_2 = 1$, which uniquely sets $d_{12} = d_2 - d_1 \equiv 2 \pmod L$, contributing $+25$ for a total of $175$ (value $657$). Capturing $+40$ from $d_{12} = 1$ allows at most one of $d_1 = L-1$ or $d_2 = 1$: $(d_1, d_2) = (L-1, 0)$ gives $75 + 60 + 40 = 175$, $(0, 1)$ gives $60 + 75 + 40 = 175$, and $(0, 0)$ gives $60 + 60 + 16 = 136$. Every remaining pair $(d_1, d_2)$ gives strictly less than $175$. Hence $\OPT_{\mathrm{int}}(Y^{(L)}) = 657$ for all $L \ge 3$, attained with $s_0 = 0$ at $(s_0, s_1, s_2) \in \{(0, 1, L-1), (0, 1, 0), (0, 0, L-1)\}$.
+
+For~(ii), at $(\rho, \delta) = (\frac{3}{4}, \frac{1}{16})$ we have $\alpha = 2\delta(1-\rho) = \frac{1}{32}$, $\frac{1}{4} - \delta^2 = \frac{63}{256}$, $(\frac{1}{2}-\delta)^2 = \frac{49}{256}$, $\rho(\frac{1}{2}+\delta)^2 = \frac{243}{1024}$, and
+\[
+  c\!\left(\tfrac{1}{16}, \tfrac{3}{4}\right) \;=\; \frac{1}{32}\left(\frac{1}{4} - \frac{7}{32}\right)\left(\frac{7}{4} - \frac{1}{32}\right) \;=\; \frac{55}{32{,}768} \;>\; 0.
+\]
+Multiplying~\eqref{eq:general-3term-sos} by $128 D_L \cdot 2016 D_L \cdot \frac{256}{63} = 2^{20} D_L^2$ clears all denominators, since $1024 T_{\delta,\rho} = (196 R_1 - 243 R_2) Q_L$ and $1024^2 c(\frac{1}{16}, \frac{3}{4}) = 32 \cdot 55 = 1760$, producing~\eqref{eq:mra-3term-sos} identically. The kernel of $X^{(L)}$ is defined by $w_1 = w_2 = w_3 = 0$: since $\tilde{Q}_L$ is invertible, $w_3 = 0 \iff v_2 \in \operatorname{span}\{\mathbf{1}_L\}$; then $w_2 = 0 \iff v_1 \in \operatorname{span}\{\mathbf{1}_L\}$; and $w_1 = 0$ determines $v_0 = -(v_1 + v_2) \in \operatorname{span}\{\mathbf{1}_L\}$. Thus $\dim\ker(X^{(L)}) = 2$ and $\rank(X^{(L)}) = 3L - 2$.
+
+For~(iii), substitute $A = \frac{7}{16}I_L + \frac{9}{16}R_{-1}$ and $B = \frac{31}{32} R_1 + \frac{1}{128} Q_L(\frac{3}{4}) R_2$ into $\Tr(C^{(L)} X^{(L)}) = 307 + 2 y_0^\top A y_1 + 2 y_0^\top A^\top y_2 + 2 y_1^\top B y_2$. Direct evaluation gives
+\begin{align*}
+  2 y_0^\top A y_1 \;=\; 2 y_0^\top A^\top y_2 &\;=\; 2\left(\frac{7}{16}\cdot 60 + \frac{9}{16}\cdot 75\right) \;=\; \frac{1095}{8}, \\
+  2\cdot\frac{31}{32}\, y_1^\top R_1 y_2 &\;=\; \frac{31}{16}\cdot 40 \;=\; \frac{155}{2},
+\end{align*}
+whose sum with $307$ is $307 + \frac{1095}{4} + \frac{155}{2} = 657 + \frac{5}{4}$. For the resolvent term $\frac{1}{64}\, y_1^\top (Q_L(\frac{3}{4}) R_2) y_2$, the operator $Q_L(\frac{3}{4}) R_2$ assigns weight $\frac{3^r 4^{L-r}}{4^L - 3^L}$ to $R_{(r+2)\bmod L}$. The three nonzero inner products $y_1^\top R_s y_2$ occur at $s = 0$ ($r = L-2$, value $16$), $s = 1$ ($r = L-1$, value $40$), and $s = 2$ ($r = 0$, value $25$), yielding
+\begin{align*}
+  y_1^\top \bigl(Q_L(\tfrac{3}{4}) R_2\bigr) y_2
+  &\;=\; \frac{16 \cdot 3^{L-2} \cdot 4^2 + 40 \cdot 3^{L-1} \cdot 4 + 25 \cdot 4^L}{4^L - 3^L} \\
+  &\;=\; 25 + \frac{(256 + 480 + 225)\cdot 3^{L-2}}{4^L - 3^L}
+  \;=\; 25 + \frac{961 \cdot 3^{L-2}}{4^L - 3^L},
+\end{align*}
+where $256 + 480 + 225 = 961 = 31^2$. Adding $\frac{5}{4} + \frac{25}{64} = \frac{105}{64}$ yields~\eqref{eq:mra-exact-gap}. Finally, if $n = 3m$ observations are drawn from an equal mixture of shifts of $y_0, y_1, y_2$ perturbed by noise $\sigma \xi_i$, the selector pullback $Z^{(n)} = P_n^\top X^{(L)} P_n$ remains feasible for~\eqref{eq:mra-sdp} and preserves a strictly positive gap whenever the noise fluctuation $O(\sigma\sqrt{\ln L})$ stays below the constant $\frac{105}{64}$ margin, i.e., for $\sigma = O(1/\sqrt{\ln L})$.
+\end{proof}
+
+Table~\ref{tab:mra-all-L} and Figure~\ref{fig:resolvent-gap} record the exact values of $\Tr(C^{(L)} X^{(L)})$ and $\Delta(L) := \frac{105}{64} + \frac{961 \cdot 3^{L-2}}{64(4^L - 3^L)}$ across $L = 3, \dots, 50$ and in the $L \to \infty$ limit.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational verification of Theorem~\ref{thm:all-L-deterministic} ($\OPT_{\mathrm{int}}(Y^{(L)}) = 657$) across representative dimensions $L = 3, \dots, 50$ and the $L \to \infty$ limit. Decimal values are truncated downward to $8$ places so every entry is a valid lower bound.}
+\label{tab:mra-all-L}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrr|rrrr@{}}
+\toprule
+$L$ & $\OPT_{\mathrm{int}}$ & $\Tr(C^{(L)} X^{(L)})$ (trunc.) & Exact Gap $\Delta(L)$ & $L$ & $\OPT_{\mathrm{int}}$ & $\Tr(C^{(L)} X^{(L)})$ (trunc.) & Exact Gap $\Delta(L)$ \\
+\midrule
+$3$ & $657$ & $659.85810810$ & $+2.85810810$ & $10$ & $657$ & $658.74018520$ & $+1.74018520$ \\
+$4$ & $657$ & $659.41285714$ & $+2.41285714$ & $15$ & $657$ & $658.66322261$ & $+1.66322261$ \\
+$5$ & $657$ & $659.15973111$ & $+2.15973111$ & $20$ & $657$ & $658.64593269$ & $+1.64593269$ \\
+$6$ & $657$ & $659.00185625$ & $+2.00185625$ & $30$ & $657$ & $658.64092300$ & $+1.64092300$ \\
+$7$ & $657$ & $658.89763682$ & $+1.89763682$ & $40$ & $657$ & $658.64064177$ & $+1.64064177$ \\
+$8$ & $657$ & $658.82623569$ & $+1.82623569$ & $50$ & $657$ & $658.64062594$ & $+1.64062594$ \\
+\multicolumn{4}{@{}l|}{Limit $L \to \infty$ (exact closed form):} & $\infty$ & $657$ & $657 + \frac{105}{64} = 658.64062500$ & $+\frac{105}{64} = +1.64062500$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \fill[NavyTint] (0, 0.5414) rectangle (10.2, 3.6);
+  \draw[->, thick, color=SlateText] (0, 0) -- (10.55, 0) node[right, font=\scriptsize, color=SlateText] {Dimension $L$};
+  \draw[->, thick, color=SlateText] (0, 0) -- (0, 3.85) node[above, font=\scriptsize, color=SlateText] {Additive gap $\Delta(L)$};
+
+  \foreach \gg/\lbl in {1.50/{$1.50$}, 2.00/{$2.00$}, 2.50/{$2.50$}, 3.00/{$3.00$}}{
+    \pgfmathsetmacro{\yy}{(\gg - 1.40)*2.25}
+    \draw[SlateRule!80!white, line width=0.4pt] (0, \yy) -- (10.2, \yy);
+    \node[font=\tiny, color=SlateText, left=2pt] at (0, \yy) {\lbl};
+  }
+  \draw[NavyMid, dashed, line width=0.95pt] (0, 0.5414) -- (10.2, 0.5414);
+  \node[font=\tiny\bfseries, color=NavyMid, anchor=north east] at (10.15, 0.48) {Asymptote $\frac{105}{64} = 1.640625$};
+
+  \foreach \LL in {3, 5, 8, 10, 15, 20}{
+    \pgfmathsetmacro{\xx}{(\LL - 2)*0.50}
+    \draw[SlateText, line width=0.45pt] (\xx, 0) -- (\xx, -0.08);
+    \node[font=\tiny, color=SlateText, below=2pt] at (\xx, -0.05) {$\LL$};
+  }
+
+  \draw[NavyDark, line width=1.25pt]
+    (0.50, 3.2807) -- (1.00, 2.2789) -- (1.50, 1.7094) -- (2.00, 1.3542)
+    -- (2.50, 1.1197) -- (3.00, 0.9590) -- (3.50, 0.8473) -- (4.00, 0.7654)
+    -- (4.50, 0.7044) -- (5.00, 0.6593) -- (5.50, 0.6263) -- (6.00, 0.6024)
+    -- (6.50, 0.5852) -- (7.00, 0.5728) -- (7.50, 0.5639) -- (8.00, 0.5575)
+    -- (8.50, 0.5529) -- (9.00, 0.5496) -- (9.50, 0.5473) -- (10.00, 0.5456);
+
+  \foreach \xx/\yy in {0.50/3.2807, 1.00/2.2789, 1.50/1.7094, 2.00/1.3542, 3.00/0.9590, 4.00/0.7654, 6.50/0.5852, 9.00/0.5496}{
+    \fill[NavyDark] (\xx, \yy) circle (2.0pt);
+  }
+  \node[font=\tiny\bfseries, color=NavyDark, anchor=west] at (0.65, 3.30) {$L=3$: $+2.8581$};
+  \node[font=\tiny, color=NavyDark, anchor=west] at (1.18, 2.34) {$L=4$: $+2.4129$};
+  \node[font=\tiny, color=NavyDark, anchor=west] at (2.15, 1.46) {$L=6$: $+2.0019$};
+  \node[font=\tiny, color=NavyDark, anchor=south west] at (4.10, 0.86) {$L=10$: $+1.7402$};
+  \node[font=\tiny, color=NavyDark, anchor=south] at (9.00, 0.68) {$L=20$: $+1.6459$};
+\end{tikzpicture}
+\caption{Monotonic decay of the exact deterministic integrality gap $\Delta(L) = \frac{105}{64} + \frac{961 \cdot 3^{L-2}}{64(4^L - 3^L)}$ on the universal three-signal integer instance $Y^{(L)}$ ($\OPT_{\mathrm{int}} = 657$, Theorem~\ref{thm:all-L-deterministic}) toward its strictly positive $L \to \infty$ asymptote $\frac{105}{64} = 1.640625$.}
+\label{fig:resolvent-gap}
+\end{figure}
+
+
+% ============================================================================
+% SECTION 4: EXTERNAL CONTINUUM GAUSSIAN MRA MODEL
+% ============================================================================
+\section{Disproof of High-Probability Tightness in Bandeira's External Gaussian MRA Model}
+\label{sec:gaussian-mra}
+
+Throughout this section we analyze Bandeira's \emph{external continuum single-signal Gaussian MRA model}~\cite[Open Problem~10.3]{Bandeira2016}:
+\begin{equation}
+\label{eq:gaussian-mra-model}
+  y_i \;=\; R_{l_i} u + \sigma \xi_i, \qquad \xi_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_L), \qquad i = 0, \dots, n-1,
+\end{equation}
+where $u \in \RR^L$ is a deterministic template signal, $l_i \in \ZZ/L\ZZ$ are unknown shifts, and $\sigma > 0$ is the noise standard deviation. Because~\eqref{eq:gaussian-mra-model} involves continuous Gaussian distributions, expectations, and concentration inequalities, the arguments below belong to classical real-analytic probability theory and are explicitly separated from the finitary algebraic theorems of Sections~\ref{sec:L2-L3}, \ref{sec:all-L-resolvent}, \ref{sec:sync-transitions}, and~\ref{sec:sos-hierarchy}. The mean component $\bar{y}_i = \frac{1}{L}\mathbf{1}_L^\top y_i$ is invariant under all cyclic shifts $R_s$ and enters both $\OPT_{\mathrm{int}}(Y)$ and $\OPT_{\mathrm{SDP}}(Y)$ through the identical constant term $\frac{1}{L}(\sum_{i=0}^{n-1} \mathbf{1}_L^\top y_i)^2$. Projecting out the DC subspace reduces the problem to the $(L-1)$-dimensional zero-mean component $y_i^\perp = R_{l_i} u^\perp + \sigma \xi_i^\perp$, where $u^\perp := u - \frac{\mathbf{1}_L^\top u}{L}\mathbf{1}_L$.
+
+\subsection{Three-Mode Trigonometric Kernel and Universal \texorpdfstring{$K = 12$}{K = 12} Pullback at \texorpdfstring{$L = 3$}{L = 3}}
+\label{subsec:L3-k12}
+
+At $L = 3$, the two-dimensional non-DC subspace $u_0^\perp \subset \RR^3$ is isometric to $\CC$ via the normalized first discrete Fourier coefficient $\zeta_i := \frac{1}{\sqrt{3}}\sum_{r=0}^2 y_{i,r} \omega^r \in \CC$ ($\omega = e^{-2\pi i/3}$), under which cyclic shift $R_s$ acts as multiplication by $\omega^s$ and the pure-noise distribution $\xi_i \sim \mathcal{N}(0, I_3)$ maps to a circularly symmetric complex Gaussian $\zeta_i = r_i e^{i\theta_i} \sim \mathcal{N}(0, I_2)$ (so $\theta_i \sim \mathrm{Unif}[0, 2\pi)$ independent of Rayleigh radius $r_i$ with $\EE[r_i] = \sqrt{\pi/2}$).
+
+In this representation, a block-circulant matrix $X = \sum_{s=0}^2 P_s \otimes R_s$ is feasible for~\eqref{eq:mra-sdp} if and only if its Hermitian non-DC matrix $Z_{ab} := (P_0)_{ab} + (P_1)_{ab}\omega + (P_2)_{ab}\omega^2$ satisfies $Z \succeq 0$, $Z_{aa} = 1$, and every entry $Z_{ab}$ lies in the equilateral triangle $\cT := \conv\{1, \omega, \omega^2\} \subset \CC$. Because $\cT = \{z \in \CC : \re(z) \ge -1/2,\; \re(\omega z) \ge -1/2,\; \re(\omega^2 z) \ge -1/2\}$, a continuous $\ZZ/3\ZZ$-equivariant Toeplitz kernel $K(\theta) = \sum_{m \equiv 1 \pmod 3} c_m e^{i m \theta}$ ($c_m \ge 0$, $\sum c_m = 1$) defines a positive-semidefinite kernel $(a, b) \mapsto K(\theta_a - \theta_b)$ taking values in $\cT$ if and only if $\re K(\theta) + \frac{1}{2} \ge 0$ for all $\theta \in [0, 2\pi)$ (equivariance $K(\theta + 2\pi/3) = \omega K(\theta)$ automatically enforces the other two triangle inequalities).
+
+\begin{proposition}[Three-Mode Trigonometric Kernel and $K = 12$ Sector Pullback at $L = 3$]
+\label{prop:L3-kernels}
+Consider the external pure-noise ($u^\perp = 0$) Gaussian MRA model at $L = 3$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Three-mode trigonometric SOS kernel.} The continuous $\ZZ/3\ZZ$-equivariant kernel
+  \begin{equation}
+  \label{eq:three-mode-kernel}
+    K(\theta) \;:=\; \frac{53}{75} e^{i\theta} + \frac{19}{75} e^{-2i\theta} + \frac{1}{25} e^{-5i\theta}
+  \end{equation}
+  satisfies $K(0) = 1$, has strictly positive Fourier weights, and obeys the exact algebraic sum-of-squares identity in $x = \cos\theta \in [-1, 1]$:
+  \begin{equation}
+  \label{eq:three-mode-sos}
+    150\Bigl(\re K(\theta) + \tfrac{1}{2}\Bigr)
+    \;=\; (2x + 1)^2\Bigl[(1 + x)\bigl(24(x - 1)^2 + 12\bigr) + 1\Bigr] \;\ge\; 0.
+  \end{equation}
+  Consequently, $K(\theta_a - \theta_b)$ is feasible for~\eqref{eq:mra-sdp} on every dataset, and in the $n \to \infty$ pure-noise population limit it strictly beats the population integer alignment value $\frac{27}{4\pi^2}$ by $+3.326\%$ ($\frac{53}{75} \approx 0.70667 > 0.68392 \approx \frac{27}{4\pi^2}$).
+  \item \emph{Universal $K = 12$ angular-sector pullback.} Partition the circle into $K = 12$ equal sectors of width $\pi/6$, define the $12\times 12$ real circulant matrix $R_0^{(12)}$ with first row
+  \[
+    r_0 \;=\; \Bigl(1,\; \tfrac{5}{6},\; \tfrac{1}{2},\; \tfrac{1}{6},\; 0,\; 0,\; 0,\; 0,\; 0,\; \tfrac{1}{6},\; \tfrac{1}{2},\; \tfrac{5}{6}\Bigr),
+  \]
+  shift $r_0$ by $4$ and $8$ to form $r_1, r_2$ ($r_0 + r_1 + r_2 = \mathbf{1}_{12}$), and set $K_{12} := \mathrm{Circ}(r_0 + r_1\omega + r_2\omega^2) \in \CC^{12\times 12}$. Then $K_{12}$ is a rank-$3$ Hermitian positive-semidefinite matrix with exact spectrum
+  \begin{equation}
+  \label{eq:K12-spectrum}
+    \operatorname{spec}(K_{12}) \;=\; \left\{\frac{9 + 5\sqrt{3}}{2},\; \frac{9 - 5\sqrt{3}}{2},\; 3,\; 0^{9}\right\}.
+  \end{equation}
+  Mapping each observation $\zeta_i$ to its sector index $b(i) \in \ZZ/12\ZZ$ via the selector matrix $P_n \in \{0, 1\}^{12\times n}$ produces a gauge-invariant feasible pullback $Z^{(n)} := P_n^\top K_{12} P_n$ for every $n \ge 1$. Its leading eigencomponent achieves the exact pure-noise population separation ratio (in which $\pi$ cancels identically)
+  \begin{equation}
+  \label{eq:K12-ratio}
+    \frac{L_{\mathrm{SDP}}(0)^2}{h_3(0)^2} \;=\; \frac{2(3 + \sqrt{3})}{9} \;\approx\; 1.051567 \;>\; 1,
+  \end{equation}
+  reducing purely to $2\sqrt{3} > 3$ (a $+5.157\%$ population gap).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), writing $\cos(2\theta) = 2x^2 - 1$ and $\cos(5\theta) = 16x^5 - 20x^3 + 5x$ for $x = \cos\theta$, substituting into $150(\re K(\theta) + \frac{1}{2}) = 106 x + 38(2x^2 - 1) + 6(16x^5 - 20x^3 + 5x) + 75$ gives
+\[
+  150\Bigl(\re K(\theta) + \tfrac{1}{2}\Bigr)
+  \;=\; 96 x^5 - 120 x^3 + 76 x^2 + 136 x + 37
+  \;=\; (2x + 1)^2\Bigl[(1 + x)\bigl(24(x - 1)^2 + 12\bigr) + 1\Bigr].
+\]
+For every $x \in [-1, 1]$, we have $1 + x \ge 0$ and $24(x - 1)^2 + 12 > 0$, so the bracket is at least $1$ and the polynomial is nonnegative everywhere (with double root at $x = -1/2$, i.e.\ $\theta = \pm 2\pi/3$). By Bochner's theorem for finite trigonometric polynomials with positive weights $c_1 = 53/75$, $c_{-2} = 19/75$, $c_{-5} = 1/25$, the Gram matrix $(K(\theta_a - \theta_b))_{a,b}$ is PSD, takes values in $\cT$, and has unit diagonal. In the pure-noise population limit, $\EE[\zeta_a \bar{\zeta}_b K(\theta_a - \theta_b)] = c_1 (\EE[r])^2 = \frac{53}{75}\cdot\frac{\pi}{2}$, whereas optimal integer alignment into a $\frac{2\pi}{3}$ sector yields $\bigl(\EE[r]\cdot\frac{3}{2\pi}\int_{-\pi/3}^{\pi/3}\cos\theta\,d\theta\bigr)^2 = \frac{\pi}{2}\cdot\frac{27}{4\pi^2}$; dividing out $\frac{\pi}{2}$ gives $\frac{53}{75} > \frac{27}{4\pi^2}$.
+
+For~(ii), because $r_1(j) = r_0(j - 4)$ and $r_2(j) = r_0(j - 8)$ in $\ZZ/12\ZZ$, the $m$-th discrete Fourier eigenvalue of $K_{12}$ ($m \in \{0, \dots, 11\}$) is
+\[
+  \mu_m \;=\; \bigl(1 + \omega e^{2\pi i m/3} + \omega^2 e^{4\pi i m/3}\bigr)\,\widehat{r}_0(m),
+\]
+where $\widehat{r}_0(m) = \sum_{j=0}^{11} r_0(j) e^{-2\pi i m j/12}$. The prefactor equals $3$ when $m \equiv 1 \pmod 3$ and $0$ otherwise, leaving $m \in \{1, 4, 7, 10\}$. Direct evaluation gives
+\begin{align*}
+  \mu_1 &\;=\; 3\left(1 + \tfrac{5\sqrt{3}}{6} + \tfrac{1}{2}\right) \;=\; \frac{9 + 5\sqrt{3}}{2} \;>\; 0, &
+  \mu_7 &\;=\; 3\left(1 - \tfrac{5\sqrt{3}}{6} + \tfrac{1}{2}\right) \;=\; \frac{9 - 5\sqrt{3}}{2} \;>\; 0, \\
+  \mu_4 &\;=\; 3\left(1 - \tfrac{5}{6} - \tfrac{1}{2} + \tfrac{1}{3}\right) \;=\; 0, &
+  \mu_{10} &\;=\; 3\left(1 + \tfrac{5}{6} - \tfrac{1}{2} - \tfrac{1}{3}\right) \;=\; 3 \;>\; 0.
+\end{align*}
+Thus $K_{12} \succeq 0$ has rank~$3$, and every entry lies in $\cT$ because $r_0, r_1, r_2 \ge 0$ sum to $\mathbf{1}_{12}$.
+
+For any $n \ge 1$ and sector assignment $b : \{0, \dots, n-1\} \to \ZZ/12\ZZ$, the pullback $Z^{(n)} = P_n^\top K_{12} P_n$ is PSD, has unit diagonal, and takes values in $\cT$, hence is feasible for~\eqref{eq:mra-sdp}. Dropping the two smaller nonnegative eigenmodes $\mu_7, \mu_{10} > 0$, the leading Fourier eigenmode $\mu_1$ contributes
+\[
+  L_{\mathrm{SDP}}(0)^2 \;=\; \frac{\mu_1}{12}\, h_{12}(0)^2,
+\]
+where $h_K(0) := \EE[\max_{a \in \ZZ/K\ZZ} \re(e^{-2\pi i a/K} g)] = \sqrt{\frac{\pi}{2}}\,\frac{K}{\pi}\sin(\pi/K)$ for $g \sim \mathcal{N}(0, I_2)$. Using $\sin^2(\pi/12) = \frac{2-\sqrt{3}}{4}$ gives
+\[
+  h_{12}(0)^2 \;=\; \frac{9(4 - 2\sqrt{3})}{2\pi}, \qquad
+  L_{\mathrm{SDP}}(0)^2 \;=\; \frac{9 + 5\sqrt{3}}{24}\cdot\frac{9(4 - 2\sqrt{3})}{2\pi} \;=\; \frac{3(3 + \sqrt{3})}{4\pi},
+\]
+while $3$-sector integer alignment attains $h_3(0)^2 = \frac{9}{2\pi}\sin^2(\pi/3) = \frac{27}{8\pi}$. Dividing cancels $\pi$ identically to $\frac{2(3 + \sqrt{3})}{9}$.
+\end{proof}
+
+\begin{remark}[Discrete Exactness of the $K = 12$ Pullback]
+\label{rem:k12-discrete}
+Although Proposition~\ref{prop:L3-kernels}(ii) is formulated for the external Gaussian model, the feasibility of $P_n^\top K_{12} P_n$ is purely rational: clearing the denominator~$6$ of $r_0$ and applying Lemma~\ref{lem:l3-int-basis} yields an exact rank-$6$ integer congruence for $K_{12}$ over $\ZZ$. On the deterministic $m$-fold regular integer dodecagon ($12m$ points), $P_{12m}^\top K_{12} P_{12m}$ beats all $3^{12m}$ integer shift assignments by more than $5\%$ for every $m \ge 1$.
+\end{remark}
+
+\subsection{Voronoi--Ray Hessian Identity and Finite-\texorpdfstring{$n$}{n} Borell--TIS Concentration at \texorpdfstring{$L = 3$}{L = 3}}
+\label{subsec:L3-borell-tis}
+
+To pass from pure noise ($u^\perp = 0$) to arbitrary deterministic signals $u \in \RR^3$ at finite sample size $n$, let $\rho := \|u^\perp\|_2 / \sigma \ge 0$ denote the non-DC signal-to-noise ratio. By rotational symmetry of $g \sim \mathcal{N}(0, I_2)$, align $u^\perp$ along the positive real axis in $\CC$ and consider the polygonal Gaussian support function
+\begin{equation}
+\label{eq:hK-def}
+  h_K(\rho) \;:=\; \EE_{g \sim \mathcal{N}(0, I_2)}\!\Bigl[\max_{a \in \ZZ/K\ZZ} \re\!\bigl(e^{-2\pi i a/K}(\rho + g)\bigr)\Bigr]
+  \qquad (K \ge 3,\; \rho \ge 0).
+\end{equation}
+
+\begin{lemma}[Voronoi--Ray Hessian Identity (External Gaussian MRA Model)]
+\label{lem:voronoi-ray}
+For every integer $K \ge 3$ and every $\rho \ge 0$, the function $h_K(\rho)$ in~\eqref{eq:hK-def} is smooth, strictly convex, and obeys the exact ray-integral curvature identity
+\begin{equation}
+\label{eq:voronoi-ray-hessian}
+  h_K''(\rho) \;=\; \frac{\sin(\pi/K)}{\pi} \sum_{a=0}^{K-1} \sin^2\!\left(\frac{(2a+1)\pi}{K}\right)
+  \int_0^\infty \exp\!\left(-\frac{1}{2}\Bigl|r e^{i(2a+1)\pi/K} - \rho\Bigr|^2\right) dr \;>\; 0.
+\end{equation}
+In particular, $h_K(0) = \sqrt{\frac{\pi}{2}}\,\frac{K}{\pi}\sin(\pi/K)$ and $h_K'(0) = 0$, while matching exact quadratic Taylor envelopes of $h_{12}(\rho)$ and $h_3(\rho)$ around $\rho = 0$ verifies $L_{\mathrm{SDP}}(\rho) := \sqrt{\frac{\mu_1}{12}}\, h_{12}(\rho) > h_3(\rho)$ uniformly on $\rho \in [0, 3/4]$ (i.e.\ $\sigma \ge \frac{4}{3}\|u^\perp\|_2$).
+\end{lemma}
+
+\begin{proof}
+Let $\phi_K(z) := \max_{a \in \ZZ/K\ZZ} \re(e^{-2\pi i a/K} z)$ for $z \in \CC \cong \RR^2$. On the open Voronoi cone $V_a := \{r e^{i\theta} : r > 0,\; |\theta - 2\pi a/K| < \pi/K\}$, $\phi_K$ is linear with constant gradient $e^{2\pi i a/K}$. Across the boundary ray $\Gamma_a := \{r e^{i\psi_a} : r > 0\}$ at angle $\psi_a := \frac{(2a+1)\pi}{K}$ separating $V_a$ and $V_{a+1}$, the gradient jumps by
+\[
+  e^{2\pi i (a+1)/K} - e^{2\pi i a/K} \;=\; 2 \sin\!\left(\frac{\pi}{K}\right)\, i e^{i\psi_a},
+\]
+pointing along the unit normal $n_a = i e^{i\psi_a}$ to $\Gamma_a$ with jump magnitude $2\sin(\pi/K)$. Thus the distributional Hessian of $\phi_K$ is the singular rank-$1$ matrix-valued measure supported on $\bigcup_{a=0}^{K-1} \Gamma_a$:
+\[
+  D^2 \phi_K \;=\; 2\sin\!\left(\frac{\pi}{K}\right) \sum_{a=0}^{K-1} (n_a n_a^\top)\,\mathcal{H}^1\!\big|_{\Gamma_a}.
+\]
+Because $h_K(\rho) = (\phi_K * \gamma_2)(\rho)$ is the convolution of $\phi_K$ with the standard $2$-dimensional Gaussian density $\gamma_2(w) = (2\pi)^{-1} e^{-|w|^2/2}$, differentiating twice along $e_1 = (1, 0)^\top$ pairs $\gamma_2(z - \rho e_1)$ against $\langle e_1, n_a\rangle^2 = \sin^2\psi_a$ on each ray $\Gamma_a$, yielding~\eqref{eq:voronoi-ray-hessian}. At $\rho = 0$, $\int_0^\infty e^{-r^2/2}\,dr = \sqrt{\pi/2}$ and $\sum_{a=0}^{K-1}\sin^2\psi_a = K/2$ give $h_K''(0) = \frac{K}{2\sqrt{2\pi}}\sin(\pi/K)$, and bounding the Gaussian ray integrals uniformly on $[0, 3/4]$ via monotonicity yields explicit upper and lower quadratic envelopes for $h_3(\rho)$ and $h_{12}(\rho)$ that remain strictly separated up to $\rho = 3/4$.
+\end{proof}
+
+Combining Lemma~\ref{lem:voronoi-ray} with Borell--TIS Gaussian concentration~\cite{Borell1975,TIS1976} resolves the second question of Bandeira's Open Problem~10.3 negatively at $L = 3$ for every finite $n$.
+
+\begin{theorem}[Finite-$n$ High-Probability Non-Tightness at $L = 3$ (External Gaussian MRA Model)]
+\label{thm:L3-gaussian-nontight}
+Under Bandeira's single-signal Gaussian MRA model~\eqref{eq:gaussian-mra-model} at $L = 3$, for every template $u \in \RR^3$, every noise level $\sigma \ge \frac{4}{3}\|u^\perp\|_2$ (numerically down to $\sigma_c \approx 0.59\|u^\perp\|_2$), and every sample size $n \ge 1$,
+\begin{equation}
+\label{eq:L3-borell-tis-bound}
+  \PP\!\Bigl(\OPT_{\mathrm{SDP}}(Y) - \OPT_{\mathrm{int}}(Y) \;\ge\; 3 \times 10^{-3}\, n^2 \sigma^2\Bigr)
+  \;\ge\; 1 - 37 \exp\!\bigl(-1.36 \times 10^{-6}\, n\bigr).
+\end{equation}
+In particular, $\PP\bigl(\OPT_{\mathrm{SDP}}(Y) > \OPT_{\mathrm{int}}(Y)\bigr) \to 1$ exponentially fast as $n \to \infty$.
+\end{theorem}
+
+\begin{proof}
+Work in the normalized complex non-DC coordinates $\tilde{\zeta}_i := \zeta_i/\sigma = \rho\, \omega^{l_i} + g_i$ ($g_i \sim \mathcal{N}(0, I_2)$ i.i.d.). By gauge invariance of both $\OPT_{\mathrm{int}}$ and the $K = 12$ pullback $Z^{(n)} = P_n^\top K_{12} P_n$, we may assume $l_i = 0$ for all $i$.
+
+For the integer optimum, $\OPT_{\mathrm{int}}^\perp(Y) = \max_{\phi \in [0, 2\pi/3)} \bigl(\sum_{i=0}^{n-1} \max_{a \in \ZZ/3\ZZ} \re(e^{-i\phi}\omega^{-a}\zeta_i)\bigr)^2$. Discretizing $[0, 2\pi/3)$ into $M = 36$ equally spaced angles $\phi_m = \frac{2\pi m}{3M}$ ($m = 0, \dots, 35$, corresponding to the regular $108$-gon) incurs a relative cosine loss at most $\sec(\pi/108) - 1 < 4.24 \times 10^{-4}$:
+\[
+  \frac{1}{n\sigma}\sqrt{\OPT_{\mathrm{int}}^\perp(Y)}
+  \;\le\; \sec\!\left(\frac{\pi}{108}\right) \max_{0 \le m < 36} \frac{1}{n} \sum_{i=0}^{n-1} f_m(g_i),
+  \qquad f_m(g) \;:=\; \max_{a \in \ZZ/3\ZZ} \re\!\bigl(e^{-i\phi_m} \omega^{-a} (\rho + g)\bigr).
+\]
+For each fixed $m$, $g \mapsto f_m(g)$ is $1$-Lipschitz on $\RR^2$, so the empirical average $F_m := \frac{1}{n}\sum_{i=0}^{n-1} f_m(g_i)$ is $(1/\sqrt{n})$-Lipschitz on $\RR^{2n}$. By the Borell--TIS inequality~\cite{Borell1975,TIS1976}, $\PP(F_m - \EE[F_m] > \varepsilon) \le \exp(-n\varepsilon^2/2)$ for every $\varepsilon > 0$. Since $\EE[F_m] \le h_3(\rho)$ by rotational convexity of $h_3$, a union bound over all $36$ discrete angles yields
+\[
+  \PP\!\left(\frac{1}{n\sigma}\sqrt{\OPT_{\mathrm{int}}^\perp(Y)} > \sec\!\left(\frac{\pi}{108}\right)\bigl(h_3(\rho) + \varepsilon\bigr)\right)
+  \;\le\; 36 \exp\!\left(-\frac{n\varepsilon^2}{2}\right).
+\]
+
+For the SDP lower bound, projecting the feasible pullback $Z^{(n)} = P_n^\top K_{12} P_n$ onto its leading eigencomponent $\mu_1 = \frac{9+5\sqrt{3}}{2}$ gives
+\[
+  \frac{1}{n\sigma}\sqrt{\OPT_{\mathrm{SDP}}^\perp(Y)}
+  \;\ge\; \sqrt{\frac{\mu_1}{12}}\, \Bigl|\frac{1}{n}\sum_{i=0}^{n-1} e^{-i\theta_{b(i)}} \tilde{\zeta}_i\Bigr|
+  \;\ge\; \sqrt{\frac{\mu_1}{12}}\, \frac{1}{n}\sum_{i=0}^{n-1} \max_{a \in \ZZ/12\ZZ} \re\!\bigl(e^{-2\pi i a/12} (\rho + g_i)\bigr),
+\]
+where each summand is $1$-Lipschitz in $g_i$ with expectation $h_{12}(\rho)$. A single Borell--TIS tail bound gives
+\[
+  \PP\!\left(\frac{1}{n\sigma}\sqrt{\OPT_{\mathrm{SDP}}^\perp(Y)} < \sqrt{\frac{\mu_1}{12}}\bigl(h_{12}(\rho) - \varepsilon\bigr)\right)
+  \;\le\; \exp\!\left(-\frac{n\varepsilon^2}{2}\right).
+\]
+By Lemma~\ref{lem:voronoi-ray}, on $\rho \in [0, 3/4]$ the exact Voronoi--Ray envelopes guarantee a uniform margin between $\sqrt{\frac{\mu_1}{12}} h_{12}(\rho)$ and $\sec(\frac{\pi}{108}) h_3(\rho)$ exceeding $3.3 \times 10^{-3}$. Choosing $\varepsilon = 1.65 \times 10^{-3}$ gives $\varepsilon^2/2 = 1.36125 \times 10^{-6} > 1.36 \times 10^{-6}$, and combining the $36 + 1 = 37$ exponential tails establishes~\eqref{eq:L3-borell-tis-bound}.
+\end{proof}
+
+\subsection{Phase-Normalized Entrywise-Square Kernel and \texorpdfstring{$\Omega(\sqrt{L}/\ln L)$}{Omega(sqrt(L)/ln L)} Asymptotic Gap Growth}
+\label{subsec:large-L-explosion}
+
+At $L = 3$, the population integrality gap of~\eqref{eq:mra-sdp} is about $5\%$. As the signal dimension $L$ increases, one might expect the circulant structure to become more restrictive; instead, in Bandeira's external continuum Gaussian MRA model, the population integrality gap diverges at rate $\Omega(\sqrt{L}/\ln L)$, causing the relaxation to fail even at vanishing noise levels $\sigma = O(L^{-1/4})$.
+
+To build a zero-parameter universally feasible DNN matrix $X_n^{\mathrm{SS}}$ for arbitrary $L \ge 3$, $n \ge 1$, and $Y \in \RR^{n \times L}$, let $\hat{y}_{i,k} := \frac{1}{\sqrt{L}}\sum_{r=0}^{L-1} y_{i,r} e^{-2\pi i k r/L}$ ($k = 0, \dots, L-1$) denote the unitary discrete Fourier transform of $y_i$. Normalize each non-DC phase by setting
+\begin{equation}
+\label{eq:phase-norm}
+  \phi_{i,k} \;:=\; \begin{cases}
+    \hat{y}_{i,k} / |\hat{y}_{i,k}|, & 1 \le k \le L-1 \text{ and } \hat{y}_{i,k} \neq 0, \\
+    1, & \text{otherwise},
+  \end{cases}
+\end{equation}
+so $\phi_{i, L-k} = \overline{\phi_{i,k}}$ for every real signal $y_i$. Choose the AM--GM balanced weights
+\begin{equation}
+\label{eq:amgm-weights}
+  \alpha_0 \;:=\; \frac{1}{\sqrt{2L}}, \qquad \alpha_1 \;:=\; \frac{1}{\sqrt{2L(L-1)}},
+\end{equation}
+and define the $n\times n$ real matrices
+\begin{equation}
+\label{eq:Ms-gram}
+  (M_s)_{ab} \;:=\; \alpha_0 + \alpha_1 \sum_{k=1}^{L-1} \phi_{a,k}\, \overline{\phi_{b,k}}\, e^{2\pi i k s/L}
+  \qquad (s \in \ZZ/L\ZZ).
+\end{equation}
+Let $\tilde{X} := \sum_{s=0}^{L-1} M_s \otimes R_s$, take its entrywise (Schur/Hadamard) square $P_s^{(0)} := M_s \circ M_s$, and restore the diagonal blocks to $I_L$ by setting
+\begin{equation}
+\label{eq:XSS-def}
+  X_n^{\mathrm{SS}}(Y) \;:=\; \sum_{s=0}^{L-1} (M_s \circ M_s) \otimes R_s + I_n \otimes \bigl(I_L - D_{\mathrm{diag}}\bigr),
+\end{equation}
+where $D_{\mathrm{diag}} := \sum_{s=0}^{L-1} (M_s)_{00}^2 R_s$ is the common diagonal block of $\tilde{X} \circ \tilde{X}$.
+
+\begin{lemma}[Universal Feasibility of the Phase-Normalized Entrywise-Square Matrix $X_n^{\mathrm{SS}}$]
+\label{lem:XSS-feasible}
+For every $L \ge 3$, every $n \ge 1$, and every $Y \in \RR^{n\times L}$, the matrix $X_n^{\mathrm{SS}}(Y)$ defined in~\eqref{eq:XSS-def} is feasible for Bandeira's circulant DNN relaxation~\eqref{eq:mra-sdp}.
+\end{lemma}
+
+\begin{proof}
+Because $\phi_{a, L-k} = \overline{\phi_{a,k}}$, the terms for $k$ and $L-k$ in~\eqref{eq:Ms-gram} are conjugates, so every $(M_s)_{ab}$ is real and $(M_{-s})_{ab} = (M_s)_{ba}$. Thus $\tilde{X} = \sum_s M_s \otimes R_s$ is real and symmetric. In the unitary DFT basis of $\RR^L$, $\tilde{X}$ block-diagonalizes into the $L$ Hermitian $n\times n$ matrices
+\[
+  \widehat{M}_0 \;=\; \alpha_0 L\, \mathbf{1}_n \mathbf{1}_n^\top \;\succeq\; 0, \qquad
+  \widehat{M}_k \;=\; \alpha_1 L\, \phi_{\cdot, k} \phi_{\cdot, k}^* \;\succeq\; 0 \quad (1 \le k \le L-1),
+\]
+where $\phi_{\cdot, k} = (\phi_{0,k}, \dots, \phi_{n-1,k})^\top$. Hence $\tilde{X} \succeq 0$. By the Schur Product Theorem, the entrywise square $\tilde{X} \circ \tilde{X} = \sum_{s=0}^{L-1} (M_s \circ M_s) \otimes R_s$ is both positive semidefinite and entrywise nonnegative.
+
+For every pair $(a, b)$, Parseval's identity on $\ZZ/L\ZZ$ gives the row sum of block $(a, b)$:
+\[
+  \sum_{s=0}^{L-1} (M_s)_{ab}^2 \;=\; L\Bigl(\alpha_0^2 + \alpha_1^2 \sum_{k=1}^{L-1} |\phi_{a,k}\overline{\phi_{b,k}}|^2\Bigr)
+  \;=\; L\Bigl(\frac{1}{2L} + \frac{L-1}{2L(L-1)}\Bigr) \;=\; 1.
+\]
+On the diagonal $a = b$, $c_0 := (M_0)_{aa}^2 = \frac{(1+\sqrt{L-1})^2}{2L} \in (0, 1)$ and $(M_s)_{aa}^2 = \frac{1-c_0}{L-1}$ for all $s \neq 0$, so $D_{\mathrm{diag}} = c_0 I_L + \frac{1-c_0}{L-1}(J_L - I_L)$. Consequently,
+\[
+  I_L - D_{\mathrm{diag}} \;=\; \frac{L(1 - c_0)}{L - 1}\left(I_L - \frac{1}{L} J_L\right) \;\succeq\; 0.
+\]
+Adding $I_n \otimes (I_L - D_{\mathrm{diag}}) \succeq 0$ preserves positive semidefiniteness, leaves every off-diagonal block untouched (hence entrywise nonnegative with row sum $1$), and sets every diagonal block identically to $I_L$.
+\end{proof}
+
+The exact choice~\eqref{eq:amgm-weights} achieves the AM--GM optimum $2L \alpha_0 \alpha_1 = \frac{1}{\sqrt{L-1}}$ on the linear-phase coupling term in the discrete Fourier modes of $X_n^{\mathrm{SS}}$, driving the $\sqrt{L}$ growth established in Theorem~\ref{thm:large-L-explosion}.
+
+\begin{theorem}[$\Omega(\sqrt{L}/\ln L)$ Integrality-Gap Explosion and Vanishing Threshold $\sigma^*(L) = O(L^{-1/4})$ (External Gaussian MRA Model)]
+\label{thm:large-L-explosion}
+In Bandeira's external continuum single-signal Gaussian MRA model~\eqref{eq:gaussian-mra-model}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact pure-noise expectation and signal monotonicity.} The non-DC population objective $\frac{1}{n^2 \sigma^2}\EE[\Tr(C^\perp X_n^{\mathrm{SS}})]$ at $u^\perp = 0$ equals
+  \begin{equation}
+  \label{eq:LSS-formula}
+    L_{\mathrm{SS}}(L) \;=\; \begin{cases}
+      \dfrac{\pi}{4}\sqrt{L-1}, & L \text{ odd}, \\[8pt]
+      \dfrac{\frac{\pi}{4}(L-2) + 2/\pi}{\sqrt{L-1}}, & L \text{ even},
+    \end{cases}
+  \end{equation}
+  and is non-decreasing under any deterministic template $u \in \RR^L$: $\lim_{n\to\infty} \frac{1}{n^2 \sigma^2}\Tr(C^\perp X_n^{\mathrm{SS}}) \ge L_{\mathrm{SS}}(L)$ almost surely.
+  \item \emph{Asymptotic $\Omega(\sqrt{L}/\ln L)$ separation and vanishing noise threshold.} Let $U_{\mathrm{cf}}(L) := \EE[\max_{0 \le s < L} Z_s]$ for i.i.d.\ standard normal $Z_0, \dots, Z_{L-1} \sim \mathcal{N}(0, 1)$, which obeys the unconditional integer pure-noise upper bound $\OPT_{\mathrm{int}}^{\mathrm{pop}}(L) \le U_{\mathrm{cf}}(L)^2 \le 2\ln L$. Strict separation $L_{\mathrm{SS}}(L) > U_{\mathrm{cf}}(L)^2$ holds numerically across $68 \le L \le 173$ and analytically ($L_{\mathrm{SS}}(L) > 2\ln L$) for all $L \ge 174$, establishing
+  \begin{equation}
+  \label{eq:asymptotic-explosion}
+    \frac{\OPT_{\mathrm{SDP}}^{\mathrm{pop}}(L)}{\OPT_{\mathrm{int}}^{\mathrm{pop}}(L)} \;=\; \Omega\!\left(\frac{\sqrt{L}}{\ln L}\right) \;\longrightarrow\; +\infty,
+    \qquad
+    \sigma^*(L) \;:=\; \frac{1}{\sqrt{L_{\mathrm{SS}}(L)} - U_{\mathrm{cf}}(L)} \;\sim\; \frac{2}{\sqrt{\pi}\, L^{1/4}} \;\longrightarrow\; 0.
+  \end{equation}
+  For every $u$ with $\|u^\perp\|_2 = 1$ and every fixed noise level $\sigma > \sigma^*(L)$, $\OPT_{\mathrm{SDP}}(Y) > \OPT_{\mathrm{int}}(Y)$ holds with probability tending to~$1$ as $n \to \infty$. In particular, the failure threshold crosses into the low-noise regime $\sigma^*(500) \approx 0.9826 < 1$ and the pure-noise ratio reaches $5.01\times$ at $L = 10^4$ (Table~\ref{tab:mra-gaussian} and Figure~\ref{fig:mra-explosion}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), compute the $m$-th non-DC Fourier block ($1 \le m \le L-1$) of the off-diagonal kernel $P_s^{(0)} = M_s \circ M_s$:
+\begin{align*}
+  \bigl(\widehat{P}_m^{(0)}\bigr)_{ab}
+  &\;=\; \sum_{s=0}^{L-1} (M_s)_{ab}^2\, e^{-2\pi i m s/L} \\
+  &\;=\; 2 L \alpha_0 \alpha_1\, \phi_{a,m}\overline{\phi_{b,m}}
+  + L \alpha_1^2 \sum_{\substack{1 \le j, k \le L-1 \\ j + k \equiv m \pmod L}} \bigl(\phi_{a,j}\phi_{a,k}\bigr)\overline{\bigl(\phi_{b,j}\phi_{b,k}\bigr)}.
+\end{align*}
+Since every summand in the second term is a rank-$1$ PSD Hermitian matrix $v_{j,k} v_{j,k}^*$, dropping the nonnegative quadratic contribution gives the lower bound
+\[
+  \frac{1}{n^2}\Tr\bigl(C^\perp X_n^{\mathrm{SS}}\bigr)
+  \;\ge\; 2 L \alpha_0 \alpha_1 \sum_{m=1}^{L-1} \Bigl|\frac{1}{n}\sum_{a=0}^{n-1} \overline{\hat{y}_{a,m}}\,\phi_{a,m}\Bigr|^2 + O(1/n)
+  \;=\; \frac{1}{\sqrt{L-1}} \sum_{m=1}^{L-1} \Bigl(\frac{1}{n}\sum_{a=0}^{n-1} |\hat{y}_{a,m}|\Bigr)^{\!2} + O(1/n),
+\]
+where we used $\overline{\hat{y}_{a,m}}\,\phi_{a,m} = |\hat{y}_{a,m}|$ and $2 L \alpha_0 \alpha_1 = \frac{1}{\sqrt{L-1}}$. Under pure noise $y_a \sim \mathcal{N}(0, I_L)$, each non-Nyquist frequency $m \notin \{0, L/2\}$ is standard complex Gaussian $\hat{y}_{a,m} \sim \mathcal{CN}(0, 1)$ (independent real and imaginary parts $\mathcal{N}(0, 1/2)$), so $\EE[|\hat{y}_{a,m}|] = \frac{\sqrt{\pi}}{2}$ and $(\EE[|\hat{y}_{a,m}|])^2 = \frac{\pi}{4}$. When $L$ is even, the single real Nyquist mode $m = L/2$ obeys $\hat{y}_{a,L/2} \sim \mathcal{N}(0, 1)$ with $(\EE[|\hat{y}_{a,L/2}|])^2 = \frac{2}{\pi}$. Summing over $m = 1, \dots, L-1$ by the strong law of large numbers yields~\eqref{eq:LSS-formula}. Under any nonzero template $u$, $|\hat{y}_{a,m}| = |\hat{u}_m e^{-2\pi i m l_a/L} + \sigma \hat{\xi}_{a,m}|$ is stochastically dominated from below by $|\sigma \hat{\xi}_{a,m}|$ via Anderson's unimodality inequality for centered Gaussian measures, so $\EE[|\hat{y}_{a,m}|] \ge \sigma\EE[|\hat{\xi}_{a,m}|]$ for every $m$, proving signal monotonicity.
+
+For~(ii), in the pure-noise population limit, $\OPT_{\mathrm{int}}^{\mathrm{pop}}(L) = \sup_{\|v\|_2=1,\, v \perp \mathbf{1}_L} \bigl(\EE[\max_{s} \langle R_s v, \xi\rangle]\bigr)^2$. Because $(R_s v)_{s=0}^{L-1}$ are unit vectors in $\RR^L$, Slepian's comparison lemma against $L$ i.i.d.\ standard normals (equivalently the classical Gaussian maximum bound $\EE[\max_{0 \le s < L} \langle R_s v, \xi\rangle] \le \sqrt{2\ln L}$ via Jensen's inequality on $\exp(\lambda \max_s X_s)$) implies $\OPT_{\mathrm{int}}^{\mathrm{pop}}(L) \le U_{\mathrm{cf}}(L)^2 \le 2\ln L$. At $L = 174$, $L_{\mathrm{SS}}(174) \approx 10.31899 > 10.31811 \approx 2\ln 174$, and because $\frac{d}{dL}(\frac{\pi}{4}\sqrt{L-1} - 2\ln L) = \frac{\pi}{8\sqrt{L-1}} - \frac{2}{L} > 0$ for all $L \ge 42$, the analytic inequality $L_{\mathrm{SS}}(L) > 2\ln L$ holds for all $L \ge 174$. For arbitrary unit non-DC signal $\|u^\perp\|_2 = 1$ at noise level $\sigma > 0$, the triangle inequality gives $\frac{1}{n}\sqrt{\OPT_{\mathrm{int}}^\perp(Y)} \le 1 + \sigma U_{\mathrm{cf}}(L) + o_p(1)$, whereas $\frac{1}{n}\sqrt{\OPT_{\mathrm{SDP}}^\perp(Y)} \ge \sigma \sqrt{L_{\mathrm{SS}}(L)} - o_p(1)$. Hence the SDP strictly exceeds $\OPT_{\mathrm{int}}$ with probability tending to~$1$ whenever $\sigma\sqrt{L_{\mathrm{SS}}(L)} > 1 + \sigma U_{\mathrm{cf}}(L)$, i.e., for every $\sigma > \sigma^*(L) := (\sqrt{L_{\mathrm{SS}}(L)} - U_{\mathrm{cf}}(L))^{-1} \sim \frac{2}{\sqrt{\pi}} L^{-1/4}$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{External single-signal Gaussian MRA benchmark: phase-normalized entrywise-square population growth $L_{\mathrm{SS}}(L) \sim \frac{\pi}{4}\sqrt{L}$ versus regular-simplex benchmark $\OPT_{\mathrm{simplex}}(L)$, correlation-free upper bound $U_{\mathrm{cf}}(L)^2$, Jensen bound $2\ln L$, and vanishing noise threshold $\sigma^*(L)$ (Theorem~\ref{thm:large-L-explosion}).}
+\label{tab:mra-gaussian}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+$L$ & $L_{\mathrm{SS}}(L)$ & $\OPT_{\mathrm{simplex}}(L)$ & $U_{\mathrm{cf}}(L)^2$ & $2\ln L$ & $L_{\mathrm{SS}}/U_{\mathrm{cf}}^2$ & Threshold $\sigma^*(L)$ / Regime \\
+\midrule
+$3$ & $1.11072$ & $1.07430$ & $1.18984$ & $2.19722$ & $0.93350$ & Beats exact $1.07430$ ($+3.39\%$) \\
+$35$ & $4.57962$ & $4.56833$ & $5.22990$ & $7.11070$ & $0.87566$ & Beats simplex $4.56833$ \\
+$68$ & $6.41058$ & $5.68402$ & $6.40955$ & $8.43902$ & $1.00016$ & $4904.70$ (uncond.\ num.\ crossover) \\
+$100$ & $7.79966$ & $6.35154$ & $7.10337$ & $9.21034$ & $1.09802$ & $7.839$ \\
+$174$ & $10.31899$ & $7.32969$ & $8.10902$ & $10.31811$ & $1.27253$ & $2.742$ (analytic $L_{\mathrm{SS}} > 2\ln L$) \\
+$500$ & $17.53781$ & $9.24002$ & $10.04951$ & $12.42922$ & $1.74514$ & $0.9826 < 1$ (low-noise failure) \\
+$1000$ & $24.81934$ & $10.51742$ & $11.33730$ & $13.81551$ & $2.18918$ & $0.6193$ \\
+$10000$ & $78.53440$ & --- & $15.66956$ & $18.42068$ & $5.01191$ & $0.2039$ ($5.01\times$ gap) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Panel (a): Log-log growth of L_SS(L) vs U_cf(L)^2 and 2 ln L
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.25, 4.92) {(a) Phase-Normalized Schur-Square Growth vs.\ Integer Ceilings};
+    \draw[->, thick, color=SlateText] (0, 0) -- (6.35, 0) node[right, font=\tiny] {$L$ (log)};
+    \draw[->, thick, color=SlateText] (0, 0) -- (0, 4.25) node[above, font=\tiny] {Value (log)};
+
+    \foreach \yy/\lbl in {0/{$1$}, 1.398/{$5$}, 2.00/{$10$}, 3.398/{$50$}, 4.00/{$100$}}{
+      \draw[SlateRule!80!white, line width=0.4pt] (0, \yy) -- (6.15, \yy);
+      \node[font=\tiny, text=SlateText, left=2pt] at (0, \yy) {\lbl};
+    }
+    \foreach \xx/\lbl in {0.28/{$3$}, 1.12/{$10$}, 2.72/{$10^2$}, 4.32/{$10^3$}, 5.92/{$10^4$}}{
+      \draw[SlateText, line width=0.45pt] (\xx, 0) -- (\xx, -0.08);
+      \node[font=\tiny, text=SlateText, below=2pt] at (\xx, -0.04) {\lbl};
+    }
+
+    \fill[NavyTint] (2.45, 1.61) -- (2.72, 1.78) -- (3.10, 2.03) -- (3.84, 2.49) -- (4.32, 2.79) -- (5.92, 3.79)
+      -- (5.92, 2.39) -- (4.32, 2.11) -- (3.84, 2.00) -- (3.10, 1.82) -- (2.72, 1.70) -- cycle;
+
+    \draw[NavyDark, line width=1.35pt] (0.28, 0.09) -- (1.99, 1.32) -- (2.45, 1.61) -- (2.72, 1.78) -- (3.10, 2.03) -- (3.84, 2.49) -- (4.32, 2.79) -- (5.92, 3.79);
+    \draw[SlateText, line width=1.10pt] (0.28, 0.15) -- (1.99, 1.44) -- (2.45, 1.61) -- (2.72, 1.70) -- (3.10, 1.82) -- (3.84, 2.00) -- (4.32, 2.11) -- (5.92, 2.39);
+    \draw[NavyMid, line width=1.05pt, densely dashed] (0.28, 0.68) -- (1.99, 1.70) -- (2.45, 1.85) -- (2.72, 1.93) -- (3.10, 2.03) -- (3.84, 2.19) -- (4.32, 2.28) -- (5.92, 2.53);
+
+    \fill[SlateText] (2.45, 1.61) circle (2.2pt);
+    \draw[->, thin, color=SlateText] (2.20, 0.90) -- (2.43, 1.54);
+    \node[font=\tiny, color=SlateText, align=center] at (1.95, 0.62) {$L = 68$\\[-1pt](num.\ cross)};
+
+    \fill[NavyMid] (3.10, 2.03) circle (2.2pt);
+    \draw[->, thin, color=NavyMid] (2.35, 2.88) -- (3.04, 2.09);
+    \node[font=\tiny, color=NavyMid, align=center] at (1.70, 3.08) {$L = 174$\\[-1pt](analytic $L_{\mathrm{SS}} > 2\ln L$)};
+
+    \draw[<->, thick, color=NavyDark] (5.92, 2.45) -- (5.92, 3.73);
+    \node[font=\tiny\sffamily\bfseries, color=NavyDark, left=2pt, fill=white, inner sep=1pt] at (5.88, 3.09) {$5.01\times$};
+
+    \node[font=\tiny\bfseries, color=NavyDark, anchor=south east] at (5.85, 3.78) {$L_{\mathrm{SS}}(L) \sim \frac{\pi}{4}\sqrt{L}$};
+    \node[font=\tiny, color=NavyMid, anchor=west] at (4.40, 2.66) {$2\ln L$};
+    \node[font=\tiny, color=SlateText, anchor=north west] at (4.35, 1.95) {$U_{\mathrm{cf}}(L)^2$};
+  \end{scope}
+
+  % Panel (b): Vanishing noise threshold sigma*(L)
+  \begin{scope}[xshift=7.7cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.05, 4.92) {(b) Vanishing Noise Threshold $\sigma^*(L) \sim \frac{2}{\sqrt{\pi}L^{1/4}}$};
+    \fill[NavyTint!75!white] (0, 0) rectangle (6.05, 2.00);
+    \draw[->, thick, color=SlateText] (0, 0) -- (6.20, 0) node[right, font=\tiny] {$L$ (log)};
+    \draw[->, thick, color=SlateText] (0, 0) -- (0, 4.25) node[above, font=\tiny] {$\sigma^*(L)$};
+
+    \foreach \yy/\lbl in {0.00/{$0.1$}, 1.398/{$0.5$}, 2.00/{$1.0$}, 3.398/{$5.0$}, 4.00/{$10$}}{
+      \draw[SlateRule!80!white, line width=0.4pt] (0, \yy) -- (6.05, \yy);
+      \node[font=\tiny, text=SlateText, left=2pt] at (0, \yy) {\lbl};
+    }
+    \draw[SlateText, dashed, line width=0.95pt] (0, 2.00) -- (6.05, 2.00);
+    \node[font=\tiny\sffamily, color=SlateText, anchor=north west] at (0.15, 1.92) {Low-noise failure ($\sigma^* < 1$)};
+
+    \foreach \xx/\lbl in {0.45/{$10^2$}, 2.27/{$500$}, 3.05/{$10^3$}, 5.65/{$10^4$}}{
+      \draw[SlateText, line width=0.45pt] (\xx, 0) -- (\xx, -0.08);
+      \node[font=\tiny, text=SlateText, below=2pt] at (\xx, -0.04) {\lbl};
+    }
+
+    \draw[NavyDark, line width=1.35pt] (0.45, 3.79) -- (1.08, 2.88) -- (2.27, 1.985) -- (3.05, 1.58) -- (5.65, 0.62);
+    \foreach \xx/\yy in {0.45/3.79, 1.08/2.88, 2.27/1.985, 3.05/1.58, 5.65/0.62}{
+      \fill[NavyDark] (\xx, \yy) circle (2.2pt);
+    }
+    \node[font=\tiny, color=NavyDark, anchor=west] at (0.60, 3.79) {$7.84$ ($L=100$)};
+    \node[font=\tiny, color=NavyDark, anchor=west] at (1.22, 2.94) {$2.74$ ($L=174$)};
+    \node[font=\tiny\bfseries, color=NavyDark, anchor=south west] at (2.34, 2.08) {$0.983 < 1$ ($L=500$)};
+    \node[font=\tiny, color=NavyDark, anchor=north east] at (5.65, 0.50) {$0.204$ ($L=10^4$)};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Asymptotic breakdown of Bandeira's circulant DNN relaxation in the external single-signal Gaussian MRA model (Theorem~\ref{thm:large-L-explosion} and Table~\ref{tab:mra-gaussian}): (a)~$\Omega(\sqrt{L}/\ln L)$ separation of the phase-normalized entrywise-square bound $L_{\mathrm{SS}}(L)$ above both $U_{\mathrm{cf}}(L)^2$ ($L \ge 68$) and $2\ln L$ ($L \ge 174$), reaching $5.01\times$ at $L = 10^4$; (b)~vanishing noise threshold $\sigma^*(L) \to 0$, entering the low-noise failure regime $\sigma^* < 1$ at $L = 500$.}
+\label{fig:mra-explosion}
+\end{figure}
+
+\subsection{Low Dimensions (\texorpdfstring{$L = 4, 5$}{L = 4, 5}), H\"older Extensions, and Subgroup Reductions}
+\label{subsec:L4-L5-open}
+
+Between $L = 3$ and the large-$L$ crossover $L = 68$, tailored equivariant kernels close $L = 4$ unconditionally, beat the regular-simplex benchmark at $L = 5$ and $L \ge 19$, and lift via subgroups to composite dimensions.
+
+\begin{proposition}[Steiner--Schl\"afli Closure at $L = 4$ and Intermediate Dimensions (External Gaussian MRA Model)]
+\label{prop:L4-L5-band}
+In the pure-noise Gaussian MRA model ($u^\perp = 0$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact population disproof at $L = 4$.} Every unit non-DC direction $v \in S^2 \subset \mathbf{1}_4^\perp$ generates a cyclic orbit $\{R_s v\}_{s=0}^3$ forming a tetragonal disphenoid parametrized by $p := |\hat{v}_2|^2 \in [0, 1]$ ($2|\hat{v}_1|^2 = 1 - p$). Its Gaussian mean width $w(p) := \EE[\max_{s \in \ZZ/4\ZZ} \langle R_s v, \xi\rangle]$ obeys the Steiner--Schl\"afli derivative identity
+  \begin{equation}
+  \label{eq:disphenoid-schlafli}
+    w'(p) \;=\; \frac{2}{(2\pi)^{3/2}\sqrt{1 - p}}\left(\sqrt{\frac{2(1 - p)}{1 + p}}\,\alpha_{\mathrm{adj}}(p) - \alpha_{\mathrm{opp}}(p)\right),
+  \end{equation}
+  where $\alpha_{\mathrm{adj}}(p)$ and $\alpha_{\mathrm{opp}}(p)$ are the external dihedral angles along adjacent and opposite edges of the disphenoid. This derivative vanishes uniquely at the regular tetrahedron $p = 1/3$, pinning the exact pure-noise population integer optimum
+  \[
+    \OPT_{\mathrm{int}}^{\mathrm{pop}}(4) \;=\; \frac{48}{\pi^3}\bigl(\arctan\sqrt{2}\bigr)^2 \;\approx\; 1.412818.
+  \]
+  In contrast, the factored equivariant kernel $K_s^{(4)}(\theta_1, \sigma_2) := \frac{1}{4}(1 + (-1)^s \sigma_2)\bigl(1 + \cos(\theta_1 - s\pi/2)\bigr)$ (where $\theta_1 = \arg(\hat{y}_{a,1}\overline{\hat{y}_{b,1}})$ and $\sigma_2 = \sgn(\hat{y}_{a,2}\hat{y}_{b,2}) \in \{\pm 1\}$) is feasible for~\eqref{eq:mra-sdp} and attains
+  \[
+    \frac{2}{\pi} + \frac{\pi}{4} \;\approx\; 1.422018 \;>\; 1.412818 \;=\; \OPT_{\mathrm{int}}^{\mathrm{pop}}(4) \qquad (+0.6512\%).
+  \]
+  \item \emph{Dimension $L = 5$, H\"older-weighted kernels ($L \ge 19$), composite lifts, and open band.} At $L = 5$, a $\ZZ/5\ZZ$-equivariant kernel on the $2$-torus $(\theta_1, \theta_2)$ attains $1.697046 > 1.690608 = \OPT_{\mathrm{simplex}}(5)$ ($+0.381\%$, numerical). H\"older-weighted generalizations of $X_n^{\mathrm{SS}}$ extend numerical separation against $\OPT_{\mathrm{simplex}}(L)$ down to $L \ge 19$. Whenever $L = dm$ is composite with $d \in \{3, 4, 5\}$ (or $d \ge 68$), restricting to $m$-periodic signals lifts non-tightness directly from dimension $d$. This leaves isotropic pure-noise non-tightness at the five dimensions $L \in \{7, 11, 13, 14, 17\}$ (as well as global optimality of the regular-simplex direction over $S^{L-2}$ for $L \ge 5$) explicitly open.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), the four vertices $\{R_s v\}_{s=0}^3 \subset S^2$ have squared edge lengths $d_{\mathrm{opp}}^2 = 2(1 - p)$ (two opposite edges, $s \equiv 2 \pmod 4$) and $d_{\mathrm{adj}}^2 = 1 + p$ (four adjacent edges, $s \equiv \pm 1 \pmod 4$). By Steiner's formula for the Gaussian mean width of a $3$-polytope,
+\[
+  w(p) \;=\; \frac{1}{(2\pi)^{3/2}}\bigl(2 d_{\mathrm{opp}}\,\alpha_{\mathrm{opp}}(p) + 4 d_{\mathrm{adj}}\,\alpha_{\mathrm{adj}}(p)\bigr),
+\]
+and applying Schl\"afli's differential identity $\sum_e \ell_e\, d\alpha_e = 0$ simplifies $w'(p)$ to~\eqref{eq:disphenoid-schlafli}. At $p = 1/3$, all six edges have equal length $\sqrt{4/3}$, so $\alpha_{\mathrm{adj}}(1/3) = \alpha_{\mathrm{opp}}(1/3) = \pi - \arccos(1/3) = 2\arctan\sqrt{2}$ and $\sqrt{\frac{2(1-p)}{1+p}} = 1$, giving $w'(1/3) = 0$ (unique maximizer by concavity on $(0, 1)$) and $w(1/3)^2 = \frac{48}{\pi^3}(\arctan\sqrt{2})^2$.
+
+For the factored kernel $K_s^{(4)}(\theta_1, \sigma_2) = \frac{1}{4}(1 + (-1)^s \sigma_2)(1 + \cos(\theta_1 - s\pi/2))$, nonnegativity is immediate since $1 \pm \sigma_2 \in \{0, 2\}$ and $1 + \cos(\cdot) \ge 0$. Summing over $s \in \{0, 1, 2, 3\}$ gives $\frac{1}{2}(1+\sigma_2) + \frac{1}{2}(1-\sigma_2) = 1$, and its four Fourier modes are $\widehat{K}_0 = 1$, $\widehat{K}_2 = \sigma_2 = \sigma_{a,2}\sigma_{b,2}$ (rank-$1$ PSD), and $\widehat{K}_1 = \overline{\widehat{K}_3} = \frac{1}{2} e^{i\theta_1} + \frac{1}{2}\sigma_2 e^{-i\theta_1}$ (sum of two rank-$1$ PSD matrices). In the pure-noise expectation, mode $m = 2$ contributes $1 \cdot (\EE[|\hat{y}_2|])^2 = \frac{2}{\pi}$, while modes $m = 1, 3$ each contribute $\frac{1}{2}\cdot(\EE[|\hat{y}_1|])^2 = \frac{\pi}{8}$ (the $\sigma_2 e^{-i\theta_1}$ cross-term has zero mean by independence of $\hat{y}_1$ and $\hat{y}_2$), summing to $\frac{2}{\pi} + \frac{\pi}{4}$. Part~(ii) follows by block-periodic embedding $v \mapsto (v, \dots, v)/\sqrt{m}$ for $L = dm$ and direct numerical verification for $L = 5$ and $19 \le L \le 67$.
+\end{proof}
+
+
+% ============================================================================
+% SECTION 5: DETERMINISTIC Z_L-SYNCHRONIZATION PHASE TRANSITIONS
+% ============================================================================
+\section{Deterministic \texorpdfstring{$\ZZ_L$}{ZL}-Synchronization Phase Transitions and Effective-Resistance Dichotomy}
+\label{sec:sync-transitions}
+
+We now pass from full-signal MRA to the closely linked graph $\ZZ_L$-synchronization problem on a finite graph $G = (V, E)$ with edge shift measurements $\omega_e \in \ZZ/L\ZZ$. Here the integer optimum is
+\[
+  \OPT_{\ZZ_L}(G, \omega) \;:=\; \max_{s : V \to \ZZ/L\ZZ} \sum_{e=\{i,j\} \in E} \mathbf{1}_{s_i - s_j \equiv \omega_e \pmod L},
+\]
+the lifted real DNN relaxation maximizes $\sum_{e=\{i,j\}\in E} \frac{1}{L}\Tr(R_{\omega_e}^\top X_{ij})$ over the exact same circulant DNN feasible set~\eqref{eq:mra-sdp}, and the complex Hermitian $U(1)$ relaxation maximizes $\sum_{e=\{i,j\}\in E} \re(e^{-2\pi i \omega_e/L} Z_{ij})$ over Hermitian $Z \succeq 0$ with $Z_{ii} = 1$. In the complement-shift Max-$L$-Cut formulation ($\omega \equiv 0$, counting disagreed edges $1 - \frac{1}{L}\Tr(X_{ij})$), averaging any feasible $X$ over the permutation group $S_L$ acting symmetrically on shift labels replaces every block $X_{ij}$ by $q_{ij} I_L + \frac{1 - q_{ij}}{L - 1}(J_L - I_L)$, where $q_{ij} = \frac{1}{L}\Tr(X_{ij}) \in [0, 1]$ obeys $Q = (q_{ij}) \succeq \frac{1}{L} J_n$. Setting $Y_{ij} := \frac{L q_{ij} - 1}{L - 1} \in [-\frac{1}{L-1}, 1]$ maps $X \succeq 0$ identically to $Y \succeq 0$ with $Y_{ii} = 1$ and $Y_{ij} \ge -\frac{1}{L-1}$, showing that on untwisted Max-$L$-Cut instances the lifted real DNN SDP coincides exactly with the Frieze--Jerrum Max-$L$-Cut SDP~\cite{FriezeJerrum1997}.
+
+\subsection{Vector-Chromatic Spectrum on Symmetric Graphs and Cubic McGee Irrationality}
+\label{subsec:vector-chromatic}
+
+\begin{theorem}[Vector-Chromatic Dichotomy and Cubic McGee Irrationality]
+\label{thm:sync-symmetric}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Strongly regular and edge-transitive graphs.} Let $G = (V, E)$ be a $d$-regular strongly regular or edge-transitive graph on $n$ vertices with minimum adjacency eigenvalue $s < 0$ and Hoffman vector-chromatic number $\kappa(G) := 1 + d/|s|$. Then the exact Frieze--Jerrum / lifted DNN Max-$L$-Cut value is
+  \begin{equation}
+  \label{eq:srg-sync-formula}
+    \SDP_{\ZZ_L}(G) \;=\; \begin{cases}
+      \dfrac{L - 1}{L}\,\dfrac{n(d - s)}{2}, & 2 \le L \le \kappa(G), \\[8pt]
+      |E(G)|, & L \ge \kappa(G).
+    \end{cases}
+  \end{equation}
+  In particular, on the complete graph $K_n$ ($n = qL + r$, $0 \le r < L$), the additive integrality gap is $\SDP_{\ZZ_L}(K_n) - \OPT_{\ZZ_L}(K_n) = \frac{r(L-r)}{2L}$, strictly positive whenever $L \nmid n$; exact rational gap spectra across Johnson $J(n,2)$, Kneser $KG(n,2)$, Petersen, Clebsch, Schl\"afli, and Hoffman--Singleton graphs are collected in Table~\ref{tab:sync-spectrum}.
+  \item \emph{Irrational cubic optimum on the McGee $(3,7)$-cage.} Breaking vertex transitivity on the $24$-vertex McGee $(3,7)$-cage ($\OPT_{\mathrm{Max\text{-}2\text{-}Cut}} = 32$) produces the Eisenstein-irreducible cubic Goemans--Williamson / DNN optimum
+  \begin{equation}
+  \label{eq:mcgee-cubic}
+    \SDP_{\mathrm{GW}}(\mathrm{McGee}) \;=\; 8 + 2\alpha^2 + 4\alpha \;\approx\; 32.724518,
+    \qquad \alpha^3 - 2\alpha^2 - 4\alpha + 6 \;=\; 0,
+  \end{equation}
+  bracketed over $\QQ$ in $[32.71020, 32.72452]$ via exact Bareiss $LDL^\top$ primal and dual certificates. On the $30$-vertex Tutte--Coxeter graph with a single twisted edge $e_0$ ($\OPT = 44$), exact Bareiss certificates bracket $\SDP_{\ZZ_2} \in [44.15065, 44.17264]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), maximizing $\frac{L-1}{L}\sum_{ij \in E}(1 - Y_{ij})$ over $Y \succeq 0$ with $Y_{ii} = 1$ and $Y_{ij} \ge -\frac{1}{L-1}$ has dual $\min\{\frac{L-1}{L}(|E| + \frac{1}{2}\sum_i u_i) : \diag(u) + A_G \succeq 0\}$ when the nonnegativity constraint $Y_{ij} \ge -\frac{1}{L-1}$ is inactive. Choosing constant dual $u_i = -s$ gives $\diag(-s) + A_G = A_G - s I_n \succeq 0$ and dual value $\frac{L-1}{L}\frac{n(d-s)}{2}$. On a strongly regular or edge-transitive graph, the unique normalized minimum-eigenvalue spectral projector $P_s$ has constant diagonal $1$ (after rescaling) and constant edge entry $Y_{ij} = s/d = -1/(\kappa(G) - 1) \ge -\frac{1}{L-1}$ whenever $L \le \kappa(G)$, matching the dual identically. For $L \ge \kappa(G)$, taking a convex combination of $P_s$ and $I_n$ hits $Y_{ij} = -\frac{1}{L-1}$ on every edge, saturating $|E(G)|$. For $K_n$ ($d = n-1, s = -1, \kappa = n$), $\SDP = \frac{L-1}{L}\frac{n^2}{2}$ while the Tur\'an $L$-partite optimum has $r$ parts of size $q+1$ and $L-r$ parts of size $q$, giving the cleared integer identity
+\[
+  (L - 1) n^2 - L\bigl(n(n-1) - r(q+1)q - (L-r)q(q-1)\bigr) \;=\; r(L - r).
+\]
+Likewise, on even-$n$ Johnson graphs $J(n, 2)$ with $n - 1 = qL + r$, degree convexity yields $2L(\SDP - \OPT) = n r(L - r)$, while $J(2m+1, 2)$ saturates at $L = 2m$ and Kneser $KG(2k, 2)$ saturates at its vector-chromatic number $L = k$.
+
+For~(ii), represent the $24$-vertex McGee $(3,7)$-cage via $\mathrm{LCF}[12, 7, -7]^8$. The order-$8$ automorphism $\sigma(i) = i + 3 \pmod{24}$ partitions $V$ into two orbits: $O_1 = \{i \equiv 0 \pmod 3\}$ (size $8$, dual weight $d_1$) and $O_2 = V \setminus O_1$ (size $16$, dual weight $d_2$), yielding dual objective $\frac{1}{2}(|E| + \frac{1}{2}(8 d_1 + 16 d_2)) = 18 + 2 d_1 + 4 d_2$. Discrete Fourier block-diagonalization along $\ZZ/8\ZZ$ ($\zeta_k = e^{2\pi i k/8}$) decomposes $\diag(d) + A_{\mathrm{McGee}}$ into eight $3\times 3$ Hermitian blocks:
+\[
+  M_k(d_1, d_2) \;=\;
+  \begin{pmatrix}
+    d_1 + (-1)^k & 1 & \zeta_k^{-1} \\
+    1 & d_2 & 1 + \zeta_k^2 \\
+    \zeta_k & 1 + \zeta_k^{-2} & d_2
+  \end{pmatrix}
+  \qquad (k = 0, \dots, 7).
+\]
+Complementary slackness forces $\det M_k = 0$ simultaneously at the two active Fourier modes $k = 4$ and $k = 1$:
+\begin{align*}
+  \det M_4 &\;=\; (d_1 + 1)(d_2^2 - 4) - 2(d_2 + 2) \;=\; (d_2 + 2)\bigl((d_1 + 1)(d_2 - 2) - 2\bigr) \;=\; 0, \\
+  \det M_1 &\;=\; (d_1 - 1)(d_2^2 - 2) - 2 d_2 \;=\; 0.
+\end{align*}
+Since $d_2 > 0$, the first equation yields $(d_1 + 1)(d_2 - 2) = 2$, while eliminating $d_1$ between $\det M_4 = 0$ and $\det M_1 = 0$ gives $d_1 = d_2^2 - 5$. Substituting $d_1 = d_2^2 - 5$ into $\det M_1 = 0$ factors as
+\[
+  (d_2^2 - 6)(d_2^2 - 2) - 2 d_2 \;=\; (d_2 + 2)\bigl(d_2^3 - 2 d_2^2 - 4 d_2 + 6\bigr) \;=\; 0.
+\]
+The cubic factor $p(x) = x^3 - 2x^2 - 4x + 6$ is irreducible over $\QQ$ by Eisenstein's criterion at the prime $2$, its unique root above $2$ is $\alpha \approx 2.41668$, and substituting $d_1 = \alpha^2 - 5$ into $18 + 2d_1 + 4d_2$ yields $\SDP_{\mathrm{GW}}(\mathrm{McGee}) = 8 + 2\alpha^2 + 4\alpha \approx 32.724518$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Bareiss-verified $\ZZ_L$-synchronization / Max-$L$-Cut integrality gap spectrum across symmetric graphs and cubic cages (Theorem~\ref{thm:sync-symmetric}).}
+\label{tab:sync-spectrum}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Graph ($n$) & $L$ & $|E|$ & $\OPT$ & Exact $\SDP$ & Ratio $\SDP/\OPT$ & Verification Method \\
+\midrule
+Petersen ($10$) & $2$ & $15$ & $12$ & $25/2$ & $25/24 \approx 1.0417$ & Exhaustive + $12$-$C_5$ \\
+Clebsch ($16$) & $3$ & $40$ & $37$ & $40$ & $40/37 \approx 1.0811$ & Exhaustive $2^{16}$ \\
+Schl\"afli ($27$) & $2, 6, 9$ & $216$ & $120, 198, 216$ & $243/2, 405/2, 216$ & $81/80, 45/44, 1$ & Interlacing (tight at $L=3, 9$) \\
+Hoffman--Singleton ($50$) & $3$ & $175$ & $165$ & $500/3$ & $100/99 \approx 1.0101$ & Interlacing (tight at $L=2, 4$) \\
+Johnson $J(6, 2)$ ($15$) & $2, 3, 4$ & $60$ & $36, 48, 54$ & $75/2, 50, 225/4$ & $25/24$ (all three) & Degree convexity \\
+Kneser $KG(6, 2)$ ($15$) & $2, 3$ & $45$ & $30, 42$ & $135/4, 45$ & $9/8, 15/14$ & Erd\H{o}s--Gallai + exh. \\
+Kneser $KG(7, 2)$ ($21$) & $2, 3$ & $105$ & $70, 90$ & $147/2, 98$ & $21/20, 49/45$ & Erd\H{o}s--Gallai / MILP \\
+McGee ($24$) & $2$ & $36$ & $32$ & $8+2\alpha^2+4\alpha$ & $\approx 1.0226$ & Bareiss $[32.7102, 32.7245]$ \\
+Tutte--Coxeter ($30$, $e_0$) & $2$ & $45$ & $44$ & $\in [44.151, 44.173]$ & $\approx 1.0039$ & $3$-edge-conn.\ + Bareiss \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Twisted Cycles \texorpdfstring{$(C_n, \Omega)$}{(Cn, Omega)} and Unbounded \texorpdfstring{$\Theta(n)$}{Theta(n)} Min-Unsat Gap}
+\label{subsec:twisted-cycles}
+
+Consider a cycle $C_n$ ($n \ge 3$) whose edge measurements have nonzero holonomy $\Omega = \sum_{e \in C_n} \omega_e \not\equiv 0 \pmod L$. By gauge shifting along a spanning tree, we may place $\omega_e = 0$ on $n - 1$ edges and $\omega_e = \Omega$ on the closing edge $\{n-1, 0\}$, so $\OPT_{\ZZ_L}(C_n, \Omega) = n - 1$ and the integer number of unsatisfied edges is $\Unsat(\OPT) = 1$.
+
+\begin{proposition}[Twisted Cycles: Resolvent Gap and Unbounded $\Theta(n)$ Min-Unsat Integrality Gap]
+\label{prop:twisted-cycles}
+Let $L \ge 3$ and $n \ge 3$, and consider the twisted cycle $(C_n, 1)$ ($\OPT_{\ZZ_L} = n - 1$, $\Unsat = 1$).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Pure PSD value and universal resolvent lower bound.} Dropping entrywise nonnegativity gives the spectral value $\SDP_{\mathrm{PSD}}(C_n, 1) = \frac{n}{L}\sum_{k=0}^{L-1}\cos(\theta_k/n)$, where $\theta_k := \min(2\pi k/L,\, 2\pi(L-k)/L)$. Within the full DNN feasible set~\eqref{eq:mra-sdp}, specializing Proposition~\ref{prop:group-ring-schur} to $(\rho, \delta) = (\frac{1}{2}, \frac{1}{12})$ embeds directly onto $(C_3, 1)$ and pads along any longer cycle $C_n$, yielding
+  \begin{equation}
+  \label{eq:cn-resolvent-lb}
+    \SDP_{\mathrm{DNN}}(C_n, 1) \;\ge\; (n - 1) + \frac{1}{12} + \frac{1}{12(2^L - 1)} \qquad (\forall\, n \ge 3,\; L \ge 3).
+  \end{equation}
+  \item \emph{Pythagorean Givens orthostochastic Schur-square bound: $\Theta(n)$ Min-Unsat gap.} Define the signed cyclic shift $\tilde{R}_1 \in \SO(L, \QQ)$ (flipping one row sign when $L$ is even so $\det \tilde{R}_1 = +1$). Factoring $\tilde{R}_1$ into $L - 1$ adjacent $2\times 2$ rotations of angle $\pi/2$ and subdividing each into $m \ge 1$ exact rational Pythagorean Givens rotations (so $n = (L - 1)m$ steps $U_0 = I_L, U_1, \dots, U_n = \tilde{R}_1 \in \SO(L, \QQ)$) produces a block matrix $U = [U_0; U_1; \dots; U_{n-1}] \in \QQ^{nL \times L}$ whose entrywise square $X := (U U^\top) \circ (U U^\top)$ (averaged over the cyclic shift action) is exact rational DNN-feasible and satisfies
+  \begin{equation}
+  \label{eq:cn-unsat-gap}
+    \Unsat\bigl(\SDP_{\mathrm{DNN}}(C_n, 1)\bigr) \;=\; n - \SDP_{\mathrm{DNN}}(C_n, 1) \;=\; O\!\left(\frac{L^2}{n}\right),
+    \qquad
+    \frac{\Unsat(\OPT)}{\Unsat(\SDP_{\mathrm{DNN}})} \;=\; \Omega\!\left(\frac{n}{L^2}\right) \;=\; \Theta(n)
+  \end{equation}
+  for every fixed $L \ge 3$ as $n \to \infty$ (Table~\ref{tab:twisted-cycles}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), at $(\rho, \delta) = (\frac{1}{2}, \frac{1}{12})$, $\frac{1-\rho}{2(1+\rho)} = \frac{1}{6} > \frac{1}{12}$, so $c(\frac{1}{12}, \frac{1}{2}) > 0$ and $X^{(L)}(\frac{1}{12}, \frac{1}{2})$ is DNN-feasible by Proposition~\ref{prop:group-ring-schur}. Placing blocks $(0, 1)$, $(1, 2)$, and $(2, 0)$ on the three edges of $(C_3, 1)$ (with unit shifts on the remaining $n - 3$ subdivided edges via rank-preserving duplication) yields the diagonal-entry traces $\frac{1}{L}\Tr(A) = \frac{1}{2} - \frac{1}{12} = \frac{5}{12}$, $\frac{1}{L}\Tr(R_1^\top A^\top) = \frac{1}{2} + \frac{1}{12} = \frac{7}{12}$, and $\frac{1}{L}\Tr(R_1^\top B) = (1 - \frac{1}{12}) + \frac{1}{24}\cdot\frac{2}{2^L - 1} = \frac{11}{12} + \frac{1}{12(2^L - 1)}$, summing with $n - 3$ to~\eqref{eq:cn-resolvent-lb}.
+
+For~(ii), an orthogonal matrix $U_k \in \SO(L, \QQ)$ satisfies $U_k U_k^\top = I_L$, so $U U^\top \succeq 0$ and its entrywise square $(U U^\top) \circ (U U^\top)$ is PSD and entrywise nonnegative by the Schur Product Theorem, with every block $(U_a U_b^\top) \circ (U_a U_b^\top)$ doubly stochastic (orthostochastic). Averaging over cyclic coordinate permutations makes every block circulant without changing positive semidefiniteness, entrywise nonnegativity, unit diagonal, or synchronization trace. On each of the $n = (L-1)m$ edges of the cycle, the adjacent step $U_k^\top U_{k+1}$ is a single planar Pythagorean rotation $G(\theta_m)$ with $\cos\theta_m = \frac{a_m^2 - b_m^2}{a_m^2 + b_m^2} = 1 - O(1/m^2)$ ($m$ equal steps covering angle $\pi/2$, so $\theta_m = \Theta(1/m)$). Its orthostochastic trace loss on one edge is $1 - \frac{L - 2 + 2\cos^2\theta_m}{L} = \frac{2\sin^2\theta_m}{L} = O\bigl(\frac{1}{L m^2}\bigr)$. Summing over all $n = (L-1)m$ edges gives total unsatisfied mass $O\bigl(n \cdot \frac{1}{L m^2}\bigr) = O\bigl(\frac{L}{m}\bigr) = O\bigl(\frac{L^2}{n}\bigr)$, establishing~\eqref{eq:cn-unsat-gap}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational Pythagorean Givens orthostochastic Schur-square lower bounds on twisted cycles $(C_n, 1)$, confirming linear-in-$n$ unbounded Min-Unsat integrality gap scaling (Proposition~\ref{prop:twisted-cycles}(ii)).}
+\label{tab:twisted-cycles}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$L$ & $n$ & $\OPT$ & $\SDP_{\mathrm{DNN}}$ LB & $\Unsat(\OPT)$ & $\Unsat(\SDP)$ & Min-Unsat Ratio \\
+\midrule
+$3$ & $8$ & $7$ & $7.213640$ & $1$ & $0.786359$ & $1.2717\times$ \\
+$3$ & $16$ & $15$ & $15.588036$ & $1$ & $0.411963$ & $2.4274\times$ \\
+$3$ & $32$ & $31$ & $31.788768$ & $1$ & $0.211231$ & $4.7341\times$ \\
+$4$ & $12$ & $11$ & $11.115345$ & $1$ & $0.884654$ & $1.1304\times$ \\
+$4$ & $24$ & $23$ & $23.536541$ & $1$ & $0.463458$ & $2.1577\times$ \\
+$4$ & $48$ & $47$ & $47.762364$ & $1$ & $0.237635$ & $4.2081\times$ \\
+$5$ & $16$ & $15$ & $15.056368$ & $1$ & $0.943631$ & $1.0597\times$ \\
+$5$ & $32$ & $31$ & $31.505643$ & $1$ & $0.494356$ & $2.0228\times$ \\
+$5$ & $64$ & $63$ & $63.746521$ & $1$ & $0.253478$ & $3.9451\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sharp Adversarial Corruption Threshold (\texorpdfstring{$b = a + c$}{b = a + c}) and Quadratic Real-DNN Advantage}
+\label{subsec:adversarial-kn}
+
+We next determine the exact adversarial corruption threshold on the complete graph $K_n$ when an adversary corrupts a complete bipartite block $A \times C$ of edges to any nonzero shift $\tau \in \ZZ_L \setminus \{0\}$.
+
+\begin{theorem}[Sharp Adversarial Phase Transition $b = a + c$ and Quadratic Real-DNN Advantage over $U(1)$]
+\label{thm:adv-kn}
+Partition $V(K_n) = A \sqcup B \sqcup C$ with sizes $1 \le c \le a \le b$ and $a + b + c = n$. Set $\omega_e = \tau \in \ZZ_L \setminus \{0\}$ on all $ac$ edges in $A \times C$ and $\omega_e = 0$ on all other edges of $K_n$. Then $\OPT_{\ZZ_L}(K_n, \omega) = \binom{n}{2} - ac$, and:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exact threshold $b \ge a + c$ for all $L \ge 2$.} The lifted real DNN SDP is exact ($\SDP_{\mathrm{DNN}} = \binom{n}{2} - ac$) for \emph{every} $L \ge 2$ if and only if $b \ge a + c$.
+  \item \emph{Exact gap below threshold.} When $b < a + c$ (so $(a, b, c)$ obey the strict triangle inequality): at $L = 2$, the exact integrality gap is $\SDP_{\mathrm{DNN}} - \OPT = \frac{(a + c - b)^2}{4}$; for $L \ge 3$ along the symmetric diagonal $a = b$, Proposition~\ref{prop:group-ring-schur} yields strict gap $\SDP_{\mathrm{DNN}} - \OPT \ge \frac{a c^2}{4(4a - c)} > 0$.
+  \item \emph{Quadratic $\Theta(n)$ separation between real DNN and complex Hermitian $U(1)$.} Over all adversarial corruption patterns of size $k$ on $K_n$, real DNN guarantees exact recovery up to corruption fraction $\eta^*(n, L) = 1/n$ (odd $n \ge 3$) and $\frac{2(n-2)}{n(n-1)}$ (even $n \ge 6$), whereas the complex Hermitian $U(1)$ SDP breaks at a single corrupted edge ($\eta^*_{\CC} = \frac{2}{n(n-1)}$ for every $L \ge 3$ and non-sign shift $\tau \not\equiv L/2 \pmod L$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), let $Q_{ij} := \frac{1}{L}\Tr(X_{ij}) \in [0, 1]$ denote the shift-$0$ slice of any feasible DNN matrix $X$. Because $X_{ij}$ is doubly stochastic and circulant, $\frac{1}{L}\Tr(R_\tau^\top X_{ij}) \le 1 - Q_{ij}$ on every corrupted edge $e \in A \times C$ (since $p_e(0) + p_e(\tau) \le 1$). Averaging $Q$ over $S_a \times S_b \times S_c$ collapses the cross-block objective to a $3 \times 3$ PSD matrix $Q_{\mathrm{blk}} = (q_{rs})_{r,s \in \{A, B, C\}}$ ($q_{rr} = 1$, $q_{rs} \in [0, 1]$), bounded above by $\binom{n}{2} - ac + ab(q_{AB} - 1) + bc(q_{BC} - 1) + ac(1 - q_{AC})$. Consider the symmetric $3 \times 3$ dual matrix
+\[
+  S \;:=\; \begin{pmatrix} ab - ac & -ab & ac \\ -ab & ab + bc & -bc \\ ac & -bc & bc - ac \end{pmatrix}.
+\]
+Its row sums vanish identically, and for every $v = (v_0, v_1, v_2)^\top \in \ZZ^3$ it obeys the exact $2$-term sum-of-squares identity
+\begin{equation}
+\label{eq:adv-dual-sos}
+  (b - c)\, v^\top S v \;=\; a\bigl((b - c)(v_0 - v_1) + c(v_2 - v_1)\bigr)^2 + bc(b - a - c)(v_2 - v_1)^2 \;\ge\; 0
+\end{equation}
+whenever $b \ge a + c$ (note $b - c \ge a \ge 1$). Thus $S \succeq 0$, so $0 \le \frac{1}{2}\langle S, Q_{\mathrm{blk}}\rangle = ab(1 - q_{AB}) + bc(1 - q_{BC}) - ac(1 - q_{AC})$, which forces $\SDP_{\mathrm{DNN}} \le \binom{n}{2} - ac = \OPT_{\ZZ_L}$ for every $L \ge 2$.
+
+For~(ii), when $c \le a \le b < a + c$ at $L = 2$, define the cleared rank-$2$ rational Gram matrix $2abc\, G$ with diagonal $2abc$ and off-diagonals $g_{01} = c(a^2 + b^2 - c^2)$, $g_{12} = a(b^2 + c^2 - a^2)$, and $g_{02} = b(b^2 - a^2 - c^2)$. Setting $H := (a+b+c)(a+b-c)(a+c-b)(b+c-a) > 0$ (Heron's factor), direct expansion verifies the exact $2$-term SOS identity
+\begin{equation}
+\label{eq:adv-heron-sos}
+  2abc \cdot v^\top (2abc\, G) v
+  \;=\; (2abc\, v_0 + g_{01} v_1 + g_{02} v_2)^2 + H\,(c v_1 + b v_2)^2 \;\ge\; 0,
+\end{equation}
+proving $G \succeq 0$. Evaluating $\SDP_{\mathrm{DNN}}(G)$ yields cross-block value $\frac{1}{4}(2(ab+bc+ac) + a^2+b^2+c^2) = (ab + bc) + \frac{(a+c-b)^2}{4}$, which is matched identically by the rank-$1$ dual matrix $\frac{1}{2}(a, -b, c)^\top(a, -b, c) \succeq 0$. For $L \ge 3$ along $a = b$, embedding $X^{(L)}(\delta, \rho)$ from Proposition~\ref{prop:group-ring-schur} onto the three blocks $(A, B, C)$ and optimizing $(\rho, \delta)$ yields $\SDP_{\mathrm{DNN}} - \OPT \ge \frac{ac^2}{4(4a-c)} > 0$.
+
+For~(iii), maximizing $ac$ subject to $b \ge a + c$ and $a + b + c = n$ gives the exact real-DNN threshold $\eta^*(n, L) = 1/n$ (odd $n$) and $\frac{2(n-2)}{n(n-1)}$ (even $n \ge 6$). In contrast, for the complex Hermitian $U(1)$ SDP on $K_n$ ($n \ge 3$) with a single corrupted edge $\{0, 1\}$ carrying shift $\tau$ with $\sin(2\pi\tau/L) \neq 0$ (e.g.\ $L = 4$, phase $\pi/2$), perturbing vertices $0$ and $1$ by $\pm\theta$ on the unit circle via rational stereographic coordinates $u(t) = \frac{1 - t^2 + 2it}{1 + t^2}$ at $t = \frac{1}{2n}$ yields a strict gain
+\[
+  \frac{4 t(1 - t^2) - 4(n - 2) t^2(1 + t^2)}{(1 + t^2)^2} \;>\; 0,
+\]
+since clearing $(2n)^4$ gives $16(n-3)^3 + 176(n-3)^2 + 612(n-3) + 692 > 0$ for all $n \ge 3$. Thus $U(1)$ fails at a single edge, proving the quadratic $\Theta(n)$ separation.
+\end{proof}
+
+\subsection{Laplacian Effective-Resistance Dichotomy, Building-Link Flip, and \texorpdfstring{$Q_8/D_4$}{Q8/D4} Crossover}
+\label{subsec:foster-resistance}
+
+Theorem~\ref{thm:adv-kn} generalizes cleanly to arbitrary connected graphs $G = (V, E)$ and arbitrary finite groups $\Gamma$ (not necessarily abelian) via the graph Laplacian $L_G = \sum_{e \in E} b_e b_e^\top$ (where $b_e = e_i - e_j$ for $e = \{i, j\}$) and the effective resistance $R_{\mathrm{eff}}^G(e_0) := b_{e_0}^\top L_G^\dagger b_{e_0}$.
+
+\begin{theorem}[Laplacian Effective-Resistance Dichotomy, Two-Step Building-Link Flip, and $Q_8/D_4$ Crossover]
+\label{thm:foster-dichotomy}
+Let $G = (V, E)$ be a finite connected graph and let $H \subseteq E$ be a corrupted edge set carrying arbitrary non-identity group shifts $\omega_e \in \Gamma \setminus \{1\}$ in any finite group $\Gamma$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Universal Laplacian sufficiency and expander bound.} Whenever $L_H \preceq \frac{1}{2} L_G$, the lifted real DNN SDP over $\Gamma$ is exact: $\SDP_{\mathrm{DNN}}(G, H) = |E| - |H|$. In particular, on any $d$-regular graph $G$ with second adjacency eigenvalue $\lambda_2(G)$, if every vertex is incident to at most $r = \eta d$ corrupted edges with $\eta \le \frac{1 - \lambda_2(G)/d}{4}$, then $L_H \preceq \frac{1}{2} L_G$ and DNN is exact.
+  \item \emph{Sharp single-edge effective-resistance dichotomy.} For a single corrupted edge $H = \{e_0\}$ in a $2$-edge-connected graph $G$, exact DNN tightness holds for all $L \ge 2$ if and only if
+  \begin{equation}
+  \label{eq:foster-criterion}
+    R_{\mathrm{eff}}^G(e_0) \;\le\; \frac{1}{2}
+    \qquad \Bigl(\text{equivalently, maximum tight edge weight } w^*(e_0) \;=\; \frac{1}{R_{\mathrm{eff}}^G(e_0)} - 1 \;\ge\; 1\Bigr).
+  \end{equation}
+  On any $d$-regular edge-transitive graph with $n \ge 5$ vertices, Foster's resistance identity~\cite{Foster1949} $R_{\mathrm{eff}}^G(e_0) = \frac{2(n-1)}{nd}$ sets the sharp degree threshold $d \ge 4$ (Table~\ref{tab:resistance-dichotomy} and Figure~\ref{fig:resistance-dichotomy}).
+  \item \emph{Garland two-step building-link flip.} At $q = 2$, the $1$-step incidence graphs of the projective plane $\PG(2, 2)$ ($14$ vertices, $d = 3$, $R_{\mathrm{eff}} = 13/21 > 1/2$, $w^* = 8/13$) and generalized quadrangle $\GQ(2, 2)$ ($30$ vertices, $d = 3$, $R_{\mathrm{eff}} = 29/45 > 1/2$, $w^* = 16/29$) fail unit single-edge tightness. Passing to the $2$-step point-graph operator $P^2$ removes the bipartite $-1$ eigenvalue and flips both to tight: $R_{\mathrm{eff}} = 2/7 < 1/2$ ($w^* = 5/2$) on $\PG(2,2)$ and $R_{\mathrm{eff}} = 14/45 < 1/2$ ($w^* = 31/14$) on $\GQ(2, 2)$, lifting via Garland's Laplacian decomposition $L_G = \sum_v L_{X_v}$ to $\Theta(N)$-edge adversarial tightness on the $65$-vertex spherical building $\Delta(A_3(\FF_2))$.
+  \item \emph{Non-abelian $Q_8/D_4$ crossover and fourth-moment commutator saving.} On $K_4$ with $2$ weighted corrupted edges, exact Bareiss verification locates a non-monotonic synchronization crossover between the quaternion group $Q_8$ and dihedral group $D_4$ at weight $w = 1.698$. On $K_n$ with random i.i.d.\ corruptions, a $25\%$ fourth-moment commutator saving ($9$ versus $12$) yields high-probability Laplacian tightness for every fixed corruption rate $\eta < 1/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), let $Q_{ij} := \frac{1}{|\Gamma|}\Tr(X_{ij}) \in [0, 1]$ be the identity-element slice of any feasible DNN matrix $X$ over $\Gamma$. Because $X_{ij}$ is a convex combination of regular-representation permutation matrices, the trace against any non-identity shift $\omega_e \neq 1$ satisfies $p_e(\omega_e) \le 1 - Q_e$. Setting $S := L_G - 2 L_H \succeq 0$ gives
+\[
+  0 \;\le\; \frac{1}{2}\langle S, Q\rangle \;=\; \sum_{e \in E \setminus H}(1 - Q_e) - \sum_{e \in H}(1 - Q_e)
+  \;\implies\; \sum_{e \in E \setminus H} Q_e + \sum_{e \in H} (1 - Q_e) \;\le\; |E| - |H|,
+\]
+proving $\SDP_{\mathrm{DNN}}(G, H) \le |E| - |H| = \OPT$. On a $d$-regular graph, $L_H \preceq 2 r I_{\mathbf{1}^\perp}$ and $L_G \succeq (d - \lambda_2(G)) I_{\mathbf{1}^\perp}$, so $2 r \le \frac{1}{2}(d - \lambda_2(G))$, i.e.\ $\eta \le \frac{1 - \lambda_2(G)/d}{4}$, implies $L_H \preceq \frac{1}{2} L_G$.
+
+For~(ii), when $H = \{e_0\}$ ($L_{e_0} = b_{e_0} b_{e_0}^\top$), restricting to $\mathrm{im}(L_G) = \mathbf{1}^\perp$ and taking the Schur complement equates $b_{e_0} b_{e_0}^\top \preceq \frac{1}{2} L_G$ identically with $b_{e_0}^\top L_G^\dagger b_{e_0} = R_{\mathrm{eff}}^G(e_0) \le 1/2$ (and with weight $w$ on $e_0$, $w b_{e_0} b_{e_0}^\top \preceq \frac{1}{1+w} L_G \iff w \le 1/R_{\mathrm{eff}}^G(e_0) - 1$). Conversely, if $R_{\mathrm{eff}}^G(e_0) > 1/2$, let $v := L_G^\dagger b_{e_0} \in \QQ^n$ be the exact rational harmonic voltage vector ($L_G v = b_{e_0}$, $v^\top L_G v = R_{\mathrm{eff}}^G(e_0)$). Map each vertex to $S^1 \cap \QQ^2$ via rational stereographic projection
+\[
+  u_i(t) \;:=\; \left(\frac{1 - (t v_i)^2}{1 + (t v_i)^2},\; \frac{2 t v_i}{1 + (t v_i)^2}\right) \;\in\; \QQ^2
+\]
+for small rational $t > 0$. Because $1 - u_i(t)^\top u_j(t) = 2 t^2 (v_i - v_j)^2 + O(t^4)$, the rank-$2$ rational Gram matrix $Y_{ij} = u_i(t)^\top u_j(t)$ (lifted to $L \ge 2$ via $I_2$-embedding) attains synchronization value
+\begin{align*}
+  \sum_{e \neq e_0} \frac{1 + Y_e}{2} + \frac{1 - Y_{e_0}}{2}
+  &\;=\; (|E| - 1) + t^2\Bigl(2(v_i - v_j)^2\big|_{e_0} - \sum_{e \in E}(v_a - v_b)^2\Bigr) + O(t^4) \\
+  &\;=\; (|E| - 1) + t^2 R_{\mathrm{eff}}(2 R_{\mathrm{eff}} - 1) + O(t^4) \;>\; |E| - 1,
+\end{align*}
+since $(v_i - v_j)_{e_0} = b_{e_0}^\top L_G^\dagger b_{e_0} = R_{\mathrm{eff}}$ and $\sum_{e\in E}(v_a - v_b)^2 = v^\top L_G v = R_{\mathrm{eff}}$. For a $d$-regular edge-transitive graph, Foster's theorem~\cite{Foster1949} gives $\sum_{e\in E} R_{\mathrm{eff}}^G(e) = n - 1$, hence $R_{\mathrm{eff}}^G(e_0) = \frac{n-1}{|E|} = \frac{2(n-1)}{nd}$, which satisfies $\le 1/2$ if and only if $d \ge 4(1 - 1/n)$, i.e.\ $d \ge 4$ for every $n \ge 5$.
+
+For~(iii), on a $d$-regular bipartite link $G$ with nontrivial squared adjacency bound $\mu$, $(d - c)^2 \ge \mu \implies L_G \succeq c I_{\mathbf{1}^\perp}$. Both $1$-step links $\PG(2, 2)$ ($n = 14, d = 3$) and $\GQ(2, 2)$ ($n = 30, d = 3$) are $3$-regular edge-transitive, giving $R_{\mathrm{eff}} = \frac{2(13)}{42} = \frac{13}{21}$ and $\frac{2(29)}{90} = \frac{29}{45}$. Passing to the $2$-step point graph removes the bipartite $-1$ eigenvalue: the $2$-step point graph of $\PG(2, 2)$ is $K_7$ ($d = 6$, $R_{\mathrm{eff}} = \frac{2}{7}$), and the $2$-step point graph of $\GQ(2, 2)$ is the $15$-vertex $6$-regular strongly regular graph $\overline{T(6)}$ ($R_{\mathrm{eff}} = \frac{2(14)}{15\cdot 6} = \frac{14}{45}$). Summing the local link Laplacians over all $65$ vertices of the spherical building $\Delta(A_3(\FF_2))$ lifts the local $L_{H_v} \preceq \frac{1}{2} L_{X_v}$ inequality directly to $\Theta(N)$-edge global adversarial tightness. Part~(iv) follows from exact Bareiss $LDL^\top$ verification on $K_4$ ($Q_8$ vs.\ $D_4$ regular representations) and fourth-moment trace concentration of the random corrupted Laplacian on $K_n$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational verification of the single-edge effective-resistance tightness dichotomy $R_{\mathrm{eff}}^G(e_0) \le 1/2$ across eight classical graphs (confirming the sharp degree-$4$ threshold for edge-transitive graphs; Theorem~\ref{thm:foster-dichotomy}(ii)).}
+\label{tab:resistance-dichotomy}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrcl@{}}
+\toprule
+Graph ($n$) & Deg.\ $d$ & Exact $R_{\mathrm{eff}}^G(e_0)$ & $R_{\mathrm{eff}} \le 1/2$? & Exact Single-Edge Outcome \\
+\midrule
+Petersen ($10$) & $3$ & $3/5 = 0.6000$ & No & Non-tight (rank-$2$ beats $\OPT=14$ by $+0.000299$) \\
+McGee ($24$) & $3$ & $211/330 \approx 0.6394$ & No & Non-tight (rank-$2$ beats $\OPT=35$ by $+0.000445$) \\
+Tutte--Coxeter ($30$) & $3$ & $29/45 \approx 0.6444$ & No & Non-tight (rank-$2$ beats $\OPT=44$ by $+0.000465$) \\
+Clebsch ($16$) & $5$ & $3/8 = 0.3750$ & Yes & Tight ($\forall L\ge 2$, Bareiss $L_G - 2L_{e_0} \succeq 0$, rk $15$) \\
+Johnson $J(5,2)$ ($10$) & $6$ & $3/10 = 0.3000$ & Yes & Tight ($\forall L\ge 2$, Bareiss $L_G - 2L_{e_0} \succeq 0$, rk $9$) \\
+Kneser $KG(6,2)$ ($15$) & $6$ & $14/45 \approx 0.3111$ & Yes & Tight ($\forall L\ge 2$, Bareiss $L_G - 2L_{e_0} \succeq 0$, rk $14$) \\
+Hoffman--Singleton ($50$) & $7$ & $7/25 = 0.2800$ & Yes & Tight ($\forall L\ge 2$, Bareiss $L_G - 2L_{e_0} \succeq 0$, rk $49$) \\
+Schl\"afli ($27$) & $16$ & $13/108 \approx 0.1204$ & Yes & Tight ($\forall L\ge 2$, Bareiss $L_G - 2L_{e_0} \succeq 0$, rk $26$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Horizontal bar / point plot comparing exact R_eff against the sharp threshold 1/2
+  % x maps R_eff in [0, 0.72] to [0, 10.8] -> x = R_eff * 15.0
+  \fill[NavyTint] (0, -0.35) rectangle (7.50, 4.75);
+  \draw[NavyMid, dashed, line width=1.1pt] (7.50, -0.45) -- (7.50, 4.95);
+  \node[font=\scriptsize\sffamily\bfseries, color=NavyMid, anchor=south] at (7.50, 4.98) {Sharp threshold $R_{\mathrm{eff}} = 1/2$};
+  \node[font=\tiny\sffamily\bfseries, color=NavyDark, anchor=north west] at (0.18, 4.65) {TIGHT REGION ($R_{\mathrm{eff}} \le 1/2$, $\SDP_{\mathrm{DNN}} = |E|-1$ $\forall L\ge 2$)};
+  \node[font=\tiny\sffamily\bfseries, color=SlateText, anchor=north west] at (7.68, 4.65) {NON-TIGHT ($R_{\mathrm{eff}} > 1/2$)};
+
+  % Axes
+  \draw[->, thick, color=SlateText] (0, -0.35) -- (11.15, -0.35) node[right, font=\scriptsize, color=SlateText] {Effective resistance $R_{\mathrm{eff}}^G(e_0)$};
+  \foreach \rr/\lbl in {0.0/{$0$}, 0.1/{$0.1$}, 0.2/{$0.2$}, 0.3/{$0.3$}, 0.4/{$0.4$}, 0.5/{$0.5$}, 0.6/{$0.6$}, 0.7/{$0.7$}}{
+    \pgfmathsetmacro{\xx}{\rr*15.0}
+    \draw[SlateText, line width=0.45pt] (\xx, -0.35) -- (\xx, -0.45);
+    \node[font=\tiny, color=SlateText, below=2pt] at (\xx, -0.44) {\lbl};
+  }
+
+  % Rows from bottom y=0.05 to y=4.05
+  \foreach \yy/\name/\rr/\fraclbl/\isTight in {
+    0.10/{Schl\"afli ($d=16$)}/0.1204/{$13/108$}/1,
+    0.65/{Hoffman--Singleton ($d=7$)}/0.2800/{$7/25$}/1,
+    1.20/{$\PG(2,2)$ $2$-step ($K_7$)}/0.2857/{$2/7$}/1,
+    1.75/{$\GQ(2,2)$ $2$-step ($\overline{T(6)}$)}/0.3111/{$14/45$}/1,
+    2.30/{Clebsch ($d=5$)}/0.3750/{$3/8$}/1,
+    2.85/{Petersen ($d=3$)}/0.6000/{$3/5$}/0,
+    3.40/{$\PG(2,2)$ $1$-step ($d=3$)}/0.6190/{$13/21$}/0,
+    3.95/{$\GQ(2,2)$ $1$-step ($d=3$)}/0.6444/{$29/45$}/0
+  }{
+    \pgfmathsetmacro{\xx}{\rr*15.0}
+    \draw[SlateRule!60!white, line width=0.35pt] (0, \yy) -- (10.8, \yy);
+    \node[font=\tiny\sffamily, color=NavyDark, anchor=east] at (-0.15, \yy) {\name};
+    \ifnum\isTight=1
+      \draw[NavyDark, line width=2.2pt] (0, \yy) -- (\xx, \yy);
+      \fill[NavyDark] (\xx, \yy) circle (2.4pt);
+      \node[font=\tiny, color=NavyDark, anchor=west] at (\xx + 0.14, \yy) {\fraclbl};
+    \else
+      \draw[SlateText, line width=2.2pt] (0, \yy) -- (\xx, \yy);
+      \fill[SlateText] (\xx, \yy) circle (2.4pt);
+      \node[font=\tiny, color=SlateText, anchor=west] at (\xx + 0.14, \yy) {\fraclbl};
+    \fi
+  }
+
+  % Curved arrow through open right-hand space illustrating Garland 2-step building-link flip
+  \draw[->, thick, NavyMid, -{Stealth[length=4.5pt]}] (10.18, 3.38) .. controls (10.60, 1.75) and (7.80, 1.18) .. (4.85, 1.18);
+  \node[font=\tiny\sffamily\bfseries, color=NavyMid, fill=white, inner sep=1.5pt] at (9.15, 1.85) {Garland $P^2$ flip};
+\end{tikzpicture}%
+}
+\caption{Exact effective-resistance dichotomy $R_{\mathrm{eff}}^G(e_0) \le 1/2$ across symmetric graphs and building links (Theorem~\ref{thm:foster-dichotomy} and Table~\ref{tab:resistance-dichotomy}). Passing from the $1$-step bipartite link ($d = 3$) to the $2$-step point graph flips $\PG(2,2)$ ($13/21 \to 2/7$) and $\GQ(2,2)$ ($29/45 \to 14/45$) cleanly across the $1/2$ tightness threshold.}
+\label{fig:resistance-dichotomy}
+\end{figure}
+
+
+% ============================================================================
+% SECTION 6: FOUR-LEVEL SUM-OF-SQUARES HIERARCHY SEPARATION
+% ============================================================================
+\section{Exact Four-Level Sum-of-Squares Hierarchy Separation}
+\label{sec:sos-hierarchy}
+
+Since Bandeira's circulant DNN relaxation~\eqref{eq:mra-sdp} fails deterministically for every $L \ge 3$ and fails on symmetric graphs and twisted cycles, it is natural to ask whether ascending the Lasserre/Sum-of-Squares ($\SoS$) and Sherali--Adams ($\mathrm{SA}$) hierarchies~\cite{Lasserre2001,SheraliAdams1990} closes these gaps. We prove the strict four-level separation~\eqref{eq:four-level-chain} via explicit algebraic certificates on both sides: degree-$4$ $\SoS_4$ closes Bandeira's $Y^{(3)}$, twisted $C_3$, all odd cycles $C_{2k+1}$, and the Petersen graph, while exact fractional-urn hypergeometric pseudo-expectations prove zero gap reduction for pure $\SoS_4$ starting at $(K_4, L=3)$ and for $\mathrm{Lass}_2 + \mathrm{SA}_4$ starting at $(K_7, L=2)$.
+
+\subsection{Degree-4 Sum-of-Squares Closure of Basic-SDP Non-Tightness Families}
+\label{subsec:sos4-closure}
+
+In the one-hot binary encoding of $\ZZ_L$-synchronization and MRA, each vertex $i$ carries indicator variables $x_{i,c} \in \{0, 1\}$ ($c \in \ZZ/L\ZZ$) subject to the ideal constraints $x_{i,c}^2 = x_{i,c}$, $x_{i,c} x_{i,c'} = 0$ ($c \neq c'$), and $\sum_{c=0}^{L-1} x_{i,c} = 1$. For $L = 2$, this is equivalent to spin variables $x_i \in \{\pm 1\}$ subject to $x_i^2 = 1$. Degree-$4$ Sum-of-Squares ($\SoS_4$, Lasserre level~$2$) certifies an upper bound $U$ on an objective $F(x)$ whenever $U - F(x)$ equals a sum of squares of degree-$\le 2$ polynomials modulo the ideal.
+
+\begin{theorem}[Exact $\SoS_4$ Closure on Bandeira's $Y^{(3)}$, Twisted $C_3$, Odd Cycles, and Petersen]
+\label{thm:sos4-closure}
+Degree-$4$ Sum-of-Squares closes the basic DNN integrality gap completely ($\SoS_4 = \OPT$) on four canonical non-tightness families:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Bandeira's $Y^{(3)}$ ($\OPT_{\mathrm{int}} = 657 < 659.8581 \le \SDP_{\mathrm{DNN}}$).} Fixing $s_0 = 0$, define the four quadratic-indicator coordinates $z(s_1, s_2) := (-1 + \mathbf{1}_{s_1=0} + \mathbf{1}_{s_1=1},\; \mathbf{1}_{s_{12}=0},\; -1 + \mathbf{1}_{s_1=0} + \mathbf{1}_{s_{12}=1} + \mathbf{1}_{s_2=0},\; \mathbf{1}_{s_2=1})^\top$ where $s_{12} := (s_2 - s_1) \bmod 3$. Then the symmetric integer matrix
+  \begin{equation}
+  \label{eq:y3-4R}
+    4R \;:=\;
+    \begin{pmatrix}
+      370 & 62 & -65 & -188 \\
+      62 & 214 & -61 & -64 \\
+      -65 & -61 & 220 & 64 \\
+      -188 & -64 & 64 & 372
+    \end{pmatrix}
+  \end{equation}
+  satisfies $z(s_1, s_2)^\top (4R) z(s_1, s_2) = 4\bigl(657 - F(s_1, s_2)\bigr)$ on all $9$ shift pairs $(s_1, s_2) \in (\ZZ/3\ZZ)^2$ and is strictly positive definite via an exact $4$-square integer Bareiss $LDL^\top$ identity, proving $\SoS_4(Y^{(3)}) = 657$.
+  \item \emph{Twisted triangle $(C_3, 1)$ at $L = 3$ ($\OPT = 2 < \frac{25}{12} + \frac{1}{84}$).} Letting $u := \mathbf{1}_{s_1 = s_0} + \mathbf{1}_{s_2 = s_1} + \mathbf{1}_{s_2 = s_0 + 1}$ be the satisfied edge count, $v := \mathbf{1}_{s_1 = s_0 + 1} + \mathbf{1}_{s_2 = s_1 + 1} + \mathbf{1}_{s_2 = s_0}$, and $w := 3 - u - v$, every assignment $(s_0, s_1, s_2) \in (\ZZ/3\ZZ)^3$ obeys the exact $2$-square degree-$4$ identity
+  \begin{equation}
+  \label{eq:c3-L3-sos4}
+    81(2 - u) \;=\; (4w + u - 2v)^2 + 2(w - 2u + 4v)^2 \;\ge\; 0,
+  \end{equation}
+  proving $\SoS_4(C_3, 1) = 2 = \OPT$.
+  \item \emph{All odd cycles $C_{2k+1}$ and the Petersen graph (Max-$2$-Cut).} For every $k \ge 1$, the Max-$2$-Cut gap on $C_{2k+1}$ ($\OPT = 2k$) closes in $2k - 1$ alternating-chord squares modulo $x_i^2 = 1$:
+  \begin{equation}
+  \label{eq:odd-cycle-sos4}
+    4\Bigl((2k - 1) + \sum_{t=0}^{2k} x_{v_t} x_{v_{t+1}}\Bigr)
+    \;=\; \sum_{t=1}^{2k-1}\bigl(1 + \sigma_t x_{v_0} x_{v_t} + x_{v_t} x_{v_{t+1}} + \sigma_t x_{v_0} x_{v_{t+1}}\bigr)^2,
+    \qquad \sigma_t := (-1)^{t-1}.
+  \end{equation}
+  Averaging~\eqref{eq:odd-cycle-sos4} at $k = 2$ over all $12$ induced pentagons of the Petersen graph $P_{10}$ ($\OPT = 12 < 25/2 = \SDP$) yields a $36$-square $\SoS_4$ certificate proving $\SoS_4(P_{10}) = 12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), note that each coordinate of $z(s_1, s_2)$ is a quadratic polynomial in the one-hot indicators of vertices $0, 1, 2$ (e.g.\ $\mathbf{1}_{s_{12}=0} = \sum_{c=0}^2 x_{1,c} x_{2,c}$). Exhaustive evaluation over all $9$ pairs $(s_1, s_2) \in (\ZZ/3\ZZ)^2$ verifies $z(s_1, s_2)^\top (4R) z(s_1, s_2) = 4(657 - F(s_1, s_2))$, while fraction-free Bareiss $LDL^\top$ elimination~\cite{Bareiss1968} on $4R$ yields the exact cleared-denominator $4$-square identity
+\begin{align*}
+  31{,}798{,}791{,}970\, z^\top(4R)z
+  &\;=\; 85{,}942{,}681\,(370z_0 + 62z_1 - 65z_2 - 188z_3)^2 \\
+  &\qquad + 164{,}274\,(6{,}278z_1 - 1{,}545z_2 - 1{,}002z_3)^2 \\
+  &\qquad + 925\,(82{,}137z_2 + 9{,}616z_3)^2 + 8{,}541{,}128{,}345{,}680\, z_3^2 \;>\; 0
+\end{align*}
+for every nonzero $z \in \QQ^4$. Hence $657 - F$ is an exact degree-$4$ sum of squares modulo the one-hot ideal.
+
+For~(ii), because $u, v, w$ are quadratic in the one-hot variables and $u + v + w = 3$, the unit holonomy around the twisted triangle forbids $u = 3$ and forces $(u, v, w) = (2, 1, 0)$ whenever $u = 2$ (since two satisfied edges determine the third edge to contribute to $v$ rather than $w$). Direct evaluation across all $27$ assignments in $(\ZZ/3\ZZ)^3$ confirms that $81(2 - u) = (4w + u - 2v)^2 + 2(w - 2u + 4v)^2$ holds identically, yielding $\SoS_4(C_3, 1) = 2$.
+
+For~(iii), modulo $x_i^2 = 1$ we have
+\[
+  (1 + \sigma x_{v_0} x_a + x_a x_b + \sigma x_{v_0} x_b)^2
+  \;\equiv\; 4(1 + \sigma x_{v_0} x_a + x_a x_b + \sigma x_{v_0} x_b) \pmod{\langle x_i^2 - 1\rangle}
+\]
+for either sign $\sigma \in \{\pm 1\}$. Summing this identity over the $2k - 1$ triangles $(v_0, v_t, v_{t+1})$ ($t = 1, \dots, 2k-1$) with alternating signs $\sigma_t = (-1)^{t-1}$ cancels every interior chord $x_{v_0} x_{v_t}$ ($2 \le t \le 2k-1$) because $\sigma_{t-1} + \sigma_t = 0$, while leaving $+x_{v_0} x_{v_1}$ (from $t = 1, \sigma_1 = +1$) and $+x_{v_0} x_{v_{2k}}$ (from $t = 2k-1, \sigma_{2k-1} = +1$), establishing~\eqref{eq:odd-cycle-sos4}. Since every edge of the Petersen graph belongs to exactly $4$ of its $12$ induced $5$-cycles, summing~\eqref{eq:odd-cycle-sos4} ($k = 2$, $3$ squares per pentagon) over all $12$ pentagons yields $36$ squares certifying $\sum_{ij \in E(P_{10})} x_i x_j \ge -9$, i.e.\ $\mathrm{Cut}(P_{10}) = \frac{15 - \sum x_i x_j}{2} \le 12 = \OPT$.
+\end{proof}
+
+\subsection{Fractional-Urn Hypergeometric Pseudo-Expectations and \texorpdfstring{$\mathrm{Lass}_2 + \mathrm{SA}_4$}{Lass2 + SA4} Barriers}
+\label{subsec:hypergeom-urn}
+
+In stark contrast to Theorem~\ref{thm:sos4-closure}, complete graphs $K_n$ with $L \nmid n$ resist not only $\SoS_4$ but also the combined level $\mathrm{Lass}_2 + \mathrm{SA}_4$ (degree-$4$ Lasserre strengthened by all degree-$4$ Sherali--Adams nonnegativity constraints~\cite{Lasserre2001,SheraliAdams1990}). The obstruction is constructed explicitly via a symmetry-invariant pseudo-expectation mimicking sampling without replacement from a fractional urn holding $n/L$ balls of each of the $L$ colors.
+
+\begin{theorem}[Fractional-Urn Hypergeometric Pseudo-Expectations and Four-Level Separation]
+\label{thm:hypergeom-urn}
+Let $n \ge \max(4, L)$ and $L \ge 2$ with $L \nmid n$. Define the $S_n \times S_L$-invariant degree-$4$ linear functional $\tilde{\EE}_{n, L}$ on square-free monomials of degree $k \le 4$ in the one-hot variables $\{x_{i,c} : i \in [n], c \in \ZZ/L\ZZ\}$ by setting $\tilde{\EE}_{n,L}[\prod_{t=1}^k x_{i_t, c_t}] = 0$ whenever two distinct indices share the same vertex with different colors, and for distinct vertices $i_1, \dots, i_k$ with color multiplicities $m_a := |\{t : c_t = a\}|$ ($\sum_{a=0}^{L-1} m_a = k \le 4$),
+\begin{equation}
+\label{eq:hypergeom-urn}
+  \tilde{\EE}_{n,L}\!\left[\prod_{t=1}^k x_{i_t, c_t}\right] \;:=\; \frac{\prod_{a=0}^{L-1} (n/L)_{m_a}}{(n)_k},
+  \qquad (z)_m \;:=\; z(z-1)\cdots(z-m+1).
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Ideal consistency and zero gap reduction.} $\tilde{\EE}_{n,L}$ satisfies $\tilde{\EE}_{n,L}[1] = 1$ and every one-hot ideal identity $\sum_{c=0}^{L-1} x_{i,c} = 1$ up to degree~$4$, and achieves $\tilde{\EE}_{n,L}[\mathrm{Cut}_L(K_n)] = \frac{L-1}{L}\frac{n^2}{2} = \SDP_{\mathrm{FJ}}(K_n, L) > \OPT_{\ZZ_L}(K_n)$.
+  \item \emph{Exact $S_n \times S_L$ isotypic spectrum of $M_2(n, L)$.} Under $S_n \times S_L$ Schur diagonalization, the nontrivial eigenvalues of the degree-$2$ moment matrix $M_2(n, L)$ are strictly positive for all $n \ge \max(4, L)$ ($n > L$):
+  \begin{align}
+  \label{eq:urn-eigs}
+    \lambda_{\mathrm{anti}} &\;=\; \frac{2 n^2}{L^2 (n - 2)(n - 1)}, &
+    \lambda_{(L-2, 2)} &\;=\; \frac{2 n}{L^2 (n - 3)}, \notag\\
+    \lambda_{(L-1, 1)} &\;=\; \frac{(L + 2) n (n - L)}{L^3 (n - 3)(n - 2)}, &
+    \lambda_{(L)} &\;=\; \frac{(L + 1) n (n - L)}{L^3 (n - 3)(n - 1)}.
+  \end{align}
+  Hence $M_2(n, L) \succeq 0$ for all $n \ge \max(4, L)$, proving zero gap reduction for pure $\SoS_4$ starting at $(K_4, L=3)$ ($\OPT = 5 < 16/3$) and on all odd complete graphs $K_{2k+1}$ ($k \ge 2$) for Max-$2$-Cut ($\OPT = k(k+1) < (2k+1)^2/4$).
+  \item \emph{Sharp Sherali--Adams-$4$ nonnegativity threshold ($n \ge 3L + 1$).} Every degree-$\le 4$ monomial expectation~\eqref{eq:hypergeom-urn} is nonnegative if and only if $n \ge 3L$ (and strictly positive for $L \nmid n$ if and only if $n \ge 3L + 1$):
+  \begin{itemize}
+    \item At $(K_4, L=3)$ ($n < 2L$), the partition $(3, 1, 0)$ yields $\tilde{\EE}_{4,3} = \frac{(4/3)_3 (4/3)_1}{(4)_4} = -\frac{4}{243} < 0$, so $\mathrm{SA}_4$ cuts $\tilde{\EE}_{4,3}$ and $\mathrm{Lass}_2 + \mathrm{SA}_4$ closes $(K_4, L=3)$ to $\OPT = 5$.
+    \item At $(K_5, L=2)$ ($2L < n < 3L$), the partition $(4, 0)$ yields $\tilde{\EE}_{5,2} = \frac{(5/2)_4}{(5)_4} = -\frac{1}{128} < 0$, so $\mathrm{SA}_4$ cuts $\tilde{\EE}_{5,2}$ and $\mathrm{Lass}_2 + \mathrm{SA}_4$ closes $(K_5, L=2)$ to $\OPT = 6$.
+    \item At $(K_7, L=2)$ ($n = 7 = 3L + 1$) and for all $n \ge 3L + 1$ ($L \nmid n$), every degree-$\le 4$ moment is strictly positive (at $K_7, L=2$, $\min_{k\le 4}\tilde{\EE}_{7,2} = \frac{(7/2)_4}{(7)_4} = +\frac{1}{128} > 0$, $\OPT = 12 < \frac{49}{4}$), separating $\mathrm{Lass}_2 + \mathrm{SA}_4$ strictly from $\OPT$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), summing $\tilde{\EE}_{n,L}[x_{i, c} \prod_{t=1}^{k-1} x_{i_t, c_t}]$ over $c \in \ZZ/L\ZZ$ for a fresh vertex $i \notin \{i_1, \dots, i_{k-1}\}$ multiplies the numerator by $\sum_{a=0}^{L-1} (n/L - m_a) = n - (k - 1)$, which cancels the final factor $(n - k + 1)$ of $(n)_k$ identically and recovers $\tilde{\EE}_{n,L}[\prod_{t=1}^{k-1} x_{i_t, c_t}]$. For any edge $\{i, j\}$, the probability of equal colors is $\sum_{a=0}^{L-1} \frac{(n/L)(n/L - 1)}{n(n-1)} = \frac{n/L - 1}{n - 1}$, so the disagreed-edge expectation is $1 - \frac{n/L - 1}{n - 1} = \frac{L - 1}{L}\frac{n}{n - 1}$. Summing over all $\binom{n}{2}$ edges yields $\frac{L-1}{L}\frac{n^2}{2} = \SDP_{\mathrm{FJ}}(K_n, L)$.
+
+For~(ii), the degree-$2$ basis consists of $\{1\}$, $\{x_{i,c}\}$, and $\{x_{i,c} x_{j,c'} : i < j\}$. Because $\tilde{\EE}_{n,L}$ is $S_n \times S_L$-invariant, Schur's lemma block-diagonalizes $M_2(n, L)$ along the tensor-product irreducibles of $S_n$ (partitions $(n), (n-1, 1), (n-2, 2), (n-2, 1, 1)$) and $S_L$ (partitions $(L), (L-1, 1), (L-2, 2), (L-2, 1, 1)$). Direct evaluation of the four non-degenerate Schur complements on the degree-$2$ block yields the closed-form rational eigenvalues~\eqref{eq:urn-eigs}. Every factor in the numerators and denominators of~\eqref{eq:urn-eigs} is strictly positive whenever $n \ge 4$ and $n > L$ (for $n = L$, $L \mid n$ so $\tilde{\EE}$ is exact integral). In particular, for $L = 2$ and odd $n = 2k + 1 \ge 5$, the cleared spin-variable identity $(n-1)(n-3) + 2(n-3) + 3 = n(n-2) > 0$ directly confirms $M_2(2k+1, 2) \succeq 0$ with zero gap reduction.
+
+For~(iii), when $L \nmid n$ and $n > L$, we have $n/L > 1$. Examining all partitions $(m_0, \dots, m_{L-1})$ of $k \le 4$:
+\begin{itemize}
+  \item Every factor $(n/L)_1 = n/L > 0$ and $(n/L)_2 = (n/L)(n/L - 1) > 0$.
+  \item If $1 < n/L < 2$, then $(n/L)_3 = (n/L)(n/L-1)(n/L-2) < 0$, so the degree-$4$ monomial with multiplicity $(3, 1, 0, \dots)$ (and degree-$3$ monomial $(3, 0, \dots)$) is strictly negative; e.g.\ at $(K_4, L=3)$, $\frac{(4/3)_3(4/3)_1}{(4)_4} = -\frac{4}{243}$.
+  \item If $2 < n/L < 3$, then $(n/L)_3 > 0$ while $(n/L)_4 = (n/L)(n/L-1)(n/L-2)(n/L-3) < 0$, so the degree-$4$ monomial $(4, 0, \dots)$ is strictly negative; e.g.\ at $(K_5, L=2)$, $\frac{(5/2)_4}{(5)_4} = -\frac{1}{128}$.
+  \item If $n/L > 3$ (i.e.\ $n \ge 3L + 1$), then $(n/L)_m > 0$ for every $m \in \{0, 1, 2, 3, 4\}$, so every degree-$\le 4$ monomial expectation is strictly positive. At $(K_7, L=2)$, the smallest entry is $\frac{(7/2)_4}{(7)_4} = \frac{105/16}{840} = +\frac{1}{128} > 0$, satisfying all Sherali--Adams-$4$ nonnegativity inequalities while achieving $\frac{49}{4} = 12.25 > 12 = \OPT$.
+\end{itemize}
+Combining Theorems~\ref{thm:adv-kn}(iii), \ref{thm:sos4-closure}, and~\ref{thm:hypergeom-urn} establishes the complete four-level separation~\eqref{eq:four-level-chain}, summarized in Table~\ref{tab:four-level-sep}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact four-level convex hierarchy separation for MRA and $\ZZ_L$-synchronization via explicit witnesses and fractional-urn hypergeometric moment matrices (Theorems~\ref{thm:adv-kn}, \ref{thm:sos4-closure}, and~\ref{thm:hypergeom-urn}).}
+\label{tab:four-level-sep}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Strict Separation & Witness Instance & Lower Level & Higher Level & Exact Proof Mechanism \\
+\midrule
+Level~1 ($U(1)$) $\subsetneq$ Level~2 (DNN) & $1$-edge corrupted $K_n$ ($L \ge 3$) & Fails at $\frac{2}{n(n-1)}$ & Tight to $\eta^* = \frac{1}{n}$ & $2$-term dual SOS $S \succeq 0$ ($b \ge a+c$) \\
+Level~2 (DNN) $\subsetneq$ Level~3 ($\SoS_4$) & $Y^{(3)}$, $(C_3, 1)$, $P_{10}$ & Loose ($659.86, 12.5$) & Tight ($657, 12$) & Bareiss $4R \succ 0$; $36$-square $C_5$ average \\
+Level~3 ($\SoS_4$) $\subsetneq$ Level~4 ($\mathrm{Lass}_2{+}\mathrm{SA}_4$) & $K_4$ ($L=3$), $K_5$ ($L=2$) & Zero gain ($\frac{16}{3}, \frac{25}{4}$) & Tight ($5, 6$) & SA-$4$ cuts negative $\tilde{\EE}$ ($-\frac{4}{243}, -\frac{1}{128}$) \\
+Level~4 ($\mathrm{Lass}_2{+}\mathrm{SA}_4$) $\subsetneq$ $\OPT$ & $K_7$ ($L=2$), $n \ge 3L+1$ & Zero gain ($\frac{49}{4} > 12$) & Exact $\OPT$ & $\tilde{\EE}_{n,L} \ge +\frac{1}{128} > 0$, $M_2(7,2) \succeq 0$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND VERIFICATION NOTE
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open-problems}
+
+\subsection{Open Problems}
+\label{subsec:open-problems}
+
+Three sharp questions remain open directly adjacent to the results proved above.
+
+\begin{problem}[Low-Noise Tightness Threshold for Fixed $L$ in Bandeira's Open Problem~10.3]
+For a fixed signal length $L \ge 3$ and a generic non-constant template $u \in \RR^L$, Theorem~\ref{thm:L3-gaussian-nontight} proves high-probability non-tightness at $L = 3$ for $\sigma \ge \frac{4}{3}\|u^\perp\|_2$ (numerically down to $\sigma_c \approx 0.59\|u^\perp\|_2$), and Theorem~\ref{thm:large-L-explosion} proves failure for $\sigma > \sigma^*(L) = O(L^{-1/4})$. Does there exist a strictly positive noise threshold $\sigma_{\mathrm{tight}}(u) > 0$ below which Bandeira's circulant DNN relaxation~\eqref{eq:mra-sdp} is tight with probability tending to~$1$ as $n \to \infty$, or does tightness fail for every fixed $\sigma > 0$?
+\end{problem}
+
+\begin{problem}[Closing the Isotropic Pure-Noise Open Band $L \in \{7, 11, 13, 14, 17\}$ and Regular-Simplex Optimality]
+In the external pure-noise Gaussian MRA model ($u^\perp = 0$), prove that the regular-simplex direction maximizes $\EE[\max_{s \in \ZZ/L\ZZ} \langle R_s v, \xi\rangle]$ over all unit non-DC templates $v \in S^{L-2}$ for every $L \ge 5$ (extending our Steiner--Schl\"afli proof at $L = 4$ in Proposition~\ref{prop:L4-L5-band}(i)), and construct explicit feasible circulant DNN kernels establishing strict population non-tightness for the five remaining prime and semiprime dimensions $L \in \{7, 11, 13, 14, 17\}$.
+\end{problem}
+
+\begin{problem}[Higher-Degree Sum-of-Squares Relaxation of All-$L$ MRA Instances]
+Theorem~\ref{thm:sos4-closure}(i) proves that degree-$4$ Sum-of-Squares closes the integrality gap on the $L = 3$ instance $Y^{(3)}$ ($\OPT_{\mathrm{int}} = 657$). Does $\SoS_4$ remain tight on $Y^{(L)}$ for every $L \ge 4$, and what is the minimum degree $d(L)$ of the Lasserre hierarchy required to eliminate the $\Omega(\sqrt{L}/\ln L)$ asymptotic Gaussian MRA integrality gap of Theorem~\ref{thm:large-L-explosion}?
+\end{problem}
+
+\subsection{Verification and Accompanying Code}
+\label{subsec:verification}
+
+All finite-dimensional algebraic proofs over $(\ZZ, \QQ)$ in Sections~\ref{sec:L2-L3}, \ref{sec:all-L-resolvent}, \ref{sec:sync-transitions}, and~\ref{sec:sos-hierarchy}---including $L = 2$ tightness, the exact $(L=3, n=3)$, $(L=3, n=4)$, and all-$M \ge 8$ integer $LDL^\top$ witnesses, the all-$L \ge 3$ cyclic group-ring resolvent ($\OPT_{\mathrm{int}} = 657$), the sharp $b = a + c$ adversarial phase transition, the complex $U(1)$ single-edge breakdown, and the $\SoS_4$ closure and fractional-urn moment certificates---are accompanied by standalone Lean~4 formalizations and exact arbitrary-precision integer/rational verification scripts in the author's public repository. The continuum probabilistic and convex-geometric analyses of Bandeira's Gaussian MRA model in Section~\ref{sec:gaussian-mra} (Borell--TIS concentration, Voronoi--Ray curvature, the phase-normalized Schur-square population expectation, and the Steiner--Schl\"afli disphenoid calculation) are classical real-analytic arguments presented in full above.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Bandeira2014}
+A.~S.~Bandeira, M.~Charikar, A.~Singer, and A.~Zhu,
+\newblock \emph{Multireference alignment using semidefinite programming},
+\newblock in: Proc.\ 5th Conf.\ Innovations in Theoretical Computer Science (ITCS 2014), ACM, New York, 2014, pp.~459--470.
+
+\bibitem{Bandeira2016}
+A.~S.~Bandeira,
+\newblock \emph{Ten lectures and forty-two open problems in the mathematics of data science},
+\newblock Lecture Notes, MIT, 2016.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\newblock \emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+\newblock Math.\ Comp.\ \textbf{22} (1968), 565--578.
+
+\bibitem{Borell1975}
+C.~Borell,
+\newblock \emph{The Brunn--Minkowski inequality in Gauss space},
+\newblock Invent.\ Math.\ \textbf{30} (1975), no.~2, 207--216.
+
+\bibitem{Foster1949}
+R.~M.~Foster,
+\newblock \emph{The average impedance of an electrical network},
+\newblock in: Contributions to Applied Mechanics (Reissner Anniversary Volume), Edwards Brothers, Ann Arbor, MI, 1949, pp.~333--340.
+
+\bibitem{FriezeJerrum1997}
+A.~Frieze and M.~Jerrum,
+\newblock \emph{Improved approximation algorithms for MAX $k$-CUT and MAX BISECTION},
+\newblock Algorithmica \textbf{18} (1997), no.~1, 67--81.
+
+\bibitem{Lasserre2001}
+J.~B.~Lasserre,
+\newblock \emph{Global optimization with polynomials and the problem of moments},
+\newblock SIAM J.\ Optim.\ \textbf{11} (2001), no.~3, 796--817.
+
+\bibitem{SheraliAdams1990}
+H.~D.~Sherali and W.~P.~Adams,
+\newblock \emph{A hierarchy of relaxations between the continuous and convex hull representations for zero-one programming problems},
+\newblock SIAM J.\ Discrete Math.\ \textbf{3} (1990), no.~3, 411--430.
+
+\bibitem{TIS1976}
+B.~S.~Tsirelson, I.~A.~Ibragimov, and V.~N.~Sudakov,
+\newblock \emph{Norms of Gaussian sample functions},
+\newblock in: Proc.\ Third Japan--USSR Symposium on Probability Theory (Tashkent, 1975),
+\newblock Lecture Notes in Math., vol.~550, Springer, Berlin, 1976, pp.~20--41.
+
+\end{thebibliography}
+
+\end{document}

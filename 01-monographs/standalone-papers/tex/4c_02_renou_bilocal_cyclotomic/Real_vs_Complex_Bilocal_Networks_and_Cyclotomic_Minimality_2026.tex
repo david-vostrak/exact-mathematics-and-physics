@@ -1,0 +1,962 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=2.10cm, right=2.10cm, top=2.02cm, bottom=2.10cm, headheight=14pt]{geometry}
+\usepackage{amsmath, amsthm, mathtools}
+
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+
+\usepackage{microtype}
+\linespread{1.015}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.05em}
+\emergencystretch=1.8em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt, topsep=2.5pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, decorations.pathreplacing}
+\usepackage{hyperref}
+
+% --- Restrained monochrome / navy / slate academic palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{BAC9DB}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{CFD8E2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Real versus Complex Quantum Theory in Bilocal Networks and Cyclotomic Minimality},
+  pdfauthor={David Vostřák},
+  pdfsubject={Quantum Nonlocality, Bilocal Networks, Real Quantum Theory, Cyclotomic Fields, Exact Semidefinite Programming}
+}
+
+% --- Running headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText} Real versus Complex Quantum Theory in Bilocal Networks}
+\fancyhead[R]{\footnotesize\scshape\color{SlateText} D.~Vost\v{r}\'ak}
+\fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Clean AMS-style section headings ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{1.15em plus 0.25em minus 0.15em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.90em plus 0.2em minus 0.1em}{0.30em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=5pt
+}
+
+% --- Standard amsthm environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- Macros ---
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\parity}{\operatorname{parity}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\ketbra}[1]{\lvert #1 \rangle\langle #1 \rvert}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} Real versus Complex Quantum Theory in Bilocal\\[0.18em]
+  Networks and Cyclotomic Minimality\par}
+  \vspace{0.75em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.18em}
+  {\small\color{SlateText} Independent Researcher, Prague, Czech Republic\;\;$\cdot$\;\;December 2026\par}
+\end{center}
+\vspace{0.45em}
+
+\begin{abstract}
+\noindent
+Renou et~al.\ (\emph{Nature}, 2021) proved that quantum theory formulated over real Hilbert spaces can be experimentally falsified in a three-party bilocal network with two independent product sources, establishing a numerical upper bound of $7.6605$ for real strategies against the complex optimum $6\sqrt{2} \approx 8.485281$. We resolve both the exact rational separation problem and the exact algebraic field-of-definition problem for this bilocal functional~$\mathcal{T}$. First, decomposing a $307$-word even-length partial-reversal real-NPA relaxation under its $(\Z_2)^3$ symmetry into four integer blocks of dimensions $[70, 79, 79, 79]$ certified by fraction-free Bareiss $LDL^\top$ elimination, we prove that every finite-dimensional tensor-product real strategy with independent product sources (including mixed states, local POVMs via real Naimark dilation, and shared classical randomness) obeys $T_{\R} \le 1{,}914{,}214{,}677/250{,}000{,}000 = 7.656858708$, improving on $7.6605$ by $0.003641$ and lying within $+4.46\times 10^{-6}$ of an explicit feasible single-copy partial-reversal point at $4\sqrt{2}+2$. Conversely, Pythagorean triples $(p,q,r)$ yield constructive two-qubit strategies over $\Q[i]$ with exact rational Born distributions and score $6(p+q)/r$, starting at $(3,4,5) \mapsto 42/5 = 8.40$ and giving an exact rational separation margin of at least $185{,}785{,}323/250{,}000{,}000 = 0.743141292$. Second, for any subfield $K \subset \C$ with conjugation-closed core $F := K \cap \overline{K}$, strategies over $K$ surpass $T_{\R}$ if and only if $F \not\subseteq \R$ (in which case explicit conic families satisfy $(\mathcal{T}+\varepsilon)^2 > 72$ for every rational $\varepsilon > 0$, while non-real fields with $F = \Q$ such as $\Q(\sqrt[3]{2}\,\zeta_3)$ give no advantage). Exact attainment $\mathcal{T} = 6\sqrt{2}$ under independent sources forces chiral traces $\Tr(\rho_A A_Z A_X A_Y) = \pm i$ and $\Tr(\rho_C Y_C X_C Z_C) = \mp i$, proved via symmetric-pivoted Hermitian $LDL^\dagger$ elimination without matrix square roots, and holds over $K$ if and only if $\Q(\zeta_8) = \Q(i,\sqrt{2}) \subseteq K$. Finally, an explicit $d_A = d_C = 4$ ancilla construction achieves $\mathcal{T} = 6\sqrt{2}$ with purely rational Alice measurements and purely real Charlie measurements over $\Q(\sqrt{2})$, refuting measurement-only field attribution.
+\end{abstract}
+
+\smallskip
+\noindent{\footnotesize\color{SlateText}\textbf{Keywords:} bilocal quantum networks, real quantum theory, Renou et~al.\ functional, NPA hierarchy, Bareiss $LDL^\top$ elimination, cyclotomic fields, $\Q(\zeta_8)$ minimality, chiral trace rigidity.\quad \textbf{MSC 2020:} 81P45, 81P13, 11R18, 90C22.}
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+For any single-source multipartite experiment, McKague, Mosca, and Gisin~\cite{McKagueMoscaGisin2009} proved that complex quantum predictions can be reproduced identically over real Hilbert spaces by replacing each scalar $a + bi$ with $\begin{psmallmatrix} a & -b \\ b & a \end{psmallmatrix}$, equivalently adjoining one globally shared auxiliary rebit carrying $J = \begin{psmallmatrix} 0 & -1 \\ 1 & 0 \end{psmallmatrix}$. Renou et~al.~\cite{Renou2021} showed that this simulation fails in a three-party bilocal network with two independent product sources, proving that standard real-valued quantum theory can be experimentally falsified; subsequent photonic and superconducting experiments observed clear violations of the real bound~\cite{Chen2022,Li2022,Wu2022}.
+
+The falsification test of~\cite{Renou2021} evaluates a three-party network functional~$\mathcal{T}$ formed from three Clauser--Horne--Shimony--Holt (CHSH)~\cite{CHSH1969} correlation blocks conditioned on a four-outcome measurement at the central node. Over complex Hilbert spaces, $\mathcal{T}$ reaches its Tsirelson maximum~\cite{Tsirelson1980} at $6\sqrt{2} = 8.4852813742\dots$, whereas Renou et~al.~\cite{Renou2021} reported a numerical upper bound of $7.6605$ for real bilocal strategies from a real variant of the Navascu\'es--Pironio--Ac\'{\i}n (NPA) hierarchy~\cite{NPA2007,NPA2008}. Two sharp mathematical questions remain open: (1) whether the real ceiling $T_{\R}$ can be bounded unconditionally in exact rational arithmetic---separated by an exact rational gap from constructive algebraic strategies and compared against the exact floor of the single-copy relaxation---and (2) which countable subfields $K \subset \C$ sustain either strict separation ($\mathcal{T} > T_{\R}$) or exact attainment ($\mathcal{T} = 6\sqrt{2}$), and whether the algebraic complexity can be localized to measurements or states alone.
+
+\subsection{The Bilocal Network Functional}
+\label{subsec:setup}
+
+Consider three space-like separated parties---Alice ($A$), Bob ($B$), and Charlie ($C$)---connected by two independent quantum sources distributing a product density matrix $\rho_{AB_1} \otimes \sigma_{B_2 C}$ on $\HH_A \otimes (\HH_{B_1} \otimes \HH_{B_2}) \otimes \HH_C$. Alice chooses $x \in \{0,1,2\}$ (also labeled $Z, X, Y$) with binary POVM $\{A_{0|x}, A_{1|x}\}$ and Hermitian contraction $A_x := A_{0|x} - A_{1|x}$ ($A_x^2 \preceq I_A$); Bob performs a fixed four-outcome POVM $\{B_b\}_{b=0}^3$ on $\HH_{B_1}\otimes\HH_{B_2}$ ($B_b \succeq 0$, $\sum_{b=0}^3 B_b = I_{B_1 B_2}$); and Charlie chooses $z \in \{0,\dots,5\}$ with binary POVM $\{C_{0|z}, C_{1|z}\}$ and Hermitian contraction $C_z := C_{0|z} - C_{1|z}$ ($C_z^2 \preceq I_C$). Let $\varepsilon_{b,x} \in \{\pm 1\}$ be the Bell-state correlation sign table
+\begin{equation}\label{eq:bell-signs}
+  (\varepsilon_{b,0},\, \varepsilon_{b,1},\, \varepsilon_{b,2}) =
+  (\varepsilon_{b,Z},\, \varepsilon_{b,X},\, \varepsilon_{b,Y}) :=
+  \begin{cases}
+    (+1, +1, -1), & b = 0\ (\Phi^+), \\
+    (+1, -1, +1), & b = 1\ (\Phi^-), \\
+    (-1, +1, +1), & b = 2\ (\Psi^+), \\
+    (-1, -1, -1), & b = 3\ (\Psi^-),
+  \end{cases}
+\end{equation}
+which obeys $\varepsilon_{b,0}\,\varepsilon_{b,1}\,\varepsilon_{b,2} = -1$ for every $b \in \{0,1,2,3\}$. Define the three-CHSH-block operator
+\begin{equation}\label{eq:renou-F0}
+  F_0 := A_0(C_0 + C_1) + A_1(C_0 - C_1) + A_0(C_2 + C_3) + A_2(C_2 - C_3) + A_1(C_4 + C_5) + A_2(C_4 - C_5),
+\end{equation}
+and the \emph{Renou et~al.\ bilocal network functional}~\cite{Renou2021}
+\begin{equation}\label{eq:renou-T}
+  \mathcal{T} := \sum_{b=0}^3 \sum_{(c,x,z)\in F_0} c\,\varepsilon_{b,x}\, \Tr\bigl((A_x \otimes B_b \otimes C_z)(\rho_{AB_1}\otimes \sigma_{B_2 C})\bigr),
+\end{equation}
+where the inner sum runs over the twelve terms $(c,x,z)$ of $F_0$ ($c \in \{\pm 1\}$). Over $\C$, independent Bell sources $\ketbra{\Phi^+} \otimes \ketbra{\Phi^+}$, Bob's Bell-basis projectors $B_b = \ketbra{\Psi_b}$, Alice's Pauli triple $(Z, X, Y)$, and Charlie's six rotated observables $\frac{Z \pm X}{\sqrt{2}}, \frac{Z \pm Y}{\sqrt{2}}, \frac{X \pm Y}{\sqrt{2}}$ attain the complex maximum $\mathcal{T} = 6\sqrt{2} = 8.4852813742\dots$.
+
+\subsection{Statements of the Main Theorems}
+\label{subsec:main-theorems}
+
+Let $T_{\R}$ denote the supremum of~\eqref{eq:renou-T} over all finite-dimensional real tensor-product bilocal strategies with independent product sources $\rho_{AB_1} \otimes \sigma_{B_2 C}$ (including arbitrary finite real dimensions, mixed real states, local real POVMs, and shared classical randomness $\sum_\lambda p_\lambda \rho_{AB_1}^\lambda \otimes \sigma_{B_2 C}^\lambda$).
+
+\begin{theorem}[Exact Real-versus-Complex Bilocal Separation]\label{thm:renou-sep}
+For the bilocal network functional~\eqref{eq:renou-T} under independent product sources:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Constructive $\Q[i]$ Pythagorean sequence.} Every Pythagorean triple $(p,q,r) \in \Z^3$ with $p,q \ge 0$, $r > 0$, and $p^2 + q^2 = r^2$ determines an explicit two-qubit strategy over $\Q[i]$ (rational sources $\ketbra{\Phi^+} \in M_4(\Q)$, rational Bell projectors $B_b \in M_4(\Q)$, Alice's Pauli observables $(Z,X,Y)$, and Charlie's observables~\eqref{eq:pyth-charlie}) whose $16\times 16$ Born distribution is given by the exact rational closed form~\eqref{eq:born-closed} and achieves
+  \begin{equation}\label{eq:renou-pyth-intro}
+    \mathcal{T}_{\Q[i]}(p,q,r) = \frac{6(p+q)}{r}, \qquad 72 - \mathcal{T}_{\Q[i]}(p,q,r)^2 = \frac{36(p-q)^2}{r^2}.
+  \end{equation}
+  Along the Pell--Pythagorean sequence ($q - p = 1$), this begins at $(3,4,5) \mapsto 42/5 = 8.40$ and climbs through $(20,21,29) \mapsto 246/29 > 8.482758$ to $(4059,4060,5741) \mapsto 48{,}714/5{,}741 > 8.485281$.
+  \item \emph{Exact rational real product-source upper bound.} Odd-basis Bareiss $LDL^\top$ certificates on $36$, $69$, and $141$ words give $T_{\R} \le 32{,}799/4{,}000 = 8.199750$, $777{,}583/100{,}000 = 7.775830$, and $1{,}929{,}287/250{,}000 = 7.717148$. On the $307$-word even-length basis $(0,0)+(2,0)+(0,2)+(1,1)+(3,1)+(2,2)$, block-diagonalization under the $(\Z_2)^3$ symmetry of $F_0$ into four integer blocks $[70, 79, 79, 79]$ ($D = 2\times 10^9$, maximum pivot bit-length $\le 1{,}409$, exact $0/1$ residual across all $10{,}363$ block-expansion words and all $17{,}131$ canonical matrix words) certifies
+  \begin{equation}\label{eq:renou-tight-ub-intro}
+    T_{\R} \;\le\; \frac{1{,}914{,}214{,}677}{250{,}000{,}000} \;=\; 7.656858708 \;<\; 7.656859.
+  \end{equation}
+  Furthermore, the single-copy partial-reversal real-NPA hierarchy admits an explicit feasible moment functional at $4\sqrt{2} + 2 = 7.6568542494\dots$, so~\eqref{eq:renou-tight-ub-intro} sits within $+4.46\times 10^{-6}$ of this relaxation floor.
+  \item \emph{Exact rational separation margin.} Comparing $(3,4,5)$ with~\eqref{eq:renou-tight-ub-intro} proves
+  \begin{equation}\label{eq:renou-margin-intro}
+    \frac{42}{5} - T_{\R} \;\ge\; \frac{185{,}785{,}323}{250{,}000{,}000} \;=\; 0.743141292 \;>\; 0.74314129.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Chiral Trace Rigidity, Exact $\Q(\zeta_8)$ Minimality, and Subfield Dichotomy]\label{thm:renou-fields}
+Let $K \subset \C$ be any subfield, and consider finite-dimensional independent-source bilocal strategies whose states and local POVM elements all have entries in $K$ (with $M^\dagger := \overline{M}^\top$). Set $A_Z := A_0$, $A_X := A_1$, $A_Y := A_2$, $Z_C := \frac{C_0+C_1}{\sqrt{2}}$, $X_C := \frac{C_0-C_1}{\sqrt{2}}$, $Y_C := \frac{C_2-C_3}{\sqrt{2}}$, $\omega_A := A_Z A_X A_Y$, $\omega_C := Y_C X_C Z_C$, $\rho_A := \Tr_{B_1}(\rho_{AB_1})$, and $\rho_C := \Tr_{B_2}(\sigma_{B_2 C})$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Chiral trace rigidity at $\mathcal{T} = 6\sqrt{2}$.} Every finite-dimensional complex strategy with independent product sources attaining $\mathcal{T} = 6\sqrt{2}$ (for arbitrary four-outcome Bob POVM $\{B_b\}_{b=0}^3$) satisfies
+  \begin{equation}\label{eq:chiral-rigidity-intro}
+    \Tr(\rho_A \omega_A) = \pm i, \qquad \Tr(\rho_C \omega_C) = -\Tr(\rho_A \omega_A) = \mp i,
+  \end{equation}
+  and hence $\Tr\bigl(\rho_C (C_2 - C_3)(C_0 - C_1)(C_0 + C_1)\bigr) = \mp 2\sqrt{-2}$. Source independence is essential: shared classical randomness allows mixing a strategy with its complex conjugate, canceling the imaginary part of $\Tr(\rho_A \omega_A)$.
+  \item \emph{Exact $\Q(\zeta_8)$ minimality and refutation of measurement-only attribution.} Let $K_A$ be the subfield generated by the entries of $(\rho_A, \{A_{a|x}\})$ and $K_C$ that generated by $(\rho_C, \{C_{c|z}\})$. At $\mathcal{T} = 6\sqrt{2}$ under independent sources, $i \in K_A$ and $\sqrt{-2} \in K_C$; hence $\mathcal{T} = 6\sqrt{2}$ is attainable over $K$ if and only if $\Q(\zeta_8) = \Q(i, \sqrt{2}) \subseteq K$ ($\zeta_8^4 + 1 = 0$). By contrast, attributing $i$ solely to Alice's measurements or $\sqrt{-2}$ solely to Charlie's measurements is false: an explicit $d_A = d_C = 4$ ancilla strategy~\eqref{eq:ancilla-obs}--\eqref{eq:ancilla-sources} attains $\mathcal{T} = 6\sqrt{2}$ identically using purely rational Alice measurements in $M_4(\Q)$, purely real Charlie measurements in $M_4(\Q(\sqrt{2}))$, rational Bell projectors in $M_4(\Q)$, and independent sources in $M_8(\Q(i))$.
+  \item \emph{Exact subfield separation dichotomy.} Set $F := K \cap \overline{K}$. If $F \subseteq \R$, then every $K$-defined strategy is real symmetric and satisfies $\mathcal{T} \le T_{\R} \le 7.656858708$ (in particular, non-real fields with $F = \Q$, such as $\Q(\sqrt[3]{2}\,\zeta_3)$, admit no complex advantage). Conversely, if $F \not\subseteq \R$, then for every rational $\varepsilon > 0$ an explicit $K$-defined two-qubit conic strategy~\eqref{eq:conic-obs} satisfies $(\mathcal{T} + \varepsilon)^2 > 72$ (so $\sup_K \mathcal{T} = 6\sqrt{2}$ in $\R$), achieving exact score $2(p+q) + 4(z + d\,ts)$ for rational conic points on $p^2+q^2 = u^2+dt^2 = z^2+ds^2 = 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Foundational Scope and Comparison with Prior Benchmarks}
+\label{subsec:scope-and-comparison}
+
+Standard finite-dimensional real and complex quantum mechanics over $\R$ and $\C$ serve explicitly as the external reference models of~\cite{Renou2021,McKagueMoscaGisin2009} (in particular, real Naimark dilation in Proposition~\ref{prop:real-naimark} is formulated inside the external real Hilbert space model over $\R$). By contrast, all of our positive constructions and proofs---fraction-free Bareiss positivity over ordered domains, exact rational affine projection, the $\Q[i]$ and conic strategies, the $307$-word four-block upper bound, symmetric-pivoted Hermitian $LDL^\dagger$ saturation (without matrix square roots), chiral trace rigidity, the $d_A = d_C = 4$ ancilla lift, and the cleared polynomial density bound $(\mathcal{T}+\varepsilon)^2 > 72$---are purely finitary and algebraic, invoking neither the Axiom of Choice nor real completeness or continuity. Printed decimals for upper bounds are rounded strictly upward (ceiling) and for lower bounds strictly downward (floor). Table~\ref{tab:comparison} summarizes our results against prior benchmarks.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of exact bounds and field characterizations for the Renou bilocal functional~\eqref{eq:renou-T}.}
+\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}L{3.8cm}L{3.8cm}L{4.5cm}L{3.3cm}@{}}
+\toprule
+\textbf{Quantity / Question} & \textbf{Prior Benchmark} & \textbf{Present Result} & \textbf{Scope / Relation} \\
+\midrule
+Real bilocal upper bound $T_{\R}$ & Numerical $7.6605$~\cite{Renou2021} & Exact $7.656858708$ ($307$-word, $4$-block Bareiss) & $-0.003641$ tighter, product sources \\
+Single-copy relaxation floor & Not isolated in~\cite{Renou2021} & Explicit feasible point at $4\sqrt{2}+2 = 7.656854\dots$ & $+4.46\times 10^{-6}$ gap to $307$-word bound \\
+Constructive complex witness & Canonical $\Q(\zeta_8)$ ($6\sqrt{2}$)~\cite{Renou2021} & $\Q[i]$ $(3,4,5) \mapsto 42/5 = 8.40$; Pell seq.\ $\to 6\sqrt{2}$ & Exact margin $\ge 0.743141292$ over $\Q[i]$ \\
+Subfield separation criterion & $\R$ vs.\ $\C$~\cite{Renou2021} & Exact dichotomy: $\mathcal{T} > T_{\R} \iff K \cap \overline{K} \not\subseteq \R$ & Complete over all subfields $K \subset \C$ \\
+Minimal field for exact $6\sqrt{2}$ & Pauli self-testing over $\C$~\cite{Renou2021} & $\Q(\zeta_8)$ minimality; $d=4$ real-measurement lift & Refutes measurement-only attribution \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Section~\ref{sec:primitives} fixes bilocal strategies over subfields $K \subset \C$ and proves our three exact positivity primitives (Bareiss $LDL^\top$, rational affine projection, and root-free Hermitian $LDL^\dagger$). Section~\ref{sec:pythagorean} proves Theorem~\ref{thm:renou-sep}(a). Section~\ref{sec:real-npa} proves soundness of the real-NPA relaxation, derives the $(\Z_2)^3$ block reduction $[70,79,79,79]$, proves Theorem~\ref{thm:renou-sep}(b)--(c), and isolates the $4\sqrt{2}+2$ floor. Section~\ref{sec:chiral-zeta8} proves Theorem~\ref{thm:renou-fields}(a)--(b); Section~\ref{sec:dichotomy} proves Theorem~\ref{thm:renou-fields}(c) and tabulates quadratic witnesses; Section~\ref{sec:open-problems} records open problems and a verification note.
+
+% ============================================================================
+\section{Bilocal Strategies Over Subfields and Exact Positivity Primitives}
+\label{sec:primitives}
+% ============================================================================
+
+\subsection{Quantum Strategies Over an Arbitrary Subfield \texorpdfstring{$K \subset \C$}{K in C}}
+\label{subsec:subfield-defs}
+
+Let $K \subset \C$ be any subfield, not assumed to be closed under complex conjugation $z \mapsto \overline{z}$. Write $M_d(K)$ for $d\times d$ matrices with entries in $K$, and $M^\dagger := \overline{M}^\top$ for the conjugate transpose in $M_d(\C)$.
+
+\begin{lemma}[Hermitian Entries Lie in the Conjugation-Closed Core]\label{lem:herm-core}
+Let $K \subset \C$ be a subfield and $F := K \cap \overline{K}$. Then $F$ is a conjugation-closed subfield of $K$, and every Hermitian $M \in M_d(K)$ ($M^\dagger = M$) belongs to $M_d(F)$. In particular, if $F \subseteq \R$, then every Hermitian matrix in $M_d(K)$ is real symmetric.
+\end{lemma}
+
+\begin{proof}
+Since $z \mapsto \overline{z}$ is a field automorphism of $\C$, $F = K \cap \overline{K}$ is a subfield with $\overline{F} = F$. If $M = (m_{ij}) \in M_d(K)$ obeys $M^\dagger = M$, then $m_{ij} \in K$ and $\overline{m_{ij}} = m_{ji} \in K$, so $m_{ij} \in F$; if $F \subseteq \R$, then $m_{ji} = \overline{m_{ij}} = m_{ij} \in \R$.
+\end{proof}
+
+\begin{definition}[Finite-Dimensional Bilocal Strategy Over $K$]\label{def:k-strategy}
+Let $K \subset \C$ be a subfield with core $F = K \cap \overline{K}$. A \emph{density matrix over $K$} on $\C^d$ is a matrix $\rho \in M_d(K)$ with $\rho^\dagger = \rho$, $\Tr(\rho) = 1$, and $v^\dagger \rho v \ge 0$ for all $v \in \C^d$. An \emph{$m$-outcome POVM over $K$} is a tuple $\{E_a\}_{a=0}^{m-1} \subset M_d(K)$ with $E_a^\dagger = E_a \succeq 0$ and $\sum_a E_a = I_d$ (projective if $E_a E_{a'} = \delta_{aa'} E_a$); a binary POVM $\{E_0, E_1\}$ defines the Hermitian contraction $A := E_0 - E_1 \in M_d(K)$ ($A^2 \preceq I_d$, with equality iff projective). A \emph{finite-dimensional independent product-source bilocal strategy over $K$} specifies dimensions $d_A, d_{B_1}, d_{B_2}, d_C \ge 1$, source density matrices $\rho_{AB_1} \in M_{d_A d_{B_1}}(K)$ and $\sigma_{B_2 C} \in M_{d_{B_2} d_C}(K)$, and local POVMs $\{A_{a|x}\}$, $\{B_b\}_{b=0}^3$, $\{C_{c|z}\}$ over $K$, yielding Born probabilities
+\[
+  P(a,b,c \mid x,z) := \Tr\bigl[(A_{a|x} \otimes B_b \otimes C_{c|z})(\rho_{AB_1} \otimes \sigma_{B_2 C})\bigr] \;\in\; F \cap \R_{\ge 0}.
+\]
+\end{definition}
+
+When $K = \R$, Definition~\ref{def:k-strategy} is the finite-dimensional real tensor-product bilocal model of~\cite{Renou2021}. Source independence $\rho_{AB_1} \otimes \sigma_{B_2 C}$ excludes any shared quantum register linking $AB_1$ and $B_2 C$.
+
+\subsection{Fraction-Free Bareiss Sylvester \texorpdfstring{$LDL^\top$}{LDL\^{}T} Positivity}
+\label{subsec:bareiss}
+
+\begin{proposition}[Fraction-Free Bareiss Sylvester $LDL^\top$ Criterion~\cite{Bareiss1968}]\label{prop:bareiss}
+Let $R$ be a linearly ordered integral domain with fraction field $K = \operatorname{Frac}(R)$ (in particular $R = \Z$, $K = \Q$), and let $M = (M_{ij}) \in R^{n\times n}$ be symmetric. Initialize $a_{ij}^{(0)} := M_{ij}$ ($1 \le i,j \le n$) and $p_0 := 1$. For $k = 1,\dots,n$, put $p_k := a_{kk}^{(k-1)}$, and whenever $p_k \ne 0$, define for all $i,j > k$:
+\begin{equation}\label{eq:bareiss-rec}
+  a_{ij}^{(k)} := \frac{p_k\, a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1}}.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every entry $a_{ij}^{(k)}$ equals the $(k+1)\times(k+1)$ minor $\det M[\{1,\dots,k,i\},\allowbreak \{1,\dots,k,j\}] \in R$, and $p_k = \det M[\{1,\dots,k\},\allowbreak \{1,\dots,k\}] \in R$; every division in~\eqref{eq:bareiss-rec} is exact in $R$ with zero remainder.
+  \item If $p_k > 0$ for all $k = 1,\dots,n$, then $M = L D L^\top$ over $K$ with unit lower-triangular $L \in K^{n\times n}$ ($L_{ik} = a_{ik}^{(k-1)}/p_k$ for $i \ge k$) and $D = \diag(d_1,\dots,d_n)$, $d_k = p_k/p_{k-1} > 0$. Over every linearly ordered field extension $E \supseteq K$ (including $E = \R$ when $R = \Z$), $x^\top M x = \sum_{k=1}^n d_k ((L^\top x)_k)^2 > 0$ for all $x \in E^n \setminus \{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), induct on $k \ge 0$ via Sylvester's determinant identity. The case $k = 0$ is immediate. Assuming $a_{ij}^{(k-1)} = \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{j\}]$ ($I_{k-1} := \{1,\dots,k-1\}$, $p_{k-1} = \det M[I_{k-1},I_{k-1}] \ne 0$) and setting $B := M[I_k\cup\{i\},\, I_k\cup\{j\}]$, Sylvester's identity on the pivot block $M[I_{k-1}, I_{k-1}]$ gives
+\begin{align*}
+  p_{k-1}\det B
+  &= \det\!\begin{pmatrix}
+       \det M[I_{k-1}\cup\{k\},\, I_{k-1}\cup\{k\}] & \det M[I_{k-1}\cup\{k\},\, I_{k-1}\cup\{j\}] \\
+       \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{k\}] & \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{j\}]
+     \end{pmatrix} \\
+  &= p_k a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}.
+\end{align*}
+Dividing by $p_{k-1} \ne 0$ yields $a_{ij}^{(k)} = \det B \in R$ with zero remainder.
+
+For~(b), symmetry preserves $a_{ij}^{(k)} = a_{ji}^{(k)}$. The $(k-1)$-th Schur complement $S^{(k-1)}$ of $M$ relative to $M[I_{k-1},I_{k-1}]$ satisfies $S^{(k-1)}_{ij} = a_{ij}^{(k-1)}/p_{k-1}$ for $i,j \ge k$; eliminating column~$k$ with pivot $d_k := S^{(k-1)}_{kk} = p_k/p_{k-1} > 0$ yields
+\[
+  S^{(k)}_{ij}
+  = \frac{a_{ij}^{(k-1)}}{p_{k-1}} - \frac{a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1} p_k}
+  = \frac{p_k a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1} p_k}
+  = \frac{a_{ij}^{(k)}}{p_k}.
+\]
+Setting $L_{ik} := S^{(k-1)}_{ik}/d_k = a_{ik}^{(k-1)}/p_k$ ($i \ge k$, $L_{kk} = 1$) telescopes to $M = \sum_{k=1}^n d_k \ell_k \ell_k^\top = L D L^\top$. Invertibility of $L^\top$ over $E \supseteq K$ and $d_k > 0$ give $x^\top M x = \sum_{k=1}^n d_k (L^\top x)_k^2 > 0$ for $x \in E^n \setminus \{0\}$.
+\end{proof}
+
+\subsection{Exact Rational Affine Projection and Positivity Threshold}
+\label{subsec:dixon-proj}
+
+To convert a numerical dual matrix into an exact zero-residual integer certificate for Proposition~\ref{prop:bareiss}, one rounds an interior dual matrix to $G_0 \in \Sym_N(\Q)$ at a target $U \in \Q$ and projects orthogonally onto the affine operator-matching subspace $\mathcal{A}(G) = b(U)$ via exact $p$-adic Dixon lifting~\cite{Dixon1982}.
+
+\begin{proposition}[Exact Rational Affine Projection and Positivity Margin]\label{prop:dixon-projection}
+Let $\mathcal{A} : \Sym_N(\Q) \to \Q^m$ be surjective over $\Q$ and $b(U) \in \Q^m$ an affine target. Suppose $G_0 \in \Sym_N(\Q)$ obeys $G_0 - \mu I_N \succeq 0$ over $\Q$ for an explicit $\mu \in \Q_{>0}$, with residual $r := b(U) - \mathcal{A}(G_0) \in \Q^m$. Let $y \in \Q^m$ solve $(\mathcal{A}\mathcal{A}^\top) y = r$, and set $\Delta := \mathcal{A}^\top y$ and $G := G_0 + \Delta \in \Sym_N(\Q)$. Then over every linearly ordered field extension $E \supseteq \Q$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $G$ satisfies $\mathcal{A}(G) = b(U)$ with zero residual and minimizes $\|X - G_0\|_F^2$ over $\{X \in \Sym_N(E) : \mathcal{A}(X) = b(U)\}$.
+  \item Whenever $\|\Delta\|_F^2 < \mu^2$ or $\max_{1\le i\le N}\sum_{j=1}^N |\Delta_{ij}| < \mu$, the matrix $G$ is strictly positive definite over $E^N$; clearing its common denominator $D \in \Z_{>0}$ yields an integer matrix $M = D G \in \Z^{N\times N}$ certifiable via Proposition~\ref{prop:bareiss}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Surjectivity makes $\mathcal{A}\mathcal{A}^\top \succ 0$ over $\Q$ ($v^\top \mathcal{A}\mathcal{A}^\top v = \|\mathcal{A}^\top v\|_F^2 > 0$ for $v \ne 0$), so $y = (\mathcal{A}\mathcal{A}^\top)^{-1} r \in \Q^m$ is unique and $\mathcal{A}(G) = \mathcal{A}(G_0) + r = b(U)$. For any $X \in \Sym_N(E)$ with $\mathcal{A}(X) = b(U)$, $\langle \Delta, X - G\rangle_F = \langle y, \mathcal{A}(X - G)\rangle = 0$ gives $\|X - G_0\|_F^2 = \|X - G\|_F^2 + \|\Delta\|_F^2 \ge \|G - G_0\|_F^2$, proving~(a).
+
+For~(b), let $x \in E^N \setminus \{0\}$ and $s := \sum_{i=1}^N x_i^2 > 0$. By Cauchy--Schwarz over $E$,
+\[
+  (x^\top \Delta x)^2
+  = \left(\sum_{i,j=1}^N \Delta_{ij} x_i x_j\right)^{\!2}
+  \le \left(\sum_{i,j=1}^N \Delta_{ij}^2\right)\left(\sum_{i,j=1}^N x_i^2 x_j^2\right)
+  = \|\Delta\|_F^2\, s^2,
+\]
+while symmetry of $\Delta$ and $2|x_i x_j| \le x_i^2 + x_j^2$ give
+\[
+  |x^\top \Delta x|
+  \le \sum_{i,j=1}^N |\Delta_{ij}|\,\frac{x_i^2 + x_j^2}{2}
+  = \sum_{i=1}^N \left(\sum_{j=1}^N |\Delta_{ij}|\right) x_i^2
+  \le \left(\max_{1\le i\le N}\sum_{j=1}^N |\Delta_{ij}|\right) s.
+\]
+Either hypothesis forces $|x^\top \Delta x| < \mu s$, whence $x^\top G x = x^\top (G_0 - \mu I_N) x + (\mu s + x^\top \Delta x) > 0$.
+\end{proof}
+
+Near a tight relaxation boundary such as $4\sqrt{2}+2$, the interior positivity margin $\mu$ at target $U$ shrinks proportionally to $U - U^*$; Proposition~\ref{prop:dixon-projection} shows that preserving positivity after exact projection requires the pre-projection residual $\|r\|$ to stay strictly smaller than $\mu$, achieved via analytic-center blending or high-precision interior-point solves.
+
+\subsection{Symmetric-Pivoted Hermitian \texorpdfstring{$LDL^\dagger$}{LDL\^{}dagger} Decomposition Without Matrix Square Roots}
+\label{subsec:herm-ldlt}
+
+To derive the chiral trace identities in Section~\ref{sec:chiral-zeta8} without invoking spectral decompositions or matrix square roots $\sigma^{1/2}$, we use an elementary pivoted Schur-complement decomposition valid over every conjugation-closed subfield $F \subseteq \C$.
+
+\begin{lemma}[Root-Free Hermitian PSD Rank-$1$ Decomposition]\label{lem:herm-ldl}
+Let $F \subseteq \C$ be closed under complex conjugation, and let $A \in M_n(F)$ be Hermitian with $v^\dagger A v \ge 0$ for all $v \in F^n$. Then there exist $R \in \{0,\dots,n\}$, scalars $d_1,\dots,d_R \in F \cap \R_{>0}$, and vectors $b_1,\dots,b_R \in F^n$ such that
+\begin{equation}\label{eq:herm-rank1}
+  A = \sum_{r=1}^R d_r\, b_r b_r^\dagger.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Induct on $n \ge 1$. If $A_{jj} = 0$ for all $j$, then for any $j \ne k$ setting $v := e_j - \overline{A_{jk}}\, e_k \in F^n$ gives $0 \le v^\dagger A v = A_{jj} - \overline{A_{jk}} A_{jk} - A_{jk} A_{kj} + |A_{jk}|^2 A_{kk} = -2|A_{jk}|^2$, forcing $A = 0$ ($R = 0$). Otherwise choose a permutation matrix $P \in M_n(\Z)$ so that $a := (P A P^\top)_{11} \in F \cap \R_{>0}$ and partition $P A P^\top = \begin{psmallmatrix} a & u^\dagger \\ u & B \end{psmallmatrix}$ with $u \in F^{n-1}$ and Hermitian $B \in M_{n-1}(F)$. Its Schur complement $S := B - a^{-1} u u^\dagger \in M_{n-1}(F)$ is Hermitian and satisfies $y^\dagger S y = (P^\top w)^\dagger A (P^\top w) \ge 0$ for every $y \in F^{n-1}$ via $w := (-a^{-1} u^\dagger y,\, y)^\top \in F^n$. Putting $b_1 := P^\top (a,\, u)^\top \in F^n$ and $d_1 := a^{-1} \in F \cap \R_{>0}$ gives $A = d_1 b_1 b_1^\dagger + P^\top \diag(0, S) P$, and induction on $S$ yields~\eqref{eq:herm-rank1}.
+\end{proof}
+
+\begin{corollary}[Root-Free Trace Saturation]\label{cor:trace-sat}
+Let $F \subseteq \C$ be conjugation-closed and $\sigma \in M_n(F)$ Hermitian positive semidefinite over $F^n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For any Hermitian $M \in M_n(F)$, $\Tr(M^2 \sigma) = 0$ implies $M\sigma = 0$.
+  \item For any Hermitian positive semidefinite $H \in M_n(F)$, $\Tr(H\sigma) = 0$ implies $H\sigma = 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:herm-ldl}, write $\sigma = \sum_{r=1}^R d_r b_r b_r^\dagger$ ($d_r > 0$, $b_r \in F^n$). For~(a), $0 = \Tr(M^2\sigma) = \sum_r d_r \|M b_r\|_2^2$ forces $M b_r = 0$ for all $r$, hence $M\sigma = 0$. For~(b), writing $H = \sum_{s=1}^S \lambda_s u_s u_s^\dagger$ ($\lambda_s > 0$) gives $0 = \Tr(H\sigma) = \sum_{s,r} \lambda_s d_r |u_s^\dagger b_r|^2$, forcing $u_s^\dagger b_r = 0$ for all $s,r$ and hence $H\sigma = 0$.
+\end{proof}
+
+% ============================================================================
+\section{Constructive \texorpdfstring{$\Q[i]$}{Q[i]} Pythagorean Strategies and Exact Born Distributions}
+\label{sec:pythagorean}
+% ============================================================================
+
+\subsection{The Pythagorean \texorpdfstring{$\Q[i]$}{Q[i]} Strategy Family}
+\label{subsec:pyth-construction}
+
+Let $(p,q,r) \in \Z^3$ be any Pythagorean triple with $p,q \ge 0$, $r > 0$, and $p^2 + q^2 = r^2$. Take $d_A = d_{B_1} = d_{B_2} = d_C = 2$ with:
+\begin{itemize}
+  \item \emph{Rational independent sources:} $\rho_{AB_1} = \sigma_{B_2 C} = \ketbra{\Phi^+} = \frac{1}{4}(I_2\otimes I_2 + X\otimes X - Y\otimes Y + Z\otimes Z) \in M_4(\Q)$ (entries in $\{0, 1/2\}$).
+  \item \emph{Rational Bell-basis projectors at Bob:} $B_b = \ketbra{\Psi_b} = \frac{1}{4}(I_2\otimes I_2 + \varepsilon_{b,X} X\otimes X + \varepsilon_{b,Y} Y\otimes Y + \varepsilon_{b,Z} Z\otimes Z) \in M_4(\Q)$ for $b \in \{0,1,2,3\}$ (entries in $\{0, \pm 1/2\}$, $\sum_b B_b = I_4$).
+  \item \emph{Gaussian-integer Pauli observables at Alice:} $(A_0, A_1, A_2) := (Z, X, Y) \subset M_2(\Z[i])$, with signed Bloch unit vectors $\vec{u}_{x,a} = (-1)^a \vec{e}_x \in \Z^3$ ($\vec{e}_0 = (0,0,1)$, $\vec{e}_1 = (1,0,0)$, $\vec{e}_2 = (0,1,0)$ in $(X,Y,Z)$ coordinates).
+  \item \emph{Gaussian-rational observables at Charlie:}
+  \begin{equation}\label{eq:pyth-charlie}
+    C_{0,1} := \frac{pZ \pm qX}{r}, \qquad
+    C_{2,3} := \frac{pZ \pm qY}{r}, \qquad
+    C_{4,5} := \frac{pX \pm qY}{r} \;\in\; M_2(\Q[i]),
+  \end{equation}
+  with integer-scaled signed Bloch vectors $\vec{v}_{z,c} = (-1)^c r\,\vec{c}_z \in \Z^3$, where $r\vec{c}_{0,1} = (\pm q, 0, p)$, $r\vec{c}_{2,3} = (0, \pm q, p)$, and $r\vec{c}_{4,5} = (p, \pm q, 0)$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renou-sep}\textup{(a)}]
+Because distinct Pauli matrices $P_i, P_j \in \{X,Y,Z\}$ satisfy $P_i^\dagger = P_i$, $P_i^2 = I_2$, and $\{P_i, P_j\} = 0$, every $C_z = (p P_i \pm q P_j)/r$ in~\eqref{eq:pyth-charlie} satisfies $C_z^\dagger = C_z$ and $C_z^2 = ((p^2+q^2)/r^2) I_2 = I_2$, so $C_{c|z} = \frac{1}{2}(I_2 + (-1)^c C_z)$ are orthogonal projectors in $M_2(\Q[i])$.
+
+Conditioning $\ketbra{\Phi^+}_{AB_1} \otimes \ketbra{\Phi^+}_{B_2 C}$ on Bob's outcome $b$ yields the post-measurement operator $\tilde{\rho}_b := \Tr_{B_1 B_2}\bigl[(I_2\otimes B_b \otimes I_2)(\ketbra{\Phi^+} \otimes \ketbra{\Phi^+})\bigr]$ on $\HH_A \otimes \HH_C$. Expanding the Pauli decompositions and using $\Tr(P_\alpha P_\beta) = 2\delta_{\alpha\beta}$ on $B_1$ and $B_2$ gives
+\[
+  \tilde{\rho}_b
+  = \frac{1}{16}\bigl(I_2\otimes I_2 + \varepsilon_{b,X}\, X\otimes X + \varepsilon_{b,Y}\, Y\otimes Y + \varepsilon_{b,Z}\, Z\otimes Z\bigr)
+  = \frac{1}{4} B_b,
+\]
+where the $Y\otimes Y$ coefficient carries $(-1)\cdot(-1)\cdot\varepsilon_{b,Y} = +\varepsilon_{b,Y}$ because the two copies of $\ketbra{\Phi^+}$ contribute $(-1)^2 = +1$. Hence, for every pair of Pauli axes $P_\alpha, P_\beta \in \{X,Y,Z\}$,
+\begin{equation}\label{eq:bell-pauli-corr}
+  \Tr\bigl[(P_\alpha \otimes B_b \otimes P_\beta)(\ketbra{\Phi^+}\otimes\ketbra{\Phi^+})\bigr]
+  = \Tr\bigl[(P_\alpha \otimes P_\beta)\,\tilde{\rho}_b\bigr]
+  = \frac{1}{4}\,\delta_{\alpha\beta}\,\varepsilon_{b,\alpha}.
+\end{equation}
+Writing $A_{a|x} = \frac{1}{2}(I_2 + \vec{u}_{x,a}\cdot\vec{\sigma})$ and $C_{c|z} = \frac{1}{2}(I_2 + \frac{1}{r}\vec{v}_{z,c}\cdot\vec{\sigma})$, equation~\eqref{eq:bell-pauli-corr} evaluates every $16\times 16$ Born trace identically to
+\begin{equation}\label{eq:born-closed}
+  P(a,b,c \mid x,z)
+  = \frac{r + s_{b,X} u_{x,a,X} v_{z,c,X} + s_{b,Y} u_{x,a,Y} v_{z,c,Y} + s_{b,Z} u_{x,a,Z} v_{z,c,Z}}{16 r} \;\in\; \Q_{\ge 0},
+\end{equation}
+where $(s_{b,X}, s_{b,Y}, s_{b,Z}) = (\varepsilon_{b,X}, \varepsilon_{b,Y}, \varepsilon_{b,Z})$. Since $|\vec{u}_{x,a}| = 1$ and $|\vec{v}_{z,c}| = r$, Cauchy--Schwarz gives $|s_{b,X}u_{x,a,X}v_{z,c,X} + s_{b,Y}u_{x,a,Y}v_{z,c,Y} + s_{b,Z}u_{x,a,Z}v_{z,c,Z}| \le r$, proving $P \in \Q_{\ge 0}$. Summing over $a,c \in \{0,1\}$ gives $P(b\mid x,z) = 1/4$ (normalization $\sum_{a,b,c} P = 1$), and summing over $b$ cancels all Pauli signs since $\sum_{b=0}^3 \varepsilon_{b,\alpha} = 0$ (no-signaling with uniform product marginals $P(a,c\mid x,z) = 1/4$).
+
+For the functional~\eqref{eq:renou-T}, $C_0 + C_1 = \frac{2p}{r} Z$ and $C_0 - C_1 = \frac{2q}{r} X$ give the $(Z,X)$ block contribution $\sum_{b=0}^3 \frac{1}{4}(\frac{2p}{r} + \frac{2q}{r}) = \frac{2(p+q)}{r}$. The $(Z,Y)$ and $(X,Y)$ blocks evaluate identically, yielding $\mathcal{T}_{\Q[i]}(p,q,r) = \frac{6(p+q)}{r}$. Finally, $p^2 + q^2 = r^2$ gives
+\[
+  72 - \mathcal{T}_{\Q[i]}(p,q,r)^2
+  = \frac{36(2r^2 - p^2 - 2pq - q^2)}{r^2}
+  = \frac{36(p - q)^2}{r^2}. \qedhere
+\]
+\end{proof}
+
+\subsection{Worked \texorpdfstring{$(3,4,5)$}{(3,4,5)} Verification and Pell--Pythagorean Convergence}
+\label{subsec:pyth-worked}
+
+At $(p,q,r) = (3,4,5)$, Charlie's six observables in $M_2(\Q[i])$ are
+\[
+  C_{0,1} = \frac{1}{5}\begin{pmatrix} 3 & \pm 4 \\ \pm 4 & -3 \end{pmatrix}, \qquad
+  C_{2,3} = \frac{1}{5}\begin{pmatrix} 3 & \mp 4i \\ \pm 4i & -3 \end{pmatrix}, \qquad
+  C_{4,5} = \frac{1}{5}\begin{pmatrix} 0 & 3 \mp 4i \\ 3 \pm 4i & 0 \end{pmatrix},
+\]
+each squaring to $I_2$. At $(x,z) = (0,0)$, equation~\eqref{eq:born-closed} gives $P(a,b,c \mid 0,0) = (5 + (-1)^{a+c} 3\,\varepsilon_{b,Z})/80$, taking $1/10$ on the $8$ correlated triples and $1/40$ on the $8$ anti-correlated triples (sum $1$, twisted correlator $8(1/10 - 1/40) = 3/5$). At $(x,z) = (1,0)$, it takes $9/80$ on the $8$ correlated triples and $1/80$ on the $8$ anti-correlated triples (twisted correlator $4/5$). Across $C_0, C_1$, the $(Z,X)$ block contributes $2(3/5 + 4/5) = 14/5$, and the three identical blocks sum to $\mathcal{T}_{\Q[i]}(3,4,5) = 3\cdot \frac{14}{5} = \frac{42}{5} = 8.40$ with quadratic defect $36/25$.
+
+Near-isosceles triples with $q_k - p_k = 1$ correspond to positive solutions of the negative Pell equation $x_k^2 - 2y_k^2 = -1$ via $x_k = p_k + q_k$ and $y_k = r_k$. Starting from $(x_0, y_0) = (1,1)$, the recurrence $(x_{k+1}, y_{k+1}) = (3x_k + 4y_k,\, 2x_k + 3y_k)$ preserves $x_k^2 - 2y_k^2 = -1$ identically and satisfies $r_{k+1} = 2x_k + 3y_k > 5 r_k$ ($k \ge 1$), so $r_k \ge 5^k$ and the quadratic defect $72 - \mathcal{T}^2 = 36/r_k^2 \le 36/25^k$ vanishes geometrically (Table~\ref{tab:pell-triples}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $\Q[i]$ scores $\mathcal{T}_{\Q[i]}(p_k,q_k,r_k) = 6(p_k+q_k)/r_k$ and defects $72 - \mathcal{T}^2 = 36/r_k^2$ along the Pell--Pythagorean sequence ($q_k - p_k = 1$). Lower-bound decimals are strictly rounded downward.}
+\label{tab:pell-triples}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$k$ & \textbf{Triple $(p_k, q_k, r_k)$} & \textbf{Exact Score $\mathcal{T}_{\Q[i]}$} & \textbf{Lower Bound (8d)} & \textbf{Exact Defect $72 - \mathcal{T}^2$} \\
+\midrule
+$1$ & $(3, 4, 5)$ & $42 / 5$ & $8.40000000$ & $36 / 25$ \\
+$2$ & $(20, 21, 29)$ & $246 / 29$ & $8.48275862$ & $36 / 841$ \\
+$3$ & $(119, 120, 169)$ & $1{,}434 / 169$ & $8.48520710$ & $36 / 28{,}561$ \\
+$4$ & $(696, 697, 985)$ & $8{,}358 / 985$ & $8.48527918$ & $36 / 970{,}225$ \\
+$5$ & $(4059, 4060, 5741)$ & $48{,}714 / 5{,}741$ & $8.48528130$ & $36 / 32{,}959{,}081$ \\
+$6$ & $(23660, 23661, 33461)$ & $283{,}926 / 33{,}461$ & $8.48528137$ & $36 / 1{,}119{,}638{,}521$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Soundness of the Partial-Reversal Real-NPA Relaxation and Exact Rational Upper Bound}
+\label{sec:real-npa}
+% ============================================================================
+
+\subsection{Why Independent Product Sources Block Real Simulation}
+\label{subsec:mmg-block}
+
+In a single-source experiment, McKague, Mosca, and Gisin~\cite{McKagueMoscaGisin2009} embed $M = \operatorname{Re}(M) + i\operatorname{Im}(M) \in M_d(\C)$ as $\tilde{M} = \operatorname{Re}(M) \otimes I_2 + \operatorname{Im}(M) \otimes J \in M_{2d}(\R)$ ($J = \begin{psmallmatrix} 0 & -1 \\ 1 & 0 \end{psmallmatrix}$, $J^\top = -J$, $J^2 = -I_2$), distributing an entangled real phase-reference rebit between $A$ and $C$ so that $J_A \otimes J_C$ acts as $-I$ on the support and reproduces $(i A_Y) \otimes (i C_z) = -A_Y \otimes C_z$. In the bilocal network~\eqref{eq:renou-T}, source independence $\rho_{AB_1} \otimes \sigma_{B_2 C}$ forbids any pre-shared entangled rebit: summing over Bob's outcomes ($\sum_{b=0}^3 B_b = I_{B_1 B_2}$) collapses the Alice--Charlie state to the product marginal $\rho_A \otimes \sigma_C$ (or a convex mixture $\sum_\lambda p_\lambda \rho_A^\lambda \otimes \sigma_C^\lambda$). Transposing Alice's factor alone then leaves $\Tr(W_A \rho_A)$ invariant while leaving Charlie untouched---a partial reversal symmetry unavailable to entangled complex states.
+
+\subsection{Real Naimark Dilation Under Independent Product Sources}
+\label{subsec:real-naimark}
+
+\begin{proposition}[Real Naimark Dilation Preserving Product Sources; External Model over $\R$]\label{prop:real-naimark}
+Every finite-dimensional real bilocal strategy over $\R$ with independent product sources $\rho_{AB_1} \otimes \sigma_{B_2 C}$ and arbitrary real symmetric local POVMs $\{A_{a|x}\}$, $\{B_b\}$, $\{C_{c|z}\}$ reproduces its exact Born probabilities $P(a,b,c\mid x,z)$ using real projective measurements $\{A'_{a|x}\}$, $\{B_b\}$, $\{C'_{c|z}\}$ on $(\HH_A \otimes \R^8) \otimes (\HH_{B_1}\otimes\HH_{B_2}) \otimes (\HH_C \otimes \R^{64})$ with independent real product sources $(\rho_{AB_1} \otimes \ketbra{0}_{A_{\mathrm{anc}}}) \otimes (\sigma_{B_2 C} \otimes \ketbra{0}_{C_{\mathrm{anc}}})$, leaving Bob's POVM $\{B_b\}_{b=0}^3$ unchanged.
+\end{proposition}
+
+\begin{proof}
+For each Alice setting $x \in \{0,1,2\}$ with real symmetric POVM effects $0 \preceq E_x \preceq I_{d_A}$ and $I_{d_A} - E_x$, real orthogonal diagonalization in the external real Hilbert space $\HH_A = \R^{d_A}$ provides commuting real symmetric positive semidefinite square roots $S_x := E_x^{1/2}$ and $T_x := (I_{d_A} - E_x)^{1/2}$ ($S_x T_x = T_x S_x$, $S_x^2 + T_x^2 = I_{d_A}$). On $\HH_A \otimes \R^2$, the block matrix
+\[
+  U_x := \begin{pmatrix} S_x & -T_x \\ T_x & S_x \end{pmatrix} \;\in\; O(2d_A, \R)
+\]
+is real orthogonal, and the real projector $P_{0|x} := U_x^\top (I_{d_A} \otimes \ketbra{0}) U_x$ obeys $(I_{d_A}\otimes\bra{0}) P_{0|x} (I_{d_A}\otimes\ket{0}) = S_x^2 = E_x$. Adjoining one independent ancillary rebit $\ket{0}$ per setting ($m_A = 2^3 = 8$ on Alice, $m_C = 2^6 = 64$ on Charlie) and absorbing each ancilla into its local source factor produces real symmetric involutions $A'_x, C'_z$ while preserving $\rho'_{A' B_1} \otimes \sigma'_{B_2 C'}$ and every Born probability identically. Bob's POVM requires no dilation because only $B_b \succeq 0$ and $\sum_b B_b = I_{B_1 B_2}$ enter Lemma~\ref{lem:lbar-sound}.
+\end{proof}
+
+\subsection{The Twisted Moment Functional and Partial \texorpdfstring{$A$}{A}-Reversal Constraints}
+\label{subsec:partial-reversal}
+
+Let $\mathcal{W}$ be the free unital real $*$-algebra generated by commuting Hermitian involutions $\{A_0, A_1, A_2\}$ and $\{C_0, \dots, C_5\}$ ($A_x^2 = C_z^2 = \mathbf{1}$, $[A_x, C_z] = 0$), with reduced basis words $W = W_A W_C$ and adjoint $(W_A W_C)^\dagger = W_A^{\mathrm{rev}} W_C^{\mathrm{rev}}$. Given any real projective bilocal strategy with independent product sources $\rho_{AB_1}\otimes\sigma_{B_2 C}$, set
+\begin{equation}\label{eq:renou-Lbar}
+  \tilde{\rho}_b := \Tr_{B_1 B_2}\bigl[(I_A \otimes B_b \otimes I_C)(\rho_{AB_1}\otimes\sigma_{B_2 C})\bigr] \succeq 0,
+  \qquad
+  \bar{L}(W_A W_C) := \sum_{b=0}^3 \Tr\bigl[(\pi_b(W_A) \otimes W_C)\,\tilde{\rho}_b\bigr],
+\end{equation}
+where $\pi_b : \mathcal{W} \to \mathcal{W}$ is the involutive $*$-automorphism sending $A_x \mapsto \varepsilon_{b,x} A_x$ and $C_z \mapsto C_z$.
+
+\begin{lemma}[Soundness of Partial-Reversal Real-NPA Constraints]\label{lem:lbar-sound}
+For every finite-dimensional real bilocal tensor-product strategy with independent product sources, and every convex mixture $\sum_\lambda p_\lambda\, \rho_{AB_1}^\lambda \otimes \sigma_{B_2 C}^\lambda$ under shared classical randomness, the linear functional $\bar{L}$ in~\eqref{eq:renou-Lbar} satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\bar{L}(\mathbf{1}) = 1$, $\bar{L}(F_0) = \mathcal{T}$, and for any finite word list $u = (u_1,\dots,u_N)^\top \subset \mathcal{W}$, the moment matrix $\Gamma_{ij} := \bar{L}(u_i^\dagger u_j)$ is real symmetric positive semidefinite ($\Gamma \succeq 0$).
+  \item \emph{Global reversal invariance:} $\bar{L}(W_A W_C) = \bar{L}(W_A^{\mathrm{rev}} W_C^{\mathrm{rev}})$ for every $W_A W_C \in \mathcal{W}$.
+  \item \emph{Partial $A$-reversal on $(0,0,0)$ and $(1,1,1)$ parity classes:} let $\parity(W_A) := (n_0, n_1, n_2) \bmod 2$ denote the count parity of $(A_0, A_1, A_2)$ in $W_A$; then
+  \begin{equation}\label{eq:partial-reversal}
+    \bar{L}(W_A W_C) = \bar{L}(W_A^{\mathrm{rev}} W_C) = \bar{L}(W_A W_C^{\mathrm{rev}})
+    \qquad \text{whenever } \parity(W_A) \in \{(0,0,0),\, (1,1,1)\}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By linearity it suffices to prove~(i)--(iii) for a single product state $\rho_{AB_1} \otimes \sigma_{B_2 C}$. For~(i), $\sum_b B_b = I_{B_1 B_2}$ implies $\sum_b \tilde{\rho}_b = \rho_A \otimes \sigma_C$, giving $\bar{L}(\mathbf{1}) = 1$, $\bar{L}(F_0) = \mathcal{T}$, and for any $X = \sum_i v_i u_i$, $v^\top \Gamma v = \sum_b \Tr[\pi_b(X)^\top \pi_b(X)\,\tilde{\rho}_b] \ge 0$. For~(ii), since $A_x, C_z, \tilde{\rho}_b$ are real symmetric, $\Tr(M) = \Tr(M^\top)$ yields $\bar{L}(W_A W_C) = \bar{L}(W_A^{\mathrm{rev}} W_C^{\mathrm{rev}})$. For~(iii), $\pi_b(W_A) = \bigl(\prod_{x=0}^2 \varepsilon_{b,x}^{n_x}\bigr) W_A$, whose sign factor $\eta$ is $+1$ on $(0,0,0)$ and $-1$ on $(1,1,1)$ independently of $b$ (since $\varepsilon_{b,0}\varepsilon_{b,1}\varepsilon_{b,2} = -1$). Pulling $\eta$ outside the sum collapses Bob's measurement via $\sum_b \tilde{\rho}_b = \rho_A \otimes \sigma_C$:
+\[
+  \bar{L}(W_A W_C) = \eta\,\Tr(W_A \rho_A)\,\Tr(W_C \sigma_C) = \eta\,\Tr(W_A^{\mathrm{rev}} \rho_A)\,\Tr(W_C \sigma_C) = \bar{L}(W_A^{\mathrm{rev}} W_C),
+\]
+because $A_x$ and $\rho_A$ are real symmetric; combining with~(ii) gives $\bar{L}(W_A W_C) = \bar{L}(W_A W_C^{\mathrm{rev}})$.
+\end{proof}
+
+Denote by $\equiv_{\mathrm{PR}}$ the equivalence relation on reduced words of $\mathcal{W}$ generated by global reversal and partial $A$-reversal~\eqref{eq:partial-reversal}. Any exact sum-of-squares identity $U\,\mathbf{1} - F_0 \equiv_{\mathrm{PR}} \frac{1}{D}\sum_r (v^{(r)})^\dagger Q^{(r)} v^{(r)}$ with $D \in \Z_{>0}$ and $Q^{(r)} \succ 0$ certified via Proposition~\ref{prop:bareiss} implies $T_{\R} \le U$ upon applying $\bar{L}$.
+
+\subsection{The \texorpdfstring{$307$}{307}-Word Basis and \texorpdfstring{$(\Z_2)^3$}{(Z\_2)\^{}3} Block Reduction}
+\label{subsec:307-symmetry}
+
+Write $\mathcal{B}_{d_A, d_C}$ for the set of reduced words $W_A W_C \in \mathcal{W}$ with $|W_A| = d_A$ and $|W_C| = d_C$ ($N_A(0) = 1$, $N_A(d) = 3\cdot 2^{d-1}$ for $d \ge 1$; $N_C(0) = 1$, $N_C(d) = 6\cdot 5^{d-1}$ for $d \ge 1$). Consider the even-length monomial basis
+\begin{equation}\label{eq:307-basis}
+  \mathcal{B}_{307} := \mathcal{B}_{0,0} \sqcup \mathcal{B}_{2,0} \sqcup \mathcal{B}_{0,2} \sqcup \mathcal{B}_{1,1} \sqcup \mathcal{B}_{3,1} \sqcup \mathcal{B}_{2,2},
+\end{equation}
+of total cardinality $1 + 6 + 30 + 18 + 72 + 180 = 307$; its $307\times 307$ product table spans exactly $17{,}131$ canonical words modulo involution reduction, $A$--$C$ commutation, and $\equiv_{\mathrm{PR}}$.
+
+The operator $F_0$ in~\eqref{eq:renou-F0} is invariant under the abelian group $G \cong (\Z_2)^3$ generated by three involutive signed generator automorphisms (each fixing every unlisted generator):
+\begin{align}
+  \tau_1 &: A_0 \mapsto -A_0,\quad C_0 \leftrightarrow -C_1,\quad C_2 \leftrightarrow -C_3, \nonumber \\
+  \tau_2 &: A_1 \mapsto -A_1,\quad C_0 \leftrightarrow C_1,\quad C_4 \leftrightarrow -C_5, \label{eq:z2-3-taus} \\
+  \tau_3 &: A_2 \mapsto -A_2,\quad C_2 \leftrightarrow C_3,\quad C_4 \leftrightarrow C_5. \nonumber
+\end{align}
+
+\begin{lemma}[Exact Klein Four-Group Block Reduction of $\mathcal{B}_{307}$]\label{lem:307-blocks}
+The involutions $\tau_1, \tau_2, \tau_3$ in~\eqref{eq:z2-3-taus} commute pairwise, preserve $F_0$ and $\equiv_{\mathrm{PR}}$, and stabilize $V := \operatorname{span}_{\Q}(\mathcal{B}_{307})$. Their product $\tau_1\tau_2\tau_3$ negates every generator $A_x, C_z$ and therefore acts as $+I$ on $V$. Consequently, the action of $G$ on $V$ factors through the Klein four-group $V_4 := G/\langle\tau_1\tau_2\tau_3\rangle$, decomposing $V$ into four isotypic blocks $V_{(0,0,0)} \oplus V_{(0,1,1)} \oplus V_{(1,0,1)} \oplus V_{(1,1,0)}$ of exact dimensions $70, 79, 79, 79$.
+\end{lemma}
+
+\begin{proof}
+Generator checks confirm $\tau_j^2 = \mathrm{id}$, $\tau_j \tau_k = \tau_k \tau_j$, and invariance of $F_0$ (e.g., $\tau_1$ maps $A_0(C_0+C_1) \mapsto (-A_0)(-C_1-C_0)$ and $A_1(C_0-C_1) \mapsto A_1(-C_1+C_0)$). Because each $\tau_k$ preserves word lengths $(d_A, d_C)$, word reversal, and $\parity(W_A)$, it preserves $V$ and $\equiv_{\mathrm{PR}}$. Composing all three maps negates every $A_x$ and $C_z$, so $\tau_1\tau_2\tau_3$ acts as $(-1)^{d_A+d_C} = +1$ on every word of $\mathcal{B}_{307}$. Only the four even-parity characters $\chi_c$ ($c \in \{(0,0,0), (0,1,1), (1,0,1), (1,1,0)\}$) occur.
+
+On reduced $A$-words, $\tau_1$ fixes each word as a tuple with sign $(-1)^{n_0}$, giving traces $1, 1, -2, -4$ at lengths $0,1,2,3$ (at length~$2$, $A_1 A_2, A_2 A_1$ give $+1$ and four words with one $A_0$ give $-1$; at length~$3$, two words in $\{A_1, A_2\}$ and $A_0 A_1 A_0, A_0 A_2 A_0$ give $+1$ while eight words with one $A_0$ give $-1$). On reduced $C$-words, $\tau_1$ fixes only words in $\{C_4, C_5\}$ (sign $+1$), giving traces $1, 2, 2$ at lengths $0,1,2$. Summing across the six sectors (Table~\ref{tab:307-sectors}) yields $\Tr_V(\tau_1) = 1 - 2 + 2 + 2 - 8 - 4 = -9$. By cyclic symmetry across the three CHSH blocks, every non-identity element of $V_4$ has trace $-9$, while the identity has trace $307$. Character orthogonality over $V_4$ gives $\dim V_{(0,0,0)} = (307 - 27)/4 = 70$ and $\dim V_{(0,1,1)} = \dim V_{(1,0,1)} = \dim V_{(1,1,0)} = (307 + 9)/4 = 79$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Degree-sector counts and $\tau_1$-traces on the $307$-word basis $\mathcal{B}_{307}$ (Lemma~\ref{lem:307-blocks}).}
+\label{tab:307-sectors}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\textbf{Sector $(d_A, d_C)$} & \textbf{$N_A(d_A)$} & \textbf{$N_C(d_C)$} & \textbf{Sector Size} & \textbf{$\tau_1$-Fixed Words} & \textbf{$\Tr(\tau_1)$} \\
+\midrule
+$(0,0)$ & $1$ & $1$ & $1$ & $1$ & $+1$ \\
+$(2,0)$ & $6$ & $1$ & $6$ & $6$ & $-2$ \\
+$(0,2)$ & $1$ & $30$ & $30$ & $2$ & $+2$ \\
+$(1,1)$ & $3$ & $6$ & $18$ & $6$ & $+2$ \\
+$(3,1)$ & $12$ & $6$ & $72$ & $24$ & $-8$ \\
+$(2,2)$ & $6$ & $30$ & $180$ & $12$ & $-4$ \\
+\midrule
+\textbf{Total} & --- & --- & $\mathbf{307}$ & $\mathbf{51}$ & $\mathbf{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renou-sep}\textup{(b)--(c)}]
+By Proposition~\ref{prop:real-naimark} and Lemma~\ref{lem:lbar-sound}, every finite-dimensional tensor-product real bilocal strategy with independent product sources induces a positive functional $\bar{L}$ on $\mathcal{W}$ obeying $\bar{L}(\mathbf{1}) = 1$, $\bar{L}(F_0) = \mathcal{T}$, and invariance under $\equiv_{\mathrm{PR}}$.
+
+On $\mathcal{B}_{307}$, Lemma~\ref{lem:307-blocks} supplies four $V_4$-isotypic basis vectors $v^{(0)}, v^{(1)}, v^{(2)}, v^{(3)}$ of dimensions $[70, 79, 79, 79]$. Applying exact rational affine projection (Proposition~\ref{prop:dixon-projection}) at target bound $U = 7.656858708 = 1{,}914{,}214{,}677 / \allowbreak 250{,}000{,}000$ with common denominator $D = 2\times 10^9$ produces four symmetric integer matrices $Q^{(r)} \in \Z^{d_r\times d_r}$ obeying
+\begin{equation}\label{eq:307-sos-cert}
+  \frac{1{,}914{,}214{,}677}{250{,}000{,}000}\,\mathbf{1} - F_0 \;\equiv_{\mathrm{PR}}\; \frac{1}{D}\sum_{r=0}^3 \bigl(v^{(r)}\bigr)^\dagger Q^{(r)} v^{(r)}.
+\end{equation}
+Without assuming $V_4$ symmetry during verification, expanding the right-hand side of~\eqref{eq:307-sos-cert} into canonical words modulo involution, $A$--$C$ commutation, and $\equiv_{\mathrm{PR}}$ confirms the exact integer coefficient $D\cdot U = 15{,}313{,}717{,}416$ on $\mathbf{1}$, $\mp 2\times 10^9$ on the twelve terms of $F_0$, and $0$ on every other canonical word across all $10{,}363$ block-expansion words and all $17{,}131$ canonical matrix words. Fraction-free Bareiss $LDL^\top$ elimination (Proposition~\ref{prop:bareiss}) verifies strictly positive leading pivots $p_k > 0$ on all four blocks (maximum pivot bit-length $\le 1{,}409$, exact zero remainders), certifying $Q^{(r)} \succ 0$ over $\R$. Applying $\bar{L}$ yields $U - \mathcal{T} = \frac{1}{D}\sum_{r=0}^3 \Tr(Q^{(r)}\Gamma^{(r)}) \ge 0$, proving~\eqref{eq:renou-tight-ub-intro}. The odd-basis bounds in Table~\ref{tab:real-npa-tiers} follow identically on $36$-, $69$-, and $141$-word bases. Subtracting~\eqref{eq:renou-tight-ub-intro} from $42/5 = 2{,}100{,}000{,}000/250{,}000{,}000$ gives~\eqref{eq:renou-margin-intro}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational real-NPA upper bounds for~\eqref{eq:renou-T}, compared with Renou et~al.~\cite{Renou2021} and the single-copy partial-reversal floor $4\sqrt{2}+2$ (Proposition~\ref{prop:4sqrt2-floor}).}
+\label{tab:real-npa-tiers}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{5.0cm}ccc@{}}
+\toprule
+\textbf{Relaxation Level / Basis} & \textbf{Block Sizes} & \textbf{Exact Rational Upper Bound} & \textbf{Decimal Bound} \\
+\midrule
+Odd-basis Tier~$1$ ($36$ words) & $36$ & $32{,}799 / 4{,}000$ & $= 8.199750$ \\
+Odd-basis Tier~$2$ ($69$ words) & $69$ & $777{,}583 / 100{,}000$ & $= 7.775830$ \\
+Odd-basis Tier~$3$ ($141$ words) & $141$ & $1{,}929{,}287 / 250{,}000$ & $= 7.717148$ \\
+Renou et~al.\ (2021)~\cite{Renou2021} & floating-point SDP & --- & $7.6605$ (num.) \\
+Even-basis $\mathcal{B}_{307}$ ($307$ words) & $[70, 79, 79, 79]$ & $1{,}914{,}214{,}677 / 250{,}000{,}000$ & $= 7.656858708$ \\
+\midrule
+Single-copy feasible point (Prop.~\ref{prop:4sqrt2-floor}) & lower floor on relax. & $4\sqrt{2} + 2$ (algebraic) & $= 7.65685424\dots$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Analytical Floor \texorpdfstring{$4\sqrt{2}+2$}{4 sqrt(2) + 2} of the Single-Copy Relaxation}
+\label{subsec:relaxation-floor}
+
+\begin{proposition}[Exact Single-Copy Partial-Reversal Relaxation Floor]\label{prop:4sqrt2-floor}
+There exists a positive linear functional $L_* : \mathcal{W} \to \R$ satisfying $L_*(\mathbf{1}) = 1$, global reversal invariance, and partial $A$-reversal~\eqref{eq:partial-reversal} on every word of arbitrary length in $\mathcal{W}$, with $L_*(F_0) = 4\sqrt{2} + 2 = 7.6568542494\dots$. Hence no single-copy partial-reversal real-NPA relaxation can certify $T_{\R} < 4\sqrt{2} + 2$.
+\end{proposition}
+
+\begin{proof}
+On two real qubits $\R^2\otimes\R^2$ in $\ket{\Phi^+} = \frac{1}{\sqrt{2}}(\ket{00}+\ket{11})$, take real symmetric involutions $A_0 := Z$, $A_1 := X$, $A_2 := Z$, $C_{0,1} := \frac{Z\pm X}{\sqrt{2}}$, $C_2 = C_3 := Z$, and $C_{4,5} := \frac{X\pm Z}{\sqrt{2}}$, and set $L_*(W_A W_C) := \bra{\Phi^+} W_A \otimes W_C \ket{\Phi^+}$. Positivity, normalization, involution, commutation, and global reversal are immediate. For any word $W_A$ with generator counts $(n_0, n_1, n_2)$, $A_0 = A_2 = Z$ and $ZX = -XZ$ give $W_A = \pm Z^{n_0+n_2} X^{n_1}$. On $\parity(W_A) = (0,0,0)$, both $n_0 + n_2$ and $n_1$ are even, so $W_A = \pm I_2$; on $\parity(W_A) = (1,1,1)$, $n_0 + n_2$ is still even and $n_1$ is odd, so $W_A = \pm X$. In both classes $W_A^{\mathrm{rev}} = W_A^\top = W_A$ identically, verifying~\eqref{eq:partial-reversal}. Evaluating the three CHSH blocks on $\ket{\Phi^+}$ yields $L_*(F_0) = 2\sqrt{2} + 2 + 2\sqrt{2} = 4\sqrt{2} + 2$.
+\end{proof}
+
+Because $L_*$ uses a single shared real Bell state rather than two independent sources, pushing a rigorous real bound below $4\sqrt{2}+2$ toward heuristic real product-source strategies near $6.828$ requires constraints beyond single-copy partial reversal (such as multi-copy inflation). Figure~\ref{fig:renou-axis} displays the real bounds, separation margin, and algebraic number-field witnesses on $[7.55, 8.55]$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[x=13.2cm, y=0.95cm, font=\scriptsize\sffamily]
+  \draw[thick, color=NavyDark, -{Stealth[length=5pt]}] (0,0) -- (1.03,0);
+  \foreach \val/\lbl in {0.05/7.60, 0.15/7.70, 0.25/7.80, 0.35/7.90, 0.45/8.00, 0.55/8.10, 0.65/8.20, 0.75/8.30, 0.85/8.40, 0.95/8.50} {
+    \draw[color=NavyDark] (\val, 0.08) -- (\val, -0.08) node[below=2pt, color=SlateText] {\lbl};
+  }
+  \node[below=17pt, font=\footnotesize\sffamily\bfseries, color=NavyDark] at (0.50, 0) {Bilocal Network Functional Score $\mathcal{T}$};
+
+  \fill[NavyTint] (0, 0.04) rectangle (0.10686, 1.75);
+  \draw[dashed, thick, color=SlateText] (0.10685, -0.10) -- (0.10685, 2.30);
+  \draw[very thick, color=NavyDark] (0.10686, 0) -- (0.10686, 2.05);
+  \fill[NavyDark] (0.10686, 0) circle (2.2pt);
+
+  \draw[densely dotted, color=NavyMid] (0.1671, 0) -- (0.1671, 1.50);
+  \fill[NavyMid] (0.1671, 0) circle (1.7pt);
+  \node[right=3pt, color=NavyMid] at (0.1671, 1.50) {$141{\times}141$: $\le 7.7172$};
+
+  \draw[densely dotted, color=NavyMid] (0.2258, 0) -- (0.2258, 1.08);
+  \fill[NavyMid] (0.2258, 0) circle (1.7pt);
+  \node[right=3pt, color=NavyMid] at (0.2258, 1.08) {$69{\times}69$: $\le 7.7759$};
+
+  \draw[densely dotted, color=NavyMid] (0.6498, 0) -- (0.6498, 1.25);
+  \fill[NavyMid] (0.6498, 0) circle (1.7pt);
+  \node[above=1pt, color=NavyMid] at (0.6498, 1.25) {$36{\times}36$: $\le 8.1998$};
+
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, color=NavyDark] (0.10686, 0.16) -- (0.85000, 0.16)
+    node[pos=0.56, above=5pt, color=NavyDark, font=\scriptsize\sffamily] {Exact Separation $\ge 185{,}785{,}323/250{,}000{,}000 = 0.743141292$};
+
+  \fill[NavyMid] (0.2500, 0) circle (2pt);
+  \draw[thick, color=NavyMid] (0.2500, -0.55) -- (0.2500, -0.88);
+  \node[below, align=center, color=NavyMid] at (0.2500, -0.88) {$\Q(\sqrt{-3})$\\$39/5 = 7.80$};
+
+  \fill[NavyMid] (0.7315, 0) circle (2pt);
+  \draw[thick, color=NavyMid] (0.7315, -0.55) -- (0.7315, -0.88);
+  \node[below, align=center, color=NavyMid] at (0.7315, -0.88) {$\Q(\sqrt{-2})$\\$1118/135 > 8.2814$};
+
+  \draw[very thick, color=NavyDark] (0.8500, 0) -- (0.8500, 1.52);
+  \fill[NavyDark] (0.8500, 0) circle (2.3pt);
+  \node[above, align=center, color=NavyDark, font=\scriptsize\sffamily\bfseries] at (0.8500, 1.52) {$\Q[i]$ $(3,4,5)$\\$42/5 = 8.40$};
+
+  \draw[very thick, color=NavyDark] (0.9353, 0) -- (0.9353, 2.48);
+  \fill[NavyDark] (0.9353, 0) circle (2.3pt);
+  \node[above, align=center, color=NavyDark, font=\scriptsize\sffamily\bfseries] at (0.825, 2.50) {$\Q(\zeta_8)$ exact max $6\sqrt{2} = 8.485281\dots$\\{\normalfont near: $246/29 > 8.4827$, $\Q(\sqrt{-2}) > 8.4834$}};
+
+  % Micro-Scale Zoom Inset on [7.6565, 7.6610]
+  \draw[NavyBorder, fill=white, line width=0.6pt] (0.01, 2.80) rectangle (0.55, 5.28);
+  \node[anchor=north west, font=\scriptsize\sffamily\bfseries, color=NavyDark] at (0.025, 5.20) {Zoom on Real-NPA Boundary $[7.6565,\, 7.6610]$};
+  \draw[densely dashed, color=SlateText, line width=0.55pt] (0.10686, 2.05) -- (0.085, 2.80);
+  \draw[thick, color=NavyDark, -{Stealth[length=4pt]}] (0.045, 3.68) -- (0.52, 3.68);
+  \draw[dashed, thick, color=SlateText] (0.090, 3.52) -- (0.090, 4.26);
+  \fill[SlateText] (0.090, 3.68) circle (1.8pt);
+  \node[below=2pt, font=\tiny\sffamily\bfseries, color=SlateText, align=center] at (0.090, 3.52) {$4\sqrt{2}{+}2$\\(feasible)};
+  \draw[very thick, color=NavyDark] (0.142, 3.52) -- (0.142, 4.26);
+  \fill[NavyDark] (0.142, 3.68) circle (2.0pt);
+  \node[anchor=west, font=\tiny\sffamily\bfseries, color=NavyDark] at (0.165, 4.44) {Bound $7.656858708$ ($+4.46{\times}10^{-6}$)};
+  \draw[color=NavyDark, -{Stealth[length=3.5pt]}] (0.174, 4.34) -- (0.146, 4.08);
+  \draw[thick, color=SlateText] (0.455, 3.52) -- (0.455, 4.10);
+  \fill[SlateText] (0.455, 3.68) circle (1.8pt);
+  \node[below=2pt, font=\tiny\sffamily, color=SlateText, align=center] at (0.455, 3.52) {Renou '21\\$7.6605$};
+  \draw[{Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}, color=NavyMid] (0.146, 3.88) -- (0.451, 3.88)
+    node[midway, above=1pt, font=\tiny\sffamily, color=NavyMid] {$-0.003641$ tighter};
+\end{tikzpicture}}
+\caption{Exact real-versus-complex bilocal separation and algebraic number-field witnesses on $[7.55,\, 8.55]$ with zoom inset on $[7.6565,\, 7.6610]$ (Theorems~\ref{thm:renou-sep} and~\ref{thm:renou-fields}). Upper bounds round upward; lower bounds round downward.}
+\label{fig:renou-axis}
+\end{figure}
+
+% ============================================================================
+\section{Chiral Trace Rigidity, Exact \texorpdfstring{$\Q(\zeta_8)$}{Q(zeta\_8)} Minimality, and the Ancilla Counterexample}
+\label{sec:chiral-zeta8}
+% ============================================================================
+
+\subsection{Hermitian-Contraction Sum-of-Squares Decomposition and Root-Free Saturation}
+\label{subsec:chsh-sos}
+
+Fix any finite-dimensional complex bilocal strategy with independent product sources $\rho_{AB_1} \otimes \sigma_{B_2 C}$ and arbitrary local POVMs $\{A_{a|x}\}$, $\{B_b\}_{b=0}^3$, $\{C_{c|z}\}$. Set $Z_C := \frac{C_0+C_1}{\sqrt{2}}$, $X_C := \frac{C_0-C_1}{\sqrt{2}}$, $Y_C := \frac{C_2-C_3}{\sqrt{2}}$, $Z'_C := \frac{C_2+C_3}{\sqrt{2}}$, $X'_C := \frac{C_4+C_5}{\sqrt{2}}$, and $Y'_C := \frac{C_4-C_5}{\sqrt{2}}$. Write $s_Z(b) := \varepsilon_{b,0}$, $s_X(b) := \varepsilon_{b,1}$, $s_Y(b) := \varepsilon_{b,2}$, and $\sigma_b := \Tr_{B_1 B_2}\bigl[(I_A \otimes B_b \otimes I_C)(\rho_{AB_1}\otimes\sigma_{B_2 C})\bigr] \succeq 0$, so $\sum_{b=0}^3 \sigma_b = \rho_A \otimes \rho_C$ and $\sum_b \Tr(\sigma_b) = 1$. Putting
+\[
+  B_{ZX}^{(b)} := s_Z(b) A_Z \otimes (C_0 + C_1) + s_X(b) A_X \otimes (C_0 - C_1)
+\]
+and defining $B_{ZY}^{(b)}, B_{XY}^{(b)}$ cyclically gives $\mathcal{T} = \sum_{b=0}^3 \Tr\bigl[\sigma_b(B_{ZX}^{(b)} + B_{ZY}^{(b)} + B_{XY}^{(b)})\bigr]$.
+
+\begin{lemma}[Complex Ceiling and Root-Free Saturation]\label{lem:complex-sos}
+Every finite-dimensional complex bilocal strategy obeys $\mathcal{T} \le 6\sqrt{2}$. If $\mathcal{T} = 6\sqrt{2}$, then for every $b \in \{0,1,2,3\}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $(s_Z(b) A_Z \otimes I)\sigma_b = (I\otimes Z_C)\sigma_b = (I\otimes Z'_C)\sigma_b$, $(s_X(b) A_X \otimes I)\sigma_b = (I\otimes X_C)\sigma_b = (I\otimes X'_C)\sigma_b$, and $(s_Y(b) A_Y \otimes I)\sigma_b = (I\otimes Y_C)\sigma_b = (I\otimes Y'_C)\sigma_b$;
+  \item $\bigl((I - A_x^2)\otimes I\bigr)\sigma_b = 0$ ($x \in \{Z,X,Y\}$) and $\bigl(I \otimes (I - C_z^2)\bigr)\sigma_b = 0$ ($z \in \{0,\dots,5\}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $Z_C^2 + X_C^2 = C_0^2 + C_1^2$, direct expansion gives the Hermitian sum-of-squares identity (cf.~\cite{BampsPironio2015})
+\begin{align}
+  2\sqrt{2}\,I - B_{ZX}^{(b)}
+  &= \frac{1}{\sqrt{2}}\Bigl[(s_Z(b) A_Z \otimes I - I\otimes Z_C)^2 + (s_X(b) A_X \otimes I - I\otimes X_C)^2\Bigr] \nonumber \\
+  &\quad + \frac{1}{\sqrt{2}}(2I - A_Z^2 - A_X^2)\otimes I + \frac{1}{\sqrt{2}} I\otimes(2I - C_0^2 - C_1^2) \;\succeq\; 0, \label{eq:renou-block-sos}
+\end{align}
+and identically for $2\sqrt{2}\,I - B_{ZY}^{(b)}$ and $2\sqrt{2}\,I - B_{XY}^{(b)}$, because $I - A_x^2 \succeq 0$ and $I - C_z^2 \succeq 0$. Tracing against $\sigma_b \succeq 0$ and summing over $b$ yields $6\sqrt{2} - \mathcal{T} \ge 0$. At $\mathcal{T} = 6\sqrt{2}$, every nonnegative trace term vanishes individually; Corollary~\ref{cor:trace-sat}(a)--(b) (proved via Lemma~\ref{lem:herm-ldl} without matrix square roots) forces~(i) and~(ii).
+\end{proof}
+
+\subsection{The Transfer Lemma on Words and Chiral Trace Rigidity}
+\label{subsec:chiral-proof}
+
+\begin{lemma}[Transfer Lemma on Words]\label{lem:word-transfer}
+If $(P_j \otimes I)\sigma = (I \otimes Q_j)\sigma$ for $j = 1,\dots,m$, then
+\begin{equation}\label{eq:word-transfer}
+  (P_1 P_2 \cdots P_m \otimes I)\sigma = (I \otimes Q_m \cdots Q_2 Q_1)\sigma.
+\end{equation}
+In particular, if $(K_A \otimes I)\sigma = 0$ and $W_A = P_1\cdots P_m$, then $(K_A W_A \otimes I)\sigma = 0$.
+\end{lemma}
+
+\begin{proof}
+Induct on $m \ge 1$: for the step from $m - 1$ to $m$, commutativity of $A$- and $C$-factors gives
+\[
+  (P_1 P_2 \cdots P_m \otimes I)\sigma
+  = (P_1 \otimes I)(I \otimes Q_m \cdots Q_2)\sigma
+  = (I \otimes Q_m \cdots Q_2)(P_1 \otimes I)\sigma
+  = (I \otimes Q_m \cdots Q_2 Q_1)\sigma.
+\]
+Setting $W_C := Q_m\cdots Q_1$ then yields $(K_A W_A \otimes I)\sigma = (K_A\otimes I)(I\otimes W_C)\sigma = (I\otimes W_C)(K_A\otimes I)\sigma = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renou-fields}\textup{(a)}]
+Assume $\mathcal{T} = 6\sqrt{2}$, so Lemma~\ref{lem:complex-sos}(i)--(ii) hold for every $b \in \{0,1,2,3\}$. Because $\{Z_C, X_C\} = C_0^2 - C_1^2 = (I - C_1^2) - (I - C_0^2)$, Lemma~\ref{lem:complex-sos}(ii) gives $(I \otimes \{Z_C, X_C\})\sigma_b = 0$. Applying Lemma~\ref{lem:word-transfer} at $m = 2$ transfers this to $s_Z(b) s_X(b)(\{A_Z, A_X\}\otimes I)\sigma_b = 0$, hence $(\{A_Z, A_X\}\otimes I)\sigma_b = 0$, and symmetrically $(\{A_x, A_y\}\otimes I)\sigma_b = 0$ for all $x \ne y \in \{Z,X,Y\}$.
+
+Applying Lemma~\ref{lem:word-transfer} at $m = 3$ with $s_Z(b) s_X(b) s_Y(b) = -1$ gives
+\begin{equation}\label{eq:omega-transfer}
+  (I \otimes \omega_C)\sigma_b = (I \otimes Y_C X_C Z_C)\sigma_b = s_Z(b) s_X(b) s_Y(b)(A_Z A_X A_Y \otimes I)\sigma_b = -(\omega_A \otimes I)\sigma_b.
+\end{equation}
+Tracing and summing~\eqref{eq:omega-transfer} over $b$ yields $\Tr(\rho_C \omega_C) = -\Tr(\rho_A \omega_A)$ without assuming Hermiticity of $\omega_A$ or $\omega_C$. Multiplying~\eqref{eq:omega-transfer} on the left by $(\omega_A \otimes I)$ gives $(\omega_A \otimes \omega_C)\sigma_b = -(\omega_A^2 \otimes I)\sigma_b$. Repeatedly applying right-word kernel invariance (Lemma~\ref{lem:word-transfer}) to the annihilators $I - A_x^2$ and $\{A_x, A_y\}$ reduces $(A_Z A_X A_Y A_Z A_X A_Y \otimes I)\sigma_b = -\sigma_b$ (two anticommutations move the second $A_Z$ past $A_Y, A_X$ to cancel $A_Z^2$; one anticommutation moves the second $A_X$ past $A_Y$ to cancel $A_X^2$; finally $A_Y^2 \to I$). Thus $(\omega_A \otimes \omega_C)\sigma_b = +\sigma_b$ for all $b$. Tracing and summing over $b$ via source independence ($\sum_b \sigma_b = \rho_A \otimes \rho_C$) yields
+\[
+  1 = \Tr\bigl[(\omega_A \otimes \omega_C)(\rho_A \otimes \rho_C)\bigr]
+  = \Tr(\rho_A \omega_A)\,\Tr(\rho_C \omega_C)
+  = -\bigl(\Tr(\rho_A \omega_A)\bigr)^2,
+\]
+forcing $\Tr(\rho_A \omega_A) = \pm i$ and $\Tr(\rho_C \omega_C) = \mp i$. Multiplying by $2\sqrt{2}$ gives $\Tr(\rho_C (C_2 - C_3)(C_0 - C_1)(C_0 + C_1)) = \mp 2\sqrt{-2}$. Finally, mixing a canonical optimal strategy $\mathcal{S}$ ($\Tr(\rho_A\omega_A) = +i$) with its entrywise complex conjugate $\overline{\mathcal{S}}$ ($\Tr(\overline{\rho_A}\,\overline{\omega_A}) = -i$) via shared classical randomness with weights $1/2$ preserves $\mathcal{T} = 6\sqrt{2}$ while giving $\Tr(\rho_A^{\mathrm{mix}}\omega_A^{\mathrm{mix}}) = 0$, proving that source independence is essential.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$\Q(\zeta_8)$}{Q(zeta\_8)} Minimality and the \texorpdfstring{$d_A = d_C = 4$}{d\_A = d\_C = 4} Ancilla Construction}
+\label{subsec:zeta8-and-ancilla}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renou-fields}\textup{(b)}]
+Equation~\eqref{eq:chiral-rigidity-intro} immediately forces $i = \pm\Tr(\rho_A A_Z A_X A_Y) \in K_A$ and $\sqrt{-2} = \mp \frac{1}{2}\Tr(\rho_C(C_2-C_3)(C_0-C_1)(C_0+C_1)) \in K_C$. If all states and POVMs lie over $K$, then $i, \sqrt{-2} \in K$, whence $\sqrt{2} = \sqrt{-2}/i \in K$ and $\zeta_8 = (1+i)/\sqrt{2} \in K$, proving $\Q(\zeta_8) \subseteq K$. Conversely, the canonical two-qubit strategy of Section~\ref{subsec:setup} lies over $\Q(\zeta_8)$ and attains $6\sqrt{2}$.
+
+To refute measurement-only field attribution, set $d_A = d_C = 4$ with $\HH_A = \HH_{A_0}\otimes\HH_{A_{\mathrm{anc}}}$ and $\HH_C = \HH_{C_0}\otimes\HH_{C_{\mathrm{anc}}}$. The real symmetric integer matrix
+\begin{equation}\label{eq:yy-matrix}
+  Y \otimes Y = \begin{pmatrix} 0 & 0 & 0 & -1 \\ 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ -1 & 0 & 0 & 0 \end{pmatrix} \;\in\; M_4(\Z)
+\end{equation}
+squares to $I_4$ and anticommutes with $Z\otimes I_2$ and $X\otimes I_2$. Define the purely real (at Alice purely rational) measurement observables
+\begin{align}
+  A'_Z &:= Z\otimes I_2, \qquad A'_X := X\otimes I_2, \qquad A'_Y := Y\otimes Y \;\in\; M_4(\Q), \nonumber \\
+  C'_{0,1} &:= \frac{Z\otimes I_2 \pm X\otimes I_2}{\sqrt{2}}, \quad
+  C'_{2,3} := \frac{Z\otimes I_2 \pm Y\otimes Y}{\sqrt{2}}, \quad
+  C'_{4,5} := \frac{X\otimes I_2 \pm Y\otimes Y}{\sqrt{2}} \;\in\; M_4(\Q(\sqrt{2})), \label{eq:ancilla-obs}
+\end{align}
+retain Bob's rational Bell projectors $B_b \in M_4(\Q)$, and define independent product source states in $M_8(\Q(i))$ by appending $\ketbra{+i} = \frac{1}{2}(I_2 + Y) \in M_2(\Q(i))$ to each local ancilla:
+\begin{equation}\label{eq:ancilla-sources}
+  \rho'_1 := \ketbra{\Phi^+}_{A_0 B_1} \otimes \ketbra{+i}_{A_{\mathrm{anc}}}, \qquad
+  \sigma'_2 := \ketbra{\Phi^+}_{B_2 C_0} \otimes \ketbra{+i}_{C_{\mathrm{anc}}}.
+\end{equation}
+Because $\Tr(\ketbra{+i}\, I_2) = 1$ and $\Tr(\ketbra{+i}\, Y) = +1$, every correlation trace factorizes across the local ancillas, reproducing every canonical Born probability and $\mathcal{T} = 6\sqrt{2}$ identically.
+\end{proof}
+
+\begin{remark}[Chiral Trace Balance in the $d_A = d_C = 4$ Construction]\label{rem:ancilla-balance}
+In~\eqref{eq:ancilla-obs}--\eqref{eq:ancilla-sources}, Alice's rational measurements yield the integer chiral product $\omega'_A = A'_Z A'_X A'_Y = (ZXY)\otimes Y = i(I_2\otimes Y) \in M_4(\Z)$ (the two factors of $i$ cancel into $\{0,\pm 1\}$ entries). Tracing against Alice's reduced source state $\rho'_A = \frac{1}{4} I_2\otimes(I_2 + Y) \in M_4(\Q(i))$ gives $\Tr(\rho'_A \omega'_A) = \frac{i}{4}\cdot 2\cdot\Tr(Y+I_2) = +i$, and symmetrically $\Tr(\rho'_C \omega'_C) = -i$. Thus $i \in K_A$ and $\sqrt{-2} \in K_C$ constrain strictly the \emph{joint} state--measurement pairs $(\rho_A, \{A_{a|x}\})$ and $(\rho_C, \{C_{c|z}\})$: complex phases can migrate entirely from measurements ($d = 2$) into local source ancillas ($d = 4$) without changing the minimal joint field $\Q(\zeta_8)$.
+\end{remark}
+
+% ============================================================================
+\section{Exact Subfield Separation Dichotomy and Constructive Conic Families}
+\label{sec:dichotomy}
+% ============================================================================
+
+\subsection{The Obstruction Half: \texorpdfstring{$K \cap \overline{K} \subseteq \R$}{K cap Kbar subset R}}
+\label{subsec:dichotomy-obstruction}
+
+If $F := K \cap \overline{K} \subseteq \R$, then by Lemma~\ref{lem:herm-core} every Hermitian matrix in $M_d(K)$ is real symmetric, so every finite-dimensional $K$-defined independent-source bilocal strategy is a real strategy and obeys $\mathcal{T} \le T_{\R} \le 7.656858708$ by Theorem~\ref{thm:renou-sep}(b).
+
+\begin{example}[Non-Real Cubic Field With Zero Complex Separation]\label{ex:cubic-field}
+Let $\zeta_3 = e^{2\pi i/3}$ and $K := \Q(\alpha)$ with $\alpha := \sqrt[3]{2}\,\zeta_3 \notin \R$. Since $t^3 - 2$ is irreducible over $\Q$ (Eisenstein at~$2$), $[K:\Q] = 3$. If $K = \overline{K} = \Q(\sqrt[3]{2}\,\zeta_3^2)$, then $\overline{\alpha}/\alpha = \zeta_3 \in K$, contradicting $[\Q(\zeta_3):\Q] = 2 \nmid 3$. Because $[K:\Q] = 3$ is prime, $F = K \cap \overline{K} = \Q \subseteq \R$, so every $K$-defined bilocal strategy is rational real symmetric and satisfies $\mathcal{T} \le 7.656858708$.
+\end{example}
+
+\subsection{Constructive Conic Family When \texorpdfstring{$K \cap \overline{K} \not\subseteq \R$}{K cap Kbar not subset R}}
+\label{subsec:conic-family}
+
+Now suppose $F = K \cap \overline{K} \not\subseteq \R$. Pick $\alpha \in F \setminus \R$ and set $w := \alpha - \overline{\alpha} \in F \setminus \{0\}$ (so $\overline{w} = -w$) and $d := -w^2 \in F \cap \R_{>0}$. The matrix $Y_w := \begin{psmallmatrix} 0 & -w \\ w & 0 \end{psmallmatrix} \in M_2(F)$ is Hermitian (matching $\pm\sqrt{d}\,Y$ in $M_2(\C)$) and satisfies $Y_w^2 = d\,I_2$ and $\{Z, Y_w\} = \{X, Y_w\} = 0$.
+
+\begin{proposition}[Explicit Conic Bilocal Strategy Over $F$]\label{prop:conic-strategy}
+Let $F = K \cap \overline{K} \not\subseteq \R$ with $w \in F\setminus\{0\}$, $\overline{w} = -w$, and $d := -w^2 \in F \cap \R_{>0}$. For any points $(p,q)$, $(u,t)$, $(z,s) \in (F\cap\R)^2$ obeying
+\begin{equation}\label{eq:three-conics}
+  p^2 + q^2 = 1, \qquad u^2 + d\, t^2 = 1, \qquad z^2 + d\, s^2 = 1,
+\end{equation}
+taking rational sources $\ketbra{\Phi^+} \in M_4(\Q)$, rational Bell projectors $B_b \in M_4(\Q)$, and $M_2(F)$ observables
+\begin{align}
+  A_Z &:= Z, \qquad A_X := X, \qquad A_Y := u X + t\, Y_w = \begin{pmatrix} 0 & u - tw \\ u + tw & 0 \end{pmatrix}, \nonumber \\
+  C_{0,1} &:= p Z \pm q X, \qquad C_{2,3} := z Z \pm s\, Y_w, \qquad C_{4,5} := z X \pm s\, Y_w, \label{eq:conic-obs}
+\end{align}
+defines Hermitian involutions over $F \subseteq K$ achieving the exact score
+\begin{equation}\label{eq:conic-score-body}
+  \mathcal{T}(p,q; u,t; z,s) = 2(p+q) + 4(z + d\,ts) \;\in\; F \cap \R.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Hermiticity is immediate from $p,q,u,t,z,s \in F\cap\R$ and $Y_w^\dagger = Y_w$, while~\eqref{eq:three-conics} and $Y_w^2 = d\,I_2$, $\{X, Y_w\} = \{Z, Y_w\} = 0$ give $A_Y^2 = (u^2 + d t^2) I_2 = I_2$ and $C_z^2 = I_2$. By~\eqref{eq:bell-pauli-corr}, $\Tr[(Y_w\otimes Y_w)\,\tilde{\rho}_b] = \frac{d}{4}\varepsilon_{b,Y}$ and $\Tr[(X\otimes Y_w)\,\tilde{\rho}_b] = \Tr[(Z\otimes Y_w)\,\tilde{\rho}_b] = 0$. In Block~$1$, $C_0 \pm C_1 = 2pZ, 2qX$ contribute $2(p+q)$. In Block~$2$, $C_2 + C_3 = 2zZ$ and $C_2 - C_3 = 2s\,Y_w$; pairing $A_Y = uX + t\,Y_w$ with $2s\,Y_w$ annihilates the $uX$ term and leaves $2(z + d\,ts)$. Block~$3$ ($C_4 + C_5 = 2zX$, $C_4 - C_5 = 2s\,Y_w$) likewise contributes $2(z + d\,ts)$. Summing the three blocks yields~\eqref{eq:conic-score-body}.
+\end{proof}
+
+\subsection{Root-Free Polynomial Approximation to \texorpdfstring{$6\sqrt{2}$}{6 sqrt(2)}}
+\label{subsec:stereo-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renou-fields}\textup{(c)}]
+The obstruction half ($F \subseteq \R$) was established in Section~\ref{subsec:dichotomy-obstruction}. Assume $F \not\subseteq \R$ with $w \in F\setminus\{0\}$, $\overline{w} = -w$, and $d := -w^2 \in F \cap \R_{>0}$. For any $m, k, j \in \Q_{>0}$, the stereographic points
+\begin{equation}\label{eq:stereo-param}
+  (p,q) := \left(\frac{1-m^2}{1+m^2},\, \frac{2m}{1+m^2}\right), \quad
+  (u,t) := \left(\frac{1-dk^2}{1+dk^2},\, \frac{2k}{1+dk^2}\right), \quad
+  (z,s) := \left(\frac{1-dj^2}{1+dj^2},\, \frac{2j}{1+dj^2}\right)
+\end{equation}
+satisfy~\eqref{eq:three-conics} in $(F\cap\R)^2$. Couple $j := mk$ and put $r := d k^2 = 1 + \delta \in F \cap \R_{>0}$. Then $k$ and $d$ cancel identically from $d t s = \frac{4rm}{(1+r)(1+rm^2)}$, yielding two exact polynomial identities:
+\begin{align}
+  2 - (p+q)^2 &= \left(\frac{m^2 + 2m - 1}{1 + m^2}\right)^{\!2}, \label{eq:poly-id-1} \\
+  (p+q) - (z + dts) &= \frac{2\,\delta\, m\bigl(\delta(m^2 + m) + (m^2 + 2m - 1)\bigr)}{(\delta + 2)(m^2 + 1)\bigl((\delta + 1)m^2 + 1\bigr)}. \label{eq:poly-id-2}
+\end{align}
+
+Fix any rational $\varepsilon \in (0, 1]$. Using the Archimedean ordering of $F \cap \R \subset \R$, choose integers $B, m_0 \in \Z_{>0}$ with $B d \ge 1$ and $m_0^2 \ge 144/\varepsilon$, and pick an integer $N \ge 3$ satisfying $N^2 \ge 54/\varepsilon$ and $N^2 \ge B(m_0 + 1)^2$ (so $N^2 d \ge (m_0+1)^2$). Define the finite integer maxima
+\[
+  c_1 := \max\{n \in \Z_{\ge 0} : n^2 \le 2 N^2\}, \qquad
+  a := \max\{n \in \Z_{\ge 0} : n^2 \le N^2 d\},
+\]
+and set $m := (c_1 - N)/N$, $k := N/a$, $j := mk = (c_1 - N)/a \in \Q_{>0}$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $N \ge 3$ forces $4 \le c_1 < \frac{3}{2} N$, hence $1/3 \le m < 1/2$, $p + q = 1 + \frac{2m(1-m)}{1+m^2} > 1$, and $6(p+q) > 6$.
+  \item $c_1^2 \le 2N^2 \le (c_1+1)^2 - 1$ gives $m^2 + 2m - 1 = (c_1^2 - 2N^2)/N^2 \le 0$ and $|m^2 + 2m - 1| \le 2c_1/N^2 < 3/N$. By~\eqref{eq:poly-id-1}, $36(p+q)^2 > 72 - 324/N^2 \ge 72 - 6\varepsilon$.
+  \item $N^2 d \ge (m_0+1)^2$ forces $a \ge m_0 + 1$, so $a^2 > 144/\varepsilon$, while $a^2 \le N^2 d < (a+1)^2$ gives $0 \le \delta = (N^2 d - a^2)/a^2 < (2a+1)/a^2 \le 3/a$.
+  \item In~\eqref{eq:poly-id-2}, $m^2 + 2m - 1 \le 0$, $0 < m < 1/2$, and $\delta \ge 0$ bound the denominator below by $2$ and the numerator above by $2\delta^2 m(m^2+m) < 4\delta^2$, giving $(p+q) - (z + dts) \le 2\delta^2$.
+\end{enumerate}
+Therefore $\mathcal{T} = 6(p+q) - 4((p+q) - (z+dts)) \ge 6(p+q) - 8\delta^2$. Since $8\delta^2 < 72/a^2 < \varepsilon/2$, we have $\mathcal{T} + \frac{\varepsilon}{2} > 6(p+q) > 6$, whence
+\[
+  (\mathcal{T} + \varepsilon)^2
+  = \left(\mathcal{T} + \frac{\varepsilon}{2}\right)^{\!2} + \varepsilon\left(\mathcal{T} + \frac{\varepsilon}{2}\right) + \frac{\varepsilon^2}{4}
+  > 36(p+q)^2 + 6\varepsilon > (72 - 6\varepsilon) + 6\varepsilon = 72.
+\]
+In the external real completion $\R$, this gives $\mathcal{T} > 6\sqrt{2} - \varepsilon$ for every $\varepsilon > 0$, i.e., $\sup_K \mathcal{T} = 6\sqrt{2}$.
+\end{proof}
+
+\subsection{Explicit Rational Witnesses Across Imaginary Quadratic Fields}
+\label{subsec:witness-table}
+
+For any square-free integer $d > 0$ and $K = \Q(\sqrt{-d})$, setting $w = \sqrt{-d}$ yields $F \cap \R = \Q$, so every choice of rational conic points gives an exact rational score~\eqref{eq:conic-score-body}. For example, over $\Q(\sqrt{-3})$ ($d = 3$), $(p,q) = (3/5, 4/5)$ and $(u,t) = (z,s) = (1/2, 1/2)$ give $\mathcal{T} = 2(7/5) + 4(1/2 + 3/4) = 39/5 = 7.80 > T_{\R}$; over $\Q(\sqrt{-2})$ ($d = 2$), $(p,q) = (3/5, 4/5)$, $(u,t) = (1/3, 2/3)$, and $(z,s) = (7/9, 4/9)$ give $\mathcal{T} = 14/5 + 4(7/9 + 16/27) = 1{,}118/135 > 8.281481$. Table~\ref{tab:renou-fields} records ten exact witnesses across $\Q(\sqrt{-3})$, $\Q(\sqrt{-2})$, $\Q(\sqrt{-7})$, $\Q(i)$, and $\Q(\zeta_8)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact algebraic number-field witnesses for~\eqref{eq:renou-T} (Theorems~\ref{thm:renou-sep} and~\ref{thm:renou-fields}). Lower-bound decimals round strictly downward; the upper-bound decimal rounds strictly upward.}
+\label{tab:renou-fields}
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lL{5.5cm}cc@{}}
+\toprule
+\textbf{Field $K$} & \textbf{Explicit Strategy / Conic Parameters} & \textbf{Exact Score $\mathcal{T}$} & \textbf{Decimal Bound (6d)} \\
+\midrule
+$K \cap \overline{K} \subseteq \R$ & Arbitrary real product-source strategy & $\le 1{,}914{,}214{,}677 / 250{,}000{,}000$ & $\le 7.656859$ (upper) \\
+$\Q(\sqrt{-3})$ & $(p,q)=(3/5,4/5)$, $(u,t)=(z,s)=(1/2,1/2)$ & $39 / 5$ & $7.800000$ \\
+$\Q(\sqrt{-2})$ & $(p,q)=(3/5,4/5)$, $(u,t)=(1/3,2/3)$, $(z,s)=(7/9,4/9)$ & $1{,}118 / 135$ & $8.281481$ \\
+$\Q(i)$ & Pythagorean triple $(3,4,5)$ & $42 / 5$ & $8.400000$ \\
+$\Q(\sqrt{-7})$ & $(p,q)=(20/29,21/29)$, stereo $k=3/8,\, j=1/6$ & $1{,}342{,}742 / 158{,}369$ & $8.478565$ \\
+$\Q(\sqrt{-3})$ & $(p,q)=(20/29,21/29)$, stereo $k=4/7,\, j=1/4$ & $453{,}306 / 53{,}447$ & $8.481411$ \\
+$\Q(i)$ & Pythagorean triple $(20,21,29)$ & $246 / 29$ & $8.482758$ \\
+$\Q(\sqrt{-2})$ & $(p,q)=(20/29,21/29)$, stereo $k=5/7,\, j=2/7$ & $1{,}388{,}290 / 163{,}647$ & $8.483443$ \\
+$\Q(i)$ & Pythagorean triple $(4059,4060,5741)$ & $48{,}714 / 5{,}741$ & $8.485281$ \\
+$\Q(\zeta_8) = \Q(i,\sqrt{2})$ & Canonical complex strategy (minimal for exact max) & $6\sqrt{2}$ & $8.485281$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open-problems}
+% ============================================================================
+
+\begin{problem}[Single-Copy Partial-Reversal Limit and Multi-Copy Inflation]\label{prob:inflation}
+Theorem~\ref{thm:renou-sep}(b) proves $T_{\R} \le 7.656858708$, within $+4.46\times 10^{-6}$ of the feasible single-copy point $4\sqrt{2}+2$ (Proposition~\ref{prop:4sqrt2-floor}). Is $4\sqrt{2}+2$ the exact infimum of the full single-copy partial-reversal real-NPA hierarchy? Can exact rational Bareiss certificates on multi-copy network inflation or bilinear product-source moment hierarchies lower the rigorous real ceiling strictly below $4\sqrt{2}+2$ toward heuristic real strategies near $6.828$?
+\end{problem}
+
+\begin{problem}[Minimal Local Dimension for Real-Measurement Optimal Strategies]\label{prob:min-dim}
+Theorem~\ref{thm:renou-fields}(b) achieves $\mathcal{T} = 6\sqrt{2}$ with purely real measurements in local dimensions $d_A = d_C = 4$ by shifting complex phases to local source ancillas over $\Q(i)$. Can any independent-source strategy attain $\mathcal{T} = 6\sqrt{2}$ with purely real measurements at Alice in dimension $d_A = 3$, or is $d_A \ge 4$ forced by the minimal faithful real representation dimension of the Clifford algebra $\mathrm{Cl}_{3,0}(\R) \cong M_2(\C)$ generated by three pairwise anticommuting real symmetric involutions on the support of $\rho_A$?
+\end{problem}
+
+\begin{problem}[Weighted and Noisy Real-NPA Visibility Thresholds]\label{prob:noisy-renou}
+Experimental tests of real quantum theory~\cite{Chen2022,Li2022,Wu2022} operate at finite visibility $v \in (0,1)$ and sometimes with asymmetric block weights $(\alpha_1, \alpha_2, \alpha_3)$ in~\eqref{eq:renou-F0}. Extending the $(\Z_2)^3$-reduced Bareiss framework of Section~\ref{subsec:307-symmetry} to weighted functionals---and tightening the exact rational visibility threshold $v_{\R}^* := T_{\R}/(6\sqrt{2})$ (currently certified below $7.656858708/(6\sqrt{2}) < 0.902370$)---would yield solver-independent certification criteria for experimental bilocal tests.
+\end{problem}
+
+\paragraph{Code and Verification Note.}
+Every mathematical argument in Sections~\ref{sec:primitives}--\ref{sec:dichotomy} is self-contained, with all algebraic identities, Born probabilities, $(\Z_2)^3$ character traces, conic witnesses, and ancilla factorizations verifiable directly by finite arithmetic. The $307$-word four-block integer Bareiss matrices $Q^{(0)},\dots,Q^{(3)}$ ($D = 2\times 10^9$, dimensions $[70, 79, 79, 79]$) and the coarser $36$-, $69$-, and $141$-word integer certificates are maintained in the accompanying verification archive alongside standalone exact integer checkers and companion Lean~4 formalizations of Proposition~\ref{prop:bareiss} and the $\Q[i]$ Pythagorean strategies. Because the basis $\mathcal{B}_{307}$, equivalence relation $\equiv_{\mathrm{PR}}$, and symmetry generators~\eqref{eq:z2-3-taus} are specified completely in Section~\ref{sec:real-npa}, the bound~\eqref{eq:renou-tight-ub-intro} can also be reproduced independently with standard exact linear-algebra software.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begingroup
+\raggedright
+\begin{thebibliography}{99}
+\small
+
+\bibitem{BampsPironio2015}
+C.~Bamps and S.~Pironio,
+\emph{Sum-of-squares decompositions for a family of Clauser--Horne--Shimony--Holt-like inequalities and their application to self-testing},
+Phys.\ Rev.\ A \textbf{91} (2015), 052111.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ \textbf{22} (1968), no.~103, 565--578.
+
+\bibitem{Chen2022}
+M.-C.~Chen et~al.,
+\emph{Ruling out real-valued standard formalism of quantum theory},
+Phys.\ Rev.\ Lett.\ \textbf{128} (2022), 040403.
+
+\bibitem{CHSH1969}
+J.~F.~Clauser, M.~A.~Horne, A.~Shimony, and R.~A.~Holt,
+\emph{Proposed experiment to test local hidden-variable theories},
+Phys.\ Rev.\ Lett.\ \textbf{23} (1969), 880--884.
+
+\bibitem{Dixon1982}
+J.~D.~Dixon,
+\emph{Exact solution of linear equations using $p$-adic expansions},
+Numer.\ Math.\ \textbf{40} (1982), 137--141.
+
+\bibitem{Li2022}
+Z.-D.~Li et~al.,
+\emph{Testing real quantum theory in an optical quantum network},
+Phys.\ Rev.\ Lett.\ \textbf{128} (2022), 040402.
+
+\bibitem{McKagueMoscaGisin2009}
+M.~McKague, M.~Mosca, and N.~Gisin,
+\emph{Simulating quantum systems using real Hilbert spaces},
+Phys.\ Rev.\ Lett.\ \textbf{102} (2009), 020505.
+
+\bibitem{NPA2007}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{Bounding the set of quantum correlations},
+Phys.\ Rev.\ Lett.\ \textbf{98} (2007), 010401.
+
+\bibitem{NPA2008}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New J.\ Phys.\ \textbf{10} (2008), 073013.
+
+\bibitem{Renou2021}
+M.-O.~Renou, D.~Trillo, M.~Weilenmann, T.~P.~Le, A.~Tavakoli, N.~Gisin, A.~Ac\'{\i}n, and M.~Navascu\'es,
+\emph{Quantum theory based on real numbers can be experimentally falsified},
+Nature \textbf{600} (2021), 625--629.
+
+\bibitem{Tsirelson1980}
+B.~S.~Cirel'son,
+\emph{Quantum generalizations of Bell's inequality},
+Lett.\ Math.\ Phys.\ \textbf{4} (1980), 93--100.
+
+\bibitem{Wu2022}
+D.~Wu et~al.,
+\emph{Experimental refutation of real-valued quantum mechanics under strict locality conditions},
+Phys.\ Rev.\ Lett.\ \textbf{129} (2022), 140401.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

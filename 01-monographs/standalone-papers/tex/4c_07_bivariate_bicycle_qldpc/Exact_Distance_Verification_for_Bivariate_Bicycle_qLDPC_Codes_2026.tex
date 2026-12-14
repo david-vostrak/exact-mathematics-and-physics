@@ -1,0 +1,1251 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[a4paper,top=17mm,bottom=17mm,left=18mm,right=18mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\linespread{0.95}
+\setlist{itemsep=0.8pt, topsep=1.8pt, parsep=0pt}
+\setlength{\abovedisplayskip}{4.5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{4.5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovedisplayshortskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayshortskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\textfloatsep}{7.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{7pt plus 1.5pt minus 1.5pt}
+
+% --- Restrained Academic Palette ---
+\definecolor{NavyDark}{HTML}{1B365D}
+\definecolor{NavyMid}{HTML}{3B5B8A}
+\definecolor{NavyTint}{HTML}{EEF2F7}
+\definecolor{SlateText}{HTML}{3F4D5E}
+\definecolor{SlateRule}{HTML}{9AA7B8}
+
+\hypersetup{
+  pdftitle={Exact Minimum-Distance Verification for Bivariate Bicycle Quantum LDPC Codes},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Bivariate Bicycle Quantum LDPC Codes, Exact Minimum Distance, CSS Chain Complexes, Farkas Duality, LRAT Verification},
+  pdfkeywords={bivariate bicycle codes, quantum LDPC codes, minimum distance, CSS chain complex, degenerate error correction, Farkas duality, LRAT},
+  colorlinks=true,
+  linkcolor=NavyDark,
+  citecolor=NavyMid,
+  urlcolor=NavyMid
+}
+
+% --- Clean AMS-Style Sectioning & Headers ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{SlateText}}{\thesubsubsection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{0.95em plus 0.2em minus 0.1em}{0.38em}
+\titlespacing*{\subsection}{0pt}{0.75em plus 0.15em minus 0.1em}{0.25em}
+\titlespacing*{\subsubsection}{0pt}{0.6em plus 0.12em minus 0.08em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText} Exact Distance Verification for Bivariate Bicycle qLDPC Codes}
+\fancyhead[R]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{SlateRule}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\allowdisplaybreaks[2]
+\emergencystretch=1.5em
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+% --- Custom Table Column Types ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% --- Standard AMS Theorem Environments ---
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Mathematical Macros ---
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\pop}{\operatorname{pop}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Aut}{\operatorname{Aut}}
+
+\begin{document}
+
+% --- Title Block ---
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark} Exact Minimum-Distance Verification for Bivariate Bicycle Quantum LDPC Codes\par}
+  \vspace{0.6em}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{0.2em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.3em}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\small
+\noindent\textbf{Abstract.}\;
+Computing the exact minimum distance $d = \min(d_X, d_Z)$ of a quantum CSS code is NP-hard and becomes acutely delicate for degenerate quantum low-density parity-check (qLDPC) codes whose distance exceeds the check weight. We establish a self-contained, finitary algebraic verification framework for the bivariate bicycle (BB) qLDPC benchmark codes of Bravyi, Cross, Gambetta, Maslov, Rall, and Yoder (\emph{Nature}, 2024), covering homological foundations, exact minimum distances from $[[72,12,6]]$ through the $[[144,12,12]]$ Gross code ($928$ nodes) and $[[288,12,18]]$ Two-Gross code ($94{,}619$ nodes, $1.263 \times 10^{22}\times$ search-space reduction), and algebraic and LRAT+XOR bounds on $[[360,12,24]]$.
+
+Starting from an all-$N$ $\FF_2$ Euler--Poincar\'e theorem and the all-$L$ Kitaev toric code ($k(T^2_L) = 2$), we prove the universal group-algebra dualities of BB codes over $\FF_2[\ZZ_\ell \times \ZZ_m]$, construct explicit involutive block-swap automorphisms $\Sigma$ on $\ZZ_{12}^2$ and $\ZZ_{30} \times \ZZ_6$, certify exact $\FF_2$-ranks and canonical direct-sum kernel decompositions, and develop four progressive pruning mechanisms---syndrome-popcount branch-and-bound ($[[72,12,6]]$), check-choice streams ($[[90,8,10]]$, $[[108,8,10]]$), coset-minimal $D$-packing trees ($[[144,12,12]]$), and block-swap balancing with bit-plane integer Farkas-dual leaves ($[[288,12,18]]$). Matching minimum-weight witnesses prove exact distances $d_X = d_Z \in \{6, 10, 10, 12, 18\}$ and degenerate error correction up to $t_{\mathrm{det}} = 17$, $t_{\mathrm{cor}} = 8$. For $[[360,12,24]]$, we prove rank $174$, $k = 12$, mixed-block weight-$24$ upper bounds, single-block minimum weight $30$, circular multi-slice gaps, an $87$-orbit matrix group, and sound binary clause-trie LRAT+XOR encoders alongside a trust-boundary comparison and an explicitly separated external compiled check ($25.94\mathrm{M}$ nodes).
+
+\vspace{0.4em}
+\noindent\textbf{MSC (2020):}\; 81P73, 94B05 (Primary); 05C50, 18G35, 90C10, 68V15 (Secondary).\\
+\noindent\textbf{Keywords:}\; Bivariate bicycle codes, quantum LDPC codes, CSS chain complexes, minimum distance, degenerate error correction, Farkas duality, LRAT proof checking.
+\end{minipage}
+\end{center}
+\vspace{0.35em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Bivariate bicycle (BB) quantum low-density parity-check (qLDPC) codes, introduced by Bravyi, Cross, Gambetta, Maslov, Rall, and Yoder~\cite{Bravyi2024} as structured specializations of generalized bicycle and two-block group-algebra codes~\cite{Kovalev2013,Panteleev2021,Panteleev2022,Breuckmann2021}, achieve high encoding rates at uniform check weight $w_c = 6$, qubit degree $w_q = 3$ per check type, $X \leftrightarrow Z$ symmetry, and thickness-$2$ planar connectivity (see also~\cite{Eberhardt2024,Wang2026,Lee2026}). Because every fault-tolerant memory threshold and logical error-rate estimate depends critically on the true code distance $d = \min(d_X, d_Z)$, establishing exact minimum-distance certificates for the benchmark BB instances in~\cite[Table~3]{Bravyi2024}---$[[72,12,6]]$, $[[90,8,10]]$, $[[108,8,10]]$, the $[[144,12,12]]$ Gross code, the $[[288,12,18]]$ Two-Gross code, and $[[360,12,24]]$---is a central computational and formal-verification problem in quantum coding theory.
+
+For any binary Calderbank--Shor--Steane (CSS) code~\cite{Calderbank1996,Steane1996,Gottesman1997,Nielsen2010} specified by parity-check matrices $H_X \in \FF_2^{m_X \times n}$ and $H_Z \in \FF_2^{m_Z \times n}$ satisfying $H_X H_Z^\top = 0 \pmod 2$, the $X$- and $Z$-distances are
+\begin{equation}
+\label{eq:css-dist}
+d_X := \min\bigl\{\wt(v) : v \in \ker(H_Z) \setminus \row(H_X)\bigr\},
+\qquad
+d_Z := \min\bigl\{\wt(v) : v \in \ker(H_X) \setminus \row(H_Z)\bigr\}.
+\end{equation}
+Computing $d = \min(d_X, d_Z)$ is NP-hard~\cite{Vardy1997,Kapshikar2023}. Moreover, as soon as $d$ exceeds the stabilizer check weight $w_c = 6$, the code becomes \emph{degenerate}: nonzero elements of $\row(H_X)$ lie inside $\ker(H_Z)$ at weights strictly below $d_X$. Specifically, across all six benchmark BB codes, single check rows have weight $6$, pairs of overlapping check rows have weight $10$, and triples or quadruples of checks populate weights $12, 14, 16, 18, 20, 22$. Heuristic decoders such as belief propagation with ordered statistics decoding (BP+OSD) and information-set decoding (ISD) produce only upper bounds on $d$, whereas unverified mixed-integer linear programs (MILP) or CP-SAT runs depend on floating-point tolerances, presolve transformations, and large compiled solvers~\cite{Bravyi2024,Landahl2011}.
+
+In this paper, we construct a self-contained, elementary algebraic verification framework over $\FF_2$ and $\ZZ$ that resolves exact ranks, canonical logical bases, exact minimum distances, and degenerate error-correction bounds across the benchmark BB family from $[[72,12,6]]$ through $[[288,12,18]]$, and develops the complete algebraic, single-block, multi-slice gap, matrix-orbit, and LRAT+XOR infrastructure for $[[360,12,24]]$. Every positive proof in the paper is finitary and operates exclusively over $\FF_2$ and $\ZZ$, without real numbers, continuous relaxations, or the Axiom of Choice.
+
+\subsection{Statement of Main Results}
+\label{subsec:main-results}
+
+Across the first six BB codes of~\cite[Table~3]{Bravyi2024}, the naive combinatorial search space $\mathcal{N}(n, d) := \sum_{w=1}^{d-1}\binom{n}{w}$ grows across twenty-nine orders of magnitude, from $1.51 \times 10^7$ for $[[72,12,6]]$ to $1.262 \times 10^{36}$ for $[[360,12,24]]$. Our principal results are summarized in the following theorem and in Table~\ref{tab:summary}.
+
+\begin{theorem}[Exact Algebraic Verification of Benchmark Bivariate Bicycle Codes]
+\label{thm:main-bb}
+Let $(H_X, H_Z)$ be the bivariate bicycle CSS code over $G = \ZZ_\ell \times \ZZ_m$ specified by weight-$3$ polynomials $A(x,y), B(x,y) \in \FF_2[G]$ as in Table~\ref{tab:summary}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Algebraic structure and exact ranks.)} Every BB code satisfies $H_X H_Z^\top = 0 \pmod 2$, $d_X = d_Z$ via transpose-inversion duality $\mathcal{D}$, even Hamming weight on $\ker(H_Z)$ and $\ker(H_X)$, and $\rk_{\FF_2}(H_X) = \rk_{\FF_2}(H_Z) = r$ with $r \in \{30, 41, 50, 66, 138, 174\}$ across the six benchmark instances. For $[[90,8,10]]$ through $[[360,12,24]]$, explicit RREF or biorthogonal bases establish $\ker(H_Z) = \row(H_X) \oplus \operatorname{span}_{\FF_2}(L_X^{\mathrm{std}})$ and exact logical dimension $k = 2\ell m - 2r \in \{8, 8, 12, 12, 12\}$; for $[[72,12,6]]$, $r = 30$ and $12$ independent symplectic pairs give $k \ge 12$ alongside $72 - 30 - 30 = 12$. Both $[[288,12,18]]$ and $[[360,12,24]]$ admit explicit involutive $L \leftrightarrow R$ block-swap automorphisms $\Sigma$.
+  \item \textup{(Exact minimum distances through $[[288,12,18]]$.)} Standalone algebraic refutation trees certify without SAT encodings the exact minimum distances
+  \begin{gather*}
+    d\bigl([[72,12,6]]\bigr) = 6,\qquad
+    d\bigl([[90,8,10]]\bigr) = 10,\qquad
+    d\bigl([[108,8,10]]\bigr) = 10,\\
+    d\bigl([[144,12,12]]\bigr) = 12,\qquad
+    d\bigl([[288,12,18]]\bigr) = 18,
+  \end{gather*}
+  using $200$ branch-and-bound nodes ($[[72]]$), $4{,}873$ and $4{,}251$ stream tokens ($[[90]], [[108]]$), $928$ coset-minimal $D$-packing nodes ($[[144]]$, $1.097 \times 10^{13}\times$ reduction), and $94{,}619$ bitmask and integer Farkas-dual nodes across $16$ shards ($[[288]]$, $1.263 \times 10^{22}\times$ reduction), matched by explicit minimum-weight witnesses.
+  \item \textup{(Degenerate error correction.)} Each verified code with distance $d \in \{6, 10, 10, 12, 18\}$ detects every non-stabilizer error of weight at most $t_{\mathrm{det}} = d - 1 \in \{5, 9, 9, 11, 17\}$ and corrects every error of weight at most $t_{\mathrm{cor}} = \lfloor(d-1)/2\rfloor \in \{2, 4, 4, 5, 8\}$ up to stabilizer equivalence.
+  \item \textup{(Bounds and verification infrastructure for $[[360,12,24]]$.)} Mixed-block witnesses prove $d_X = d_Z \le 24$; exhaustive evaluation of all $2^{12} - 1 = 4{,}095$ nonzero vectors in $\ker(B^\top)$ proves $\min\wt(\ker B^\top \setminus \{0\}) = \min\wt(\ker A^\top \setminus \{0\}) = 30$; circular pigeonhole normalization forbids $18$ left qubits for weight $W \in \{16, 18\}$ and $12$ left qubits for $W \in \{20, 22\}$; explicit $12 \times 12$ matrix generators partition $\FF_2^{12} \setminus \{0\}$ into $87$ orbits; and a binary clause-trie LRAT+XOR verifier soundly encodes all check, logical-syndrome, coset-minimality, and cardinality constraints.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of verified quantum CSS benchmarks and bivariate bicycle codes. Here $\rk$ denotes $\rk_{\FF_2}(H_X) = \rk_{\FF_2}(H_Z)$ ($\rk(H_X)/\rk(H_Z)$ for Shor $[[9,1,3]]$), Naive Space denotes $\sum_{w=1}^{d-1}\binom{n}{w}$, and Compression is the ratio of Naive Space to Refutation Size.}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}L{1.98cm}L{3.10cm}C{0.78cm}C{0.55cm}L{1.70cm}R{1.45cm}L{3.12cm}L{1.90cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Code & Construction & $\rk$ & $w_c$ & Degeneracy & Naive Space & Refutation Size (Compression) & Logical Basis \\
+\midrule
+$[[6,2,2]]$ & $K_4$ CSS bicycle & $2$ & $4$ & Non-deg. & $6$ & Exhaustive $2^6 = 64$ ($1\times$) & $2$ pairs ($I_2$) \\
+$[[7,1,3]]$ & Steane $[7,4,3]_2$ & $3$ & $4$ & Non-deg. & $28$ & Exhaustive $2^7 = 128$ ($1\times$) & $1$ pair + LUT \\
+$[[8,2,2]]$ & Toric $L=2$ & $3$ & $4$ & Non-deg. & $8$ & Exhaustive $2^8 = 256$ ($1\times$) & $2$ pairs ($H_1$) \\
+$[[9,1,3]]$ & Shor $9$-qubit & $2/6$ & $6/2$ & Degenerate & $45$ & Exhaustive $2^9 = 512$ ($1\times$) & $1$ pair + LUT \\
+$[[2L^2,2,\le L]]$ & All-$L$ Toric ($L\ge 2$) & $L^2\!-\!1$ & $4$ & Parametric & $\infty$ & Homological ($d \le L$) & $\beta_1(T^2_L)=2$ \\
+\addlinespace[2pt]
+$[[72,12,6]]$ & $\ZZ_6^2$: $x^3\!+\!y\!+\!y^2,\; y^3\!+\!x\!+\!x^2$ & $30$ & $6$ & Boundary ($d=w_c$) & $1.51\!\times\!10^7$ & $200$ BnB nodes ($7.54\!\times\!10^4\times$) & $12$ pairs ($k \ge 12$) \\
+$[[90,8,10]]$ & $\ZZ_{15}\!\times\!\ZZ_3$: $x^9\!+\!y\!+\!y^2,\; 1\!+\!x^2\!+\!x^7$ & $41$ & $6$ & Singly-deg. & $7.92\!\times\!10^{11}$ & $4{,}873$ tokens ($1.63\!\times\!10^8\times$) & $8$ pairs ($k=8$) \\
+$[[108,8,10]]$ & $\ZZ_9\!\times\!\ZZ_6$: $x^3\!+\!y\!+\!y^2,\; y^3\!+\!x\!+\!x^2$ & $50$ & $6$ & Singly-deg. & $4.29\!\times\!10^{12}$ & $4{,}251$ tokens ($1.01\!\times\!10^9\times$) & $8$ pairs ($k=8$) \\
+$[[144,12,12]]$ & $\ZZ_{12}\!\times\!\ZZ_6$: $x^3\!+\!y\!+\!y^2,\; y^3\!+\!x\!+\!x^2$ & $66$ & $6$ & Doubly-deg. & $1.018\!\times\!10^{16}$ & $928$ nodes: $862\mathrm{L}+66\mathrm{R}$ ($1.097\!\times\!10^{13}\times$) & $12$ pairs + RREF ($k=12$) \\
+$[[288,12,18]]$ & $\ZZ_{12}^2$: $x^3\!+\!y^2\!+\!y^7,\; y^3\!+\!x\!+\!x^2$ & $138$ & $6$ & Triply-deg. & $1.195\!\times\!10^{27}$ & $94{,}619$ nodes, $16$ shards ($1.263\!\times\!10^{22}\times$) & $12$ pairs + RREF ($k=12$) \\
+$[[360,12,24]]$ & $\ZZ_{30}\!\times\!\ZZ_6$: $x^9\!+\!y\!+\!y^2,\; y^3\!+\!x^{25}\!+\!x^{26}$ & $174$ & $6$ & Quadruply-deg. & $1.262\!\times\!10^{36}$ & Algebra, $d\le 24$, $\min\ker B^\top\!=\!30$, $87$-orbit, LRAT+XOR; $d\!=\!24$ in~\cite{Jain2026} \& ext.\ ($25.94\mathrm{M}$) & $12$ pairs + RREF ($k=12$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We maintain a strict boundary between standalone algebraic certificates and external checks. For $[[360,12,24]]$, exact distance $d = 24$ was formalized over Mathlib in QECLean~\cite{Jain2026}, and Remark~\ref{rem:360-ext} records an explicitly separated external compiled branch-and-bound corroboration ($25{,}936{,}653$ Farkas-dual nodes, $4.87 \times 10^{28}\times$ compression); exporting that refutation into standalone kernel-checked shards remains open (Section~\ref{sec:open}).
+
+\subsection{Organization and Notation}
+\label{subsec:org}
+
+Section~\ref{sec:homological} establishes the finitary $\FF_2$ Euler--Poincar\'e theorem, the all-$L$ Kitaev toric code, and four exhaustive small CSS benchmarks. Section~\ref{sec:bb-algebra} develops BB group-algebra dualities, explicit block-swap involutions, pairwise check-overlap bounds, and the Layer-$2$ $4$-cycle partition of $[[144,12,12]]$. Section~\ref{sec:rank} certifies exact $\FF_2$-ranks and canonical direct-sum decompositions. Section~\ref{sec:refutation} constructs and proves soundness for the four algebraic refutation mechanisms resolving $[[72,12,6]]$ through $[[288,12,18]]$. Section~\ref{sec:witnesses} records exact minimum-weight witnesses and degenerate error-correction bounds. Section~\ref{sec:360} presents the structural bounds, $87$-orbit matrix group, LRAT+XOR verifier, trust-boundary comparison~\cite{Ehatamm2026,He2026,Jain2026}, and external compiled check for $[[360,12,24]]$; Section~\ref{sec:open} closes with two open problems and a formalization note.
+
+Throughout, $\FF_2 = \{0, 1\}$ has addition $\oplus$; $\wt(v) := |\{q : v_q = 1\}|$ is Hamming weight, $\supp(v) := \{q : v_q = 1\}$ is support, $\ov(u, v) := |\supp(u) \cap \supp(v)|$ is support overlap, $\langle u, v\rangle_{\FF_2} := \ov(u, v) \bmod 2$ is the $\FF_2$ inner product, and $\pop(s) := \wt(s)$ is syndrome popcount. Under $L \sqcup R$ ($N + N = 2N$), we write $\wt_L(v) := \wt(v|_L)$ and $\wt_R(v) := \wt(v|_R)$.
+
+% ============================================================================
+% SECTION 2: FINITARY HOMOLOGICAL FOUNDATIONS
+% ============================================================================
+\section{Finitary Homological Foundations and the All-\texorpdfstring{$L$}{L} Toric Code}
+\label{sec:homological}
+
+A binary quantum CSS code~\cite{Calderbank1996,Steane1996,Gottesman1997,Nielsen2010} with $n$ data qubits, $m_X$ $X$-stabilizer checks, and $m_Z$ $Z$-stabilizer checks is equivalently a $3$-term chain complex over $\FF_2$,
+\begin{equation}
+\label{eq:css-complex}
+C_2 \;\xrightarrow{\;\partial_2 = H_X^\top\;}\; C_1 \;\xrightarrow{\;\partial_1 = H_Z\;}\; C_0,
+\qquad
+\partial_1 \circ \partial_2 = H_Z H_X^\top = 0 \pmod 2,
+\end{equation}
+where $C_2 = \FF_2^{m_X}$, $C_1 = \FF_2^n$, and $C_0 = \FF_2^{m_Z}$. In this representation, $\im(\partial_2) = \row(H_X) \subseteq \ker(H_Z) = \ker(\partial_1)$, and the $X$- and $Z$-logical spaces are the first homology and cohomology groups
+\[
+  H_1(C_\bullet; \FF_2) \;:=\; \ker(H_Z) / \row(H_X),
+  \qquad
+  H^1(C_\bullet; \FF_2) \;:=\; \ker(H_X) / \row(H_Z),
+\]
+each of dimension $k = n - \rk_{\FF_2}(H_X) - \rk_{\FF_2}(H_Z)$. Because $H_X H_Z^\top = 0$, the binary inner product descends to a non-degenerate bilinear pairing $\langle [u], [v]\rangle := \langle u, v\rangle_{\FF_2}$ on $H_1 \times H^1$: if $u \in \ker(H_Z)$ satisfies $\langle u, v\rangle_{\FF_2} = 0$ for all $v \in \ker(H_X)$, then $u \in \ker(H_X)^\perp = \row(H_X)$, so $[u] = 0$.
+
+\subsection{Coset-Counting Rank-Nullity and the All-\texorpdfstring{$N$}{N} Euler--Poincar\'e Theorem}
+\label{subsec:euler}
+
+To keep the entire homological foundation elementary and independent of abstract basis-extension axioms, we derive $\FF_2$ rank-nullity directly by finite cardinality counting on cosets.
+
+\begin{lemma}[Finitary $\FF_2$ Rank-Nullity]
+\label{lem:rank-nullity}
+Let $f \colon \FF_2^a \to \FF_2^b$ be an $\FF_2$-linear map. Then $\ker(f)$ and $\im(f)$ are finite subspaces with $|\ker(f)| = 2^{\dim \ker(f)}$, $|\im(f)| = 2^{\dim \im(f)}$, and
+\[
+  |\ker(f)| \cdot |\im(f)| \;=\; 2^a,
+  \qquad\text{whence}\qquad
+  a \;=\; \dim_{\FF_2}\ker(f) + \dim_{\FF_2}\im(f).
+\]
+\end{lemma}
+
+\begin{proof}
+For every $y \in \im(f)$, fix a preimage $x_y \in \FF_2^a$ with $f(x_y) = y$ (chosen canonically as the lexicographically smallest element of the finite nonempty fiber $f^{-1}(y) \subseteq \FF_2^a$). By $\FF_2$-linearity, the map $z \mapsto x_y \oplus z$ is a bijection from $\ker(f)$ onto $f^{-1}(y)$, so $|f^{-1}(y)| = |\ker(f)|$ for every $y \in \im(f)$. Since the fibers $\{f^{-1}(y) : y \in \im(f)\}$ partition $\FF_2^a$, summing cardinalities gives
+\[
+  2^a \;=\; |\FF_2^a| \;=\; \sum_{y \in \im(f)} |f^{-1}(y)| \;=\; |\im(f)| \cdot |\ker(f)|.
+\]
+Every finite $\FF_2$-subspace $W \subseteq \FF_2^m$ admits a unique reduced row echelon basis of size $r = \dim_{\FF_2}(W)$ obtained by deterministic Gaussian elimination over $\FF_2$, giving a bijection $\FF_2^r \xrightarrow{\sim} W$ and hence $|W| = 2^r$. Comparing powers of~$2$ yields $a = \dim_{\FF_2}\ker(f) + \dim_{\FF_2}\im(f)$.
+\end{proof}
+
+Telescoping Lemma~\ref{lem:rank-nullity} across an arbitrary finite chain complex yields the Euler--Poincar\'e identity, which in turn determines the logical dimension of Kitaev's toric code~\cite{Kitaev2003} uniformly for all lattice sizes $L \ge 2$.
+
+\begin{theorem}[All-$N$ $\FF_2$ Euler--Poincar\'e Theorem and All-$L$ Toric Code]
+\label{thm:euler-toric}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every finite $\FF_2$-chain complex
+  \[
+    0 \;\xrightarrow{\;\partial_{N+1}\;}\; C_N \;\xrightarrow{\;\partial_N\;}\; \cdots \;\xrightarrow{\;\partial_1\;}\; C_0 \;\xrightarrow{\;\partial_0\;}\; 0
+  \]
+  of length $N$ with $d_i := \dim_{\FF_2} C_i$, $\partial_i \circ \partial_{i+1} = 0$, and Betti numbers $\beta_i := \dim_{\FF_2}(\ker\partial_i / \im\partial_{i+1})$,
+  \begin{equation}
+  \label{eq:euler-poincare}
+  \sum_{i=0}^N (-1)^i d_i \;=\; \sum_{i=0}^N (-1)^i \beta_i \;\in\; \ZZ.
+  \end{equation}
+  \item For every integer $L \ge 2$, Kitaev's toric code on $T^2_L = (\ZZ/L\ZZ)^2$ ($n = 2L^2$ edge qubits, $L^2$ weight-$4$ vertex star $X$-checks, and $L^2$ weight-$4$ plaquette $Z$-checks) satisfies:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item every star commutes with every plaquette ($\partial_1 \circ \partial_2 = 0$);
+    \item the unique nontrivial linear relation among stars or among plaquettes is the all-ones sum, yielding $\beta_2(T^2_L) = 1$, while rectilinear path-homotopy lifting to the origin $(0,0)$ yields $\beta_0(T^2_L) = 1$;
+    \item applying~\eqref{eq:euler-poincare} with $d_0 - d_1 + d_2 = L^2 - 2L^2 + L^2 = 0$ gives exact logical dimension
+    \[
+      k(T^2_L) \;=\; \beta_1(T^2_L) \;=\; \beta_0(T^2_L) + \beta_2(T^2_L) \;=\; 2 \qquad (\forall L \ge 2);
+    \]
+    \item explicit horizontal and vertical non-contractible cycles $L_{X,1}, L_{X,2}$ and dual cocycles $L_{Z,1}, L_{Z,2}$ of weight $L$ obey $H_Z L_X^\top = 0$, $H_X L_Z^\top = 0$, and $L_X L_Z^\top = I_2 \pmod 2$, establishing $d(T^2_L) \le L$ for all $L \ge 2$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), applying Lemma~\ref{lem:rank-nullity} to $\partial_i \colon C_i \to C_{i-1}$ yields $d_i = \dim\ker\partial_i + \dim\im\partial_i$ for every $0 \le i \le N$, where $\im\partial_0 = 0$ and $\im\partial_{N+1} = 0$. Since $\im\partial_{i+1} \subseteq \ker\partial_i$, the quotient space $H_i = \ker\partial_i / \im\partial_{i+1}$ has cardinality $|\ker\partial_i| / |\im\partial_{i+1}|$, so $\beta_i = \dim\ker\partial_i - \dim\im\partial_{i+1}$. Consequently,
+\[
+  d_i - \beta_i \;=\; \dim\im\partial_i + \dim\im\partial_{i+1}.
+\]
+Taking the alternating sum over $0 \le i \le N$ telescopes:
+\begin{align*}
+  \sum_{i=0}^N (-1)^i (d_i - \beta_i)
+  &\;=\; \sum_{i=0}^N (-1)^i \dim\im\partial_i + \sum_{i=0}^N (-1)^i \dim\im\partial_{i+1} \\
+  &\;=\; \dim\im\partial_0 + (-1)^N \dim\im\partial_{N+1} \;=\; 0,
+\end{align*}
+which proves~\eqref{eq:euler-poincare}.
+
+For~(b), index the $2L^2$ edges of the $L \times L$ square grid on $T^2_L = (\ZZ/L\ZZ)^2$ as horizontal edges $(a,b;H)$ joining $(a,b)$ to $(a+1,b)$ and vertical edges $(a,b;V)$ joining $(a,b)$ to $(a,b+1)$. The star $X_{a,b}$ comprises the four incident edges $\{(a,b;H), (a-1,b;H), (a,b;V), (a,b-1;V)\}$, and the plaquette $Z_{c,d}$ comprises the four boundary edges $\{(c,d;H), (c,d+1;H), (c,d;V), (c+1,d;V)\}$ of the unit square with lower-left corner $(c,d)$. A vertex $(a,b)$ is incident to an edge of $Z_{c,d}$ if and only if $(a,b) \in \{(c,d), (c+1,d), (c,d+1), (c+1,d+1)\}$, in which case $X_{a,b}$ and $Z_{c,d}$ share exactly the two edges of the plaquette meeting at corner $(a,b)$ (for $L \ge 2$, the four corners are distinct in $(\ZZ/L\ZZ)^2$). Thus $\ov(X_{a,b}, Z_{c,d}) \in \{0, 2\}$, proving $\partial_1 \circ \partial_2 = 0 \pmod 2$.
+
+Next, every edge of $T^2_L$ belongs to exactly two stars (its two endpoints) and two plaquettes (its two adjacent faces), so the sum of all $L^2$ stars vanishes and the sum of all $L^2$ plaquettes vanishes. Conversely, suppose a subset $S \subseteq (\ZZ/L\ZZ)^2$ of stars satisfies $\bigoplus_{(a,b)\in S} X_{a,b} = 0$. Because each edge $(a,b;H)$ lies solely in $X_{a,b}$ and $X_{a+1,b}$, vanishing on $(a,b;H)$ forces $(a,b) \in S \iff (a+1,b) \in S$, and vanishing on $(a,b;V)$ forces $(a,b) \in S \iff (a,b+1) \in S$. By induction across the connected torus $T^2_L$, either $S = \emptyset$ or $S = (\ZZ/L\ZZ)^2$. Thus $\dim\ker\partial_2 = 1$, giving $\beta_2(T^2_L) = 1$.
+
+Dually, for $0$-chains in $C_0 = \FF_2^{L^2}$ indexed by plaquettes, let $e_{a,b} \in C_0$ denote the indicator of $Z_{a,b}$. Each horizontal edge $(a,b;H)$ belongs solely to $Z_{a,b}$ and $Z_{a,b-1}$, so $\partial_1(a,b;H) = e_{a,b} \oplus e_{a,b-1}$; each vertical edge $(a,b;V)$ belongs solely to $Z_{a,b}$ and $Z_{a-1,b}$, so $\partial_1(a,b;V) = e_{a,b} \oplus e_{a-1,b}$. In particular, every edge boundary has even weight, so $\im\partial_1 \subseteq \{v \in C_0 : \sum_{x} v_x = 0 \pmod 2\}$. Conversely, for any $(a,b) \in \{0, \dots, L-1\}^2$, summing the $a$ vertical edges $(1,0;V), \dots, (a,0;V)$ and the $b$ horizontal edges $(a,1;H), \dots, (a,b;H)$ telescopes under $\partial_1$ to $(e_{a,0} \oplus e_{0,0}) \oplus (e_{a,b} \oplus e_{a,0}) = e_{a,b} \oplus e_{0,0}$. Hence every even-weight $0$-chain lies in $\im\partial_1$, proving $\dim\im\partial_1 = L^2 - 1$ and $\beta_0(T^2_L) = L^2 - (L^2 - 1) = 1$. Applying part~(a) with $d_0 = L^2$, $d_1 = 2L^2$, $d_2 = L^2$ gives
+\[
+  0 \;=\; L^2 - 2L^2 + L^2 \;=\; \beta_0(T^2_L) - \beta_1(T^2_L) + \beta_2(T^2_L) \;=\; 2 - \beta_1(T^2_L),
+\]
+so $k(T^2_L) = \beta_1(T^2_L) = 2$.
+
+Finally, consider the two weight-$L$ $X$-operators and two weight-$L$ $Z$-operators
+\begin{align*}
+  L_{X,1} &:= \{(0,y;H) : y \in \ZZ_L\}, & L_{X,2} &:= \{(x,0;V) : x \in \ZZ_L\}, \\
+  L_{Z,1} &:= \{(x,0;H) : x \in \ZZ_L\}, & L_{Z,2} &:= \{(0,y;V) : y \in \ZZ_L\}.
+\end{align*}
+Every plaquette $Z_{c,d}$ meets $L_{X,1}$ in two edges $\{(0,d;H), (0,d+1;H)\}$ if $c = 0$ and in $0$ edges otherwise, and meets $L_{X,2}$ in two edges $\{(c,0;V), (c+1,0;V)\}$ if $d = 0$ and in $0$ edges otherwise, so $H_Z L_X^\top = 0$. Dually, every star $X_{a,b}$ meets $L_{Z,1}$ in two edges $\{(a,0;H), (a-1,0;H)\}$ if $b = 0$ and $0$ edges otherwise, and meets $L_{Z,2}$ in two edges $\{(0,b;V), (0,b-1;V)\}$ if $a = 0$ and $0$ edges otherwise, so $H_X L_Z^\top = 0$. Their pairwise intersections are
+\[
+  L_{X,1} \cap L_{Z,1} = \{(0,0;H)\}, \quad L_{X,2} \cap L_{Z,2} = \{(0,0;V)\}, \quad L_{X,1} \cap L_{Z,2} = L_{X,2} \cap L_{Z,1} = \emptyset,
+\]
+giving $L_X L_Z^\top = I_2 \pmod 2$. Since each operator has weight $L$ and anticommutes with its dual partner, none lies in the corresponding stabilizer row space, establishing $d_X(T^2_L), d_Z(T^2_L) \le L$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:euler-toric}(b) proves $k(T^2_L) = 2$ and $d(T^2_L) \le L$ uniformly for all $L \ge 2$. The general lower bound $d(T^2_L) \ge L$ is not separately formalized here; at $L = 2$, exact distance $d(T^2_2) = 2$ is established by exhaustive verification below.
+\end{remark}
+
+\subsection{Exhaustive Verification of Small CSS Benchmarks}
+\label{subsec:small-css}
+
+Before scaling to bivariate bicycle codes of length $n \ge 72$, exhaustive state-space enumeration over all $2^n$ binary vectors verifies four canonical small CSS codes covering both non-degenerate and degenerate error correction.
+
+\begin{proposition}[Exhaustive Verification of Four Small CSS Benchmarks]
+\label{prop:small-css}
+Exhaustive enumeration over $\FF_2^n$ certifies exact parameters, symplectic logical bases, and error-correction guarantees for the following four CSS codes:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Symmetric $K_4$ bicycle code $[[6,2,2]]$:} constructed over $\ZZ_3$ with $A = 1 + x$ and $B = 1 + x^2$ ($N = 3$, $w_c = 4$, $\rk(H_X) = \rk(H_Z) = 2$, $k = 2$), verified over all $2^6 = 64$ vectors to have exact distance $d_X = d_Z = 2$ and two symplectic logical pairs ($L_X L_Z^\top = I_2$).
+  \item \emph{Steane $[[7,1,3]]$ code~\cite{Steane1996}:} self-dual CSS code from the classical $[7,4,3]_2$ Hamming code ($\rk(H_X) = \rk(H_Z) = 3$, $w_c = 4$, $k = 1$), verified over all $2^7 = 128$ vectors to have $d_X = d_Z = 3$, accompanied by a verified single-error syndrome lookup decoder recovering every weight-$\le 1$ error uniquely.
+  \item \emph{Toric $L = 2$ code $[[8,2,2]]$:} specialization of Theorem~\ref{thm:euler-toric}(b) ($\rk(H_X) = \rk(H_Z) = 3$, $w_c = 4$, $k = 2$), verified over all $2^8 = 256$ vectors to have exact distance $d_X = d_Z = 2$.
+  \item \emph{Degenerate Shor $[[9,1,3]]$ code~\cite{Shor1995}:} asymmetric CSS code with two weight-$6$ $X$-checks and six weight-$2$ $Z$-checks ($\rk(H_X) = 2$, $\rk(H_Z) = 6$, $k = 1$), verified over all $2^9 = 512$ vectors to have exact distances $d_X = d_Z = 3$ despite $w_{c,Z} = 2 < d_Z = 3$, accompanied by a verified modulo-stabilizer single-error decoder in which distinct weight-$1$ $Z$-errors within the same $3$-qubit block share identical $X$-syndromes and differ by a weight-$2$ $Z$-stabilizer.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each code has $n \le 9$, so $2^n \le 512$. Direct matrix multiplication over $\FF_2$ verifies $H_X H_Z^\top = 0$, the exact ranks $\rk(H_X)$ and $\rk(H_Z)$, and the symplectic pairing $L_X L_Z^\top = I_k$. Iterating over all $2^n$ vectors $v \in \FF_2^n$ checks that every $v \in \ker(H_Z)$ with $\wt(v) < d_X$ belongs to $\row(H_X)$ and every $w \in \ker(H_X)$ with $\wt(w) < d_Z$ belongs to $\row(H_Z)$, while the logical basis rows attain $\wt = d_X = d_Z$. For Steane $[[7,1,3]]$, all eight errors of weight $\le 1$ map injectively to the eight distinct $3$-bit syndromes. For Shor $[[9,1,3]]$, the nine weight-$1$ $Z$-errors collapse into three syndrome classes corresponding to the three $3$-qubit repetition blocks; within each block, any two weight-$1$ errors sum to one of the six weight-$2$ rows of $H_Z$, so decoding to a fixed representative per syndrome recovers the encoded state up to $\row(H_Z)$.
+\end{proof}
+
+% ============================================================================
+% SECTION 3: BIVARIATE BICYCLE GROUP-ALGEBRA STRUCTURE AND DUALITIES
+% ============================================================================
+\section{Group-Algebra Structure, Dualities, and Thickness-\texorpdfstring{$2$}{2} Geometry of Bivariate Bicycle Codes}
+\label{sec:bb-algebra}
+
+To raise the logical dimension $k$ above the toric barrier $k = 2$ while retaining translation invariance and sparse parity checks, Bravyi et al.~\cite{Bravyi2024} define bivariate bicycle codes over the finite abelian group $G := \ZZ_\ell \times \ZZ_m$ of order $N := \ell m$ ($\ell, m \ge 1$). Writing $G$ additively with generators $x = (1, 0)$ and $y = (0, 1)$, the binary group algebra is $\FF_2[G] \cong \FF_2[x, y]/(x^\ell - 1, y^m - 1)$. Given weight-$3$ polynomials $A(x, y) = \sum_{(i,j)\in p_A} x^i y^j$ and $B(x, y) = \sum_{(i,j)\in p_B} x^i y^j$ with distinct shift triples $p_A, p_B \subset G$ ($|p_A| = |p_B| = 3$), their left-regular matrices $A, B \in \FF_2^{N \times N}$ indexed by $r, e \in G$ (ordered lexicographically as $q(a, b) = a m + b$ for $0 \le a < \ell$, $0 \le b < m$) act via
+\[
+  A_{r, e} \;:=\; \bigoplus_{(i,j) \in p_A} \mathbf{1}_{e = r + (i,j)},
+  \qquad
+  B_{r, e} \;:=\; \bigoplus_{(i,j) \in p_B} \mathbf{1}_{e = r + (i,j)}.
+\]
+Partitioning $n := 2N$ data qubits into a left block $L := \{0\} \times G$ (indices $0, \dots, N-1$) and a right block $R := \{1\} \times G$ (indices $N, \dots, 2N-1$), the BB parity-check matrices are
+\begin{equation}
+\label{eq:bb-checks}
+H_X \;:=\; \bigl[\,A \;\big|\; B\,\bigr] \;\in\; \FF_2^{N \times 2N},
+\qquad
+H_Z \;:=\; \bigl[\,B^\top \;\big|\; A^\top\,\bigr] \;\in\; \FF_2^{N \times 2N}.
+\end{equation}
+Since $|p_A| = |p_B| = 3$ with distinct shifts, every row of $H_X$ and $H_Z$ has exact weight $w_c = 6$ ($3$ qubits in $L$ and $3$ qubits in $R$), and every column of $H_X$ and $H_Z$ has exact weight $w_q = 3$.
+
+Three families of coordinate permutations act naturally on $\FF_2^{2N}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Block-diagonal translations} $T_s$ ($s \in G$): $(T_s v)(b, e) := v(b, e - s)$, which shift both $L$ and $R$ simultaneously by $s$ and satisfy $T_s((H_X)_r) = (H_X)_{r+s}$ and $T_s((H_Z)_r) = (H_Z)_{r+s}$.
+  \item \emph{Transpose-inversion duality} $\mathcal{D}$: $\mathcal{D}(v)(b, e) := v(\neg b, -e)$, where $\neg 0 = 1$ and $\neg 1 = 0$.
+  \item \emph{Involutive block-swap automorphisms} $\Sigma$: maps of the form $\Sigma(v)(L, e) := v(R, \phi_R(e))$ and $\Sigma(v)(R, e) := v(L, \phi_L(e))$, where $\phi_L, \phi_R \colon G \to G$ are bijections obeying $\phi_L \circ \phi_R = \phi_R \circ \phi_L = \mathrm{id}_G$.
+\end{enumerate}
+
+The next lemma shows that any involutive group automorphism of $G$ sending $p_A$ to a translate of $p_B$ automatically lifts to an exact involutive $L \leftrightarrow R$ code automorphism $\Sigma$.
+
+\begin{lemma}[Lifting Involutive Group Automorphisms to Block-Swap Symmetries]
+\label{lem:sigma-lift}
+Let $\phi \in \Aut(G)$ be an involutive group automorphism ($\phi^2 = \mathrm{id}_G$) such that $\phi(p_A) = p_B + t_A$ for some fixed shift $t_A \in G$. Define $c_R := -t_A$, $c_L := \phi(t_A)$, and affine bijections
+\[
+  \phi_R(e) \;:=\; \phi(e) + c_R, \qquad \phi_L(e) \;:=\; \phi(e) + c_L.
+\]
+Then the induced operator $\Sigma(v)(L, e) := v(R, \phi_R(e))$, $\Sigma(v)(R, e) := v(L, \phi_L(e))$ satisfies:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $\Sigma^2 = \mathrm{id}$, and $\Sigma$ preserves Hamming weight and the $\FF_2$ inner product while exchanging $\wt_L$ and $\wt_R$;
+  \item for every check index $r \in G$,
+  \begin{equation}
+  \label{eq:sigma-row-maps}
+  \Sigma\bigl((H_X)_r\bigr) \;=\; (H_X)_{\phi(r)},
+  \qquad
+  \Sigma\bigl((H_Z)_r\bigr) \;=\; (H_Z)_{\phi(r) + \phi(t_A) - t_A};
+  \end{equation}
+  \item $\Sigma$ preserves $\row(H_X)$, $\row(H_Z)$, $\ker(H_Z)$, $\ker(H_X)$, and $k$-row coset minimality (the condition $\wt(v \oplus s) \ge \wt(v)$ for every sum $s$ of at most $k$ rows of $H_X$) for every $k \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), using $\phi \in \Aut(G)$ and $\phi^2 = \mathrm{id}_G$, we have
+\[
+  \phi_L(\phi_R(e)) = \phi(\phi(e) - t_A) + \phi(t_A) = e,
+  \qquad
+  \phi_R(\phi_L(e)) = \phi(\phi(e) + \phi(t_A)) - t_A = e.
+\]
+Hence $\Sigma$ is an involutive coordinate permutation of $\{L, R\} \times G$ swapping the two blocks, which immediately preserves Hamming weight and $\FF_2$ inner products and exchanges $\wt_L$ with $\wt_R$.
+
+For~(b), because $\phi(p_A) = p_B + t_A$ and $\phi^2 = \mathrm{id}_G$, applying $\phi$ gives $\phi(p_B) = p_A - \phi(t_A)$. For any $r, e \in G$,
+\begin{align*}
+  \Sigma((H_X)_r)(L, e) = 1
+  &\Leftrightarrow \phi(e) - t_A - r \in p_B
+   \Leftrightarrow \phi(e) - r \in \phi(p_A)
+   \Leftrightarrow (H_X)_{\phi(r)}(L, e) = 1,\\
+  \Sigma((H_X)_r)(R, e) = 1
+  &\Leftrightarrow \phi(e) + \phi(t_A) - r \in p_A
+   \Leftrightarrow \phi(e) - r \in \phi(p_B)
+   \Leftrightarrow (H_X)_{\phi(r)}(R, e) = 1,
+\end{align*}
+proving the first identity in~\eqref{eq:sigma-row-maps}. Setting $t_Z := \phi(t_A) - t_A$ and recalling $(H_Z)_r(L, e) = \mathbf{1}_{r - e \in p_B}$, $(H_Z)_r(R, e) = \mathbf{1}_{r - e \in p_A}$,
+\begin{align*}
+  \Sigma((H_Z)_r)(L, e) = 1
+  &\Leftrightarrow r - \phi(e) + t_A \in p_A
+   \Leftrightarrow \phi(r + t_A) - e \in p_B + t_A
+   \Leftrightarrow (H_Z)_{\phi(r) + t_Z}(L, e) = 1,\\
+  \Sigma((H_Z)_r)(R, e) = 1
+  &\Leftrightarrow r - \phi(e) - \phi(t_A) \in p_B
+   \Leftrightarrow \phi(r) - e - t_A \in p_A - \phi(t_A)
+   \Leftrightarrow (H_Z)_{\phi(r) + t_Z}(R, e) = 1,
+\end{align*}
+establishing the second identity in~\eqref{eq:sigma-row-maps}.
+
+For~(c), since $\phi$ and $r \mapsto \phi(r) + t_Z$ are bijections of $G$,~\eqref{eq:sigma-row-maps} shows that $\Sigma$ permutes the rows of $H_X$ bijectively and permutes the rows of $H_Z$ bijectively. Because $\Sigma$ preserves $\FF_2$ inner products and Hamming weight, it maps $\row(H_X)$, $\row(H_Z)$, $\ker(H_Z)$, and $\ker(H_X)$ onto themselves, and sends any sum of $k$ distinct rows of $H_X$ to a sum of $k$ distinct rows of $H_X$, preserving $k$-row coset minimality for all $k \ge 1$.
+\end{proof}
+
+We now assemble the universal algebraic identities of bivariate bicycle codes together with the explicit block-swap involutions needed for $[[288,12,18]]$ and $[[360,12,24]]$.
+
+\begin{theorem}[Universal BB Commutativity, Duality, Parity, and Block-Swap Automorphisms]
+\label{thm:universal-bb}
+For every valid bivariate bicycle parameter tuple ($\ell, m \ge 1$ and weight-$3$ polynomials $A, B \in \FF_2[\ZZ_\ell \times \ZZ_m]$ with distinct shifts):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(CSS orthogonality.)} $H_X H_Z^\top = AB + BA = 0 \pmod 2$, so $\row(H_X) \subseteq \ker(H_Z)$ and $\row(H_Z) \subseteq \ker(H_X)$.
+  \item \textup{($X \leftrightarrow Z$ duality.)} The involution $\mathcal{D}(v)(b, e) = v(\neg b, -e)$ preserves Hamming weight and $\FF_2$ inner products, satisfies $\mathcal{D}((H_X)_r) = (H_Z)_{-r}$ for all $r \in G$, and restricts to a weight-preserving bijection $\ker(H_Z) \setminus \row(H_X) \xrightarrow{\sim} \ker(H_X) \setminus \row(H_Z)$; hence $d_X = d_Z$.
+  \item \textup{(Even-weight parity.)} Every $v \in \ker(H_Z)$ and every $w \in \ker(H_X)$ has even Hamming weight.
+  \item \textup{(Explicit block-swap involutions.)}
+  \begin{itemize}
+    \item On $[[288,12,18]]$ ($\ZZ_{12} \times \ZZ_{12}$, $A = x^3 + y^2 + y^7$, $B = y^3 + x + x^2$), the linear map $\phi_{288}(a, b) := (9a + 2b,\, 2a + 3b) \pmod{12}$ is an involution of $\ZZ_{12}^2$ obeying $\phi_{288}(p_A) = p_B + (2, 6)$, yielding via Lemma~\ref{lem:sigma-lift} an involutive block-swap automorphism $\Sigma_{288}$ with shifts $c_R = (10, 6)$, $c_L = (6, 10)$, and $t_Z = (4, 4)$.
+    \item On $[[360,12,24]]$ ($\ZZ_{30} \times \ZZ_6$, $A = x^9 + y + y^2$, $B = y^3 + x^{25} + x^{26}$), the map $\phi_{360}(a, b) := (9a + 25b \bmod 30,\; 4a + 3b \bmod 6)$ is the unique involutive group automorphism of $\ZZ_{30} \times \ZZ_6$ mapping $p_A$ to a translate of $p_B$, namely $\phi_{360}(p_A) = p_B + (25, 0)$, yielding via Lemma~\ref{lem:sigma-lift} an involutive block-swap automorphism $\Sigma_{360}$ with shifts $c_R = (5, 0)$, $c_L = (15, 4)$, and $t_Z = (20, 4)$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), because $G = \ZZ_\ell \times \ZZ_m$ is abelian, the matrices $A$ and $B$ commute over $\FF_2$: the $(r, c)$-entry of $H_X H_Z^\top = AB + BA$ counts pairs $((i,j), (u,v)) \in p_A \times p_B$ satisfying $r + (i,j) + (u,v) = c$ twice modulo~$2$ (once in $AB$ and once in $BA$), hence vanishes identically.
+
+For~(2), $\mathcal{D}$ is a coordinate involution on $\{L, R\} \times G$, so it preserves Hamming weight and $\FF_2$ inner products. For any $r, e \in G$,
+\begin{align*}
+  \mathcal{D}\bigl((H_X)_r\bigr)(L, e)
+  &= (H_X)_r(R, -e)
+   = B_{r, -e}
+   = \bigoplus_{(u,v)\in p_B} \mathbf{1}_{-e = r + (u,v)} \\
+  &= \bigoplus_{(u,v)\in p_B} \mathbf{1}_{e = (-r) - (u,v)}
+   = (B^\top)_{-r, e}
+   = (H_Z)_{-r}(L, e),
+\end{align*}
+and identically on block~$R$ with $A$ replacing $B$. Thus $\mathcal{D}$ maps $\row(H_X) \leftrightarrow \row(H_Z)$ and $\ker(H_Z) \leftrightarrow \ker(H_X)$, giving $d_X = d_Z$.
+
+For~(3), every column of $H_Z = [B^\top \mid A^\top]$ has exact weight $3$ because $p_A$ and $p_B$ each contain $3$ distinct shifts. Summing the parity-check equations $(H_Z v)_c = 0 \pmod 2$ over all $c \in G$ gives
+\[
+  0 \;\equiv\; \sum_{c \in G} \sum_{q=0}^{2N-1} (H_Z)_{c, q} v_q \;=\; \sum_{q=0}^{2N-1} 3 v_q \;\equiv\; \wt(v) \pmod 2,
+\]
+so $\wt(v)$ is even. Applying $\mathcal{D}$ gives the same conclusion for every $w \in \ker(H_X)$.
+
+For~(4) on $[[288,12,18]]$, let $M = \bigl(\begin{smallmatrix} 9 & 2 \\ 2 & 3 \end{smallmatrix}\bigr)$. Direct integer arithmetic gives
+\[
+  M^2 \;=\; \begin{pmatrix} 85 & 24 \\ 24 & 13 \end{pmatrix} \;\equiv\; \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \pmod{12},
+\]
+so $\phi_{288} \in \Aut(\ZZ_{12}^2)$ is an involution. Evaluating $\phi_{288}$ on $p_A = \{(3, 0), (0, 2), (0, 7)\}$ yields
+\[
+  \phi_{288}(3, 0) = (3, 6), \qquad \phi_{288}(0, 2) = (4, 6), \qquad \phi_{288}(0, 7) = (2, 9) \pmod{12},
+\]
+which equals $\{(1,0), (2,0), (0,3)\} + (2,6) = p_B + (2,6)$ in $\ZZ_{12}^2$. Thus Lemma~\ref{lem:sigma-lift} applies with $t_A = (2, 6)$, $c_R = (-2, -6) \equiv (10, 6)$, $c_L = \phi_{288}(2, 6) = (30, 22) \equiv (6, 10)$, and $t_Z = c_L - t_A = (4, 4)$.
+
+For~(4) on $[[360,12,24]]$, $\phi_{360}(a, b) = (9a + 25b \bmod 30,\; 4a + 3b \bmod 6)$ is a well-defined homomorphism on $\ZZ_{30} \times \ZZ_6$ because $25 \cdot 6 = 150 \equiv 0 \pmod{30}$ and $4 \cdot 30 = 120 \equiv 0 \pmod 6$. Composing $\phi_{360}$ with itself gives
+\begin{align*}
+  \phi_{360}\bigl(\phi_{360}(a, b)\bigr)
+  &= \bigl(9(9a + 25b) + 25(4a + 3b) \bmod 30,\; 4(9a + 25b) + 3(4a + 3b) \bmod 6\bigr) \\
+  &= (181 a + 300 b \bmod 30,\; 48 a + 109 b \bmod 6) \;=\; (a, b),
+\end{align*}
+since $181 \equiv 1 \pmod{30}$, $300 \equiv 0 \pmod{30}$, $48 \equiv 0 \pmod 6$, and $109 \equiv 1 \pmod 6$. Evaluating $\phi_{360}$ on $p_A = \{(9, 0), (0, 1), (0, 2)\}$ gives
+\[
+  \phi_{360}(9, 0) = (21, 0), \qquad \phi_{360}(0, 1) = (25, 3), \qquad \phi_{360}(0, 2) = (20, 0),
+\]
+which equals $\{(26, 0), (0, 3), (25, 0)\} + (25, 0) = p_B + (25, 0)$ in $\ZZ_{30} \times \ZZ_6$. Lemma~\ref{lem:sigma-lift} applies with $t_A = (25, 0)$, $c_R = (5, 0)$, $c_L = \phi_{360}(25, 0) = (225 \bmod 30,\; 100 \bmod 6) = (15, 4)$, and $t_Z = (15, 4) - (25, 0) = (20, 4)$. Exhaustive enumeration over all endomorphisms $(a, b) \mapsto (u a + 5 v b \bmod 30,\; w a + z b \bmod 6)$ confirms that $\phi_{360}$ is unique.
+\end{proof}
+
+A second structural feature shared by all six benchmark BB codes governs the onset of multi-check stabilizer degeneracy.
+
+\begin{proposition}[Pairwise Check-Overlap Bound and Weight-$10$ Stabilizer Pairs]
+\label{prop:pair-overlap}
+In each of the six benchmark BB codes $[[72,12,6]]$, $[[90,8,10]]$, $[[108,8,10]]$, $[[144,12,12]]$, $[[288,12,18]]$, and $[[360,12,24]]$, any two distinct $X$-check rows $(H_X)_{r_1}$ and $(H_X)_{r_2}$ ($r_1 \neq r_2$) satisfy
+\[
+  \ov\bigl((H_X)_{r_1}, (H_X)_{r_2}\bigr) \;\in\; \{0, 1\}.
+\]
+Equivalently, the $X$-check Tanner graph has girth at least $6$, there are exactly $6N$ unordered pairs of overlapping $X$-checks, and every two-row stabilizer $(H_X)_{r_1} \oplus (H_X)_{r_2}$ has exact Hamming weight $10$ (for the $6N$ overlapping pairs) or $12$ (for the $\binom{N}{2} - 6N$ disjoint pairs). By $\mathcal{D}$-duality, the same holds for $Z$-check rows.
+\end{proposition}
+
+\begin{proof}
+Two distinct rows $(H_X)_{r_1}$ and $(H_X)_{r_2}$ overlap on a qubit $(L, e)$ if and only if $r_2 - r_1 = s_1 - s_2$ for some distinct $s_1, s_2 \in p_A$, and on a qubit $(R, e)$ if and only if $r_2 - r_1 = t_1 - t_2$ for some distinct $t_1, t_2 \in p_B$. Hence $\ov((H_X)_{r_1}, (H_X)_{r_2}) \le 1$ for all $r_1 \neq r_2$ if and only if the twelve nonzero differences
+\[
+  \Delta(p_A) \;:=\; \{s_1 - s_2 : s_1 \neq s_2 \in p_A\}, \qquad
+  \Delta(p_B) \;:=\; \{t_1 - t_2 : t_1 \neq t_2 \in p_B\}
+\]
+are pairwise distinct in $G$ (six distinct elements in $\Delta(p_A)$ and six in $\Delta(p_B)$ with $\Delta(p_A) \cap \Delta(p_B) = \emptyset$). Direct inspection confirms this for all six parameter tuples: for example, on $[[144,12,12]]$ ($\ZZ_{12} \times \ZZ_6$),
+\begin{align*}
+  \Delta(p_A) &= \{(0,1), (0,5), (3,5), (9,1), (3,4), (9,2)\}, \\
+  \Delta(p_B) &= \{(1,0), (11,0), (1,3), (11,3), (2,3), (10,3)\},
+\end{align*}
+which are twelve distinct nonzero elements of $\ZZ_{12} \times \ZZ_6$, and similarly for the remaining five codes. Because every qubit has $X$-degree $3$, each of the $2N$ qubits contributes $\binom{3}{2} = 3$ unordered pairs of $X$-checks meeting at that qubit; since no pair shares two qubits, all $3 \cdot 2N = 6N$ pairs are distinct and have exact XOR weight $6 + 6 - 2 \cdot 1 = 10$, while all remaining $\binom{N}{2} - 6N$ pairs are disjoint of weight $12$.
+\end{proof}
+
+Proposition~\ref{prop:pair-overlap} explains a key structural threshold in our refutation hierarchy: for $[[90,8,10]]$ and $[[108,8,10]]$, no pair of $X$-checks can cancel to weight $8$, which is why every nonzero stabilizer of weight $\le 9$ is a single check row of weight $6$. At $[[144,12,12]]$, weight-$10$ pairs enter below $d = 12$, yet every weight-$10$ pair $s = (H_X)_{r_1} \oplus (H_X)_{r_2}$ has overlap $5 \ge 4$ with both $(H_X)_{r_1}$ and $(H_X)_{r_2}$ and is therefore already eliminated by single-row coset minimality. At $[[288,12,18]]$, however, a vector of weight $\le 16$ can have overlap $3$ with $(H_X)_{r_1}$ and overlap $3$ with $(H_X)_{r_2}$ disjoint from their shared qubit, achieving overlap $6 > 5$ with the weight-$10$ pair $(H_X)_{r_1} \oplus (H_X)_{r_2}$ while passing single-row minimality---making explicit two-row coset minimality essential at $d = 18$.
+
+\subsection{Thickness-\texorpdfstring{$2$}{2} Layer Decomposition of the \texorpdfstring{$[[144,12,12]]$}{[[144,12,12]]} Gross Code}
+\label{subsec:thickness2}
+
+For the $[[144,12,12]]$ Gross code ($\ell = 12, m = 6$, $A = x^3 + y + y^2$, $B = y^3 + x + x^2$), Bravyi et al.~\cite[Lemma~2]{Bravyi2024} split the check polynomials into two pointwise-disjoint layers,
+\[
+  A \;=\; \underbrace{(y + y^2)}_{A^{(1)}} \;+\; \underbrace{x^3}_{A^{(2)}},
+  \qquad
+  B \;=\; \underbrace{(x + x^2)}_{B^{(1)}} \;+\; \underbrace{y^3}_{B^{(2)}},
+\]
+inducing a partition of the Tanner graph edges into Layer~$1$ (defined by $A^{(1)}, B^{(1)}$) and Layer~$2$ (defined by $A^{(2)}, B^{(2)}$).
+
+\begin{proposition}[{Layer-$2$ $4$-Cycle Decomposition of $[[144,12,12]]$}]
+\label{prop:gross-layer2}
+In the edge partition $(A^{(1)}, B^{(1)}) \sqcup (A^{(2)}, B^{(2)})$ of the $[[144,12,12]]$ Gross code:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item every $X$-check and every $Z$-check has degree $4$ in Layer~$1$ and degree $2$ in Layer~$2$, while every qubit has degree $2$ per check type in Layer~$1$ and degree $1$ per check type in Layer~$2$;
+  \item Layer~$2$ decomposes into $72$ vertex-disjoint $4$-cycles indexed by $r \in \ZZ_{12} \times \ZZ_6$,
+  \begin{equation}
+  \label{eq:layer2-cycle}
+  X_r \;\longleftrightarrow\; L_{r+(3,0)} \;\longleftrightarrow\; Z_{r+(3,3)} \;\longleftrightarrow\; R_{r+(0,3)} \;\longleftrightarrow\; X_r.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) follows immediately from $|p_{A^{(1)}}| = |p_{B^{(1)}}| = 2$ and $|p_{A^{(2)}}| = |p_{B^{(2)}}| = 1$ with disjoint supports. For~(2), in Layer~$2$ the check $X_r$ connects solely to $L_{r+(3,0)}$ (via $A^{(2)} = x^3$) and $R_{r+(0,3)}$ (via $B^{(2)} = y^3$). Dually, any $Z$-check $Z_c$ connects solely to $L_{c-(0,3)}$ (via $B^{(2)\top} = y^{-3}$) and $R_{c-(3,0)}$ (via $A^{(2)\top} = x^{-3}$). Since $(0, 3) + (0, 3) = (0, 0)$ in $\ZZ_{12} \times \ZZ_6$, setting $c = r + (3, 3)$ yields $c - (0, 3) = r + (3, 0)$ and $c - (3, 0) = r + (0, 3)$, closing the alternating walk~\eqref{eq:layer2-cycle} into a $4$-cycle. Because the translations $r \mapsto r + (3, 0)$, $r \mapsto r + (3, 3)$, and $r \mapsto r + (0, 3)$ are bijections of $\ZZ_{12} \times \ZZ_6$ and the four vertex sets ($X$-checks, $L$-qubits, $Z$-checks, $R$-qubits) are pairwise disjoint, the $72$ $4$-cycles partition all $288$ vertices of the Tanner graph.
+\end{proof}
+
+\noindent (Planarity of Layer~$1$ is taken from~\cite[\S4, Lemma~2]{Bravyi2024} and not re-proved here.) Figure~\ref{fig:bb-arch} illustrates both the universal BB chain complex with its dualities $\mathcal{D}, \Sigma$ and a Layer-$2$ $4$-cycle of the Gross code.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.93, transform shape,
+  font=\scriptsize\sffamily,
+  blk/.style={draw=NavyDark, fill=white, rounded corners=1.5pt, minimum width=1.65cm, minimum height=0.84cm, align=center, inner sep=4pt, line width=0.65pt},
+  chk/.style={draw=NavyMid, fill=NavyTint!65!white, rounded corners=1.5pt, minimum width=1.42cm, minimum height=0.72cm, align=center, inner sep=3.5pt, line width=0.65pt},
+  qbt/.style={draw=NavyDark, fill=white, circle, minimum size=0.96cm, align=center, inner sep=1pt, line width=0.65pt},
+  arr/.style={-{Stealth[length=4.5pt]}, thick, color=NavyDark},
+  darr/.style={{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, dashed, color=NavyMid}
+]
+  \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.75, 1.55) {(a) Bivariate Bicycle CSS Complex \& Dualities};
+  \node[blk] (C2) at (0, 0) {$C_2 = \FF_2^N$\\{\tiny $X$-checks}};
+  \node[blk, minimum width=2.00cm] (C1) at (3.75, 0) {$C_1 = L \oplus R$\\{\tiny $n = 2N$ qubits}};
+  \node[blk] (C0) at (7.50, 0) {$C_0 = \FF_2^N$\\{\tiny $Z$-checks}};
+
+  \draw[arr] (C2.east) -- node[above=2pt, font=\tiny, color=NavyDark] {$\partial_2 = [A \mid B]^\top$} (C1.west);
+  \draw[arr] (C1.east) -- node[above=2pt, font=\tiny, color=NavyDark] {$\partial_1 = [B^\top \mid A^\top]$} (C0.west);
+
+  \draw[darr] (C2.south) .. controls (1.9, -1.25) and (5.6, -1.25) .. (C0.south)
+    node[midway, below=1pt, font=\tiny, color=NavyMid] {$\mathcal{D}\colon (b,e) \mapsto (\neg b, -e)$ ($X \leftrightarrow Z$ duality, $d_X = d_Z$)};
+  \draw[darr, color=SlateText] ([xshift=-0.58cm]C1.north) .. controls (3.17, 0.98) and (4.33, 0.98) .. ([xshift=0.58cm]C1.north)
+    node[midway, above=1pt, font=\tiny, color=SlateText] {$\Sigma\colon L \leftrightarrow R$ swap};
+
+  \draw[dashed, color=SlateRule, line width=0.6pt] (8.65, 1.75) -- (8.65, -1.80);
+
+  \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (12.15, 1.55) {(b) Gross $[[144,12,12]]$ Layer-$2$ $4$-Cycle};
+  \node[chk] (Xr) at (10.35, 0.50) {$X_r$\\{\tiny deg $2$}};
+  \node[qbt] (L1) at (13.95, 0.50) {$L_{r+(3,0)}$};
+  \node[chk] (Zr) at (13.95, -1.20) {$Z_{r+(3,3)}$\\{\tiny deg $2$}};
+  \node[qbt] (R1) at (10.35, -1.20) {$R_{r+(0,3)}$};
+
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark] (Xr.east) -- node[above=1pt, font=\tiny, color=SlateText] {$A^{(2)} = x^3$} (L1.west);
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark] (L1.south) -- node[right=1pt, font=\tiny, color=SlateText] {$B^{(2)\top} = y^{-3}$} (Zr.north);
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark] (Zr.west) -- node[below=1pt, font=\tiny, color=SlateText] {$A^{(2)\top} = x^{-3}$} (R1.east);
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark] (R1.north) -- node[left=1pt, font=\tiny, color=SlateText] {$B^{(2)} = y^3$} (Xr.south);
+
+  \node[font=\tiny\sffamily, color=SlateText, align=center] at (12.15, -0.35) {$(0,3)+(0,3)=(0,0)$\\in $\ZZ_{12}\times\ZZ_6$\\($72$ disjoint $4$-cycles)};
+\end{tikzpicture}
+\caption{(a)~Bivariate bicycle CSS chain complex on $G = \ZZ_\ell \times \ZZ_m$ with $X \leftrightarrow Z$ duality $\mathcal{D}$ and block-swap involution $\Sigma$. (b)~In the thickness-$2$ decomposition of the $[[144,12,12]]$ Gross code, Layer~$2$ partitions into $72$ vertex-disjoint $4$-cycles.}
+\label{fig:bb-arch}
+\end{figure}
+
+% ============================================================================
+% SECTION 4: EXACT F_2-RANK AND DIRECT-SUM KERNEL DECOMPOSITIONS
+% ============================================================================
+\section{Exact \texorpdfstring{$\FF_2$}{F2}-Rank, Metacheck Kernels, and Canonical Direct-Sum Decompositions}
+\label{sec:rank}
+
+Certifying the logical dimension $k = 2N - \rk_{\FF_2}(H_X) - \rk_{\FF_2}(H_Z)$ of a CSS code requires two complementary witnesses: linear independence of $r$ rows (giving $\rk_{\FF_2}(H_X) \ge r$) together with an explicit expansion of all $N$ rows in terms of those $r$ pivots (giving $\rk_{\FF_2}(H_X) \le r$), paired with $k$ symplectic logical pairs $(L_{X,i}, L_{Z,j})$ obeying
+\begin{equation}
+\label{eq:symplectic}
+H_Z L_X^\top \;=\; 0, \qquad H_X L_Z^\top \;=\; 0, \qquad L_X L_Z^\top \;=\; I_k \pmod 2.
+\end{equation}
+Because $\mathcal{D}$ maps $\row(H_X)$ isomorphically onto $\row(H_Z)$ (Theorem~\ref{thm:universal-bb}(2)), $\rk_{\FF_2}(H_X) = \rk_{\FF_2}(H_Z) = r$ holds automatically once $\rk_{\FF_2}(H_X) = r$ is certified, and $k = 2(N - r)$ equals twice the dimension $N - r$ of the metacheck space $\ker(H_X^\top)$ of linear dependencies among $X$-checks.
+
+\begin{theorem}[Biorthogonal Rank and Canonical RREF Direct-Sum Verification]
+\label{thm:rank-direct-sum}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Biorthogonal dual-basis reduction ($[[72,12,6]]$, $[[90,8,10]]$, $[[108,8,10]]$):} Suppose there exist $r$ pivot row indices $p_0, \dots, p_{r-1} \in \{0, \dots, N-1\}$, dual vectors $w_0, \dots, w_{r-1} \in \FF_2^{2N}$ satisfying the biorthogonality relation $\langle (H_X)_{p_i}, w_j\rangle_{\FF_2} = \delta_{i, j}$ for all $0 \le i, j < r$, and coefficient bitmasks $c_t \in \FF_2^r$ expressing
+  \[
+    (H_X)_t \;=\; \bigoplus_{i=0}^{r-1} (c_t)_i (H_X)_{p_i} \qquad (\forall\, 0 \le t < N).
+  \]
+  Then the linear map $\alpha \mapsto \bigoplus_{i=0}^{r-1} \alpha_i (H_X)_{p_i}$ is an $\FF_2$-isomorphism $\FF_2^r \xrightarrow{\sim} \row(H_X)$, proving $\rk_{\FF_2}(H_X) = \rk_{\FF_2}(H_Z) = r$ and $2N - 2r = k$. Evaluating these explicit witnesses establishes:
+  \begin{itemize}
+    \item for $[[72,12,6]]$: $r = 30$ and $12$ independent symplectic pairs satisfying~\eqref{eq:symplectic} (giving $k \ge 12$ alongside the exact rank identity $72 - 30 - 30 = 12$; full direct-sum completeness $k \le 12$ is not separately certified in that module);
+    \item for $[[90,8,10]]$ ($r = 41$, $41^2 = 1{,}681$ dual inner products) and $[[108,8,10]]$ ($r = 50$, $50^2 = 2{,}500$ dual inner products): exact unique direct-sum kernel decompositions establishing $k = 8$.
+  \end{itemize}
+  \item \emph{RREF and canonical direct-sum decomposition ($[[144,12,12]]$, $[[288,12,18]]$, $[[360,12,24]]$):} For each tuple $(n, N, r, k) \in \{(144, 72, 66, 12),\, (288, 144, 138, 12),\, (360, 180, 174, 12)\}$, explicit reduced row echelon bases $R_X, R_Z \in \FF_2^{r \times n}$ ($r = N - 6$ rows each) with pivot sets $P_X, P_Z$ of size $r$ and $12$ logical pivot columns $F_X$ ($P_X \cap F_X = \emptyset$, with the complementary $r$ columns carrying full rank in $R_Z$) establish:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item $v \in \row(H_X)$ if and only if there exists a unique $c \in \FF_2^r$ with $v = \bigoplus_{i=0}^{r-1} c_i R_{X,i}$, and dually for $\row(H_Z)$ and $R_Z$;
+    \item six linearly independent metacheck vectors span $\ker(H_X^\top)$ and $\ker(H_Z^\top)$ ($\dim \ker(H_X^\top) = \dim \ker(H_Z^\top) = 6$);
+    \item every $v \in \ker(H_Z)$ and every $u \in \ker(H_X)$ admit unique direct-sum decompositions
+    \begin{align}
+      \ker(H_Z) &= \row(H_X) \oplus \operatorname{span}_{\FF_2}\bigl(L_X^{\mathrm{std}}\bigr), \label{eq:direct-sum-x}\\
+      \ker(H_X) &= \row(H_Z) \oplus \operatorname{span}_{\FF_2}\bigl(L_Z^{\mathrm{std}}\bigr), \label{eq:direct-sum-z}
+    \end{align}
+    proving exact logical dimension $k = n - 2r = 12$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), suppose $\bigoplus_{i=0}^{r-1} \alpha_i (H_X)_{p_i} = 0$ for some $\alpha \in \FF_2^r$. Pairing both sides with the dual vector $w_j$ yields
+\[
+  0 \;=\; \left\langle \bigoplus_{i=0}^{r-1} \alpha_i (H_X)_{p_i},\, w_j \right\rangle_{\FF_2}
+  \;=\; \bigoplus_{i=0}^{r-1} \alpha_i \delta_{i, j} \;=\; \alpha_j
+\]
+for every $0 \le j < r$, proving injectivity. Surjectivity onto $\row(H_X)$ is immediate from the explicit expansion $(H_X)_t = \bigoplus_{i=0}^{r-1} (c_t)_i (H_X)_{p_i}$ for all $t < N$. Hence $\rk_{\FF_2}(H_X) = r$, and $\mathcal{D}$-duality gives $\rk_{\FF_2}(H_Z) = r$. Likewise, if a linear combination $\bigoplus_{j=0}^{k-1} \beta_j L_{X, j}$ lies in $\row(H_X)$, pairing against $L_{Z, m} \in \ker(H_X)$ using~\eqref{eq:symplectic} gives $0 = \bigoplus_{j=0}^{k-1} \beta_j \delta_{j, m} = \beta_m$, proving linear independence of $L_{X, 0}, \dots, L_{X, k-1}$ modulo $\row(H_X)$ and thus $k \ge 2N - 2r$ (and equality once direct-sum completeness is verified).
+
+For~(2), verify first that every row of $R_X$ lies in $\row(H_X)$ (via an explicit $r \times N$ combination matrix), that every row of $H_X$ is an explicit $\FF_2$-linear combination of rows of $R_X$, and that $R_{X, i}(P_{X, j}) = \delta_{i, j}$ for all $0 \le i, j < r$. Then any $v \in \row(H_X)$ is uniquely recovered as $v = \bigoplus_{i=0}^{r-1} v(P_{X, i}) R_{X, i}$, proving~(i) and $\rk_{\FF_2}(H_X) = r = N - 6$, hence $\dim\ker(H_X^\top) = 6$, which is spanned by six explicit linearly independent metacheck vectors, proving~(ii).
+
+For~(iii), the canonical logical basis $L_X^{\mathrm{std}} = (L_{X,0}^{\mathrm{std}}, \dots, L_{X,11}^{\mathrm{std}}) \subset \ker(H_Z)$ is chosen in reduced echelon form relative to $P_X$ and $F_X$: each $R_{X, i}$ has a unique $1$ on $P_X$ at $P_{X, i}$ and vanishes identically on $F_X$, whereas each $L_{X, j}^{\mathrm{std}}$ vanishes identically on $P_X$ and has a unique $1$ on $F_X$ at $F_{X, j}$. Given any $v \in \ker(H_Z)$, define $c_i := v(P_{X, i})$ ($0 \le i < r$) and $a_j := v(F_{X, j})$ ($0 \le j < 12$), and form the residual
+\[
+  w \;:=\; v \;\oplus\; \bigoplus_{i=0}^{r-1} c_i R_{X, i} \;\oplus\; \bigoplus_{j=0}^{11} a_j L_{X, j}^{\mathrm{std}} \;\in\; \ker(H_Z).
+\]
+By construction, $w$ vanishes identically on all $r + 12$ coordinates of $P_X \cup F_X$. The complementary $r$ columns $\{0, \dots, n-1\} \setminus (P_X \cup F_X)$ form a full-rank $r \times r$ pivot submatrix of $R_Z$ (checked row-by-row over $\FF_2$ in upper-triangular or identity form), so $H_Z w = 0$ (equivalently $R_Z w = 0$) forces $w = 0$. Uniqueness of $(c, a)$ follows immediately by evaluating any representation $v = \bigoplus_i c_i R_{X, i} \oplus \bigoplus_j a_j L_{X, j}^{\mathrm{std}}$ on $P_X$ and $F_X$. This proves~\eqref{eq:direct-sum-x}, and applying $\mathcal{D}$ (or the dual RREF basis $R_Z, L_Z^{\mathrm{std}}$) proves~\eqref{eq:direct-sum-z}.
+\end{proof}
+
+\begin{corollary}[$O(k)$-Bit Stabilizer Membership Test]
+\label{cor:stab-test}
+For each of $[[144,12,12]]$, $[[288,12,18]]$, and $[[360,12,24]]$, a vector $v \in \ker(H_Z)$ belongs to the stabilizer group $\row(H_X)$ if and only if its $12$-bit restriction $v|_{F_X} \in \FF_2^{12}$ vanishes identically.
+\end{corollary}
+
+\begin{proof}
+In the unique decomposition $v = \bigoplus_{i=0}^{r-1} c_i R_{X, i} \oplus \bigoplus_{j=0}^{11} a_j L_{X, j}^{\mathrm{std}}$ of~\eqref{eq:direct-sum-x}, we have $a_j = v(F_{X, j})$ for every $0 \le j < 12$, so $v \in \row(H_X) \iff a = 0 \iff v|_{F_X} = 0$.
+\end{proof}
+
+Corollary~\ref{cor:stab-test} turns stabilizer-equivalence testing inside degenerate branch-and-bound leaves and error-correction proofs from an $O(r n)$ Gaussian elimination into $12$ single-bit coordinate lookups.
+
+% ============================================================================
+% SECTION 5: ALGEBRAIC REFUTATION TREES FROM [[72,12,6]] TO [[288,12,18]]
+% ============================================================================
+\section{Algebraic Refutation Trees from \texorpdfstring{$[[72,12,6]]$}{[[72,12,6]]} to \texorpdfstring{$[[288,12,18]]$}{[[288,12,18]]}}
+\label{sec:refutation}
+
+By Theorem~\ref{thm:universal-bb}(2), proving $d_X = d_Z \ge d$ reduces to proving that no nontrivial $X$-logical operator $v \in \ker(H_Z) \setminus \row(H_X)$ has Hamming weight $1 \le \wt(v) \le d - 1$. Across the six benchmark BB codes, the raw search space $\mathcal{N}(n, d) = \sum_{w=1}^{d-1}\binom{n}{w}$ grows by roughly four to eleven orders of magnitude at each step (Table~\ref{tab:compression}). Four progressive algebraic pruning mechanisms compress the first five instances into compact, self-contained refutation trees whose soundness relies solely on elementary $\FF_2$ linear algebra, pigeonhole arguments, and integer Farkas duality.
+
+\begin{table}[htbp]
+\centering
+\caption{Algebraic pruning mechanisms, verified refutation sizes, and compression factors over $\sum_{w=1}^{d-1}\binom{n}{w}$ across the first six bivariate bicycle benchmark codes.}
+\label{tab:compression}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}L{1.90cm}L{7.95cm}L{3.25cm}R{2.15cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Code & Algebraic Pruning Mechanism & Refutation Size & Compression \\
+\midrule
+$[[72,12,6]]$ & Translation pinning ($L$ / pure-$R$) and syndrome popcount cutoff $\pop(s) \le 3w_{\mathrm{rem}}$ & $200$ BnB nodes & $7.54\times 10^4\times$ \\
+$[[90,8,10]]$ & Incremental popcount, MRV check-choice streams, $5$-way root split, weight-$\le 9$ check & $4{,}873$ stream tokens & $1.63\times 10^8\times$ \\
+$[[108,8,10]]$ & Incremental popcount, MRV check-choice streams, $5$-way root split, weight-$\le 9$ check & $4{,}251$ stream tokens & $1.01\times 10^9\times$ \\
+$[[144,12,12]]$ & Even-weight parity, coset-minimal overlap $\le 3$, $\ZZ_{12}$ cyclic gap, $D$-packing leaves & $928$ tree nodes & $1.097\times 10^{13}\times$ \\
+$[[288,12,18]]$ & Block-swap balancing ($\wt_L \le 8$), two-row triggers, bit-plane Farkas duals ($16$ shards) & $94{,}619$ tree nodes & $1.263\times 10^{22}\times$ \\
+\midrule
+$[[360,12,24]]$ & Exact algebra, $d\le 24$, $\min\wt(\ker B^\top \setminus \{0\})=30$, multi-slice gaps, $87$-orbit, LRAT+XOR & Ext.\ BnB $25.94\mathrm{M}$ nodes; $d=24$ in~\cite{Jain2026} & $4.87\times 10^{28}\times$ (ext.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Syndrome-Weight Branch-and-Bound for \texorpdfstring{$[[72,12,6]]$}{[[72,12,6]]}}
+\label{subsec:bnb-72}
+
+For $[[72,12,6]]$ ($\ell = m = 6$, $N = 36$, $n = 72$, $A = x^3 + y + y^2$, $B = y^3 + x + x^2$), the distance $d = 6$ equals the check weight $w_c = 6$, so no nonzero stabilizer has weight $\le 5$. To refute all nonzero $v \in \ker(H_Z)$ of weight $\le 5$, define a partial search state as a $4$-tuple $(O, F, s, w_{\mathrm{rem}})$, where $O \subseteq \{0, \dots, n-1\}$ is the set of selected active qubits, $F \subseteq \{0, \dots, n-1\} \setminus O$ is the set of unforbidden qubits, $s = H_Z \mathbf{1}_O \in \FF_2^N$ is the current $Z$-syndrome, and $w_{\mathrm{rem}} \in \NN$ is the remaining weight budget. A vector $v \in \ker(H_Z)$ is a \emph{valid completion} of $(O, F, s, w_{\mathrm{rem}})$ if $O \subseteq \supp(v) \subseteq O \cup F$ and $|\supp(v) \setminus O| \le w_{\mathrm{rem}}$.
+
+\begin{lemma}[Popcount Cutoff and Lowest-Active-Check Branching Soundness]
+\label{lem:popcount-sound}
+Let $(O, F, s, w_{\mathrm{rem}})$ be a search state for a BB code with qubit degree $w_q = 3$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $\pop(s) > 3 w_{\mathrm{rem}}$, then $(O, F, s, w_{\mathrm{rem}})$ admits no valid completion in $\ker(H_Z)$.
+  \item If $s \neq 0$, let $r^* \in \{0, \dots, N-1\}$ be any active $Z$-check ($s_{r^*} = 1$), and let $q_1, \dots, q_t$ be the unforbidden qubits in $F \cap N_Z(r^*)$ incident to check $r^*$. Then every valid completion $v$ of $(O, F, s, w_{\mathrm{rem}})$ is a valid completion of at least one child state
+  \[
+    \Bigl(O \cup \{q_j\},\; F \setminus \{q_1, \dots, q_j\},\; s \oplus (H_Z)_{\cdot, q_j},\; w_{\mathrm{rem}} - 1\Bigr)
+    \qquad (1 \le j \le t).
+  \]
+  In particular, if $t = 0$ or $w_{\mathrm{rem}} = 0$, no valid completion exists.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), if $v \in \ker(H_Z)$ is a valid completion, set $E := \supp(v) \setminus O \subseteq F$, so $|E| \le w_{\mathrm{rem}}$. By linearity over $\FF_2$, $H_Z \mathbf{1}_E = H_Z \mathbf{1}_O \oplus H_Z v = s$. Since every column of $H_Z$ has exact weight $3$, the triangle inequality for Hamming weight yields
+\[
+  \pop(s) \;=\; \wt\Bigl(\bigoplus_{q \in E} (H_Z)_{\cdot, q}\Bigr) \;\le\; \sum_{q \in E} \wt\bigl((H_Z)_{\cdot, q}\bigr) \;=\; 3|E| \;\le\; 3 w_{\mathrm{rem}},
+\]
+contradicting $\pop(s) > 3 w_{\mathrm{rem}}$.
+
+For~(b), any valid completion $v$ satisfies $(H_Z \mathbf{1}_E)_{r^*} = s_{r^*} = 1$, so $E \cap N_Z(r^*) \neq \emptyset$. Because $E \subseteq F$, the intersection $E \cap \{q_1, \dots, q_t\}$ is nonempty; letting $j \in \{1, \dots, t\}$ be the smallest index with $q_j \in E$, we have $q_j \in \supp(v)$, $\{q_1, \dots, q_{j-1}\} \cap \supp(v) = \emptyset$, and $|E \setminus \{q_j\}| = |E| - 1 \le w_{\mathrm{rem}} - 1$. Thus $v$ is a valid completion of the $j$-th child state, and these $t$ child subspaces are pairwise disjoint.
+\end{proof}
+
+By block-diagonal translation equivariance (Section~\ref{sec:bb-algebra}), any nonzero $v \in \ker(H_Z)$ of weight $\le 5$ can be translated either to a vector with qubit $0 \in L$ active (Case~L: $O = \{0\}$, $F = \{1, \dots, 71\}$, $w_{\mathrm{rem}} = 4$) or, if $v|_L = 0$, to a pure-$R$ vector with qubit $36 \in R$ active and $L$ forbidden (Case~R: $O = \{36\}$, $F = \{37, \dots, 71\}$, $w_{\mathrm{rem}} = 4$). Executing the sound branch-and-bound checker of Lemma~\ref{lem:popcount-sound} (selecting the lowest active check $r^* = \min\{r : s_r = 1\}$ at every internal node) refutes Case~L in $181$ nodes and Case~R in $19$ nodes, for $200$ total nodes---a $7.54 \times 10^4\times$ compression over $\sum_{w=1}^5 \binom{72}{w} = 1.508 \times 10^7$---proving that $\ker(H_Z)$ contains no nonzero vector of weight $\le 5$. Combined with the weight-$6$ witness in Table~\ref{tab:witnesses}, this proves $d_X = d_Z = 6$ for $[[72,12,6]]$.
+
+\subsection{Check-Branching Streams for \texorpdfstring{$[[90,8,10]]$}{[[90,8,10]]} and \texorpdfstring{$[[108,8,10]]$}{[[108,8,10]]}}
+\label{subsec:streams-90-108}
+
+At $d = 10$ on $[[90,8,10]]$ ($\ZZ_{15} \times \ZZ_3$, $A = x^9 + y + y^2$, $B = 1 + x^2 + x^7$) and $[[108,8,10]]$ ($\ZZ_9 \times \ZZ_6$, $A = x^3 + y + y^2$, $B = y^3 + x + x^2$), the naive search space reaches $7.92 \times 10^{11}$ and $4.29 \times 10^{12}$, and weight-$6$ $X$-check stabilizers sit inside $\ker(H_Z)$ below $d = 10$. Four refinements compress these proofs by $10^8\times$--$10^9\times$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Incremental syndrome popcount:} each state caches $(s, p)$ with $p = \pop(s)$ and updates $p$ in three bit tests per column flip, avoiding $O(N)$ popcount scans.
+  \item \emph{Minimum-remaining-values (MRV) check-choice streams:} rather than branching blindly on $\min\{r : s_r = 1\}$, an offline search selects at each node an active check $r$ minimizing the branching factor $|F \cap N_Z(r)|$ and records the sequence of chosen check indices into a flat natural-number stream $\pi = (r_1, r_2, \dots, r_M) \in \NN^*$. The verifier never trusts the search heuristic: before branching on $r_i$, it checks $s_{r_i} = 1$ explicitly.
+  \item \emph{Parameterized zero-syndrome leaf handlers:} when $s = 0$ is reached (meaning $O \in \ker(H_Z)$), the verifier invokes a leaf predicate $\Phi(O)$. For weight $\le 5$ (and for pure-$R$ vectors of weight $\le 9$), $\Phi(O) = \mathrm{false}$ (no nonempty zero-syndrome set is permitted). For general weight $\le 9$, $\Phi(O)$ checks whether $\mathbf{1}_O$ equals a single $X$-check row $(H_X)_{r_0}$.
+  \item \emph{Five-way root split:} after pinning qubit $0 \in L$, the initial syndrome $s_0 = (H_Z)_{\cdot, 0}$ has weight $3$; selecting a fixed active root check ($r_0 = 0$ for $[[90,8,10]]$, $r_0 = 3$ for $[[108,8,10]]$) splits the root across its five remaining incident qubits, reducing each left-block child subproblem to remaining budget $w_{\mathrm{rem}} = 7$.
+\end{enumerate}
+
+\begin{lemma}[Soundness of MRV Check-Choice Stream Verification]
+\label{lem:stream-sound}
+Suppose the stream interpreter accepts a state $(O, F, s, w_{\mathrm{rem}})$ and stream $\pi$ under leaf predicate $\Phi$ (checking $p = \pop(s) > 3 w_{\mathrm{rem}}$ at popcount cutoffs, $\Phi(O)$ whenever $s = 0$, and $s_r = 1$ before recursively consuming the remaining stream across the child states of check $r$). Then every valid completion $v \in \ker(H_Z)$ of $(O, F, s, w_{\mathrm{rem}})$ either satisfies $\Phi(O)$ with $\supp(v) = O$ (if $s = 0$) or satisfies $\Phi(\supp(v))$ at a zero-syndrome descendant.
+\end{lemma}
+
+\begin{proof}
+We argue by structural induction on the stream length $|\pi|$ and remaining budget $w_{\mathrm{rem}}$. If $p > 3 w_{\mathrm{rem}}$, Lemma~\ref{lem:popcount-sound}(a) rules out all valid completions. If $s = 0$ and the leaf handler accepts $\Phi(O)$, then any valid completion with $E = \supp(v) \setminus O = \emptyset$ has $\supp(v) = O$ and obeys $\Phi(O)$; notice that any completion with $E \neq \emptyset$ would be a nonempty element $E \in \ker(H_Z)$ of weight $1 \le |E| \le w_{\mathrm{rem}}$ disjoint from $O$. In our invocation for weight $\le 9$, every leaf $O$ with $s = 0$ has $|O| = 6$ (a single $X$-check row), leaving $w_{\mathrm{rem}} \le 3$; since the separate weight-$\le 5$ check already proved that no nonempty vector in $\ker(H_Z)$ has weight $\le 5$, no nonempty $E \subseteq F$ with $|E| \le 3$ can satisfy $H_Z \mathbf{1}_E = 0$, forcing $E = \emptyset$ and $\supp(v) = O$. Finally, at a branch node consuming check $r$ from $\pi$, the verifier checks $s_r = 1$, so Lemma~\ref{lem:popcount-sound}(b) guarantees that every valid completion extends one of the child states with strictly smaller remaining budget $w_{\mathrm{rem}} - 1$, closing the induction.
+\end{proof}
+
+Evaluating the eight stream components summarized in Table~\ref{tab:streams} ($4{,}873$ tokens for $[[90,8,10]]$, $4{,}251$ tokens for $[[108,8,10]]$) establishes the exact weight-$\le 9$ stabilizer characterization for both codes: every nonzero $v \in \ker(H_Z)$ has $\wt(v) \ge 6$, and every nonzero $v \in \ker(H_Z)$ with $\wt(v) \le 9$ equals a single $X$-check row $(H_X)_{r_0} \in \row(H_X)$. In particular, $\ker(H_Z) \setminus \row(H_X)$ contains no vector of weight $\le 9$, proving $d_X = d_Z = 10$ for both $[[90,8,10]]$ and $[[108,8,10]]$.
+
+\begin{table}[htbp]
+\centering
+\caption{Check-choice stream breakdown for $[[90,8,10]]$ ($994+991+952+919+924 = 4{,}780$ left-child tokens) and $[[108,8,10]]$ ($846+859+792+852+809 = 4{,}158$ left-child tokens).}
+\label{tab:streams}
+\renewcommand{\arraystretch}{1.08}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}L{3.7cm}C{1.2cm}L{2.7cm}L{3.4cm}R{1.6cm}R{1.6cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Stream Component & $w_{\mathrm{rem}}$ & Leaf Handler & Root Constraint & Tokens ($[[90]]$) & Tokens ($[[108]]$) \\
+\midrule
+Weight $\le 5$, Left block & $4$ & Empty (none allowed) & Pin $0 \in L$ & $33$ & $31$ \\
+Weight $\le 5$, Right block & $4$ & Empty (none allowed) & Pin $0 \in R$, $L$ forbidden & $10$ & $8$ \\
+Weight $\le 9$, Right block & $8$ & Empty (none allowed) & Pin $0 \in R$, $L$ forbidden & $50$ & $54$ \\
+Weight $\le 9$, Left children $0$--$4$ & $7$ & Single $X$-check row & $5$-way split ($r_0 = 0$ / $3$) & $4{,}780$ & $4{,}158$ \\
+\midrule
+Total Proof Stream & -- & $8$ independent checks & $1.63\times 10^8\times$ / $1.01\times 10^9\times$ & $4{,}873$ & $4{,}251$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coset-Minimal \texorpdfstring{$D$}{D}-Packing Trees for \texorpdfstring{$[[144,12,12]]$}{[[144,12,12]]}}
+\label{subsec:dpack-144}
+
+At $d = 12$ on the $[[144,12,12]]$ Gross code ($\ell = 12, m = 6$, $N = 72$, $n = 144$), Proposition~\ref{prop:pair-overlap} shows that $432$ overlapping check pairs produce weight-$10$ stabilizers inside $\ker(H_Z)$, so a single-row leaf handler no longer suffices, while the naive search space reaches $\sum_{w=1}^{11}\binom{144}{w} = 1.018 \times 10^{16}$. Four algebraic reductions eliminate all non-minimal coset representatives and compress the refutation to $928$ tree nodes.
+
+\begin{lemma}[{Even-Weight Coset-Minimal Normalization on $[[144,12,12]]$}]
+\label{lem:coset-144}
+If $\ker(H_Z) \setminus \row(H_X)$ contains any vector of weight at most $11$, then there exists $u \in \ker(H_Z) \setminus \row(H_X)$ satisfying:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\wt(u) \le 10$ (even weight);
+  \item $\ov(u, (H_X)_r) \le 3$ for every $X$-check row $r \in \{0, \dots, 71\}$;
+  \item either \textup{(Case~L)} $u(0) = 1$ and $u(q) = 0$ for all $q \in \{66, \dots, 71\}$ (the $x = 11$ slice of $L$), or \textup{(Case~R)} $u|_L = 0$, $u(72) = 1$, and $u(q) = 0$ for all $q \in \{138, \dots, 143\}$ (the $x = 11$ slice of $R$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $v \in \ker(H_Z) \setminus \row(H_X)$ have minimum Hamming weight among all elements of its homology coset $v \oplus \row(H_X)$ with $\wt(v) \le 11$. By Theorem~\ref{thm:universal-bb}(3), $\wt(v)$ is even, so $\wt(v) \le 10$; this single parity step alone eliminates $\binom{144}{11} = 9.349 \times 10^{15}$ vectors, or $91.9\%$ of the naive search space. For any $X$-check row $(H_X)_r$ of weight $6$,
+\[
+  \wt\bigl(v \oplus (H_X)_r\bigr) \;=\; \wt(v) + 6 - 2\ov\bigl(v, (H_X)_r\bigr).
+\]
+If $\ov(v, (H_X)_r) \ge 4$, then $\wt(v \oplus (H_X)_r) \le \wt(v) - 2 < \wt(v)$ while $v \oplus (H_X)_r \in v \oplus \row(H_X)$, contradicting coset minimality (equivalently, strong induction on $\wt(v)$ terminates at a representative satisfying $\ov(v, (H_X)_r) \le 3$ for all $r$). Notice that every single weight-$6$ check row has overlap $6 \ge 4$ with itself and every weight-$10$ check pair $(H_X)_{r_1} \oplus (H_X)_{r_2}$ has overlap $5 \ge 4$ with $(H_X)_{r_1}$, so no single-row or two-row stabilizer survives this condition.
+
+Finally, partition block $L = \{0\} \times (\ZZ_{12} \times \ZZ_6)$ into $12$ cyclic $x$-slices $S_a^L := \{(L, (a, b)) : b \in \ZZ_6\}$ of $6$ qubits each ($0 \le a < 12$). If $v|_L \neq 0$, then since $\wt_L(v) \le \wt(v) \le 10 < 12$, the pigeonhole principle guarantees at least two empty $x$-slices in $L$. Walking backward modulo~$12$ from any occupied $x$-slice finds an occupied slice $a_0$ whose predecessor $(a_0 - 1 \bmod 12)$ is empty. Picking any active qubit $(L, (a_0, b_0)) \in \supp(v)$ and applying the block-diagonal translation $u := T_{(-a_0, -b_0)} v$ preserves $\ker(H_Z) \setminus \row(H_X)$, Hamming weight, and overlap-$\le 3$ minimality, pins $u(0) = u(L, (0,0)) = 1$, and moves the empty slice $(a_0 - 1 \bmod 12)$ to $x = 11$, i.e.\ $\{66, \dots, 71\}$ (Case~L). If instead $v|_L = 0$, then $v|_R \neq 0$ with $\wt_R(v) \le 10 < 12$, and the identical cyclic translation on $R$ preserves $u|_L = 0$, pins $u(72) = u(R, (0,0)) = 1$, and forbids $\{138, \dots, 143\}$ (Case~R).
+\end{proof}
+
+Two active pruning rules exploit Lemma~\ref{lem:coset-144} inside a sound refutation tree:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Coset-trigger propagation:} whenever selecting a qubit $q$ raises the overlap $|O \cap \supp((H_X)_r)|$ of an incident $X$-check $(H_X)_r$ to $3$, condition~(2) of Lemma~\ref{lem:coset-144} forbids all three remaining neighbors of $(H_X)_r$ from $F$ immediately, since selecting any fourth qubit in $\supp((H_X)_r)$ would violate $\ov(u, (H_X)_r) \le 3$.
+  \item \emph{$D$-packing leaves:} generalizing the $w_q = 3$ global popcount bound, a $D$-packing leaf ($D \in \{1, 2, 3\}$) supplies an explicit duplicate-free list $C$ of active $Z$-checks ($s_c = 1$ for all $c \in C$) whose incidence multiplicity on unforbidden qubits is at most $D$.
+\end{enumerate}
+
+\begin{lemma}[Soundness of $D$-Packing Leaves]
+\label{lem:d-packing}
+At any search state $(O, F, s, w_{\mathrm{rem}})$, let $C \subseteq \{c : s_c = 1\}$ be a duplicate-free list of active $Z$-checks and let $D \in \{1, 2, 3\}$. If every unforbidden qubit $q \in F$ satisfies $|\{c \in C : q \in N_Z(c)\}| \le D$ and $|C| > D w_{\mathrm{rem}}$, then $(O, F, s, w_{\mathrm{rem}})$ admits no valid completion in $\ker(H_Z)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $v \in \ker(H_Z)$ is a valid completion with $E = \supp(v) \setminus O \subseteq F$ and $|E| \le w_{\mathrm{rem}}$. Because $s_c = 1$ for every $c \in C$, the completion $E$ must intersect $N_Z(c)$ in at least one qubit for every $c \in C$. Double-counting incidences between $C$ and $E$ gives
+\[
+  |C| \;\le\; \sum_{c \in C} |E \cap N_Z(c)| \;=\; \sum_{q \in E} \bigl|\{c \in C : q \in N_Z(c)\}\bigr| \;\le\; D |E| \;\le\; D w_{\mathrm{rem}},
+\]
+contradicting $|C| > D w_{\mathrm{rem}}$.
+\end{proof}
+
+Notice that $D = 1$ corresponds to an independent (vertex-disjoint on $F$) packing of active $Z$-checks whose size exceeds $w_{\mathrm{rem}}$, tightening the uniform $D = 3$ popcount bound by up to a factor of~$3$. Evaluating the explicit coset-minimal $D$-packing trees refutes Case~L in $862$ nodes ($196$ branches $+ 666$ leaves) and Case~R in $66$ nodes ($34$ branches $+ 32$ leaves), totaling $928$ nodes. This achieves a $1.097 \times 10^{13}\times$ compression over $\sum_{w=1}^{11}\binom{144}{w} = 1.018 \times 10^{16}$ ($8.31 \times 10^{11}\times$ over the $7.712 \times 10^{14}$ even-weight vectors of weight $\le 10$) and proves $d_X = d_Z = 12$ for the $[[144,12,12]]$ Gross code.
+
+\subsection{Block-Swap Balancing and Integer Farkas Pruning for \texorpdfstring{$[[288,12,18]]$}{[[288,12,18]]}}
+\label{subsec:farkas-288}
+
+Scaling to the $[[288,12,18]]$ Two-Gross code ($\ell = m = 12$, $N = 144$, $n = 288$, $A = x^3 + y^2 + y^7$, $B = y^3 + x + x^2$) introduces three simultaneous obstacles:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item The naive search space explodes by eleven orders of magnitude to $\sum_{w=1}^{17}\binom{288}{w} = 1.195 \times 10^{27}$ (even after parity removes weight $17$, $\sum_{w \text{ even} \le 16}\binom{288}{w} = 7.027 \times 10^{25}$).
+  \item Since the maximum even weight $W = 16$ exceeds $\ell = 12$, the direct cyclic pigeonhole argument of Lemma~\ref{lem:coset-144} fails: a weight-$16$ vector can occupy all $12$ $x$-slices of $L$.
+  \item As noted after Proposition~\ref{prop:pair-overlap}, a coset representative of weight $\le 16$ can satisfy single-row overlap $\le 3$ while having overlap $6 > 5$ with one of the $864$ weight-$10$ two-row stabilizers $(H_X)_{r_1} \oplus (H_X)_{r_2}$.
+\end{enumerate}
+
+Two new algebraic ingredients resolve all three obstacles. First, we exclude pure single-block codewords of weight $\le 16$: exact branch-and-bound verification on $\ker(B^\top) \subseteq \FF_2^{144}$ proves that $\ker(B^\top)$ contains no nonzero vector of weight $\le 16$, and the involutive block-swap automorphism $\Sigma_{288}$ of Theorem~\ref{thm:universal-bb}(4) immediately transfers this exclusion to $\ker(A^\top)$. Consequently, every nonzero $v \in \ker(H_Z)$ of weight $\le 16$ has $\wt_L(v) \ge 1$ and $\wt_R(v) \ge 1$. Applying $\Sigma_{288}$ whenever $\wt_L(v) > \wt_R(v)$ preserves $\ker(H_Z) \setminus \row(H_X)$, weight, and full coset minimality while enforcing the block-balanced constraint
+\begin{equation}
+\label{eq:swap-balance}
+1 \;\le\; \wt_L(u) \;\le\; \lfloor 16/2 \rfloor \;=\; 8 \;<\; 12 \;=\; \ell.
+\end{equation}
+Inequality~\eqref{eq:swap-balance} both eliminates Case~R altogether and restores cyclic pigeonhole on $\ZZ_{12}$ with at least four empty $x$-slices to spare (Figure~\ref{fig:cyclic-gap}).
+
+Second, at leaves where unweighted $D$-packings are too loose, we generalize Lemma~\ref{lem:d-packing} to block-split integer Farkas-dual certificates~\cite{Farkas02} verified in parallel via bit-plane binary addition.
+
+\begin{proposition}[{Block-Swap Normalization and Integer Farkas-Dual Soundness for $[[288,12,18]]$}]
+\label{prop:swap-farkas}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Block-swap normalization:} If $\ker(H_Z) \setminus \row(H_X)$ contains any vector of weight at most $17$, then there exists a fully coset-minimal representative $w \in \ker(H_Z) \setminus \row(H_X)$ obeying $\wt(w) \le 16$, $\ov(w, (H_X)_r) \le 3$ for every single check $r$, $\ov(w, (H_X)_{r_1} \oplus (H_X)_{r_2}) \le 5$ for every overlapping weight-$10$ pair, $1 \le \wt_L(w) \le 8$, $w(0) = 1$ (leaving initial budgets $w_{\mathrm{rem}} = 15$, $w_{\mathrm{rem},L} = 7$, $w_{\mathrm{rem},R} = 15$), and $w(q) = 0$ for all $12$ qubits $q \in \{132, \dots, 143\}$ in the $x = 11$ slice of $L$.
+  \item \emph{Block-split integer Farkas-dual soundness:} At any bitmask state $(O, F, S, w_{\mathrm{rem}}, w_{\mathrm{rem},L}, w_{\mathrm{rem},R})$, let $\{(c, \lambda_c)\}$ be a duplicate-free list of active $Z$-checks $c \in S$ with positive integer multipliers $\lambda_c \in \ZZ_{>0}$ and integer block capacities $(\mathrm{cap}_L, \mathrm{cap}_R)$ satisfying
+  \begin{equation}
+  \label{eq:farkas-cap}
+  \sum_{\substack{(c, \lambda_c) \\ q \in N_Z(c)}} \lambda_c \;\le\; \mathrm{cap}_L \quad (\forall q \in F \cap L),
+  \qquad
+  \sum_{\substack{(c, \lambda_c) \\ q \in N_Z(c)}} \lambda_c \;\le\; \mathrm{cap}_R \quad (\forall q \in F \cap R).
+  \end{equation}
+  Then every valid completion $E \subseteq F$ with block weights $w_L = |E \cap L| \le w_{\mathrm{rem},L}$, $w_R = |E \cap R| \le w_{\mathrm{rem},R}$, and $w_L + w_R \le w_{\mathrm{rem}}$ satisfies
+  \begin{equation}
+  \label{eq:farkas-bound}
+  \sum_{(c, \lambda_c)} \lambda_c
+  \;\le\; \mathrm{cap}_L w_L + \mathrm{cap}_R w_R
+  \;\le\; \max_{\substack{0 \le a \le w_{\mathrm{rem},L},\; 0 \le b \le w_{\mathrm{rem},R} \\ a + b \le w_{\mathrm{rem}}}} \bigl(\mathrm{cap}_L a + \mathrm{cap}_R b\bigr).
+  \end{equation}
+  In particular, whenever $\sum \lambda_c$ strictly exceeds the right-hand maximum in~\eqref{eq:farkas-bound}, no valid completion exists.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), Theorem~\ref{thm:universal-bb}(3) reduces $\wt(v) \le 17$ to $\wt(v) \le 16$. Choosing $u$ of minimum Hamming weight in the finite coset $v \oplus \row(H_X)$ guarantees both $\ov(u, (H_X)_r) \le 3$ for every weight-$6$ check (since $\wt(u \oplus (H_X)_r) = \wt(u) + 6 - 2\ov \ge \wt(u)$) and $\ov(u, (H_X)_{r_1} \oplus (H_X)_{r_2}) \le 5$ for every weight-$10$ overlapping pair (since $\wt(u \oplus (H_X)_{r_1} \oplus (H_X)_{r_2}) = \wt(u) + 10 - 2\ov \ge \wt(u)$). Single-block kernel exclusion rules out $\wt_L(u) = 0$ and $\wt_R(u) = 0$. If $\wt_L(u) > \wt_R(u)$, replacing $u$ by $\Sigma_{288}(u)$ preserves $\ker(H_Z) \setminus \row(H_X)$, weight, and $k$-row coset minimality for all $k$ (Lemma~\ref{lem:sigma-lift}(c)) while enforcing $1 \le \wt_L(u) \le 8 < 12$. Hence at least four of the twelve $x$-slices of $L$ are empty. Selecting an occupied qubit $(x_0, y_0) \in L$ whose predecessor slice $(x_0 - 1 \bmod 12)$ is empty and translating by $T_{(-x_0, -y_0)}$ yields $w$ with $w(0) = 1$, remaining budgets $(w_{\mathrm{rem}}, w_{\mathrm{rem},L}, w_{\mathrm{rem},R}) = (15, 7, 15)$, and $w$ identically zero on the $x = 11$ slice $\{132, \dots, 143\}$.
+
+For~(b), any valid completion $E \subseteq F$ satisfies $H_Z \mathbf{1}_E = S$, so every active check $c \in S$ satisfies $\sum_{q \in E \cap N_Z(c)} 1 \ge 1$. Multiplying by $\lambda_c > 0$, summing over the list, exchanging the finite double sum, and applying~\eqref{eq:farkas-cap} yields
+\begin{align*}
+  \sum_{(c, \lambda_c)} \lambda_c
+  &\;\le\; \sum_{(c, \lambda_c)} \sum_{q \in E \cap N_Z(c)} \lambda_c
+   \;=\; \sum_{q \in E \cap L} \sum_{\substack{(c, \lambda_c) \\ q \in N_Z(c)}} \lambda_c
+       + \sum_{q \in E \cap R} \sum_{\substack{(c, \lambda_c) \\ q \in N_Z(c)}} \lambda_c \\
+  &\;\le\; \mathrm{cap}_L |E \cap L| + \mathrm{cap}_R |E \cap R|,
+\end{align*}
+from which~\eqref{eq:farkas-bound} follows directly. Notice that the right-hand maximum in~\eqref{eq:farkas-bound} evaluates in closed integer form without search: if $\mathrm{cap}_L \ge \mathrm{cap}_R$, the maximum is attained at $a^* = \min(w_{\mathrm{rem},L}, w_{\mathrm{rem}})$ and $b^* = \min(w_{\mathrm{rem},R}, w_{\mathrm{rem}} - a^*)$; if $\mathrm{cap}_R > \mathrm{cap}_L$, symmetrically at $b^* = \min(w_{\mathrm{rem},R}, w_{\mathrm{rem}})$ and $a^* = \min(w_{\mathrm{rem},L}, w_{\mathrm{rem}} - b^*)$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.93, transform shape,
+  font=\scriptsize\sffamily,
+  occ/.style={draw=NavyDark, fill=NavyDark!18!white, minimum width=0.92cm, minimum height=0.58cm, align=center, inner sep=1pt, line width=0.6pt},
+  pin/.style={draw=NavyDark, fill=NavyDark, text=white, minimum width=0.92cm, minimum height=0.58cm, align=center, inner sep=1pt, line width=0.7pt},
+  emp/.style={draw=NavyMid, fill=white, dashed, minimum width=0.92cm, minimum height=0.58cm, align=center, inner sep=1pt, line width=0.6pt},
+  forb/.style={draw=NavyDark, fill=NavyTint, minimum width=0.92cm, minimum height=0.58cm, align=center, inner sep=1pt, line width=0.7pt}
+]
+  % Top panel: Z_12 for [[288,12,18]]
+  \node[font=\footnotesize\sffamily\bfseries, color=NavyDark, anchor=west] at (0, 1.35) {(a) Block-swap normalization on $L = \ZZ_{12} \times \ZZ_{12}$ for $[[288,12,18]]$ ($W \le 16 \implies 1 \le \wt_L \le 8 < 12$)};
+
+  \node[pin]  (a0)  at (0.50, 0.55) {$x=0$\\{\tiny pin $0$}};
+  \node[occ]  (a1)  at (1.52, 0.55) {$1$};
+  \node[emp]  (a2)  at (2.54, 0.55) {$2$};
+  \node[occ]  (a3)  at (3.56, 0.55) {$3$};
+  \node[occ]  (a4)  at (4.58, 0.55) {$4$};
+  \node[emp]  (a5)  at (5.60, 0.55) {$5$};
+  \node[occ]  (a6)  at (6.62, 0.55) {$6$};
+  \node[occ]  (a7)  at (7.64, 0.55) {$7$};
+  \node[emp]  (a8)  at (8.66, 0.55) {$8$};
+  \node[occ]  (a9)  at (9.68, 0.55) {$9$};
+  \node[occ]  (a10) at (10.70, 0.55) {$10$};
+  \node[forb] (a11) at (11.72, 0.55) {$x=11$\\{\tiny $0$ (12q)}};
+
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=SlateText]
+    (0.04, 0.02) -- node[below=1pt, font=\tiny, color=SlateText] {remaining budget $w_{\mathrm{rem},L} = 7$ across $x \in \{0,\dots,10\}$} (11.16, 0.02);
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark]
+    (11.26, 0.02) -- node[below=1pt, font=\tiny, color=NavyDark] {forbidden} (12.18, 0.02);
+
+  \node[font=\tiny\sffamily, color=SlateText, anchor=west, align=left] at (12.55, 0.55)
+    {$\ge 4$ empty slices;\\translate gap before\\occupied slice to $x=11$};
+
+  % Bottom panel: Z_30 for [[360,12,24]]
+  \node[font=\footnotesize\sffamily\bfseries, color=NavyDark, anchor=west] at (0, -0.85) {(b) Multi-slice circular pigeonhole on $L = \ZZ_{30} \times \ZZ_6$ for $[[360,12,24]]$ ($W \le 22 \implies 1 \le \wt_L \le 11$, $g = \lfloor 29/11\rfloor = 2$)};
+
+  \node[pin]  (b0)  at (0.50, -1.65) {$x=0$\\{\tiny pin $0$}};
+  \node[occ]  (b1)  at (1.52, -1.65) {$1$};
+  \node[emp]  (b2)  at (2.54, -1.65) {$2$};
+  \node[occ]  (b3)  at (3.56, -1.65) {$3$};
+  \node[draw=none, fill=none, align=center, font=\tiny, color=SlateText]
+              (bmid) at (6.11, -1.65) {$\cdots\;$ ($24$ intermediate $x$-slices) $\;\cdots$};
+  \node[occ]  (b26) at (8.66, -1.65) {$26$};
+  \node[occ]  (b27) at (9.68, -1.65) {$27$};
+  \node[forb] (b28) at (10.70, -1.65) {$x=28$\\{\tiny $0$ (6q)}};
+  \node[forb] (b29) at (11.72, -1.65) {$x=29$\\{\tiny $0$ (6q)}};
+
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=SlateText]
+    (0.04, -2.18) -- node[below=1pt, font=\tiny, color=SlateText] {remaining budget $w_{\mathrm{rem},L} \le 10$ across $x \in \{0,\dots,27\}$} (10.14, -2.18);
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, semithick, color=NavyDark]
+    (10.24, -2.18) -- node[below=1pt, font=\tiny, color=NavyDark] {$12$ forbidden qubits ($18$ for $W \le 18$)} (12.18, -2.18);
+
+  \node[font=\tiny\sffamily, color=SlateText, anchor=west, align=left] at (12.55, -1.65)
+    {longest cyclic gap\\has length $\ge g$:\\$g=3$ ($W\le 18$), $g=2$ ($W\le 22$)};
+\end{tikzpicture}
+\caption{Cyclic $x$-slice pigeonhole normalization after block-swap balancing: (a)~on $[[288,12,18]]$, $\wt_L \le 8 < 12$ forces an empty $12$-qubit slice at $x = 11$; (b)~on $[[360,12,24]]$, $\wt_L \le W/2 \le 11 < 30$ forces a contiguous run of $g = \lfloor 29/(W/2)\rfloor$ empty $6$-qubit slices immediately preceding $x = 0$.}
+\label{fig:cyclic-gap}
+\end{figure}
+
+To verify~\eqref{eq:farkas-cap} simultaneously across all $288$ qubits without scanning individual coordinates, each check neighborhood $N_Z(c)$ and the unforbidden set $F$ are represented as exact $288$-bit integers, and the weighted column sums $\sum_{c \ni q} \lambda_c$ are accumulated in parallel across bit-planes via carry-save binary addition: maintaining bit-plane registers $(B_0, B_1, \dots, B_{k-1})$ representing the binary digits of each column's running sum, adding $2^j \cdot N_Z(c)$ updates the planes via bitwise XOR and AND operations in $O(\log \mathrm{cap})$ integer operations per check. Once all checks in the list are accumulated, testing whether any column in $F \cap L$ exceeds $\mathrm{cap}_L$ (or $F \cap R$ exceeds $\mathrm{cap}_R$) reduces to a single constant-time bit-plane threshold comparison masked against $F \cap L$ and $F \cap R$, running in $O(|\{(c, \lambda_c)\}| \cdot \log \mathrm{cap})$ bitwise operations.
+
+In the complete $[[288,12,18]]$ refutation proof, every search state is packed into exact integer bitmasks $(O, F, S, w_{\mathrm{rem}}, w_{\mathrm{rem},L}, w_{\mathrm{rem},R})$ using six node constructors: dead-check leaves, $1$-packing leaves, $2$-packing leaves, stabilizer leaves, MRV branch nodes with single-check ($\ov = 3$) and two-row ($\ov = 5$) coset triggers, and block-split integer Farkas-dual leaves. A $5$-branch root skeleton dispatches the normalized root state into $16$ independent shards and $2{,}022$ modular subtrees totaling $94{,}619$ nodes (Table~\ref{tab:nodes-288}), achieving a $1.263 \times 10^{22}\times$ compression over $1.195 \times 10^{27}$ ($7.427 \times 10^{20}\times$ over even weights $\le 16$). Notice that $0$ stabilizer leaves are reached: full single- and two-row coset minimality prunes every trivial stabilizer before zero syndrome is hit. Paired with the weight-$18$ witnesses of Table~\ref{tab:witnesses}, this proves exact minimum distance $d_X = d_Z = 18$ for the $[[288,12,18]]$ Two-Gross code.
+
+\begin{table}[htbp]
+\centering
+\caption{Node-type breakdown of the $[[288,12,18]]$ $16$-shard bitmask refutation proof. Per-shard subtree counts range from $2{,}612$ to $10{,}331$, summing to $93{,}996 + 618 + 5 = 94{,}619$ nodes ($23{,}592$ branch nodes and $71{,}027$ leaves).}
+\label{tab:nodes-288}
+\renewcommand{\arraystretch}{1.08}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}L{4.8cm}R{1.9cm}L{8.4cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Refutation Layer / Node Type & Exact Count & Role in $[[288,12,18]]$ Refutation \\
+\midrule
+Root prefix skeleton branches & $5$ & Dispatches normalized root ($w_{\mathrm{rem}}=15, w_{\mathrm{rem},L}=7, w_{\mathrm{rem},R}=15$) to $16$ shards \\
+Shard prefix branches & $618$ & Dispatches $16$ shards into $2{,}022$ modular refutation subtrees \\
+Leaf-level MRV branches & $22{,}969$ & Active $Z$-check MRV branches with single- and two-row trigger propagation \\
+Dead-check leaves & $327$ & Active $Z$-check whose $6$ incident qubits are all forbidden \\
+$1$-packing leaves & $68{,}481$ & Disjoint active-check packing exceeding global or block weight budget \\
+$2$-packing leaves & $29$ & Multiplicity-$\le 2$ active-check packing exceeding $2 \times$ budget \\
+Integer Farkas-dual leaves & $2{,}190$ & Block-split weighted dual cutoff via bit-plane addition~\eqref{eq:farkas-bound} \\
+Stabilizer leaves & $0$ & None reached (all low-weight stabilizers pruned by coset-minimality triggers) \\
+\midrule
+Total Verified Nodes & $94{,}619$ & $23{,}592$ branch nodes $+ 71{,}027$ packing/Farkas leaves ($1.263\times 10^{22}\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 6: MINIMUM-WEIGHT WITNESSES AND DEGENERATE ERROR CORRECTION
+% ============================================================================
+\section{Minimum-Weight Witnesses and Degenerate Error-Correction Guarantees}
+\label{sec:witnesses}
+
+To match the lower bounds proved in Section~\ref{sec:refutation} and establish $d_X = d_Z \le 24$ on $[[360,12,24]]$, Table~\ref{tab:witnesses} lists explicit minimum-weight nontrivial logical operators across all six benchmark BB codes. In every entry, qubit indices follow the lexicographic convention $q(L, (a, b)) = a m + b$ ($0 \le q < N$) and $q(R, (a, b)) = N + a m + b$ ($N \le q < 2N$). Every listed $X$-witness lies in $\ker(H_Z) \setminus \row(H_X)$, every $Z$-witness lies in $\ker(H_X) \setminus \row(H_Z)$, and for $[[288,12,18]]$ the exact identity $L_{Z,\min}^{(288)} = \mathcal{D}(\Sigma_{288}(L_{X,\min}^{(288)}))$ produces an anticommuting weight-$18$ pair sharing the three qubits $\{162, 201, 264\}$ in block $R$.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit minimum-weight nontrivial logical witnesses across the first six bivariate bicycle codes of~\cite[Table~3]{Bravyi2024}. Whereas $[[72]]$, $[[90]]$, $[[144]]$, and $[[288]]$ admit single-block minimum-weight witnesses, every single-block kernel vector of $[[360,12,24]]$ has weight at least $30$ (Proposition~\ref{prop:360-gaps}), so every weight-$24$ logical operator is mixed across both blocks.}
+\label{tab:witnesses}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}L{1.75cm}C{1.20cm}C{0.55cm}C{1.15cm}L{7.20cm}L{3.10cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Code & Witness & Wt. & Split $L\!+\!R$ & Qubit Support & Non-Triviality / Duality \\
+\midrule
+$[[72,12,6]]$ & $L_{X,\min}^{(72)}$ & $6$ & $6 + 0$ & $\{0, 3, 6, 12, 27, 30\}$ & $\langle L_{X,\min}^{(72)}, L_{Z,0}\rangle_{\FF_2} = 1$ \\
+$[[72,12,6]]$ & $L_{Z,\min}^{(72)}$ & $6$ & $0 + 6$ & $\{36, 39, 42, 51, 60, 66\}$ & $\mathcal{D}(L_{X,\min}^{(72)})$; exact $d = 6$ \\
+\addlinespace[2pt]
+$[[90,8,10]]$ & $L_{X,\min}^{(90)}$ & $10$ & $10 + 0$ & $\{0, 6, 9, 15, 18, 24, 27, 33, 36, 42\}$ & $\langle L_{X,\min}^{(90)}, L_{Z,0}\rangle_{\FF_2} = 1$ \\
+$[[90,8,10]]$ & $L_{Z,\min}^{(90)}$ & $10$ & $0 + 10$ & $\{45, 48, 54, 57, 63, 66, 72, 75, 81, 84\}$ & $\mathcal{D}(L_{X,\min}^{(90)})$; exact $d = 10$ \\
+\addlinespace[2pt]
+$[[108,8,10]]$ & $L_{X,\min}^{(108)}$ & $10$ & $4 + 6$ & $\{0, 29, 38, 45\} \cup \{64, 71, 79, 80, 101, 103\}$ & $\langle L_{X,\min}^{(108)}, L_{Z,0}\rangle_{\FF_2} = 1$ \\
+$[[108,8,10]]$ & $L_{Z,\min}^{(108)}$ & $10$ & $6 + 4$ & $\{11, 13, 34, 35, 43, 50\} \cup \{54, 69, 76, 85\}$ & $\mathcal{D}(L_{X,\min}^{(108)})$; exact $d = 10$ \\
+\addlinespace[2pt]
+$[[144,12,12]]$ & $L_{X,\min}^{(144)}$ & $12$ & $12 + 0$ & $\{3, 6, 12, 15, 18, 24, 39, 42, 48, 51, 54, 60\}$ & $\langle L_{X,\min}^{(144)}, L_{Z,\min}^{(144)}\rangle_{\FF_2} = 1$ ($\{3\}$) \\
+$[[144,12,12]]$ & $L_{Z,\min}^{(144)}$ & $12$ & $4 + 8$ & $\{0, 2, 3, 5\} \cup \{72, 74, 75, 77, 138, 140, 141, 143\}$ & Anticommuting pair; exact $d = 12$ \\
+\addlinespace[2pt]
+$[[288,12,18]]$ & $L_{X,\min}^{(288)}$ & $18$ & $0 + 18$ & $\{162, 166, 192, 194, 195, 196, 197, 199, 201,$\newline $202, 228, 230, 236, 238, 264, 265, 269, 272\}$ & Overlap $\{162, 201, 264\}$ (size $3$, odd) \\
+$[[288,12,18]]$ & $L_{Z,\min}^{(288)}$ & $18$ & $0 + 18$ & $\{147, 150, 153, 162, 168, 171, 180, 201, 222,$\newline $234, 243, 246, 258, 264, 267, 270, 276, 282\}$ & $\mathcal{D}(\Sigma_{288}(L_{X,\min}^{(288)}))$; exact $d = 18$ \\
+\addlinespace[2pt]
+$[[360,12,24]]$ & $L_{X,24}^{(360)}$ & $24$ & $14 + 10$ & $\{27, 59, 64, 80, 95, 101, 107, 111, 128, 143,$\newline $148, 154, 164, 175\} \cup \{208, 213, 218, 244,$\newline $245, 260, 292, 309, 345, 356\}$ & Upper bound $d_X \le 24$ \\
+$[[360,12,24]]$ & $L_{Z,24}^{(360)}$ & $24$ & $10 + 14$ & $\mathcal{D}(L_{X,24}^{(360)})$ & Upper bound $d_Z \le 24$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Observe that for $[[108,8,10]]$, direct calculation shows $\dim\ker(B^\top) = 6$ and $\min\wt(\ker(B^\top) \setminus \{0\}) = 12 > 10$, which explains why $L_{X,\min}^{(108)}$ must be mixed ($4 + 6$) rather than single-block; the same phenomenon occurs at much higher weight on $[[360,12,24]]$, where $\min\wt(\ker(B^\top) \setminus \{0\}) = 30 > 24$.
+
+Combining the exact minimum-distance lower bounds with Corollary~\ref{cor:stab-test} yields operational error-detection and degenerate error-correction theorems across all five completely certified BB codes.
+
+\begin{theorem}[Error Detection and Degenerate Error Correction for Verified BB Codes]
+\label{thm:error-correction}
+For each of the five verified BB codes with exact minimum distance $d \in \{6, 10, 10, 12, 18\}$, set $t_{\mathrm{det}} := d - 1 \in \{5, 9, 9, 11, 17\}$ and $t_{\mathrm{cor}} := \lfloor(d - 1)/2\rfloor \in \{2, 4, 4, 5, 8\}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Error detection:} Every non-stabilizer $X$-error $e \in \FF_2^n \setminus \row(H_X)$ with $\wt(e) \le t_{\mathrm{det}}$ produces a nonzero $Z$-syndrome ($H_Z e \neq 0$), and dually every $Z$-error $e' \notin \row(H_Z)$ with $\wt(e') \le t_{\mathrm{det}}$ produces $H_X e' \neq 0$. For the boundary code $[[72,12,6]]$, every nonzero error of weight $\le 5$ has nonzero syndrome.
+  \item \emph{Degenerate error correction:} If two $X$-errors $e_1, e_2 \in \FF_2^n$ with $\wt(e_1), \wt(e_2) \le t_{\mathrm{cor}}$ produce the same $Z$-syndrome ($H_Z e_1 = H_Z e_2$), then $e_1 \oplus e_2 \in \row(H_X)$, so they have identical logical action on the encoded subspace (and dually for $Z$-errors). Specifically:
+  \begin{itemize}
+    \item $[[72,12,6]]$ recovers every error of weight $\le 2$ uniquely (non-degenerate, since $\wt(e_1 \oplus e_2) \le 4 < 6 = w_c$);
+    \item $[[90,8,10]]$ and $[[108,8,10]]$ perform singly-degenerate correction for $\wt(e) \le 4$ ($\wt(e_1 \oplus e_2) \le 8$, allowing equivalence modulo single weight-$6$ checks);
+    \item $[[144,12,12]]$ performs doubly-degenerate correction for $\wt(e) \le 5$ ($\wt(e_1 \oplus e_2) \le 10$, allowing equivalence modulo single checks and weight-$10$ overlapping pairs);
+    \item $[[288,12,18]]$ performs triply-degenerate correction for $\wt(e) \le 8$ ($\wt(e_1 \oplus e_2) \le 16$, allowing equivalence modulo sums of up to three checks, with stabilizer equivalence directly decidable via $(e_1 \oplus e_2)|_{F_X} = 0$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is immediate from~\eqref{eq:css-dist}: any $e \notin \row(H_X)$ with $H_Z e = 0$ satisfies $\wt(e) \ge d_X = d > t_{\mathrm{det}}$. For $[[72,12,6]]$, Section~\ref{subsec:bnb-72} proves that $\ker(H_Z)$ contains no nonzero vector of weight $\le 5$, so every nonzero weight-$\le 5$ error has nonzero syndrome.
+
+For~(2), suppose $H_Z e_1 = H_Z e_2$ with $\wt(e_1), \wt(e_2) \le t_{\mathrm{cor}}$. Linearity over $\FF_2$ gives $H_Z(e_1 \oplus e_2) = 0$, while the triangle inequality for Hamming weight yields
+\[
+  \wt(e_1 \oplus e_2) \;\le\; \wt(e_1) + \wt(e_2) \;\le\; 2 t_{\mathrm{cor}} \;\le\; d - 1 \;<\; d_X.
+\]
+Hence $e_1 \oplus e_2$ cannot lie in $\ker(H_Z) \setminus \row(H_X)$, forcing $e_1 \oplus e_2 \in \row(H_X)$. For $[[72,12,6]]$, $\wt(e_1 \oplus e_2) \le 4 < 6$ forces $e_1 \oplus e_2 = 0$, i.e.\ $e_1 = e_2$. For $[[90,8,10]]$ and $[[108,8,10]]$, the weight-$\le 9$ stabilizer characterization of Section~\ref{subsec:streams-90-108} implies that whenever $e_1 \neq e_2$, the difference $e_1 \oplus e_2$ is a single $X$-check row of weight $6$. For $[[144,12,12]]$ and $[[288,12,18]]$, Corollary~\ref{cor:stab-test} certifies stabilizer equivalence directly by checking that the $12$-bit logical coordinate $(e_1 \oplus e_2)|_{F_X}$ vanishes.
+\end{proof}
+
+Together, Theorems~\ref{thm:universal-bb}, \ref{thm:rank-direct-sum}, and~\ref{thm:error-correction}, Propositions~\ref{prop:gross-layer2} and~\ref{prop:swap-farkas}, and the refutation trees of Sections~\ref{subsec:dpack-144}--\ref{subsec:farkas-288} assemble into unified algebraic and operational certificates for both the $[[144,12,12]]$ Gross code (orthogonality, $\mathcal{D}$-duality, Layer-$2$ $4$-cycles, ranks $66$, $12$ canonical logical pairs, $928$-node lower bound, weight-$12$ witnesses, $t_{\mathrm{det}} = 11$, $t_{\mathrm{cor}} = 5$) and the $[[288,12,18]]$ Two-Gross code (orthogonality, $\mathcal{D}$ and $\Sigma_{288}$ dualities, single-block exclusion $> 16$, ranks $138$, $12$ canonical logical pairs, $94{,}619$-node $16$-shard lower bound, weight-$18$ anticommuting witnesses on $\{162, 201, 264\}$, $t_{\mathrm{det}} = 17$, $t_{\mathrm{cor}} = 8$).
+
+% ============================================================================
+% SECTION 7: [[360,12,24]] INFRASTRUCTURE AND TRUST-BOUNDARY COMPARISON
+% ============================================================================
+\section{Algebraic Bounds and LRAT+XOR Verification for \texorpdfstring{$[[360,12,24]]$}{[[360,12,24]]}}
+\label{sec:360}
+
+For the sixth benchmark code $[[360,12,24]]$ of~\cite[Table~3]{Bravyi2024} on $G = \ZZ_{30} \times \ZZ_6$ ($N = 180$, $n = 360$, $A = x^9 + y + y^2$, $B = y^3 + x^{25} + x^{26}$), the naive search space reaches $\sum_{w=1}^{23}\binom{360}{w} = 1.262 \times 10^{36}$ ($\sum_{w \text{ even} \le 22}\binom{360}{w} = 8.040 \times 10^{34}$). Theorems~\ref{thm:universal-bb} and~\ref{thm:rank-direct-sum}(2) already establish CSS orthogonality, $\mathcal{D}$-duality, $(6, 3)$ bi-regularity, even-weight parity, the unique involutive block-swap automorphism $\Sigma_{360}$, RREF ranks $174$, $6$-dimensional metachecks, $12$ canonical symplectic pairs, direct-sum decompositions~\eqref{eq:direct-sum-x}--\eqref{eq:direct-sum-z} ($k = 12$), and mixed-block weight-$24$ witnesses ($14L + 10R$ and $10L + 14R$, proving $d_X = d_Z \le 24$). The following proposition establishes the single-block kernel bound, multi-slice circular gaps, and sound LRAT+XOR encoding infrastructure.
+
+\begin{proposition}[{Single-Block Minimum Weight, Circular Multi-Slice Gaps, and LRAT+XOR Soundness for $[[360,12,24]]$}]
+\label{prop:360-gaps}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Single-block minimum weight and circular multi-slice gaps:} For $[[360,12,24]]$, $\dim_{\FF_2}\ker(B^\top) = 12$, and exhaustive evaluation over all $2^{12} - 1 = 4{,}095$ nonzero vectors in $\ker(B^\top)$ proves
+  \[
+    \min\bigl\{\wt(u) : u \in \ker(B^\top) \setminus \{0\}\bigr\} \;=\; 30,
+  \]
+  and symmetrically $\min\{\wt(u) : u \in \ker(A^\top) \setminus \{0\}\} = 30$ via $\Sigma_{360}$. Consequently, every block-balanced even-weight representative $u \in \ker(H_Z) \setminus \row(H_X)$ of weight $W \le 22$ satisfies $1 \le \wt_L(u) \le W/2 \le 11$. Partitioning block $L$ into $\ell = 30$ cyclic $x$-slices of $m = 6$ qubits each, there exists a translate $w = T_s u$ pinning $w(0) = 1$ and vanishing identically on the $g$ consecutive $x$-slices $\{30 - g, \dots, 29\}$, where $g := \lfloor 29 / (W/2)\rfloor$; in particular, $g = 3$ forbids $18$ left qubits $\{162, \dots, 179\}$ for $W \in \{16, 18\}$, and $g = 2$ forbids $12$ left qubits $\{168, \dots, 179\}$ for $W \in \{20, 22\}$.
+  \item \emph{Soundness of clause-trie LRAT+XOR encoders:} Encode a search for a nontrivial logical operator $x \in \FF_2^n$ of weight $\le W$ as a Boolean CNF formula combining:
+  \begin{itemize}
+    \item for every weight-$6$ $Z$-check $\bigoplus_{r=0}^5 x_{q_r} = 0$, the $32$-clause full odd-parity CNF forbidding every odd-weight assignment on $\{q_0, \dots, q_5\}$;
+    \item for a $t$-variable logical-syndrome constraint $\bigoplus_{r=0}^{t-1} x_{q_r} = 1$, Tseitin auxiliary variables chaining $3$-XOR blocks into $4(t - 2)$ clauses;
+    \item for every weight-$6$ $X$-check row, the $\binom{6}{4} = 15$ negative $4$-clauses enforcing $\mathrm{AtMost}(3, 6)$ single-row coset minimality;
+    \item the sequential Sinz cardinality counter~\cite{Sinz2005} enforcing $\sum_{q=0}^{n-1} x_q \le W$.
+  \end{itemize}
+  Any valid LRAT unsatisfiability derivation~\cite{Wetzler2014} verified by reverse unit propagation (RUP) over a binary clause trie soundly refutes all nontrivial logical operators of weight at most $W$ satisfying the encoded logical-syndrome constraint.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), Gaussian elimination over $\FF_2$ yields an explicit $12$-vector basis of $\ker(B^\top) \subseteq \FF_2^{180}$, and direct enumeration of all $2^{12} - 1 = 4{,}095$ nonzero $\FF_2$-linear combinations verifies minimum weight $30$. Since $\Sigma_{360}$ swaps $L \leftrightarrow R$ and preserves $\ker(H_Z)$ (Theorem~\ref{thm:universal-bb}(4)), $\min\wt(\ker(A^\top) \setminus \{0\}) = 30$ follows immediately. Thus any nonzero $u \in \ker(H_Z)$ with even weight $W \le 28$ obeys $\wt_L(u) \ge 1$ and $\wt_R(u) \ge 1$; applying $\Sigma_{360}$ if $\wt_L(u) > \wt_R(u)$ enforces $1 \le \wt_L(u) \le W/2$.
+
+Let $k \in \{1, \dots, W/2\}$ denote the number of occupied $x$-slices among the $30$ cyclic slices of $\ZZ_{30}$. These $k$ occupied slices partition the remaining $30 - k$ empty slices into $k$ cyclic gaps whose lengths sum to $30 - k$. By the pigeonhole principle, at least one gap has length at least
+\[
+  \left\lceil \frac{30 - k}{k} \right\rceil \;=\; \left\lfloor \frac{29}{k} \right\rfloor \;\ge\; \left\lfloor \frac{29}{W/2} \right\rfloor \;=\; g.
+\]
+Choosing an occupied qubit $(x_0, y_0) \in L$ in the slice immediately following a gap of length at least $g$ and translating by $T_{(-x_0, -y_0)}$ pins $w(0) = 1$ while placing those $g$ consecutive empty slices at $\{30 - g, \dots, 29\}$. Since each $x$-slice contains $m = 6$ qubits, $g = \lfloor 29/9 \rfloor = 3$ for $W \in \{16, 18\}$ forbids $\{162, \dots, 179\}$ ($18$ qubits), and $g = \lfloor 29/11 \rfloor = 2$ for $W \in \{20, 22\}$ forbids $\{168, \dots, 179\}$ ($12$ qubits).
+
+For~(2), each component encoding is equisatisfiable with its algebraic constraint: the $32$ clauses containing an odd number of positive literals on $\{q_0, \dots, q_5\}$ are falsified precisely by the $32$ odd-weight assignments in $\FF_2^6$; each $3$-XOR Tseitin block $z = a \oplus b$ expands into the $4$ clauses $(a \vee b \vee \neg z)$, $(\neg a \vee \neg b \vee \neg z)$, $(a \vee \neg b \vee z)$, $(\neg a \vee b \vee z)$, so chaining $t - 2$ blocks yields $4(t-2)$ clauses with exact parity preservation; the $15$ clauses $(\neg x_{q_{i_1}} \vee \neg x_{q_{i_2}} \vee \neg x_{q_{i_3}} \vee \neg x_{q_{i_4}})$ fail if and only if at least $4$ of the $6$ variables equal $1$; and the Sinz sequential counter introduces auxiliary prefix-sum variables enforcing $\sum_q x_q \le W$. In an LRAT proof~\cite{Wetzler2014}, every derived clause $C$ is verified by reverse unit propagation: assuming the negation of every literal in $C$ and applying unit propagation along the explicitly listed hint clauses stored in the binary clause trie derives a conflict, proving that every satisfying assignment of the formula satisfies $C$. Deriving the empty clause therefore proves unsatisfiability.
+\end{proof}
+
+The binary clause-trie LRAT+XOR verifier of Proposition~\ref{prop:360-gaps}(2) has been validated end-to-end on three progressively richer benchmarks: the pigeonhole formula $\mathrm{PHP}(4, 3)$, the Steane $[[7,1,3]]$ code ($72$ clauses, $21$ LRAT steps), and a $443$-clause $[[18, 4]]$ bivariate bicycle instance.
+
+\subsection{Explicit \texorpdfstring{$12 \times 12$}{12x12} Matrix-Group Orbit Quotienting}
+\label{subsec:orbits}
+
+When encoding a fixed nontrivial logical class $a \in \FF_2^{12} \setminus \{0\}$ (via $v|_{F_X} = a$) as a SAT or branch-and-bound instance, the code's automorphism group acts linearly on $H_1(C_\bullet; \FF_2) \cong \FF_2^{12}$, collapsing the $2^{12} - 1 = 4{,}095$ nonzero logical classes into far fewer orbits. On $[[288,12,18]]$, in addition to translations $T_s$ and $\Sigma_{288}$, the matrix $G_3 = \bigl(\begin{smallmatrix} 1 & 9 \\ 9 & 10 \end{smallmatrix}\bigr) \pmod{12}$ satisfies $G_3^3 = I_2 \pmod{12}$ and preserves both shift sets up to translation ($G_3(p_A) = p_A + (3, 8)$ and $G_3(p_B) = p_B + (1, 6)$ in $\ZZ_{12}^2$), generating an order-$3$ code automorphism. Complete $4{,}095$-entry lookup tables verify that the explicit $12 \times 12$ $\FF_2$ matrix generators partition $\FF_2^{12} \setminus \{0\}$ into exactly $53$ orbits for $[[288,12,18]]$ and $87$ orbits for $[[360,12,24]]$. We emphasize an explicit verification boundary: while these orbit partitions under the explicit $12 \times 12$ $\FF_2$ matrices are verified exhaustively, the formal identification of these matrix generators with the induced quotient action of the coordinate automorphisms on $\ker(H_Z)/\row(H_X)$ is an explicit stated hypothesis not yet formally checked inside the standalone verifier.
+
+\subsection{Comparison of Verification Approaches and External Check of \texorpdfstring{$[[360,12,24]]$}{[[360,12,24]]}}
+\label{subsec:paradigms}
+
+Three contemporary Lean~4 verification efforts frame the trust-boundary trade-offs alongside heuristic and solver-based methods: Lean-QEC~\cite{Ehatamm2026} verified $[[70,6,9]]$, $[[90,8,10]]$, and autogenerated instances of lengths $18$--$108$ over Mathlib via SAT/LRAT reconstruction (using external SMT for $[[144,12,12]]$); QECert~\cite{He2026} formalized general CSS, hypergraph-product, lifted-product, and quantum Tanner theory over Mathlib; and QECLean~\cite{Jain2026} proved exact distance $d = 24$ for $[[360,12,24]]$ over Mathlib via code combinators without native evaluation. Table~\ref{tab:paradigms} compares trust bases, proof formats, and verified benchmark BB codes directly.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of trust boundaries, proof formats, and verified bivariate bicycle codes across contemporary verification frameworks (December~2026).}
+\label{tab:paradigms}
+\renewcommand{\arraystretch}{1.08}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}L{2.95cm}C{1.15cm}L{3.75cm}L{2.75cm}L{4.55cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Framework / Approach & Exact LB & Trusted Base \& Axioms & Proof Format & Benchmark BB Codes Covered \\
+\midrule
+Randomized BP+OSD / ISD~\cite{Bravyi2024,Breuckmann2021} & No & Floating-point decoder + PRNG & None & Upper bounds only \\
+Unverified MILP / CP-SAT / BnB~\cite{Bravyi2024,Landahl2011} & Solver-dep. & Compiled solver + parser & None & $[[72]]$--$[[288]]$ \& $[[360,12,\le 24]]$ in~\cite{Bravyi2024}; external check in Remark~\ref{rem:360-ext} \\
+QECert (Nov 2026)~\cite{He2026} & Theory & Lean~4 + Mathlib + Choice & General CSS / qLDPC theory & General CSS, toric, product \& quantum Tanner theory \\
+Lean-QEC (May 2026)~\cite{Ehatamm2026} & Yes & Lean~4 + Mathlib + Choice + SAT/LRAT (native eval.\ for orthog.) & SAT/LRAT & $[[70,6,9]]$, $[[90,8,10]]$, autogen.\ lengths $18$--$108$ (kernel); $[[144]]$ via external SMT \\
+QECLean (Nov 2026)~\cite{Jain2026} & Yes & Lean~4 + Mathlib + Choice (no native eval.) & Code combinators (no SAT) & Infinite families, exact $[[360,12,24]]$ \\
+\addlinespace[2pt]
+\rowcolor{NavyTint!55}
+Algebraic Refutation Trees (This Paper) & Yes & Lean~4 core only (no Mathlib, Choice, or native eval.) & Algebraic refutation trees (no SAT; $200$--$94.6\mathrm{k}$ nodes) & $[[72]]$, $[[90]]$, $[[108]]$, $[[144]]$, $[[288]]$ (+ $[[360]]$ algebra, $87$-orbit group, \& LRAT+XOR verifier) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[{External compiled corroboration of $[[360,12,24]]$ outside the formal verifier}]
+\label{rem:360-ext}
+To gauge how far the bitmask and Farkas-dual reductions scale at weight $W \le 22$ on $[[360,12,24]]$, an external multi-threaded compiled branch-and-bound checker (strictly separate from the formal verifier) was executed under two pruning configurations. Using only block-swap balancing ($\Sigma_{360}$), the $2$-slice forbidden gap $\{168, \dots, 179\}$ of Proposition~\ref{prop:360-gaps}(1), single-row coset triggers, and $1$-/$2$-packing leaves, the search completed in $145{,}682{,}175$ nodes, encountering $21$ trivial stabilizers and $0$ nontrivial logicals. Enabling block-split integer Farkas-dual leaves, reduced-cost fixing, $3$-row cuts, and $1$-step lookahead reduced the tree by $5.62\times$ to $25{,}936{,}653$ nodes (a $4.87 \times 10^{28}\times$ compression over $1.262 \times 10^{36}$), encountering $6$ trivial stabilizers and $0$ nontrivial logicals. As positive controls, the same solver recovers nontrivial minimum-weight logicals at $W = 12$ ($[[144,12,12]]$), $W = 18$ ($[[288,12,18]]$), and $W = 24$ ($[[360,12,24]]$) in $323$, $131{,}499$, and $442{,}483$ nodes respectively, and parallel information-set decoding closed under the $360$-element symmetry group finds $399$ distinct weight-$24$ logical cosets spanning $9$ of the $87$ matrix orbits. Because this $25.94\mathrm{M}$-node search ran in an unverified compiled program, it is recorded solely as external numerical corroboration rather than a formal proof.
+\end{remark}
+
+% ============================================================================
+% SECTION 8: OPEN PROBLEMS AND FORMALIZATION NOTE
+% ============================================================================
+\section{Open Problems and Formalization Note}
+\label{sec:open}
+
+Two concrete verification problems remain open directly beyond the results proved above.
+
+\begin{problem}[{Standalone Sharded Distance Proof for $[[360,12,24]]$}]
+While QECLean~\cite{Jain2026} proved exact distance $d = 24$ for $[[360,12,24]]$ over Mathlib and Section~\ref{sec:360} establishes all algebraic, single-block minimum-weight ($30$), circular multi-slice gap, $87$-orbit matrix-group, and LRAT+XOR foundations without external libraries, two steps remain to close $[[360,12,24]]$ inside a standalone algebraic verifier: \textup{(i)}~verifying that the explicit $12 \times 12$ $\FF_2$ matrix generators coincide with the induced automorphism action on $\ker(H_Z)/\row(H_X)$, and \textup{(ii)}~exporting either a sharded version of the $25.94\mathrm{M}$-node Farkas-dual refutation tree of Remark~\ref{rem:360-ext} or $87$ orbit-level LRAT+XOR unsatisfiability derivations.
+\end{problem}
+
+\begin{problem}[Scaling to Larger Two-Block Codes and Parametric Toric Distance]
+Extend block-swap normalization and bit-plane integer Farkas-dual refutation trees to larger benchmark instances in~\cite[Table~3]{Bravyi2024} (such as $[[756,16,\le 34]]$) and to the coprime bivariate bicycle and Pareto-frontier two-block families of Wang--Mueller~\cite{Wang2026} and Lee~\cite{Lee2026}. In parallel, complement Theorem~\ref{thm:euler-toric}(b) with a finitary homological proof of the lower bound $d(T^2_L) \ge L$ uniformly for all $L \ge 2$.
+\end{problem}
+
+\paragraph{Formalization note.}
+All mathematical proofs in Sections~\ref{sec:homological}--\ref{sec:360} are presented in self-contained form. Accompanying machine-checked Lean~4 modules (built against the Lean core library without Mathlib or external solver plugins) independently verify the homological foundations, the exact ranks and direct-sum decompositions, the full refutation trees and witnesses from $[[6,2,2]]$ through $[[288,12,18]]$, and the algebraic, single-block, orbit-partition, and LRAT+XOR components for $[[360,12,24]]$.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\raggedright
+\setlength{\itemsep}{0.9pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Bravyi2024}
+S.~Bravyi, A.~W.~Cross, J.~M.~Gambetta, D.~Maslov, P.~Rall, and T.~J.~Yoder,
+\emph{High-threshold and low-overhead fault-tolerant quantum memory},
+Nature 627 (2024), 778--782.
+
+\bibitem{Breuckmann2021}
+N.~P.~Breuckmann and J.~N.~Eberhardt,
+\emph{Quantum low-density parity-check codes},
+PRX Quantum 2 (2021), no.~4, 040101.
+
+\bibitem{Calderbank1996}
+A.~R.~Calderbank and P.~W.~Shor,
+\emph{Good quantum error-correcting codes exist},
+Phys.\ Rev.\ A 54 (1996), no.~2, 1098--1105.
+
+\bibitem{Eberhardt2024}
+J.~N.~Eberhardt and V.~Steffan,
+\emph{Logical operators and fold-transversal gates of bivariate bicycle codes},
+arXiv:2407.03973 (2024).
+
+\bibitem{Ehatamm2026}
+M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao,
+\emph{End-to-End Formalization of Quantum Error Correction},
+arXiv:2605.16523 (May 2026).
+
+\bibitem{Farkas02}
+J.~Farkas,
+\emph{Theorie der einfachen Ungleichungen},
+J.\ Reine Angew.\ Math.\ 124 (1902), 1--27.
+
+\bibitem{Gottesman1997}
+D.~Gottesman,
+\emph{Stabilizer Codes and Quantum Error Correction},
+Ph.D.\ thesis, California Institute of Technology, 1997.
+
+\bibitem{He2026}
+K.~He, J.~Chen, E.~Xiong, Z.~Ni, L.~Zhang, and X.~Wang,
+\emph{QECert: Formal Foundations for Quantum Error-Correction Theory in Lean},
+arXiv:2611.05047 (November 2026).
+
+\bibitem{Jain2026}
+S.~Jain, N.~Raveendran, and A.~Albarghouthi,
+\emph{Specifying \& Verifying Quantum Error-Correcting Codes},
+arXiv:2611.21236 (November 2026).
+
+\bibitem{Kapshikar2023}
+U.~Kapshikar and S.~Kundu,
+\emph{On the hardness of the minimum distance problem of quantum codes},
+IEEE Trans.\ Inform.\ Theory 69 (2023), no.~10, 6293--6302.
+
+\bibitem{Kitaev2003}
+A.~Yu.~Kitaev,
+\emph{Fault-tolerant quantum computation by anyons},
+Ann.\ Physics 303 (2003), no.~1, 2--30.
+
+\bibitem{Kovalev2013}
+A.~A.~Kovalev and L.~P.~Pryadko,
+\emph{Quantum Kronecker sum-product low-density parity-check codes with finite rate},
+Phys.\ Rev.\ A 88 (2013), no.~1, 012311.
+
+\bibitem{Landahl2011}
+A.~J.~Landahl, J.~T.~Anderson, and P.~R.~Rice,
+\emph{Fault-tolerant quantum computing with color codes},
+arXiv:1108.5738 (2011).
+
+\bibitem{Lee2026}
+G.~Lee,
+\emph{Bicycle Race: small two-block codes on the Pareto frontier},
+arXiv:2610.13880 (October 2026).
+
+\bibitem{Nielsen2010}
+M.~A.~Nielsen and I.~L.~Chuang,
+\emph{Quantum Computation and Quantum Information}, 10th Anniversary ed.,
+Cambridge Univ.\ Press, Cambridge, 2010.
+
+\bibitem{Panteleev2021}
+P.~Panteleev and G.~Kalachev,
+\emph{Degenerate quantum LDPC codes with good finite length performance},
+Quantum 5 (2021), 585.
+
+\bibitem{Panteleev2022}
+P.~Panteleev and G.~Kalachev,
+\emph{Asymptotically good quantum and locally testable classical LDPC codes},
+in: \emph{Proc.\ 54th Annual ACM SIGACT Symp.\ Theory of Computing (STOC 2022)}, 2022, pp.~375--388.
+
+\bibitem{Shor1995}
+P.~W.~Shor,
+\emph{Scheme for reducing decoherence in quantum computer memory},
+Phys.\ Rev.\ A 52 (1995), no.~4, R2493--R2496.
+
+\bibitem{Sinz2005}
+C.~Sinz,
+\emph{Towards an optimal CNF encoding of Boolean cardinality constraints},
+in: \emph{Principles and Practice of Constraint Programming (CP 2005)}, Lecture Notes in Comput.\ Sci., vol.~3709, Springer, Berlin, 2005, pp.~827--831.
+
+\bibitem{Steane1996}
+A.~M.~Steane,
+\emph{Error correcting codes in quantum theory},
+Phys.\ Rev.\ Lett.\ 77 (1996), no.~5, 793--797.
+
+\bibitem{Vardy1997}
+A.~Vardy,
+\emph{The intractability of computing the minimum distance of a code},
+IEEE Trans.\ Inform.\ Theory 43 (1997), no.~6, 1757--1766.
+
+\bibitem{Wang2026}
+M.~Wang and F.~Mueller,
+\emph{Coprime bivariate bicycle codes and their layouts on cold atoms},
+Quantum 10 (2026), 2009.
+
+\bibitem{Wetzler2014}
+N.~Wetzler, M.~J.~H.~Heule, and W.~A.~Hunt Jr.,
+\emph{DRAT-trim: Efficient checking and trimming using expressive clausal proofs},
+in: \emph{Theory and Applications of Satisfiability Testing (SAT 2014)}, LNCS 8561, Springer, 2014, pp.~422--429.
+
+\end{thebibliography}
+
+\end{document}

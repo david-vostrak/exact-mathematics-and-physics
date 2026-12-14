@@ -1,0 +1,1062 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostrak. All rights reserved.
+
+\documentclass[11pt,a4paper]{article}
+
+\ifdefined\XeTeXversion\else\usepackage[utf8]{inputenc}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[top=0.88in,bottom=0.90in,left=0.90in,right=0.90in,headheight=14pt]{geometry}
+\usepackage{booktabs,array,multirow}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[pdfencoding=unicode]{hyperref}
+
+\emergencystretch=1.8em
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlist{itemsep=2.5pt, topsep=4pt}
+
+% Restrained academic monochrome / navy / slate palette
+\definecolor{NavyDark}{RGB}{22,44,78}
+\definecolor{NavyMid}{RGB}{44,76,120}
+\definecolor{NavyTint}{RGB}{236,241,247}
+\definecolor{SlateText}{RGB}{74,88,106}
+\definecolor{SlateRule}{RGB}{178,188,200}
+\definecolor{TealDark}{RGB}{22,92,102}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyDark,
+  citecolor=NavyMid,
+  urlcolor=NavyDark,
+  pdftitle={Exact Commuting-Operator NPA Bell Ceilings and Complex Projective Coherence Bounds},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Quantum Nonlocality, NPA Hierarchy, Self-Testing, Complex Projective Coherence, Exact Semidefinite Programming}
+}
+
+% Clean AMS-style section headings and running headers
+\titleformat{\section}{\normalfont\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape\color{NavyDark}}{\thesubsubsection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{1.35em plus 0.3em minus 0.2em}{0.55em plus 0.1em}
+\titlespacing*{\subsection}{0pt}{1.05em plus 0.2em minus 0.15em}{0.4em plus 0.1em}
+\titlespacing*{\subsubsection}{0pt}{0.85em plus 0.15em minus 0.1em}{0.3em plus 0.05em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText} Exact NPA Bell Ceilings and Complex Projective Coherence}
+\fancyhead[R]{\footnotesize\scshape\color{SlateText} D.~Vost\v{r}\'ak}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\vspace{-3pt}{\color{SlateRule}\hrule height \headrulewidth width\headwidth}\vspace{3pt}}
+\setlength{\headheight}{14pt}
+
+% Standard amsthm environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% Column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\CP}{\mathbb{C}\mathbb{P}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\Qco}{\mathcal{Q}_{\mathrm{co}}}
+\newcommand{\Sym}{\mathbb{S}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\re}{\operatorname{Re}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark}
+    Exact Commuting-Operator NPA Bell Ceilings and\\[3pt]
+    Complex Projective Coherence Bounds\par}
+  \vspace{1.0em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.3em}
+  {\small\color{SlateText} Independent Researcher, Prague, Czech Republic \quad$\cdot$\quad December 2026\par}
+\end{center}
+
+\vspace{0.6em}
+\begin{quote}
+\small
+\noindent\textbf{Abstract.}\enspace
+Bounding maximal commuting-operator quantum violations of the Collins--Gisin $I_{3322}$ Bell inequality (Collins and Gisin, 2004; P\'al and V\'ertesi, 2010), characterizing rigidity at the classical--quantum boundary $\alpha = 2$ of the tilted Clauser--Horne--Shimony--Holt (CHSH) family (Ac\'{\i}n, Massar, and Pironio, 2012; Bamps and Pironio, 2015), and proving Welch-beating coherence bounds in complex projective space $\CP^{d-1}$ (Welch, 1974; Delsarte, Goethals, and Seidel, 1977; Zauner, 1999) all reduce to semidefinite programs whose optimal faces lie near rank-deficient boundaries where double-precision solvers lose certification accuracy. Using fraction-free integer Bareiss $LDL^\top$ elimination, exact rational $p$-adic affine projection, and analytic-center interior blending, we establish exact rational commuting-operator upper bounds across five levels of the Navascu\'es--Pironio--Ac\'{\i}n (NPA) hierarchy on $I_{3322}$, reaching at Level~$3$ ($N = 88$, $444$ canonical word classes)
+\[
+  I_{3322}^{\Qco} \;\le\; \frac{783{,}986{,}651{,}461}{3{,}125{,}000{,}000{,}000} \;=\; 0.25087572846752 \;<\; 0.250875729,
+\]
+paired with exact two-qubit lower witnesses attaining $1/4$ over $\Q(\sqrt{3})$ and $39{,}344{,}256 / \allowbreak 157{,}377{,}025$ over $\Q$, together with exact rational ceilings for Tilted-CHSH, $(2,1)$--$(4,1)$ quantum random access codes (QRACs), Gisin's Elegance inequality, $\mathrm{CGLMP}_3$ ($\le 145{,}742{,}737{,}151 / \allowbreak (50 \cdot 10^9) = 2.91485474302$), and $I_{4422}$ ($\le 28{,}826{,}887{,}113 / \allowbreak 10^{11}$).
+
+In parallel, we prove non-tracial operator-state sum-of-squares identities for CHSH stability, the Tilted-CHSH Pythagorean law $I_\alpha^2 + D_\alpha^2 = (8+2\alpha^2)\mathbf{1}$ and anticommutation rigidity $(\alpha^2 - 4)^2\omega(\{A_0,A_1\}^2) \le 12\beta^3(\beta - \omega(I_\alpha))$ with explicit $\Q(\sqrt{6})$ attainment at $(\alpha,\beta) = (2/7, 20/7)$, state-independent Peres--Mermin and Mermin--GHZ contextuality, and $(n,1)$-QRAC hypercube and four-term Parseval rigidity. Seventy-digit interior-point solves expose a $36.3$--$40.0$-decade eigenvalue separation on $I_{3322}$ Levels $1$--$2$, exclude degree-$\le 6$ height-$\le 10^6$ algebraic relations via $40$-digit PSLQ at Levels $1{+}AB$ and $2$, and detect strict-complementarity breakdown ($\rk G + \rk\Gamma = 4 + 4 < 9$) at Tilted-CHSH $\alpha = 2$, mirroring the vanishing of $(\alpha^2 - 4)^2$. Finally, exact zonal Jacobi expansions on $\CP^{d-1}$ prove $\Phi_2(U) \ge 2N^2 / (d(d+1))$ for all $d \ge 2$, paired with $70$-digit Heisenberg--Weyl SIC-POVM fiducials ($d \in \{2,3,4,5,7\}$) and ten exact rational degree-$8$ Markov--Luk\'acs coherence bounds strictly surpassing the Welch bound at $N \in \{d^2+1, d(d+1)\}$.
+
+\medskip
+\noindent\textbf{MSC 2020:}\enspace Primary 81P45, 90C22; Secondary 81P40, 15B48, 33C45, 52C17.\\
+\noindent\textbf{Keywords:}\enspace Collins--Gisin $I_{3322}$ inequality, Navascu\'es--Pironio--Ac\'{\i}n hierarchy, Tilted-CHSH self-testing, strict complementarity, quantum random access codes, fraction-free Bareiss elimination, complex projective coherence, SIC-POVMs, Markov--Luk\'acs representation.
+\end{quote}
+
+\vspace{0.4em}
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+Determining the maximal quantum violation of the Collins--Gisin $I_{3322}$ Bell inequality~\cite{CollinsGisin2004} over commuting-operator models $\Qco$ is a benchmark problem in quantum nonlocality: P\'al and V\'ertesi~\cite{PalVertesi2010} produced strong numerical evidence that maximal violation requires infinite-dimensional Hilbert spaces and computed a floating-point Navascu\'es--Pironio--Ac\'{\i}n (NPA)~\cite{NPA2007,NPA2008} Level-$4$ upper value near $q_\dagger \approx 0.2508753845$, strictly above the two-qubit optimum $1/4$. Closely linked semidefinite-programming (SDP) and sum-of-squares (SOS) questions govern device-independent self-testing along the Tilted-CHSH family $I_\alpha$~\cite{AcinMassarPironio2012,BampsPironio2015}---whose rigidity degenerates at the classical--quantum boundary $\alpha = 2$---and coherence packing in complex projective space $\CP^{d-1}$ beyond Gerzon's bound $N > d^2$, where the classical Welch bound~\cite{Welch1974} becomes strictly loose and higher-degree zonal Jacobi polynomials~\cite{DelsarteGoethalsSeidel1977,Hoggar1982,Levenshtein1992} are needed alongside symmetric informationally complete measurements (SIC-POVMs)~\cite{Zauner1999,RenesBlumeKohoutScottCaves2004,ScottGrassl2010}.
+
+When these relaxations are evaluated near low-rank optimal faces, standard IEEE-754 double-precision interior-point solvers ($53$-bit mantissa, $\varepsilon_{\mathrm{mach}} \approx 1.1\times 10^{-16}$) face two distinct limitations. First, primal--dual feasibility residuals of order $10^{-7}$ to $10^{-9}$ leave it unverified whether a reported upper bound is valid over every commuting-operator representation or merely an artifact of numerical drift. Second, double precision blurs the distinction between genuine zero eigenvalues, tiny positive eigenvalues of ill-conditioned faces, and strict-complementarity failures such as the boundary $\alpha = 2$ of Tilted-CHSH.
+
+This paper resolves these certification and diagnostic questions through two complementary tools: exact finite-arithmetic positivity certificates (symbolic operator sum-of-squares identities, fraction-free integer Bareiss $LDL^\top$ elimination~\cite{Bareiss1968}, and exact $p$-adic rational affine projection), and $70$-digit ($\approx 232$-bit) primal--dual interior-point diagnostics paired with $40$-digit integer-relation searches. Throughout, we maintain a strict separation between exact algebraic proofs and high-precision numerical observations: all positive bounds and algebraic identities are proved over finite discrete objects, $\Z$, $\Q$, and explicit quadratic number fields without invoking the Axiom of Choice, real completeness, or continuity, while the external Hilbert-space models ($\Qco$, $\CP^{d-1}$) and $70$-digit eigenspectra are explicitly labeled as external problem settings or numerical diagnostics. Every printed decimal approximation of an upper bound is strictly rounded upward (ceiling), and every decimal approximation of a lower bound is strictly rounded downward (floor) from its exact reduced rational fraction.
+
+\subsection{Statement of Main Results}
+\label{subsec:main-results}
+
+The principal results are organized into three main theorems covering non-tracial operator rigidity, exact commuting-operator NPA Bell ceilings, and complex projective frame-potential and coherence bounds.
+
+\begin{theorem}[Non-Tracial Self-Testing, Contextuality, and $(n,1)$-QRAC Rigidity]\label{thm:main-rigidity}
+Let $(\mathcal{A}, *, \omega)$ be any unital non-tracial operator-state $*$-algebra over an ordered commutative ring $T$ (with $\omega(\mathbf{1}) = 1$ and $\omega(x^* x) \ge 0$, without assuming traciality).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{CHSH $3$-square identity and stability~\cite{CHSH1969,Tsirelson1980}.} For commuting dichotomic self-adjoint observables $A_0, A_1$ and $B_0, B_1$ ($A_i^2 = B_j^2 = \mathbf{1}$, $[A_i, B_j] = 0$) and $S_{\mathrm{CHSH}} := A_0(B_0 + B_1) + A_1(B_0 - B_1)$,
+  \[
+    2\bigl(8\cdot \mathbf{1} - S_{\mathrm{CHSH}}^2\bigr) = \bigl([A_0, A_1] - [B_0, B_1]\bigr)^*\bigl([A_0, A_1] - [B_0, B_1]\bigr) + \{A_0, A_1\}^2 + \{B_0, B_1\}^2,
+  \]
+  giving $\omega(S_{\mathrm{CHSH}})^2 \le 8$ and explicit quantitative anticommutation and commutator-matching stability.
+  \item \emph{Tilted-CHSH Pythagorean identity and boundary degeneracy~\cite{AcinMassarPironio2012,BampsPironio2015}.} For any $\alpha \in T$, $I_\alpha := \alpha A_0 + A_0(B_0+B_1) + A_1(B_0-B_1)$, and $D_\alpha := \alpha A_1 - A_1(B_0+B_1) - A_0(B_0-B_1)$,
+  \[
+    I_\alpha^2 + D_\alpha^2 = (8 + 2\alpha^2)\mathbf{1}, \qquad \{I_\alpha, D_\alpha\} = (\alpha^2 - 4)\{A_0, A_1\}.
+  \]
+  Whenever $\beta \in T$ obeys $\beta > 0$ and $\beta^2 = 8 + 2\alpha^2$, one has $\omega(I_\alpha)^2 \le 8 + 2\alpha^2$ and
+  \[
+    (\alpha^2 - 4)^2\,\omega\bigl(\{A_0, A_1\}^2\bigr) \le 12\,\beta^3\bigl(\beta - \omega(I_\alpha)\bigr),
+  \]
+  realized at rational Pell-conic points $(\alpha, \beta) = (2/7, 20/7)$ and $(14/17, 52/17)$, with $(2/7, 20/7)$ attained explicitly by a two-qubit strategy over $\Q(\sqrt{6})$.
+  \item \emph{State-independent contextuality~\cite{Peres1990,Mermin1990}.} Every deterministic $\pm 1$ assignment achieves score at most $4$ in the Peres--Mermin magic square ($2^9 = 512$ states) and at most $2$ in Mermin--GHZ ($2^6 = 64$ states), whereas explicit Pauli observables in $M_4(\Z[i])$ and $M_8(\Z[i])$ attain $6$ and $4$.
+  \item \emph{Entanglement-assisted $(n,1)$-QRAC ceiling and dimension separation~\cite{Ambainis2008}.} For every $n \in \N$, commuting dichotomic $\{A_x\}_{x\in\{0,1\}^n}$ and $\{M_j\}_{j=0}^{n-1}$, and $B_n(x) := \sum_{j=0}^{n-1}(-1)^{x_j} M_j$, the score $S_n := \sum_x \omega(A_x B_n(x))$ obeys $S_n^2 \le n\cdot 2^{2n}$, with a genuinely non-commuting $4$-term Parseval identity at $n = 3$. At $n = 4$, two-qubit Dirac Clifford generators in $M_4(\Z[i])$ attain $p_{\mathrm{succ}} = 3/4$, strictly exceeding the explicit $1$-qubit Bloch configuration at $0.7396202490\dots$ and the classical $1$-bit bound $11/16$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Commuting-Operator NPA Bell Ceilings]\label{thm:main-npa}
+Over every commuting-operator quantum model $\Qco$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Symbolic quadratic-field ceilings.} Exact sum-of-squares identities over $\Q(\sqrt{2})$ and $\Q(\sqrt{3})$ prove $I_{\mathrm{CHSH}} \le 2\sqrt{2}$ and Gisin's Elegance bound $S_{\mathrm{Eleg}} \le 4\sqrt{3}$~\cite{Gisin2009}.
+  \item \emph{Exact rational NPA Level-$3$ and multi-level ceilings for $I_{3322}$.} Integer $\Z_2$-block Bareiss $LDL^\top$ decompositions establish commuting-operator upper bounds on $I_{3322}^{\mathrm{sym}}$ across Levels~$1$, $1{+}AB$, $2$, $2{+}AAB$, and $3$, culminating at Level~$3$ ($N = 88$, blocks $46 + 42$, zero residual across all $444$ canonical word classes) in
+  \[
+    I_{3322}^{\Qco} \;\le\; \frac{783{,}986{,}651{,}461}{3{,}125{,}000{,}000{,}000} \;=\; 0.25087572846752 \;<\; 0.250875729.
+  \]
+  In the lower-bound direction, exact $d = 2$ two-qubit projective realizations attain $I_{3322}^{\mathrm{sym}} = 1/4$ over $\Q(\sqrt{3})$ and $I_{3322}^{\mathrm{sym}} = 39{,}344{,}256 / 157{,}377{,}025 = \frac{1}{4} - \frac{1}{25090^2}$ over $\Q$.
+  \item \emph{Tilted-CHSH, QRACs, $\mathrm{CGLMP}_3$, and $I_{4422}$.} Exact integer Bareiss decompositions verify rational commuting-operator upper bounds for Tilted-CHSH ($\alpha \in \{1/2, 1, 3/2, 2\}$), $(2,1)$--$(4,1)$-QRACs (reaching $187{,}500{,}000{,}249{,}817 / (250\cdot 10^{12}) < 0.750000001000$ at $n = 4$), Gisin's Elegance ($\le 173{,}205{,}085{,}103 / (25\cdot 10^9)$), $\mathrm{CGLMP}_3$~\cite{AcinDurtGisinLatorre2002} ($\le 145{,}742{,}737{,}151 / (50\cdot 10^9) = 2.91485474302$, within $5.28\times 10^{-7}$ of $1 + \sqrt{11/3}$), and Collins--Gisin $I_{4422}$ ($\le 28{,}826{,}887{,}113 / 10^{11}$ at Level~$2$, $N = 49$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complex Projective Frame-Potential Optimality and Degree-8 Coherence Bounds]\label{thm:main-cp}
+Let $U = \{\psi_1,\dots,\psi_N\} \subset \C^d$ ($d \ge 2$) be $N$ unit vectors with quadratic frame potential $\Phi_2(U) := \sum_{i,j=1}^N |\langle\psi_i, \psi_j\rangle|^4$ and squared maximum coherence $\mu^2(U) := \max_{i\ne j}|\langle\psi_i,\psi_j\rangle|^2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Exact zonal Jacobi expansions on $\CP^{d-1}$ prove $\Phi_2(U) \ge 2N^2 / (d(d+1))$ for every $d \ge 2$, saturated at Gerzon's limit $N = d^2$ by SIC-POVMs with $\Phi_2^* = 2d^3/(d+1)$, matched numerically to $\le 1.55\times 10^{-63}$ in equiangularity by $70$-digit Heisenberg--Weyl fiducials for $d \in \{2,3,4,5,7\}$.
+  \item For all ten pairs $(d, N)$ with $d \in \{2,3,4,5,7\}$ and $N \in \{d^2+1,\, d(d+1)\}$, explicit rational degree-$8$ polynomials $f(x) = \sum_{k=0}^8 f_k Q_k^{(d)}(x) \in \Q[x]$ with $f_0 = 1$, $f_k \ge 0$, $f(1) < N$, and Bareiss-verified positive definite Markov--Luk\'acs decompositions prove exact rational lower bounds $\mu^2(U) > \mu_{\mathrm{lb}}^2 > \mu_{\mathrm{Welch}}^2 = \frac{N-d}{d(N-1)}$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} places each theorem against standing benchmarks in the literature.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the main results in this paper and their relation to prior literature benchmarks.}
+\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}L{3.2cm}L{3.7cm}L{4.4cm}L{3.2cm}@{}}
+\toprule
+\textbf{Problem} & \textbf{Prior Benchmark} & \textbf{Result Proved Here} & \textbf{Verification Scope} \\
+\midrule
+Non-tracial self-testing (Thm.~\ref{thm:self-testing}) & Bamps--Pironio~\cite{BampsPironio2015}; Ambainis et al.~\cite{Ambainis2008} & Exact $3$-sq.\ CHSH, Tilted-CHSH $\Q(\sqrt{6})$ witness, $4$-term QRAC Parseval & Symbolic over ordered $*$-algebras \\
+$I_{3322}$ NPA Level~$3$ (Thm.~\ref{thm:npa-bells}(b)) & Float L4 $0.2508753845$~\cite{PalVertesi2010}; qubit $1/4$ & Exact L3 $< 0.250875729$ $+$ exact $d=2$ $\Q(\sqrt{3})/\Q$ lower witnesses & Exact rational Bareiss (looser than float L4) \\
+Tilted-CHSH $\alpha = 2$ (Sec.~\ref{sec:diagnostics}) & Boundary $\sqrt{8+2\alpha^2} = 2+\alpha = 4$~\cite{AcinMassarPironio2012} & $\rk G + \rk\Gamma = 4 + 4 < 9$; gap halves $41.7\text{--}43.9 \to 21.74$ decades & $70$-digit numerical spectral diagnostic \\
+$\mathrm{CGLMP}_3$, $I_{4422}$, Elegance (Thm.~\ref{thm:npa-bells}(c)) & $1+\sqrt{11/3}$~\cite{AcinDurtGisinLatorre2002}; $4\sqrt{3}$~\cite{Gisin2009}; $I_{4422}$~\cite{CollinsGisin2004} & Exact rational Bareiss ceilings within $5.28\times 10^{-7}$ ($\mathrm{CGLMP}_3$) and at L2 ($I_{4422}$) & Exact integer Bareiss $LDL^\top$ over $\Qco$ \\
+$\CP^{d-1}$ coherence (Thm.~\ref{thm:sic-coherence}) & Welch~\cite{Welch1974}; orthoplex $1/d$; Zauner~\cite{Zauner1999} & Exact $\Phi_2 \ge 2N^2/(d(d+1))$; $10$ deg-$8$ Markov--Luk\'acs bounds ($N > d^2$) & Exact Bareiss over $\Q[x]$ ($70$d SIC numerical) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Organization.}
+Section~\ref{sec:primitives} proves the two finite-arithmetic engines used throughout the paper: fraction-free Bareiss $LDL^\top$ elimination over linearly ordered integral domains and exact rational affine projection with explicit Frobenius and Gershgorin positivity margins. Section~\ref{sec:self-testing} proves Theorem~\ref{thm:main-rigidity} together with the $(4,1)$-QRAC dimension separation. Section~\ref{sec:npa} specifies all five benchmark Bell operators, verifies their local bounds, and proves Theorem~\ref{thm:main-npa}. Section~\ref{sec:diagnostics} presents the $70$-digit eigenvalue-separation diagnostics, $40$-digit PSLQ exclusions on $I_{3322}$, and the strict-complementarity breakdown at Tilted-CHSH $\alpha = 2$. Section~\ref{sec:cp} proves Proposition~\ref{prop:jacobi-pd} and Theorem~\ref{thm:main-cp}. Section~\ref{sec:open} collects open problems and states the verification scope across exact and numerical tiers.
+
+% ============================================================================
+\section{Exact Positivity and Rational Affine Projection Primitives}
+\label{sec:primitives}
+% ============================================================================
+
+Every exact rational semidefinite proof in Sections~\ref{sec:npa} and~\ref{sec:cp} rests on two elementary finite-arithmetic criteria: fraction-free positive definiteness over an ordered integral domain and exact rational affine projection onto operator-matching constraints. Both propositions are proved in full here without invoking real eigenvalues, square roots, or floating-point rounding.
+
+\begin{proposition}[Fraction-Free Bareiss Sylvester $LDL^\top$ Criterion \cite{Bareiss1968}]\label{prop:bareiss}
+Let $R$ be a linearly ordered integral domain with fraction field $K = \operatorname{Frac}(R)$ (in particular $R = \Z$ and $K = \Q$), and let $M = (M_{ij}) \in R^{n\times n}$ be a symmetric matrix. Define $a_{ij}^{(0)} := M_{ij}$ ($1 \le i,j \le n$) and $p_0 := 1$. For $k = 1,\dots,n$, set $p_k := a_{kk}^{(k-1)}$, and whenever $p_k \ne 0$, define for all $i,j > k$:
+\begin{equation}\label{eq:bareiss-rec}
+  a_{ij}^{(k)} := \frac{p_k\, a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1}}.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every intermediate entry $a_{ij}^{(k)}$ equals the $(k+1)\times(k+1)$ minor $\det M[\{1,\dots,k,i\},\allowbreak \{1,\dots,k,j\}] \in R$, and in particular $p_k = \det M[\{1,\dots,k\},\allowbreak \{1,\dots,k\}] \in R$, so every division in~\eqref{eq:bareiss-rec} is exact in $R$ with remainder zero.
+  \item If $p_k > 0$ for all $k = 1,\dots,n$, then $M$ admits an exact congruence $M = L D L^\top$ with unit lower-triangular $L \in K^{n\times n}$ ($L_{ik} = a_{ik}^{(k-1)}/p_k$ for $i \ge k$) and strictly positive diagonal $D = \diag(d_1,\dots,d_n)$ with $d_k = p_k/p_{k-1} > 0$ in $K$. Consequently, over every linearly ordered field extension $E \supseteq K$ (including $E = K$ and, when $R = \Z$, $E = \R$), the quadratic form $x^\top M x = \sum_{k=1}^n d_k (L^\top x)_k^2$ is an explicit sum of $n$ positive squares in $E$, strictly positive for all $x \in E^n \setminus \{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows by induction on $k \ge 0$ using Sylvester's determinant identity~\cite{Bareiss1968}. For $k = 0$, $a_{ij}^{(0)} = M_{ij} = \det M[\{i\},\{j\}]$ and $p_0 = 1$. Assume $a_{ij}^{(k-1)} = \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{j\}]$, where $I_{k-1} = \{1,\dots,k-1\}$ and $p_{k-1} = \det M[I_{k-1}, I_{k-1}] \ne 0$. Set $B := M[I_k\cup\{i\},\, I_k\cup\{j\}]$. Applying Sylvester's identity to the leading $(k-1)\times(k-1)$ pivot block $M[I_{k-1}, I_{k-1}]$ of $B$ gives
+\begin{align*}
+  \det M[I_{k-1}, I_{k-1}] \cdot \det B
+  &= \det\!\begin{pmatrix}
+      \det M[I_{k-1}\cup\{k\},\, I_{k-1}\cup\{k\}] & \det M[I_{k-1}\cup\{k\},\, I_{k-1}\cup\{j\}] \\
+      \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{k\}] & \det M[I_{k-1}\cup\{i\},\, I_{k-1}\cup\{j\}]
+    \end{pmatrix} \\
+  &= p_k a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}.
+\end{align*}
+Dividing by $p_{k-1} \ne 0$ yields $a_{ij}^{(k)} = \det B \in R$, proving exact divisibility at every step.
+
+For~(b), symmetry of $M$ preserves $a_{ij}^{(k)} = a_{ji}^{(k)}$ for all $k$. By Schur complementation, the $(k-1)$-th Schur complement $S^{(k-1)} \in K^{(n-k+1)\times(n-k+1)}$ of $M$ with respect to $M[I_{k-1},I_{k-1}]$ has entries $S^{(k-1)}_{ij} = a_{ij}^{(k-1)}/p_{k-1}$ for $i,j \ge k$. For $k = 1$ this is $S^{(0)} = M$, and one Gaussian elimination step on $S^{(k-1)}$ with pivot $d_k := S^{(k-1)}_{kk} = p_k/p_{k-1} > 0$ yields
+\[
+  S^{(k)}_{ij} = S^{(k-1)}_{ij} - \frac{S^{(k-1)}_{ik} S^{(k-1)}_{kj}}{S^{(k-1)}_{kk}}
+  = \frac{a_{ij}^{(k-1)}}{p_{k-1}} - \frac{a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1} p_k}
+  = \frac{p_k a_{ij}^{(k-1)} - a_{ik}^{(k-1)} a_{kj}^{(k-1)}}{p_{k-1} p_k}
+  = \frac{a_{ij}^{(k)}}{p_k}.
+\]
+Setting $L_{ik} := S^{(k-1)}_{ik}/d_k = a_{ik}^{(k-1)}/p_k$ ($i \ge k$, so $L_{kk} = 1$) telescopes the $n$ rank-$1$ updates to $M = \sum_{k=1}^n d_k \ell_k \ell_k^\top = L D L^\top$. Since $L$ is unit lower-triangular (hence invertible over $K$) and every $d_k = p_k/p_{k-1} > 0$, one has $x^\top M x = \sum_{k=1}^n d_k (L^\top x)_k^2 > 0$ for every $x \in E^n \setminus \{0\}$ over every linearly ordered field extension $E \supseteq K$.
+\end{proof}
+
+To lift an interior-point dual SDP solution onto an exact rational feasible matrix with zero constraint residual, we apply a four-stage rational lifting procedure:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item solve the semidefinite program either by a two-stage Mehrotra predictor--corrector interior-point solver at $35$ and then $70$ decimal digits ($\approx 232$-bit mantissa, achieving relative duality gaps $10^{-41}$ to $10^{-51}$), or by analytic-center interior blending on larger NPA blocks such as $I_{3322}$ Level~$3$ ($N = 88$);
+  \item inspect the $70$-digit eigenspectrum to diagnose active facial kernels and verify separation between active zero eigenvalues and positive eigenvalues;
+  \item round the strictly interior dual matrix to a rational seed $G_0 \in \Sym_N(\Q)$ at a rational target upper bound $U \in \Q$ slightly above the numerical optimum, and project $G_0$ orthogonally onto the affine operator-constraint subspace $\mathcal{A}(G) = b(U)$ via exact $p$-adic Dixon lifting and rational reconstruction;
+  \item clear the common denominator $D \in \Z_{>0}$ and verify $M = D G \in \Z^{N\times N}$ independently by Proposition~\ref{prop:bareiss} together with exact zero operator residual.
+\end{enumerate}
+
+The next proposition makes Step~(iii) exact over $\Q$ and identifies the rational positivity margin guaranteeing that projection preserves strict positive definiteness, without appealing to real spectral perturbation theory.
+
+\begin{proposition}[Exact Rational Affine Projection and Positivity Threshold]\label{prop:dixon-projection}
+Let $\mathcal{A} : \Sym_N(\Q) \to \Q^m$ be a surjective linear map defined over $\Q$ (such as the canonical word-class matching map~\eqref{eq:npa-dual-match}), and let $b(U) \in \Q^m$ be an affine target vector. Suppose $G_0 \in \Sym_N(\Q)$ satisfies a rational lower margin $G_0 - \mu I_N \succeq 0$ over $\Q$ for an explicit $\mu \in \Q_{>0}$ (meaning $x^\top G_0 x \ge \mu \sum_{i=1}^N x_i^2$ for all $x$, verified via Proposition~\ref{prop:bareiss} or diagonal dominance), with affine residual $r := b(U) - \mathcal{A}(G_0) \in \Q^m$. Let $y \in \Q^m$ be the unique exact rational solution to the normal system $(\mathcal{A}\mathcal{A}^\top) y = r$, and set $\Delta := \mathcal{A}^\top y \in \Sym_N(\Q)$ and
+\begin{equation}\label{eq:dixon-proj}
+  G := G_0 + \Delta \in \Sym_N(\Q).
+\end{equation}
+Then, over every linearly ordered field extension $E \supseteq \Q$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $G$ satisfies $\mathcal{A}(G) = b(U)$ identically in $\Q^m$ with zero residual and minimizes the squared Frobenius distance $\|X - G_0\|_F^2 := \sum_{i,j=1}^N (X_{ij} - (G_0)_{ij})^2$ over the affine subspace $\{X \in \Sym_N(E) : \mathcal{A}(X) = b(U)\}$.
+  \item Whenever either the rational squared Frobenius bound $\|\Delta\|_F^2 < \mu^2$ or the rational Gershgorin row-sum bound $\max_{1\le i\le N}\sum_{j=1}^N |\Delta_{ij}| < \mu$ holds, the projected matrix $G$ is strictly positive definite over $E^N$, so clearing its common denominator $D \in \Z_{>0}$ yields an integer matrix $M = D G \in \Z^{N\times N}$ verifiable via Proposition~\ref{prop:bareiss}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\mathcal{A}$ is surjective over $\Q$, the $m\times m$ normal matrix $\mathcal{A}\mathcal{A}^\top$ is symmetric positive definite over $\Q$ ($v^\top \mathcal{A}\mathcal{A}^\top v = \|\mathcal{A}^\top v\|_F^2 > 0$ for all $v \ne 0$), so $y = (\mathcal{A}\mathcal{A}^\top)^{-1} r \in \Q^m$ exists uniquely. Applying $\mathcal{A}$ to~\eqref{eq:dixon-proj} gives $\mathcal{A}(G) = \mathcal{A}(G_0) + (\mathcal{A}\mathcal{A}^\top) y = \mathcal{A}(G_0) + r = b(U)$. For any $X \in \Sym_N(E)$ obeying $\mathcal{A}(X) = b(U)$, orthogonality $\langle \Delta,\, X - G\rangle_F = \langle y,\, \mathcal{A}(X - G)\rangle = 0$ yields $\|X - G_0\|_F^2 = \|X - G\|_F^2 + \|\Delta\|_F^2 \ge \|G - G_0\|_F^2$, proving~(a).
+
+For~(b), take any $x \in E^N \setminus \{0\}$ and write $s := \sum_{i=1}^N x_i^2 > 0$. By the algebraic Cauchy--Schwarz inequality over $E$,
+\[
+  (x^\top \Delta x)^2
+  = \left(\sum_{i,j=1}^N \Delta_{ij} (x_i x_j)\right)^2
+  \le \left(\sum_{i,j=1}^N \Delta_{ij}^2\right)\left(\sum_{i,j=1}^N x_i^2 x_j^2\right)
+  = \|\Delta\|_F^2\, s^2,
+\]
+so $\|\Delta\|_F^2 < \mu^2$ implies $|x^\top \Delta x| < \mu s$. Alternatively, symmetry of $\Delta$ and $2|x_i x_j| \le x_i^2 + x_j^2$ yield
+\[
+  |x^\top \Delta x|
+  \le \sum_{i,j=1}^N |\Delta_{ij}|\,\frac{x_i^2 + x_j^2}{2}
+  = \sum_{i=1}^N \left(\sum_{j=1}^N |\Delta_{ij}|\right) x_i^2
+  \le \left(\max_{1\le i\le N}\sum_{j=1}^N |\Delta_{ij}|\right) s,
+\]
+so $\max_i \sum_j |\Delta_{ij}| < \mu$ likewise implies $|x^\top \Delta x| < \mu s$. In either case, $x^\top G x = x^\top (G_0 - \mu I_N) x + (\mu s + x^\top \Delta x) > 0$.
+\end{proof}
+
+Proposition~\ref{prop:dixon-projection} clarifies the exact obstacle encountered on high-level NPA relaxations: when a double-precision solver terminates with feasibility residual $\|r\|_2 \sim 10^{-7}$ while the interior positivity margin $\mu$ of $G_0$ near the optimal face drops below $10^{-8}$, the orthogonal correction $\|\mathcal{A}^\top y\|_F$ can exceed $\mu$ and break positive definiteness. Tightening an exact rational bound toward the SDP optimum therefore requires either higher-precision solves (reducing $\|r\|_2$ to $10^{-40}$ or smaller) or analytic-center interior blending (enlarging $\mu$ before projection).
+
+\begin{example}[Worked $3\times 3$ Bareiss Elimination and Affine Projection]\label{ex:bareiss-proj}
+Take $M = \begin{psmallmatrix} 4 & 2 & 2 \\ 2 & 5 & 3 \\ 2 & 3 & 6 \end{psmallmatrix} \in \Z^{3\times 3}$ with $p_0 = 1$. At $k = 1$: $p_1 = 4 > 0$, $a_{22}^{(1)} = (4\cdot 5 - 2^2)/1 = 16$, $a_{23}^{(1)} = (4\cdot 3 - 2\cdot 2)/1 = 8$, and $a_{33}^{(1)} = (4\cdot 6 - 2^2)/1 = 20$. At $k = 2$: $p_2 = 16 > 0$ and $a_{33}^{(2)} = (16\cdot 20 - 8^2)/4 = 256/4 = 64 > 0$ with remainder zero. Thus $p_3 = 64 > 0$, certifying $M = L\,\diag(4,4,4)\,L^\top \succ 0$ with $L_{21} = L_{31} = L_{32} = 1/2$. Moreover, $M - I_3$ has Bareiss pivots $(3, 8, 12) > 0$, certifying an explicit margin $\mu = 1$. If an affine constraint $\Tr(G) = 15 + 1/10$ perturbs $G_0 = M$ by $r = 1/10$, then $\mathcal{A}(X) = \Tr(X)$ gives $\mathcal{A}\mathcal{A}^\top = 3$, $y = 1/30$, and $\Delta = \frac{1}{30} I_3$, whose Gershgorin row sum $1/30 < 1 = \mu$ immediately certifies $G = M + \frac{1}{30} I_3 \succ 0$.
+\end{example}
+
+% ============================================================================
+\section{Non-Tracial Self-Testing, Contextuality, and \texorpdfstring{$(n,1)$}{(n,1)}-QRAC Rigidity}
+\label{sec:self-testing}
+% ============================================================================
+
+Device-independent self-testing and quantum random access codes operate over commuting-operator bipartite models whose state $\omega : \mathcal{A} \to T$ is a positive unital linear functional ($\omega(\mathbf{1}) = 1$, $\omega(x^* x) \ge 0$) on a unital $*$-algebra $\mathcal{A}$ over a linearly ordered commutative ring $T$, without assuming traciality $\omega(xy) = \omega(yx)$. Expanding $\omega((x - r\mathbf{1})^2) \ge 0$ at $r = \omega(x)$ for any self-adjoint $x = x^* \in \mathcal{A}$ yields the non-tracial Cauchy--Schwarz inequality $\omega(x)^2 \le \omega(x^2)$. Likewise, for any $u, v, w \in \mathcal{A}$, the elementary $*$-algebra identity
+\begin{equation}\label{eq:3term-sos}
+  3(u^* u + v^* v + w^* w) - (u+v+w)^*(u+v+w)
+  = (u-v)^*(u-v) + (v-w)^*(v-w) + (w-u)^*(w-u)
+\end{equation}
+yields the $3$-term triangle bound $\omega((u+v+w)^*(u+v+w)) \le 3\bigl(\omega(u^*u) + \omega(v^*v) + \omega(w^*w)\bigr)$.
+
+\begin{theorem}[Exact Non-Tracial Self-Testing, Contextuality, and $(n,1)$-QRAC Rigidity]\label{thm:self-testing}
+Let $(\mathcal{A}, *, \omega)$ be any unital non-tracial operator-state $*$-algebra over an ordered commutative ring $T$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{CHSH $3$-square sum of squares and stability~\cite{CHSH1969,Tsirelson1980}.} For commuting self-adjoint dichotomic observables $A_0, A_1$ and $B_0, B_1$ ($A_i^2 = B_j^2 = \mathbf{1}$, $[A_i, B_j] = 0$) and $S_{\mathrm{CHSH}} := A_0(B_0 + B_1) + A_1(B_0 - B_1)$,
+  \begin{equation}\label{eq:chsh-3sq}
+    2\bigl(8\cdot \mathbf{1} - S_{\mathrm{CHSH}}^2\bigr)
+    = \bigl([A_0, A_1] - [B_0, B_1]\bigr)^*\bigl([A_0, A_1] - [B_0, B_1]\bigr)
+      + \{A_0, A_1\}^2 + \{B_0, B_1\}^2,
+  \end{equation}
+  implying $\omega(S_{\mathrm{CHSH}})^2 \le 8$ and quantitative self-testing
+  \begin{align*}
+    \omega(\{A_0, A_1\}^2) &+ \omega(\{B_0, B_1\}^2) \\
+    &+ \omega\bigl(([A_0, A_1] - [B_0, B_1])^*([A_0, A_1] - [B_0, B_1])\bigr)
+    \le 2\bigl(8 - \omega(S_{\mathrm{CHSH}})^2\bigr).
+  \end{align*}
+  \item \emph{Tilted-CHSH Pythagorean identity and anticommutation rigidity~\cite{AcinMassarPironio2012,BampsPironio2015}.} For any $\alpha \in T$, define $I_\alpha := \alpha A_0 + A_0(B_0 + B_1) + A_1(B_0 - B_1)$ and the conjugate operator $D_\alpha := \alpha A_1 - A_1(B_0 + B_1) - A_0(B_0 - B_1)$. Then
+  \begin{equation}\label{eq:tilted-pyth}
+    I_\alpha^2 + D_\alpha^2 = (8 + 2\alpha^2)\mathbf{1}, \qquad \{I_\alpha, D_\alpha\} = (\alpha^2 - 4)\{A_0, A_1\}.
+  \end{equation}
+  Whenever $\beta \in T$ satisfies $\beta > 0$ and $\beta^2 = 8 + 2\alpha^2$, one has $\omega(I_\alpha)^2 \le 8 + 2\alpha^2$ and
+  \begin{equation}\label{eq:tilted-rigidity}
+    (\alpha^2 - 4)^2\,\omega(\{A_0, A_1\}^2) \le 12\,\beta^3\bigl(\beta - \omega(I_\alpha)\bigr),
+  \end{equation}
+  realized at exact rational Pell-conic points $(\alpha, \beta) = (2/7,\, 20/7)$ and $(14/17,\, 52/17)$, with $(\alpha, \beta) = (2/7,\, 20/7)$ attained by an explicit two-qubit strategy over $\Q(\sqrt{6})$.
+  \item \emph{State-independent contextuality~\cite{Peres1990,Mermin1990}.} Every deterministic $\pm 1$ assignment to the $9$ observables of the Peres--Mermin magic square ($2^9 = 512$ assignments) achieves score at most $4$ (attained on $96$ assignments), whereas explicit two-qubit Pauli products in $M_4(\Z[i])$ achieve $6$. Every deterministic $\pm 1$ assignment to the $6$ observables of Mermin--GHZ ($2^6 = 64$ assignments) achieves score at most $2$ (attained on $32$ assignments), whereas explicit three-qubit Pauli products in $M_8(\Z[i])$ achieve $4$.
+  \item \emph{Entanglement-assisted $(n,1)$-QRAC hypercube ceiling and $4$-term Parseval rigidity~\cite{Ambainis2008}.} For every $n \in \N$, commuting dichotomic observables $\{A_x\}_{x\in\{0,1\}^n}$ and $\{M_j\}_{j=0}^{n-1}$, encoding operators $B_n(x) := \sum_{j=0}^{n-1} (-1)^{x_j} M_j$, and score $S_n := \sum_{x\in\{0,1\}^n} \omega(A_x B_n(x))$,
+  \begin{equation}\label{eq:qrac-hypercube}
+    \sum_{x\in\{0,1\}^n} B_n(x)^2 = (n\cdot 2^n)\,\mathbf{1}
+    \qquad \Longrightarrow \qquad
+    S_n^2 \le n\cdot 2^{2n}.
+  \end{equation}
+  For $n = 3$, partitioning $\{0,1\}^3$ into $4$ antipodal pairs with representatives $B_0 = M_0 + M_1 + M_2$, $B_1 = M_0 + M_1 - M_2$, $B_2 = M_0 - M_1 + M_2$, and $B_3 = -M_0 + M_1 + M_2$ yields the genuinely non-commuting $4$-term Parseval identity
+  \begin{equation}\label{eq:qrac-parseval}
+    \sum_{k=0}^3 (B_k^2 - 3\cdot \mathbf{1})^2
+    = 4\bigl(\{M_0, M_1\}^2 + \{M_1, M_2\}^2 + \{M_2, M_0\}^2\bigr).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Using $A_i^2 = B_j^2 = \mathbf{1}$ and $[A_i, B_j] = 0$, expand $S_{\mathrm{CHSH}}^2$:
+\begin{align*}
+  S_{\mathrm{CHSH}}^2
+  &= A_0^2(B_0+B_1)^2 + A_1^2(B_0-B_1)^2 \\
+  &\quad + A_0 A_1(B_0+B_1)(B_0-B_1) + A_1 A_0(B_0-B_1)(B_0+B_1) \\
+  &= (2\mathbf{1} + \{B_0, B_1\}) + (2\mathbf{1} - \{B_0, B_1\}) \\
+  &\quad + A_0 A_1(B_1 B_0 - B_0 B_1) + A_1 A_0(B_0 B_1 - B_1 B_0) \\
+  &= 4\mathbf{1} - [A_0, A_1][B_0, B_1].
+\end{align*}
+Since $[A_0, A_1]^* = -[A_0, A_1]$ and $A_0^2 = A_1^2 = \mathbf{1}$, subtracting squares gives
+\[
+  \{A_0, A_1\}^2 - [A_0, A_1]^2 = (A_0 A_1 + A_1 A_0)^2 - (A_0 A_1 - A_1 A_0)^2 = 2(A_0 A_1^2 A_0 + A_1 A_0^2 A_1) = 4\mathbf{1},
+\]
+and identically $\{B_0, B_1\}^2 - [B_0, B_1]^2 = 4\mathbf{1}$. Hence $[A_0, A_1]^*[A_0, A_1] = -[A_0, A_1]^2 = 4\mathbf{1} - \{A_0, A_1\}^2$, and
+\begin{align*}
+  \bigl([A_0, A_1] &- [B_0, B_1]\bigr)^*\bigl([A_0, A_1] - [B_0, B_1]\bigr) \\
+  &= (4\mathbf{1} - \{A_0, A_1\}^2) + (4\mathbf{1} - \{B_0, B_1\}^2) + 2[A_0, A_1][B_0, B_1] \\
+  &= 2(8\mathbf{1} - S_{\mathrm{CHSH}}^2) - \{A_0, A_1\}^2 - \{B_0, B_1\}^2,
+\end{align*}
+proving~\eqref{eq:chsh-3sq}. Applying $\omega$ and $\omega(S_{\mathrm{CHSH}})^2 \le \omega(S_{\mathrm{CHSH}}^2)$ yields $\omega(S_{\mathrm{CHSH}})^2 \le 8$ and the stated stability bound.
+
+\emph{Part (b).} Write $P_+ := B_0 + B_1$ and $P_- := B_0 - B_1$. Because $B_0^2 = B_1^2 = \mathbf{1}$, one has $P_+^2 + P_-^2 = 4\mathbf{1}$, $P_+ P_- = -[B_0, B_1]$, $P_- P_+ = [B_0, B_1]$, and $\{P_+, P_-\} = 0$. Expanding $I_\alpha = A_0(\alpha \mathbf{1} + P_+) + A_1 P_-$ and $D_\alpha = A_1(\alpha \mathbf{1} - P_+) - A_0 P_-$ gives
+\begin{align*}
+  I_\alpha^2 &= (\alpha^2 + 4)\mathbf{1} + 2\alpha P_+ + \alpha \{A_0, A_1\} P_- - [A_0, A_1][B_0, B_1], \\
+  D_\alpha^2 &= (\alpha^2 + 4)\mathbf{1} - 2\alpha P_+ - \alpha \{A_0, A_1\} P_- + [A_0, A_1][B_0, B_1].
+\end{align*}
+Adding the two lines cancels every non-scalar term identically, giving $I_\alpha^2 + D_\alpha^2 = (8 + 2\alpha^2)\mathbf{1}$. Similarly, expanding the anticommutator $\{I_\alpha, D_\alpha\}$ gives $(\alpha^2 - 4)\{A_0, A_1\} - 2\{P_+, P_-\} = (\alpha^2 - 4)\{A_0, A_1\}$, proving~\eqref{eq:tilted-pyth}.
+
+Now suppose $\beta \in T$ obeys $\beta > 0$ and $\beta^2 = 8 + 2\alpha^2$, and set $R := \beta\mathbf{1} - I_\alpha$. Substituting $I_\alpha^2 = \beta^2 \mathbf{1} - D_\alpha^2$ into $R^2 = \beta^2\mathbf{1} - 2\beta I_\alpha + I_\alpha^2$ yields the Bamps--Pironio linearization $2\beta(\beta\mathbf{1} - I_\alpha) = R^2 + D_\alpha^2$. Decomposing
+\[
+  (\alpha^2 - 4)\{A_0, A_1\} = I_\alpha D_\alpha + D_\alpha I_\alpha = \underbrace{I_\alpha D_\alpha}_{u} + \underbrace{\beta D_\alpha}_{v} + \underbrace{(-D_\alpha R)}_{w},
+\]
+we verify operatorwise that $u^* u = D_\alpha I_\alpha^2 D_\alpha = D_\alpha(\beta^2\mathbf{1} - D_\alpha^2) D_\alpha = \beta^2 D_\alpha^2 - (D_\alpha^2)^2$, $v^* v = \beta^2 D_\alpha^2$, and $w^* w = R D_\alpha^2 R = R(\beta^2\mathbf{1} - I_\alpha^2) R = \beta^2 R^2 - (I_\alpha R)^*(I_\alpha R)$. Because $(D_\alpha^2)^2$ and $(I_\alpha R)^*(I_\alpha R)$ are Hermitian squares, applying $\omega$ and~\eqref{eq:3term-sos} yields
+\[
+  (\alpha^2 - 4)^2\,\omega(\{A_0, A_1\}^2)
+  \le 3\beta^2\bigl(2\omega(D_\alpha^2) + \omega(R^2)\bigr)
+  \le 6\beta^2\bigl(\omega(D_\alpha^2) + \omega(R^2)\bigr)
+  = 12\beta^3\bigl(\beta - \omega(I_\alpha)\bigr),
+\]
+proving~\eqref{eq:tilted-rigidity}. The Pell-conic relation $\beta^2 - 2\alpha^2 = 8$ holds identically at $(\alpha,\beta) = (2/7, 20/7)$ (since $400 - 8 = 392 = 8\cdot 49$) and $(14/17, 52/17)$ (since $2704 - 392 = 2312 = 8\cdot 289$).
+
+To realize $(\alpha, \beta) = (2/7, 20/7)$ explicitly over $\Q(\sqrt{6})$, let $|\psi\rangle = \sqrt{3/5}\,|00\rangle + \sqrt{2/5}\,|11\rangle$ so that its density matrix $\rho = |\psi\rangle\langle\psi| \in M_4(\Q(\sqrt{6}))$ has nonzero entries $\rho_{00,00} = 3/5$, $\rho_{11,11} = 2/5$, and $\rho_{00,11} = \rho_{11,00} = \sqrt{6}/5$. Pairing $\rho$ with Alice's Pauli observables $A_0 = Z$, $A_1 = X$ and Bob's dichotomic observables $B_0 = \frac{5}{7} Z + \frac{2\sqrt{6}}{7} X$ and $B_1 = \frac{5}{7} Z - \frac{2\sqrt{6}}{7} X$ (each squaring to $\frac{25 + 24}{49} I_2 = I_2$ in $M_2(\Q(\sqrt{6}))$) yields $\langle A_0\rangle = 1/5$, $\langle Z\otimes Z\rangle = 1$, and $\langle X\otimes X\rangle = 2\sqrt{6}/5$, hence
+\[
+  \Tr(\rho\, I_{2/7}) = \frac{2}{7}\cdot\frac{1}{5} + 2\cdot\frac{5}{7} + 2\cdot\frac{2\sqrt{6}}{7}\cdot\frac{2\sqrt{6}}{5} = \frac{2 + 50 + 48}{35} = \frac{20}{7} = \beta.
+\]
+
+\emph{Part (c).} In the Peres--Mermin magic square, label the $9$ dichotomic entries by $x_{r,c}$ ($r,c \in \{1,2,3\}$) and form the six row and column products $R_r := x_{r,1} x_{r,2} x_{r,3}$, $C_c := x_{1,c} x_{2,c} x_{3,c}$, and the functional $S_{\mathrm{PM}} := R_1 + R_2 + R_3 + C_1 + C_2 - C_3$. For every commuting $\pm 1$ assignment, $R_1 R_2 R_3 C_1 C_2 C_3 = \prod_{r,c} x_{r,c}^2 = +1$, so at most five of the six summands in $S_{\mathrm{PM}}$ can equal $+1$ (leaving the sixth equal to $-1$, hence $S_{\mathrm{PM}} \le 4$ across all $2^9 = 512$ states, with equality on $96$ assignments). Conversely, the explicit two-qubit Pauli array in $M_4(\Z[i])$,
+\[
+  \begin{pmatrix}
+    X\otimes I_2 & I_2\otimes X & X\otimes X \\
+    I_2\otimes Z & Z\otimes I_2 & Z\otimes Z \\
+    X\otimes Z   & Z\otimes X   & Y\otimes Y
+  \end{pmatrix},
+\]
+has pairwise commuting entries along every row and column, with $R_1 = R_2 = R_3 = C_1 = C_2 = +I_4$ and $C_3 = (X\otimes X)(Z\otimes Z)(Y\otimes Y) = (-iY)\otimes(-iY) = -I_4$, yielding $S_{\mathrm{PM}} = 6 I_4$.
+
+For Mermin--GHZ, define $S_{\mathrm{GHZ}} := X_1 Y_2 Y_3 + Y_1 X_2 Y_3 + Y_1 Y_2 X_3 - X_1 X_2 X_3$. Under any commuting $\pm 1$ assignment $(x_1, x_2, x_3, y_1, y_2, y_3) \in \{\pm 1\}^6$, the product of the first three terms equals $(x_1 x_2 x_3)(y_1 y_2 y_3)^2 = x_1 x_2 x_3$, forcing $S_{\mathrm{GHZ}} \le 2$ across all $2^6 = 64$ states (attained on $32$ assignments). In $M_8(\Z[i])$, the three-qubit Pauli operators $X_1 = X\otimes I_2\otimes I_2$ etc.\ satisfy $X_1 Y_2 Y_3 |\mathrm{GHZ}\rangle = Y_1 X_2 Y_3 |\mathrm{GHZ}\rangle = Y_1 Y_2 X_3 |\mathrm{GHZ}\rangle = -|\mathrm{GHZ}\rangle$ and $X_1 X_2 X_3 |\mathrm{GHZ}\rangle = +|\mathrm{GHZ}\rangle$ on $|\mathrm{GHZ}\rangle = (|000\rangle - |111\rangle)/\sqrt{2}$ (or with all signs flipped on $(|000\rangle + |111\rangle)/\sqrt{2}$ for $-S_{\mathrm{GHZ}}$), attaining score $4$.
+
+\emph{Part (d).} Expanding $\sum_{x\in\{0,1\}^n} B_n(x)^2 = \sum_{j,k=0}^{n-1} M_j M_k \sum_{x\in\{0,1\}^n} (-1)^{x_j + x_k} = (n\cdot 2^n)\mathbf{1}$ (every cross term $j\ne k$ cancels by sign symmetry) and applying non-tracial Cauchy--Schwarz together with $A_x^2 = \mathbf{1}$ gives
+\begin{align*}
+  S_n^2 = \left(\sum_{x\in\{0,1\}^n} \omega(A_x B_n(x))\right)^2
+  &\le 2^n \sum_{x\in\{0,1\}^n} \omega(A_x B_n(x))^2 \\
+  &\le 2^n \sum_{x\in\{0,1\}^n} \omega\bigl((A_x B_n(x))^2\bigr)
+  = 2^n \sum_{x\in\{0,1\}^n} \omega(B_n(x)^2)
+  = n\cdot 2^{2n},
+\end{align*}
+yielding the entanglement-assisted decoding probability bound $p_{\mathrm{succ}} = \frac{1}{2} + \frac{S_n}{n\cdot 2^{n+1}} \le \frac{1}{2}(1 + 1/\sqrt{n})$. (For prepare-and-measure codes with a separate state $\omega_x$ per input $x$, the same ceiling requires the auxiliary assumption $B_n(x)^2 = v_x \mathbf{1}$, such as traceless qubit observables, without which the bound fails in unbounded dimension.)
+
+At $n = 3$, set $C_{01} := \{M_0, M_1\}$, $C_{12} := \{M_1, M_2\}$, and $C_{20} := \{M_2, M_0\}$. Expanding the four antipodal representatives gives $B_0^2 - 3\mathbf{1} = C_{01} + C_{12} + C_{20}$, $B_1^2 - 3\mathbf{1} = C_{01} - C_{12} - C_{20}$, $B_2^2 - 3\mathbf{1} = -C_{01} - C_{12} + C_{20}$, and $B_3^2 - 3\mathbf{1} = -C_{01} + C_{12} - C_{20}$. Summing their squares without assuming that the anticommutators $C_{ij}$ commute cancels every ordered product $C_\alpha C_\beta$ ($\alpha \ne \beta$) identically because each off-diagonal sign pattern occurs twice with $+1$ and twice with $-1$, proving~\eqref{eq:qrac-parseval}.
+\end{proof}
+
+\begin{proposition}[Explicit $(4,1)$-QRAC Dimension Separation]\label{prop:qrac4-sep}
+For the $(4,1)$-QRAC ($n = 4$):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every classical $1$-bit encoding achieves average decoding success probability at most $11/16 = 0.6875$.
+  \item On a single qubit ($d = 2$), taking the three coordinate axes together with $\vec{v}_3 = (1,1,1)/\sqrt{3}$ achieves $S_4^{(1\text{-qubit})} = 4\sqrt{3} + 6\sqrt{4 + 2/\sqrt{3}} + 6\sqrt{4 - 2/\sqrt{3}}$ and $p_{\mathrm{succ}} = \frac{1}{2} + S_4^{(1\text{-qubit})}/128 = 0.7396202490\dots$, strictly below $3/4$ because at most three mutually anticommuting observables exist on $\C^2$.
+  \item On two qubits ($d = 4$, entanglement-assisted), the maximally entangled state $|\Phi_4\rangle = \frac{1}{2}\sum_{r=0}^3 |r,r\rangle$ paired with the four pairwise anticommuting Hermitian Dirac Clifford generators
+  \[
+    M_0 = Z\otimes I_2, \qquad M_1 = X\otimes I_2, \qquad M_2 = Y\otimes Z, \qquad M_3 = Y\otimes X \qquad \in M_4(\Z[i])
+  \]
+  and $A_x := \frac{1}{2} B_4(x)^\top$ attains the exact hypercube ceiling $S_4 = 32$ and $p_{\mathrm{succ}} = 3/4 = 0.75$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows from majority-vote decoding of three of the four bits (correct with probability $3/4$ on each of the first three bits and $1/2$ on the fourth, averaging $(9/4 + 1/2)/4 = 11/16$, which is optimal among all deterministic $1$-bit encodings $\{0,1\}^4 \to \{0,1\}$).
+
+For~(b), if $\vec{v}_0, \vec{v}_1, \vec{v}_2$ are the standard basis vectors of $\R^3$ and $\vec{v}_3 = (1,1,1)/\sqrt{3}$, then for each $s \in \{\pm 1\}^4$,
+\[
+  \left\|\sum_{j=0}^3 s_j \vec{v}_j\right\|_2^2 = 4 + \frac{2}{\sqrt{3}}\, s_3(s_0 + s_1 + s_2).
+\]
+Across the $16$ sign patterns, $s_3(s_0 + s_1 + s_2)$ takes the value $+3$ twice (norm $\sqrt{4 + 2\sqrt{3}} = \sqrt{3}+1$), $-3$ twice (norm $\sqrt{3}-1$), $+1$ six times (norm $\sqrt{4 + 2/\sqrt{3}}$), and $-1$ six times (norm $\sqrt{4 - 2/\sqrt{3}}$). Summing yields $S_4^{(1\text{-qubit})} = 4\sqrt{3} + 6\sqrt{4 + 2/\sqrt{3}} + 6\sqrt{4 - 2/\sqrt{3}}$ and $p_{\mathrm{succ}} = \frac{1}{2} + S_4^{(1\text{-qubit})}/128 = 0.7396202490\dots$. Since $\C^2$ supports at most three pairwise anticommuting traceless involutions, no $1$-qubit strategy can make $\|B_4(x)\|_2 = 2$ for all $x \in \{0,1\}^4$, so $p_{\mathrm{succ}}^{(1\text{-qubit})} < 3/4$ strictly (numerically the $1$-qubit optimum lies near $0.74148$).
+
+For~(c), direct matrix multiplication in $M_4(\Z[i])$ confirms $M_j^2 = I_4$ and $\{M_j, M_k\} = 0$ for $j \ne k$, so $B_4(x)^2 = 4 I_4$ for every $x \in \{0,1\}^4$. Setting $A_x := \frac{1}{2} B_4(x)^\top$ yields Hermitian observables obeying $A_x^2 = \frac{1}{4}(B_4(x)^2)^\top = I_4$ and $\langle\Phi_4| A_x \otimes B_4(x) |\Phi_4\rangle = \frac{1}{4}\Tr(A_x^\top B_4(x)) = \frac{1}{8}\Tr(B_4(x)^2) = 2$. Summing over all $16$ inputs gives $S_4 = 32$ and $p_{\mathrm{succ}} = \frac{1}{2} + \frac{32}{128} = 3/4$.
+\end{proof}
+
+% ============================================================================
+\section{Exact Commuting-Operator NPA Bell Ceilings}
+\label{sec:npa}
+% ============================================================================
+
+In the commuting-operator quantum model $\Qco$ (external Hilbert-space setting), Alice and Bob hold projective measurements $\{E_{x,a}\}$ and $\{F_{y,b}\}$ (with $E_{x,a}^\dagger = E_{x,a} = E_{x,a}^2$, $E_{x,a} E_{x,a'} = 0$ for $a\ne a'$, $\sum_a E_{x,a} = \mathbf{1}$, analogously for $F_{y,b}$, and $[E_{x,a}, F_{y,b}] = 0$; or equivalently dichotomic self-adjoint observables $A_x^2 = B_y^2 = \mathbf{1}$ when each measurement has two outcomes) on a shared, possibly infinite-dimensional Hilbert space $\HH$. Given a finite reduced word basis $\mathcal{S} = \{W_1,\dots,W_N\}$ corresponding to a level of the NPA hierarchy~\cite{NPA2007,NPA2008}, the moment matrix $\Gamma_{ij} := \langle\psi|W_i^\dagger W_j|\psi\rangle$ is Hermitian positive semidefinite for every unit state $|\psi\rangle \in \HH$, so its real part $\re(\Gamma) = \frac{1}{2}(\Gamma + \overline{\Gamma})$ is real symmetric positive semidefinite and depends solely on the canonical equivalence class $\mathrm{class}(k)$ of the reduced product $W_i^\dagger W_j$ modulo Hermitian conjugation $w \sim w^\dagger$.
+
+For any Bell operator $\BB = \sum_k c_k W_k$ with integer coefficients $c_k \in \Z$, suppose a symmetric integer matrix $M \in \Z^{N\times N}$, positive integer denominator $D \in \Z_{>0}$, and integer numerator $U_{\mathrm{num}} \in \Z$ satisfy $M \succ 0$ (verified via Proposition~\ref{prop:bareiss}) together with the exact integer class-matching equations
+\begin{equation}\label{eq:npa-dual-match}
+  \sum_{(i,j)\in\mathrm{class}(k)} m_{ij} M_{ij} =
+  \begin{cases}
+    U_{\mathrm{num}} - D\, c_{\mathrm{id}}, & k = \mathrm{id}, \\
+    -D\, c_k, & k \ne \mathrm{id},
+  \end{cases}
+\end{equation}
+where $m_{ij} = 1$ for $i = j$ and $m_{ij} = 2$ for $i < j$. Multiplying~\eqref{eq:npa-dual-match} by $\gamma_k := \re\langle\psi|W_k|\psi\rangle$ ($\gamma_{\mathrm{id}} = 1$) and summing over all equivalence classes $k$ yields the exact operator identity
+\begin{equation}\label{eq:npa-sos-bound}
+  \frac{U_{\mathrm{num}}}{D} - \langle\psi|\BB|\psi\rangle
+  = \frac{1}{D}\Tr\bigl(M\,\re(\Gamma)\bigr) \;\ge\; 0,
+\end{equation}
+because $M = L D_M L^\top \succ 0$ by Proposition~\ref{prop:bareiss} implies $\Tr(M\,\re(\Gamma)) = \sum_{r=1}^N d_r\, \ell_r^\top \re(\Gamma) \ell_r \ge 0$ for every positive semidefinite $\re(\Gamma)$ (and in fact represents $U_{\mathrm{num}}\mathbf{1} - D\BB$ as an explicit sum of $N$ positive rational Hermitian squares modulo the defining commutation and projection relations).
+
+\subsection{Benchmark Bell Operators, Local Ceilings, and \texorpdfstring{$\Z_2$}{Z2} Block Reduction}
+\label{subsec:bell-defs}
+
+We record explicitly the five benchmark Bell families treated in Theorem~\ref{thm:npa-bells}, together with their exact classical local hidden-variable ceilings:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{CHSH~\cite{CHSH1969}:} $I_{\mathrm{CHSH}} := A_0(B_0 + B_1) + A_1(B_0 - B_1)$ with $A_x, B_y \in \{\pm 1\}$; local ceiling $2$, Tsirelson optimum $2\sqrt{2}$.
+  \item \emph{Gisin's Elegance inequality~\cite{Gisin2009}:} three dichotomic Alice observables $A_0, A_1, A_2$ and four dichotomic Bob observables $B_0, B_1, B_2, B_3$, with Walsh combinations $s_0 := B_0+B_1-B_2-B_3$, $s_1 := B_0-B_1+B_2-B_3$, $s_2 := B_0-B_1-B_2+B_3$, and
+  \[
+    S_{\mathrm{Eleg}} := A_0 s_0 + A_1 s_1 + A_2 s_2.
+  \]
+  Exhaustive evaluation over all $2^7 = 128$ deterministic $\{\pm 1\}^7$ assignments gives local ceiling $6$ (attained on $8$ vertices), while the commuting-operator quantum optimum is $4\sqrt{3}$.
+  \item \emph{Collins--Gisin--Linden--Massar--Popescu $\mathrm{CGLMP}_3$~\cite{AcinDurtGisinLatorre2002}:} two $3$-outcome measurements per party ($A_1, A_2, B_1, B_2 \in \{0,1,2\}$) with probability functional
+  \begin{align*}
+    \mathrm{CGLMP}_3 := {}& P(A_1 = B_1) + P(B_1 = A_2 + 1) + P(A_2 = B_2) + P(B_2 = A_1) \\
+    &- P(A_1 = B_1 - 1) - P(B_1 = A_2) - P(A_2 = B_2 - 1) - P(B_2 = A_1 - 1),
+  \end{align*}
+  where outcome arithmetic is modulo~$3$. Exhaustive check over all $3^4 = 81$ deterministic assignments gives local ceiling $2$ (attained on $30$ assignments), whereas the two-qutrit quantum optimum is $1 + \sqrt{11/3} = 2.9148542155\dots$~\cite{AcinDurtGisinLatorre2002}.
+  \item \emph{Collins--Gisin $I_{3322}$~\cite{CollinsGisin2004}:} three $2$-outcome projective measurements per party ($E_x^2 = E_x$, $F_y^2 = F_y$, $[E_x, F_y] = 0$). In the standard asymmetric one-sided projector form of Collins and Gisin~\cite{CollinsGisin2004},
+  \begin{equation}\label{eq:i3322-cg}
+    I_{3322}^{\mathrm{CG}} = -E_1 - 2 F_1 - F_2 + E_1(F_1 + F_2 + F_3) + E_2(F_1 + F_2 - F_3) + E_3(F_1 - F_2) \le 0.
+  \end{equation}
+  Applying the exact local outcome relabeling
+  \[
+    E_1 = \mathbf{1} - A_2, \quad E_2 = A_3, \quad E_3 = A_1, \qquad
+    F_1 = B_2, \quad F_2 = \mathbf{1} - B_3, \quad F_3 = \mathbf{1} - B_1
+  \]
+  transforms $I_{3322}^{\mathrm{CG}}$ identically (using only $[A_x, B_y] = 0$) into the $\Z_2$-symmetric ($A_x \leftrightarrow B_x$) Bell operator
+  \begin{equation}\label{eq:i3322-sym}
+    I_{3322}^{\mathrm{sym}} = -A_1 - A_2 - B_1 - B_2 + A_1 B_2 + A_1 B_3 + A_2 B_1 - A_2 B_2 + A_2 B_3 + A_3 B_1 + A_3 B_2 - A_3 B_3 \le 0.
+  \end{equation}
+  The local hidden-variable bound $I_{3322}^{\mathrm{sym}} \le 0$ over all $2^6 = 64$ deterministic $\{0,1\}^6$ assignments $(a_1, a_2, a_3, b_1, b_2, b_3)$ admits an immediate four-case algebraic proof without enumeration (attained with equality on $20$ of the $64$ vertices):
+  \begin{align*}
+    (a_3, b_3) = (0,0):\quad & -a_1(1-b_2) - b_1(1-a_2) - a_2 - b_2 - a_2 b_2 \le 0, \\
+    (a_3, b_3) = (0,1):\quad & -(1-a_1)b_2 - (1-a_2)b_1 - a_2 b_2 \le 0, \\
+    (a_3, b_3) = (1,0):\quad & -(1-b_1)a_2 - (1-b_2)a_1 - a_2 b_2 \le 0, \\
+    (a_3, b_3) = (1,1):\quad & -(1-b_2)(1-a_2 b_1) - b_2(1-a_1) - a_2 b_2(1-b_1) \le 0.
+  \end{align*}
+  For any NPA basis $\mathcal{S}$ closed under the party-exchange involution $\sigma : A_x \leftrightarrow B_x$, exact integer projection bases $U_e \in \{0,1\}^{N\times n_e}$ (symmetric $\sigma$-even combinations) and $U_o \in \{0,\pm 1\}^{N\times n_o}$ (antisymmetric $\sigma$-odd combinations) block-diagonalize any $\Z_2$-invariant dual matrix as $G = U_e G_e U_e^\top + U_o G_o U_o^\top$ into purely integer blocks $G_e \in \Z^{n_e\times n_e}$ and $G_o \in \Z^{n_o\times n_o}$ (cutting the Bareiss matrix size nearly in half, e.g.\ $88 = 46 + 42$ at Level~$3$).
+  \item \emph{Collins--Gisin $I_{4422}$~\cite{CollinsGisin2004}:} four $2$-outcome projective measurements per party ($E_1,\dots,E_4$ and $F_1,\dots,F_4$), generalizing~\eqref{eq:i3322-cg} by one additional setting per party:
+  \begin{align}\label{eq:i4422-def}
+    I_{4422} := {}& -E_1 - 3 F_1 - 2 F_2 - F_3 + E_1(F_1 + F_2 + F_3 + F_4) \nonumber \\
+    &+ E_2(F_1 + F_2 + F_3 - F_4) + E_3(F_1 + F_2 - F_3) + E_4(F_1 - F_2) \le 0.
+  \end{align}
+  Exhaustive evaluation over all $2^8 = 256$ deterministic $\{0,1\}^8$ assignments confirms the local ceiling $I_{4422} \le 0$ (attained on $48$ vertices).
+\end{enumerate}
+
+\subsection{Exact Rational Bareiss NPA Bell Ceilings}
+\label{subsec:npa-thm}
+
+\begin{theorem}[Exact Commuting-Operator NPA Bell Ceilings]\label{thm:npa-bells}
+Over every commuting-operator quantum model $\Qco$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Symbolic quadratic-field sum-of-squares ceilings.} Over $\Q(\sqrt{2})$ and $\Q(\sqrt{3})$, for commuting dichotomic observables,
+  \begin{align}
+    2\sqrt{2}\,\mathbf{1} - I_{\mathrm{CHSH}} &= \frac{1}{\sqrt{2}}\left[\left(A_0 - \frac{B_0+B_1}{\sqrt{2}}\right)^2 + \left(A_1 - \frac{B_0-B_1}{\sqrt{2}}\right)^2\right] \ge 0, \label{eq:chsh-sym-sos} \\
+    4\sqrt{3}\,\mathbf{1} - S_{\mathrm{Eleg}} &= \frac{2}{\sqrt{3}}\sum_{k=0}^2 \left(A_k - \frac{\sqrt{3}}{4} s_k(B)\right)^2 + \frac{\sqrt{3}}{8}(B_0+B_1+B_2+B_3)^2 \ge 0, \label{eq:eleg-sym-sos}
+  \end{align}
+  proving $I_{\mathrm{CHSH}} \le 2\sqrt{2}$ and $S_{\mathrm{Eleg}} \le 4\sqrt{3}$.
+  \item \emph{Exact rational NPA Level-$3$ and multi-level ceilings for $I_{3322}$.} Analytic-center interior blending and exact $p$-adic Dixon lifting on $\Z_2$-blocks ($46 + 42$, $N = 88$, full $88\times 88$ noncommutative sum-of-squares expansion with zero residual across all $444$ canonical word classes) establish the exact rational Level-$3$ upper bound
+  \begin{equation}\label{eq:i3322-l3-tight}
+    I_{3322}^{\Qco} \;\le\; \frac{783{,}986{,}651{,}461}{3{,}125{,}000{,}000{,}000} \;=\; 0.25087572846752 \;<\; 0.250875729,
+  \end{equation}
+  alongside exact Bareiss upper bounds at Levels~$1$, $1{+}AB$, $2$, and $2{+}AAB$ (Table~\ref{tab:i3322-npa} and Figure~\ref{fig:i3322-convergence}). Conversely, exact $d = 2$ two-qubit projective realizations on $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle+|11\rangle)$ attain $I_{3322}^{\mathrm{sym}} = 1/4$ over $\Q(\sqrt{3})$ (equilateral Bloch vectors $\vec{a}_1 = (1,0)$, $\vec{a}_{2,3} = (-\frac{1}{2}, \pm\frac{\sqrt{3}}{2})$) and $I_{3322}^{\mathrm{sym}} = \frac{39{,}344{,}256}{157{,}377{,}025} = \frac{1}{4} - \frac{1}{629{,}508{,}100}$ over $\Q$ via the Pythagorean triple $(6273, 10864, 12545)$.
+  \item \emph{Tilted-CHSH, QRACs, Elegance, $\mathrm{CGLMP}_3$, and $I_{4422}$.} Exact integer Bareiss $LDL^\top$ decompositions establish all rational commuting-operator upper bounds in Table~\ref{tab:other-npa}, including:
+  \begin{align*}
+    (4,1)\text{-QRAC}^{\Qco} &\;\le\; \frac{187{,}500{,}000{,}249{,}817}{250{,}000{,}000{,}000{,}000} \;<\; 0.750000001000 && (N = 20,\; m = 190), \\
+    \mathrm{CGLMP}_3^{\Qco} &\;\le\; \frac{145{,}742{,}737{,}151}{50{,}000{,}000{,}000} \;=\; 2.91485474302 && (\text{Level } 1{+}AB,\; N = 25), \\
+    I_{4422}^{\Qco} &\;\le\; \frac{23{,}521{,}476{,}791}{80{,}000{,}000{,}000} \;<\; 0.2940184599 && (\text{Level } 1{+}AB,\; N = 25), \\
+    I_{4422}^{\Qco} &\;\le\; \frac{28{,}826{,}887{,}113}{100{,}000{,}000{,}000} \;=\; 0.28826887113 && (\text{Level } 2,\; N = 49).
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:chsh-sym-sos}, expanding the right-hand side via $A_i^2 = B_j^2 = \mathbf{1}$, $[A_i, B_j] = 0$, and $(B_0+B_1)^2 + (B_0-B_1)^2 = 4\mathbf{1}$ yields $2\sqrt{2}\,\mathbf{1} - I_{\mathrm{CHSH}}$. For~\eqref{eq:eleg-sym-sos}, setting $s_3 := B_0 + B_1 + B_2 + B_3$, the four Walsh sums obey $\sum_{k=0}^3 s_k^2 = 4\sum_{j=0}^3 B_j^2 = 16\mathbf{1}$, so
+\[
+  \frac{2}{\sqrt{3}}\left(3\mathbf{1} + \frac{3}{16}\sum_{k=0}^2 s_k^2 - \frac{\sqrt{3}}{2}\sum_{k=0}^2 A_k s_k\right) + \frac{\sqrt{3}}{8} s_3^2
+  = 2\sqrt{3}\,\mathbf{1} + 2\sqrt{3}\,\mathbf{1} - S_{\mathrm{Eleg}} = 4\sqrt{3}\,\mathbf{1} - S_{\mathrm{Eleg}}.
+\]
+
+Parts~(b) and~(c) follow from Proposition~\ref{prop:bareiss} and~\eqref{eq:npa-dual-match}--\eqref{eq:npa-sos-bound}. In every case, the symmetric integer dual matrix is expanded across the full noncommutative $*$-algebra (without assuming $\Z_2$ symmetry inside the independent verifier) and checked to match all canonical word classes identically with zero residual. For the tight Level-$3$ bound~\eqref{eq:i3322-l3-tight}, all $88$ Bareiss pivots across $G_e \in \Z^{46\times 46}$ and $G_o \in \Z^{42\times 42}$ are strictly positive (with minimum rational diagonal pivot $d_k = p_k/p_{k-1} \approx 1.508\times 10^{-8}$). For $\mathrm{CGLMP}_3$ at Level~$1{+}AB$ ($N = 25$), Bareiss elimination reaches a maximum integer pivot width of $742$ bits and establishes $2.91485474302$, lying within $+5.28\times 10^{-7}$ of the two-qutrit optimum $1 + \sqrt{11/3} = 2.9148542155\dots$~\cite{AcinDurtGisinLatorre2002}. For $I_{4422}$, integer Bareiss elimination reaches $657$ bits at Level~$1{+}AB$ ($N = 25$) and $1{,}210$ bits at Level~$2$ ($N = 49$).
+
+For the exact $d = 2$ two-qubit lower witnesses on $I_{3322}^{\mathrm{sym}}$, let $A_x = \frac{1}{2}(I_2 + \vec{a}_x\cdot\vec{\sigma})$ and $B_y = \frac{1}{2}(I_2 - \vec{a}_y\cdot\vec{\sigma})$ act on $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$, where $\vec{a}_1 = (1,0)$ and $\vec{a}_{2,3} = (-c, \pm s)$ lie in the $X$--$Z$ plane with $c^2 + s^2 = 1$. Since $\langle\Phi^+|\sigma_i\otimes\sigma_j|\Phi^+\rangle = \delta_{ij}$ for $i,j \in \{X,Z\}$, one has $\langle A_x\rangle = \langle B_y\rangle = 1/2$ and $p(x,y) := \langle\Phi^+|A_x\otimes B_y|\Phi^+\rangle = \frac{1}{4}(1 - \vec{a}_x\cdot\vec{a}_y)$. Specifically, $p(1,2) = p(1,3) = p(2,1) = p(3,1) = (1+c)/4$, $p(2,2) = p(3,3) = 0$, and $p(2,3) = p(3,2) = (1 - (c^2 - s^2))/4 = (1 - c^2)/2$. Substituting into~\eqref{eq:i3322-sym} yields the exact closed form
+\[
+  I_{3322}^{\mathrm{sym}}(c,s) = -2 + 4\cdot\frac{1+c}{4} + 2\cdot\frac{1-c^2}{2} = c(1-c) = \frac{1}{4} - \left(c - \frac{1}{2}\right)^2.
+\]
+Evaluating at $(c,s) = (1/2, \sqrt{3}/2)$ over $\Q(\sqrt{3})$ gives $I_{3322}^{\mathrm{sym}} = 1/4$. Evaluating at the primitive Pythagorean triple $(c,s) = (6273/12545,\, 10864/12545)$ (verified by $6273^2 + 10864^2 = 39{,}350{,}529 + 118{,}026{,}496 = 157{,}377{,}025 = 12545^2$) gives
+\[
+  I_{3322}^{\mathrm{sym}} = \frac{6273\cdot 6272}{12545^2} = \frac{39{,}344{,}256}{157{,}377{,}025} = \frac{1}{4} - \frac{1}{25090^2} = \frac{1}{4} - \frac{1}{629{,}508{,}100}. \qedhere
+\]
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational $\Z_2$-block Bareiss $LDL^\top$ NPA ceilings and $70$-digit spectral diagnostics for Collins--Gisin $I_{3322}^{\mathrm{sym}}$ (Theorem~\ref{thm:npa-bells}(b)). Upper-bound decimals are strictly rounded upward.}
+\label{tab:i3322-npa}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcclccc@{}}
+\toprule
+\textbf{Level} & \textbf{$N$ ($\Z_2$)} & \textbf{$m$} & \textbf{Numerical Opt.\ (Precision)} & \textbf{$(\rk G,\rk\Gamma)$ / Gap} & \textbf{Exact Rational Ceiling $U$} & \textbf{Upper (12d)} \\
+\midrule
+L1 & $7$ ($4{+}3$) & $12$ & $3/8$ ($70$d, gap $3.12\times 10^{-41}$) & $(4,3)$ / $40.00$ & $937{,}500{,}249{,}999 / (2.5{\cdot}10^{12})$ & $0.375000100000$ \\
+L1+AB & $16$ ($10{+}6$) & $33$ & $0.2514708977\dots$ ($70$d, $3.9\times 10^{-41}$) & $(11,5)$ / $37.84$ & $502{,}941{,}895{,}487 / (2{\cdot}10^{12})$ & $0.251470947744$ \\
+L2 & $28$ ($16{+}12$) & $81$ & $0.2509397216\dots$ ($70$d, $5.4\times 10^{-41}$) & $(20,8)$ / $36.33$ & $1{,}254{,}698{,}858{,}179 / (5{\cdot}10^{12})$ & $0.250939771636$ \\
+L2+AAB & $64$ ($34{+}30$) & $276$ & $0.250876688340$ (float64 seed) & --- & $627{,}193{,}750{,}049 / (2.5{\cdot}10^{12})$ & $0.250877500020$ \\
+\rowcolor{NavyTint}
+L3 (tight) & $88$ ($46{+}42$) & $444$ & $0.25087557$ (analytic-center) & --- & $783{,}986{,}651{,}461 / (3.125{\cdot}10^{12})$ & $0.250875728468$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.80\textwidth,
+  height=5.6cm,
+  ymode=log,
+  ymin=2.2e-8, ymax=1.2e0,
+  enlarge x limits=0.16,
+  symbolic x coords={L1, L1AB, L2, L2AAB, L3},
+  xtick=data,
+  xticklabels={L1 ($N{=}7$), L1+AB ($N{=}16$), L2 ($N{=}28$), L2+AAB ($N{=}64$), L3 ($N{=}88$)},
+  x tick label style={font=\scriptsize},
+  y tick label style={font=\scriptsize},
+  xlabel={NPA Hierarchy Level on $I_{3322}^{\mathrm{sym}}$},
+  ylabel={Exact Gap $U - q_\dagger$ (log scale)},
+  label style={font=\footnotesize\sffamily\bfseries, color=NavyDark},
+  grid=major,
+  grid style={dashed, gray!25},
+]
+\addplot[color=NavyMid, very thick, mark=*, mark size=2.3pt] coordinates {
+  (L1, 0.1241247)
+  (L1AB, 5.9556e-4)
+  (L2, 6.4387e-5)
+  (L2AAB, 2.1155e-6)
+  (L3, 3.4395e-7)
+};
+\node[font=\scriptsize\sffamily, color=NavyDark, anchor=south west, xshift=3pt, yshift=1pt] at (axis cs:L1, 0.1241247) {$\le 0.375001$};
+\node[font=\scriptsize\sffamily, color=NavyDark, anchor=south west, xshift=3pt, yshift=2pt] at (axis cs:L1AB, 5.9556e-4) {$\le 0.251471$};
+\node[font=\scriptsize\sffamily, color=NavyDark, anchor=south west, xshift=3pt, yshift=2pt] at (axis cs:L2, 6.4387e-5) {$\le 0.250940$};
+\node[font=\scriptsize\sffamily, color=NavyDark, anchor=south west, xshift=3pt, yshift=2pt] at (axis cs:L2AAB, 2.1155e-6) {$\le 0.25087751$};
+\node[font=\scriptsize\sffamily\bfseries, color=TealDark, anchor=south, yshift=5pt] at (axis cs:L3, 3.4395e-7) {$\le 0.25087573$};
+\draw[dashed, color=SlateText, thick] (axis cs:L1, 3.4395e-7) -- (axis cs:L3, 3.4395e-7);
+\node[anchor=north west, font=\scriptsize\sffamily, color=SlateText, yshift=-2pt] at (axis cs:L1, 3.4395e-7) {Level-$3$ gap $+3.44\times 10^{-7}$ above float Level-$4$ $q_\dagger \approx 0.2508753845$};
+\end{axis}
+\end{tikzpicture}
+\caption{Logarithmic convergence of the five exact rational $\Z_2$-block Bareiss NPA upper bounds on $I_{3322}^{\mathrm{sym}}$ toward P\'al--V\'ertesi's numerical Level-$4$ value $q_\dagger$ (Theorem~\ref{thm:npa-bells}(b) and Table~\ref{tab:i3322-npa}). Every displayed decimal label is strictly rounded upward.}
+\label{fig:i3322-convergence}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational Bareiss NPA upper bounds and $70$-digit spectral diagnostics for CHSH, Tilted-CHSH, $(n,1)$-QRACs, Gisin's Elegance inequality, $\mathrm{CGLMP}_3$, and $I_{4422}$ (Theorem~\ref{thm:npa-bells}(c)). All upper-bound decimals are exact or strictly rounded upward.}
+\label{tab:other-npa}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclccc@{}}
+\toprule
+\textbf{Benchmark} & \textbf{$(N, m)$} & \textbf{Analytic / Reference} & \textbf{$|U_{70\mathrm{d}}{-}U^*|$} & \textbf{$(\rk G,\rk\Gamma)$ / Gap} & \textbf{Exact Rational Upper Bound} \\
+\midrule
+CHSH (L1) & $(5,-)$ & $2\sqrt{2} = 2.8284271\dots$ & --- & $118$b max pivot & $565{,}685{,}439{,}493 / (2{\cdot}10^{11}) \le 2.8284271975$ \\
+Tilted-CHSH ($\alpha{=}1/2$) & $(9,16)$ & $\sqrt{17/2} = 2.9154759\dots$ & $1.96{\times}10^{-45}$ & $(4,5)$ / $43.89$ & $2.915475949999$ \\
+Tilted-CHSH ($\alpha{=}1$) & $(9,16)$ & $\sqrt{10} = 3.1622776\dots$ & $2.14{\times}10^{-45}$ & $(4,5)$ / $42.96$ & $3.162277676057$ \\
+Tilted-CHSH ($\alpha{=}3/2$) & $(9,16)$ & $5/\sqrt{2} = 3.5355339\dots$ & $1.63{\times}10^{-45}$ & $(4,5)$ / $41.68$ & $3.535533908046$ \\
+\rowcolor{NavyTint}
+Tilted-CHSH ($\alpha{=}2$) & $(9,16)$ & $4$ (classical boundary) & $3.13{\times}10^{-45}$ & $(4,4)$ non-str.\ / $21.74$ & $4.000000007266$ \\
+\midrule
+$(2,1)$-QRAC & $(6,15)$ & $(1{+}1/\sqrt{2})/2 = 0.85355\dots$ & $1.33{\times}10^{-46}$ & $(2,4)$ / $43.90$ & $0.853553391303$ \\
+$(3,1)$-QRAC & $(11,55)$ & $(1{+}1/\sqrt{3})/2 = 0.78867\dots$ & $2.17{\times}10^{-46}$ & $(3,8)$ / $42.57$ & $0.788675135596$ \\
+$(4,1)$-QRAC (unb.) & $(20,190)$ & $3/4 = 0.75$ (EA / $2$-qubit) & $7.10{\times}10^{-47}$ & $(4,16)$ / $41.90$ & $187{,}500{,}000{,}249{,}817 / (250{\cdot}10^{12}) < 0.7500000010$ \\
+\midrule
+Gisin Elegance (L1) & $(8,-)$ & $4\sqrt{3} = 6.9282032\dots$ & --- & $216$b max pivot & $173{,}205{,}085{,}103 / (25{\cdot}10^9) = 6.92820340412$ \\
+$\mathrm{CGLMP}_3$ (L1+AB) & $(25,-)$ & $1{+}\sqrt{11/3} = 2.914854\dots$ & --- & $742$b max pivot & $145{,}742{,}737{,}151 / (50{\cdot}10^9) = 2.91485474302$ \\
+$I_{4422}$ (L1+AB) & $(25,-)$ & NPA-$1{+}AB \approx 0.2940180$ & --- & $657$b max pivot & $23{,}521{,}476{,}791 / (80{\cdot}10^9) \le 0.2940184599$ \\
+$I_{4422}$ (L2) & $(49,-)$ & NPA-$2 \approx 0.2882669$ & --- & $1{,}210$b max pivot & $28{,}826{,}887{,}113 / 10^{11} = 0.28826887113$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ============================================================================
+\section{Spectral Diagnostics, PSLQ Exclusions, and Strict-Complementarity Breakdown}
+\label{sec:diagnostics}
+% ============================================================================
+
+Running the Mehrotra primal--dual interior-point solver at $70$ decimal digits ($\mathrm{rel\_gap} \in [3.1\times 10^{-41},\, 5.4\times 10^{-41}]$ on $I_{3322}$ Levels~$1$, $1{+}AB$, $2$, and $\le 3.13\times 10^{-45}$ on Tilted-CHSH and $(n,1)$-QRACs) exposes three geometric phenomena at optimal SDP faces that double precision conceals. We emphasize that all results in this section are high-precision numerical observations rather than exact algebraic proofs.
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Eigenvalue separation and moment ranks on $I_{3322}$.} At Levels~$1$, $1{+}AB$, and~$2$, $70$-digit eigendecompositions cleanly separate active zero eigenvalues ($\le 2.85\times 10^{-40}$) from positive eigenvalues ($\ge 6.12\times 10^{-4}$) across a spectral gap of $36.33$ to $40.00$ orders of magnitude, with zero ambiguous intermediate eigenvalues. Numerically, strict complementarity $\rk(G) + \rk(\Gamma) = N$ holds across both $\Z_2$ symmetry blocks at all three levels, with primal moment-matrix ranks $3$, $5$, and $8$ at Levels~$1$, $1{+}AB$, and~$2$ (showing that no flat extension occurs at these levels).
+
+  \item \emph{$40$-digit PSLQ exclusions on $I_{3322}$ Levels~$1{+}AB$ and~$2$.} The $40$-digit numerical optima at Levels~$1{+}AB$ and~$2$ are
+  \begin{align*}
+    \mathrm{NPA}_{1+AB}(I_{3322}) &= 0.2514708977470378616021051766905922990370\dots, \\
+    \mathrm{NPA}_{2}(I_{3322})    &= 0.2509397216370581942507977879072935361201\dots
+  \end{align*}
+  While Level~$1$ is recovered immediately as the rational value $3/8$ with residual $2.50\times 10^{-40}$, strict PSLQ integer-relation searches at tolerance $10^{-39}$ and maximum integer coefficient height $10^6$ find no integer polynomial relation of degree $\le 6$ for either $\mathrm{NPA}_{1+AB}(I_{3322})$ or $\mathrm{NPA}_2(I_{3322})$. This numerical exclusion rules out only low-degree, low-height algebraic numbers; it does not prove transcendence or high algebraic degree (which for a fixed SDP is bounded above by the Nie--Ranestad--Sturmfels algebraic degree~\cite{NRS2010}).
+
+  \item \emph{Tilted-CHSH strict-complementarity breakdown at $\alpha = 2$.} For $\alpha \in \{1/2, 1, 3/2\}$, the $N = 9$ Tilted-CHSH NPA semidefinite program is numerically strictly complementary: $\rk(G) + \rk(\Gamma) = 4 + 5 = 9$, with an eigenvalue separation exceeding $41.68$ decades (Figure~\ref{fig:tilted-gap}). At the classical--quantum boundary $\alpha = 2$, where the quantum ceiling $\sqrt{8+2\alpha^2} = 4$ collides with the local hidden-variable bound $2 + \alpha = 4$, the numerical primal moment rank drops from $5$ to $4$ while the dual rank $\rk(G)$ remains $4$. Strict complementarity therefore breaks down ($\rk G + \rk\Gamma = 4 + 4 = 8 < 9$), and the $70$-digit eigenvalue separation halves from $41.68$--$43.89$ decades down to $21.74$ decades. Algebraically, this rank collapse mirrors the exact vanishing of the rigidity prefactor $(\alpha^2 - 4)^2$ in Theorem~\ref{thm:self-testing}(b): at $\alpha = 2$, the anticommutator $\{A_0, A_1\}$ is no longer forced to vanish at the optimum, because a commuting classical strategy attains $\omega(I_2) = 4$ alongside the non-commuting limit.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.80\textwidth,
+  height=5.4cm,
+  ybar,
+  bar width=26pt,
+  bar shift=0pt,
+  ymin=0, ymax=53,
+  enlarge x limits=0.24,
+  symbolic x coords={a05, a10, a15, a20},
+  xtick={a05, a10, a15, a20},
+  xticklabels={$\alpha = 1/2$\\$(4{+}5=9)$, $\alpha = 1$\\$(4{+}5=9)$, $\alpha = 3/2$\\$(4{+}5=9)$, $\alpha = 2$\\$(4{+}4<9)$},
+  x tick label style={font=\scriptsize, align=center},
+  y tick label style={font=\scriptsize},
+  xlabel={Tilted-CHSH Parameter $\alpha$ and $(\rk G + \rk\Gamma)$ vs.\ $N = 9$},
+  ylabel={70-Digit Eigenvalue Separation (decades)},
+  label style={font=\footnotesize\sffamily\bfseries, color=NavyDark},
+  grid=major,
+  grid style={dashed, gray!25},
+  nodes near coords,
+  nodes near coords style={font=\scriptsize\sffamily, color=NavyDark, anchor=south, yshift=2pt},
+  point meta=explicit symbolic,
+]
+\addplot[fill=NavyTint, draw=NavyDark, thick] coordinates {
+  (a05, 43.89) [$43.89$]
+  (a10, 42.96) [$42.96$]
+  (a15, 41.68) [$41.68$]
+};
+\addplot[fill=SlateRule, draw=NavyDark, thick] coordinates {
+  (a20, 21.74) [$21.74$]
+};
+\draw[dashed, color=SlateText, thick] (axis cs:a05, 36.33) -- (axis cs:a20, 36.33);
+\node[anchor=north west, font=\scriptsize\sffamily, text=SlateText, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt, xshift=-10pt, yshift=-2pt] at (axis cs:a05, 36.33) {$I_{3322}$ L2 min.\ gap: $36.33$};
+\node[anchor=south, font=\scriptsize\sffamily, text=NavyDark, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt, align=center] at (axis cs:a20, 38.2) {Strict complementarity\\breaks: $(\alpha^2 - 4)^2 = 0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Geometric signature of the classical--quantum transition in Tilted-CHSH ($70$-digit NPA solves, Table~\ref{tab:other-npa}). Across $\alpha \in \{1/2, 1, 3/2\}$, strict complementarity $\rk G + \rk\Gamma = 4 + 5 = 9$ holds with an eigenvalue separation above $41.6$ decades; at the boundary $\alpha = 2$, $\rk\Gamma$ drops to $4$, strict complementarity fails ($4 + 4 < 9$), and the separation halves to $21.74$ decades.}
+\label{fig:tilted-gap}
+\end{figure}
+
+\begin{remark}[Comparison of $I_{3322}$ Ceilings and Precision Boundaries]\label{rem:i3322-comp}
+The exact rational Level-$3$ upper bound $I_{3322}^{\Qco} \le 783{,}986{,}651{,}461 / \allowbreak (3.125\cdot 10^{12}) = 0.25087572846752 < 0.250875729$ in~\eqref{eq:i3322-l3-tight} is strictly looser than P\'al and V\'ertesi's floating-point Level-$4$ value $q_\dagger \approx 0.2508753845$~\cite{PalVertesi2010} by $+3.44\times 10^{-7}$. Earlier unblended double-precision-seeded Level-$3$ Bareiss lifts gave $0.250878644369$ (max pivot $2{,}602$ bits) and $0.250877999704$ before analytic-center blending enlarged the interior margin $\mu$ in Proposition~\ref{prop:dixon-projection} and tightened Level~$3$ by $2.916\times 10^{-6}$ down to~\eqref{eq:i3322-l3-tight}. The contribution of~\eqref{eq:i3322-l3-tight} is therefore an exact rational operator identity with zero floating-point residual rather than a sharper numerical estimate than floating-point Level~$4$.
+\end{remark}
+
+% ============================================================================
+\section{Complex Projective Frame-Potential Optimality and Degree-8 Markov--Luk\'acs Coherence Bounds}
+\label{sec:cp}
+% ============================================================================
+
+The exact same Bareiss $LDL^\top$ and rational projection framework certifies coherence lower bounds for spherical and complex projective codes via Delsarte's linear programming method~\cite{DelsarteGoethalsSeidel1977,Hoggar1982,Levenshtein1992}. On complex projective space $\CP^{d-1}$ ($d \ge 2$), the zonal spherical functions of degree $k$ are the normalized Jacobi polynomials
+\begin{equation}\label{eq:jacobi-zonal}
+  Q_k^{(d)}(x) := \frac{P_k^{(d-2,0)}(2x-1)}{P_k^{(d-2,0)}(1)}, \qquad x = |\langle\psi_i, \psi_j\rangle|^2 \in [0,1].
+\end{equation}
+Normalized by $Q_k^{(d)}(1) = 1$ and orthogonal on $[0,1]$ with respect to the weight $(1-x)^{d-2}\,dx$, the first three zonal polynomials are
+\[
+  Q_0^{(d)}(x) = 1, \qquad
+  Q_1^{(d)}(x) = \frac{d x - 1}{d - 1}, \qquad
+  Q_2^{(d)}(x) = \frac{(d+1)(d+2)x^2 - 4(d+1)x + 2}{d(d-1)}.
+\]
+Inverting the triangular change of basis from $\{1, x, x^2\}$ to $\{Q_0^{(d)}, Q_1^{(d)}, Q_2^{(d)}\}$ yields the exact rational identities
+\begin{align}
+  x &= \frac{1}{d}\, Q_0^{(d)}(x) + \frac{d-1}{d}\, Q_1^{(d)}(x), \label{eq:x1-jacobi} \\
+  x^2 &= \frac{2}{d(d+1)}\, Q_0^{(d)}(x) + \frac{4(d-1)}{d(d+2)}\, Q_1^{(d)}(x) + \frac{d(d-1)}{(d+1)(d+2)}\, Q_2^{(d)}(x). \label{eq:x2-jacobi}
+\end{align}
+
+Summing~\eqref{eq:x1-jacobi} over all pairs $(i,j) \in \{1,\dots,N\}^2$ of unit vectors $U = \{\psi_1,\dots,\psi_N\} \subset \C^d$ immediately recovers the classical Welch bound~\cite{Welch1974}: because $\sum_{i,j} Q_1^{(d)}(|\langle\psi_i,\psi_j\rangle|^2) \ge 0$, one has $\Phi_1(U) := \sum_{i,j} |\langle\psi_i,\psi_j\rangle|^2 = N + \sum_{i\ne j} x_{ij} \ge N^2 / d$, hence
+\[
+  \mu^2(U) := \max_{i\ne j} |\langle\psi_i, \psi_j\rangle|^2 \;\ge\; \frac{N - d}{d(N - 1)} =: \mu_{\mathrm{Welch}}^2.
+\]
+Equality in the Welch bound requires an equiangular tight frame, whose rank-$1$ projectors $\psi_i \psi_i^\dagger$ are linearly independent whenever $N \le d^2$. Once $N > d^2$, however, Gerzon's bound (the real dimension $d^2$ of the space of $d\times d$ Hermitian matrices) prohibits $N$ equiangular lines in $\C^d$, making $\mu_{\mathrm{Welch}}^2$ strictly loose and motivating higher-degree zonal polynomials $f(x) = \sum_{k=0}^{2m} f_k Q_k^{(d)}(x)$ in Delsarte's method.
+
+\begin{proposition}[Zonal Jacobi Three-Term Recurrence and Positive Definiteness on $\CP^{d-1}$]\label{prop:jacobi-pd}
+Let $d \ge 2$ be an integer.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Exact rational three-term recurrence.} Setting $Q_{-1}^{(d)}(x) := 0$, $Q_0^{(d)}(x) = 1$, and $Q_1^{(d)}(x) = \frac{dx-1}{d-1}$, the normalized Jacobi polynomials~\eqref{eq:jacobi-zonal} obey for every $k \ge 0$
+  \begin{equation}\label{eq:jacobi-rec}
+    x\, Q_k^{(d)}(x) = a_k Q_{k+1}^{(d)}(x) + b_k Q_k^{(d)}(x) + c_k Q_{k-1}^{(d)}(x),
+  \end{equation}
+  with exact rational coefficients
+  \[
+    a_k = \frac{(k+d-1)^2}{(2k+d-1)(2k+d)}, \qquad
+    c_k = \frac{k^2}{(2k+d-2)(2k+d-1)}, \qquad
+    b_k = 1 - a_k - c_k,
+  \]
+  taking $c_0 := 0$.
+  \item \emph{Elementary Gram positivity for $k \in \{0,1,2\}$.} For every finite family of unit vectors $U = \{\psi_1,\dots,\psi_N\} \subset \C^d$ with rank-$1$ projectors $\Pi_i := \psi_i \psi_i^\dagger$, the $N\times N$ matrices $M^{(k)}_{ij} := Q_k^{(d)}(|\langle\psi_i,\psi_j\rangle|^2)$ are explicitly Hermitian Gram matrices for $k = 0, 1, 2$ (using only finite tensor products $\Pi_i^{\otimes k}$ and trace projections), hence positive semidefinite.
+  \item \emph{General degree $k \ge 0$ (external harmonic model).} On the complex projective space $\CP^{d-1}$ with transitive $U(d)$-action, $M^{(k)}_{ij} = Q_k^{(d)}(|\langle\psi_i,\psi_j\rangle|^2)$ is positive semidefinite for every integer $k \ge 0$~\cite{Hoggar1982}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), the standard Jacobi recurrence for $P_k^{(\alpha,\beta)}(t)$ at $\alpha = d-2$, $\beta = 0$, and $t = 2x - 1$, divided by the normalization $P_k^{(d-2,0)}(1) = \binom{k+d-2}{k}$ (which preserves $Q_k^{(d)}(1) = 1$, forcing $a_k + b_k + c_k = 1$), gives~\eqref{eq:jacobi-rec} directly.
+
+For~(b), let $\Pi_i := \psi_i \psi_i^\dagger \in M_d(\C)$, so $\Tr(\Pi_i) = 1$ and $\Tr(\Pi_i \Pi_j) = |\langle\psi_i,\psi_j\rangle|^2 = x_{ij}$. For $k = 0$, $M^{(0)}_{ij} = 1$ is the Gram matrix of the constant vector $(1,\dots,1)^\top$. For $k = 1$, define the traceless Hermitian matrices $T_i := \Pi_i - \frac{1}{d} I_d$; then
+\[
+  \Tr(T_i T_j) = \Tr(\Pi_i \Pi_j) - \frac{2}{d} + \frac{1}{d} = x_{ij} - \frac{1}{d} = \frac{d-1}{d}\, Q_1^{(d)}(x_{ij}),
+\]
+exhibiting $M^{(1)}$ as a positive multiple of the Hilbert--Schmidt Gram matrix of $\{T_i\}$. For $k = 2$, work on the symmetric subspace $\mathrm{Sym}^2(\C^d) \subset \C^d \otimes \C^d$ of dimension $\binom{d+1}{2}$, with orthogonal projector $P_{\mathrm{sym}} := \frac{1}{2}(I_{d^2} + F)$ where $F(u\otimes v) = v\otimes u$. Notice that $\Pi_i^{\otimes 2}$ acts on $\mathrm{Sym}^2(\C^d)$ with $\Tr(\Pi_i^{\otimes 2}) = 1$ and $\Tr(\Pi_i^{\otimes 2}\Pi_j^{\otimes 2}) = x_{ij}^2$. Setting $S_i := P_{\mathrm{sym}}\bigl(\Pi_i \otimes I_d + I_d \otimes \Pi_i\bigr) P_{\mathrm{sym}}$, define the symmetric traceless component
+\[
+  W_i := \Pi_i^{\otimes 2} - \frac{2}{d+2}\, S_i + \frac{2}{(d+1)(d+2)}\, P_{\mathrm{sym}}.
+\]
+Using $\Tr(P_{\mathrm{sym}}) = \frac{d(d+1)}{2}$, $\Tr(S_i) = d + 1$, $\Tr(\Pi_i^{\otimes 2} S_j) = 2 x_{ij}$, and $\Tr(S_i S_j) = (d+2)x_{ij} + 1$, direct expansion gives
+\begin{align*}
+  \Tr(W_i W_j)
+  &= x_{ij}^2 - \frac{4}{d+2}\, x_{ij} + \frac{2}{(d+1)(d+2)} \\
+  &= \frac{d(d-1)}{(d+1)(d+2)}\, Q_2^{(d)}(x_{ij}).
+\end{align*}
+Since $\frac{d(d-1)}{(d+1)(d+2)} > 0$ for $d \ge 2$, $M^{(2)}$ is a positive scalar multiple of the Hilbert--Schmidt Gram matrix of $\{W_i\}$, proving positive semidefiniteness for $k = 2$ by finite tensor algebra alone.
+
+For~(c), the space of homogeneous harmonic polynomials of bidegree $(k,k)$ on the unit sphere $S^{2d-1} \subset \C^d$ forms an irreducible unitary representation $\HH_{k,k}(\C^d)$ of $U(d)$ of dimension $\frac{2k+d-1}{d-1}\binom{k+d-2}{k}^2$. Selecting an orthonormal basis $\{\phi_\alpha\}$ of $\HH_{k,k}(\C^d)$ yields the zonal spherical harmonic addition formula $Q_k^{(d)}(|\langle\psi_i,\psi_j\rangle|^2) = \frac{1}{\dim\HH_{k,k}}\sum_\alpha \phi_\alpha(\psi_i)\overline{\phi_\alpha(\psi_j)}$, exhibiting $M^{(k)}$ as a Hermitian Gram matrix and hence positive semidefinite~\cite{Hoggar1982}.
+\end{proof}
+
+\begin{theorem}[Complex Projective Frame-Potential Optimality and Degree-8 Markov--Luk\'acs Bounds]\label{thm:sic-coherence}
+Let $U = \{\psi_1,\dots,\psi_N\} \subset \C^d$ ($d \ge 2$) be any $N$ unit vectors with quadratic frame potential $\Phi_2(U) := \sum_{i,j=1}^N |\langle\psi_i,\psi_j\rangle|^4$ and squared maximum coherence $\mu^2(U) := \max_{i\ne j} |\langle\psi_i,\psi_j\rangle|^2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Exact frame-potential optimality and $70$-digit SIC-POVMs.} For every $d \ge 2$ and every $N \ge 1$,
+  \begin{equation}\label{eq:phi2-lower}
+    \Phi_2(U) \;\ge\; \frac{2 N^2}{d(d+1)}.
+  \end{equation}
+  At Gerzon's limit $N = d^2$, equality $\Phi_2^* = \frac{2d^3}{d+1}$ holds if and only if $U$ is a complex projective $2$-design (in particular a SIC-POVM with $|\langle\psi_i,\psi_j\rangle|^2 = \frac{1}{d+1}$ for all $i \ne j$~\cite{Zauner1999,RenesBlumeKohoutScottCaves2004,ScottGrassl2010}). Table~\ref{tab:sic-fiducials} records the exact Jacobi coefficients in~\eqref{eq:x2-jacobi} paired with $70$-digit Heisenberg--Weyl fiducial residuals for $d \in \{2,3,4,5,7\}$ ($\le 1.55\times 10^{-63}$ in equiangularity and $\le 4.64\times 10^{-84}$ in $\Phi_2$).
+  \item \emph{Ten Welch-beating degree-$8$ Markov--Luk\'acs bounds ($N > d^2$).} For all ten pairs $(d, N)$ with $d \in \{2,3,4,5,7\}$ and $N \in \{d^2+1,\, d(d+1)\}$, explicit rational polynomials $f(x) = \sum_{k=0}^8 f_k Q_k^{(d)}(x) \in \Q[x]$ with $f_0 = 1$, $f_k \ge 0$, $f(1) < N$, and exact Bareiss-verified positive definite Markov--Luk\'acs representations
+  \begin{equation}\label{eq:markov-lukacs}
+    -f(x) = v_0(x)^\top M_0 v_0(x) + x(\mu_{\mathrm{lb}}^2 - x)\, v_1(x)^\top M_1 v_1(x),
+  \end{equation}
+  with $M_0 \in \Z^{5\times 5}$, $M_1 \in \Z^{4\times 4}$, $M_0, M_1 \succ 0$, $v_0(x) = (1, x, x^2, x^3, x^4)^\top$, and $v_1(x) = (1, x, x^2, x^3)^\top$, prove the exact coherence lower bounds $\mu^2(U) > \mu_{\mathrm{lb}}^2 > \mu_{\mathrm{Welch}}^2 = \frac{N-d}{d(N-1)}$ listed in Table~\ref{tab:cp-coherence}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), all three coefficients in~\eqref{eq:x2-jacobi} are strictly positive for $d \ge 2$. Summing~\eqref{eq:x2-jacobi} over all $i,j \in \{1,\dots,N\}$ and applying Proposition~\ref{prop:jacobi-pd}(b) gives
+\[
+  \Phi_2(U) = \frac{2N^2}{d(d+1)} + \frac{4(d-1)}{d(d+2)}\sum_{i,j=1}^N Q_1^{(d)}(x_{ij}) + \frac{d(d-1)}{(d+1)(d+2)}\sum_{i,j=1}^N Q_2^{(d)}(x_{ij}) \ge \frac{2N^2}{d(d+1)},
+\]
+with equality if and only if $\sum_{i,j} Q_1^{(d)}(x_{ij}) = \sum_{i,j} Q_2^{(d)}(x_{ij}) = 0$, which at $N = d^2$ is satisfied by any equiangular set with $x_{ij} = \frac{1}{d+1}$ ($i \ne j$), since $d^2\cdot 1 + d^2(d^2-1)\cdot \frac{1}{(d+1)^2} = d^2\bigl(1 + \frac{d-1}{d+1}\bigr) = \frac{2d^3}{d+1}$.
+
+For~(b), suppose toward a contradiction that $\mu^2(U) \le \mu_{\mathrm{lb}}^2$. Then every off-diagonal overlap $x_{ij} \in [0, \mu_{\mathrm{lb}}^2]$ satisfies $x_{ij}(\mu_{\mathrm{lb}}^2 - x_{ij}) \ge 0$, so~\eqref{eq:markov-lukacs} forces $-f(x_{ij}) \ge 0$, i.e.\ $f(x_{ij}) \le 0$ for all $i \ne j$. On the other hand, Proposition~\ref{prop:jacobi-pd}(c) together with $f_0 = 1$ and $f_k \ge 0$ for $k = 1,\dots,8$ gives
+\[
+  N^2 = f_0 N^2 \le \sum_{k=0}^8 f_k \sum_{i,j=1}^N Q_k^{(d)}(x_{ij}) = \sum_{i,j=1}^N f(x_{ij}) = N f(1) + \sum_{i\ne j} f(x_{ij}) \le N f(1),
+\]
+contradicting $f(1) < N$. For each of the ten pairs $(d, N)$ in Table~\ref{tab:cp-coherence}, the polynomial identity~\eqref{eq:markov-lukacs} is verified with exact zero coefficient residual in $\Q[x]$ using~\eqref{eq:jacobi-rec}, the coefficients satisfy $f_0 = 1$, $f_k \ge 0$, and $f(1) < N$ identically in $\Q$, and the integer Gram matrices $M_0 \succ 0$ and $M_1 \succ 0$ are verified by Proposition~\ref{prop:bareiss}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational Jacobi frame-potential coefficients~\eqref{eq:x2-jacobi}, $70$-digit Heisenberg--Weyl SIC-POVM fiducial residuals (numerical), and real-embedded $2N\times 2N$ numerical rank and shifted-PD ($+10^{-14} I$) consistency checks (Theorem~\ref{thm:sic-coherence}(a)).}
+\label{tab:sic-fiducials}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ccccccL{4.8cm}@{}}
+\toprule
+$d$ & $N = d^2$ & \textbf{Exact $(c_0, c_1, c_2)$ in~\eqref{eq:x2-jacobi}} & \textbf{Opt.\ $\Phi_2^*$} & \textbf{$\max\bigl||\langle\psi_i,\psi_j\rangle|^2 - \tfrac{1}{d+1}\bigr|$} & \textbf{$|\Phi_2 - \Phi_2^*|$} & \textbf{70d Numerical Rank / Shifted-PD Check} \\
+\midrule
+$2$ & $4$ & $(1/3,\, 1/2,\, 1/6)$ & $16/3$ & $7.90 \times 10^{-65}$ & $0.0$ & $2N=8$, num.\ rk~$4$ ($61.2$ ord.); $+10^{-14}I$ PD \\
+$3$ & $9$ & $(1/6,\, 8/15,\, 3/10)$ & $27/2$ & $8.05 \times 10^{-87}$ (Hesse) & $0.0$ & $2N=18$, num.\ rk~$6$ ($60.6$ ord.); $+10^{-14}I$ PD \\
+$4$ & $16$ & $(1/10,\, 1/2,\, 2/5)$ & $128/5$ & $9.84 \times 10^{-64}$ & $3.60 \times 10^{-84}$ & $2N=32$, num.\ rk~$8$ ($60.4$ ord.); $+10^{-14}I$ PD \\
+$5$ & $25$ & $(1/15,\, 16/35,\, 10/21)$ & $125/3$ & $1.55 \times 10^{-63}$ & $4.64 \times 10^{-84}$ & Exact Jacobi bound; $70$-digit fiducial \\
+$7$ & $49$ & $(1/28,\, 8/21,\, 7/12)$ & $343/4$ & $1.81 \times 10^{-86}$ & $1.03 \times 10^{-84}$ & Exact Jacobi bound; $70$-digit fiducial \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Ten exact rational degree-$8$ Markov--Luk\'acs coherence lower bounds in $\CP^{d-1}$ surpassing the Welch bound $\mu_{\mathrm{Welch}}^2 = \frac{N-d}{d(N-1)}$ (Theorem~\ref{thm:sic-coherence}(b)). All lower-bound decimals are exact or rounded strictly downward.}
+\label{tab:cp-coherence}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Space} & \textbf{$(d,N)$} & \textbf{Welch $\mu_{\mathrm{Welch}}^2$} & \textbf{Exact Proved $\mu_{\mathrm{lb}}^2$} & \textbf{Lower Bound (8d)} & \textbf{Orthoplex $1/d$} & \textbf{Exact $f(1) < N$} & \textbf{$70$d $\mathrm{rel\_gap}$} \\
+\midrule
+$\CP^1$ & $(2,5)$ & $3/8 = 0.37500000$ & $1{,}118{,}109 / 2{,}500{,}000$ & $0.44724360$ & $0.50000000$ & $4{,}996{,}141/10^6 < 5$ & $2.58\times 10^{-43}$ \\
+\rowcolor{NavyTint}
+$\CP^1$ & $(2,6)$ & $2/5 = 0.40000000$ & $999 / 2{,}000$ & $0.49950000$ & $0.50000000$ & $1{,}497{,}617/250{,}000 < 6$ & $6.45\times 10^{-44}$ \\
+$\CP^2$ & $(3,10)$ & $7/27 > 0.25925925$ & $2{,}855{,}819 / 10{,}000{,}000$ & $0.28558190$ & $0.33333333$ & $9{,}996{,}759/10^6 < 10$ & $1.36\times 10^{-51}$ \\
+\rowcolor{NavyTint}
+$\CP^2$ & $(3,12)$ & $3/11 > 0.27272727$ & $1{,}665{,}151 / 5{,}000{,}000$ & $0.33303020$ & $0.33333333$ & $2{,}397{,}549/200{,}000 < 12$ & $1.34\times 10^{-51}$ \\
+$\CP^3$ & $(4,17)$ & $13/64 = 0.20312500$ & $2{,}153{,}233 / 10{,}000{,}000$ & $0.21532330$ & $0.25000000$ & $16{,}996{,}763/10^6 < 17$ & $4.57\times 10^{-43}$ \\
+\rowcolor{NavyTint}
+$\CP^3$ & $(4,20)$ & $4/19 > 0.21052631$ & $1{,}249{,}013 / 5{,}000{,}000$ & $0.24980260$ & $0.25000000$ & $19{,}984{,}229/10^6 < 20$ & $1.26\times 10^{-51}$ \\
+$\CP^4$ & $(5,26)$ & $21/125 = 0.16800000$ & $1{,}745{,}701 / 10{,}000{,}000$ & $0.17457010$ & $0.20000000$ & $25{,}996{,}719/10^6 < 26$ & $2.23\times 10^{-43}$ \\
+\rowcolor{NavyTint}
+$\CP^4$ & $(5,30)$ & $5/29 > 0.17241379$ & $1{,}998{,}619 / 10{,}000{,}000$ & $0.19986190$ & $0.20000000$ & $149{,}903/5{,}000 < 30$ & $1.31\times 10^{-43}$ \\
+$\CP^6$ & $(7,50)$ & $43/343 > 0.12536443$ & $639{,}471 / 5{,}000{,}000$ & $0.12789420$ & $0.14285714$ & $399{,}973/8{,}000 < 50$ & $7.12\times 10^{-43}$ \\
+\rowcolor{NavyTint}
+$\CP^6$ & $(7,56)$ & $7/55 > 0.12727272$ & $89{,}237 / 625{,}000$ & $0.14277920$ & $0.14285714$ & $11{,}194{,}657/200{,}000 < 56$ & $5.34\times 10^{-43}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.84\textwidth,
+  height=5.2cm,
+  ymin=0.72, ymax=1.055,
+  enlarge x limits=0.14,
+  symbolic x coords={d2, d3, d4, d5, d7},
+  xtick=data,
+  xticklabels={$d=2$ ($\CP^1$), $d=3$ ($\CP^2$), $d=4$ ($\CP^3$), $d=5$ ($\CP^4$), $d=7$ ($\CP^6$)},
+  x tick label style={font=\scriptsize},
+  y tick label style={font=\scriptsize},
+  xlabel={Complex Projective Dimension $d$},
+  ylabel={Normalized Coherence Bound $d\cdot \mu^2$},
+  label style={font=\footnotesize\sffamily\bfseries, color=NavyDark},
+  grid=major,
+  grid style={dashed, gray!25},
+  legend style={at={(0.5,-0.28)}, anchor=north, legend columns=2, column sep=8pt, font=\scriptsize, fill=white, draw=SlateRule},
+]
+\addplot[color=SlateText, dashed, thick, mark=triangle*, mark size=2.1pt] coordinates {
+  (d2, 0.75000) (d3, 0.77778) (d4, 0.81250) (d5, 0.84000) (d7, 0.87755)
+};
+\addlegendentry{Welch $d\cdot\mu_{\mathrm{Welch}}^2$ ($N = d^2{+}1$)}
+
+\addplot[color=NavyMid, solid, very thick, mark=*, mark size=2.2pt] coordinates {
+  (d2, 0.89449) (d3, 0.85675) (d4, 0.86129) (d5, 0.87285) (d7, 0.89526)
+};
+\addlegendentry{Degree-$8$ Markov--Luk\'acs ($N = d^2{+}1$)}
+
+\addplot[color=TealDark, solid, very thick, mark=square*, mark size=2.2pt] coordinates {
+  (d2, 0.99900) (d3, 0.99909) (d4, 0.99921) (d5, 0.99931) (d7, 0.99945)
+};
+\addlegendentry{Degree-$8$ Markov--Luk\'acs ($N = d(d{+}1)$)}
+
+\draw[dotted, color=NavyDark, very thick] (axis cs:d2, 1.0) -- (axis cs:d7, 1.0);
+\node[anchor=south west, font=\scriptsize\sffamily, color=NavyDark] at (axis cs:d2, 1.003) {Orthoplex / MUB ceiling $d\cdot (1/d) = 1$};
+\end{axis}
+\end{tikzpicture}
+\caption{Normalized coherence bounds $d\cdot\mu^2$ across $d \in \{2,3,4,5,7\}$ (Table~\ref{tab:cp-coherence}). At $N = d^2 + 1$, exact rational degree-$8$ Markov--Luk\'acs bounds strictly surpass the Welch bound; at $N = d(d+1)$, they approach the orthoplex/MUB limit $1/d$ from below within $7.79\times 10^{-5}$ to $5.00\times 10^{-4}$ (relative gap $\le 10^{-3}$).}
+\label{fig:cp-coherence}
+\end{figure}
+
+\begin{remark}[Numerical SIC-POVM Checks and Comparison with the Orthoplex Bound]\label{rem:cp-scope}
+In Table~\ref{tab:sic-fiducials}, the Jacobi frame-potential lower bounds $\Phi_2(U) \ge 2d^3/(d+1)$ are exact rational proofs (Theorem~\ref{thm:sic-coherence}(a)), whereas the $70$-digit Heisenberg--Weyl fiducial residuals and real-embedded $2N\times 2N$ Gram matrix ranks (via $\begin{psmallmatrix}A & -B\\ B & A\end{psmallmatrix}$ for $H = A + iB$) are high-precision numerical observations. For $d \in \{2,3,4\}$, the Bareiss check verifies only that the rounded Gram matrix shifted by $+10^{-14} I_{2N}$ is positive definite; it serves as a numerical consistency check rather than an exact algebraic proof of rank or equiangularity.
+
+In Table~\ref{tab:cp-coherence} and Figure~\ref{fig:cp-coherence}, the classical orthoplex (Rankin) bound already gives $\mu^2(U) \ge 1/d$ for all $N > d^2$, attained for prime-power dimensions $d$ at $N = d(d+1)$ by a complete set of $d + 1$ mutually unbiased bases. At $N = d(d+1)$, our exact rational degree-$8$ Markov--Luk\'acs bounds recover $1/d$ from below to within $7.79\times 10^{-5}$--$5.00\times 10^{-4}$, whereas at $N = d^2 + 1$ the degree-$8$ Delsarte linear program remains strictly below $1/d$ by $1.50\times 10^{-2}$--$5.28\times 10^{-2}$ while still strictly beating the Welch bound. Thus Table~\ref{tab:cp-coherence} serves as an exact rational benchmark for Delsarte degree-$8$ polynomial certification rather than a sharpening of the orthoplex bound.
+\end{remark}
+
+% ============================================================================
+\section{Open Problems and Verification Scope}
+\label{sec:open}
+% ============================================================================
+
+The exact methods and high-precision diagnostics developed above leave three concrete open problems at the boundary of current NPA and projective-code certification:
+\begin{enumerate}[label=\textup{\textbf{Problem~\arabic*.}}, leftmargin=*, itemsep=0.5em]
+  \item \emph{Multi-precision $I_{3322}$ NPA Level-$3$ tightening and Level-$4$ exact rational lifting.}
+  Theorem~\ref{thm:npa-bells}(b) establishes $I_{3322}^{\Qco} \le 783{,}986{,}651{,}461 / (3.125\cdot 10^{12}) < 0.250875729$ via analytic-center blending at Level~$3$ ($N = 88$), leaving a gap of $+3.44\times 10^{-7}$ above P\'al and V\'ertesi's floating-point Level-$4$ estimate $0.2508753845$~\cite{PalVertesi2010}. Running the $70$-digit interior-point solver directly at $N = 88$ (and at Level~$4$, exploiting $\Z_2$ symmetry blocks) would determine how closely exact rational Bareiss bounds can approach the numerical Level-$3$ limit near $0.25087557$ and whether an exact rational Level-$4$ upper bound strictly below $0.2508754$ is achievable without prohibitive pivot bit-growth.
+
+  \item \emph{Algebraic degrees of intermediate NPA levels on $I_{3322}$.}
+  Section~\ref{sec:diagnostics} excludes integer polynomial relations of degree $\le 6$ and coefficient height $\le 10^6$ for $\mathrm{NPA}_{1+AB}(I_{3322})$ and $\mathrm{NPA}_2(I_{3322})$ at $40$-digit precision. Determining their exact minimal polynomials over $\Q$---and comparing their true algebraic degrees against the Nie--Ranestad--Sturmfels semidefinite degree bound~\cite{NRS2010}---remains open.
+
+  \item \emph{Higher-degree Delsarte polynomials at $N = d^2 + 1$ and exact algebraic SIC-POVM verification.}
+  At $N = d^2 + 1$, degree-$8$ Markov--Luk\'acs polynomials remain $1.50\times 10^{-2}$--$5.28\times 10^{-2}$ below the orthoplex bound $1/d$, whereas at $N = d(d+1)$ they already come within $5\times 10^{-4}$ of $1/d$. Determining the smallest degree $2m$ at which exact rational Delsarte polynomials surpass $1/d$ (or recover the Levenshtein bound~\cite{Levenshtein1992}) for $N \in (d^2, d(d+1))$, and replacing the $70$-digit numerical Heisenberg--Weyl fiducials in Table~\ref{tab:sic-fiducials} with exact number-field identities over their ray class fields, remains open.
+\end{enumerate}
+
+\paragraph{Code and verification scope.}
+All symbolic derivations, Bell operators, operator bases, and rational bounds are specified in full above so that every result can be reproduced with standard exact linear-algebra software. Accompanying machine-checked proofs in Lean~4 cover the foundational ordered-domain arithmetic and Bareiss $LDL^\top$ congruence (Proposition~\ref{prop:bareiss}), the non-tracial self-testing, contextuality, and QRAC identities (Theorem~\ref{thm:self-testing}), and the $d = 2$ qubit lower witnesses for $I_{3322}$ (Theorem~\ref{thm:npa-bells}(b)). Standalone exact integer and rational verification scripts verify all Bareiss NPA dual matrices in Tables~\ref{tab:i3322-npa}--\ref{tab:other-npa} (including the $88\times 88$ Level-$3$ $I_{3322}$ dual with zero residual across all $444$ word classes) and all ten degree-$8$ Markov--Luk\'acs identities in Table~\ref{tab:cp-coherence}. By contrast, the $70$-digit eigenvalue separations, moment-matrix ranks, $40$-digit PSLQ exclusions, Tilted-CHSH $\alpha = 2$ strict-complementarity breakdown (Section~\ref{sec:diagnostics}), and $70$-digit Heisenberg--Weyl SIC-POVM fiducial residuals with $+10^{-14} I$ shifted-PD checks (Table~\ref{tab:sic-fiducials}) are high-precision numerical observations rather than exact algebraic proofs.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begingroup
+\raggedright
+\begin{thebibliography}{99}
+\small
+
+\bibitem{AcinDurtGisinLatorre2002}
+A.~Ac\'{\i}n, T.~Durt, N.~Gisin, and J.~I.~Latorre,
+\emph{Quantum nonlocality in two three-level systems},
+Phys.\ Rev.\ A \textbf{65} (2002), 052325.
+
+\bibitem{AcinMassarPironio2012}
+A.~Ac\'{\i}n, S.~Massar, and S.~Pironio,
+\emph{Randomness versus nonlocality and entanglement},
+Phys.\ Rev.\ Lett.\ \textbf{108} (2012), 100402.
+
+\bibitem{Ambainis2008}
+A.~Ambainis, D.~Leung, L.~Mancinska, and M.~Ozols,
+\emph{Quantum random access codes with shared randomness},
+arXiv:0810.2937 (2008).
+
+\bibitem{BampsPironio2015}
+C.~Bamps and S.~Pironio,
+\emph{Sum-of-squares decompositions for a family of Clauser--Horne--Shimony--Holt-like inequalities and their application to self-testing},
+Phys.\ Rev.\ A \textbf{91} (2015), 052111.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ \textbf{22} (1968), no.~103, 565--578.
+
+\bibitem{CHSH1969}
+J.~F.~Clauser, M.~A.~Horne, A.~Shimony, and R.~A.~Holt,
+\emph{Proposed experiment to test local hidden-variable theories},
+Phys.\ Rev.\ Lett.\ \textbf{23} (1969), 880--884.
+
+\bibitem{CollinsGisin2004}
+D.~Collins and N.~Gisin,
+\emph{A relevant two qubit Bell inequality inequivalent to the CHSH inequality},
+J.\ Phys.\ A \textbf{37} (2004), 1775--1787.
+
+\bibitem{DelsarteGoethalsSeidel1977}
+P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel,
+\emph{Spherical codes and designs},
+Geom.\ Dedicata \textbf{6} (1977), 363--388.
+
+\bibitem{Gisin2009}
+N.~Gisin,
+\emph{Bell inequalities: many questions, a few answers},
+in Quantum Reality, Relativistic Causality, and Closing the Epistemic Circle, Springer (2009), 125--138.
+
+\bibitem{Hoggar1982}
+S.~G.~Hoggar,
+\emph{$t$-designs in projective spaces},
+European J.\ Combin.\ \textbf{3} (1982), 233--254.
+
+\bibitem{Levenshtein1992}
+V.~I.~Levenshtein,
+\emph{Designs as maximum codes in polynomial metric spaces},
+Acta Appl.\ Math.\ \textbf{29} (1992), 1--82.
+
+\bibitem{Mermin1990}
+N.~D.~Mermin,
+\emph{Simple unified form for the major no-hidden-variables theorems},
+Phys.\ Rev.\ Lett.\ \textbf{65} (1990), 3373--3376.
+
+\bibitem{NPA2007}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{Bounding the set of quantum correlations},
+Phys.\ Rev.\ Lett.\ \textbf{98} (2007), 010401.
+
+\bibitem{NPA2008}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New J.\ Phys.\ \textbf{10} (2008), 073013.
+
+\bibitem{NRS2010}
+J.~Nie, K.~Ranestad, and B.~Sturmfels,
+\emph{The algebraic degree of semidefinite programming},
+Math.\ Program.\ \textbf{122} (2010), no.~2, 379--405.
+
+\bibitem{PalVertesi2010}
+K.~F.~P\'al and T.~V\'ertesi,
+\emph{Maximal violation of a bipartite three-setting, two-outcome Bell inequality using infinite-dimensional quantum systems},
+Phys.\ Rev.\ A \textbf{82} (2010), 022116.
+
+\bibitem{Peres1990}
+A.~Peres,
+\emph{Incompatible results of quantum measurements},
+Phys.\ Lett.\ A \textbf{151} (1990), 107--108.
+
+\bibitem{RenesBlumeKohoutScottCaves2004}
+J.~M.~Renes, R.~Blume-Kohout, A.~J.~Scott, and C.~M.~Caves,
+\emph{Symmetric informationally complete quantum measurements},
+J.\ Math.\ Phys.\ \textbf{45} (2004), 2171--2180.
+
+\bibitem{ScottGrassl2010}
+A.~J.~Scott and M.~Grassl,
+\emph{Symmetric informationally complete positive-operator-valued measures: A new computer study},
+J.\ Math.\ Phys.\ \textbf{51} (2010), 042203.
+
+\bibitem{Tsirelson1980}
+B.~S.~Cirel'son,
+\emph{Quantum generalizations of Bell's inequality},
+Lett.\ Math.\ Phys.\ \textbf{4} (1980), 93--100.
+
+\bibitem{Welch1974}
+L.~R.~Welch,
+\emph{Lower bounds on the maximum cross correlation of signals},
+IEEE Trans.\ Inform.\ Theory \textbf{20} (1974), 397--399.
+
+\bibitem{Zauner1999}
+G.~Zauner,
+\emph{Quantendesigns---Grundz\"uge einer nichtkommutativen Designtheorie},
+Ph.D.\ thesis, Universit\"at Wien (1999); English translation in Int.\ J.\ Quantum Inf.\ \textbf{9} (2011), 445--507.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

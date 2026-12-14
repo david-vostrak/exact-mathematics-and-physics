@@ -1,0 +1,1423 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.80cm, right=1.80cm, top=1.78cm, bottom=1.78cm, headheight=23.5pt, headsep=10pt]{geometry}
+
+% --- Core Math ---
+\usepackage{amsmath, amsthm}
+
+% --- Typography (XeTeX / Tectonic compatible) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    Scale          = 0.875,
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.81,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.77,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}[Scale=0.875]
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.85]{helvet}
+  \usepackage[scaled=0.82]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{0.96}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.05em}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+}
+
+% --- Float, Table, Graphics, and Header Discipline ---
+\usepackage{placeins}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=2.5pt, itemsep=1.2pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+% --- Restrained Academic Palette (Monochrome / Navy / Slate) ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{C2D1E2}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{B8C4D0}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Discrete Ollivier-Ricci Curvature on the Heisenberg Group and Open Problems C, E, P, and G},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Ollivier-Ricci Curvature, Discrete Heisenberg Group, Optimal Transport, Non-Reversible Markov Chains, W-infinity Curvature, Iterated Curvature Horizons}
+}
+
+% --- Section Headings & Captions ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.92em}{0.30em}
+\titlespacing*{\subsection}{0pt}{0.68em}{0.22em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{SlateText} Discrete Ollivier--Ricci Curvature on the Heisenberg Group}
+\fancyhead[R]{\small\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Standard AMS Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% --- Mathematical Macros ---
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Cay}{\operatorname{Cay}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\PG}{\operatorname{PG}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} Discrete Ollivier--Ricci Curvature on the Heisenberg Group\\[0.22em]
+  and Open Problems~C, E, P, and~G\par}
+  \vspace{1.0em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.35em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.55em}
+
+\begin{quote}\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+In his foundational survey of coarse Ricci curvature for Markov chains, Ollivier~(2010) posed a series of open problems probing the asymptotic curvature of nilpotent Cayley graphs (Problem~C), spectral gaps of non-reversible chains (Problem~E), $W_\infty$-curvature criteria (Problem~P), and multi-step curvature horizons (Problem~G). We establish quantitative, elementary resolutions of all four problems. For Problem~C on the discrete Heisenberg group $\HH_3(\ZZ)$, we construct a closed-form rational potential $\tilde F_s : \HH_3(\ZZ) \to \QQ$ that is globally $1$-Lipschitz for every integer scale $s \ge 1$ via cleared-denominator sum-of-squares identities, and combine it with exact finite-$t$ random-walk moments up to order~$6$ (without invoking the central limit theorem) to prove $\liminf_{t\to\infty} W_1(m_e^{*t}, m_a^{*t}) \ge 4189/4096$ and $\limsup_{t\to\infty} \kappa_t(e,a) \le -93/4096 < -0.022705$ for every laziness parameter $\alpha_{\mathrm{lazy}} \in [0,1)$, complementing the qualitative parabolic-scale theorem of Brena and Bru\`e~(2026). At finite scales for the $\frac{1}{5}$-lazy walk, exact infinite-group Beckmann flows and McShane--Whitney dual potentials verify the plateau $W_1(m_e^{*t}, m_a^{*t}) = 2 - 5^{-t}$ for $t \in \{1,2,3,4\}$ and the first departure $\Delta_5 = 72/3125$ at $t = 5$ ($\kappa_5(e,a) = -3052/3125$); an external continuum scaling-limit diagnostic on $\HH_3(\RR)$ further identifies the macroscopic single-potential barrier $\lambda > 40/3$. For Problem~E, we pair additive and multiplicative time-reversal bounds with an explicit family of exponential-metric shift-reset chains $P_{n,r}$ achieving $\kappa(P_{n,r}) = 1 - 1/r \to 1$, sharp reversal curvature $\kappa(P_{n,r}^*; k-1, k) = 1 - r$, unit operator norm $\|P_{n,r}-\Pi\|_{L^2(\pi)} = 1$, and quadratic Poincar\'e gap collapse $\gamma_{\mathrm{Poinc}}(P_{n,r}) \le 48/(n-1)^2$. For Problem~P, we establish the exact Strassen--Hall--K\"onig characterization of $W_\infty \le 1$, construct a $14$-vertex $5$-regular triangle-relay graph jumping sharply at $\alpha_c = 1/6$, prove the universal girth-$\ge 5$ obstruction $W_\infty \ge 2$, and derive the exact girth-$\ge 6$ phase transition $\alpha_c(d) = (d-2)/(2d-2)$ (realized on Heawood $H_{14}$ and $\PG(2,3)$). For Problem~G, we prove a monotone signed-distance lower bound on $d$-regular trees and determine exact $\frac{1}{2}$-lazy positivity horizons on $T_3$, Petersen $P_{10}$ ($t_* = 2$), and Heawood $H_{14}$ ($t_* = 3$).
+\end{quote}
+\vspace{0.5em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $(X, d)$ be a metric space equipped with a Markov transition kernel $P$, writing $m_x := P(x, \cdot)$ for the one-step transition distribution from $x \in X$ and $m_x^{*t} := P^t(x, \cdot)$ for the $t$-step convolution. For any distinct pair $x, y \in X$, Ollivier's coarse Ricci curvature~\cite{Ollivier2009,Ollivier2010} along $(x, y)$ is
+\begin{equation}\label{eq:ollivier-def}
+  \kappa(x, y) \;:=\; 1 - \frac{W_1(m_x, m_y)}{d(x, y)},
+  \qquad
+  \kappa_t(x, y) \;:=\; 1 - \frac{W_1(m_x^{*t}, m_y^{*t})}{d(x, y)},
+\end{equation}
+where $W_1(\mu, \nu) := \inf_{\pi \in \Pi(\mu, \nu)} \sum_{u,v} d(u,v)\,\pi(u,v)$ is the $L^1$-Wasserstein distance. For finitely supported probability measures on $(X, d)$, Kantorovich--Rubinstein duality gives
+\[
+  W_1(\mu, \nu) \;=\; \sup_{\|f\|_{\Lip} \le 1}\left(\sum_{u \in X} f(u)\,\mu(u) - \sum_{v \in X} f(v)\,\nu(v)\right).
+\]
+The global curvature of $P$ is $\kappa(P) := \inf_{x \neq y} \kappa(x, y)$, and on a graph $G$ with $\alpha$-lazy simple random walk $m_x^\alpha := \alpha\delta_x + \frac{1-\alpha}{\deg(x)}\sum_{z\sim x}\delta_z$, the Lin--Lu--Yau curvature~\cite{LinLuYau2011} is $\kappa_{\mathrm{LLY}}(x,y) := \lim_{\alpha \uparrow 1} \frac{\kappa_\alpha(x,y)}{1-\alpha}$.
+
+In his landmark survey~\cite{Ollivier2010}, Ollivier formulated a sequence of open problems testing the geometric scope and analytical limits of coarse Ricci curvature. Four of these questions---Problems~C, E, P, and~G---probe complementary regimes of discrete transport geometry:
+\begin{itemize}
+  \item \emph{Problem~C} asks for the behavior of coarse Ricci curvature on nilpotent groups of polynomial growth, with the discrete three-dimensional Heisenberg group $\HH_3(\ZZ)$ under its standard word metric as the canonical test case. Recently, Brena and Bru\`e~\cite{BrenaBrue2026} established qualitatively that coarse Ricci curvature on $\HH_3(\ZZ)$ is asymptotically negative at parabolic scales; however, obtaining an explicit, unconditional numerical ceiling on $\limsup_{t\to\infty} \kappa_t(e, a)$ directly from elementary discrete transport remained open.
+  \item \emph{Problem~E} asks whether a strictly positive global curvature bound $\kappa(P) \ge \kappa_0 > 0$ implies a uniform $L^2(\pi)$ spectral gap (or operator-norm contraction) for \emph{non-reversible} Markov chains, where Ollivier's reversible spectral theorem no longer applies directly.
+  \item \emph{Problem~P} asks for combinatorial criteria governing $W_\infty$-curvature (where $W_\infty(\mu, \nu)$ is the minimal worst-case transport radius of a coupling between $\mu$ and $\nu$) and how it separates from $W_1$-based notions such as $\kappa_{\mathrm{LLY}}$. This question gained renewed urgency through the work of Salez~\cite{Salez2022} and Caputo, M\"unch, and Salez~\cite{CaputoMunchSalez2024}, where $W_\infty$ locality paired with nonnegative curvature drives modified log-Sobolev inequalities (MLSI).
+  \item \emph{Problem~G} investigates multi-step curvature $\kappa_t(x,y)$ for $t \ge 2$ on graphs whose one-step curvature is negative or zero, asking when iterated convolutions overcome local tree-like negative curvature and cross into strict positivity.
+\end{itemize}
+
+This paper resolves Problems~C, E, P, and~G with explicit quantitative bounds and self-contained proofs. Table~\ref{tab:overview} summarizes our four main theorems.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the main quantitative theorems resolving Ollivier's Open Problems~C, E, P, and~G.}
+\label{tab:overview}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}L{1.7cm}L{4.5cm}L{9.8cm}@{}}
+\toprule
+Problem & Setting & Main Quantitative Result \\
+\midrule
+Problem~C & Discrete Heisenberg group $\HH_3(\ZZ)$ with word metric $d_S$ &
+  Exact $\frac{1}{5}$-lazy plateau $W_1 = 2 - 5^{-t}$ ($t \le 4$), first departure $\Delta_5 = \frac{72}{3125}$ ($\kappa_5 = -\frac{3052}{3125}$); elementary order-$6$ moment bound $\limsup_{t\to\infty} \kappa_t(e,a) \le -\frac{93}{4096}$ for all $\alpha_{\mathrm{lazy}} \in [0,1)$; continuum barrier $\lambda > \frac{40}{3}$ (Theorem~\ref{thm:main-c}). \\
+\addlinespace[3pt]
+Problem~E & Finite irreducible non-reversible Markov chains &
+  Reversal bounds $\gamma_{\mathrm{Poinc}}(P) \ge \frac{1}{2}(\kappa(P)+\kappa(P^*))$ and $\|P-\Pi\|_{L^2(\pi)}^2 \le (1-\kappa(P))(1-\kappa(P^*))$; sharp shift-reset chains $P_{n,r}$ with $\kappa(P_{n,r}) = 1 - \frac{1}{r} \to 1$, $\kappa(P_{n,r}^*; k-1, k) = 1 - r$, $\|P_{n,r}-\Pi\| = 1$, and $\gamma_{\mathrm{Poinc}}(P_{n,r}) \le \frac{48}{(n-1)^2}$ (Theorem~\ref{thm:main-e}). \\
+\addlinespace[3pt]
+Problem~P & $W_\infty$-transport on $d$-regular graphs ($d \ge 3$) &
+  Strassen--Hall--K\"onig equivalence for $W_\infty \le 1$; triangle-relay graph $G_{14}^{\triangle}$ jumping at $\alpha_c = \frac{1}{6}$; universal girth-$\ge 5$ bound $W_\infty \ge 2$; exact girth-$\ge 6$ threshold $W_\infty \le 2 \iff \alpha \ge \frac{d-2}{2d-2}$ ($H_{14}$ at $\frac{1}{4}$, $\PG(2,3)$ at $\frac{1}{3}$; Theorem~\ref{thm:main-p}). \\
+\addlinespace[3pt]
+Problem~G & Iterated $t$-step curvature $\kappa_t$ on trees and cages &
+  Monotone tree lower bound $W_1(P_\alpha^t(x), P_\alpha^t(y)) \ge 1 + \frac{2(d-2)(1-\alpha)}{d}$ on $T_d$; exact $\frac{1}{2}$-lazy horizons on $T_3$ ($t \le 5$), Petersen $P_{10}$ ($t_* = 2$, $W_1 = \frac{13}{18}$), and Heawood $H_{14}$ ($t_* = 3$, $W_1 \le \frac{23}{27}$; Theorem~\ref{thm:main-g}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statement of Main Theorems}
+\label{subsec:statements}
+
+Let $\HH_3(\ZZ) = \{(x,y,z) \in \ZZ^3\}$ with group law $(x,y,z)\cdot(x',y',z') = (x+x', y+y', z+z'+xy')$, horizontal generating set $S = \{a^{\pm 1}, b^{\pm 1}\}$ where $a = (1,0,0)$ and $b = (0,1,0)$, commutator $c := [a,b] = aba^{-1}b^{-1} = (0,0,1)$, and right-invariant word metric $d_S(g, h) := w(g^{-1} h)$ on the Cayley graph $\Cay(\HH_3(\ZZ), S)$. For a laziness parameter $\alpha_{\mathrm{lazy}} \in [0, 1)$, let $m_e$ be the single-step distribution assigning weight $\alpha_{\mathrm{lazy}}$ to the identity $e = (0,0,0)$ and $\frac{1-\alpha_{\mathrm{lazy}}}{4}$ to each $s \in S$, so that the $t$-step right random walk $G_t = S_1 \cdots S_t$ has law $m_e^{*t}$ and its left translate $a \cdot G_t$ has law $m_a^{*t} = \delta_a * m_e^{*t}$.
+
+\begin{theorem}[Problem~C: Finite-Scale Holonomy and Asymptotic Curvature on $\HH_3(\ZZ)$]
+\label{thm:main-c}
+Let $\mathrm{Cay}(\HH_3(\ZZ), S)$ carry Blach\`ere's exact word metric $d_S$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Finite-scale plateau and first departure at $t = 5$.} For the $\frac{1}{5}$-lazy walk ($\alpha_{\mathrm{lazy}} = 1/5$), exact infinite-group Beckmann flows and McShane--Whitney dual potentials establish the plateau
+  \[
+    W_1(m_e^{*t}, m_a^{*t}) \;=\; 2 - 5^{-t} \qquad (t = 1, 2, 3, 4),
+  \]
+  yielding $9/5, 49/25, 249/125, 1249/625$. At $t = 5$, $W_1$ breaks strictly below $2 - 5^{-5}$ by the exact drop $\Delta_5 = \frac{72}{3125}$, giving
+  \[
+    W_1(m_e^{*5}, m_a^{*5}) \;=\; \frac{6177}{3125}, \qquad \kappa_5(e, a) \;=\; -\frac{3052}{3125}.
+  \]
+  \item \emph{Purely discrete rational $1$-Lipschitz witness.} Set $s_a = \frac{3}{10}$, $\alpha = s_a^2 = \frac{9}{100}$, $\varepsilon = \frac{3}{4}$, and $c_1 = 1 - \frac{\varepsilon s_a}{8} = \frac{311}{320}$. Define $\Phi : \QQ^3 \to \QQ$ and its rescaling $F_s : \HH_3(\ZZ) \to \QQ$ ($s \in \ZZ_{\ge 1}$) by
+  \begin{equation}\label{eq:intro-witness}
+    \Phi(u, v, w) \;:=\; \frac{311}{320}\,u + \frac{3}{4}\,\frac{v}{1 + v^2}\,\frac{w}{1 + \frac{9}{100}u^2 + w^2},
+    \qquad
+    F_s(x, y, z) \;:=\; s\,\Phi\!\left(\frac{x}{s},\, \frac{y}{s},\, \frac{z}{s^2}\right).
+  \end{equation}
+  For every integer $s \ge 1$ and every $g \in \HH_3(\ZZ)$, right steps satisfy the purely rational bounds
+  \[
+    |F_s(g\cdot b^{\pm 1}) - F_s(g)| \;\le\; 1,
+    \qquad
+    |F_s(g\cdot a^{\pm 1}) - F_s(g)| \;\le\; 1 + \frac{81}{64000\,s^2} \;<\; 1 + \frac{1}{80s},
+  \]
+  so $\tilde F_s := \frac{80s}{80s+1} F_s : \HH_3(\ZZ) \to \QQ$ is strictly globally $1$-Lipschitz on $\Cay(\HH_3(\ZZ), S)$.
+  \item \emph{Quantitative asymptotic negative curvature via order-$6$ moments.} Using only exact finite-$t$ rational moments of $(X_t, Y_t, Z_t)$ up to order~$6$ and the integer scaling sequence $s_t := \min\{s \in \ZZ_{\ge 1} : s^2 \ge 8t\sigma^2\}$ (where $\sigma^2 = \frac{1-\alpha_{\mathrm{lazy}}}{2}$), for every rational $\alpha_{\mathrm{lazy}} \in [0, 1) \cap \QQ$ (and by monotonicity every $\alpha_{\mathrm{lazy}} \in [0, 1)$),
+  \begin{equation}\label{eq:intro-asymp}
+    \liminf_{t\to\infty} W_1(m_e^{*t}, m_a^{*t}) \;\ge\; \frac{4189}{4096},
+    \qquad
+    \limsup_{t\to\infty} \kappa_t(e, a) \;\le\; -\frac{93}{4096} \;<\; -0.022705.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-c} provides an explicit quantitative ceiling complementing the qualitative parabolic-scale negative curvature theorem of Brena and Bru\`e~\cite{BrenaBrue2026}. In Section~\ref{sec:continuum-diagnostic}, we separate cleanly an external continuum scaling-limit diagnostic on the Carnot group $\HH_3(\RR)$ using Breuillard's central limit theorem~\cite{Breuillard2005} and Gaveau--L\'evy characteristic functions~\cite{Levy1951,Gaveau1977}, which both yields non-rigorous quadrature estimates near $-0.095$ and proves that any single fixed potential of the form~\eqref{eq:intro-witness} loses sensitivity beyond macroscopic separation $\lambda = 40/3$.
+
+For Problem~E, let $P$ be an irreducible transition matrix on a finite metric space $(X, d)$ with unique stationary distribution $\pi > 0$, stationary projection $\Pi(x, y) := \pi(y)$, and $L^2(\pi)$-adjoint (time reversal) $P^*(x, y) := \frac{\pi(y)}{\pi(x)} P(y, x)$. The symmetrized Dirichlet form is $\cE_P(f, f) := \frac{1}{2}\sum_{x, y} \pi(x) P(x, y)(f(x) - f(y))^2$, and the Poincar\'e spectral gap is $\gamma_{\mathrm{Poinc}}(P) := \inf_{\Var_\pi(f) > 0} \frac{\cE_P(f, f)}{\Var_\pi(f)} = 1 - \lambda_2\bigl(\frac{P + P^*}{2}\bigr)$.
+
+\begin{theorem}[Problem~E: Non-Reversible Spectral-Gap Dichotomy]
+\label{thm:main-e}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Positive reversal bounds.} Every finite irreducible Markov chain $P$ on $(X, d)$ with stationary law $\pi > 0$ satisfies
+  \begin{equation}\label{eq:intro-rev-bounds}
+    \gamma_{\mathrm{Poinc}}(P) \;\ge\; \frac{1}{2}\bigl(\kappa(P) + \kappa(P^*)\bigr),
+    \qquad
+    \|P - \Pi\|_{L^2(\pi)}^2 \;\le\; \bigl(1 - \kappa(P)\bigr)\bigl(1 - \kappa(P^*)\bigr),
+  \end{equation}
+  where the multiplicative bound follows~\cite{Paulin2016}. In particular, whenever $\kappa(P) \in (0, 1)$ and $\|P - \Pi\|_{L^2(\pi)} = 1$, the time reversal must obey $\kappa(P^*) \le -\frac{\kappa(P)}{1 - \kappa(P)}$.
+  \item \emph{Sharp collapse via shift-reset chains.} For every integer $n \ge 5$ and $r \ge 2$, the exponential-metric shift-reset chain $P_{n,r}$ on $X_n = \{0, \dots, n-1\}$ with coordinates $x_k = \frac{r(r^k-1)}{r-1}$, metric $d_r(i, j) = |x_i - x_j|$, deterministic left shifts $k \mapsto k-1$ ($k \ge 1$), and reset $P_{n,r}(0, n-1) = 1/D$ ($D = x_{n-1}$) achieves
+  \[
+    \kappa(P_{n,r}) \;=\; 1 - \frac{1}{r},
+    \qquad
+    \kappa(P_{n,r}^*; k-1, k) \;=\; 1 - r \quad (2 \le k \le n-2),
+  \]
+  together with exact unit operator norm $\|P_{n,r} - \Pi\|_{L^2(\pi)} = 1$ and quadratic Poincar\'e collapse $\gamma_{\mathrm{Poinc}}(P_{n,r}) \le \frac{48}{(n-1)^2} \to 0$.
+\end{enumerate}
+\end{theorem}
+
+For Problem~P, given probability measures $\mu, \nu$ on a finite graph $G = (V, E)$ with graph distance $d_G$, the $\infty$-Wasserstein distance is $W_\infty(\mu, \nu) := \inf_{\pi \in \Pi(\mu, \nu)} \max_{\pi(u,v) > 0} d_G(u, v)$. For an edge $x \sim y$, let $B_1(N(x), N(y))$ denote the bipartite graph on $N(x) \sqcup N(y)$ joining $u \in N(x)$ to $v \in N(y)$ whenever $d_G(u, v) \le 1$.
+
+\begin{theorem}[Problem~P: Exact $W_\infty$ Criteria and Girth Phase Transitions]
+\label{thm:main-p}
+Let $G$ be a finite $d$-regular graph ($d \ge 3$) with $\alpha$-lazy walk $m_x^\alpha$ ($\alpha \in [0, 1)$) and edge $x \sim y$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Strassen--Hall--K\"onig criterion for $W_\infty \le 1$.} At $\alpha = 0$ on every $d$-regular graph, and for every $\alpha \in [0, 1)$ whenever $x \sim y$ lies in no triangle ($N(x) \cap N(y) = \emptyset$), one has $W_\infty(m_x^\alpha, m_y^\alpha) \le 1$ if and only if $B_1(N(x), N(y))$ admits a perfect matching. When triangles are present, this $\alpha$-independence fails: there exists an explicit $14$-vertex $5$-regular graph $G_{14}^{\triangle}$ with edge $0 \sim 1$ for which $B_1(N(0), N(1))$ has no perfect matching yet $W_\infty(m_0^\alpha, m_1^\alpha) \le 1 \iff \alpha \ge \frac{1}{6}$.
+  \item \emph{Universal girth-$\ge 5$ obstruction.} If $x \sim y$ lies in no $3$-cycle or $4$-cycle, then $W_\infty(m_x^\alpha, m_y^\alpha) \ge 2$ for every $\alpha \in [0, 1)$. In particular, the Petersen graph $P_{10}$ and dodecahedron satisfy $W_\infty = 2$ for all $\alpha \in [0, 1)$ despite having $\kappa_{\mathrm{LLY}} = 0$.
+  \item \emph{Exact girth-$\ge 6$ phase transition.} Always $W_\infty(m_x^\alpha, m_y^\alpha) \le 3$. If $x \sim y$ lies in no cycle of length $3, 4$, or $5$, then
+  \begin{equation}\label{eq:intro-girth6}
+    W_\infty(m_x^\alpha, m_y^\alpha) \;\le\; 2 \quad\Longleftrightarrow\quad \alpha \;\ge\; \alpha_c(d) \;:=\; \frac{d - 2}{2d - 2}.
+  \end{equation}
+  This threshold is realized on every edge of the Heawood graph $H_{14}$ ($d = 3$, $\alpha_c = \frac{1}{4}$) and the projective plane Levi graph $\PG(2, 3)$ ($d = 4$, $\alpha_c = \frac{1}{3}$).
+\end{enumerate}
+\end{theorem}
+
+For Problem~G, we analyze multi-step transport $W_1(P_\alpha^t(x, \cdot), P_\alpha^t(y, \cdot))$ along an edge $x \sim y$ of a $d$-regular graph or infinite $d$-regular tree $T_d$.
+
+\begin{theorem}[Problem~G: Tree Persistence and Iterated Positivity Horizons]
+\label{thm:main-g}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Persistent negative curvature on $T_d$.} For every $d \ge 3$, every $\alpha \in [0, 1)$, and every $t \ge 1$, the $\alpha$-lazy walk on the infinite $d$-regular tree $T_d$ obeys the monotone signed-distance lower bound
+  \begin{equation}\label{eq:intro-tree-lb}
+    W_1\bigl(P_\alpha^t(x, \cdot),\, P_\alpha^t(y, \cdot)\bigr) \;\ge\; 1 + \frac{2(d - 2)(1 - \alpha)}{d} \;>\; 1,
+  \end{equation}
+  so $\kappa_t(x, y) < 0$ for all $t \ge 1$. On $T_3$ at $\alpha = \frac{1}{2}$, the exact $t$-step distances for $t = 1, \dots, 5$ are $4/3, 14/9, 47/27, 103/54$, and $2005/972$.
+  \item \emph{Exact $\frac{1}{2}$-lazy positivity horizons on cages.} Under the $\frac{1}{2}$-lazy random walk ($\alpha = \frac{1}{2}$):
+  \begin{itemize}
+    \item on every edge of the Petersen graph $P_{10}$, $W_1(1) = 1$ ($\kappa_1 = 0$) and $W_1(2) = \frac{13}{18}$ ($\kappa_2 = +\frac{5}{18} > 0$), giving positivity horizon $t_* = 2$;
+    \item on edge $(0, 7)$ of the Heawood graph $H_{14}$, $W_1(1) = \frac{4}{3}$ ($\kappa_1 = -\frac{1}{3}$), $W_1(2) \ge \frac{10}{9}$ ($\kappa_2 \le -\frac{1}{9}$, in fact $W_1(2) = \frac{10}{9}$), and $W_1(3) \le \frac{23}{27}$ ($\kappa_3 \ge +\frac{4}{27} > 0$), giving exact first positivity horizon $t_* = 3$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Methodological Scope and Organization}
+\label{subsec:scope}
+
+A deliberate feature of our development is the clean separation between finitary algebraic arguments and external real-analytic or probabilistic models. All four main theorems above---Blach\`ere's global $1$-Lipschitzness, the finite-scale Beckmann flows on $\HH_3(\ZZ)$, the discrete rational potential $\tilde F_s$ and order-$6$ moment bound $-93/4096$, the shift-reset spectral collapse, the Strassen--Hall--K\"onig $W_\infty$ phase transitions, and the tree and cage horizons---are established by elementary finitary proofs over $(\ZZ, \QQ)$ using cleared-denominator polynomial identities, exact finite sums, and explicit combinatorial couplings, without non-constructive selection principles, real completions, or continuous limit theorems. By contrast, Section~\ref{sec:continuum-diagnostic} treats the external continuum scaling-limit model on the real Carnot group $\HH_3(\RR)$ (involving horizontal partial derivatives, Breuillard's central limit theorem, and numerical $3$D Gaveau--L\'evy--Parseval quadratures), which is labeled explicitly throughout as an external real-analytic diagnostic.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:h3-geometry} establishes the Cayley girth and Blach\`ere word-metric properties of $\HH_3(\ZZ)$ together with the finite-scale transport plateau ($t \le 4$) and $t = 5$ departure. Section~\ref{sec:problem-c-moment} proves the purely discrete $1$-Lipschitzness of $\tilde F_s$, computes the exact order-$6$ random-walk moments, and derives the asymptotic curvature bound $-\frac{93}{4096}$. Section~\ref{sec:continuum-diagnostic} presents the external continuum scaling-limit diagnostic and proves the single-potential scale barrier $\lambda > 40/3$. Sections~\ref{sec:problem-e}, \ref{sec:problem-p}, and~\ref{sec:problem-g} prove Theorems~\ref{thm:main-e}, \ref{thm:main-p}, and~\ref{thm:main-g}, respectively. Section~\ref{sec:open-problems} closes with open problems and a brief note on accompanying verification code.
+
+% ============================================================================
+% SECTION 2: WORD GEOMETRY AND FINITE-SCALE HOLONOMY ON H_3(Z)
+% ============================================================================
+\section{Word Geometry and Finite-Scale Transport on \texorpdfstring{$\HH_3(\ZZ)$}{H3(Z)}}
+\label{sec:h3-geometry}
+
+Recall that $\HH_3(\ZZ) = \ZZ^3$ carries multiplication $(x,y,z)\cdot(x',y',z') = (x+x', y+y', z+z'+xy')$, identity $e = (0,0,0)$, and inverses $(x,y,z)^{-1} = (-x, -y, -z + xy)$. The horizontal generators $a = (1,0,0)$ and $b = (0,1,0)$ generate $\HH_3(\ZZ)$ with central commutator $c = [a,b] = aba^{-1}b^{-1} = (0,0,1)$, satisfying $cg = gc$ for all $g \in \HH_3(\ZZ)$. While right-step random walks along a central pair $(e, c)$ experience zero shear because $c \cdot g = g \cdot c$, horizontal pairs $(e, a)$ undergo the non-abelian left-shear action
+\begin{equation}\label{eq:left-shear}
+  a \cdot (x, y, z) \;=\; (x + 1,\, y,\, z + y),
+  \qquad
+  g^{-1} a g \;=\; (1,\, 0,\, y).
+\end{equation}
+Thus the exact word distance $d_S(g, a \cdot g) = w(1, 0, y)$ grows with the transverse displacement $|y|$ ($1$ for $y=0$, $3$ for $|y|=1$, $5$ for $|y|=2$, $7$ for $|y| \in \{3, 4\}$, and asymptotically $2\lceil 2\sqrt{|y|}\rceil - 1$).
+
+\subsection{Exact Cayley Girth and Blach\`ere's Word-Length Formula}
+\label{subsec:blachere}
+
+We begin by recording two foundational metric facts on $\Cay(\HH_3(\ZZ), S)$, $S = \{a^{\pm 1}, b^{\pm 1}\}$.
+
+\begin{lemma}[Exact Cayley Girth~$8$]
+\label{lem:h3-girth8}
+The Cayley graph $\Cay(\HH_3(\ZZ), S)$ has girth exactly~$8$: the reduced word $w_8 := a b a^{-1} b^{-1} a b^{-1} a^{-1} b$ evaluates to $e$, whereas no non-empty freely reduced word of length $\le 7$ in $S$ evaluates to $e$.
+\end{lemma}
+
+\begin{proof}
+Direct multiplication gives $w_8 = [a, b]\,a\,[a, b]^{-1}\,a^{-1} = c a c^{-1} a^{-1} = e$, since $c$ is central. Conversely, let $w = s_1 \cdots s_\ell$ be a non-empty freely reduced word evaluating to $e = (0,0,0)$. Projecting to the abelianization $\ZZ^2$ shows that the numbers of $a^{\pm 1}$ letters and $b^{\pm 1}$ letters are each even, with equal counts of $a$ and $a^{-1}$ and equal counts of $b$ and $b^{-1}$. Hence $\ell \in \{2, 4, 6\}$ if $\ell \le 7$.
+\begin{itemize}
+  \item If $\ell = 2$, $w$ must be a cancelling pair $s s^{-1}$, contradicting reducedness.
+  \item If $\ell = 4$, one cannot have four copies of a single generator without cancellation, so $w$ contains two $a^{\pm 1}$ and two $b^{\pm 1}$. Since consecutive identical inverses are forbidden, the $a^{\pm 1}$ and $b^{\pm 1}$ letters must alternate, making $w$ a cyclic shift of $[a,b]^{\pm 1}$ and yielding $z = \pm 1 \neq 0$.
+  \item If $\ell = 6$, without loss of generality (by the automorphism swapping $a \leftrightarrow b$, which negates $z$ after adjusting $xy$) $w$ contains two $b^{\pm 1}$ letters and four $a^{\pm 1}$ letters. Cyclically shifting $w$ (which conjugates the evaluated group element and preserves equality to $e$), we may assume $w = b u_1 b^{-1} u_2$, where $u_1, u_2$ are non-empty reduced words in $\{a, a^{-1}\}$ whose lengths sum to $4$ and whose exponents sum to $0$. Because $u_1$ is non-empty and reduced in $\{a, a^{-1}\}$, its net $a$-exponent $k \in \ZZ$ satisfies $1 \le |k| \le 3$, and $b u_1 b^{-1} u_2 = b a^k b^{-1} a^{-k} = c^{-k} = (0, 0, -k) \neq e$.
+\end{itemize}
+Therefore $\ell \ge 8$.
+\end{proof}
+
+Blach\`ere~\cite{Blachere2003} derived a closed-form formula for the exact word length $w(g) = d_S(e, g)$ on $\HH_3(\ZZ)$. We record its area-packing characterization and verify directly that $w$ is globally $1$-Lipschitz, enabling McShane--Whitney dual certificates on the entire infinite group.
+
+\begin{proposition}[Blach\`ere Word-Length Formula and Global $1$-Lipschitzness]
+\label{prop:blachere-word-length}
+For $g = (x, y, z) \in \HH_3(\ZZ)$, let $x_0 = |x|$, $y_0 = |y|$, define $z_1 := -z$ if $(x < 0) \neq (y < 0)$ and $z_1 := z$ otherwise, and set $z_0 := \max(z_1, x_0 y_0 - z_1) \in \ZZ_{\ge 0}$, $\mathrm{lo} := \min(x_0, y_0)$, and $\mathrm{hi} := \max(x_0, y_0)$. Then the exact Cayley word length $w(g) = d_S(e, g)$ satisfies~\cite{Blachere2003}
+\begin{equation}\label{eq:blachere}
+  w(g) \;=\;
+  \begin{cases}
+    x_0 + y_0, & \text{if } z_0 \le x_0 y_0,\\
+    x_0 + y_0 + 2\bigl(\lceil z_0/\mathrm{hi}\rceil - \mathrm{lo}\bigr), & \text{if } x_0 y_0 < z_0 \le \mathrm{hi}^2,\\
+    2\bigl\lceil 2\sqrt{z_0}\bigr\rceil - x_0 - y_0, & \text{if } z_0 > \mathrm{hi}^2,
+  \end{cases}
+\end{equation}
+where in the third regime $\lceil 2\sqrt{z_0}\rceil := \min\{m \in \ZZ_{\ge 0} : m^2 \ge 4 z_0\}$ is defined purely over $\ZZ$. Equivalently, for every $L \in \ZZ_{\ge 0}$,
+\begin{equation}\label{eq:blachere-area}
+  w(g) \;\le\; L \quad\Longleftrightarrow\quad \exists\, p, q \in \ZZ_{\ge 0} \text{ such that } x_0 + y_0 + 2(p + q) \le L \text{ and } z_0 \le (x_0 + p)(y_0 + q).
+\end{equation}
+Consequently, $|w(gs) - w(g)| \le 1$ globally for all $g \in \HH_3(\ZZ)$ and $s \in S$, and for any finite non-empty anchor list $P = \{(u_i, c_i)\}_{i=1}^m \subset \HH_3(\ZZ) \times \ZZ$, the McShane--Whitney inf-convolution
+\[
+  \psi_P(g) \;:=\; \min_{1 \le i \le m}\bigl(c_i + w(u_i^{-1} g)\bigr)
+\]
+is globally $1$-Lipschitz on $\Cay(\HH_3(\ZZ), S)$.
+\end{proposition}
+
+\begin{proof}
+To check the equivalence~\eqref{eq:blachere-area} with~\eqref{eq:blachere}, note that for fixed overshoot sum $M = p + q \ge 0$, the product $(x_0 + p)(y_0 + q)$ is maximized over $p, q \in \ZZ_{\ge 0}$ with $p + q = M$ by balancing the two factors as closely as possible:
+\begin{itemize}
+  \item If $M = 0$, the maximum product is $x_0 y_0$, covering $z_0 \le x_0 y_0$ with $L = x_0 + y_0$.
+  \item If $0 < M \le \mathrm{hi} - \mathrm{lo}$, putting all overshoot onto the smaller side yields $(\mathrm{lo} + M)\mathrm{hi}$, which reaches $z_0$ iff $M \ge \lceil z_0/\mathrm{hi}\rceil - \mathrm{lo}$, giving $L = x_0 + y_0 + 2(\lceil z_0/\mathrm{hi}\rceil - \mathrm{lo})$ for $x_0 y_0 < z_0 \le \mathrm{hi}^2$.
+  \item If $M > \mathrm{hi} - \mathrm{lo}$, the balanced sum $S_{\mathrm{bal}} := x_0 + y_0 + M$ splits as $\lfloor S_{\mathrm{bal}}/2 \rfloor \lceil S_{\mathrm{bal}}/2 \rceil = \lfloor S_{\mathrm{bal}}^2 / 4 \rfloor$, which is at least $z_0$ iff $S_{\mathrm{bal}}^2 \ge 4 z_0$, i.e.\ $S_{\mathrm{bal}} \ge \min\{m \in \ZZ_{\ge 0} : m^2 \ge 4 z_0\}$. Then $L = x_0 + y_0 + 2M = 2 S_{\mathrm{bal}} - x_0 - y_0$.
+\end{itemize}
+For global $1$-Lipschitzness, fix $g = (x, y, z)$ with optimal $(p, q)$ achieving $L = w(g)$ in~\eqref{eq:blachere-area}, and consider a right step $g' = g \cdot s$ ($s \in \{a^{\pm 1}, b^{\pm 1}\}$). Under $g' = g \cdot a^{\pm 1}$, $(x', y', z') = (x \pm 1, y, z)$:
+\begin{itemize}
+  \item If $x_0' = x_0 + 1$, then $z_0' \le z_0 + y_0 \le (x_0 + p)(y_0 + q) + y_0 \le (x_0 + 1 + p)(y_0 + q)$, so the same $(p, q)$ gives $w(g') \le (x_0 + 1) + y_0 + 2(p + q) = L + 1$.
+  \item If $x_0' = x_0 - 1$ (so $x_0 \ge 1$), then $z_0' \le z_0 \le (x_0 + p)(y_0 + q) = (x_0' + (p + 1))(y_0 + q)$, so incrementing $p \mapsto p + 1$ gives $w(g') \le (x_0 - 1) + y_0 + 2(p + 1 + q) = L + 1$.
+\end{itemize}
+The step $g' = g \cdot b^{\pm 1}$ satisfies $(x', y', z') = (x, y \pm 1, z \pm x)$, which is symmetric under exchanging $(x_0, p) \leftrightarrow (y_0, q)$ (since $z_0$ is invariant under $(x, y, z) \mapsto (y, x, xy - z)$), yielding $w(g \cdot b^{\pm 1}) \le L + 1$. Applying $w(g' s^{-1}) \le w(g') + 1$ yields $|w(gs) - w(g)| \le 1$ identically.
+
+Finally, for any anchor $(u_i, c_i)$, left invariance gives $|(c_i + w(u_i^{-1} g s)) - (c_i + w(u_i^{-1} g))| \le 1$, and the pointwise minimum of finitely many $1$-Lipschitz functions is $1$-Lipschitz.
+\end{proof}
+
+\subsection{Finite-Scale Plateau (\texorpdfstring{$t \le 4$}{t <= 4}) and First Departure at \texorpdfstring{$t = 5$}{t = 5}}
+\label{subsec:finite-t-plateau}
+
+For any finitely supported signed integer measure $\delta = \sum_{u} \delta(u)\,\mathbf{1}_u$ on $\HH_3(\ZZ)$ with $\sum_u \delta(u) = 0$, a \emph{Beckmann flow} is a finite collection $F = \{(u_k, s_k, \omega_k)\}$ of directed edges $(u_k \to u_k s_k)$ ($s_k \in S$) with nonnegative weights $\omega_k \ge 0$ whose boundary $\partial F := \sum_k \omega_k (\mathbf{1}_{u_k} - \mathbf{1}_{u_k s_k})$ equals $\delta$, with cost $\mathrm{cost}(F) := \sum_k \omega_k$. By a one-line telescoping sum, every globally $1$-Lipschitz potential $f : \HH_3(\ZZ) \to \ZZ$ obeys weak duality
+\[
+  \sum_{u \in \HH_3(\ZZ)} \delta(u)\,f(u)
+  \;=\; \sum_k \omega_k\bigl(f(u_k) - f(u_k s_k)\bigr)
+  \;\le\; \sum_k \omega_k \;=\; \mathrm{cost}(F).
+\]
+Hence exhibiting a valid flow $F$ and a finite anchor list $P$ with $\mathrm{cost}(F) = \sum_u \delta(u)\,\psi_P(u) = C$ proves \emph{simultaneously} that the infimum over all finite-support flows on the infinite group $\HH_3(\ZZ)$ and the supremum over all globally $1$-Lipschitz potentials on $\HH_3(\ZZ)$ both equal $C$ exactly.
+
+\begin{proposition}[Exact Finite-Scale Transport for the $\frac{1}{5}$-Lazy Walk]
+\label{prop:finite-t-h3}
+Let $m_e$ be the $\frac{1}{5}$-lazy horizontal step distribution on $\HH_3(\ZZ)$ ($m_e(e) = m_e(a^{\pm 1}) = m_e(b^{\pm 1}) = \frac{1}{5}$). Then:
+\begin{enumerate}[label=(\roman*)]
+  \item For $t \in \{1, 2, 3, 4\}$, exact integer Beckmann flows and McShane--Whitney dual potentials on $\delta_t := 5^t(m_e^{*t} - m_a^{*t})$ establish the exact rational plateau
+  \[
+    W_1(m_e^{*t}, m_a^{*t}) \;=\; 2 - 5^{-t} \;\in\; \left\{\frac{9}{5},\, \frac{49}{25},\, \frac{249}{125},\, \frac{1249}{625}\right\}.
+  \]
+  \item At $t = 5$, exact primal-dual closure gives $W_1(m_e^{*5}, m_a^{*5}) = \frac{6177}{3125}$, which drops strictly below the $2 - 5^{-5} = \frac{6249}{3125}$ plateau by $\Delta_5 = \frac{72}{3125}$, yielding $\kappa_5(e, a) = -\frac{3052}{3125}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At $t = 1$, $\delta_1 = 5(m_e - m_a)$ assigns $+1$ to $\{e, a^{-1}, b, b^{-1}\}$, $-1$ to $\{a^2, ab, ab^{-1}\}$, and $0$ elsewhere ($e$ and $a$ cancel one unit each); an explicit $7$-edge flow of total cost $9$ routes mass $3$ across $(e, a)$ and $1$ across each of the six remaining boundary edges, matched by the three-anchor potential
+\[
+  P_1 \;=\; \bigl\{((1,-1,-1),-2),\; ((1,1,1),-2),\; ((2,0,0),-2)\bigr\},
+\]
+which attains $\sum \delta_1(u)\psi_{P_1}(u) = 9$.
+
+At $t = 2$, $\delta_2 = 25(m_e^{*2} - m_a^{*2})$ has $26$ nonzero entries; an explicit $32$-edge Beckmann flow of cost $49$ matches the seven-anchor potential
+\[
+  P_2 \;=\; \bigl\{((1,\pm 2,\pm 2),-3),\, ((2,\pm 1,\pm 2),-3),\, ((2,\pm 1,\pm 1),-3),\, ((3,0,0),-3)\bigr\}
+\]
+(where $\pm$ signs match across $y$ and $z$), verifying $W_1(m_e^{*2}, m_a^{*2}) = \frac{49}{25}$. Note that already at $t = 2$, the girth-$8$ relation $aba^{-1}b^{-1}ab^{-1}a^{-1}b = e$ shortens $16$ pairs of words in $\supp(m_e^{*2}) \cup \supp(m_a^{*2})$ from free-group distance~$5$ down to Heisenberg distance~$3$ (for example, $d_{F_2}(ba^{-1}, aba^{-1}) = 5$ whereas $(ba^{-1})^{-1}(aba^{-1}) = ab^{-1}aba^{-1} = bab^{-1}$ has length~$3$ in $\HH_3(\ZZ)$). Consequently, $W_1(m_e^{*2}, m_a^{*2}) = \frac{49}{25}$ is already strictly smaller than the free-group $F_2$ value $\frac{57}{25}$ (and similarly $2 - 5^{-t}$ sits strictly below the $F_2$ values $\frac{69}{25}$ and $\frac{2001}{625}$ at $t = 3, 4$).
+
+For $t = 3, 4, 5$, exact finite-support integer Beckmann flows of costs $249$, $1249$, and $6177$ match explicit McShane--Whitney anchor lists of sizes $13$, $22$, and $43$, respectively; at $t = 5$, $\mathrm{cost}(F_5) = \sum \delta_5(u)\psi_{P_5}(u) = 6177 = 2\cdot 5^5 - 1 - 72$, establishing $\Delta_5 = \frac{72}{3125}$ and $\kappa_5(e, a) = 1 - \frac{6177}{3125} = -\frac{3052}{3125}$ identically on all of $\HH_3(\ZZ)$.
+\end{proof}
+
+Table~\ref{tab:heisenberg-finite-t} collects the exact finite-scale values through $t = 5$ together with the numerical linear-programming evaluation at $t = 6$ ($\Delta_6 = \frac{672}{15625}$), illustrating the transition from the $t \le 4$ plateau into the downward-trending multi-scale holonomy regime.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite-scale Wasserstein distances $W_1(m_e^{*t}, m_a^{*t})$, plateau departures $\Delta_t = (2 - 5^{-t}) - W_1$, and curvatures $\kappa_t(e, a)$ for the $\frac{1}{5}$-lazy walk on $\HH_3(\ZZ)$ (exact primal-dual certificates for $t \le 5$; numerical LP at $t = 6$).}
+\label{tab:heisenberg-finite-t}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$t$ & Plateau $2 - 5^{-t}$ & $W_1(m_e^{*t}, m_a^{*t})$ & Drop $\Delta_t$ & $\kappa_t(e, a)$ & Status \\
+\midrule
+$1$ & $9/5 = 1.800000$ & $9/5$ & $0$ & $-4/5$ & Exact primal-dual \\
+$2$ & $49/25 = 1.960000$ & $49/25$ & $0$ & $-24/25$ & Exact primal-dual \\
+$3$ & $249/125 = 1.992000$ & $249/125$ & $0$ & $-124/125$ & Exact primal-dual \\
+$4$ & $1249/625 = 1.998400$ & $1249/625$ & $0$ & $-624/625$ & Exact primal-dual \\
+$5$ & $6249/3125 = 1.999680$ & $6177/3125 = 1.976640$ & $72/3125 = 0.023040$ & $-3052/3125$ & Exact primal-dual (first drop) \\
+$6$ & $31249/15625 = 1.999936$ & $30577/15625 = 1.956928$ & $672/15625 = 0.043008$ & $-14952/15625$ & Numerical LP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 3: DISCRETE RATIONAL POTENTIAL AND ELEMENTARY MOMENT PROOF
+% ============================================================================
+\section{Discrete Rational Potential and Order-6 Moment Proof of Problem~C}
+\label{sec:problem-c-moment}
+
+The finite-scale values in Table~\ref{tab:heisenberg-finite-t} show $\kappa_t(e,a)$ rising from $-624/625$ at $t=4$ toward~$0$ as $t$ grows, raising the central question of Problem~C: does $\kappa_t(e,a)$ vanish as $t \to \infty$, or does the non-abelian commutator shear $a\cdot(x,y,z) = (x+1, y, z+y)$ sustain a strictly negative asymptotic limit? We answer this quantitatively using a purely discrete rational $1$-Lipschitz witness and exact finite-$t$ moments up to order~$6$.
+
+\subsection{Purely Discrete Rational \texorpdfstring{$1$}{1}-Lipschitzness of \texorpdfstring{$\tilde F_s$}{Fs-tilde}}
+\label{subsec:discrete-lip}
+
+Every step inequality in this subsection relies only on three elementary polynomial sum-of-squares identities over $\QQ$.
+
+\begin{lemma}[Three Rational Sum-of-Squares Identities]
+\label{lem:three-sos}
+For every $B \in \QQ_{>0}$ and all $r, r', p_0, q_0, \xi, \eta \in \QQ$:
+\begin{align}
+  (B + r^2)(B + r'^2) - (B - r r')^2 &\;=\; B(r + r')^2 \;\ge\; 0, \label{eq:sos-ratio}\\
+  (1 + p_0^2 + q_0^2)^2 - 8 |p_0 q_0| &\;=\; (1 - p_0^2 - q_0^2)^2 + 4(|p_0| - |q_0|)^2 \;\ge\; 0, \label{eq:sos-quartic}\\
+  (1 + \xi^2)(1 + \eta^2) - (\xi + \eta)^2 &\;=\; (1 - \xi\eta)^2 \;\ge\; 0. \label{eq:sos-prod}
+\end{align}
+In particular,~\eqref{eq:sos-ratio} implies $\bigl|\frac{r}{B + r^2} - \frac{r'}{B + r'^2}\bigr| \le \frac{|r - r'|}{B}$.
+\end{lemma}
+
+\begin{proof}
+Direct expansion verifies~\eqref{eq:sos-ratio}--\eqref{eq:sos-prod} identically over $\QQ$. From~\eqref{eq:sos-ratio}, $|B - rr'| \le \sqrt{(B+r^2)(B+r'^2)}$ is avoided completely by squaring:
+\[
+  \left(\frac{r}{B + r^2} - \frac{r'}{B + r'^2}\right)^2
+  \;=\; \frac{(r - r')^2 (B - r r')^2}{(B + r^2)^2 (B + r'^2)^2}
+  \;\le\; \frac{(r - r')^2}{(B + r^2)(B + r'^2)}
+  \;\le\; \frac{(r - r')^2}{B^2},
+\]
+and taking absolute values of rational numbers gives $\bigl|\frac{r}{B + r^2} - \frac{r'}{B + r'^2}\bigr| \le \frac{|r - r'|}{B}$.
+\end{proof}
+
+\begin{theorem}[Global Discrete $1$-Lipschitzness of $\tilde F_s$ over $(\ZZ, \QQ)$]
+\label{thm:discrete-lip}
+Fix $s_a = \frac{3}{10}$, $\alpha = s_a^2 = \frac{9}{100}$, $\varepsilon = \frac{3}{4}$, and $c_1 = 1 - \frac{\varepsilon s_a}{8} = \frac{311}{320}$, and let $\Phi$ and $F_s$ be defined as in~\eqref{eq:intro-witness}. For every integer $s \ge 1$, every $g = (x, y, z) \in \HH_3(\ZZ)$, and every sign $\sigma \in \{+1, -1\}$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Exact zero-error $b$-step bound:} $|F_s(g\cdot b^\sigma) - F_s(g)| \le 1$.
+  \item \emph{Quadratic-error $a$-step bound:} $|F_s(g\cdot a^\sigma) - F_s(g)| \le 1 + \frac{81}{64000\,s^2} < 1 + \frac{1}{80s}$.
+\end{enumerate}
+Consequently, the normalized rational potential $\tilde F_s := \frac{80s}{80s+1} F_s : \HH_3(\ZZ) \to \QQ$ is strictly globally $1$-Lipschitz on $\Cay(\HH_3(\ZZ), S)$ for every integer $s \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Write $h = 1/s \in \QQ_{>0}$, $u = x/s$, $v = y/s$, $w = z/s^2$, $A := 1 + \alpha u^2 \ge 1$, $p(v) := \frac{v}{1 + v^2}$, and $q_A(w) := \frac{w}{A + w^2}$. Notice first that for every $r \in \QQ$ and $B > 0$, $(B - |r|)^2 \ge 0$ gives $|r|/(B^2 + r^2) \le 1/(2B)$; in particular $|p(v)| \le \frac{1}{2}$, $|q_A(w)| = \frac{|w|}{A + w^2} \le \frac{|w|}{1 + w^2} \le \frac{1}{2}$, and
+\begin{equation}\label{eq:u-over-A}
+  \frac{|u|}{A} \;=\; \frac{|u|}{1 + s_a^2 u^2} \;\le\; \frac{1}{2 s_a} \;=\; \frac{5}{3},
+\end{equation}
+since $1 + s_a^2 u^2 - 2 s_a |u| = (1 - s_a |u|)^2 \ge 0$.
+
+\smallskip
+\noindent\emph{Proof of~(i) ($b$-step).} Right multiplication $g \cdot b^\sigma = (x, y + \sigma, z + \sigma x)$ shifts $(u, v, w) \mapsto (u, v + \sigma h, w + \sigma u h)$ while holding $u$ (and hence $A$) fixed. Telescoping the product difference yields
+\[
+  F_s(g\cdot b^\sigma) - F_s(g)
+  \;=\; \varepsilon s\Bigl[\bigl(p(v + \sigma h) - p(v)\bigr)\,q_A(w) \;+\; p(v + \sigma h)\,\bigl(q_A(w + \sigma u h) - q_A(w)\bigr)\Bigr].
+\]
+Applying Lemma~\ref{lem:three-sos} at $B = 1$ gives $|p(v + \sigma h) - p(v)| \le h$, and at $B = A$ gives $|q_A(w + \sigma u h) - q_A(w)| \le \frac{|u| h}{A} \le \frac{5}{3} h$ by~\eqref{eq:u-over-A}. Combining with $|q_A(w)| \le \frac{1}{2}$ and $|p(v + \sigma h)| \le \frac{1}{2}$ gives
+\[
+  |F_s(g\cdot b^\sigma) - F_s(g)|
+  \;\le\; \varepsilon s\left(h \cdot \frac{1}{2} + \frac{1}{2} \cdot \frac{5}{3} h\right)
+  \;=\; \frac{3}{4}\left(\frac{1}{2} + \frac{5}{6}\right)
+  \;=\; \frac{3}{4}\cdot\frac{4}{3} \;=\; 1,
+\]
+with zero $O(1/s)$ discrepancy.
+
+\smallskip
+\noindent\emph{Proof of~(ii) ($a$-step).} Right multiplication $g \cdot a^\sigma = (x + \sigma, y, z)$ shifts $u \mapsto u + \sigma h$ while holding $v$ and $w$ fixed. Set $\xi := s_a u$, $\eta := s_a(u + \sigma h)$, $\delta := s_a h = \frac{3}{10s}$, $D_0 := 1 + \xi^2 + w^2$, and $D_1 := 1 + \eta^2 + w^2$. Then $D_1 - D_0 = \eta^2 - \xi^2 = \sigma\delta(\xi + \eta)$, and
+\[
+  F_s(g\cdot a^\sigma) - F_s(g)
+  \;=\; c_1 \sigma - \varepsilon s\,p(v)\,\frac{w(D_1 - D_0)}{D_0 D_1}.
+\]
+By~\eqref{eq:sos-quartic}, $8|\xi w| \le D_0^2$ and $8|\eta w| \le D_1^2$, so
+\[
+  \frac{|w(\xi + \eta)|}{D_0 D_1}
+  \;\le\; \frac{|\xi w| + |\eta w|}{D_0 D_1}
+  \;\le\; \frac{1}{8}\left(\frac{D_0}{D_1} + \frac{D_1}{D_0}\right)
+  \;=\; \frac{1}{8}\left(2 + \frac{(D_1 - D_0)^2}{D_0 D_1}\right).
+\]
+Since $w^2 \ge 0$,~\eqref{eq:sos-prod} implies $D_0 D_1 \ge (1 + \xi^2)(1 + \eta^2) \ge (\xi + \eta)^2$, whence $\frac{(D_1 - D_0)^2}{D_0 D_1} = \frac{\delta^2(\xi + \eta)^2}{D_0 D_1} \le \delta^2 = \frac{9}{100 s^2}$. Using $|p(v)| \le \frac{1}{2}$ and $s \delta = s_a = \frac{3}{10}$, we obtain
+\[
+  |F_s(g\cdot a^\sigma) - F_s(g)|
+  \;\le\; c_1 + \frac{\varepsilon s_a}{2}\cdot\frac{1}{8}\left(2 + \frac{9}{100 s^2}\right)
+  \;=\; \frac{311}{320} + \frac{9}{320} + \frac{81}{64000\,s^2}
+  \;=\; 1 + \frac{81}{64000\,s^2}.
+\]
+For every integer $s \ge 1$, $\frac{81}{64000\,s^2} \le \frac{81}{64000\,s} < \frac{800}{64000\,s} = \frac{1}{80s}$. Multiplying $F_s$ by $\frac{80s}{80s+1}$ makes every single-generator step bounded by~$1$ in absolute value, so $\tilde F_s$ is globally $1$-Lipschitz on $\Cay(\HH_3(\ZZ), S)$.
+\end{proof}
+
+\subsection{Exact Finite-\texorpdfstring{$t$}{t} Moments up to Order~6}
+\label{subsec:exact-moments}
+
+Let $S_1, S_2, \dots, S_t$ be independent horizontal steps with $\PP(S_j = e) = \alpha_{\mathrm{lazy}} \in [0, 1) \cap \QQ$ and $\PP(S_j = s) = \frac{1 - \alpha_{\mathrm{lazy}}}{4} = \frac{\sigma^2}{2}$ for each $s \in S$, where $\sigma^2 := \frac{1 - \alpha_{\mathrm{lazy}}}{2} \in (0, \frac{1}{2}] \cap \QQ$. Writing $S_j = (\xi_j, \eta_j, 0)$, the increments satisfy $\xi_j, \eta_j \in \{-1, 0, +1\}$, $\xi_j \eta_j \equiv 0$, $\EE[\xi_j] = \EE[\eta_j] = 0$, and $\EE[\xi_j^2] = \EE[\eta_j^2] = \EE[\xi_j^4] = \EE[\eta_j^4] = \sigma^2$. The right random walk $G_t = S_1 \cdots S_t = (X_t, Y_t, Z_t)$ obeys the exact recursion
+\begin{equation}\label{eq:walk-recursion}
+  X_t \;=\; X_{t-1} + \xi_t,
+  \qquad
+  Y_t \;=\; Y_{t-1} + \eta_t,
+  \qquad
+  Z_t \;=\; Z_{t-1} + X_{t-1}\eta_t,
+\end{equation}
+with $G_0 = (0,0,0)$. Every moment below is an exact finite rational sum over $\{e, a^{\pm 1}, b^{\pm 1}\}^t$.
+
+\begin{lemma}[Exact Finite-$t$ Rational Moments up to Order~$6$]
+\label{lem:exact-moments}
+For every integer $t \ge 0$ and every rational step variance $\sigma^2 = \frac{1 - \alpha_{\mathrm{lazy}}}{2} \in (0, \frac{1}{2}] \cap \QQ$:
+\begin{align}
+  \EE[X_t^2] \;=\; \EE[Y_t^2] &\;=\; t\sigma^2, \label{eq:mom-2}\\
+  \EE[Y_t^4] &\;=\; 3t(t - 1)\sigma^4 + t\sigma^2, \label{eq:mom-y4}\\
+  \EE[X_t^2 Y_t^2] &\;=\; t(t - 1)\sigma^4, \label{eq:mom-x2y2}\\
+  \EE[Z_t^2] \;=\; \EE[X_t Y_t Z_t] &\;=\; \frac{1}{2}t(t - 1)\sigma^4, \label{eq:mom-z2}\\
+  \EE[Y_t^2 Z_t^2] &\;=\; \frac{7}{6}t(t - 1)(t - 2)\sigma^6 + \frac{1}{2}t(t - 1)\sigma^4. \label{eq:mom-y2z2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+All seven identities vanish at $t = 0$ and follow by induction on $t \ge 1$ using~\eqref{eq:walk-recursion} together with independence of $(\xi_t, \eta_t)$ from $(X_{t-1}, Y_{t-1}, Z_{t-1})$, parity vanishing of odd moments of $(\xi_t, \eta_t)$, and $\xi_t \eta_t \equiv 0$.
+\begin{enumerate}[label=(\arabic*)]
+  \item $\EE[X_t^2] = \EE[X_{t-1}^2] + \EE[\xi_t^2] = (t-1)\sigma^2 + \sigma^2 = t\sigma^2$, and symmetrically for $Y_t^2$.
+  \item $\EE[Y_t^4] = \EE[Y_{t-1}^4] + 6\sigma^2 \EE[Y_{t-1}^2] + \EE[\eta_t^4] = \EE[Y_{t-1}^4] + 6(t-1)\sigma^4 + \sigma^2$; summing over $1 \le k \le t$ gives $3t(t-1)\sigma^4 + t\sigma^2$.
+  \item $\EE[X_t^2 Y_t^2] = \EE[(X_{t-1}^2 + 2X_{t-1}\xi_t + \xi_t^2)(Y_{t-1}^2 + 2Y_{t-1}\eta_t + \eta_t^2)] = \EE[X_{t-1}^2 Y_{t-1}^2] + \sigma^2(\EE[X_{t-1}^2] + \EE[Y_{t-1}^2]) = \EE[X_{t-1}^2 Y_{t-1}^2] + 2(t-1)\sigma^4$ (since $\xi_t^2 \eta_t^2 = 0$), summing to $t(t-1)\sigma^4$.
+  \item $\EE[Z_t^2] = \EE[Z_{t-1}^2] + \EE[X_{t-1}^2]\,\EE[\eta_t^2] = \EE[Z_{t-1}^2] + (t-1)\sigma^4$, summing to $\frac{1}{2}t(t-1)\sigma^4$.
+  \item Expanding $(X_{t-1}+\xi_t)(Y_{t-1}+\eta_t)(Z_{t-1}+X_{t-1}\eta_t)$ and discarding terms odd in $\xi_t$ or $\eta_t$ or containing $\xi_t \eta_t$ leaves only $X_{t-1}Y_{t-1}Z_{t-1} + X_{t-1}^2 \eta_t^2$, so $\EE[X_t Y_t Z_t] = \EE[X_{t-1}Y_{t-1}Z_{t-1}] + (t-1)\sigma^4 = \frac{1}{2}t(t-1)\sigma^4$.
+  \item Finally, expanding $(Y_{t-1}+\eta_t)^2(Z_{t-1}+X_{t-1}\eta_t)^2 = (Y_{t-1}^2 + 2Y_{t-1}\eta_t + \eta_t^2)(Z_{t-1}^2 + 2X_{t-1}Z_{t-1}\eta_t + X_{t-1}^2\eta_t^2)$ and keeping even powers of $\eta_t$ (with $\eta_t^4 = \eta_t^2$) gives
+  \begin{align*}
+    \EE[Y_t^2 Z_t^2] - \EE[Y_{t-1}^2 Z_{t-1}^2]
+    &\;=\; \sigma^2\Bigl(\EE[Z_{t-1}^2] + 4\EE[X_{t-1}Y_{t-1}Z_{t-1}] + \EE[X_{t-1}^2 Y_{t-1}^2] + \EE[X_{t-1}^2]\Bigr) \\
+    &\;=\; \sigma^2\left(\frac{1}{2} + 2 + 1\right)(t-1)(t-2)\sigma^4 + (t-1)\sigma^4 \\
+    &\;=\; \frac{7}{2}(t-1)(t-2)\sigma^6 + (t-1)\sigma^4.
+  \end{align*}
+  Summing from $k = 1$ to $t$ via $\sum_{k=1}^t (k-1)(k-2) = \frac{1}{3}t(t-1)(t-2)$ and $\sum_{k=1}^t (k-1) = \frac{1}{2}t(t-1)$ establishes~\eqref{eq:mom-y2z2}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Left-Shear Decomposition, Remainder Control, and Proof of Theorem~\ref{thm:main-c}}
+\label{subsec:left-shear-proof}
+
+Because $m_e^{*t}$ is the law of $G_t$ and $m_a^{*t}$ is the law of $a \cdot G_t = (X_t + 1, Y_t, Z_t + Y_t)$, Kantorovich--Rubinstein weak duality applied to the globally $1$-Lipschitz potential $\tilde F_s$ of Theorem~\ref{thm:discrete-lip} gives, for every $t \ge 1$ and every integer scale $s \ge 1$,
+\begin{equation}\label{eq:kr-left-shear}
+  W_1(m_e^{*t}, m_a^{*t}) \;\ge\; \EE\bigl[\tilde F_s(a \cdot G_t) - \tilde F_s(G_t)\bigr]
+  \;=\; \frac{80s}{80s + 1}\,\EE\bigl[F_s(a \cdot G_t) - F_s(G_t)\bigr].
+\end{equation}
+We decompose $F_s(a \cdot G_t) - F_s(G_t)$ algebraically into a leading rational term $M$ and two $O(1/s)$ remainders $R_1, R_2$, bounding both remainders purely by quadratic polynomials (with zero square roots).
+
+\begin{lemma}[Algebraic Left-Shear Decomposition and Pointwise Lower Bound]
+\label{lem:left-shear-decomp}
+For $s \in \ZZ_{\ge 1}$, $h = 1/s$, and $(u, v, w) = (x/s, y/s, z/s^2) \in \QQ^3$, set $A_0 := 1 + \alpha u^2$, $D_0 := A_0 + w^2$, and $D_1 := 1 + \alpha(u + h)^2 + (w + hv)^2$. Then
+\begin{equation}\label{eq:shear-decomp}
+  F_s\bigl(a\cdot(x, y, z)\bigr) - F_s(x, y, z) \;=\; c_1 + \varepsilon\bigl(M(u, v, w) + R_1 + R_2\bigr),
+\end{equation}
+where
+\begin{align*}
+  M(u, v, w) &\;:=\; \frac{v}{1 + v^2}\,\frac{v(A_0 - w^2) - 2\alpha u w}{D_0^2}, \\
+  R_1 &\;:=\; -\frac{v}{1 + v^2}\,\frac{h w(\alpha + v^2)}{D_0 D_1}, \\
+  R_2 &\;:=\; -\frac{v}{1 + v^2}\,\frac{v(A_0 - w^2) - 2\alpha u w}{D_0^2 D_1}\,(D_1 - D_0).
+\end{align*}
+Moreover, for every $(u, v, w) \in \QQ^3$ and every $h \in (0, 1] \cap \QQ$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Pointwise polynomial lower bound on $M$:}
+  \begin{equation}\label{eq:M-lb}
+    M(u, v, w) \;\ge\; (v^2 - v^4) - \alpha u^2 v^2 - 3 v^2 w^2 - \alpha(u^2 v^2 + w^2).
+  \end{equation}
+  \item \emph{Quadratic pointwise remainder bounds (without square roots):}
+  \begin{equation}\label{eq:R-ub}
+    |R_1| \;\le\; h\!\left(\frac{\alpha}{4} + \frac{1 + v^2}{4}\right),
+    \qquad
+    |R_2| \;\le\; \left(1 + \frac{s_a}{2}\right)h\Bigl(\alpha(1 + u^2) + v^2 + w^2 + h(\alpha + v^2)\Bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Under $a\cdot(x, y, z) = (x+1, y, z+y)$, the rescaled coordinates shift to $(u + h, v, w + hv)$, so
+\[
+  F_s(a\cdot g) - F_s(g)
+  \;=\; c_1 + \varepsilon\,\frac{v}{1 + v^2}\,\frac{1}{h}\left(\frac{w + hv}{D_1} - \frac{w}{D_0}\right).
+\]
+Since $D_1 - D_0 = h\bigl(2\alpha u + 2 w v + h(\alpha + v^2)\bigr)$, expanding the numerator yields
+\[
+  \frac{(w + hv)D_0 - w D_1}{h}
+  \;=\; v D_0 - w\bigl(2\alpha u + 2 w v + h(\alpha + v^2)\bigr)
+  \;=\; v(A_0 - w^2) - 2\alpha u w - h w(\alpha + v^2).
+\]
+Dividing by $D_0 D_1$ and writing $\frac{1}{D_0 D_1} = \frac{1}{D_0^2} - \frac{D_1 - D_0}{D_0^2 D_1}$ on the first two terms yields~\eqref{eq:shear-decomp} identically.
+
+For~(i), split $M = \frac{v^2}{1+v^2}\frac{A_0 - w^2}{D_0^2} - \frac{2\alpha u v w}{(1+v^2)D_0^2}$. Write $a := \alpha u^2 \ge 0$, so $A_0 = 1 + a \ge 1$. Three exact rational sum-of-squares identities hold unconditionally:
+\begin{align*}
+  \frac{A_0 - w^2}{(A_0 + w^2)^2} - \frac{A_0 - 3w^2}{A_0^2} &\;=\; \frac{5 A_0 w^4 + 3 w^6}{A_0^2 (A_0 + w^2)^2} \;\ge\; 0, \\
+  \frac{1 + a - 3w^2}{(1 + a)^2} - (1 - a - 3w^2) &\;=\; \frac{a(a^2 + a + 3 a w^2 + 6 w^2)}{(1 + a)^2} \;\ge\; 0, \\
+  \frac{v^2}{1 + v^2}(1 - a - 3w^2) - \bigl(v^2 - v^4 - a v^2 - 3 v^2 w^2\bigr) &\;=\; \frac{v^4(a + v^2 + 3w^2)}{1 + v^2} \;\ge\; 0.
+\end{align*}
+Chaining these three inequalities yields $\frac{v^2}{1+v^2}\frac{A_0 - w^2}{D_0^2} \ge (v^2 - v^4) - \alpha u^2 v^2 - 3v^2 w^2$. For the cross term, $(1+v^2)D_0^2 \ge 1$ and $2|uvw| \le u^2 v^2 + w^2$ give $-\frac{2\alpha u v w}{(1+v^2)D_0^2} \ge -\alpha(u^2 v^2 + w^2)$, proving~\eqref{eq:M-lb}.
+
+For~(ii), recall $\frac{|v|}{1+v^2} \le \frac{1}{2}$, $\frac{|v|^3}{1+v^2} \le |v|$, $\frac{|w|}{D_0} \le \frac{1}{2}$, and $D_1 \ge 1$. Hence
+\[
+  |R_1| \;\le\; h\left(\frac{|v|}{1+v^2}\frac{\alpha |w|}{D_0 D_1} + \frac{|v|^3}{1+v^2}\frac{|w|}{D_0 D_1}\right)
+  \;\le\; h\left(\frac{\alpha}{4} + \frac{|v|}{2}\right)
+  \;\le\; h\left(\frac{\alpha}{4} + \frac{1 + v^2}{4}\right),
+\]
+using $|v| \le \frac{1 + v^2}{2}$. For $R_2$, note $\frac{v^2}{1+v^2}\frac{|A_0 - w^2|}{D_0^2 D_1} \le \frac{A_0 + w^2}{D_0^2 D_1} \le 1$ and $\frac{|v|}{1+v^2}\frac{2\alpha |uw|}{D_0^2 D_1} \le \frac{1}{2}\cdot\frac{2 s_a (s_a|u|)|w|}{D_0^2} \le \frac{s_a}{8} \le \frac{s_a}{2}$ by~\eqref{eq:sos-quartic}. Using $|D_1 - D_0| \le h\bigl(2\alpha |u| + 2|wv| + h(\alpha + v^2)\bigr)$ together with $2|u| \le 1 + u^2$ and $2|wv| \le v^2 + w^2$ yields the second bound in~\eqref{eq:R-ub}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-c}]
+Part~(i) is Proposition~\ref{prop:finite-t-h3}, and Part~(ii) is Theorem~\ref{thm:discrete-lip}. For Part~(iii), fix $\alpha_{\mathrm{lazy}} \in [0, 1) \cap \QQ$ with rational variance $\sigma^2 = \frac{1 - \alpha_{\mathrm{lazy}}}{2} \in (0, \frac{1}{2}] \cap \QQ$, and define the integer scaling sequence purely over $\ZZ$:
+\begin{equation}\label{eq:integer-scale}
+  s_t \;:=\; \min\bigl\{s \in \ZZ_{\ge 1} : s^2 \ge 8 t \sigma^2\bigr\} \qquad (t \ge 1).
+\end{equation}
+By minimality of $s_t$, either $s_t = 1$ (where $1 < 8t\sigma^2 + 2$) or $(s_t - 1)^2 < 8t\sigma^2$ (giving $s_t^2 < 8t\sigma^2 + 2s_t - 1$). Thus in all cases $8t\sigma^2 \le s_t^2 < 8t\sigma^2 + 2s_t$, so the rational rescaled variance $\tilde\sigma_t^2 := \frac{t\sigma^2}{s_t^2} \in \QQ$ satisfies
+\begin{equation}\label{eq:sigma-bracket}
+  \frac{1}{8} - \frac{1}{4 s_t} \;<\; \tilde\sigma_t^2 \;\le\; \frac{1}{8},
+  \qquad s_t \longrightarrow \infty \text{ as } t \longrightarrow \infty.
+\end{equation}
+Let $(u_t, v_t, w_t) = (X_t/s_t, Y_t/s_t, Z_t/s_t^2)$ and $h_t = 1/s_t$. By Lemma~\ref{lem:exact-moments} and~\eqref{eq:sigma-bracket}, $\EE[u_t^2] = \EE[v_t^2] = \tilde\sigma_t^2 \le \frac{1}{8}$ and $\EE[w_t^2] = \frac{t-1}{2t}\tilde\sigma_t^4 \le \frac{1}{128}$. Taking expectations in~\eqref{eq:R-ub} at $\alpha = \frac{9}{100}$, $s_a = \frac{3}{10}$, and $h_t \le 1$ gives the uniform rational remainder bound
+\begin{align*}
+  \EE\bigl[|R_1| + |R_2|\bigr]
+  &\;\le\; h_t\left[\frac{9}{400} + \frac{9}{32} + \frac{23}{20}\left(\frac{9}{100}\cdot\frac{9}{8} + \frac{1}{8} + \frac{1}{128} + \frac{9}{100} + \frac{1}{8}\right)\right] \\
+  &\;=\; \frac{52491}{64000\,s_t} \;<\; \frac{1}{s_t} \;\longrightarrow\; 0.
+\end{align*}
+Meanwhile, substituting Lemma~\ref{lem:exact-moments} into the rescaled coordinates yields the exact finite-$t$ rational moments
+\begin{align*}
+  \EE[v_t^2] &\;=\; \tilde\sigma_t^2 \;\longrightarrow\; \frac{1}{8},
+  & \EE[v_t^4] &\;=\; 3\left(1 - \frac{1}{t}\right)\tilde\sigma_t^4 + \frac{\tilde\sigma_t^2}{s_t^2} \;\longrightarrow\; \frac{3}{64}, \\
+  \EE[u_t^2 v_t^2] &\;=\; \left(1 - \frac{1}{t}\right)\tilde\sigma_t^4 \;\longrightarrow\; \frac{1}{64},
+  & \EE[w_t^2] &\;=\; \frac{1}{2}\left(1 - \frac{1}{t}\right)\tilde\sigma_t^4 \;\longrightarrow\; \frac{1}{128}, \\
+  \EE[v_t^2 w_t^2] &\;=\; \frac{7}{6}\left(1 - \frac{1}{t}\right)\left(1 - \frac{2}{t}\right)\tilde\sigma_t^6 + \frac{1}{2}\left(1 - \frac{1}{t}\right)\frac{\tilde\sigma_t^4}{s_t^2} \;\longrightarrow\; \frac{7}{3072}.
+\end{align*}
+Taking expectations in~\eqref{eq:M-lb} with $\alpha = \frac{9}{100}$ therefore gives
+\begin{align*}
+  \liminf_{t\to\infty} \EE\bigl[M(u_t, v_t, w_t)\bigr]
+  &\;\ge\; \left(\frac{1}{8} - \frac{3}{64}\right) - \frac{9}{100}\cdot\frac{1}{64} - 3\cdot\frac{7}{3072} - \frac{9}{100}\left(\frac{1}{64} + \frac{1}{128}\right) \\
+  &\;=\; \frac{5}{64} - \frac{7}{1024} - \frac{27}{12800} \;=\; \frac{347}{5120}.
+\end{align*}
+Since $\frac{80 s_t}{80 s_t + 1} \to 1$ and $\EE[|R_1| + |R_2|] < \frac{1}{s_t} \to 0$, combining~\eqref{eq:kr-left-shear} and~\eqref{eq:shear-decomp} yields
+\[
+  \liminf_{t\to\infty} W_1(m_e^{*t}, m_a^{*t})
+  \;\ge\; \frac{311}{320} + \frac{3}{4}\cdot\frac{347}{5120}
+  \;=\; \frac{311}{320} + \frac{1041}{20480}
+  \;=\; \frac{4189}{4096},
+\]
+and hence $\limsup_{t\to\infty} \kappa_t(e, a) \le 1 - \frac{4189}{4096} = -\frac{93}{4096} = -0.022705078125 < -0.022705$.
+
+Finally, for any non-rational $\alpha_{\mathrm{lazy}} \in [0, 1)$, the bound holds verbatim: the same integer scaling $s_t = \min\{s \in \ZZ_{\ge 1} : s^2 \ge 8t\sigma^2\}$ and exact moment identities~\eqref{eq:mom-2}--\eqref{eq:mom-y2z2} are polynomials in $\sigma^2 = \frac{1-\alpha_{\mathrm{lazy}}}{2} > 0$, independent of rationality.
+\end{proof}
+
+% ============================================================================
+% SECTION 4: EXTERNAL CONTINUUM SCALING-LIMIT DIAGNOSTIC
+% ============================================================================
+\section{External Continuum Scaling-Limit Diagnostic on \texorpdfstring{$\HH_3(\RR)$}{H3(R)}}
+\label{sec:continuum-diagnostic}
+
+\begin{remark}[External Continuum Model Scope]
+Whereas Sections~\ref{sec:h3-geometry} and~\ref{sec:problem-c-moment} operate purely over $(\ZZ, \QQ)$ without calculus or limit theorems, the present section examines the external real-analytic Carnot group $\HH_3(\RR)$ and Breuillard's central limit theorem~\cite{Breuillard2005} to gauge the sharpness of the potential $\Phi$ in~\eqref{eq:intro-witness} and to identify its macroscopic scale limit. The numerical quadratures in Table~\ref{tab:heisenberg-quadrature} are non-rigorous diagnostics; Theorem~\ref{thm:main-c}(iii) remains the sole rigorous asymptotic bound.
+\end{remark}
+
+On the real Carnot Heisenberg group $\HH_3(\RR)$ with left-invariant horizontal vector fields $X = \partial_u$ and $Y = \partial_v + u\partial_w$, a smooth function $\Phi : \RR^3 \to \RR$ is $1$-Lipschitz with respect to the Carnot--Carath\'eodory $\ell^1$-metric whenever $|X\Phi| \le 1$ and $|Y\Phi| \le 1$ globally on $\RR^3$.
+
+\begin{proposition}[Global Horizontal $1$-Lipschitzness on $\HH_3(\RR)$]
+\label{prop:carnot-lip}
+For $\Phi(u, v, w) = c_1 u + \varepsilon\,\frac{v}{1+v^2}\frac{w}{1+\alpha u^2 + w^2}$ with $s_a = \frac{3}{10}$, $\alpha = s_a^2 = \frac{9}{100}$, $\varepsilon = \frac{3}{4}$, and $c_1 = \frac{311}{320}$, one has $|X\Phi(u, v, w)| \le 1$ and $|Y\Phi(u, v, w)| \le 1$ for all $(u, v, w) \in \RR^3$.
+\end{proposition}
+
+\begin{proof}
+Set $D := 1 + \alpha u^2 + w^2$, $p_0 := s_a |u|$, and $q_0 := |w|$. Differentiating directly gives
+\[
+  X\Phi \;=\; c_1 - \varepsilon\,\frac{v}{1 + v^2}\,\frac{2\alpha u w}{D^2},
+  \qquad
+  Y\Phi \;=\; \varepsilon\left(\frac{1 - v^2}{(1 + v^2)^2}\frac{w}{D} + \frac{v}{1 + v^2}\frac{u(1 + \alpha u^2 - w^2)}{D^2}\right).
+\]
+By the quartic sum-of-squares identity~\eqref{eq:sos-quartic}, $\frac{2\alpha|uw|}{D^2} = \frac{2 s_a p_0 q_0}{(1 + p_0^2 + q_0^2)^2} \le \frac{s_a}{4}$; multiplying by $\varepsilon\left|\frac{v}{1+v^2}\right| \le \frac{\varepsilon}{2}$ gives $|X\Phi - c_1| \le \frac{\varepsilon s_a}{8} = \frac{9}{320}$, whence $|X\Phi| \le \frac{311}{320} + \frac{9}{320} = 1$. For $Y\Phi$, we have $\left|\frac{1-v^2}{(1+v^2)^2}\right| \le 1$, $\frac{|w|}{D} \le \frac{1}{2}$, $\left|\frac{v}{1+v^2}\right| \le \frac{1}{2}$, $\frac{|1+\alpha u^2 - w^2|}{D} \le 1$, and $\frac{|u|}{D} \le \frac{|u|}{1 + \alpha u^2} \le \frac{1}{2s_a} = \frac{5}{3}$, giving $|Y\Phi| \le \varepsilon\left(\frac{1}{2} + \frac{1}{2}\cdot\frac{5}{3}\right) = \frac{3}{4}\cdot\frac{4}{3} = 1$.
+\end{proof}
+
+Under Breuillard's central limit theorem~\cite{Breuillard2005}, the parabolically rescaled walk $(X_t/s_t, Y_t/s_t, Z_t/s_t^2)$ with effective variance parameter $\tilde\sigma^2 = \lim_{t\to\infty} t\sigma^2 / s_t^2$ converges in distribution to the Brownian Heisenberg law
+\[
+  (U, V, W) \;=\; \left(\tilde\sigma B_1^{(1)},\; \tilde\sigma B_1^{(2)},\; \frac{1}{2} U V + \tilde\sigma^2 A_{\mathrm{L\acute{e}vy}}\right),
+\]
+where $(B^{(1)}, B^{(2)})$ is a standard planar Brownian motion and $A_{\mathrm{L\acute{e}vy}} := \frac{1}{2}\int_0^1 (B_r^{(1)}\,dB_r^{(2)} - B_r^{(2)}\,dB_r^{(1)})$ is L\'evy's stochastic area. At a macroscopic horizontal separation $L_t = \lfloor \lambda s_t \rfloor$ along $a^{L_t}$ ($\lambda \ge 0$), left multiplication $a^{L_t}\cdot(x,y,z) = (x+L_t, y, z+L_t y)$ rescales to $(U + \lambda, V, W + \lambda V)$, yielding the scaling-limit Kantorovich lower bound $\liminf_{t\to\infty} W_1(m_e^{*t}, m_{a^{L_t}}^{*t})/L_t \ge I(\lambda; \tilde\sigma)$, where
+\begin{align*}
+  I(\lambda; \tilde\sigma) &\;:=\;
+  \begin{cases}
+    c_1 + \varepsilon\,\EE\bigl[M(U, V, W)\bigr], & \lambda = 0,\\[3pt]
+    c_1 + \dfrac{\varepsilon}{\lambda}\,\EE\bigl[\Psi_\lambda(U, V, W)\bigr], & \lambda > 0,
+  \end{cases} \\
+  \Psi_\lambda(u, v, w) &\;:=\; \frac{v}{1 + v^2}\left(\frac{w + \lambda v}{1 + \alpha(u + \lambda)^2 + (w + \lambda v)^2} - \frac{w}{1 + \alpha u^2 + w^2}\right).
+\end{align*}
+To evaluate $I(\lambda; \tilde\sigma)$ numerically without Monte Carlo noise, one eliminates the stochastic area $A_{\mathrm{L\acute{e}vy}}$ analytically by pairing Gaveau and L\'evy's exact conditional characteristic function~\cite{Levy1951,Gaveau1977},
+\[
+  \EE\bigl[e^{i\xi\tilde\sigma^2 A_{\mathrm{L\acute{e}vy}}} \mid U, V\bigr]
+  \;=\; \frac{\xi\tilde\sigma^2/2}{\sinh(\xi\tilde\sigma^2/2)} \exp\!\left(-\frac{U^2 + V^2}{2\tilde\sigma^2}\left(\frac{\xi\tilde\sigma^2}{2}\coth\!\left(\frac{\xi\tilde\sigma^2}{2}\right) - 1\right)\right),
+\]
+with the explicit Fourier--Parseval transforms ($a_u := \sqrt{1 + \alpha u^2}$)
+\[
+  \frac{w}{a_u^2 + w^2} \;=\; \frac{1}{2i}\int_{-\infty}^\infty \sgn(\xi)\,e^{-a_u|\xi|}\,e^{i\xi w}\,d\xi,
+  \qquad
+  \frac{a_u^2 - w^2}{(a_u^2 + w^2)^2} \;=\; \frac{1}{2}\int_{-\infty}^\infty |\xi|\,e^{-a_u|\xi|}\,e^{i\xi w}\,d\xi,
+\]
+reducing $I(\lambda; \tilde\sigma)$ to a rapidly decaying $3$D integral over $(U, V, \xi)$. Table~\ref{tab:heisenberg-quadrature} reports the resulting quadrature values, showing that $\Phi$ achieves roughly four times the elementary moment bound at $\lambda = 0$ ($1 - I \approx -0.0953$ at $\tilde\sigma = 0.8$) and persists through $\lambda = 2$.
+
+\begin{table}[htbp]
+\centering
+\caption{Non-rigorous Gaveau--L\'evy--Parseval $3$D quadrature values of the external Breuillard scaling-limit integral $I(\lambda; \tilde\sigma)$ for $\Phi$ ($\alpha = \frac{9}{100}$, $\varepsilon = \frac{3}{4}$). The rigorous asymptotic bound remains Theorem~\ref{thm:main-c}(iii) ($-\frac{93}{4096}$).}
+\label{tab:heisenberg-quadrature}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Regime ($\alpha = 9/100$, $\varepsilon = 3/4$) & Eff.\ $\tilde\sigma$ & Macro.\ $\lambda$ & Num.\ $I(\lambda; \tilde\sigma)$ & Num.\ $1 - I(\lambda; \tilde\sigma)$ \\
+\midrule
+$\frac{1}{5}$-lazy, unit separation ($s_t = \lfloor\sqrt{t}\rfloor$) & $\sqrt{2/5}$ & $0$ & $\approx 1.089210$ & $\approx -0.089210$ \\
+Simple walk ($\alpha_{\mathrm{lazy}}=0$, $s_t = \lfloor\sqrt{t}\rfloor$) & $\sqrt{1/2}$ & $0$ & $\approx 1.093883$ & $\approx -0.093883$ \\
+Tuned rescaling ($s_t = \lfloor\frac{5}{4}\sigma\sqrt{t}\rfloor$, all $\alpha_{\mathrm{lazy}}$) & $0.8$ & $0$ & $\approx 1.095316$ & $\approx -0.095316$ \\
+$\frac{1}{5}$-lazy, macroscopic $L_t = \lfloor 0.45\sqrt{t}\rfloor$ & $\sqrt{2/5}$ & $0.45$ & $\approx 1.079491$ & $\approx -0.079491$ \\
+$\frac{1}{5}$-lazy, macroscopic $L_t = \lfloor 1.00\sqrt{t}\rfloor$ & $\sqrt{2/5}$ & $1.00$ & $\approx 1.053428$ & $\approx -0.053428$ \\
+$\frac{1}{5}$-lazy, macroscopic $L_t = \lfloor 2.00\sqrt{t}\rfloor$ & $\sqrt{2/5}$ & $2.00$ & $\approx 1.015551$ & $\approx -0.015551$ \\
+Tuned $\tilde\sigma = 0.8$, macroscopic $\lambda = 0.45 / 1 / 2$ & $0.8$ & $0.45 / 1 / 2$ & $1.0854 / 1.0583 / 1.0177$ & $-0.0854 / -0.0583 / -0.0177$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At sufficiently large macroscopic separation $\lambda$, however, any single fixed potential of bounded nonlinear oscillation inevitably drops below~$1$:
+
+\begin{proposition}[Single-Potential Macroscopic Scale Barrier $\lambda > 40/3$]
+\label{prop:scale-barrier}
+For every $\lambda > 0$ and every $\tilde\sigma > 0$, the nonlinear increment satisfies $|\Psi_\lambda(u, v, w)| \le \frac{1}{2}$ everywhere on $\RR^3$, whence
+\[
+  I(\lambda; \tilde\sigma) \;\le\; c_1 + \frac{\varepsilon}{2\lambda} \;=\; \frac{311}{320} + \frac{3}{8\lambda}.
+\]
+In particular, $I(\lambda; \tilde\sigma) < 1$ whenever $\lambda > \frac{40}{3}$.
+\end{proposition}
+
+\begin{proof}
+Since $\left|\frac{v}{1+v^2}\right| \le \frac{1}{2}$ and $\left|\frac{r}{B + r^2}\right| \le \frac{1}{2}$ for all $B \ge 1$ and $r \in \RR$, the difference of two fractions each bounded by $\frac{1}{2}$ in absolute value has magnitude at most~$1$. Multiplying by $\left|\frac{v}{1+v^2}\right| \le \frac{1}{2}$ gives $|\Psi_\lambda| \le \frac{1}{2}$ pointwise. Hence $I(\lambda; \tilde\sigma) \le \frac{311}{320} + \frac{3}{8\lambda}$, which is strictly less than~$1$ iff $\frac{3}{8\lambda} < \frac{9}{320} \iff \lambda > \frac{40}{3}$.
+\end{proof}
+
+% ============================================================================
+% SECTION 5: PROBLEM E — NON-REVERSIBLE SPECTRAL-GAP DICHOTOMY
+% ============================================================================
+\section{Problem~E: Non-Reversible Spectral-Gap Dichotomy}
+\label{sec:problem-e}
+
+For a reversible Markov chain $P = P^*$ on a finite metric space $(X, d)$, Ollivier~\cite{Ollivier2009} showed that every non-constant eigenvalue $\lambda$ of $P$ satisfies $|1 - \lambda| \ge \kappa(P)$, so $\kappa(P) > 0$ directly enforces both a Poincar\'e spectral gap and strict $L^2(\pi)$ contraction. Problem~E~\cite{Ollivier2010} asks whether this remains true without reversibility. Theorem~\ref{thm:main-e} settles the question completely: positive forward curvature alone fails catastrophically, whereas forward and reverse curvatures jointly control both spectral gaps.
+
+\subsection{Additive and Multiplicative Reversal Bounds}
+\label{subsec:reversal-bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-e}(i)]
+For any two Markov kernels $Q_1, Q_2$ on $(X, d)$ and any $x \neq y$, if $\gamma_1, \gamma_2$ are optimal $W_1$-couplings for $Q_1$ and $Q_2$ at $(x, y)$, then $\frac{1}{2}(\gamma_1 + \gamma_2)$ couples $\frac{Q_1 + Q_2}{2}(x, \cdot)$ and $\frac{Q_1 + Q_2}{2}(y, \cdot)$. Hence
+\[
+  W_1\!\left(\frac{Q_1 + Q_2}{2}(x, \cdot),\, \frac{Q_1 + Q_2}{2}(y, \cdot)\right)
+  \;\le\; \frac{1}{2}W_1(Q_1(x, \cdot), Q_1(y, \cdot)) + \frac{1}{2}W_1(Q_2(x, \cdot), Q_2(y, \cdot)),
+\]
+so $\kappa\bigl(\frac{Q_1 + Q_2}{2}\bigr) \ge \frac{1}{2}\bigl(\kappa(Q_1) + \kappa(Q_2)\bigr)$. Setting $Q_1 = P$ and $Q_2 = P^*$, the additive symmetrization $S := \frac{1}{2}(P + P^*)$ is reversible with respect to $\pi$ and satisfies $\kappa(S) \ge \frac{1}{2}(\kappa(P) + \kappa(P^*))$. Let $f$ be any non-constant eigenfunction of $S$ with eigenvalue $\lambda \in \RR$. By Kantorovich duality, for all $x \neq y$,
+\[
+  |\lambda|\,|f(x) - f(y)| \;=\; |Sf(x) - Sf(y)| \;\le\; W_1(S(x,\cdot), S(y,\cdot))\,\|f\|_{\Lip} \;\le\; (1 - \kappa(S))\,d(x, y)\,\|f\|_{\Lip}.
+\]
+Taking the maximum of $|f(x) - f(y)|/d(x, y)$ over $x \neq y$ (which is positive since $f$ is non-constant on finite $X$) cancels $\|f\|_{\Lip} > 0$ and gives $\lambda \le |\lambda| \le 1 - \kappa(S)$, whence $\gamma_{\mathrm{Poinc}}(P) = 1 - \lambda_2(S) \ge \kappa(S) \ge \frac{1}{2}(\kappa(P) + \kappa(P^*))$.
+
+Similarly, for the multiplicative symmetrization $M := P^* P$ (which is self-adjoint and positive semidefinite on $L^2(\pi)$), every function $f : X \to \RR$ satisfies
+\[
+  \|P f\|_{\Lip} \;\le\; (1 - \kappa(P))\|f\|_{\Lip},
+  \qquad
+  \|P^* P f\|_{\Lip} \;\le\; (1 - \kappa(P^*))\|P f\|_{\Lip} \;\le\; (1 - \kappa(P))(1 - \kappa(P^*))\|f\|_{\Lip},
+\]
+following~\cite{Paulin2016}. Evaluating this contraction on a non-constant eigenfunction $f$ of $M = P^* P$ with largest nontrivial eigenvalue $\mu = \|P - \Pi\|_{L^2(\pi)}^2$ yields
+\[
+  \|P - \Pi\|_{L^2(\pi)}^2 \;=\; \mu \;\le\; (1 - \kappa(P))(1 - \kappa(P^*)).
+\]
+When $\|P - \Pi\|_{L^2(\pi)} = 1$ and $\kappa(P) \in (0, 1)$, dividing by $1 - \kappa(P) > 0$ gives $1 - \kappa(P^*) \ge \frac{1}{1 - \kappa(P)}$, i.e.\ $\kappa(P^*) \le -\frac{\kappa(P)}{1 - \kappa(P)}$.
+\end{proof}
+
+\subsection{The Exponential-Metric Shift-Reset Chain \texorpdfstring{$P_{n,r}$}{P(n,r)}}
+\label{subsec:shift-reset}
+
+We now show that every inequality in Theorem~\ref{thm:main-e}(i) is sharp simultaneously: forward curvature can approach~$1$ arbitrarily closely while the $L^2(\pi)$ operator-norm gap vanishes identically and the Poincar\'e gap collapses quadratically.
+
+Fix integers $n \ge 5$ and $r \ge 2$, and set
+\begin{equation}\label{eq:pnr-coords}
+  x_k \;:=\; \frac{r(r^k - 1)}{r - 1} \;=\; \sum_{j=1}^k r^j \qquad (0 \le k \le n - 1),
+  \qquad D \;:=\; x_{n-1} \;=\; \sum_{j=1}^{n-1} r^j.
+\end{equation}
+Notice $x_0 = 0$, $x_1 = r$, and $x_k - x_{k-1} = r^k$ for $1 \le k \le n-1$. On $X_n = \{0, \dots, n-1\}$ with line metric $d_r(i, j) := |x_i - x_j|$, define the shift-reset Markov chain $P_{n,r}$ by
+\[
+  P_{n,r}(k, k-1) \;=\; 1 \quad (1 \le k \le n-1),
+  \qquad
+  P_{n,r}(0, 0) \;=\; 1 - \frac{1}{D},
+  \qquad
+  P_{n,r}(0, n-1) \;=\; \frac{1}{D}.
+\]
+Figure~\ref{fig:pnr-schematic} depicts the contracting deterministic drift of $P_{n,r}$ against the expanding right shift of its time reversal $P_{n,r}^*$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  % Nodes positioned with increasing spacing to suggest exponential metric
+  \node[circle, draw=NavyDark, fill=NavyTint, line width=0.9pt, inner sep=2.2pt, font=\footnotesize\bfseries] (v0) at (0.0, 0) {$0$};
+  \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=2.2pt, font=\footnotesize] (v1) at (1.5, 0) {$1$};
+  \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=2.2pt, font=\footnotesize] (v2) at (3.5, 0) {$2$};
+  \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=2.2pt, font=\footnotesize] (v3) at (6.2, 0) {$3$};
+  \node[font=\footnotesize, text=SlateText] (dots) at (8.0, 0) {$\cdots$};
+  \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=1.2pt, font=\scriptsize] (vn) at (10.2, 0) {$n\!-\!1$};
+
+  % Metric spacings below
+  \node[font=\scriptsize, text=SlateText] at (0.75, -0.58) {$r$};
+  \node[font=\scriptsize, text=SlateText] at (2.50, -0.58) {$r^2$};
+  \node[font=\scriptsize, text=SlateText] at (4.85, -0.58) {$r^3$};
+  \node[font=\scriptsize, text=SlateText] at (9.10, -0.58) {$r^{n-1}$};
+
+  % Forward deterministic shifts (solid navy arrows left)
+  \draw[->, NavyDark, line width=1.0pt] (v1) -- node[above, font=\scriptsize, text=NavyDark] {$1$} (v0);
+  \draw[->, NavyDark, line width=1.0pt] (v2) -- node[above, font=\scriptsize, text=NavyDark] {$1$} (v1);
+  \draw[->, NavyDark, line width=1.0pt] (v3) -- node[above, font=\scriptsize, text=NavyDark] {$1$} (v2);
+  \draw[->, NavyDark, line width=1.0pt] (dots) -- (v3);
+  \draw[->, NavyDark, line width=1.0pt] (vn) -- node[above, font=\scriptsize, text=NavyDark] {$1$} (dots);
+
+  % Self-loop at 0
+  \draw[->, NavyDark, line width=0.9pt] (v0) to[out=145, in=215, looseness=6] node[left, font=\scriptsize, text=NavyDark] {$1 - \tfrac{1}{D}$} (v0);
+
+  % Reset arc 0 -> n-1 above
+  \draw[->, NavyMid, dashed, line width=0.95pt] (v0.north) to[out=28, in=152] node[above, font=\scriptsize, text=NavyMid] {reset $P_{n,r}(0, n-1) = 1/D$ \;(transport cost $\tfrac{1}{D}\cdot D = 1 = \tfrac{1}{r} d_r(0,1)$)} (vn.north);
+
+  % Annotation below
+  \node[font=\scriptsize, text=SlateText] at (5.1, -1.18) {Forward $P_{n,r}$ contracts every step by $1/r$ ($\kappa = 1 - 1/r$); reversal $P_{n,r}^*$ shifts right and expands by $r$ ($\kappa^* = 1 - r$).};
+\end{tikzpicture}
+\caption{The exponential-metric shift-reset Markov chain $P_{n,r}$ on $X_n = \{0, \dots, n-1\}$ with spacing $d_r(k-1, k) = r^k$ and diameter $D = \sum_{j=1}^{n-1} r^j$.}
+\label{fig:pnr-schematic}
+\end{figure}
+
+\needspace{5\baselineskip}
+\begin{proposition}[Complete Analysis of $P_{n,r}$]
+\label{prop:pnr-explicit}
+For every integer $n \ge 5$ and $r \ge 2$, the chain $P_{n,r}$ on $(X_n, d_r)$ satisfies:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Stationary law and time reversal.} The unique stationary distribution is $\pi = (D + n - 1)^{-1}(D, 1, \dots, 1)$, and the $L^2(\pi)$-adjoint $P_{n,r}^*$ moves deterministically right $k \mapsto k + 1$ for $1 \le k \le n - 2$, resets $n - 1 \mapsto 0$ with probability~$1$, and satisfies $P_{n,r}^*(0, 0) = 1 - \frac{1}{D}$ and $P_{n,r}^*(0, 1) = \frac{1}{D}$.
+  \item \emph{Forward and reverse curvatures.} Globally $\kappa(P_{n,r}) = 1 - \frac{1}{r}$, attained on every adjacent pair $(k-1, k)$ ($1 \le k \le n-1$), whereas for every interior pair $2 \le k \le n-2$ the time reversal satisfies $\kappa(P_{n,r}^*; k-1, k) = 1 - r = -\frac{\kappa(P_{n,r})}{1 - \kappa(P_{n,r})}$.
+  \item \emph{Unit $L^2(\pi)$ operator norm.} Every mean-zero function $f : X_n \to \QQ$ supported on $\{1, \dots, n-2\}$ satisfies $\|P_{n,r} f\|_{L^2(\pi)} = \|f\|_{L^2(\pi)}$, whence $\|P_{n,r} - \Pi\|_{L^2(\pi)} = 1$.
+  \item \emph{Quadratic Poincar\'e gap collapse.} Setting $m := \lfloor (n-1)/2 \rfloor \ge 2$, the antisymmetric double-tent function $h : X_n \to \ZZ$ defined by
+  \begin{equation}\label{eq:double-tent}
+    h(k) \;:=\;
+    \begin{cases}
+      \min(k,\, m - k), & 1 \le k \le m,\\
+      -\min(n - k,\, m - (n - k)), & n - m \le k \le n - 1,\\
+      0, & \text{otherwise},
+    \end{cases}
+  \end{equation}
+  is nonzero, has exact mean zero under $\pi$, and satisfies
+  \[
+    \gamma_{\mathrm{Poinc}}(P_{n,r}) \;\le\; \frac{\cE_{P_{n,r}}(h, h)}{\Var_\pi(h)} \;\le\; \frac{48}{(n - 1)^2}.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), let $\tilde\pi = (D, 1, \dots, 1)$. Checking $(\tilde\pi P_{n,r})(j)$ gives $D(1 - 1/D) + 1 = D$ at $j = 0$, $1 = 1$ for $1 \le j \le n-2$, and $D \cdot (1/D) = 1$ at $j = n-1$. Since $P_{n,r}$ is irreducible ($0 \to n-1 \to n-2 \to \dots \to 0$), $\pi = (D + n - 1)^{-1}\tilde\pi$ is unique, and $P_{n,r}^*(j, i) = \frac{\tilde\pi_i}{\tilde\pi_j} P_{n,r}(i, j)$ yields the stated reversal transitions immediately.
+
+For~(ii), at $(0, 1)$ we have $P_{n,r}(1, \cdot) = \delta_0$ and $P_{n,r}(0, \cdot) = (1 - \frac{1}{D})\delta_0 + \frac{1}{D}\delta_{n-1}$, so the unique coupling transports mass $\frac{1}{D}$ across distance $d_r(0, n-1) = D$ for cost $W_1 = \frac{1}{D}\cdot D = 1 = \frac{1}{r}\cdot r = \frac{1}{r} d_r(0, 1)$. For $k \ge 2$, $P_{n,r}(k-1, \cdot) = \delta_{k-2}$ and $P_{n,r}(k, \cdot) = \delta_{k-1}$ have $W_1 = d_r(k-2, k-1) = r^{k-1} = \frac{1}{r} d_r(k-1, k)$. Because $d_r$ is a line metric, for any $0 \le i < j \le n-1$ the triangle inequality gives
+\[
+  W_1(P_{n,r}(i,\cdot), P_{n,r}(j,\cdot)) \;\le\; \sum_{k=i+1}^j W_1(P_{n,r}(k-1,\cdot), P_{n,r}(k,\cdot)) \;=\; \frac{1}{r}\sum_{k=i+1}^j d_r(k-1, k) \;=\; \frac{1}{r} d_r(i, j),
+\]
+proving $\kappa(P_{n,r}) = 1 - \frac{1}{r}$ globally. For $P_{n,r}^*$ at any $2 \le k \le n-2$, $P_{n,r}^*(k-1, \cdot) = \delta_k$ and $P_{n,r}^*(k, \cdot) = \delta_{k+1}$, so $W_1 = d_r(k, k+1) = r^{k+1} = r\,d_r(k-1, k)$ and $\kappa(P_{n,r}^*; k-1, k) = 1 - r$.
+
+For~(iii), let $f : X_n \to \QQ$ be any nonzero function supported on $\{1, \dots, n-2\}$ with $\sum_{k=1}^{n-2} f(k) = 0$ (for example, $f = \mathbf{1}_1 - \mathbf{1}_2$, which is available for all $n \ge 5$). Because $\pi_k = (D + n - 1)^{-1}$ is constant on $\{1, \dots, n-1\}$ and $f(0) = f(n-1) = 0$, we have $\EE_\pi[f] = 0$, $(P_{n,r} f)(0) = (1 - \frac{1}{D})f(0) + \frac{1}{D} f(n-1) = 0$, $(P_{n,r} f)(1) = f(0) = 0$, and $(P_{n,r} f)(k) = f(k-1)$ for $2 \le k \le n-1$. Consequently,
+\[
+  \|P_{n,r} f\|_{L^2(\pi)}^2
+  \;=\; \frac{1}{D + n - 1}\sum_{k=2}^{n-1} f(k-1)^2
+  \;=\; \frac{1}{D + n - 1}\sum_{j=1}^{n-2} f(j)^2
+  \;=\; \|f\|_{L^2(\pi)}^2,
+\]
+showing $\|P_{n,r} - \Pi\|_{L^2(\pi)} \ge 1$; since Markov operators are contractions on $L^2(\pi)$, equality holds.
+
+For~(iv), observe that $h(0) = 0$ and $h(n - k) = -h(k)$ for all $1 \le k \le n - 1$. Since $\pi_k = (D + n - 1)^{-1}$ is constant on $1 \le k \le n - 1$, $\sum_{k=0}^{n-1} \pi_k h(k) = 0$ identically, so $\Var_\pi(h) = \frac{1}{D + n - 1}\sum_{k=1}^{n-1} h(k)^2 = \frac{2}{D + n - 1}\sum_{k=1}^{m-1} \min(k, m-k)^2$. Because $m \ge 2$, $h(1) = 1 > 0$, so $\Var_\pi(h) > 0$. The Dirichlet numerator is
+\[
+  2(D + n - 1)\,\cE_{P_{n,r}}(h, h)
+  \;=\; \sum_{k=1}^{n-1} \bigl(h(k) - h(k-1)\bigr)^2 \;+\; D\cdot\frac{1}{D}\bigl(h(0) - h(n-1)\bigr)^2.
+\]
+We evaluate both sums exactly according to the parity of $m = \lfloor (n-1)/2 \rfloor \ge 2$:
+\begin{itemize}
+  \item \emph{Case $m = 2a$ ($a \ge 1$).} Each half-tent takes values $0, 1, \dots, a, a-1, \dots, 1, 0$, so every step changes by $\pm 1$, giving $2a$ unit steps on the positive tent and $2a$ unit steps on the negative tent (including $h(0) - h(n-1) = 1$), for total Dirichlet numerator $4a$. Meanwhile,
+  \[
+    \sum_{k=1}^{2a-1} \min(k, 2a - k)^2 \;=\; \sum_{k=1}^a k^2 + \sum_{k=1}^{a-1} k^2 \;=\; \frac{a(2a^2 + 1)}{3},
+  \]
+  so $\frac{\cE_{P_{n,r}}(h, h)}{\Var_\pi(h)} = \frac{4a}{4\cdot\frac{a(2a^2+1)}{3}} = \frac{3}{2a^2 + 1}$. Since $n - 1 \le 2m + 1 = 4a + 1$, we check
+  \[
+    48(2a^2 + 1) - 3(4a + 1)^2 \;=\; 48a^2 - 24a + 45 \;=\; 3\bigl((4a - 1)^2 + 14\bigr) \;>\; 0,
+  \]
+  proving $\frac{\cE_{P_{n,r}}(h,h)}{\Var_\pi(h)} < \frac{48}{(n-1)^2}$.
+  \item \emph{Case $m = 2a + 1$ ($a \ge 1$).} Each half-tent has a flat summit $h(a) = h(a+1) = a$ contributing $0$ to the Dirichlet sum, leaving $2a$ unit steps per tent and total Dirichlet numerator $4a$. Meanwhile,
+  \[
+    \sum_{k=1}^{2a} \min(k, 2a + 1 - k)^2 \;=\; 2\sum_{k=1}^a k^2 \;=\; \frac{a(a+1)(2a+1)}{3},
+  \]
+  so $\frac{\cE_{P_{n,r}}(h, h)}{\Var_\pi(h)} = \frac{4a}{4\cdot\frac{a(a+1)(2a+1)}{3}} = \frac{3}{(a+1)(2a+1)}$. Since $n - 1 \le 2m + 1 = 4a + 3$, we have
+  \[
+    48(a+1)(2a+1) - 3(4a+3)^2 \;=\; 48a^2 + 72a + 21 \;>\; 0,
+  \]
+  again proving $\frac{\cE_{P_{n,r}}(h, h)}{\Var_\pi(h)} < \frac{48}{(n-1)^2}$. \qedhere
+\end{itemize}
+\end{proof}
+
+Table~\ref{tab:pnr-values} illustrates the sharpness of Theorem~\ref{thm:main-e} across representative sizes $(n, r)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact spectral and curvature parameters of the shift-reset chain $P_{n,r}$ (Proposition~\ref{prop:pnr-explicit}): forward curvature approaches~$1$ while $\|P_{n,r} - \Pi\|_{L^2(\pi)} = 1$ identically and $\gamma_{\mathrm{Poinc}}(P_{n,r})$ collapses quadratically.}
+\label{tab:pnr-values}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$(n, r)$ & $\kappa(P_{n,r}) = 1 - \frac{1}{r}$ & $\kappa(P_{n,r}^*; k-1, k) = 1 - r$ & $\|P_{n,r} - \Pi\|_{L^2(\pi)}$ & $\frac{\cE(h,h)}{\Var_\pi(h)}$ & Upper bound $\frac{48}{(n-1)^2}$ \\
+\midrule
+$(5, 2)$ & $1/2$ & $-1$ & $1$ & $1$ & $3$ \\
+$(7, 3)$ & $2/3$ & $-2$ & $1$ & $1/2$ & $4/3$ \\
+$(10, 4)$ & $3/4$ & $-3$ & $1$ & $1/3$ & $16/27 \approx 0.5926$ \\
+$(20, 10)$ & $9/10$ & $-9$ & $1$ & $1/15 \approx 0.0667$ & $48/361 \approx 0.1330$ \\
+$(50, 100)$ & $99/100$ & $-99$ & $1$ & $3/289 \approx 0.0104$ & $48/2401 \approx 0.0200$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 6: PROBLEM P — EXACT W_INFINITY CRITERIA AND PHASE TRANSITIONS
+% ============================================================================
+\section{Problem~P: Exact \texorpdfstring{$W_\infty$}{W-infinity} Criteria and Girth Phase Transitions}
+\label{sec:problem-p}
+
+Whereas $W_1$-curvature averages transport distances over the entire support of $m_x^\alpha$, Problem~P~\cite{Ollivier2010} concerns the worst-case transport radius $W_\infty(m_x^\alpha, m_y^\alpha)$. By Strassen's theorem~\cite{Strassen1965} on finite metric spaces, $W_\infty(\mu, \nu) \le R$ holds if and only if
+\begin{equation}\label{eq:strassen}
+  \mu(A) \;\le\; \nu\bigl(N_{\le R}(A)\bigr) \qquad \text{for every } A \subseteq \supp(\mu),
+\end{equation}
+where $N_{\le R}(A) := \{v \in V : \exists\, u \in A,\; d_G(u, v) \le R\}$. In this section we prove Theorem~\ref{thm:main-p}, completely classifying $W_\infty \le 1$ and $W_\infty \le 2$ on $d$-regular graphs.
+
+\subsection{Strassen--Hall--K\"onig Criterion and the Triangle-Relay Graph \texorpdfstring{$G_{14}^{\triangle}$}{G14-Delta}}
+\label{subsec:winf-le-1}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-p}(i)]
+Let $x \sim y$ be an edge of a finite $d$-regular graph $G$ ($d \ge 3$), and write $b := \frac{1-\alpha}{d} > 0$ for the mass of each neighbor in $m_x^\alpha$ and $m_y^\alpha$.
+
+First, suppose $B_1(N(x), N(y))$ admits a perfect matching, i.e.\ a bijection $\phi : N(x) \to N(y)$ with $d_G(u, \phi(u)) \le 1$ for all $u \in N(x)$. Transporting mass $\alpha$ from $x$ to $y$ (at distance $d_G(x, y) = 1$) and mass $b$ from each $u \in N(x)$ to $\phi(u) \in N(y)$ (at distance $\le 1$) produces a valid coupling of $m_x^\alpha$ and $m_y^\alpha$ supported entirely on distance-$\le 1$ pairs. Thus $W_\infty(m_x^\alpha, m_y^\alpha) \le 1$ for every $\alpha \in [0, 1)$.
+
+Conversely, assume $W_\infty(m_x^\alpha, m_y^\alpha) \le 1$. At $\alpha = 0$, $\supp(m_x^0) = N(x)$ and $\supp(m_y^0) = N(y)$ are uniform distributions of mass $1/d$ per vertex; Strassen's condition~\eqref{eq:strassen} at $R = 1$ reduces after multiplying by $d$ directly to Hall's marriage condition~\cite{Hall1935}: $|A| \le |N_{\le 1}(A) \cap N(y)|$ for all $A \subseteq N(x)$, which is equivalent to the existence of a perfect matching in $B_1(N(x), N(y))$.
+
+Now assume $\alpha \in (0, 1)$ and $x \sim y$ is \emph{triangle-free} ($N(x) \cap N(y) = \emptyset$). We verify Hall's condition for every $A \subseteq N(x)$:
+\begin{itemize}
+  \item If $y \notin A$, then because $N(x) \cap N(y) = \emptyset$, no vertex $u \in A$ equals $y$ or is adjacent to $y$; hence $y \notin N_{\le 1}(A)$. Applying~\eqref{eq:strassen} to $A$ therefore avoids the lazy mass $\alpha$ at $y$:
+  \[
+    |A|\,b \;=\; m_x^\alpha(A) \;\le\; m_y^\alpha\bigl(N_{\le 1}(A)\bigr) \;=\; |N_{\le 1}(A) \cap N(y)|\,b.
+  \]
+  Dividing by $b > 0$ gives $|A| \le |N_{\le 1}(A) \cap N(y)|$.
+  \item If $y \in A$, then $N(y) \subseteq N_{\le 1}(y) \subseteq N_{\le 1}(A)$, so $|N_{\le 1}(A) \cap N(y)| = |N(y)| = d \ge |A|$ holds automatically.
+\end{itemize}
+Hence Hall's condition holds for all $A \subseteq N(x)$, proving that $B_1(N(x), N(y))$ has a perfect matching independently of $\alpha \in [0, 1)$.
+
+On the $3$-cube $Q_3$ ($8$ vertices, $3$-regular, triangle-free, girth~$4$), along every edge $x \sim y$ the coordinate-flip involution $u \mapsto u \oplus (x \oplus y)$ gives a perfect matching in $B_1(N(x), N(y))$, so $W_\infty(m_x^\alpha, m_y^\alpha) = 1$ for all $\alpha \in [0, 1)$.
+\end{proof}
+
+When triangles are present ($N(x) \cap N(y) \neq \emptyset$), a subset $A \subseteq N(x) \setminus \{y\}$ containing a common neighbor $w \in N(x) \cap N(y)$ reaches $y \in N_{\le 1}(A)$ and unlocks the lazy mass $\alpha$ at $y$. The following explicit $14$-vertex $5$-regular graph completes Theorem~\ref{thm:main-p}(i) by showing that $\alpha$-independence breaks sharply in the presence of triangles.
+
+\begin{proposition}[Triangle-Relay Phase Transition at $\alpha_c = 1/6$]
+\label{prop:g14-triangle}
+Let $G_{14}^{\triangle}$ be the $14$-vertex $5$-regular simple graph on $\{0, 1, \dots, 13\}$ with the $35$ edges
+\begin{align*}
+  E(G_{14}^{\triangle}) \;=\; \bigl\{
+  &(0,1),(0,2),(0,3),(0,4),(0,5),\; (1,2),(1,3),(1,6),(1,7),\; (2,4),(2,5),(3,6),(3,7),\\
+  &(4,5),(6,7),\; (2,8),(3,9),(4,8),(4,10),(5,10),(5,11),(6,9),(6,12),(7,12),(7,13),\\
+  &(8,11),(8,12),(8,13),(9,10),(9,11),(9,13),(10,12),(10,13),(11,12),(11,13)\bigr\}.
+\end{align*}
+Along the edge $0 \sim 1$ (which lies in two triangles, $N(0) \cap N(1) = \{2, 3\}$), $B_1(N(0), N(1))$ has no perfect matching (so $W_\infty(m_0^0, m_1^0) = 2$), yet
+\[
+  W_\infty(m_0^\alpha, m_1^\alpha) \;\le\; 1 \quad\Longleftrightarrow\quad \alpha \;\ge\; \frac{1}{6}.
+\]
+\end{proposition}
+
+\begin{proof}
+Direct inspection verifies that every vertex has degree~$5$, $N(0) = \{1, 2, 3, 4, 5\}$, and $N(1) = \{0, 2, 3, 6, 7\}$. Consider $A = \{2, 4, 5\} \subset N(0)$. Among vertices in $\{1\} \cup N(1) = \{0, 1, 2, 3, 6, 7\}$, vertices $4$ and $5$ are adjacent only to $0$ and $2$, while $2$ is adjacent to $0$ and $1$ (and at distance~$0$ from itself). Hence
+\[
+  N_{\le 1}(A) \cap N(1) \;=\; \{0, 2\},
+  \qquad
+  N_{\le 1}(A) \cap \bigl(\{1\} \cup N(1)\bigr) \;=\; \{0, 1, 2\}.
+\]
+Since $|A| = 3 > 2 = |N_{\le 1}(A) \cap N(1)|$, Hall's condition fails in $B_1(N(0), N(1))$, so no perfect matching exists. Moreover, Strassen's necessity~\eqref{eq:strassen} on $A$ requires (writing $b = \frac{1-\alpha}{5}$)
+\[
+  3b \;=\; m_0^\alpha(A) \;\le\; m_1^\alpha(\{0, 1, 2\}) \;=\; \alpha + 2b
+  \quad\Longleftrightarrow\quad b \;\le\; \alpha
+  \quad\Longleftrightarrow\quad \frac{1 - \alpha}{5} \;\le\; \alpha
+  \quad\Longleftrightarrow\quad \alpha \;\ge\; \frac{1}{6}.
+\]
+Conversely, whenever $\alpha \ge \frac{1}{6}$ (equivalently $\alpha - b \ge 0$), the explicit $7$-pair transport plan
+\[
+  (4,0): b,\quad (5,2): b,\quad (2,1): b,\quad (3,6): b,\quad (1,7): b,\quad (0,3): b,\quad (0,1): \alpha - b
+\]
+is nonnegative, matches the marginals $m_0^\alpha$ and $m_1^\alpha$ exactly, and transports mass solely across pairs at distance~$1$ in $G_{14}^{\triangle}$, proving $W_\infty(m_0^\alpha, m_1^\alpha) \le 1$.
+\end{proof}
+
+\subsection{Girth Obstructions, Exact \texorpdfstring{$\alpha_c(d) = \frac{d-2}{2d-2}$}{critical laziness} Transition, and MLSI Locality}
+\label{subsec:winf-girth}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-p}(ii)--(iii)]
+Write $b := \frac{1-\alpha}{d} > 0$. First, for every edge $x \sim y$ of any $d$-regular graph, every $u \in \{x\} \cup N(x)$ and $v \in \{y\} \cup N(y)$ obey $d_G(u, v) \le d_G(u, x) + d_G(x, y) + d_G(y, v) \le 3$, so every coupling has radius $\le 3$, proving $W_\infty(m_x^\alpha, m_y^\alpha) \le 3$ universally.
+
+For~(ii), assume $x \sim y$ lies in no $3$-cycle or $4$-cycle. Then $N(x) \cap N(y) = \emptyset$, and no edge joins $N(x) \setminus \{y\}$ to $N(y) \setminus \{x\}$. Set $A := N(x) \setminus \{y\}$ (so $|A| = d - 1 \ge 2$). Any vertex $u \in A$ has $d_G(u, y) = 2$ and $d_G(u, v) \ge 2$ for every $v \in N(y) \setminus \{x\}$, leaving only $N_{\le 1}(A) \cap N(y) = \{x\}$. Because $|A| = d - 1 \ge 2 > 1 = |\{x\}|$, Hall's condition fails in $B_1(N(x), N(y))$; since $x \sim y$ is triangle-free, Theorem~\ref{thm:main-p}(i) gives $W_\infty(m_x^\alpha, m_y^\alpha) \ge 2$ for every $\alpha \in [0, 1)$. Both the Petersen graph $P_{10}$ (girth~$5$, diameter~$2$) and the dodecahedron (girth~$5$) satisfy this hypothesis on every edge; on $P_{10}$ (which has diameter~$2$), $W_\infty = 2$ identically despite $\kappa_{\mathrm{LLY}} = 0$.
+
+For~(iii), assume $x \sim y$ lies in no cycle of length $3, 4$, or $5$. Then for every $u \in A := N(x) \setminus \{y\}$ and every $v \in N(y) \setminus \{x\}$, one has $u \neq v$ (no $3$-cycle), $u \not\sim v$ (no $4$-cycle), and $N(u) \cap N(v) = \emptyset$ (no $5$-cycle), so $d_G(u, v) \ge 3$. Consequently,
+\[
+  N_{\le 2}(A) \cap \bigl(\{y\} \cup N(y)\bigr) \;=\; \{x, y\}.
+\]
+Applying Strassen's necessity~\eqref{eq:strassen} at $R = 2$ to $A$ yields
+\[
+  (d - 1)b \;=\; m_x^\alpha(A) \;\le\; m_y^\alpha(\{x, y\}) \;=\; \alpha + b
+  \;\Longleftrightarrow\; (d - 2)b \;\le\; \alpha
+  \;\Longleftrightarrow\; \frac{(d - 2)(1 - \alpha)}{d} \;\le\; \alpha
+  \;\Longleftrightarrow\; \alpha \;\ge\; \frac{d - 2}{2d - 2}.
+\]
+Conversely, whenever $\alpha \ge \alpha_c(d) = \frac{d-2}{2d-2}$, we have $\alpha - (d - 2)b \ge 0$, and the following explicit transport plan couples $m_x^\alpha$ to $m_y^\alpha$ entirely at distance $\le 2$:
+\begin{enumerate}[label=(\arabic*)]
+  \item choose one vertex $u_0 \in N(x) \setminus \{y\}$ and route its mass $b$ to $x$ ($d_G(u_0, x) = 1$), and route the mass $b$ of each of the remaining $d - 2$ vertices in $N(x) \setminus \{y, u_0\}$ to $y$ (distance~$2$);
+  \item choose one vertex $v_0 \in N(y) \setminus \{x\}$ and route mass $b$ from $y$ (in $m_x^\alpha$) to $v_0$ ($d_G(y, v_0) = 1$), and route mass $b$ from $x$ (in $m_x^\alpha$) to each of the remaining $d - 2$ vertices in $N(y) \setminus \{x, v_0\}$ (distance~$2$);
+  \item route the remaining mass $\alpha - (d - 2)b \ge 0$ at $x$ directly to the remaining mass $\alpha - (d - 2)b$ at $y$ ($d_G(x, y) = 1$).
+\end{enumerate}
+Every pair in this coupling has graph distance at most~$2$, proving $W_\infty(m_x^\alpha, m_y^\alpha) \le 2$ and establishing~\eqref{eq:intro-girth6}.
+
+Finally, the Heawood graph $H_{14}$ (the point-line incidence graph of $\PG(2,2)$ on $14$ vertices: points $0..6$, lines $7..13$, with incidence $p - (l - 7) \equiv 0, 1, 3 \pmod 7$) is $3$-regular of girth~$6$, realizing~\eqref{eq:intro-girth6} at $\alpha_c(3) = \frac{1}{4}$ on every edge; similarly, the $26$-vertex $4$-regular incidence graph of $\PG(2,3)$ (points $0..12$, lines $13..25$, Singer difference set $\{0, 1, 3, 9\} \bmod 13$) has girth~$6$ and realizes~\eqref{eq:intro-girth6} at $\alpha_c(4) = \frac{1}{3}$ on every edge.
+\end{proof}
+
+\begin{remark}[Link to Modified Log-Sobolev Inequalities]
+In the framework of Caputo, M\"unch, and Salez~\cite{CaputoMunchSalez2024}, nonnegative coarse Ricci curvature combined with uniform $W_\infty$ locality controls the modified log-Sobolev constant of finite Markov chains. Theorem~\ref{thm:main-p}(iii) pinpoints the exact laziness threshold $\alpha_c(d) = \frac{d-2}{2d-2} \uparrow \frac{1}{2}$ below which $W_\infty(m_x^\alpha, m_y^\alpha)$ jumps discontinuously from~$2$ to the trivial diameter ceiling~$3$ on every girth-$\ge 6$ $d$-regular expander.
+\end{remark}
+
+Table~\ref{tab:problem-p-summary} summarizes all five canonical $W_\infty$ regimes, and Figure~\ref{fig:ricci-c-p} displays the multi-scale curvature trajectory of Problem~C alongside the exact girth-$\ge 6$ phase boundary $\alpha_c(d) = \frac{d-2}{2d-2}$ of Problem~P.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact $W_\infty(m_x^\alpha, m_y^\alpha)$ regimes and discontinuous phase transitions across $d$-regular graphs (Theorem~\ref{thm:main-p}).}
+\label{tab:problem-p-summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Graph & Vertices & Degree $d$ & Girth & Threshold $\alpha_c$ & Exact $W_\infty(m_x^\alpha, m_y^\alpha)$ Regime ($\alpha \in [0, 1)$) \\
+\midrule
+Hypercube $Q_3$ & $8$ & $3$ & $4$ & --- & $W_\infty = 1$ for all $\alpha \in [0, 1)$ \\
+Triangle-relay $G_{14}^{\triangle}$ & $14$ & $5$ & $3$ & $1/6$ & $W_\infty = 2$ ($\alpha < \frac{1}{6}$), $W_\infty = 1$ ($\alpha \ge \frac{1}{6}$) \\
+Petersen $P_{10}$ & $10$ & $3$ & $5$ & --- & $W_\infty = 2$ for all $\alpha \in [0, 1)$ (despite $\kappa_{\mathrm{LLY}} = 0$) \\
+Heawood $H_{14}$ & $14$ & $3$ & $6$ & $1/4$ & $W_\infty = 3$ ($\alpha < \frac{1}{4}$), $W_\infty = 2$ ($\alpha \ge \frac{1}{4}$) \\
+$\PG(2,3)$ Levi graph & $26$ & $4$ & $6$ & $1/3$ & $W_\infty = 3$ ($\alpha < \frac{1}{3}$), $W_\infty = 2$ ($\alpha \ge \frac{1}{3}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  % Panel (a): Problem C Heisenberg multi-scale curvature
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.25, 4.25) {(a) Problem~C: $\HH_3(\ZZ)$ Multi-Scale $\kappa_t(e, a)$};
+    \draw[->, thick, color=SlateText] (0, 3.4) -- (6.55, 3.4) node[right, font=\tiny] {$t$};
+    \draw[->, thick, color=SlateText] (0, 0.15) -- (0, 3.75) node[above, font=\tiny] {$\kappa_t$};
+    % y = 3.4 + 3.0 * kappa (so 0 -> 3.4, -0.5 -> 1.9, -1.0 -> 0.4)
+    \foreach \kv/\lbl in {0/{$0$}, -0.5/{$-0.5$}, -1.0/{$-1.0$}}{
+      \pgfmathsetmacro{\yy}{3.4 + 3.0*\kv}
+      \draw[SlateRule, line width=0.4pt] (0, \yy) -- (6.35, \yy);
+      \node[font=\tiny, text=SlateText, left=2pt] at (0, \yy) {\lbl};
+    }
+    % Plateau t=1..4, drops t=5,6, then asymptotic band
+    \draw[NavyDark, line width=1.15pt] (0.7, 1.00) -- (1.4, 0.52) -- (2.1, 0.424) -- (2.8, 0.405) -- (3.5, 0.470) -- (4.2, 0.529);
+    \foreach \xx/\yy/\t in {0.7/1.00/1, 1.4/0.52/2, 2.1/0.424/3, 2.8/0.405/4, 3.5/0.470/5, 4.2/0.529/6}{
+      \fill[NavyDark] (\xx, \yy) circle (2.2pt);
+      \node[font=\tiny, text=SlateText, above=2pt] at (\xx, 3.4) {\t};
+    }
+    \draw[NavyDark, densely dashed, line width=0.9pt] (4.2, 0.529) to[out=35, in=185] (6.05, 3.12);
+    % Rigorous moment ceiling -93/4096 ~ -0.0227 -> y = 3.332
+    \draw[NavyMid, line width=1.0pt, dashed] (4.5, 3.332) -- (6.40, 3.332);
+    \node[font=\tiny, text=NavyMid, anchor=south] at (5.45, 3.48) {Moment bound $\le -\frac{93}{4096}$};
+    \node[font=\tiny, text=NavyDark, align=center] at (3.65, 1.45) {First departure\\[2pt]$\Delta_5 = \frac{72}{3125}$};
+    \draw[->, thin, color=NavyDark] (3.65, 1.05) -- (3.52, 0.56);
+    \node[font=\tiny, text=SlateText] at (1.75, 1.45) {Plateau $2 - 5^{-t}$};
+  \end{scope}
+
+  % Panel (b): Problem P W_infty girth-6 phase transition
+  \begin{scope}[xshift=7.95cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.20, 4.25) {(b) Problem~P: Girth-$\ge 6$ Threshold $\alpha_c(d) = \frac{d-2}{2d-2}$};
+    \draw[->, thick, color=SlateText] (0, 0.4) -- (6.35, 0.4) node[right, font=\tiny] {$d$};
+    \draw[->, thick, color=SlateText] (0, 0.4) -- (0, 3.75) node[above, font=\tiny] {$\alpha$};
+    % y = 0.4 + 6.0 * alpha (so 0 -> 0.4, 0.25 -> 1.9, 0.5 -> 3.4)
+    \foreach \av/\lbl in {0/{$0$}, 0.25/{$1/4$}, 0.50/{$1/2$}}{
+      \pgfmathsetmacro{\yy}{0.4 + 6.0*\av}
+      \draw[SlateRule, line width=0.4pt] (0, \yy) -- (6.15, \yy);
+      \node[font=\tiny, text=SlateText, left=2pt] at (0, \yy) {\lbl};
+    }
+    % Shade W_infty <= 2 above curve
+    \fill[NavyTint] (0.6, 1.9) -- (1.6, 2.4) -- (2.6, 2.65) -- (3.6, 2.8) -- (4.6, 2.9) -- (5.8, 3.025) -- (5.8, 3.60) -- (0.6, 3.60) -- cycle;
+    \draw[NavyDark, line width=1.2pt] (0.6, 1.9) -- (1.6, 2.4) -- (2.6, 2.65) -- (3.6, 2.8) -- (4.6, 2.9) -- (5.8, 3.025);
+    \fill[NavyDark] (0.6, 1.9) circle (2.3pt);
+    \node[font=\tiny, text=NavyDark, below right=1pt] at (0.6, 1.9) {$H_{14}$ ($d=3, \frac{1}{4}$)};
+    \fill[NavyDark] (1.6, 2.4) circle (2.3pt);
+    \node[font=\tiny, text=NavyDark, below right=1pt] at (1.6, 2.4) {$\PG(2,3)$ ($d=4, \frac{1}{3}$)};
+    \node[font=\tiny\sffamily\bfseries, text=NavyDark] at (3.65, 3.26) {$W_\infty \le 2$ (local)};
+    \node[font=\tiny\sffamily, text=SlateText] at (3.65, 1.15) {$W_\infty = 3$ (girth-$6$ obstruction)};
+    \foreach \xx/\dl in {0.6/3, 1.6/4, 2.6/5, 3.6/6, 4.6/7, 5.8/10}{
+      \node[font=\tiny, text=SlateText, below=2pt] at (\xx, 0.4) {\dl};
+    }
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Geometric structure of Ollivier's Problems~C and~P: (a)~multi-scale $\kappa_t(e,a)$ on $\HH_3(\ZZ)$ showing the $t \le 4$ plateau $W_1 = 2 - 5^{-t}$, the exact $t = 5$ departure $\Delta_5 = 72/3125$, and the order-$6$ moment asymptotic bound $-93/4096$; (b)~exact girth-$\ge 6$ phase curve $\alpha_c(d) = \frac{d-2}{2d-2}$ separating $W_\infty \le 2$ from $W_\infty = 3$.}
+\label{fig:ricci-c-p}
+\end{figure}
+
+% ============================================================================
+% SECTION 7: PROBLEM G — ITERATED CURVATURE HORIZONS
+% ============================================================================
+\section{Problem~G: Iterated Curvature Horizons on Trees and Cages}
+\label{sec:problem-g}
+
+When one-step curvature along an edge $x \sim y$ is negative or zero, iterating the random walk $P_\alpha^t$ allows probability mass to traverse cycles and overlap, potentially turning $\kappa_t(x, y)$ strictly positive at a finite \emph{positivity horizon} $t_* := \min\{t \ge 1 : \kappa_t(x, y) > 0\}$. We first show that on infinite $d$-regular trees ($d \ge 3$) no finite positivity horizon exists, and then determine exact $\frac{1}{2}$-lazy horizons on the Petersen and Heawood cages.
+
+\subsection{Monotone Signed-Distance Persistence on \texorpdfstring{$T_d$}{Td} and Local-Tree Transfer}
+\label{subsec:tree-persistence}
+
+Fix an edge $x \sim y$ in the infinite $d$-regular tree $T_d$ ($d \ge 3$). Removing the edge $(x, y)$ partitions $T_d$ into two half-trees $T_x$ (containing $x$) and $T_y$ (containing $y$). Define the \emph{signed-distance potential} $\varphi : V(T_d) \to \ZZ$ by
+\begin{equation}\label{eq:signed-dist}
+  \varphi(u) \;:=\;
+  \begin{cases}
+    1 + d_{T_d}(u, y), & u \in T_y,\\
+    -d_{T_d}(u, x), & u \in T_x.
+  \end{cases}
+\end{equation}
+Then $\varphi(x) = 0$, $\varphi(y) = 1$, and $|\varphi(u) - \varphi(v)| = 1$ across every edge $u \sim v$ of $T_d$, so $\varphi$ is globally $1$-Lipschitz. Moreover, under the $\alpha$-lazy simple random walk on $T_d$, the projected coordinate $K_t := \varphi(X_t) \in \ZZ$ is itself a Markov chain on $\ZZ$ with transition probabilities
+\[
+  p_+(k) \;=\;
+  \begin{cases}
+    \frac{d-1}{d}(1 - \alpha), & k \ge 1,\\
+    \frac{1}{d}(1 - \alpha), & k \le 0,
+  \end{cases}
+  \qquad
+  p_-(k) \;=\;
+  \begin{cases}
+    \frac{1}{d}(1 - \alpha), & k \ge 1,\\
+    \frac{d-1}{d}(1 - \alpha), & k \le 0,
+  \end{cases}
+  \qquad
+  p_0(k) \;=\; \alpha.
+\]
+Notice the outward drift: $p_+(k) - p_-(k) = +\frac{d-2}{d}(1 - \alpha)$ for $k \ge 1$ and $-\frac{d-2}{d}(1 - \alpha)$ for $k \le 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-g}(i)]
+Let $\mu_t^{(0)}$ and $\mu_t^{(1)}$ denote the laws of $K_t$ starting from $K_0 = 0$ (corresponding to $x$) and $K_0 = 1$ (corresponding to $y$), respectively, and define the tail cumulative distribution functions $F_t^{(s)}(k) := \sum_{j \ge k} \mu_t^{(s)}(j)$ for $s \in \{0, 1\}$ and $k \in \ZZ$. A direct summation-by-parts identity gives the three-term recurrence
+\[
+  F_{t+1}^{(s)}(k) \;=\; p_+(k-1)\,F_t^{(s)}(k-1) \;+\; \bigl(1 - p_+(k-1) - p_-(k)\bigr)\,F_t^{(s)}(k) \;+\; p_-(k)\,F_t^{(s)}(k+1).
+\]
+Check the middle coefficient $1 - p_+(k-1) - p_-(k)$ across all $k \in \ZZ$:
+\begin{itemize}
+  \item For $k \neq 1$, $p_+(k-1) + p_-(k) = \frac{(d-1) + 1}{d}(1 - \alpha) = 1 - \alpha$, so the middle coefficient is $\alpha \ge 0$.
+  \item For $k = 1$, $p_+(0) + p_-(1) = \frac{2}{d}(1 - \alpha)$, so the middle coefficient is $1 - \frac{2}{d}(1 - \alpha) \ge \frac{1}{3} > 0$ (since $d \ge 3$).
+\end{itemize}
+Because all three coefficients are nonnegative and independent of $s \in \{0, 1\}$, and at $t = 0$ we have $F_0^{(1)}(k) \ge F_0^{(0)}(k)$ for every $k \in \ZZ$ (strictly at $k = 1$, where $F_0^{(1)}(1) = 1 > 0 = F_0^{(0)}(1)$), induction on $t$ establishes stochastic dominance $F_t^{(1)}(k) \ge F_t^{(0)}(k)$ for all $t \ge 0$ and all $k \in \ZZ$.
+
+Now compute the one-step evolution of the signed-distance expectation $E_t^{(s)} := \EE[\varphi(X_t) \mid X_0 = s]$:
+\[
+  E_{t+1}^{(s)} - E_t^{(s)}
+  \;=\; \sum_{k \ge 1} \frac{d-2}{d}(1-\alpha)\,\mu_t^{(s)}(k) - \sum_{k \le 0} \frac{d-2}{d}(1-\alpha)\,\mu_t^{(s)}(k)
+  \;=\; \frac{d-2}{d}(1-\alpha)\bigl(2 F_t^{(s)}(1) - 1\bigr).
+\]
+Subtracting $s = 0$ from $s = 1$, the expectation gap $\Delta_t := E_t^{(1)} - E_t^{(0)}$ obeys
+\[
+  \Delta_{t+1} - \Delta_t \;=\; \frac{2(d-2)(1-\alpha)}{d}\bigl(F_t^{(1)}(1) - F_t^{(0)}(1)\bigr) \;\ge\; 0
+\]
+for every $t \ge 0$, by stochastic dominance at $k = 1$. At $t = 0$, $\Delta_0 = 1$ and $F_0^{(1)}(1) - F_0^{(0)}(1) = 1$, so $\Delta_1 = 1 + \frac{2(d-2)(1-\alpha)}{d}$. By monotonicity $\Delta_t \ge \Delta_1$ for all $t \ge 1$, and Kantorovich weak duality with the $1$-Lipschitz potential $\varphi$ gives
+\[
+  W_1\bigl(P_\alpha^t(x, \cdot),\, P_\alpha^t(y, \cdot)\bigr) \;\ge\; \Delta_t \;\ge\; 1 + \frac{2(d - 2)(1 - \alpha)}{d} \;>\; 1.
+\]
+Finally, iterating the exact integer recurrence on $T_3$ at $\alpha = \frac{1}{2}$ (denominators $6^t$, transition weights $2/6, 3/6, 1/6$ outward/stay/inward) yields $\Delta_1 = \frac{8}{6} = \frac{4}{3}$, $\Delta_2 = \frac{56}{36} = \frac{14}{9}$, $\Delta_3 = \frac{376}{216} = \frac{47}{27}$, $\Delta_4 = \frac{2472}{1296} = \frac{103}{54}$, and $\Delta_5 = \frac{16040}{7776} = \frac{2005}{972}$. Because the projected coupling on the tree realizes $W_1$ via monotone quantile matching of $F_t^{(0)}$ and $F_t^{(1)}$ (with exact edge-cut cost $\sum_k (F_t^{(1)}(k) - F_t^{(0)}(k)) = E_t^{(1)} - E_t^{(0)}$), these signed-distance gaps equal $W_1(P_{1/2}^t(x,\cdot), P_{1/2}^t(y,\cdot))$ identically.
+\end{proof}
+
+\begin{corollary}[Local-Tree Transfer and Universal Girth-$\ge 6$ Step-$1$ Negative Curvature]
+\label{cor:local-tree}
+Let $G$ be a finite $d$-regular graph ($d \ge 3$) with edge $x \sim y$ and $\alpha \in [0, 1)$.
+\begin{enumerate}[label=(\roman*)]
+  \item Whenever $G$ admits a $1$-Lipschitz potential $\phi$ whose expectation difference between $P_\alpha^t(y,\cdot)$ and $P_\alpha^t(x,\cdot)$ equals $\Delta_t(T_d, \alpha)$ (in particular, whenever the $(t+1)$-ball around $(x, y)$ embeds isometrically into $T_d$), $\kappa_t(x, y) \le -\frac{2(d-2)(1-\alpha)}{d} < 0$.
+  \item Every edge $x \sim y$ lying in no $3$-, $4$-, or $5$-cycle satisfies $W_1(m_x^\alpha, m_y^\alpha) \ge 1 + \frac{2(d-2)(1-\alpha)}{d}$ and $\kappa_1(x, y) \le -\frac{2(d-2)(1-\alpha)}{d} < 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(i) is immediate from Theorem~\ref{thm:main-g}(i) and Kantorovich weak duality. For~(ii), define $\phi(x) = 0$, $\phi(y) = 1$, $\phi(u) = 2$ for $u \in N(y) \setminus \{x\}$, and $\phi(v) = -1$ for $v \in N(x) \setminus \{y\}$. Because $x \sim y$ lies in no $3$-, $4$-, or $5$-cycle, every $u \in N(y) \setminus \{x\}$ and $v \in N(x) \setminus \{y\}$ satisfy $d_G(u, v) \ge 3 = \phi(u) - \phi(v)$, so $\phi$ is $1$-Lipschitz on $\supp(m_y^\alpha) \cup \supp(m_x^\alpha)$ and evaluates to $\EE_{m_y^\alpha}[\phi] - \EE_{m_x^\alpha}[\phi] = \alpha + 2(d-1)\frac{1-\alpha}{d} - \frac{1-\alpha}{d} + (d-1)\frac{1-\alpha}{d} = 1 + \frac{2(d-2)(1-\alpha)}{d}$.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$\frac{1}{2}$}{1/2}-Lazy Positivity Horizons on Petersen and Heawood Cages}
+\label{subsec:cage-horizons}
+
+We now complete the proof of Theorem~\ref{thm:main-g}(ii), demonstrating how cycles of lengths~$5$ and~$6$ overcome local negative curvature at $t = 2$ and $t = 3$, respectively.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-g}(ii)]
+Let $\alpha = \frac{1}{2}$, so on any $3$-regular graph the cleared-denominator transition matrix is $Q = 3I + A$ (denominator~$6$), with $t$-step distribution $Q^t(u, \cdot)/6^t$.
+
+\smallskip
+\noindent\emph{Petersen graph $P_{10}$ (girth~$5$, diameter~$2$).} Label the outer $5$-cycle $0, 1, 2, 3, 4$, the inner pentagram $5, 6, 7, 8, 9$ ($i+5 \sim ((i+2)\bmod 5)+5$), and spokes $i \sim i + 5$. By edge-transitivity, take $(x, y) = (0, 1)$. Define $\phi : V(P_{10}) \to \ZZ$ by $\phi(0) = 0$, $\phi(1) = \phi(2) = \phi(6) = 1$, $\phi(4) = \phi(5) = -1$, and $\phi(3) = \phi(7) = \phi(8) = \phi(9) = 0$. Checking every edge of the outer $5$-cycle ($0, 1, 1, 0, -1$), the five spokes, and the inner pentagram ($-1, 0, 0, 1, 0$) confirms $|\phi(u) - \phi(v)| \le 1$ across every edge, so $\phi$ is globally $1$-Lipschitz on $P_{10}$.
+
+At $t = 1$, $m_0^{1/2}$ puts $\frac{1}{2}$ at $0$ and $\frac{1}{6}$ at $\{1, 4, 5\}$, while $m_1^{1/2}$ puts $\frac{1}{2}$ at $1$ and $\frac{1}{6}$ at $\{0, 2, 6\}$. Matching common masses at $0$ and $1$ ($\frac{1}{6}$ each), routing $\frac{1}{3}$ from $0$ to $1$ (distance~$1$), and routing $\frac{1}{6}$ from $4 \to 2$ (distance~$2$) and $5 \to 6$ (distance~$2$) gives $W_1(1) \le \frac{1}{3}\cdot 1 + \frac{2}{6}\cdot 2 = 1$. Meanwhile, $\EE_{m_1^{1/2}}[\phi] - \EE_{m_0^{1/2}}[\phi] = \frac{1}{3}(1 - 0) + \frac{1}{6}(1 - (-1)) + \frac{1}{6}(1 - (-1)) = 1$, proving $W_1(1) = 1$ and $\kappa_1 = 0$.
+
+At $t = 2$ (denominator $36$), $Q^2(0, \cdot)$ puts $12$ at $0$, $6$ at $\{1, 4, 5\}$, and $1$ at the six distance-$2$ vertices $\{2, 3, 6, 7, 8, 9\}$, while $Q^2(1, \cdot)$ puts $12$ at $1$, $6$ at $\{0, 2, 6\}$, and $1$ at $\{3, 4, 5, 7, 8, 9\}$. Cancelling identical masses leaves surplus $6$ at $0$ and $5$ each at $\{4, 5\}$ against deficits $6$ at $1$ and $5$ each at $\{2, 6\}$. Routing $6$ from $0 \to 1$ (distance~$1$) and $5$ each along $4 \to 2$ and $5 \to 6$ (distance~$2$) gives cost $6 + 10 + 10 = 26$, i.e.\ $W_1(2) \le \frac{26}{36} = \frac{13}{18}$, while the same $1$-Lipschitz potential $\phi$ attains $(6(1-0) + 5(1-(-1)) + 5(1-(-1)))/36 = \frac{26}{36} = \frac{13}{18}$. Thus $W_1(2) = \frac{13}{18}$ and $\kappa_2 = +\frac{5}{18} > 0$, giving $t_* = 2$.
+
+\smallskip
+\noindent\emph{Heawood graph $H_{14}$ (girth~$6$, diameter~$3$).} Using the $\PG(2,2)$ labeling from Section~\ref{subsec:winf-girth} (points $0..6$, lines $7..13$, incidence $p - (l-7) \equiv 0, 1, 3 \pmod 7$), take the edge $(0, 7)$.
+\begin{itemize}
+  \item \emph{$t = 1$ (denominator~$6$):} By Corollary~\ref{cor:local-tree}(ii) at $d = 3, \alpha = \frac{1}{2}$, $W_1(1) \ge 1 + \frac{2\cdot 1 \cdot (1/2)}{3} = \frac{4}{3}$ (and matching $0 \to 7$ with mass $\frac{2}{6}$ and the two pairs of outer neighbors at distance~$3$ gives equality $W_1(1) = \frac{4}{3}$, $\kappa_1 = -\frac{1}{3}$).
+  \item \emph{$t = 2$ (denominator~$36$):} Define the integer potential $\phi_2 : \{0, \dots, 13\} \to \ZZ$ by $\phi_2(0) = 0$, $\phi_2(7) = 1$, $\phi_2(u) = -1$ if $d(0, u) = 1$ ($u \neq 7$), $\phi_2(u) = 2$ if $d(7, u) = 1$ ($u \neq 0$), $\phi_2(u) = 0$ if $d(0, u) = 2$ (excluding $N(7)$), and $\phi_2(u) = 1$ if $d(7, u) = 2$ (excluding $N(0)$). Direct distance checking on the $14$ vertices confirms $|\phi_2(u) - \phi_2(v)| \le d_{H_{14}}(u, v)$ for all $u, v$, and computing $\sum_{u=0}^{13} (Q^2(7, u) - Q^2(0, u))\,\phi_2(u) = 40$ gives $W_1(2) \ge \frac{40}{36} = \frac{10}{9}$ ($\kappa_2 \le -\frac{1}{9} < 0$; linear programming confirms equality $W_1(2) = \frac{10}{9}$).
+  \item \emph{$t = 3$ (denominator~$216$):} Consider the explicit $25$-entry nonnegative integer coupling $\gamma_3(u, v)$ between $Q^3(0, \cdot)$ and $Q^3(7, \cdot)$ listed by triples $(u, v, \gamma_3(u, v))$:
+  \begin{align*}
+    &(0,0,9),\; (0,3,8),\; (0,7,37),\; (1,1,9),\; (2,2,3),\; (2,3,6),\; (3,3,9),\; (4,8,9),\; (5,3,6),\\
+    &(5,5,3),\; (6,6,3),\; (6,12,6),\; (7,1,20),\; (7,7,12),\; (8,1,3),\; (9,9,3),\; (10,3,3),\\
+    &(11,4,3),\; (11,7,5),\; (11,9,6),\; (11,10,9),\; (11,11,9),\; (12,12,3),\; (13,0,23),\; (13,13,9).
+  \end{align*}
+  Direct summation verifies that the row sums equal $Q^3(0, \cdot)$ (total $216$), the column sums equal $Q^3(7, \cdot)$ (total $216$), and $\sum_{u,v} d_{H_{14}}(u, v)\,\gamma_3(u, v) = 184$. Therefore $W_1(3) \le \frac{184}{216} = \frac{23}{27}$ and $\kappa_3(0, 7) \ge +\frac{4}{27} > 0$, proving that the first positivity horizon on $H_{14}$ at $\alpha = \frac{1}{2}$ is exactly $t_* = 3$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Role of Laziness on Bipartite Graphs]
+Laziness $\alpha > 0$ is essential for finite positivity horizons on bipartite cages such as $H_{14}$. At $\alpha = 0$, the supports of $P_0^t(0, \cdot)$ and $P_0^t(7, \cdot)$ remain trapped in opposite bipartition classes for every $t \ge 1$, so every transport pair has distance $\ge 1$, forcing $W_1(P_0^t(0, \cdot), P_0^t(7, \cdot)) \ge 1$ (and $\kappa_t \le 0$) for all $t \ge 1$.
+\end{remark}
+
+Table~\ref{tab:problem-g-horizons} collects the exact $\frac{1}{2}$-lazy multi-step transport distances across $T_3$, $P_{10}$, and $H_{14}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Problem~G iterated curvature horizons under the $\frac{1}{2}$-lazy walk ($\alpha = \frac{1}{2}$): exact rational Wasserstein distances $W_1(P_{1/2}^t(x), P_{1/2}^t(y))$ and first positivity horizons $t_*$ on $T_3$, Petersen $P_{10}$, and Heawood $H_{14}$.}
+\label{tab:problem-g-horizons}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Graph (Edge) & $t = 1$ & $t = 2$ & $t = 3$ & $t = 4$ & $t = 5$ & Horizon $t_*$ \\
+\midrule
+Tree $T_3$ & $4/3$ & $14/9$ & $47/27$ & $103/54$ & $2005/972$ & None ($\kappa_t < 0\ \forall t$) \\
+Petersen $P_{10}$ & $1$ ($\kappa_1 = 0$) & $13/18$ ($\kappa_2 = \frac{5}{18}$) & --- & --- & --- & $t_* = 2$ \\
+Heawood $H_{14}$ $(0, 7)$ & $4/3$ ($\kappa_1 = -\frac{1}{3}$) & $\ge 10/9$ ($\kappa_2 \le -\frac{1}{9}$) & $\le 23/27$ ($\kappa_3 \ge \frac{4}{27}$) & --- & --- & $t_* = 3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 8: OPEN PROBLEMS AND VERIFICATION NOTE
+% ============================================================================
+\section{Open Problems and Accompanying Verification Code}
+\label{sec:open-problems}
+
+We conclude with three concrete questions arising directly from the quantitative bounds established above.
+
+\begin{problem}[Multi-Scale Potentials Beyond $\lambda = 40/3$ on $\HH_3(\ZZ)$]
+Construct a multi-scale family of discrete rational $1$-Lipschitz potentials on $\HH_3(\ZZ)$ overcoming the single-potential macroscopic barrier $\lambda = 40/3$ of Proposition~\ref{prop:scale-barrier}, and narrow the gap between the elementary order-$6$ moment bound $\limsup_{t\to\infty}\kappa_t(e,a) \le -\frac{93}{4096} \approx -0.022705$ (Theorem~\ref{thm:main-c}(iii)) and the continuum scaling-limit quadrature estimate $\approx -0.0953$ (Table~\ref{tab:heisenberg-quadrature}).
+\end{problem}
+
+\begin{problem}[Optimal Non-Reversible Spectral Trade-Offs]
+While Theorem~\ref{thm:main-e} shows that $\kappa(P) = 1 - 1/r$ is compatible with $\|P - \Pi\|_{L^2(\pi)} = 1$ and $\gamma_{\mathrm{Poinc}}(P) = O(n^{-2})$ when $\kappa(P^*)$ is allowed to reach $1 - r$, determine the sharpest possible lower bound on $\gamma_{\mathrm{Poinc}}(P)$ as a function of $(\kappa(P), \kappa(P^*), \operatorname{diam}(X))$ in the intermediate regime $-\frac{\kappa(P)}{1 - \kappa(P)} < \kappa(P^*) < -\kappa(P)$.
+\end{problem}
+
+\begin{problem}[General Positivity Horizons on High-Girth Expanders]
+Given a $d$-regular expander of girth $g \ge 6$ and laziness $\alpha \in (0, 1)$, Corollary~\ref{cor:local-tree} shows $\kappa_t < 0$ for all $t < \lfloor g/2 \rfloor$, while Theorem~\ref{thm:main-g}(ii) exhibits $t_* = 3 = g/2$ on the Heawood graph $H_{14}$ at $\alpha = \frac{1}{2}$. Characterize the asymptotic scaling of $t_*(G, \alpha)$ in terms of girth, spectral gap, and $\alpha$ for Ramanujan and Cayley expanders of large girth.
+\end{problem}
+
+\paragraph{Verification and accompanying code.}
+All proofs in Sections~\ref{sec:h3-geometry}--\ref{sec:problem-g} are self-contained. In addition, the finite-scale Beckmann flows and McShane--Whitney dual certificates on $\HH_3(\ZZ)$ for $t = 1, \dots, 5$, the global rational sum-of-squares bounds and discrete $1$-Lipschitzness of $\tilde F_s$, the shift-reset chain $P_{n,r}$, the combinatorial $W_\infty$ phase transitions on $Q_3, G_{14}^{\triangle}, P_{10}, H_{14}, \PG(2,3)$, and the signed-distance tree and $H_{14}$ horizon certificates have been independently machine-checked in standalone Lean~4 formalizations over elementary integer and rational arithmetic; the numerical linear program at $t = 6$ (Table~\ref{tab:heisenberg-finite-t}) and the $3$D Gaveau--L\'evy--Parseval quadratures (Table~\ref{tab:heisenberg-quadrature}) are separate numerical evaluations.
+
+% ============================================================================
+% BIBLIOGRAPHY
+% ============================================================================
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Blachere2003}
+S.~Blach\`ere,
+\newblock \emph{Word distance on the discrete Heisenberg group},
+\newblock Colloq.\ Math.\ \textbf{95} (2003), no.~1, 21--36.
+
+\bibitem{BrenaBrue2026}
+C.~Brena and E.~Bru\`e,
+\newblock \emph{Ollivier--Ricci curvature on groups of polynomial growth},
+\newblock Preprint, arXiv:2608.14232, 2026.
+
+\bibitem{Breuillard2005}
+E.~Breuillard,
+\newblock \emph{Local limit theorems and equidistribution of random walks on the Heisenberg group},
+\newblock Geom.\ Funct.\ Anal.\ \textbf{15} (2005), no.~1, 35--82.
+
+\bibitem{CaputoMunchSalez2024}
+P.~Caputo, F.~M\"unch, and J.~Salez,
+\newblock \emph{Entropy and curvature: beyond the Peres--Tetali conjecture},
+\newblock Trans.\ Amer.\ Math.\ Soc.\ \textbf{378} (2025), no.~5, 3551--3571, arXiv:2401.17148.
+
+\bibitem{Gaveau1977}
+B.~Gaveau,
+\newblock \emph{Principe de moindre action, propagation de la chaleur et estim\'ees sous-elliptiques sur certains groupes nilpotents},
+\newblock Acta Math.\ \textbf{139} (1977), 95--153.
+
+\bibitem{Hall1935}
+P.~Hall,
+\newblock \emph{On representatives of subsets},
+\newblock J.\ London Math.\ Soc.\ \textbf{10} (1935), 26--30.
+
+\bibitem{Levy1951}
+P.~L\'evy,
+\newblock \emph{Wiener's random function, and other Laplacian random functions},
+\newblock in: Proc.\ Second Berkeley Symp.\ Math.\ Statist.\ Probab., Univ.\ of California Press, Berkeley, 1951, pp.~171--187.
+
+\bibitem{LinLuYau2011}
+Y.~Lin, L.~Lu, and S.-T.~Yau,
+\newblock \emph{Ricci curvature of graphs},
+\newblock Tohoku Math.\ J.\ (2) \textbf{63} (2011), no.~4, 605--627.
+
+\bibitem{Ollivier2009}
+Y.~Ollivier,
+\newblock \emph{Ricci curvature of Markov chains on metric spaces},
+\newblock J.\ Funct.\ Anal.\ \textbf{256} (2009), no.~3, 810--864.
+
+\bibitem{Ollivier2010}
+Y.~Ollivier,
+\newblock \emph{A survey of Ricci curvature for metric spaces and Markov chains},
+\newblock in: Probabilistic Approach to Geometry, Adv.\ Stud.\ Pure Math., vol.~57, Math.\ Soc.\ Japan, Tokyo, 2010, pp.~343--381.
+
+\bibitem{Paulin2016}
+D.~Paulin,
+\newblock \emph{Mixing and concentration by Ricci curvature},
+\newblock J.\ Funct.\ Anal.\ \textbf{270} (2016), no.~5, 1623--1662.
+
+\bibitem{Salez2022}
+J.~Salez,
+\newblock \emph{Sparse expanders have negative curvature},
+\newblock Geom.\ Funct.\ Anal.\ \textbf{32} (2022), no.~6, 1486--1513.
+
+\bibitem{Strassen1965}
+V.~Strassen,
+\newblock \emph{The existence of probability measures with given marginals},
+\newblock Ann.\ Math.\ Statist.\ \textbf{36} (1965), 423--439.
+
+\end{thebibliography}
+}
+
+\end{document}

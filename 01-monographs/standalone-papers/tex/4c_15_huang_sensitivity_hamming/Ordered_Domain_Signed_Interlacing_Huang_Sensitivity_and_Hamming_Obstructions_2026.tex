@@ -1,0 +1,1359 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.85cm, right=1.85cm, top=1.74cm, bottom=1.74cm, headheight=22pt, headsep=10pt]{geometry}
+
+% --- Core Math ---
+\usepackage{amsmath, amsthm, mathtools}
+
+% --- Typography (XeTeX / Tectonic compatible) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    Scale          = 0.91,
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.83,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.80,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}[Scale=0.91]
+  \AtBeginDocument{%
+    \providecommand{\square}{\mathbin{\mdlgwhtsquare}}%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.85]{helvet}
+  \usepackage[scaled=0.82]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{1.00}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.08em}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+}
+
+% --- Float, Table, Graphics, and Header Discipline ---
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=2.5pt, itemsep=1.2pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+% --- Restrained Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{C2D1E2}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{B8C4D0}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Ordered-Domain Signed Interlacing, Huang's Sensitivity Theorem, and Hamming Graph Obstructions},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Huang Sensitivity Theorem, Ordered Integral Domains, Signed Interlacing, Clifford Cartesian Powers, Projective Plane Seidel Matrices, Hamming Graph Obstructions}
+}
+
+% --- Section Headings & Captions ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.95em}{0.32em}
+\titlespacing*{\subsection}{0pt}{0.72em}{0.22em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{SlateText} Ordered-Domain Signed Interlacing, Huang Sensitivity, and Hamming Obstructions}
+\fancyhead[R]{\small\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Theorem Environments (Standard AMS) ---
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% --- Mathematical Macros ---
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\GQ}{\mathrm{GQ}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\Inc}{\mathrm{Inc}}
+\newcommand{\Cr}{\mathrm{Cr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\srg}{\mathrm{srg}}
+\newcommand{\bs}{\mathrm{bs}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} Ordered-Domain Signed Interlacing, Huang's Sensitivity\\[0.22em]
+  Theorem, and Hamming Graph Obstructions\par}
+  \vspace{1.05em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.35em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.55em}
+
+\begin{quote}\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+In 2019, Hao Huang proved that every induced subgraph of the $n$-dimensional hypercube $Q_n$ on strictly more than $2^{n-1}$ vertices has maximum degree at least $\lceil\sqrt{n}\rceil$, resolving the Nisan--Szegedy Sensitivity Conjecture via the Gotsman--Linial equivalence. Extending Huang's signed-interlacing method beyond $Q_n$ to Cartesian powers, projective-plane incidence graphs, and Hamming graphs $H(n,q) = K_q^{\square n}$ raises two concrete questions: what algebraic structure suffices for signed interlacing without real analysis, and precisely where do orthogonal signings succeed or fail across graph products?
+
+We first replace Cauchy's real eigenvalue interlacing theorem and the spectral theorem with a purely algebraic framework over arbitrary linearly ordered integral domains $R$, exemplified by the Dedekind--Estermann ordered quadratic rings $\ZZ[\sqrt{D}]$. Combining fraction-free Gaussian kernel extraction with an $\ell_\infty$ eigenvector bound and a zero-leakage signed-Laplacian sum-of-squares identity yields signed-interlacing degree bounds, ordered-domain Cvetkovi\'c inertia, and integer Hoffman--Delsarte ratio bounds. As an application, a rational idempotent-trace identity on the $27$-vertex collinearity graph of $\GQ(2,4)$ gives $\rk_{\QQ}(A + 5I) = 21$ and $\alpha(\GQ(2,4)) \le 6 < 9$, proving the Payne--Thas no-ovoid theorem strictly over $\QQ$.
+
+We next prove a universal bipartite Clifford Cartesian-power theorem: any balanced bipartite signed graph with an integer energy floor $c \ge 1$ lifts additively to $G^{\square n}$ with $\Delta(G^{\square n}[S]) \ge \lceil\sqrt{cn}\rceil$ for every $|S| > \frac{1}{2}|V(G)|^n$ over $\ZZ[\sqrt{cn}]$. Specializing to $G = K_2$ yields Huang's theorem and $s(f)^2 \ge \deg(f)$ constructively over $\ZZ[\sqrt{n}]$, accompanied by an explicit $\ZZ[\sqrt{3}]$ eigenvector on $Q_3$, a zero-pruning proof of Chung--F\"uredi--Graham--Seymour sharpness via parity-twisted tribes for $n \le 10$, and seventeen exact instances across Sylvester--Hadamard powers, projective-plane powers, conference crowns, and single-factor mixed lifts $Q_k \square K_m$.
+
+Finally, we establish two sharp obstructions beyond bipartite Clifford powers. For any finite projective plane $\Pi$ of order $q \ge 2$ and any $\{\pm 1\}$-signing $B$ supported on its incidence matrix $M$, the Gram matrix $BB^\top = (q+1)I + S$ obeys an integral Seidel ceiling $\lambda_{\min}(BB^\top) \le q$ with a discrete integer jump: if $B$ is not switching-equivalent to $M$, a frustrated Seidel triangle furnishes a $3$-sparse integer witness forcing $\lambda_{\min}(BB^\top) \le q - 1$. On cliques $K_q$ and Hamming graphs $H(n,q)$ ($n \ge 2$, $q \ge 3$), three base-clique obstructions (odd parity, $q \equiv 0 \pmod 4$ symmetry, and the Belevitch--Witt two-square condition) combine with an $\FF_2$-cohomological parity obstruction on the embedded odd torus $C_3 \square C_3 \hookrightarrow H(n,q)$ that excludes every nowhere-zero symmetric or skew-symmetric orthogonal signing over any ordered domain, alongside the sharp integer Hoffman bound $\alpha(H(n,q)) \le q^{n-1}$ and spanning bipartite subgraphs for even $q$.
+
+\medskip
+\noindent\textbf{\color{NavyDark}MSC 2020:}\; Primary 05C50, 05C22, 06E30; Secondary 05B20, 05E30, 11E04, 15A42.\\
+\noindent\textbf{\color{NavyDark}Keywords:}\; Sensitivity Conjecture, Huang's theorem, signed graphs, ordered integral domains, Clifford Cartesian products, Seidel matrices, finite projective planes, Hamming graphs, discrete torus cohomology.
+\end{quote}
+
+\vspace{0.4em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Huang's Sensitivity Proof and Extensions Beyond the Hypercube}
+\label{subsec:background}
+
+Let $Q_n$ denote the $n$-dimensional hypercube graph on vertex set $\{0,1\}^n$, where two binary strings are adjacent if they differ in a single coordinate. Because $Q_n$ is bipartite with two color classes of size $2^{n-1}$, an induced subgraph on $2^{n-1}$ vertices can be edgeless. In 1988, Chung, F\"uredi, Graham, and Seymour~\cite{CFGS1988} asked for the minimum possible maximum degree $\Delta(Q_n[S])$ over all subsets $S \subseteq \{0, 1\}^n$ of size $|S| = 2^{n-1} + 1$; they constructed subsets achieving $\Delta(Q_n[S]) = \lceil\sqrt{n}\rceil$ and proved a logarithmic lower bound. Four years later, Gotsman and Linial~\cite{GotsmanLinial1992} showed that any lower bound $\Delta(Q_n[S]) \ge h(n)$ for all $|S| > 2^{n-1}$ is equivalent to the sensitivity-versus-degree inequality $s(f) \ge h(\deg(f))$ for all Boolean functions $f : \{-1, +1\}^n \to \{-1, +1\}$, linking the induced-subgraph problem directly to the Nisan--Szegedy Sensitivity Conjecture~\cite{NisanSzegedy1994,BuhrmanDeWolf2002}.
+
+In 2019, Hao Huang~\cite{Huang2019} resolved the conjecture in two pages by combining two tools:
+\begin{enumerate}[label=(\arabic*)]
+  \item an inductive symmetric $\{\pm 1\}$-signing $A_n$ of the adjacency matrix of $Q_n$ obeying $A_n^2 = n I_{2^n}$, whose spectrum consists of $+\sqrt{n}$ and $-\sqrt{n}$ each with multiplicity $2^{n-1}$; and
+  \item Cauchy's eigenvalue interlacing theorem~\cite{Haemers1995}, which forces the principal submatrix $A_n[S]$ on any subset $S \subseteq \{0,1\}^n$ with $|S| > 2^{n-1}$ to have largest eigenvalue at least $\sqrt{n}$, whence $\Delta(Q_n[S]) \ge \lceil\sqrt{n}\rceil$.
+\end{enumerate}
+Shortly thereafter, Alon and Zheng~\cite{AlonZheng2020} extended unitary signings to general Cayley graphs of $\ZZ_2^n$, motivating the broader question of how far Huang's signed-interlacing method extends across Cartesian powers $G^{\square n}$, incidence graphs of finite geometries, and non-bipartite Hamming graphs $H(n,q) = K_q^{\square n}$.
+
+This paper addresses both the algebraic foundations and the structural limits of Huang's method. On the foundational side, Cauchy interlacing and the real spectral theorem can be stripped away completely: the argument relies only on an injective matrix whose columns span a signed eigenspace (or Rayleigh-positive subspace), an underdetermined homogeneous system over an integral domain, and an ordered ring in which coordinates or quadratic forms can be compared. On the structural side, balanced bipartite graphs lift additively under a Clifford tensor product, while projective-plane incidence graphs and non-bipartite Hamming graphs encounter sharp Seidel, quadratic-form, and $\FF_2$-cohomological obstructions.
+
+\subsection{Summary of Main Theorems}
+\label{subsec:main-theorems}
+
+Our main results are summarized in four theorems, whose full statements and self-contained proofs occupy Sections~\ref{sec:ordered-rings}--\ref{sec:hamming}.
+
+\begin{maintheorem}[Ordered-Domain Signed Interlacing, Inertia, and Ratio Bounds; Section~\ref{sec:interlacing}]
+\label{thm:main-A}
+Over any linearly ordered integral domain $R$, fraction-free kernel extraction yields:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Algebraic $\ell_\infty$ and zero-leakage $\ell_2$ signed interlacing:} if $A \in \{-1, 0, +1\}^{N \times N}$ is supported on $E(G)$ and $E \in R^{N \times K}$ has linearly independent columns satisfying either $A(Ex) = \lambda(Ex)$ or (for symmetric $A$) $(Ex)^\top A(Ex) \ge \lambda\|Ex\|_2^2$ with $\lambda \in R_{>0}$, then every $S \subseteq V(G)$ of size $|S| > N - K$ contains an explicit vertex $u^* \in S$ with $\deg_{G[S]}(u^*) \ge \lambda$ (Theorem~\ref{thm:signed-interlacing}).
+  \item \emph{Ordered-domain Cvetkovi\'c inertia and integer Hoffman--Delsarte:} any $K$-dimensional subspace on which $A$ is strictly definite forces $\alpha(G) \le N - K$; on any integer-eigenvalue $\srg(N, d, \lambda, \mu)$ with $d > r > 0 > s$, $A$ is strictly positive definite on $\im_{\QQ}(A - sI_N)$ of exact idempotent-trace rank $1 + \frac{-s(N-1)-d}{r-s}$ (Theorem~\ref{thm:cvetkovic-hoffman}). On $\GQ(2, 4) = \srg(27, 10, 1, 5)$, this gives $\rk_{\QQ}(A + 5I) = 21$ and $\alpha(\GQ(2, 4)) \le 6 < 9$, proving Payne--Thas nonexistence of ovoids~\cite{PayneThas1984} strictly over $\QQ$ (Corollary~\ref{cor:gq24-no-ovoid}).
+\end{enumerate}
+\end{maintheorem}
+
+Encoding the bipartition $V(G) = V_+ \sqcup V_-$ of a balanced bipartite graph by the diagonal involution $P_G$ ($+1$ on $V_+$, $-1$ on $V_-$), every symmetric signing $A_G$ supported on $E(G)$ satisfies $P_G A_G + A_G P_G = 0$.
+
+\begin{maintheorem}[Universal Bipartite Clifford Powers and Constructive Huang Sensitivity; Section~\ref{sec:clifford}]
+\label{thm:main-B}
+If $(G, A, P)$ is a balanced bipartite signed graph on $2m$ vertices with $PA + AP = 0$ and integer sum-of-squares energy floor $\|Az\|_2^2 \ge c\|z\|_2^2$ ($c \ge 1$), then the iterated Clifford product $A_{1\square 2} = A_1 \otimes I + P_1 \otimes A_2$ lifts the energy floor additively to $G^{\square n}$ and, via $E(y) = \sqrt{cn}\,y + A y$ over $\ZZ[\sqrt{cn}]$, forces $\Delta(G^{\square n}[S]) \ge \lceil\sqrt{cn}\rceil$ for every $|S| > \frac{1}{2}(2m)^n$ (Theorem~\ref{thm:clifford-powers}). Specializing to $G = K_2$ proves Huang's theorem $\Delta(Q_n[S]) \ge \lceil\sqrt{n}\rceil$ and $s(f)^2 \ge \deg(f)$ constructively inside $\ZZ[\sqrt{n}]$ (Theorem~\ref{thm:huang-sensitivity}).
+\end{maintheorem}
+
+\begin{maintheorem}[Projective-Plane Seidel Spectral Ceiling and Integer Jump; Section~\ref{sec:seidel}]
+\label{thm:main-C}
+For any finite projective plane $\Pi$ of order $q \ge 2$ ($m = q^2 + q + 1$) with incidence matrix $M$ and any $\{\pm 1\}$-signing $B$ supported on $M$, the Gram matrix obeys $BB^\top = (q+1)I_m + S$ for a symmetric Seidel matrix $S$, and $BB^\top - \alpha I_m \succeq 0$ over $\QQ$ implies $\alpha \le q$. Moreover, either $B = \diag(v)M\diag(w)$ is switching-equivalent to $M$ (attaining $\alpha = q$), or $S$ contains a negative triangle yielding a $3$-sparse integer witness $w$ with $w^\top(BB^\top)w = (q - 1)\|w\|_2^2$, forcing $\alpha \le q - 1$ (Theorem~\ref{thm:seidel-ceiling}).
+\end{maintheorem}
+
+\begin{maintheorem}[Algebraic and Homological Obstructions on $K_q$ and $H(n, q)$; Section~\ref{sec:hamming}]
+\label{thm:main-D}
+On base cliques $K_q$ ($q \ge 3$), a symmetric $\{\pm 1\}$-signing with $A^2 = (q-1)I_q$ exists only if $q \equiv 2 \pmod 4$ and $q - 1 = x^2 + y^2$ in $\ZZ$. On Hamming graphs $H(n, q)$ ($n \ge 2$, $q \ge 3$), every nowhere-zero symmetric or skew-symmetric matrix $A$ supported on $E(H(n,q))$ over any ordered integral domain fails $A^\top A = c I_{q^n}$, blocked by the odd-torus parity identity $\prod_{F=1}^9 \sgn(F) = +1 \neq (-1)^9$ on $C_3 \square C_3 \hookrightarrow H(n,q)$ (whose $1{,}024$ gauge classes distribute negative faces as $4\binom{9}{2k}$). Over $\ZZ$, Hoffman--Delsarte gives $\alpha(H(n,q)) \le q^{n-1}$ sharply, while spanning bipartite subgraphs $K_{m,m}^{\square n} \subset H(n, 2m)$ and $\Cr_{r+1}^{\square n} \subset H(n, 2(r+1))$ restore $\Omega(\sqrt{qn})$ bounds for Hadamard and conference orders (Theorem~\ref{thm:hamming-obstructions}).
+\end{maintheorem}
+
+\subsection{Foundational Scope and Organization}
+\label{subsec:scope-org}
+
+Throughout, $\NN = \{0, 1, 2, \dots\}$, $[n] = \{1, \dots, n\}$, and $G[S]$ denotes the subgraph of $G = (V, E)$ induced by $S \subseteq V$, with maximum degree $\Delta(G[S]) = \max_{u \in S} \deg_{G[S]}(u)$. All positive results (Theorems~\ref{thm:main-A}--\ref{thm:main-D} and every lemma) are proved constructively over finite discrete structures, $(\ZZ, \QQ)$, and ordered quadratic rings $\ZZ[\sqrt{D}]$, using neither the Axiom of Choice nor real completions, continuity, or the spectral theorem; classical real-eigenvalue remarks are labeled explicitly as external comparisons. Section~\ref{sec:ordered-rings} develops the Dedekind--Estermann order on $\ZZ[\sqrt{D}]$ and fraction-free kernel extraction; Section~\ref{sec:interlacing} proves Theorem~\ref{thm:main-A} and Corollary~\ref{cor:gq24-no-ovoid}; Section~\ref{sec:clifford} proves Theorem~\ref{thm:main-B} alongside the worked $Q_3$ example, tribes sharpness, and seventeen Clifford instances; Section~\ref{sec:seidel} proves Theorem~\ref{thm:main-C}; Section~\ref{sec:hamming} proves Theorem~\ref{thm:main-D}; and Section~\ref{sec:open} states two open problems and a brief verification note.
+
+% ============================================================================
+% SECTION 2: ORDERED QUADRATIC RINGS AND FRACTION-FREE KERNEL EXTRACTION
+% ============================================================================
+\section{Ordered Quadratic Rings and Fraction-Free Kernel Extraction}
+\label{sec:ordered-rings}
+
+\subsection{The Dedekind--Estermann Order on \texorpdfstring{$\ZZ[\sqrt{D}]$}{Z[sqrt(D)]}}
+\label{subsec:dedekind-estermann}
+
+A commutative ring $R$ with unity $1 \neq 0$ is a \emph{linearly ordered integral domain} if it carries a strict total order $<$ compatible with addition ($x < y \implies x + z < y + z$) and positive multiplication ($0 < x$ and $0 < y \implies 0 < xy$). In every such ring, $x^2 \ge 0$ for all $x \in R$ with $x^2 = 0 \iff x = 0$; consequently $R$ has no zero divisors and characteristic $0$, and $|x| := \max(x, -x)$ satisfies $|x + y| \le |x| + |y|$ and $|xy| = |x|\,|y|$.
+
+For every integer $D \in \NN$, define the quadratic integer ring $\ZZ[\sqrt{D}]$ as the abelian group $\ZZ^2$ of pairs $(a, b)$ representing $a + b\sqrt{D}$, equipped with componentwise addition, multiplication
+\[
+  (a, b)\cdot(c, d) \;:=\; (ac + Dbd,\; ad + bc),
+\]
+conjugation $\overline{(a, b)} := (a, -b)$, and multiplicative norm $N(a, b) := (a, b)\overline{(a, b)} = a^2 - D b^2 \in \ZZ$. Define a decidable nonnegativity predicate $(a, b) \ge 0$ purely in integer arithmetic by
+\begin{equation}\label{eq:dedekind-estermann}
+  (a, b) \ge 0 \;\iff\;
+  \begin{cases}
+    \text{true}, & \text{if } a \ge 0 \text{ and } b \ge 0,\\
+    D b^2 \ge a^2, & \text{if } a < 0 \text{ and } b > 0,\\
+    a^2 \ge D b^2, & \text{if } a > 0 \text{ and } b < 0,\\
+    \text{false}, & \text{otherwise (i.e., } a \le 0,\; b \le 0,\; (a,b) \neq (0,0)\text{)},
+  \end{cases}
+\end{equation}
+and put $u \le v \iff v - u \ge 0$ and $u < v \iff (v - u \ge 0 \text{ and } u \neq v)$. When $D = m^2$ is a perfect square, evaluating $(a, b) \mapsto a + bm$ maps $\ZZ[\sqrt{D}]$ onto $\ZZ$ with its standard order, so all arithmetic stays inside $\ZZ$. When $D$ is non-square, the order~\eqref{eq:dedekind-estermann} is established by generalizing Estermann's elementary descent for $\sqrt{2}$~\cite{Estermann1975}, avoiding even unique prime factorization.
+
+\begin{lemma}[Generalized Estermann Irrationality Descent]
+\label{lem:estermann-descent}
+Let $D \in \NN_{>1}$ be a non-square integer. Then $a^2 = D b^2$ with $a, b \in \ZZ$ holds if and only if $a = b = 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that there exist $a, b \in \ZZ$ with $b \ge 1$ and $a^2 = D b^2$; replacing $a$ by $|a|$, we have $a \ge 1$. Choose a solution $(a, b)$ minimizing $b \ge 1$. Because $D$ is non-square, let $k \in \NN_{>0}$ be the unique integer with $k^2 < D < (k+1)^2$. Then $k^2 b^2 < D b^2 = a^2 < (k+1)^2 b^2$, and positivity of $a, b, k$ forces $k b < a < (k+1)b$. Put
+\[
+  a' \;:=\; D b - k a, \qquad b' \;:=\; a - k b.
+\]
+Then $0 < b' < b$, and direct expansion gives
+\[
+  (a')^2 - D (b')^2 \;=\; (Db - ka)^2 - D(a - kb)^2 \;=\; (k^2 - D)(a^2 - D b^2) \;=\; 0,
+\]
+contradicting the minimality of $b \ge 1$. Hence $b = 0$, so $a^2 = 0$ and $a = 0$.
+\end{proof}
+
+\begin{lemma}[{Dedekind--Estermann Ordered-Domain Axioms on $\ZZ[\sqrt{D}]$}]
+\label{lem:dedekind-estermann-ring}
+For every non-square integer $D \in \NN_{>1}$, the relation~\eqref{eq:dedekind-estermann} defines a decidable strict total order making $\ZZ[\sqrt{D}]$ a linearly ordered integral domain. Specifically:
+\begin{enumerate}[label=(\roman*)]
+  \item $N(a, b) = 0 \iff (a, b) = (0, 0)$, so $\ZZ[\sqrt{D}]$ has no zero divisors;
+  \item $(a, b) \ge 0$ and $(-a, -b) \ge 0$ forces $(a, b) = (0, 0)$, and for every $(a, b) \in \ZZ[\sqrt{D}]$, at least one of $(a, b) \ge 0$ and $(-a, -b) \ge 0$ holds;
+  \item the nonnegativity cone $P_D := \{(a, b) \in \ZZ[\sqrt{D}] : (a, b) \ge 0\}$ is closed under addition and multiplication;
+  \item for every finite vector $v \in (\ZZ[\sqrt{D}])^N$ ($N \ge 1$), an index $u^* \in [N]$ maximizing $|v_u|$ is computed constructively in $N - 1$ integer comparisons.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows directly from Lemma~\ref{lem:estermann-descent}: if $(a,b)(c,d) = (0,0)$, then $N(a,b)N(c,d) = N(0,0) = 0$ in $\ZZ$, forcing $N(a,b) = 0$ or $N(c,d) = 0$ and hence $(a,b) = (0,0)$ or $(c,d) = (0,0)$.
+
+For~(ii), whenever $(a, b) \neq (0, 0)$, Lemma~\ref{lem:estermann-descent} gives $a^2 \neq D b^2$, so in the mixed-sign quadrants strictly one of $a^2 > D b^2$ and $D b^2 > a^2$ holds. Negating $(a, b)$ exchanges the quadrants $(a \ge 0, b \ge 0) \leftrightarrow (a \le 0, b \le 0)$ and $(a < 0, b > 0) \leftrightarrow (a > 0, b < 0)$ while leaving $a^2$ and $Db^2$ unchanged, so exactly one of $(a,b) \in P_D$ and $(-a,-b) \in P_D$ holds whenever $(a,b) \neq (0,0)$.
+
+For~(iii), let $x = (a, b)$ and $y = (c, d)$ belong to $P_D \setminus \{0\}$ (the case $x = 0$ or $y = 0$ being immediate). By Lemma~\ref{lem:estermann-descent}, the membership condition on $P_D \setminus \{0\}$ takes the strict form
+\[
+  (a, b) \in P_D \setminus \{0\} \;\iff\;
+  \bigl(a \ge 0,\; b \ge 0\bigr) \;\lor\; \bigl(a < 0,\; b > 0,\; Db^2 > a^2\bigr) \;\lor\; \bigl(a > 0,\; b < 0,\; a^2 > Db^2\bigr).
+\]
+We verify closure under addition $x + y = (a+c, b+d)$ across all quadrant pairs (up to exchanging $x$ and $y$):
+\begin{itemize}
+  \item \emph{Both in the first quadrant ($a,b,c,d \ge 0$):} $a+c \ge 0$ and $b+d \ge 0$, so $x+y \in P_D$.
+  \item \emph{Same mixed quadrant:} if $a, c < 0$, $b, d > 0$, $Db^2 > a^2$, and $Dd^2 > c^2$, then $a+c < 0$, $b+d > 0$, and $(Dbd)^2 = (Db^2)(Dd^2) > a^2 c^2 = (ac)^2$ with $Dbd > 0$ and $ac > 0$, whence $Dbd > ac$. Therefore
+  \[
+    D(b+d)^2 - (a+c)^2 \;=\; (Db^2 - a^2) + (Dd^2 - c^2) + 2(Dbd - ac) \;>\; 0,
+  \]
+  so $x+y \in P_D$. The case $a, c > 0$, $b, d < 0$ is identical with the inequality reversed.
+  \item \emph{First quadrant plus mixed quadrant:} suppose $a, b \ge 0$ and $c < 0, d > 0$ with $Dd^2 > c^2$. Then $b+d > 0$. If $a + c \ge 0$, then $x+y$ lies in the first quadrant; if $a + c < 0$, then $0 < -(a+c) \le -c$ and $b + d \ge d > 0$, so $D(b+d)^2 \ge Dd^2 > c^2 \ge (a+c)^2$, giving $x+y \in P_D$. The case $c > 0, d < 0$ is symmetric.
+  \item \emph{Opposite mixed quadrants:} suppose $a < 0, b > 0$ ($Db^2 > a^2$) and $c > 0, d < 0$ ($c^2 > Dd^2$). Multiplying gives $Db^2 c^2 > D a^2 d^2$, so $(bc)^2 > ((-a)(-d))^2$ with $bc > 0$ and $ad = (-a)(-d) > 0$, forcing $bc > ad$. Split on the signs of $a+c$ and $b+d$:
+  \begin{itemize}
+    \item $a+c \ge 0$ and $b+d \ge 0$ places $x+y \in P_D$ immediately;
+    \item $a+c \le 0$ and $b+d \le 0$ is impossible, since $c \le -a$ and $b \le -d$ (all positive) would imply $bc \le (-a)(-d) = ad$, contradicting $bc > ad$;
+    \item if $a+c < 0$ and $b+d > 0$, then $0 < -(a+c)b = (-a)b - bc < (-a)b - ad = (-a)(b+d)$; squaring and applying $(-a)^2 < D b^2$ yields $b^2(a+c)^2 < (-a)^2(b+d)^2 < D b^2 (b+d)^2$, and cancelling $b^2 > 0$ gives $D(b+d)^2 > (a+c)^2$, so $x+y \in P_D$;
+    \item if $a+c > 0$ and $b+d < 0$, then $0 < -(b+d)c = (-d)c - bc < (-d)c - ad = (-d)(a+c)$; squaring and multiplying by $D$ yields $D c^2 (b+d)^2 < D(-d)^2(a+c)^2 < c^2(a+c)^2$ (using $Dd^2 < c^2$), and cancelling $c^2 > 0$ gives $(a+c)^2 > D(b+d)^2$, so $x+y \in P_D$.
+  \end{itemize}
+\end{itemize}
+
+For multiplication, write $xy = (u, v) = (ac + Dbd,\, ad + bc)$, so $u^2 - Dv^2 = N(xy) = N(x)N(y)$. Up to symmetry between $x$ and $y$, six quadrant pairs arise:
+\begin{itemize}
+  \item \emph{$a,b,c,d \ge 0$:} $u \ge 0$ and $v \ge 0$, so $xy \in P_D$.
+  \item \emph{$a < 0, b > 0$ ($N(x) < 0$) and $c < 0, d > 0$ ($N(y) < 0$):} $u = ac + Dbd > 0$ and $u^2 - Dv^2 = N(x)N(y) > 0$, placing $xy \in P_D$ regardless of the sign of $v$.
+  \item \emph{$a > 0, b < 0$ ($N(x) > 0$) and $c > 0, d < 0$ ($N(y) > 0$):} $u = ac + Dbd > 0$ and $u^2 - Dv^2 = N(x)N(y) > 0$, so $xy \in P_D$.
+  \item \emph{$a < 0, b > 0$ ($N(x) < 0$) and $c > 0, d < 0$ ($N(y) > 0$):} $v = ad + bc > 0$ (both $ad, bc > 0$) and $u^2 - Dv^2 = N(x)N(y) < 0$, so $Dv^2 > u^2$ and $xy \in P_D$ regardless of the sign of $u$.
+  \item \emph{$a, b \ge 0$ and $c < 0, d > 0$ ($Dd^2 > c^2$):} write $xy = a(c, d) + b(Dd, c)$. Since $a \ge 0$, $a(c,d) \in P_D$; for $(Dd, c)$ we have $Dd > 0$, $c < 0$, and $(Dd)^2 = D(Dd^2) > Dc^2$, so $(Dd, c) \in P_D$ and $b(Dd, c) \in P_D$. Closure under addition gives $xy \in P_D$.
+  \item \emph{$a, b \ge 0$ and $c > 0, d < 0$ ($c^2 > Dd^2$):} similarly $a(c,d) \in P_D$, while $(Dd, c)$ has $Dd < 0$, $c > 0$, and $Dc^2 > D(Dd^2) = (Dd)^2$, so $b(Dd, c) \in P_D$ and $xy \in P_D$ by addition.
+\end{itemize}
+This proves~(iii). Finally, part~(iv) follows immediately from decidability of~\eqref{eq:dedekind-estermann}: scanning $u = 1, \dots, N$ and updating the running maximum of $|v_u|$ requires $N - 1$ integer comparisons.
+\end{proof}
+
+\subsection{Fraction-Free Kernel Extraction over Integral Domains}
+\label{subsec:fraction-free-kernel}
+
+To construct nonzero vectors supported on a prescribed vertex subset $S$ without passing to a fraction field or invoking choice, we use a direct pivot-clearing recursion valid over every integral domain with decidable equality.
+
+\begin{lemma}[Fraction-Free Kernel Extraction over Integral Domains]
+\label{lem:fraction-free-kernel}
+Let $R$ be an integral domain with decidable equality, and let $M \in R^{r \times c}$ be a matrix with strictly more columns than rows ($r < c$). Then there exists an explicit nonzero vector $x \in R^c \setminus \{0\}$ satisfying $M x = 0$, computed constructively without inverting pivots.
+\end{lemma}
+
+\begin{proof}
+Induct on the number of rows $r \in \NN$. When $r = 0$, we have $c \ge 1$, and the standard basis vector $x = e_1 \in R^c$ is nonzero and vacuously satisfies $M x = 0$.
+
+Assume $r \ge 1$ and the claim holds for all $(r - 1) \times c'$ matrices with $r - 1 < c'$. Inspect the first row $(M_{1,1}, \dots, M_{1,c})$ using decidable equality in $R$.
+\begin{itemize}
+  \item If every entry in row $1$ is $0$, delete row $1$ to obtain $\widetilde{M} \in R^{(r-1)\times c}$. Since $r - 1 < c$, the induction hypothesis gives a nonzero $x \in R^c$ with $\widetilde{M}x = 0$, and $(Mx)_1 = 0$ holds automatically.
+  \item Otherwise, let $j \in [c]$ be the leftmost column index with $p := M_{1, j} \neq 0$. Form the $(r-1) \times (c-1)$ matrix $M'$ indexed by rows $i \in \{2, \dots, r\}$ and columns $k \in [c] \setminus \{j\}$ via
+  \[
+    M'_{i, k} \;:=\; p\, M_{i, k} - M_{i, j}\, M_{1, k} \;\in\; R.
+  \]
+  Because $r - 1 < c - 1$, the induction hypothesis supplies a nonzero vector $y \in R^{c-1}$ (indexed by $k \in [c] \setminus \{j\}$) satisfying $M' y = 0$. Define $x \in R^c$ by
+  \[
+    x_k \;:=\; p\, y_k \quad (k \neq j), \qquad
+    x_j \;:=\; -\sum_{k \neq j} M_{1, k}\, y_k.
+  \]
+  Since $y \neq 0$, some $k_0 \neq j$ has $y_{k_0} \neq 0$; because $p \neq 0$ and $R$ is an integral domain, $x_{k_0} = p\, y_{k_0} \neq 0$, so $x \neq 0$. For row $1$,
+  \[
+    (M x)_1 \;=\; M_{1, j} x_j + \sum_{k \neq j} M_{1, k} x_k
+    \;=\; -p \sum_{k \neq j} M_{1, k} y_k + \sum_{k \neq j} M_{1, k} (p y_k) \;=\; 0.
+  \]
+  For every row $i \in \{2, \dots, r\}$, multiplying $(Mx)_i$ by $p$ gives
+  \begin{align*}
+    p\,(M x)_i
+    &\;=\; p\, M_{i, j} x_j + \sum_{k \neq j} p\, M_{i, k} (p\, y_k) \\
+    &\;=\; p \sum_{k \neq j} \bigl(p\, M_{i, k} - M_{i, j}\, M_{1, k}\bigr) y_k
+    \;=\; p\,(M' y)_i \;=\; 0.
+  \end{align*}
+  Since $p \neq 0$ and $R$ is an integral domain, cancelling $p$ yields $(M x)_i = 0$ for every $i \in \{2, \dots, r\}$. Hence $M x = 0$.
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+\begin{remark}[Minimal Ring Axioms vs.\ Bareiss Pivot Control]
+Over a unique factorization domain such as $\ZZ$, dividing each reduced block by the previous pivot via Bareiss's Sylvester-identity elimination~\cite{Bareiss1968} keeps intermediate entries bounded by subdeterminants. Lemma~\ref{lem:fraction-free-kernel} intentionally avoids division so that it applies uniformly to every integral domain with decidable equality—including non-UFD quadratic rings such as $\ZZ[\sqrt{10}]$ or $\ZZ[\sqrt{15}]$—without requiring a gcd algorithm or fraction field.
+\end{remark}
+
+% ============================================================================
+% SECTION 3: ORDERED-DOMAIN SIGNED INTERLACING, INERTIA, AND RATIO BOUNDS
+% ============================================================================
+\section{Ordered-Domain Signed Interlacing, Inertia, and Ratio Bounds}
+\label{sec:interlacing}
+
+\subsection{Algebraic \texorpdfstring{$\ell_\infty$}{l-infinity} and Zero-Leakage \texorpdfstring{$\ell_2$}{l-2} Signed Interlacing}
+\label{subsec:signed-interlacing}
+
+In Huang's proof~\cite{Huang2019}, Cauchy's eigenvalue interlacing theorem~\cite{Haemers1995} asserts that if a real symmetric matrix $A \in \RR^{N \times N}$ has $K$ eigenvalues at least $\lambda$, then every principal submatrix $A[S]$ of order $|S| > N - K$ has largest eigenvalue at least $\lambda$. The next theorem captures this mechanism purely algebraically over any linearly ordered integral domain $R$, distinguishing the $\ell_\infty$ eigenvector case from the general symmetric Rayleigh-form case.
+
+\begin{theorem}[Ordered-Domain $\ell_\infty$ and Zero-Leakage $\ell_2$ Signed Interlacing]
+\label{thm:signed-interlacing}
+Let $G = (V, E)$ be a finite simple graph with $|V| = N$, let $R$ be any linearly ordered integral domain, let $A \in \{-1, 0, +1\}^{N \times N}$ be supported on $E(G)$ ($A_{uw} = 0$ whenever $\{u, w\} \notin E(G)$), and let $E \in R^{N \times K}$ have linearly independent columns ($Ex = 0 \implies x = 0$). Then for every vertex subset $S \subseteq V$ of cardinality $|S| > N - K$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{$\ell_\infty$ eigenvector interlacing.} If $A(Ex) = \lambda (Ex)$ for all $x \in R^K$ with $\lambda \in R_{>0}$, then there exists an explicit vertex $u^* \in S$ satisfying $\deg_{G[S]}(u^*) \ge \lambda$ in $R$.
+  \item \emph{Zero-leakage $\ell_2$ Rayleigh-form interlacing.} If $A$ is symmetric ($A^\top = A$) and $(Ex)^\top A (Ex) \ge \lambda \|Ex\|_2^2$ for all $x \in R^K$ with $\lambda \in R_{>0}$, then there exists an explicit vertex $u^* \in S$ satisfying $\deg_{G[S]}(u^*) \ge \lambda$ in $R$, and hence $\Delta(G[S]) \ge \lambda$.
+\end{enumerate}
+In particular, when $R = \ZZ[\sqrt{D}]$ and $\lambda = \sqrt{D}$ (or $R = \ZZ$ and $\lambda = m$ when $D = m^2$), both~(i) and~(ii) give $\Delta(G[S]) \ge \lceil\sqrt{D}\rceil$.
+\end{theorem}
+
+\begin{proof}
+Set $\bar{S} := V \setminus S$. By hypothesis, $r := |\bar{S}| = N - |S| < K$, so the restricted submatrix $M := E|_{\bar{S}} \in R^{r \times K}$ has strictly more columns than rows. By Lemma~\ref{lem:fraction-free-kernel}, there exists an explicit nonzero vector $x \in R^K \setminus \{0\}$ such that $M x = 0$. Put $v := E x \in R^N$. Linear independence of the columns of $E$ gives $v \neq 0$, and $M x = 0$ gives $v_u = 0$ for every $u \in \bar{S}$, so $\supp(v) \subseteq S$.
+
+For~(i), scanning $S$ in the decidable order of $R$ selects a vertex $u^* \in S$ maximizing $|v_u|$ over $u \in S$, with $|v_{u^*}| > 0$. Since $Av = \lambda v$ and $v_w = 0$ for all $w \notin S$,
+\[
+  \lambda\, |v_{u^*}| \;=\; |(Av)_{u^*}|
+  \;=\; \Bigl|\sum_{w \in N_{G[S]}(u^*)} A_{u^*, w}\, v_w\Bigr|
+  \;\le\; \sum_{w \in N_{G[S]}(u^*)} |A_{u^*, w}|\, |v_w|
+  \;\le\; \deg_{G[S]}(u^*)\, |v_{u^*}|,
+\]
+using $|A_{u^*, w}| \le 1$ and $|v_w| \le |v_{u^*}|$. Rearranging gives $\bigl(\deg_{G[S]}(u^*) - \lambda\bigr)|v_{u^*}| \ge 0$; cancelling $|v_{u^*}| > 0$ in the ordered integral domain $R$ proves $\deg_{G[S]}(u^*) \ge \lambda$.
+
+For~(ii), because $A$ is symmetric, $A_{uu} = 0$, and $v_u = 0$ for all $u \notin S$, the quadratic form $v^\top A v$ depends solely on the edges of the induced subgraph $G[S]$:
+\[
+  v^\top A v \;=\; \sum_{u \in S}\sum_{w \in S} A_{u, w}\, v_u v_w
+  \;=\; \sum_{\{u, w\} \in E(G[S])} 2 A_{u, w}\, v_u v_w.
+\]
+For every unordered edge $\{u, w\} \in E(G[S])$, since $A_{u, w} \in \{-1, 0, +1\}$ implies $1 - A_{u, w}^2 \in \{0, 1\}$, we have the exact sum-of-squares identity
+\[
+  v_u^2 + v_w^2 - 2 A_{u, w}\, v_u v_w \;=\; (v_u - A_{u, w} v_w)^2 + (1 - A_{u, w}^2) v_w^2 \;\ge\; 0.
+\]
+Summing over all edges $\{u, w\} \in E(G[S])$ yields the zero-leakage signed-Laplacian identity
+\begin{equation}\label{eq:signed-laplacian-sos}
+  \sum_{u \in S} \deg_{G[S]}(u)\, v_u^2 - v^\top A v
+  \;=\; \sum_{\{u, w\} \in E(G[S])} \Bigl[(v_u - A_{u, w} v_w)^2 + (1 - A_{u, w}^2) v_w^2\Bigr] \;\ge\; 0.
+\end{equation}
+Combining~\eqref{eq:signed-laplacian-sos} with the Rayleigh floor $v^\top A v \ge \lambda \|v\|_2^2 = \lambda \sum_{u \in S} v_u^2$ yields
+\begin{equation}\label{eq:rayleigh-degree-avg}
+  \sum_{u \in S} \bigl(\deg_{G[S]}(u) - \lambda\bigr)\, v_u^2 \;\ge\; 0.
+\end{equation}
+Because $v \neq 0$, some coordinate $v_{u_0} \neq 0$ satisfies $v_{u_0}^2 > 0$. If $\deg_{G[S]}(u) < \lambda$ held for every $u \in S$, every summand in~\eqref{eq:rayleigh-degree-avg} would be $\le 0$ and the $u_0$-summand would be strictly negative, contradicting~\eqref{eq:rayleigh-degree-avg}. Hence a linear scan of $S$ finds $u^* \in S$ with $\deg_{G[S]}(u^*) \ge \lambda$, so $\Delta(G[S]) \ge \lambda$.
+
+Finally, when $R = \ZZ[\sqrt{D}]$ and $d := \Delta(G[S]) \in \NN$ satisfies $d \ge \sqrt{D}$ in~\eqref{eq:dedekind-estermann}, the inequality $(d, -1) \ge 0$ means $d^2 \ge D$, which over $\NN$ is equivalent to $d \ge \lceil\sqrt{D}\rceil$.
+\end{proof}
+
+\begin{remark}[Localization of Quadratic Forms vs.\ Norm Leakage]
+In Theorem~\ref{thm:signed-interlacing}(ii), the Rayleigh floor $(Ex)^\top A(Ex) \ge \lambda \|Ex\|_2^2$ cannot be replaced naively by the norm floor $\|A(Ex)\|_2^2 \ge c\|Ex\|_2^2$ on a non-eigenvector $v = Ex$ supported on $S$, because $Av$ can have nonzero coordinates outside $S$ (for instance, on the star $K_{1,d}$ with $S = \{\text{center}\}$ and $v = e_{\mathrm{center}}$, one has $\Delta(G[S]) = 0$ and $\|v\|_2^2 = 1$, yet $\|Av\|_2^2 = d$). The quadratic form $v^\top A v$, by contrast, vanishes identically on all edges leaving $S$, making~\eqref{eq:signed-laplacian-sos} exact with zero leakage. In Section~\ref{sec:clifford}, we show that on any balanced bipartite graph an energy floor $\|Ay\|_2^2 \ge c\|y\|_2^2$ converts directly into the exact Rayleigh floor $E(y)^\top A E(y) \ge \sqrt{c}\,\|E(y)\|_2^2$ over $\ZZ[\sqrt{c}]$.
+\end{remark}
+
+\subsection{Cvetkovi\'c Inertia and Integer Hoffman--Delsarte Ratio Bounds}
+\label{subsec:cvetkovic-hoffman}
+
+The same kernel-extraction lemma yields ordered-domain versions of Cvetkovi\'c's inertia bound~\cite{Cvetkovic1971} and the Hoffman--Delsarte independence bound~\cite{Hoffman1970,Delsarte1973}, together with an eigenvalue-free idempotent-trace rank formula for strongly regular graphs.
+
+\begin{theorem}[Ordered-Domain Cvetkovi\'c Inertia and Integer Hoffman--Delsarte]
+\label{thm:cvetkovic-hoffman}
+Let $G = (V, E)$ be a finite simple graph on $N$ vertices, and let $R$ be any linearly ordered integral domain.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Cvetkovi\'c inertia bound.} Suppose $A \in R^{N \times N}$ is symmetric and supported on $E(G)$. If $E_+ \in R^{N \times K_{>0}}$ has linearly independent columns and satisfies $(E_+ x)^\top A (E_+ x) > 0$ for all $x \in R^{K_{>0}} \setminus \{0\}$, then every independent set $I \subseteq V(G)$ satisfies $|I| \le N - K_{>0}$. Likewise, if $(E_- x)^\top A (E_- x) < 0$ for all $x \in R^{K_{<0}} \setminus \{0\}$, then $|I| \le N - K_{<0}$.
+  \item \emph{Integer Hoffman--Delsarte ratio bound.} Suppose $G$ is $d$-regular ($d \ge 1$) with unsigned adjacency matrix $A \in \{0, 1\}^{N \times N}$, and suppose $s \in \ZZ_{<0}$ satisfies $w^\top(A - sI_N)w \ge 0$ for all $w \in \ZZ^N$ with $\mathbf{1}^\top w = 0$. Then every independent set $I \subseteq V(G)$ satisfies
+  \begin{equation}\label{eq:hoffman-integer}
+    (d - s)\,|I| \;\le\; (-s)\,N.
+  \end{equation}
+  \item \emph{Strongly regular graphs without eigenvectors.} Let $G$ be a strongly regular graph $\srg(N, d, \lambda, \mu)$ with $\mu \ge 1$, whose adjacency matrix $A$ satisfies $A^2 = (\lambda - \mu)A + (d - \mu)I_N + \mu J_N$, and suppose the restricted quadratic $x^2 - (\lambda - \mu)x - (d - \mu) = (x - r)(x - s)$ factors over $\ZZ$ with integers $d > r \ge 0 > s$. Then $A - sI_N \succeq 0$ on $\mathbf{1}^\perp$ purely over $\ZZ$, proving~\eqref{eq:hoffman-integer}. Moreover, if $r > 0$, then $A$ is strictly positive definite on the rational column space $\im_{\QQ}(A - sI_N)$, whose exact dimension is
+  \begin{equation}\label{eq:srg-idempotent-rank}
+    \rk_{\QQ}(A - sI_N) \;=\; 1 + \frac{-s(N - 1) - d}{r - s},
+  \end{equation}
+  yielding the inertia bound $\alpha(G) \le N - \rk_{\QQ}(A - sI_N) = \frac{r(N - 1) + d}{r - s}$ strictly over $\QQ$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), suppose an independent set $I \subseteq V(G)$ obeyed $|I| > N - K_{>0}$. Then $|\bar{I}| = N - |I| < K_{>0}$, so Lemma~\ref{lem:fraction-free-kernel} applied to $E_+|_{\bar{I}}$ returns $x \in R^{K_{>0}} \setminus \{0\}$ such that $v := E_+ x \in R^N \setminus \{0\}$ is supported on $I$. Because $I$ is independent and $A$ is supported on $E(G)$, we have $A_{u,w} = 0$ for all $u, w \in I$, giving $v^\top A v = 0$ and contradicting strict positivity $v^\top A v > 0$. Replacing $A$ by $-A$ proves the negative-inertia bound.
+
+For~(ii), let $1_I \in \{0, 1\}^N$ be the indicator vector of an independent set $I$, and define $w := N 1_I - |I|\mathbf{1} \in \ZZ^N$. Then $\mathbf{1}^\top w = 0$, $A\mathbf{1} = d\mathbf{1}$, and $1_I^\top A 1_I = 0$, so expanding $w^\top(A - sI_N)w \ge 0$ gives
+\begin{align*}
+  0 \;\le\; w^\top(A - sI_N)w
+  &\;=\; N^2 (1_I^\top A 1_I) - 2 N |I|\,(1_I^\top A \mathbf{1}) + |I|^2 (\mathbf{1}^\top A \mathbf{1}) - s\bigl(N^2 |I| - N |I|^2\bigr) \\
+  &\;=\; -d N |I|^2 - s N |I|(N - |I|) \;=\; N |I|\,\bigl((-s)N - (d - s)|I|\bigr).
+\end{align*}
+If $|I| = 0$,~\eqref{eq:hoffman-integer} is trivial; if $|I| \ge 1$, cancelling $N|I| > 0$ gives $(d - s)|I| \le (-s)N$.
+
+For~(iii), rewrite the strongly regular equation as $(A - rI_N)(A - sI_N) = \mu J_N$. For any $w \in \ZZ^N$ with $\mathbf{1}^\top w = 0$, we have $J_N w = 0$, so $A(A - sI_N)w = r(A - sI_N)w$ and therefore
+\[
+  \|(A - sI_N)w\|_2^2 \;=\; w^\top(A - sI_N)^2 w \;=\; (r - s)\, w^\top(A - sI_N)w.
+\]
+Since $r > s$ in $\ZZ$, this proves $w^\top(A - sI_N)w \ge 0$ on $\mathbf{1}^\perp$ purely over $\ZZ$, giving~\eqref{eq:hoffman-integer}.
+
+Now suppose $r > 0$, and let $v = (A - sI_N)w \in \im_{\QQ}(A - sI_N) \setminus \{0\}$. Decompose $w = \alpha \mathbf{1} + w_\perp$ over $\QQ$, where $\alpha := \frac{1}{N}\mathbf{1}^\top w$ and $\mathbf{1}^\top w_\perp = 0$. Then $v = v_0 + v_1$ with $v_0 := \alpha(d - s)\mathbf{1}$ and $v_1 := (A - sI_N)w_\perp \perp \mathbf{1}$, so $v_0 \perp v_1$. Moreover, $A v_0 = d v_0$ and $(A - rI_N)v_1 = \mu J_N w_\perp = 0$, i.e., $A v_1 = r v_1$. Hence
+\[
+  v^\top A v \;=\; d\|v_0\|_2^2 + r\|v_1\|_2^2 \;\ge\; r\bigl(\|v_0\|_2^2 + \|v_1\|_2^2\bigr) \;=\; r\|v\|_2^2 \;>\; 0,
+\]
+showing that $A$ is strictly positive definite on $\im_{\QQ}(A - sI_N)$. To determine its dimension without computing eigenvalues, form the rational matrix
+\[
+  P_1 \;:=\; \frac{1}{r - s}\Bigl(A - s I_N - \frac{d - s}{N} J_N\Bigr) \;\in\; \QQ^{N \times N}.
+\]
+Because $P_1 \mathbf{1} = 0$, $P_1 w_\perp = \frac{1}{r-s}(A - sI_N)w_\perp$, and $(A - sI_N)^2 w_\perp = (r - s)(A - sI_N)w_\perp$ for every $w_\perp \perp \mathbf{1}$, we have $P_1^2 = P_1$ identically on $\QQ^N$. For any idempotent matrix $P_1 \in \QQ^{N \times N}$, the decomposition $\QQ^N = \im(P_1) \oplus \ker(P_1)$ (via $u = P_1 u + (u - P_1 u)$) shows in an adapted basis that $\dim_{\QQ}\im(P_1) = \Tr(P_1)$. Since $\im_{\QQ}(A - sI_N) = \QQ\mathbf{1} \oplus \im(P_1)$ and $\Tr(A) = 0$, $\Tr(I_N) = \Tr(J_N) = N$, we obtain
+\[
+  \rk_{\QQ}(A - sI_N) \;=\; 1 + \Tr(P_1)
+  \;=\; 1 + \frac{-s N - (d - s)}{r - s}
+  \;=\; 1 + \frac{-s(N - 1) - d}{r - s}.
+\]
+Selecting $K_{>0} = \rk_{\QQ}(A - sI_N)$ linearly independent columns of $A - sI_N$ via Gaussian elimination over $\QQ$ to form $E_+ \in \QQ^{N \times K_{>0}}$ and invoking part~(i) completes the proof.
+\end{proof}
+
+\subsection{Application: Rational Proof of Payne--Thas Nonexistence of Ovoids in \texorpdfstring{$\GQ(2, 4)$}{GQ(2, 4)}}
+\label{subsec:gq24-application}
+
+A finite generalized quadrangle $\GQ(s, t)$ is a point-line incidence structure in which each line contains $s + 1$ points, each point lies on $t + 1$ lines, two points determine at most one line, and for every non-incident pair $(p, \ell)$ there is a unique point on $\ell$ collinear with $p$. Its collinearity graph has $N = (s+1)(st+1)$ vertices and is strongly regular with parameters $\srg\bigl((s+1)(st+1),\, s(t+1),\, s - 1,\, t + 1\bigr)$. An \emph{ovoid} of $\GQ(s, t)$ is a set of $st + 1$ pairwise non-collinear points, i.e., an independent set of size $st + 1$ in the collinearity graph.
+
+Payne and Thas~\cite{PayneThas1984} proved that the unique generalized quadrangle $\GQ(2, 4)$ ($N = 27$ points, $45$ lines of size $3$, $5$ lines per point) admits no ovoid (no independent set of size $st + 1 = 9$). Its collinearity graph is explicitly realized as the intersection graph of the $27$ lines on a smooth cubic surface (the complement of the Schl\"afli graph): on the vertex set
+\[
+  V \;=\; \{a_i : 1 \le i \le 6\} \;\cup\; \{b_i : 1 \le i \le 6\} \;\cup\; \{c_{ij} : 1 \le i < j \le 6\},
+\]
+declare $a_i \sim b_j$ for $i \neq j$, $a_i \sim c_{jk}$ and $b_i \sim c_{jk}$ whenever $i \in \{j, k\}$, and $c_{ij} \sim c_{kl}$ whenever $\{i, j\} \cap \{k, l\} = \emptyset$. Direct counting confirms that every vertex has degree $d = 10$, every adjacent pair has $\lambda = 1$ common neighbor, and every non-adjacent pair has $\mu = 5$ common neighbors, giving $\srg(27, 10, 1, 5)$.
+
+\begin{corollary}[Rational Payne--Thas Nonexistence of Ovoids in $\GQ(2, 4)$]
+\label{cor:gq24-no-ovoid}
+Every independent set $I$ in the collinearity graph of $\GQ(2, 4)$ satisfies $|I| \le 6 < 9 = st + 1$. Consequently, $\GQ(2, 4)$ admits no ovoid.
+\end{corollary}
+
+\begin{proof}
+For $\srg(27, 10, 1, 5)$, the restricted quadratic is
+\[
+  x^2 - (\lambda - \mu)x - (d - \mu) \;=\; x^2 + 4x - 5 \;=\; (x - 1)(x + 5),
+\]
+fixing integer roots $r = 1 > 0$ and $s = -5 < 0$. Hoffman's ratio bound~\eqref{eq:hoffman-integer} alone gives only $|I| \le \frac{5 \cdot 27}{10 - (-5)} = 9$, which fails to exclude a $9$-vertex ovoid. Applying Theorem~\ref{thm:cvetkovic-hoffman}(iii) instead gives
+\[
+  \rk_{\QQ}(A + 5 I_{27}) \;=\; 1 + \frac{5(27 - 1) - 10}{1 - (-5)} \;=\; 1 + \frac{120}{6} \;=\; 21,
+\]
+independently verified by exact rational Gaussian elimination on the $27 \times 27$ integer matrix $A + 5 I_{27}$. Therefore $\alpha(\GQ(2, 4)) \le 27 - 21 = 6 < 9$, sharpening Hoffman's bound by $3$ vertices and excluding every ovoid strictly over $\QQ$.
+\end{proof}
+
+% ============================================================================
+% SECTION 4: BIPARTITE CLIFFORD CARTESIAN POWERS AND HUANG SENSITIVITY
+% ============================================================================
+\section{Bipartite Clifford Cartesian Powers and Constructive Huang Sensitivity}
+\label{sec:clifford}
+
+\subsection{The Universal Bipartite Clifford Product}
+\label{subsec:clifford-product}
+
+Given two finite simple graphs $G_1 = (V_1, E_1)$ and $G_2 = (V_2, E_2)$, their Cartesian product $G_1 \square G_2$ has vertex set $V_1 \times V_2$, with $(u_1, u_2) \sim (v_1, v_2)$ whenever either $u_1 = v_1$ and $\{u_2, v_2\} \in E_2$, or $\{u_1, v_1\} \in E_1$ and $u_2 = v_2$. When $G_j$ is balanced bipartite with bipartition $V_j = V_{j,+} \sqcup V_{j,-}$ ($|V_{j,+}| = |V_{j,-}|$), encode its bipartition by the diagonal involution $P_j = \diag(p_{j,v})$ ($p_{j,v} = +1$ on $V_{j,+}$, $-1$ on $V_{j,-}$). Because every edge of $G_j$ joins $V_{j,+}$ to $V_{j,-}$, any symmetric signing $A_j \in \{-1, 0, +1\}^{V_j \times V_j}$ supported on $E(G_j)$ obeys $P_j A_j + A_j P_j = 0$.
+
+\begin{theorem}[Universal Bipartite Clifford Cartesian-Power Theorem]
+\label{thm:clifford-powers}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Clifford product and additive energy floor.} Let $(G_1, A_1, P_1)$ and $(G_2, A_2, P_2)$ be balanced bipartite signed graphs obeying $P_j^2 = I$, $P_j A_j + A_j P_j = 0$, and integer sum-of-squares energy floors $\|A_j z\|_2^2 \ge c_j \|z\|_2^2$ ($c_1, c_2 \in \NN_{>0}$, holding over every ordered integral domain $R$). Then the Clifford product signing on $G_1 \square G_2$,
+  \begin{equation}\label{eq:clifford-product}
+    A_{1 \square 2} \;:=\; A_1 \otimes I + P_1 \otimes A_2, \qquad P_{1 \square 2} \;:=\; P_1 \otimes P_2,
+  \end{equation}
+  is a balanced bipartite symmetric signing supported on $E(G_1 \square G_2)$ satisfying $P_{1\square 2}^2 = I$, $P_{1\square 2} A_{1\square 2} + A_{1\square 2} P_{1\square 2} = 0$, and the exact square identity
+  \begin{equation}\label{eq:clifford-square}
+    A_{1\square 2}^2 \;=\; A_1^2 \otimes I + I \otimes A_2^2.
+  \end{equation}
+  Consequently, $\|A_{1\square 2} z\|_2^2 \ge (c_1 + c_2)\|z\|_2^2$ holds over every ordered integral domain $R$.
+  \item \emph{Bipartite Rayleigh lifting over $\ZZ[\sqrt{c}]$.} Let $(G, A, P)$ be any balanced bipartite signed graph on $2m$ vertices with $P A + A P = 0$ and energy floor $\|A y\|_2^2 \ge c\|y\|_2^2$ ($c \in \NN_{>0}$) on $V_+$. Let $R = \ZZ[\sqrt{c}]$ (or $R = \ZZ$ when $c$ is a square), and define the linear map $E : R^{V_+} \to R^V$ by
+  \begin{equation}\label{eq:bipartite-lift}
+    E(y) \;:=\; \sqrt{c}\, y + A y,
+  \end{equation}
+  embedding $y \in R^{V_+}$ in $R^V$ by zero-padding on $V_-$. Then $E$ is injective ($K = m$ linearly independent columns) and satisfies the exact Rayleigh floor
+  \begin{equation}\label{eq:bipartite-rayleigh}
+    E(y)^\top A\, E(y) \;\ge\; \sqrt{c}\,\|E(y)\|_2^2 \qquad \text{for all } y \in R^{V_+}.
+  \end{equation}
+  Moreover, if $A^2 = c I_{2m}$, then $A\, E(y) = \sqrt{c}\, E(y)$ identically for all $y \in R^{V_+}$.
+  \item \emph{Iterated Cartesian powers.} If $G$ is a balanced bipartite graph on $2m$ vertices admitting a symmetric signing with integer energy floor $c \ge 1$, then for every $n \ge 1$ and every subset $S \subseteq V(G^{\square n})$ of cardinality $|S| > \frac{1}{2}(2m)^n$,
+  \[
+    \Delta\bigl(G^{\square n}[S]\bigr) \;\ge\; \lceil\sqrt{cn}\rceil.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $A_{1\square 2}$ is symmetric and its nonzero entries lie strictly on edges of $G_1 \square G_2$ with signs in $\{-1, +1\}$ (since $P_1$ is diagonal with $\pm 1$ entries). Because $\Tr(P_{1\square 2}) = \Tr(P_1)\Tr(P_2) = 0$, the involution $P_{1\square 2}$ partitions $V_1 \times V_2$ into two equal classes of size $\frac{1}{2}|V_1||V_2|$. Anticommutation follows from
+\[
+  P_{1\square 2} A_{1\square 2} + A_{1\square 2} P_{1\square 2}
+  \;=\; (P_1 A_1 + A_1 P_1)\otimes P_2 + P_1^2 \otimes (P_2 A_2 + A_2 P_2) \;=\; 0.
+\]
+Expanding $A_{1\square 2}^2$ using $P_1 A_1 + A_1 P_1 = 0$ and $P_1^2 = I$ proves~\eqref{eq:clifford-square}:
+\[
+  A_{1\square 2}^2 \;=\; (A_1^2 \otimes I) + (A_1 P_1 + P_1 A_1)\otimes A_2 + (P_1^2 \otimes A_2^2)
+  \;=\; A_1^2 \otimes I + I \otimes A_2^2.
+\]
+For any vector $z \in R^{V_1 \times V_2}$ over an ordered integral domain $R$, slicing along rows and columns gives
+\[
+  \|A_{1\square 2} z\|_2^2 \;=\; z^\top A_{1\square 2}^2 z
+  \;=\; \sum_{w \in V_2} \|A_1 z(\cdot, w)\|_2^2 + \sum_{u \in V_1} \|A_2 z(u, \cdot)\|_2^2
+  \;\ge\; (c_1 + c_2)\|z\|_2^2.
+\]
+
+For~(ii), because $A$ maps vectors supported on $V_+$ into vectors supported on $V_-$, the two terms $\sqrt{c}\,y$ and $Ay$ of $E(y)$ have disjoint supports. Hence $E(y) = 0$ forces $\sqrt{c}\,y = 0$, so $y = 0$ since $\sqrt{c} \neq 0$ and $R$ is an integral domain; thus $E$ has $K = m$ linearly independent columns. By disjoint support,
+\[
+  \|E(y)\|_2^2 \;=\; \|\sqrt{c}\,y\|_2^2 + \|A y\|_2^2 \;=\; c\|y\|_2^2 + \|A y\|_2^2.
+\]
+Likewise, $A E(y) = \sqrt{c}\,Ay + A^2 y$, where $\sqrt{c}\,Ay$ is supported on $V_-$ and $A^2 y$ is supported on $V_+$. Taking the inner product with $E(y) = \sqrt{c}\,y + Ay$ and using symmetry $A^\top = A$ ($y^\top A^2 y = \|Ay\|_2^2$) cancels both cross terms and yields
+\[
+  E(y)^\top A\, E(y) \;=\; (\sqrt{c}\,y)^\top (A^2 y) + (Ay)^\top(\sqrt{c}\,Ay) \;=\; 2\sqrt{c}\,\|A y\|_2^2.
+\]
+Subtracting $\sqrt{c}\,\|E(y)\|_2^2$ gives the exact algebraic identity
+\[
+  E(y)^\top A\, E(y) - \sqrt{c}\,\|E(y)\|_2^2
+  \;=\; \sqrt{c}\,\bigl(\|A y\|_2^2 - c\|y\|_2^2\bigr) \;\ge\; 0,
+\]
+proving~\eqref{eq:bipartite-rayleigh}. When $A^2 = c I_{2m}$, we also have $A\,E(y) = \sqrt{c}\,Ay + A^2 y = \sqrt{c}\,Ay + cy = \sqrt{c}\,E(y)$.
+
+Part~(iii) follows by iterating~(i) $n - 1$ times to obtain a balanced bipartite signing on $G^{\square n}$ with energy floor $cn$, forming the injective lifting $E \in (\ZZ[\sqrt{cn}])^{(2m)^n \times \frac{1}{2}(2m)^n}$ via~(ii), and applying Theorem~\ref{thm:signed-interlacing}(ii) with $\lambda = \sqrt{cn}$.
+\end{proof}
+
+\subsection{Constructive Huang Sensitivity and the Gotsman--Linial Reduction}
+\label{subsec:huang-sensitivity}
+
+Let $f : \{-1, +1\}^n \to \{-1, +1\}$ be a Boolean function. Its \emph{sensitivity} at $x \in \{-1, +1\}^n$ is $s(f, x) := |\{i \in [n] : f(x^{\oplus i}) \neq f(x)\}|$, where $x^{\oplus i}$ flips the $i$-th bit, and $s(f) := \max_x s(f, x)$. Every Boolean function has a unique multilinear polynomial expansion $f(x) = \sum_{T \subseteq [n]} \widehat{f}(T) \prod_{i \in T} x_i$ over $\QQ$ with Fourier coefficients $\widehat{f}(T) = 2^{-n} \sum_{x \in \{-1,+1\}^n} f(x)\prod_{i\in T} x_i \in 2^{-n}\ZZ$; its \emph{degree} is $\deg(f) := \max\{|T| : \widehat{f}(T) \neq 0\}$ (see~\cite{ODonnell2014}).
+
+\begin{theorem}[Constructive Huang Sensitivity Theorem~\cite{Huang2019,GotsmanLinial1992}]
+\label{thm:huang-sensitivity}
+\begin{enumerate}[label=(\roman*)]
+  \item For every $n \ge 1$ and every subset $S \subseteq \{0, 1\}^n$ with $|S| > 2^{n-1}$, there exists an explicit vertex $u^* \in S$ (computed inside $\ZZ[\sqrt{n}]$) obeying $\deg_{Q_n[S]}(u^*) \ge \lceil\sqrt{n}\rceil$.
+  \item Every Boolean function $f : \{-1, +1\}^n \to \{-1, +1\}$ satisfies
+  \begin{equation}\label{eq:huang-s-deg}
+    s(f) \;\ge\; \lceil\sqrt{\deg(f)}\rceil, \qquad \text{and hence} \qquad s(f)^2 \;\ge\; \deg(f).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), apply Theorem~\ref{thm:clifford-powers} to $G = K_2$ with
+\[
+  A_1 \;=\; \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  P_1 \;=\; \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}.
+\]
+Here $P_1^2 = I_2$, $P_1 A_1 + A_1 P_1 = 0$, and $A_1^2 = I_2$ ($c = 1$). Iterating~\eqref{eq:clifford-product} produces the signing $A_n = A_{n-1}\otimes I_2 + P_{n-1}\otimes A_1$ on $K_2^{\square n} = Q_n$ satisfying $A_n^2 = n I_{2^n}$. By Theorem~\ref{thm:clifford-powers}(ii), $E_n(y) = \sqrt{n}\,y + A_n y$ supplies $2^{n-1}$ linearly independent $(+\sqrt{n})$-eigenvectors over $\ZZ[\sqrt{n}]$; Theorem~\ref{thm:signed-interlacing}(i) extracts $u^* \in S$ with $\deg_{Q_n[S]}(u^*) \ge \lceil\sqrt{n}\rceil$.
+
+For~(ii), if $d := \deg(f) = 0$, then~\eqref{eq:huang-s-deg} is trivial. Assume $d \ge 1$ and fix $T \subseteq [n]$ of size $|T| = d$ with $\widehat{f}(T) \neq 0$; relabeling coordinates, let $T = [d]$. Summing over all $2^{n-d}$ assignments $z \in \{-1, +1\}^{n-d}$ to the remaining variables gives
+\[
+  2^{n-d} \widehat{f}([d]) \;=\; \sum_{z \in \{-1,+1\}^{n-d}} \widehat{f_z}([d]),
+\]
+where $f_z(x) := f(x, z)$ on $\{-1, +1\}^d$. Since $\widehat{f}([d]) \neq 0$, at least one assignment $z^*$ satisfies $\widehat{f_{z^*}}([d]) \neq 0$. Put $h := f_{z^*}$; clearly $s(f) \ge s(h)$. Define the parity-twisted function $g : \{-1, +1\}^d \to \{-1, +1\}$ by
+\[
+  g(x) \;:=\; h(x)\prod_{i=1}^d x_i.
+\]
+Its sum over $\{-1, +1\}^d$ is $2^d \widehat{h}([d]) \neq 0$, so the level sets $S_+ := \{x : g(x) = +1\}$ and $S_- := \{x : g(x) = -1\}$ have unequal sizes summing to $2^d$. Hence one of them—call it $S$—obeys $|S| \ge 2^{d-1} + 1 > 2^{d-1}$. For any edge $\{x, y\}$ of $Q_d$, flipping one coordinate negates $\prod_{i=1}^d x_i$, so
+\[
+  g(x) = g(y) \;\iff\; h(x) = -h(y).
+\]
+Thus for every $x \in S$, the neighbors of $x$ in $Q_d[S]$ are precisely the coordinates at which $h$ is sensitive: $\deg_{Q_d[S]}(x) = s(h, x)$. Applying part~(i) to $S \subseteq V(Q_d)$ produces $x^* \in S$ with
+\[
+  s(f) \;\ge\; s(h) \;\ge\; s(h, x^*) \;=\; \deg_{Q_d[S]}(x^*) \;\ge\; \lceil\sqrt{d}\rceil \;=\; \lceil\sqrt{\deg(f)}\rceil,
+\]
+proving~\eqref{eq:huang-s-deg}.
+\end{proof}
+
+Combined with classical polynomial-degree relations in query complexity—Nisan and Szegedy's block-sensitivity bound $\bs(f) \le 6\deg(f)^2$~\cite{NisanSzegedy1994} and Midrij\=anis's decision-tree bound $D(f) \le \deg(f)^3$~\cite{Midrijanis2004} (see also~\cite{BuhrmanDeWolf2002})—Theorem~\ref{thm:huang-sensitivity}(ii) yields $\bs(f) \le 6 s(f)^4$ and $D(f) \le s(f)^6$.
+
+\subsection{Worked Extraction on \texorpdfstring{$Q_3$}{Q3} over \texorpdfstring{$\ZZ[\sqrt{3}]$}{Z[sqrt(3)]} and Parity-Twisted Tribes Sharpness}
+\label{subsec:q3-cfgs}
+
+We next trace every algebraic step of the $\ZZ[\sqrt{3}]$ extraction on $Q_3$ and then give a self-contained, zero-pruning proof of sharpness for all $n \ge 1$.
+
+\begin{example}[{Constructive Eigenvector Extraction on $Q_3$ over $\ZZ[\sqrt{3}]$}]
+\label{ex:q3-zsqrt3}
+Index the vertices of $Q_3$ by integers $0, 1, \dots, 7$ in binary ($u = (b_2 b_1 b_0)_2$). The Clifford signing $A_3 = A_2 \otimes I_2 + P_2 \otimes A_1$ (with $P_1 = \diag(+1, -1)$) assigns sign $-1$ to the four edges $\{2, 3\}, \{4, 5\}, \{4, 6\}, \{5, 7\}$ and $+1$ to the remaining eight edges, so every $4$-cycle face of $Q_3$ has sign product $-1$ and $A_3^2 = 3 I_8$:
+\[
+  A_3 \;=\;
+  \begin{psmallmatrix}
+    0 & + & + & 0 & + & 0 & 0 & 0 \\
+    + & 0 & 0 & + & 0 & + & 0 & 0 \\
+    + & 0 & 0 & - & 0 & 0 & + & 0 \\
+    0 & + & - & 0 & 0 & 0 & 0 & + \\
+    + & 0 & 0 & 0 & 0 & - & - & 0 \\
+    0 & + & 0 & 0 & - & 0 & 0 & - \\
+    0 & 0 & + & 0 & - & 0 & 0 & + \\
+    0 & 0 & 0 & + & 0 & - & + & 0
+  \end{psmallmatrix}.
+\]
+Take the $5$-vertex subset $S_3 = \{1, 2, 3, 5, 6\} \subset \{0, \dots, 7\}$ ($|S_3| = 2^2 + 1 = 5$), with complement $\bar{S}_3 = \{0, 4, 7\}$. Using the odd-weight bipartition side $V_{\mathrm{odd}} = \{1, 2, 4, 7\}$ ($K = 4$), restricting the $8 \times 4$ lifting matrix $E_3 = \sqrt{3}\,I_{V_{\mathrm{odd}}} + A_3|_{V_{\mathrm{odd}}}$ to the three rows $\bar{S}_3 = \{0, 4, 7\}$ gives
+\[
+  M \;=\; E_3|_{\bar{S}_3} \;=\;
+  \begin{pmatrix}
+    1 & 1 & 1 & 0 \\
+    0 & 0 & \sqrt{3} & 0 \\
+    0 & 0 & 0 & \sqrt{3}
+  \end{pmatrix} \;\in\; \bigl(\ZZ[\sqrt{3}]\bigr)^{3 \times 4}.
+\]
+Lemma~\ref{lem:fraction-free-kernel} produces the exact kernel vector $x = (\sqrt{3}, -\sqrt{3}, 0, 0)^\top \in (\ZZ[\sqrt{3}])^4$ (row~$3$ forces $x_4 = 0$, row~$2$ forces $x_3 = 0$, and row~$1$ gives $x_1 + x_2 = 0$). Lifting via $v := E_3 x$ gives the exact $(+\sqrt{3})$-eigenvector supported on $S_3$:
+\[
+  v \;=\; \bigl(0,\; 3,\; -3,\; 2\sqrt{3},\; 0,\; \sqrt{3},\; -\sqrt{3},\; 0\bigr)^\top \;\in\; \bigl(\ZZ[\sqrt{3}]\bigr)^8.
+\]
+Directly inside $\ZZ[\sqrt{3}]$, one verifies $A_3 v = \sqrt{3}\,v$ at all eight coordinates (for example, at vertex $3$: $A_{3,1} v_1 + A_{3,2} v_2 = (+1)(3) + (-1)(-3) = 6 = \sqrt{3}\cdot(2\sqrt{3})$, while at $0, 4, 7$ all signed neighbor sums cancel), $\|v\|_2^2 = 36$, and $v^\top A_3 v = 36\sqrt{3}$. The Dedekind--Estermann order~\eqref{eq:dedekind-estermann} compares $|v_3| = 2\sqrt{3}$ with $|v_1| = |v_2| = 3$:
+\[
+  2\sqrt{3} - 3 \;=\; (-3, 2) \;\ge\; 0 \quad \text{because } D b^2 = 3 \cdot 2^2 = 12 \;\ge\; 9 = (-3)^2.
+\]
+Hence the constructive linear scan selects $u^* = 3 = (011)_2 \in S_3$, whose neighbors $1, 2 \in S_3$ realize $\deg_{Q_3[S_3]}(3) = 2 = \lceil\sqrt{3}\rceil$. Figure~\ref{fig:q3-worked} depicts the signed cube, the subset $S_3$, and the exact $\ZZ[\sqrt{3}]$ eigenvector.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.93\textwidth}{!}{%
+\begin{tikzpicture}[scale=1.05]
+  % Front face (bit 2 = 0): 0=(0,0), 1=(3.2,0), 2=(0,2.8), 3=(3.2,2.8)
+  % Back face (bit 2 = 1):  4=(1.65,1.05), 5=(4.85,1.05), 6=(1.65,3.85), 7=(4.85,3.85)
+  \coordinate (v0) at (0.0, 0.0);
+  \coordinate (v1) at (3.2, 0.0);
+  \coordinate (v2) at (0.0, 2.8);
+  \coordinate (v3) at (3.2, 2.8);
+  \coordinate (v4) at (1.65, 1.05);
+  \coordinate (v5) at (4.85, 1.05);
+  \coordinate (v6) at (1.65, 3.85);
+  \coordinate (v7) at (4.85, 3.85);
+
+  % Edges touching complement {0, 4, 7}
+  \draw[SlateRule, line width=0.8pt] (v0) -- (v1);
+  \draw[SlateRule, line width=0.8pt] (v0) -- (v2);
+  \draw[SlateRule, line width=0.8pt] (v0) -- (v4);
+  \draw[SlateRule, line width=0.8pt] (v3) -- (v7);
+  \draw[SlateRule, line width=0.8pt] (v6) -- (v7);
+  \draw[SlateRule, line width=0.8pt, dashed] (v4) -- (v5);
+  \draw[SlateRule, line width=0.8pt, dashed] (v4) -- (v6);
+  \draw[SlateRule, line width=0.8pt, dashed] (v5) -- (v7);
+
+  % Induced edges inside S_3 = {1, 2, 3, 5, 6}: (1,3)+, (1,5)+, (2,6)+, (2,3)-
+  \draw[NavyDark, line width=1.6pt] (v1) -- (v3) node[pos=0.45, right=2pt, font=\scriptsize, text=NavyDark] {$+$};
+  \draw[NavyDark, line width=1.6pt] (v1) -- (v5) node[midway, below right=0pt, font=\scriptsize, text=NavyDark] {$+$};
+  \draw[NavyDark, line width=1.6pt] (v2) -- (v6) node[midway, above left=0pt, font=\scriptsize, text=NavyDark] {$+$};
+  \draw[NavyDark, line width=1.6pt, dashed] (v2) -- (v3) node[pos=0.33, below=1.5pt, font=\scriptsize, text=NavyDark] {$-$};
+
+  % Vertices outside S_3 (white fill, slate border, crisp visible numbers)
+  \foreach \id/\pos/\lbl in {0/below left/{$v_0=0$}, 4/below right/{$v_4=0$}, 7/above right/{$v_7=0$}}{
+    \node[circle, draw=SlateText, fill=white, line width=0.9pt, minimum size=14pt, inner sep=0.5pt, font=\scriptsize\sffamily, text=SlateText] at (v\id) {\id};
+    \node[\pos=5pt, font=\scriptsize, text=SlateText] at (v\id) {\lbl};
+  }
+
+  % Vertices inside S_3 (light navy tint fill, navy border, crisp visible numbers)
+  \node[circle, draw=NavyDark, fill=NavyTint, line width=1.1pt, minimum size=14pt, inner sep=0.5pt, font=\scriptsize\sffamily\bfseries, text=NavyDark] at (v1) {1};
+  \node[below=6pt, font=\scriptsize, text=NavyDark] at (v1) {$v_1 = 3$};
+
+  \node[circle, draw=NavyDark, fill=NavyTint, line width=1.1pt, minimum size=14pt, inner sep=0.5pt, font=\scriptsize\sffamily\bfseries, text=NavyDark] at (v2) {2};
+  \node[left=6pt, font=\scriptsize, text=NavyDark] at (v2) {$v_2 = -3$};
+
+  \node[circle, draw=NavyDark, fill=NavyTint, line width=1.1pt, minimum size=14pt, inner sep=0.5pt, font=\scriptsize\sffamily\bfseries, text=NavyDark] at (v5) {5};
+  \node[right=6pt, font=\scriptsize, text=NavyDark] at (v5) {$v_5 = \sqrt{3}$};
+
+  \node[circle, draw=NavyDark, fill=NavyTint, line width=1.1pt, minimum size=14pt, inner sep=0.5pt, font=\scriptsize\sffamily\bfseries, text=NavyDark] at (v6) {6};
+  \node[above=6pt, font=\scriptsize, text=NavyDark] at (v6) {$v_6 = -\sqrt{3}$};
+
+  \node[circle, draw=NavyDark, fill=NavyDark, line width=1.2pt, minimum size=15pt, inner sep=0.5pt, font=\scriptsize\sffamily\bfseries, text=white] at (v3) {3};
+  \node[above left=4pt and 2pt, font=\scriptsize\bfseries, text=NavyDark, fill=white, inner sep=1.2pt] at (v3) {$u^*=3:\; v_3 = 2\sqrt{3}$};
+
+  % Legend panel on the right
+  \begin{scope}[xshift=7.1cm, yshift=0.35cm]
+    \draw[NavyBorder, rounded corners=1.5pt, fill=NavyTint!55!white] (0, 0) rectangle (6.1, 3.25);
+    \node[anchor=west, font=\footnotesize\sffamily\bfseries, color=NavyDark] at (0.25, 2.86) {Exact $\ZZ[\sqrt{3}]$ Eigenvector Witness};
+    \node[anchor=west, font=\scriptsize, color=SlateText] at (0.25, 2.38) {Solid edge: $A_{uv} = +1$ \quad Dashed edge: $A_{uv} = -1$};
+    \node[anchor=west, font=\scriptsize, color=SlateText] at (0.25, 1.94) {Thick edges: induced subgraph $Q_3[S_3]$ ($|S_3|=5$)};
+    \node[anchor=west, font=\scriptsize, color=NavyDark] at (0.25, 1.46) {$A_3 v = \sqrt{3}\,v$, \quad $\|v\|_2^2 = 36$, \quad $v^\top A_3 v = 36\sqrt{3}$};
+    \node[anchor=west, font=\scriptsize, color=NavyDark] at (0.25, 0.98) {Order check: $|2\sqrt{3}| > 3 \iff 3\cdot 2^2 = 12 > 9$};
+    \node[anchor=west, font=\scriptsize\bfseries, color=NavyDark] at (0.25, 0.48) {Maximizer $u^*=3 \in S_3$: $\deg_{Q_3[S_3]}(3) = 2 = \lceil\sqrt{3}\rceil$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Worked constructive extraction on $Q_3$ over $\ZZ[\sqrt{3}]$ (Example~\ref{ex:q3-zsqrt3}): the subset $S_3 = \{1,2,3,5,6\}$ carries the exact $(+\sqrt{3})$-eigenvector $v = (0, 3, -3, 2\sqrt{3}, 0, \sqrt{3}, -\sqrt{3}, 0)^\top$ of $A_3$, whose Dedekind--Estermann maximum at $u^* = 3$ witnesses $\deg_{Q_3[S_3]}(3) = 2$.}
+\label{fig:q3-worked}
+\end{figure}
+
+Huang's lower bound $\Delta(Q_n[S]) \ge \lceil\sqrt{n}\rceil$ is attained for every $n \ge 1$ by the Chung--F\"uredi--Graham--Seymour parity-twisted tribes construction~\cite{CFGS1988}, which yields exact cardinality $2^{n-1} + 1$ with no pruning required.
+
+\begin{proposition}[Sharpness via Parity-Twisted Balanced Tribes]
+\label{prop:cfgs-sharpness}
+For every integer $n \ge 1$, set $m := \lceil\sqrt{n}\rceil$, partition $[n] = B_1 \sqcup \dots \sqcup B_m$ into $m$ balanced blocks of sizes $b_j \in \{\lfloor n/m \rfloor, \lceil n/m \rceil\}$, and define the tribes function $h : \{0, 1\}^n \to \{0, 1\}$ by $h(x) = 1$ if and only if at least one block $B_j$ is all-$1$. Choose $\varepsilon \in \{0, 1\}$ with $\varepsilon \equiv n + m \pmod 2$, and set
+\[
+  S_n \;:=\; \bigl\{x \in \{0, 1\}^n : h(x) \equiv |x| + \varepsilon \pmod 2\bigr\},
+\]
+where $|x| = \sum_{i=1}^n x_i$. Then $|S_n| = 2^{n-1} + 1$ identically and $\Delta(Q_n[S_n]) = \lceil\sqrt{n}\rceil$.
+\end{proposition}
+
+\begin{proof}
+Let $S_+ := \{x : h(x) \equiv |x| \pmod 2\}$ and $S_- := \{0,1\}^n \setminus S_+$. Then $|S_+| + |S_-| = 2^n$, while
+\[
+  |S_+| - |S_-| \;=\; \sum_{x \in \{0,1\}^n} (-1)^{h(x) + |x|}
+  \;=\; \sum_{h(x) = 0} (-1)^{|x|} - \sum_{h(x) = 1} (-1)^{|x|}
+  \;=\; 2 \sum_{h(x) = 0} (-1)^{|x|},
+\]
+since $\sum_{x \in \{0,1\}^n} (-1)^{|x|} = 0$. Because $h(x) = 0$ if and only if no block $B_j$ is all-$1$, the sum factors across the $m$ disjoint blocks:
+\[
+  \sum_{h(x) = 0} (-1)^{|x|}
+  \;=\; \prod_{j=1}^m \Bigl(\sum_{y \in \{0,1\}^{b_j} \setminus \{\mathbf{1}\}} (-1)^{|y|}\Bigr)
+  \;=\; \prod_{j=1}^m \bigl(0 - (-1)^{b_j}\bigr)
+  \;=\; (-1)^{\sum_{j=1}^m (b_j + 1)} \;=\; (-1)^{n + m}.
+\]
+Thus $|S_+| - |S_-| = 2(-1)^{n+m}$, so $S_n$ has exact cardinality $2^{n-1} + 1$.
+
+For any edge $\{x, y\} \in E(Q_n)$, $|y| \equiv |x| + 1 \pmod 2$, so $x, y \in S_n$ if and only if $h(x) \neq h(y)$; hence $\deg_{Q_n[S_n]}(x) = s(h, x)$ for every $x \in S_n$. Checking all three cases for $s(h, x)$:
+\begin{itemize}
+  \item if $h(x) = 0$, flipping coordinate $i \in B_j$ can raise $h(x)$ to $1$ only when $i$ is the unique $0$ inside $B_j$, so at most one bit per block is sensitive and $s(h, x) \le m$;
+  \item if $h(x) = 1$ with at least two all-$1$ blocks, flipping any single bit leaves an all-$1$ block intact, so $s(h, x) = 0$;
+  \item if $h(x) = 1$ with a unique all-$1$ block $B_j$, flipping a bit flips $h(x)$ to $0$ if and only if that bit belongs to $B_j$, giving $s(h, x) = b_j \le \lceil n/m \rceil$.
+\end{itemize}
+Since $m = \lceil\sqrt{n}\rceil \ge \sqrt{n}$ implies $m^2 \ge n$, we have $\lceil n/m \rceil \le m$. Hence $\Delta(Q_n[S_n]) \le \max(m, \lceil n/m \rceil) = \lceil\sqrt{n}\rceil$, and equality holds by Theorem~\ref{thm:huang-sensitivity}(i).
+\end{proof}
+
+At $n = 3$ ($m = 2$, balanced partition $(2, 1)$ on bits $\{0, 1\} \sqcup \{2\}$), Proposition~\ref{prop:cfgs-sharpness} reproduces precisely the subset $S_3 = \{1, 2, 3, 5, 6\}$ of Example~\ref{ex:q3-zsqrt3}. Table~\ref{tab:cfgs-table} lists the exact cardinalities, maximum degrees, and degree histograms of $Q_n[S_n]$ across $n = 1, \dots, 10$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact degree histograms of the canonical balanced parity-twisted tribes subsets $S_n \subset V(Q_n)$ (Proposition~\ref{prop:cfgs-sharpness}) for $n = 1, \dots, 10$, verifying sharpness of Huang's bound $|S_n| = 2^{n-1} + 1 \implies \Delta(Q_n[S_n]) = \lceil\sqrt{n}\rceil$.}
+\label{tab:cfgs-table}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+$n$ & $2^n$ & Balanced Partition & $|S_n|$ & $\lceil\sqrt{n}\rceil$ & $\Delta(Q_n[S_n])$ & Exact Degree Histogram of $Q_n[S_n]$ \\
+\midrule
+$1$  & $2$     & $(1)$         & $2$   & $1$ & $1$ & $\{1:2\}$ \\
+$2$  & $4$     & $(1,1)$       & $3$   & $2$ & $2$ & $\{1:2,\, 2:1\}$ \\
+$3$  & $8$     & $(2,1)$       & $5$   & $2$ & $2$ & $\{1:2,\, 2:3\}$ \\
+$4$  & $16$    & $(2,2)$       & $9$   & $2$ & $2$ & $\{0:1,\, 2:8\}$ \\
+$5$  & $32$    & $(2,2,1)$     & $17$  & $3$ & $3$ & $\{0:3,\, 1:6,\, 2:4,\, 3:4\}$ \\
+$6$  & $64$    & $(2,2,2)$     & $33$  & $3$ & $3$ & $\{0:4,\, 1:6,\, 2:15,\, 3:8\}$ \\
+$7$  & $128$   & $(3,2,2)$     & $65$  & $3$ & $3$ & $\{0:7,\, 1:15,\, 2:26,\, 3:17\}$ \\
+$8$  & $256$   & $(3,3,2)$     & $129$ & $3$ & $3$ & $\{0:14,\, 1:38,\, 2:37,\, 3:40\}$ \\
+$9$  & $512$   & $(3,3,3)$     & $257$ & $3$ & $3$ & $\{0:38,\, 1:90,\, 2:27,\, 3:102\}$ \\
+$10$ & $1{,}024$ & $(3,3,2,2)$ & $513$ & $4$ & $4$ & $\{0:90,\, 1:30,\, 2:269,\, 3:88,\, 4:36\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three Infinite Clifford Families and Single-Factor Mixed Lifts}
+\label{subsec:clifford-families}
+
+Theorem~\ref{thm:clifford-powers} applies to every balanced bipartite graph whose biadjacency matrix $B \in \{-1, 0, +1\}^{m \times m}$ obeys a sum-of-squares energy floor $B^\top B \succeq c I_m$ and $B B^\top \succeq c I_m$ (so the symmetric signing $A = \begin{psmallmatrix}0 & B \\ B^\top & 0\end{psmallmatrix}$ satisfies $A^2 = \begin{psmallmatrix}B B^\top & 0 \\ 0 & B^\top B\end{psmallmatrix} \succeq c I_{2m}$). Three infinite bipartite families and one single-factor non-bipartite construction illustrate the breadth of the construction.
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em]
+  \item \emph{Sylvester--Hadamard complete bipartite powers $K_{2^k, 2^k}^{\square n}$.} Taking $B = H_{2^k}$ (the $k$-th Kronecker power of $\begin{psmallmatrix}1 & 1 \\ 1 & -1\end{psmallmatrix}$) yields $H_{2^k}^\top H_{2^k} = 2^k I_{2^k}$, so $A^2 = 2^k n\, I_{2^{(k+1)n}}$ and $\Delta(K_{2^k, 2^k}^{\square n}[S]) \ge \lceil\sqrt{2^k n}\rceil$ for every $|S| > \frac{1}{2} 2^{(k+1)n}$. More generally, any Hadamard matrix $H_m$ ($H_m^\top H_m = m I_m$) gives $\Delta(K_{m,m}^{\square n}[S]) \ge \lceil\sqrt{mn}\rceil$.
+
+  \item \emph{Projective-plane incidence powers $\Inc(\PG(2, q))^{\square n}$.} For any finite projective plane of order $q$ ($m = q^2 + q + 1$ points and lines), the unsigned incidence matrix $M \in \{0, 1\}^{m \times m}$ obeys $M M^\top = M^\top M = q I_m + J_m$. Over every ordered integral domain $R$,
+  \[
+    \|M^\top u\|_2^2 \;=\; u^\top (q I_m + J_m) u \;=\; q\|u\|_2^2 + (\mathbf{1}^\top u)^2 \;\ge\; q\|u\|_2^2,
+  \]
+  giving energy floor $c = q$ without signing a single edge. By Theorem~\ref{thm:clifford-powers}(iii), every subset $S$ with $|S| > \frac{1}{2}(2m)^n$ obeys $\Delta(\Inc(\PG(2,q))^{\square n}[S]) \ge \lceil\sqrt{qn}\rceil$. For the Fano plane $\PG(2, 2)$ ($m = 7$), $M_{\mathrm{Fano}}$ is the $7 \times 7$ circulant supported on the quadratic-residue difference set $\{0, 1, 3\} \pmod 7$, obeying $M_{\mathrm{Fano}} M_{\mathrm{Fano}}^\top = 2 I_7 + J_7$.
+
+  \item \emph{Paley conference and skew-conference crowns $\Cr_{q+1}^{\square n}$.} For any odd prime power $q$, let $Q \in \{-1, 0, +1\}^{q \times q}$ be the Jacobsthal quadratic-character matrix over $\FF_q$, defined by $Q_{x, y} = \chi(y - x)$ where $\chi$ is the quadratic character of $\FF_q^\times$ ($\chi(0) = 0$). Then $Q^\top = (-1)^{(q-1)/2} Q$, $Q \mathbf{1} = 0$, and $Q^\top Q = q I_q - J_q$~\cite{Paley1933}. Bordering $Q$ is essential: the unbordered matrix $Q$ annihilates $\mathbf{1}$ (energy floor $0$), whereas bordering $Q$ with a top row $(0, 1, \dots, 1)$ and a first column $(0, \pm 1, \dots, \pm 1)^\top$ ($+1$ when $q \equiv 1 \pmod 4$, $-1$ when $q \equiv 3 \pmod 4$) yields a $(q+1)\times(q+1)$ symmetric conference matrix $C_{q+1}$ (for $q \equiv 1 \pmod 4$) or skew-conference matrix $S_{q+1}$ (for $q \equiv 3 \pmod 4$) obeying $C_{q+1}^\top C_{q+1} = q I_{q+1}$ and $S_{q+1}^\top S_{q+1} = q I_{q+1}$. Explicitly, at $q = 5$ and $q = 7$:
+  \[
+    C_6 \;=\;
+    \begin{psmallmatrix}
+      0 & + & + & + & + & + \\
+      + & 0 & + & - & - & + \\
+      + & + & 0 & + & - & - \\
+      + & - & + & 0 & + & - \\
+      + & - & - & + & 0 & + \\
+      + & + & - & - & + & 0
+    \end{psmallmatrix},
+    \qquad
+    S_8 \;=\;
+    \begin{psmallmatrix}
+      0 & + & + & + & + & + & + & + \\
+      - & 0 & + & + & - & + & - & - \\
+      - & - & 0 & + & + & - & + & - \\
+      - & - & - & 0 & + & + & - & + \\
+      - & + & - & - & 0 & + & + & - \\
+      - & - & + & - & - & 0 & + & + \\
+      - & + & - & + & - & - & 0 & + \\
+      - & + & + & - & + & - & - & 0
+    \end{psmallmatrix}.
+  \]
+  Passing to the bipartite crown double cover $\Cr_{q+1} := K_{q+1, q+1} \setminus M_{q+1}$ (degree $q$) via $A_{\Cr_{q+1}} = \begin{psmallmatrix}0 & B \\ B^\top & 0\end{psmallmatrix}$ ($B = C_{q+1}$ or $S_{q+1}$) gives a symmetric signing obeying $A_{\Cr_{q+1}}^2 = q I_{2(q+1)}$ in both parities. In particular, the bipartite double cover turns a skew-conference matrix $S_{q+1}$ (whose own square $S_{q+1}^2 = -q I_{q+1}$ prevents real symmetric interlacing on $K_{q+1}$) into a symmetric operator with $A_{\Cr_{q+1}}^2 = q I_{2(q+1)}$.
+
+  \item \emph{Single-factor mixed lifts $G \square K_m$ ($m \equiv 2 \pmod 4$).} In the Clifford square identity~\eqref{eq:clifford-square}, only the \emph{first} factor requires an anticommuting bipartition involution $P_1$. Whenever $m \equiv 2 \pmod 4$ admits a symmetric conference matrix $C_m$ ($C_m^\top = C_m$, $C_m^2 = (m-1)I_m$), attaching a single non-bipartite clique $K_m$ to any balanced bipartite Clifford graph $(G, A_G, P_G)$ with $A_G^2 = c_G I_{|V(G)|}$ ($c_G \ge 1$) via
+  \[
+    A_{G \square K_m} \;:=\; A_G \otimes I_m + P_G \otimes C_m
+  \]
+  produces a symmetric signing of $G \square K_m$ satisfying
+  \[
+    A_{G \square K_m}^2 \;=\; (A_G^2 \otimes I_m) + (A_G P_G + P_G A_G)\otimes C_m + (P_G^2 \otimes C_m^2)
+    \;=\; (c_G + m - 1)\, I_{|V(G)| m}.
+  \]
+  Set $c := c_G + m - 1$ and define $E_{\mathrm{mix}} : R^{V_+(G) \times V(K_m)} \to R^{V(G) \times V(K_m)}$ over $R = \ZZ[\sqrt{c}]$ by $E_{\mathrm{mix}}(y) := (\sqrt{c}\,I + A_{G\square K_m})y$. Clearly $A_{G\square K_m} E_{\mathrm{mix}}(y) = \sqrt{c}\, E_{\mathrm{mix}}(y)$. Moreover, $E_{\mathrm{mix}}$ is injective on its $K = \frac{1}{2}|V(G)|m$ columns: the $V_+(G)$-component of $E_{\mathrm{mix}}(y)$ is $(\sqrt{c}\,I + I_{V_+}\otimes C_m)y$, and for any $z \in R^m$, $(\sqrt{c}\,I_m + C_m)z = 0$ implies $C_m z = -\sqrt{c}\,z$, whence $(m-1)\|z\|_2^2 = \|C_m z\|_2^2 = c\|z\|_2^2$, forcing $c_G\|z\|_2^2 = 0$ and thus $z = 0$ purely inside $\ZZ[\sqrt{c}]$. Theorem~\ref{thm:signed-interlacing}(i) therefore yields $\Delta((G\square K_m)[S]) \ge \lceil\sqrt{c_G + m - 1}\rceil$ for every $|S| > \frac{1}{2}|V(G)|m$. For instance, on $Q_2 \square K_6$ ($24$ vertices, degree $7$), $A_{Q_2 \square K_6}^2 = 7 I_{24}$ forces $\Delta((Q_2 \square K_6)[S]) \ge \lceil\sqrt{7}\rceil = 3$ for every $|S| \ge 13$ over $\ZZ[\sqrt{7}]$. Attempting to attach a \emph{second} clique factor ($K_6 \square K_6 = H(2, 6)$) fails because $K_6$ has no anticommuting involution $P$, triggering the $C_3 \square C_3$ parity obstruction of Section~\ref{sec:hamming}.
+\end{enumerate}
+
+Table~\ref{tab:clifford-17} summarizes seventeen exact integer-verified instances across all four families.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer verification of seventeen instances across the three infinite bipartite Clifford power families ($G^{\square n}$) and single-factor mixed lifts ($Q_2 \square K_m$), where every subset $S$ with $|S| > |V|/2$ satisfies $\Delta(G[S]) \ge \lceil\sqrt{c}\rceil$.}
+\label{tab:clifford-17}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+Family & Instance & $|V|$ & Reg.\ $d$ & Floor $c$ & $\lceil\sqrt{c}\rceil$ & Exact Integer Identity \\
+\midrule
+Sylvester--Hadamard & $K_{2,2}^{\square 3}$ & $64$ & $6$ & $6$ & $3$ & $A^2 = 6 I_{64}$ \\
+ & $K_{4,4}^{\square 2}$ & $64$ & $8$ & $8$ & $3$ & $A^2 = 8 I_{64}$ \\
+ & $K_{8,8}^{\square 1}$ & $16$ & $8$ & $8$ & $3$ & $A^2 = 8 I_{16}$ \\
+ & $K_{8,8}^{\square 2}$ & $256$ & $16$ & $16$ & $4$ & $A^2 = 16 I_{256}$ \\
+\midrule
+Projective Planes & $\Inc(\PG(2,2))^{\square 2}$ & $196$ & $6$ & $4$ & $2$ & $\|Ay\|_2^2 = 4\|y\|_2^2 + \mathrm{SOS}$ \\
+ & $\Inc(\PG(2,2))^{\square 3}$ & $2{,}744$ & $9$ & $6$ & $3$ & $\|Ay\|_2^2 = 6\|y\|_2^2 + \mathrm{SOS}$ \\
+ & $\Inc(\PG(2,3))^{\square 2}$ & $676$ & $8$ & $6$ & $3$ & $\|Ay\|_2^2 = 6\|y\|_2^2 + \mathrm{SOS}$ \\
+ & $\Inc(\PG(2,4))^{\square 2}$ & $1{,}764$ & $10$ & $8$ & $3$ & $\|Ay\|_2^2 = 8\|y\|_2^2 + \mathrm{SOS}$ \\
+ & $\Inc(\PG(2,5))^{\square 2}$ & $3{,}844$ & $12$ & $10$ & $4$ & $\|Ay\|_2^2 = 10\|y\|_2^2 + \mathrm{SOS}$ \\
+\midrule
+Conference Crowns & $\Cr_6^{\square 2}$ (sym., $q=5$) & $144$ & $10$ & $10$ & $4$ & $A^2 = 10 I_{144}$ \\
+ & $\Cr_8^{\square 2}$ (skew, $q=7$) & $256$ & $14$ & $14$ & $4$ & $A^2 = 14 I_{256}$ \\
+ & $\Cr_{10}^{\square 2}$ (sym., $q=9$) & $400$ & $18$ & $18$ & $5$ & $A^2 = 18 I_{400}$ \\
+ & $\Cr_{12}^{\square 2}$ (skew, $q=11$) & $576$ & $22$ & $22$ & $5$ & $A^2 = 22 I_{576}$ \\
+ & $\Cr_{14}^{\square 2}$ (sym., $q=13$) & $784$ & $26$ & $26$ & $6$ & $A^2 = 26 I_{784}$ \\
+\midrule
+Mixed Lifts & $Q_2 \square K_6$ & $24$ & $7$ & $7$ & $3$ & $A^2 = 7 I_{24}$ \\
+ & $Q_2 \square K_{10}$ & $40$ & $11$ & $11$ & $4$ & $A^2 = 11 I_{40}$ \\
+ & $Q_2 \square K_{14}$ & $56$ & $15$ & $15$ & $4$ & $A^2 = 15 I_{56}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 5: THE PROJECTIVE-PLANE SEIDEL SPECTRAL CEILING
+% ============================================================================
+\section{The Projective-Plane Seidel Spectral Ceiling}
+\label{sec:seidel}
+
+In Table~\ref{tab:clifford-17}, the projective-plane incidence graph $\Inc(\PG(2, q))$ differs qualitatively from Sylvester--Hadamard graphs and conference crowns: it is $(q+1)$-regular, yet its unsigned incidence matrix $M$ attains only energy floor $c = q$ rather than $q + 1$, because $M M^\top = q I_m + J_m$. One might hope that assigning $\pm 1$ edge signs to $\Inc(\PG(2, q))$ could cancel the rank-$1$ matrix $J_m$ and lift the energy floor toward $q + 1$. We now prove Theorem~\ref{thm:main-C} purely over $\ZZ$, showing that no signing can beat $c = q$ and that every non-switching-equivalent signing suffers a discrete drop of at least a full integer unit down to $\le q - 1$.
+
+\begin{theorem}[Projective-Plane Seidel Spectral Ceiling and Integer Jump Dichotomy]
+\label{thm:seidel-ceiling}
+Let $\Pi$ be any finite projective plane of order $q \ge 2$ ($m = q^2 + q + 1$ points and lines) with unsigned point-line incidence matrix $M \in \{0, 1\}^{m \times m}$, and let $B \in \{-1, 0, +1\}^{m \times m}$ be any $\{\pm 1\}$-signing supported on $M$ ($|B_{p,\ell}| = M_{p,\ell}$). Then:
+\begin{enumerate}[label=(\roman*)]
+  \item Every off-diagonal entry of $BB^\top$ belongs to $\{-1, +1\}$, so $B B^\top = (q + 1) I_m + S$ for a symmetric Seidel matrix $S$ ($S_{ii} = 0$, $S_{ij} \in \{-1, +1\}$ for $i \neq j$). In particular, $BB^\top = (q + 1) I_m$ is impossible.
+  \item For every pair of distinct points $p_i \neq p_j$, the $2$-sparse integer vector $x = e_i - S_{ij} e_j \in \{-1, 0, +1\}^m$ satisfies $x^\top (BB^\top) x = q\|x\|_2^2$. Consequently, $B B^\top - \alpha I_m \succeq 0$ over $\QQ$ implies $\alpha \le q$.
+  \item \emph{Discrete integer jump.} Either $B = \diag(v)\, M\, \diag(w)$ for some $v, w \in \{-1, +1\}^m$ (so $B$ is switching-equivalent to $M$ and $BB^\top = q I_m + v v^\top$ attains exact energy floor $\alpha = q$), or else there exists a negative Seidel triangle $\{i, j, k\}$ with $S_{ij} S_{jk} S_{ik} = -1$, in which case the $3$-sparse integer vector
+  \begin{equation}\label{eq:seidel-3sparse}
+    w \;:=\; e_i - S_{ij} e_j - S_{ik} e_k \;\in\; \{-1, 0, +1\}^m
+  \end{equation}
+  satisfies $w^\top (BB^\top) w = (q - 1)\|w\|_2^2$, forcing $BB^\top - \alpha I_m \succeq 0 \implies \alpha \le q - 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), every point $p \in \Pi$ lies on $q + 1$ lines, giving $(BB^\top)_{p, p} = \sum_{\ell \ni p} B_{p,\ell}^2 = q + 1$. For any two distinct points $p_i \neq p_j$, the projective-plane axiom supplies a \emph{unique} line $\ell^*$ incident to both $p_i$ and $p_j$, so
+\[
+  S_{ij} \;:=\; (B B^\top)_{p_i, p_j} \;=\; B_{p_i, \ell^*}\, B_{p_j, \ell^*} \;\in\; \{-1, +1\}.
+\]
+Thus $B B^\top = (q + 1) I_m + S$ for a symmetric Seidel matrix $S$. Since $S_{ij} = \pm 1 \neq 0$, $BB^\top = (q+1)I_m$ cannot occur.
+
+For~(ii), fix any two distinct indices $i \neq j$ and put $x := e_i - S_{ij} e_j \in \ZZ^m$. Then $\|x\|_2^2 = 1 + S_{ij}^2 = 2$, and
+\[
+  x^\top (B B^\top) x \;=\; (q + 1)\|x\|_2^2 + x^\top S x
+  \;=\; 2(q + 1) - 2 S_{ij}^2 \;=\; 2q \;=\; q\|x\|_2^2.
+\]
+Hence $BB^\top - \alpha I_m \succeq 0$ over $\QQ$ implies $0 \le x^\top(BB^\top - \alpha I_m)x = 2(q - \alpha)$, so $\alpha \le q$.
+
+For~(iii), examine the triangle products $S_{ij} S_{jk} S_{ik} \in \{-1, +1\}$ across all triples of distinct indices $\{i, j, k\} \subseteq [m]$ (note $m = q^2 + q + 1 \ge 7 \ge 3$).
+
+\emph{Case 1: There exists a negative triangle $\{i, j, k\}$ with $S_{ij} S_{jk} S_{ik} = -1$.}
+Define $w := e_i - S_{ij} e_j - S_{ik} e_k$. Then $\|w\|_2^2 = 1 + S_{ij}^2 + S_{ik}^2 = 3$, and
+\begin{align*}
+  w^\top S w
+  &\;=\; 2\bigl(w_i w_j S_{ij} + w_i w_k S_{ik} + w_j w_k S_{jk}\bigr) \\
+  &\;=\; 2\bigl(-S_{ij}^2 - S_{ik}^2 + S_{ij} S_{ik} S_{jk}\bigr)
+  \;=\; 2(-1 - 1 - 1) \;=\; -6.
+\end{align*}
+Hence
+\[
+  w^\top (B B^\top) w \;=\; (q + 1)\|w\|_2^2 + w^\top S w \;=\; 3(q + 1) - 6 \;=\; 3(q - 1) \;=\; (q - 1)\|w\|_2^2.
+\]
+Evaluating $BB^\top - \alpha I_m \succeq 0$ at $w$ gives $3(q - 1 - \alpha) \ge 0$, forcing $\alpha \le q - 1$.
+
+\emph{Case 2: Every triangle satisfies $S_{ij} S_{jk} S_{ik} = +1$.}
+Define $v \in \{-1, +1\}^m$ by $v_1 := +1$ and $v_j := S_{1j}$ for $2 \le j \le m$. For every pair $j \neq k$ with $j, k \ge 2$, the triangle identity on $\{1, j, k\}$ gives $S_{jk} = S_{1j} S_{1k} = v_j v_k$; for $j = 1$, $S_{1k} = v_1 v_k$ by definition; and on the diagonal $(S + I_m)_{jj} = 1 = v_j^2$. Therefore $S + I_m = v v^\top$ and $BB^\top = q I_m + v v^\top$. Putting $\widetilde{B} := \diag(v)\, B$, we have $|\widetilde{B}_{p,\ell}| = M_{p,\ell}$ and
+\[
+  \widetilde{B}\widetilde{B}^\top \;=\; \diag(v)\,(q I_m + v v^\top)\,\diag(v) \;=\; q I_m + J_m.
+\]
+Now fix any line $\ell$ of $\Pi$ and any two distinct points $p_1, p_2 \in \ell$. Since $\ell$ is the unique line containing both $p_1$ and $p_2$,
+\[
+  +1 \;=\; (\widetilde{B}\widetilde{B}^\top)_{p_1, p_2} \;=\; \widetilde{B}_{p_1, \ell}\,\widetilde{B}_{p_2, \ell},
+\]
+forcing $\widetilde{B}_{p_1, \ell} = \widetilde{B}_{p_2, \ell}$. Hence every column $\ell$ of $\widetilde{B}$ carries a single constant sign $w_\ell \in \{-1, +1\}$ on all $q + 1$ of its nonzero entries, so $\widetilde{B} = M\,\diag(w)$ and $B = \diag(v)\, M\, \diag(w)$.
+\end{proof}
+
+\begin{example}[Single-Edge Flip on the Fano Plane $\PG(2, 2)$]
+Let $M_{\mathrm{Fano}} \in \{0, 1\}^{7 \times 7}$ be the circulant incidence matrix of $\PG(2, 2)$ ($q = 2$, $m = 7$) with row $p$ supported on $\{p, p+1, p+3\} \pmod 7$, and let $B$ flip the single entry $M_{0,0} = +1$ to $B_{0,0} = -1$. Since column $0$ contains points $0, 4, 6$, flipping $B_{0,0}$ negates $(BB^\top)_{0,4}$ and $(BB^\top)_{0,6}$ while leaving all other off-diagonal entries of $BB^\top$ equal to $+1$. On the triple $\{0, 4, 1\}$, $S_{0,4} = -1$ and $S_{0,1} = S_{4,1} = +1$, so $S_{0,4} S_{4,1} S_{0,1} = -1$. The $3$-sparse witness $w = e_0 + e_4 - e_1$ satisfies $\|w\|_2^2 = 3$ and $w^\top (BB^\top) w = 3 = (q - 1)\|w\|_2^2$, dropping the energy floor immediately from $2$ to $\le 1$.
+\end{example}
+
+\begin{remark}[External Real-Spectral Comparison]
+Over $\RR$, one can also derive $\lambda_{\min}(BB^\top) \le q$ from the trace identities $\Tr(S) = 0$ and $\Tr(S^2) = m(m-1)$: writing $\lambda_1 \ge \dots \ge \lambda_m$ for the real eigenvalues of $S$, $\mu := -\lambda_m > 0$, and $x_i := \lambda_i + \mu \ge 0$, the inequality $\sum_i x_i^2 \le (\sum_i x_i)^2$ gives $m(m-1) + m\mu^2 \le m^2 \mu^2 \implies \mu \ge 1$, with equality if and only if $S + I_m$ has rank $1$. The integral proof of Theorem~\ref{thm:seidel-ceiling} avoids real eigenvalues altogether and simultaneously establishes the discrete jump $\lambda_{\min}(BB^\top) \le q - 1$ for every non-switching-equivalent signing, reflecting Zaslavsky's cycle-balance criterion for signed complete graphs~\cite{Zaslavsky1982}.
+\end{remark}
+
+% ============================================================================
+% SECTION 6: ALGEBRAIC AND HOMOLOGICAL OBSTRUCTIONS ON K_q AND H(n, q)
+% ============================================================================
+\section{Algebraic and Homological Obstructions on \texorpdfstring{$K_q$}{Kq} and Hamming Graphs \texorpdfstring{$H(n, q)$}{H(n,q)}}
+\label{sec:hamming}
+
+The Hamming graph $H(n, q) := K_q^{\square n}$ has vertex set $\{0, 1, \dots, q-1\}^n$, with two strings adjacent when they differ in exactly one coordinate. For $q = 2$, $H(n, 2) = Q_n$ is the hypercube, where Huang's orthogonal signing obeys $A_n^2 = n I_{2^n}$. For $q \ge 3$, $K_q$ is non-bipartite, and attempting to replicate $A^2 = c I$ encounters four cumulative obstructions—three algebraic on $K_q$ itself, followed by an $\FF_2$-cohomological parity obstruction on $H(n, q)$ ($n \ge 2$) that excludes every $q \ge 3$ simultaneously.
+
+\subsection{Constructive Witt Cancellation over \texorpdfstring{$\QQ$}{Q} and Base-Clique Obstructions}
+\label{subsec:base-clique}
+
+To keep Belevitch's two-square obstruction~\cite{Belevitch1950,Belevitch1968,vanLintSeidel1966} completely self-contained over $\QQ$, we first record two short lemmas: constructive Witt cancellation~\cite{Witt1937} via rational reflections, and Davenport--Cassels rational-to-integer two-square descent.
+
+\begin{lemma}[Constructive Witt Cancellation over $\QQ$]
+\label{lem:witt-cancellation}
+Let $(U, \beta_U)$, $(V, \beta_V)$, and $(W, \beta_W)$ be finite-dimensional nondegenerate symmetric bilinear spaces over $\QQ$. If $U \oplus V \simeq_{\QQ} U \oplus W$ as bilinear spaces, then $V \simeq_{\QQ} W$.
+\end{lemma}
+
+\begin{proof}
+Since $\mathrm{char}(\QQ) \neq 2$ and $\beta_U$ is nondegenerate, polarization $2\beta_U(x, y) = \beta_U(x+y, x+y) - \beta_U(x, x) - \beta_U(y, y)$ supplies an anisotropic vector $u \in U$ ($\beta_U(u, u) \neq 0$), splitting $U = \QQ u \oplus (\QQ u)^\perp$. Inducting on $\dim U$ therefore reduces the claim to the $1$-dimensional case $U = \QQ u$ with $c := \beta_U(u, u) \neq 0$.
+
+Let $\varphi : \QQ u \oplus V \xrightarrow{\;\sim\;} \QQ u \oplus W$ be a rational isometry, write $\beta$ for the bilinear form on $\QQ u \oplus W$, and put $u' := \varphi(u)$, so $\beta(u', u') = c \neq 0$. Because
+\[
+  \beta(u + u', u + u') + \beta(u - u', u - u') \;=\; 2\beta(u, u) + 2\beta(u', u') \;=\; 4c \;\neq\; 0,
+\]
+at least one of $z_- := u - u'$ and $z_+ := u + u'$ is anisotropic. For any anisotropic vector $z$, the reflection
+\[
+  \tau_z(x) \;:=\; x - \frac{2\beta(x, z)}{\beta(z, z)}\, z
+\]
+is an explicit rational isometry of $\QQ u \oplus W$. Checking both cases:
+\begin{itemize}
+  \item if $\beta(u - u', u - u') \neq 0$, then $\beta(u', u - u') = \beta(u', u) - c = -\frac{1}{2}\beta(u - u', u - u')$, giving $\tau_{u - u'}(u') = u' + (u - u') = u$;
+  \item if $\beta(u + u', u + u') \neq 0$, then $\beta(u', u + u') = \frac{1}{2}\beta(u + u', u + u')$, giving $\tau_{u + u'}(u') = -u$, so $-\tau_{u + u'}$ maps $u'$ to $u$.
+\end{itemize}
+Composing $\varphi$ with this rational isometry produces an isometry $\psi : \QQ u \oplus V \xrightarrow{\;\sim\;} \QQ u \oplus W$ fixing $u$. Restricting $\psi$ to $(\QQ u)^\perp = V$ yields an isometry $V \xrightarrow{\;\sim\;} W$.
+\end{proof}
+
+\begin{lemma}[Davenport--Cassels Two-Square Descent]
+\label{lem:two-square-descent}
+Let $N \in \NN_{>0}$. If $N = (a/d)^2 + (b/d)^2$ for integers $a, b, d \in \ZZ$ with $d \ge 1$, then $N = x^2 + y^2$ for integers $x, y \in \ZZ$. Consequently, no prime $p \equiv 3 \pmod 4$ divides $N$ to an odd power.
+\end{lemma}
+
+\begin{proof}
+Choose integers $a, b, d$ with $d \ge 1$ minimal such that $d^2 N = a^2 + b^2$. If $d = 1$, we are done. Suppose $d \ge 2$, and divide $a = q_1 d + r$, $b = q_2 d + s$ with nearest-integer remainders $|r|, |s| \le d/2$. Then $r^2 + s^2 \equiv a^2 + b^2 \equiv 0 \pmod d$, so $r^2 + s^2 = k d$ for an integer $k$ satisfying $0 \le k \le \frac{1}{d}\bigl((d/2)^2 + (d/2)^2\bigr) = d/2 < d$. If $k = 0$, then $r = s = 0$, so $d \mid a$ and $d \mid b$, giving $N = (a/d)^2 + (b/d)^2$ with denominator $1 < d$, contradicting minimality. Hence $1 \le k < d$.
+
+Put $m := N - (q_1^2 + q_2^2) \in \ZZ$. Expanding $d^2 N = (q_1 d + r)^2 + (q_2 d + s)^2$ and dividing by $d$ yields $m d = 2(q_1 r + q_2 s) + k$. Setting $a' := k q_1 - m r \in \ZZ$ and $b' := k q_2 - m s \in \ZZ$, we compute directly:
+\begin{align*}
+  (a')^2 + (b')^2
+  &\;=\; k^2(q_1^2 + q_2^2) - 2 k m (q_1 r + q_2 s) + m^2(r^2 + s^2) \\
+  &\;=\; k^2(N - m) - k m (m d - k) + m^2(k d) \;=\; k^2 N,
+\end{align*}
+with $1 \le k < d$, contradicting minimality of $d$. Thus $d = 1$ and $N = a^2 + b^2$ in $\ZZ$. Finally, if a prime $p \equiv 3 \pmod 4$ divided $N = x^2 + y^2$ to an odd power, dividing out the largest common power of $p$ from $x$ and $y$ would leave $x_0^2 + y_0^2 \equiv 0 \pmod p$ with $p \nmid y_0$, whence $(x_0 y_0^{-1})^2 \equiv -1 \pmod p$ and Fermat's little theorem would yield $1 \equiv (x_0 y_0^{-1})^{p-1} \equiv (-1)^{(p-1)/2} = -1 \pmod p$, impossible for $p \ge 3$.
+\end{proof}
+
+\subsection{Obstructions on \texorpdfstring{$K_q$}{Kq}, the \texorpdfstring{$C_3 \square C_3$}{C3 x C3} Odd Torus, and Spanning Subgraphs}
+\label{subsec:hamming-proofs}
+
+We now establish the complete classification of algebraic and homological obstructions on $K_q$ and $H(n, q)$ (Theorem~\ref{thm:main-D}).
+
+\begin{theorem}[Algebraic and Homological Obstructions on $K_q$ and $H(n, q)$]
+\label{thm:hamming-obstructions}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Three base-clique obstructions on $K_q$ ($q \ge 3$).} A symmetric $\{\pm 1\}$-signing $A$ of $K_q$ with $A^2 = (q - 1)I_q$ exists only if $q \equiv 2 \pmod 4$ and $q - 1$ is a sum of two integer squares:
+  \begin{enumerate}[label=(\alph*)]
+    \item \emph{Odd-$q$ parity:} if $q \ge 3$ is odd, $(A^2)_{ij} \equiv 1 \pmod 2 \neq 0$ for every $i \neq j$.
+    \item \emph{$q \equiv 0 \pmod 4$ symmetry:} if $q \ge 4$ is even, gauge-normalizing row and column $1$ forces $q \equiv 2 \pmod 4$.
+    \item \emph{Belevitch--Witt two-square obstruction:} if $q = 4t + 2$, then $q - 1 = x^2 + y^2$ for some $x, y \in \ZZ$, excluding $q = 22, 34, 58, 70, \dots$.
+  \end{enumerate}
+  \item \emph{Odd-cycle $C_3 \square C_3$ parity obstruction on $H(n, q)$ ($n \ge 2$, $q \ge 3$).} Let $R$ be any linearly ordered integral domain, and let $A \in R^{q^n \times q^n}$ be any symmetric ($A^\top = A$) or skew-symmetric ($A^\top = -A$) matrix supported on $E(H(n, q))$ with $A_{uv} \neq 0$ on every edge $\{u, v\} \in E(H(n, q))$. Then $A^\top A$ cannot be a scalar multiple of $I_{q^n}$. On every embedded discrete odd torus $C_3 \square C_3 \hookrightarrow H(n, q)$ ($9$ vertices, $18$ edges, $9$ square faces), every $\{\pm 1\}$-signing obeys
+  \begin{equation}\label{eq:odd-torus-obstruction}
+    \prod_{F \in \cF(C_3 \square C_3)} \sgn(F) \;=\; \prod_{e \in E(C_3 \square C_3)} \sgn(e)^2 \;=\; +1 \;\neq\; (-1)^9 \;=\; -1,
+  \end{equation}
+  so at least one $4$-cycle face has product $+1$ and produces a nonzero off-diagonal entry $(A^\top A)_{u,v} = \pm 2 \neq 0$. Across all $2^{10} = 1{,}024$ gauge classes of $\{\pm 1\}$-signings on $C_3 \square C_3$, the negative-face count is always even with exact distribution $\{0:4,\; 2:144,\; 4:504,\; 6:336,\; 8:36,\; 9:0\}$.
+  \item \emph{Unsigned Hoffman--Delsarte bound and spanning bipartite subgraphs.} Over $\ZZ$, $\alpha(H(n, q)) \le q^{n-1}$ sharply (attained by an affine hyperplane). Whenever $q = 2m$ admits a Hadamard matrix of order $m$ (in particular $q = 2^{k+1}$), extracting the spanning balanced bipartite subgraph $K_{m,m}^{\square n} \subset H(n, 2m)$ recovers $\Delta(H(n, 2m)[S]) \ge \lceil\sqrt{mn}\rceil$ for every $|S| > \frac{1}{2}(2m)^n$; whenever $q = 2(r+1)$ for an odd prime power $r$, extracting $\Cr_{r+1}^{\square n} \subset H(n, 2(r+1))$ recovers $\Delta(H(n, 2(r+1))[S]) \ge \lceil\sqrt{rn}\rceil$ for every $|S| > \frac{1}{2}(2(r+1))^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(i)(a).} For $i \neq j$, $(A^2)_{ij} = \sum_{k \notin \{i, j\}} A_{ik} A_{jk}$ sums $q - 2$ entries in $\{-1, +1\}$. When $q$ is odd, $q - 2$ is odd, so $(A^2)_{ij} \equiv 1 \pmod 2$ and hence $(A^2)_{ij} \neq 0$.
+
+\emph{Part~(i)(b).} Let $q \ge 4$ be even and suppose $A^\top = A$ satisfies $A^2 = (q - 1)I_q$. Conjugating $A$ by the diagonal matrix $D = \diag(1, A_{12}, \dots, A_{1q})$ preserves symmetry and $(DAD)^2 = (q - 1)I_q$ while normalizing the first row and column to $(0, 1, \dots, 1)$. Rename $DAD$ back to $A$ and set $s := A_{23} = A_{32} \in \{-1, +1\}$. Partition the $q - 3$ indices $k \in \{4, \dots, q\}$ by the sign pair $(A_{2k}, A_{3k}) \in \{(+,+), (+,-), (-,+), (-,-)\}$ with counts $a, b, c, d \in \NN$. The total count and the three orthogonality relations among rows $1, 2, 3$ give
+\begin{align*}
+  a + b + c + d &\;=\; q - 3, \\
+  a + b - c - d &\;=\; -s && (\text{row } 1 \perp \text{row } 2), \\
+  a - b + c - d &\;=\; -s && (\text{row } 1 \perp \text{row } 3), \\
+  a - b - c + d &\;=\; -1 && (\text{row } 2 \perp \text{row } 3).
+\end{align*}
+Adding all four equations gives $4a = q - 4 - 2s \equiv q - 2 \pmod 4$ (since $s = \pm 1$), forcing $q \equiv 2 \pmod 4$. (By contrast, for a skew-symmetric signing $A^\top = -A$ obeying $A^\top A = (q-1)I_q$, normalizing row $1$ to $(0, 1, \dots, 1)$ makes column $1$ equal to $(0, -1, \dots, -1)^\top$ and flips the third equation to $a - b + c - d = +s$, giving $4a = q - 4$ and forcing $q \equiv 0 \pmod 4$.)
+
+\emph{Part~(i)(c).} Let $q = 4t + 2$ and $A^\top A = (q - 1)I_q$. Over $\QQ$, the invertible linear map $x \mapsto Ax$ establishes an isometry of diagonal quadratic forms $I_q \simeq_{\QQ} (q - 1)I_q$. By Lagrange's four-square theorem, write $q - 1 = w_1^2 + w_2^2 + w_3^2 + w_4^2$ with $w_i \in \ZZ$. The $4 \times 4$ quaternion-multiplication matrix
+\[
+  H_4(w) \;:=\;
+  \begin{pmatrix}
+    w_1 & -w_2 & -w_3 & -w_4 \\
+    w_2 &  w_1 & -w_4 &  w_3 \\
+    w_3 &  w_4 &  w_1 & -w_2 \\
+    w_4 & -w_3 &  w_2 &  w_1
+  \end{pmatrix}
+\]
+satisfies $H_4(w)^\top H_4(w) = (q - 1)I_4$, showing $(q - 1)I_4 \simeq_{\QQ} I_4$, and hence $(q - 1)I_{4t} \simeq_{\QQ} I_{4t}$ by taking $t$ block-diagonal copies of $H_4(w)$. Therefore
+\[
+  I_{4t} \oplus I_2 \;\simeq_{\QQ}\; (q - 1)I_{4t} \oplus (q - 1)I_2 \;\simeq_{\QQ}\; I_{4t} \oplus (q - 1)I_2.
+\]
+Applying Lemma~\ref{lem:witt-cancellation} cancels $I_{4t}$ and yields $I_2 \simeq_{\QQ} (q - 1)I_2$. In particular, $q - 1$ is represented by $I_2$ over $\QQ$: $q - 1 = (a/d)^2 + (b/d)^2$ for integers $a, b, d$ with $d \ge 1$. Lemma~\ref{lem:two-square-descent} then forces $q - 1 = x^2 + y^2$ in $\ZZ$, ruling out every $q \equiv 2 \pmod 4$ for which $q - 1$ has a prime factor $p \equiv 3 \pmod 4$ of odd multiplicity (such as $q = 22$ with $21 = 3\cdot 7$, $q = 34$ with $33 = 3\cdot 11$, $q = 58$ with $57 = 3\cdot 19$, and $q = 70$ with $69 = 3\cdot 23$).
+
+\emph{Part~(ii).} Since $n \ge 2$ and $q \ge 3$, restricting the first two coordinates to $\{0, 1, 2\}$ and fixing the remaining $n - 2$ coordinates to $0$ embeds the discrete torus $T^2 = C_3 \square C_3$ ($9$ vertices $(i, j) \in (\ZZ/3\ZZ)^2$, $18$ edges, $9$ square $4$-cycle faces $F_{i,j} = ((i,j),(i+1,j),(i+1,j+1),(i,j+1))$) into $H(n, q)$. For any opposite pair $u = (i, j, 0, \dots, 0)$ and $v = (i+1, j+1, 0, \dots, 0)$ of a face $F_{i,j}$ (Hamming distance $2$), the \emph{only} length-$2$ paths between $u$ and $v$ in the entire graph $H(n, q)$ are the two paths along $F_{i,j}$, via $w_1 = (i+1, j, 0, \dots, 0)$ and $w_2 = (i, j+1, 0, \dots, 0)$ (any common neighbor must agree with $u$ and $v$ on coordinates $3, \dots, n$ and change one of the first two coordinates).
+
+Now suppose $A \in R^{q^n \times q^n}$ satisfies $A^\top = \epsilon A$ ($\epsilon \in \{+1, -1\}$) with $A_{xy} \neq 0$ on every edge of $H(n, q)$, and suppose $(A^\top A)_{u, v} = 0$ for all $u \neq v$. Then on every face $F_{i,j}$:
+\[
+  0 \;=\; (A^\top A)_{u, v} \;=\; A_{w_1, u} A_{w_1, v} + A_{w_2, u} A_{w_2, v}
+  \;=\; \epsilon\bigl(A_{u, w_1} A_{w_1, v} + A_{u, w_2} A_{w_2, v}\bigr).
+\]
+Hence $A_{u, w_1} A_{w_1, v} = -A_{u, w_2} A_{w_2, v}$. Define the counterclockwise oriented face product
+\[
+  \Pi(F_{i,j}) \;:=\; A_{u, w_1}\, A_{w_1, v}\, A_{v, w_2}\, A_{w_2, u}
+  \;=\; \epsilon^2 \bigl(A_{u, w_1} A_{w_1, v}\bigr)\bigl(A_{u, w_2} A_{w_2, v}\bigr)
+  \;=\; -\bigl(A_{u, w_2} A_{w_2, v}\bigr)^2 \;<\; 0
+\]
+strictly inside the ordered integral domain $R$ (since $\epsilon^2 = 1$ and $A_{u,w_2} A_{w_2, v} \neq 0$). Now take the product of $\Pi(F_{i,j})$ over all $9$ faces $(i, j) \in (\ZZ/3\ZZ)^2$. On the one hand, the product of $9$ strictly negative elements of $R$ is strictly negative. On the other hand, every edge $e$ of $C_3 \square C_3$ lies in the boundary of exactly two adjacent faces with opposite orientations: it contributes $A_{x,y} A_{y,x} = \epsilon A_{x,y}^2$ to the product. Because $C_3 \square C_3$ has $18$ edges (an even number!), we obtain
+\[
+  \prod_{(i,j) \in (\ZZ/3\ZZ)^2} \Pi(F_{i,j})
+  \;=\; \epsilon^{18} \prod_{e \in E(C_3 \square C_3)} A_e^2
+  \;=\; \prod_{e \in E(C_3 \square C_3)} A_e^2 \;>\; 0,
+\]
+a contradiction in $R$. Thus $A^\top A$ cannot be a scalar multiple of $I_{q^n}$ for either symmetric ($\epsilon = +1$) or skew-symmetric ($\epsilon = -1$) nowhere-zero weights. (The identical parity contradiction holds on any odd-by-odd torus $C_{2a+1}\square C_{2b+1}$, which has an odd number $(2a+1)(2b+1)$ of faces and an even number $2(2a+1)(2b+1)$ of edges.)
+
+For the $\FF_2$-cellular cohomology classification of $\{\pm 1\}$-signings on $T^2 = C_3 \square C_3$, identify a signing with a $1$-cochain $\sigma \in C^1(T^2; \FF_2)$ ($|C^1| = 2^{18}$). Gauge switching by vertex signs $\gamma \in C^0(T^2; \FF_2)$ shifts $\sigma \mapsto \sigma + \delta_0 \gamma$; since $T^2$ is connected on $9$ vertices, $\ker \delta_0 = \{0, \mathbf{1}\}$ has size $2$, so the coboundary space $B^1 = \im \delta_0$ has size $2^{9 - 1} = 2^8$. The quotient space of gauge equivalence classes therefore has exact cardinality $|C^1 / B^1| = 2^{18 - 8} = 2^{10} = 1{,}024$. Under the face-product coboundary map $\delta_1 : C^1 / B^1 \to C^2(T^2; \FF_2) \cong \FF_2^9$, the kernel is the first cohomology group $H^1(T^2; \FF_2) \cong \FF_2^2$ of size $4$ (corresponding to the $4$ independent sign holonomies along the two fundamental loops of the torus), while the image $\im \delta_1$ has dimension $10 - 2 = 8$ and lies inside the even-weight hyperplane $\{\tau \in \FF_2^9 : \sum_{F=1}^9 \tau_F = 0\}$ by~\eqref{eq:odd-torus-obstruction} (hence equals that hyperplane, because $\mathbf{1}_9 \in C^2$ generates $H^2(T^2; \FF_2) \cong \FF_2$). Consequently, every even-weight pattern of $2k$ negative faces appears with exact multiplicity $4\binom{9}{2k}$ across the $1{,}024$ gauge classes:
+\[
+  4\binom{9}{0} = 4, \quad
+  4\binom{9}{2} = 144, \quad
+  4\binom{9}{4} = 504, \quad
+  4\binom{9}{6} = 336, \quad
+  4\binom{9}{8} = 36,
+\]
+summing to $4 + 144 + 504 + 336 + 36 = 1{,}024$, while every odd negative-face count (including $9$) has multiplicity $0$.
+
+\emph{Part~(iii).} The adjacency matrix of $H(n, q)$ is the $n$-fold Cartesian sum $A_{H(n,q)} = \sum_{r=1}^n I_q^{\otimes (r-1)} \otimes (J_q - I_q) \otimes I_q^{\otimes (n-r)}$. Hence $H(n, q)$ is $d$-regular with $d = n(q - 1)$, and
+\[
+  A_{H(n, q)} + n I_{q^n} \;=\; \sum_{r=1}^n I_q^{\otimes (r-1)} \otimes J_q \otimes I_q^{\otimes (n-r)} \;\succeq\; 0
+\]
+purely over $\ZZ$ (as a sum of rank-$1$ positive semidefinite Kronecker blocks). Applying Theorem~\ref{thm:cvetkovic-hoffman}(ii) with $s = -n$ yields $(n(q-1) + n)|I| \le n q^n$, i.e., $|I| \le q^{n-1}$, attained with equality by the affine hyperplane $\{(x_1, \dots, x_n) \in (\ZZ/q\ZZ)^n : \sum_{r=1}^n x_r \equiv 0 \pmod q\}$.
+
+Finally, allowing zero entries on intra-part clique edges passes to a spanning balanced bipartite subgraph of $H(n, q)$, destroying all embedded $C_3 \square C_3$ odd tori. When $q = 2m$ admits a Hadamard matrix $H_m$, the complete bipartite graph $K_{m,m} \subset K_{2m}$ carries an orthogonal signing with $A^2 = m I_{2m}$, so Theorem~\ref{thm:clifford-powers}(iii) applied to $K_{m,m}^{\square n} \subset H(n, 2m)$ yields $\Delta(H(n, 2m)[S]) \ge \Delta(K_{m,m}^{\square n}[S]) \ge \lceil\sqrt{mn}\rceil$ for every $|S| > \frac{1}{2}(2m)^n$. Likewise, when $q = 2(r + 1)$ for an odd prime power $r$, the Paley conference crown $\Cr_{r+1} \subset K_{2(r+1)}$ carries an orthogonal signing with $A^2 = r I_{2(r+1)}$, so $\Cr_{r+1}^{\square n} \subset H(n, 2(r+1))$ yields $\Delta(H(n, 2(r+1))[S]) \ge \lceil\sqrt{rn}\rceil$ for every $|S| > \frac{1}{2}(2(r+1))^n$.
+\end{proof}
+
+Table~\ref{tab:hamming-obstructions} summarizes the four obstructions to orthogonal signings on $K_q$ and $H(n, q)$, and Figure~\ref{fig:odd-torus} displays the embedded discrete odd torus $C_3 \square C_3$ together with the exact negative-face distribution across all $1{,}024$ gauge classes (independently verified by exhaustive enumeration over a spanning-tree gauge fixing of the $18 - 8 = 10$ free edges).
+
+\begin{table}[htbp]
+\centering
+\caption{Classification of algebraic and homological obstructions to orthogonal $\{\pm 1\}$-signings $A^2 = c I$ on base cliques $K_q$ and Hamming graphs $H(n, q)$ ($n \ge 2$, $q \ge 3$).}
+\label{tab:hamming-obstructions}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Layer & Graph / Regime & Exact Mechanism & Representative Blocked Instances \\
+\midrule
+1 & $K_q$, $q \ge 3$ odd & Off-diagonal parity $(A^2)_{ij} \equiv 1 \pmod 2$ & $K_3, K_5, K_7, K_9, \dots$ \\
+2 & $K_q$, $q \equiv 0 \pmod 4$ & Symmetry equation $4a = q - 4 - 2s$ & $K_4, K_8, K_{12}, K_{16}, \dots$ \\
+3 & $K_q$, $q \equiv 2 \pmod 4$, $q-1 \neq x^2+y^2$ & Witt cancellation / Belevitch two-square & $K_{22}, K_{34}, K_{58}, K_{70}, \dots$ \\
+4 & $H(n, q)$, all $n \ge 2$, $q \ge 3$ & Odd torus $C_3 \square C_3$: $\prod_{F=1}^9 \sgn(F) = +1 \neq (-1)^9$ & All $H(n,q)$ incl.\ $q = 6, 10, 14, 18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}
+  % Left panel: C_3 x C_3 discrete torus
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (2.1, 4.7) {(a) Discrete Odd Torus $C_3 \square C_3 \hookrightarrow H(n, q)$};
+    \foreach \x in {0, 1, 2}{
+      \foreach \y in {0, 1, 2}{
+        \fill[NavyTint] (\x*1.4, \y*1.3) rectangle (\x*1.4+1.4, \y*1.3+1.3);
+        \draw[NavyDark, line width=0.75pt] (\x*1.4, \y*1.3) rectangle (\x*1.4+1.4, \y*1.3+1.3);
+        \node[font=\scriptsize, color=SlateText] at (\x*1.4+0.7, \y*1.3+0.65) {$-1$?};
+      }
+    }
+    \foreach \x in {0, 1, 2, 3}{
+      \foreach \y in {0, 1, 2, 3}{
+        \pgfmathtruncatemacro{\xx}{mod(\x,3)}
+        \pgfmathtruncatemacro{\yy}{mod(\y,3)}
+        \node[circle, draw=NavyDark, fill=white, inner sep=1.2pt, font=\tiny] at (\x*1.4, \y*1.3) {\xx,\yy};
+      }
+    }
+    \node[font=\scriptsize, text=SlateText, align=center] at (2.1, -0.78)
+      {$9$ square faces, each of $18$ edges in $2$ faces:\\ $\prod_{F=1}^9 \sgn(F) = +1 \neq (-1)^9 = -1$};
+  \end{scope}
+
+  % Right panel: Gauge-class histogram
+  \begin{scope}[xshift=6.8cm, yshift=0.35cm]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.2, 4.35) {(b) Exhaustive $C_3 \square C_3$ Gauge Classes ($2^{10} = 1{,}024$)};
+    \draw[->, thick, color=SlateText] (0, 0) -- (6.6, 0) node[right, font=\tiny] {Negative faces};
+    \draw[->, thick, color=SlateText] (0, 0) -- (0, 3.8) node[above, font=\tiny] {Classes};
+
+    % Bars: k -> count (scale: 504 -> 3.30 cm)
+    \foreach \idx/\k/\cnt/\h in {0/0/4/0.08, 1/2/144/0.94, 2/4/504/3.30, 3/6/336/2.20, 4/8/36/0.24, 5/9/0/0.00}{
+      \pgfmathsetmacro{\xx}{0.45 + \idx*1.0}
+      \ifnum\cnt>0
+        \fill[NavyDark!72!white] (\xx-0.28, 0) rectangle (\xx+0.28, \h);
+        \draw[NavyDark, line width=0.5pt] (\xx-0.28, 0) rectangle (\xx+0.28, \h);
+        \node[font=\tiny, color=NavyDark, above=1.5pt] at (\xx, \h) {\cnt};
+      \else
+        \draw[NavyDark, line width=1.1pt] (\xx-0.25, 0.04) -- (\xx+0.25, 0.04);
+        \node[font=\tiny, color=SlateText, above=2pt] at (\xx, 0.06) {$0$ (impossible)};
+      \fi
+      \node[font=\tiny, color=SlateText, below=2pt] at (\xx, 0) {\k};
+    }
+    \node[font=\tiny, color=SlateText, align=left, draw=NavyBorder, fill=white, rounded corners=1.2pt, inner sep=3pt] at (5.05, 3.05)
+      {All odd counts vanish:\\ $1, 3, 5, 7, 9 \mapsto 0$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Odd-cycle $C_3 \square C_3$ parity obstruction on $H(n, q)$ ($n \ge 2$, $q \ge 3$, Theorem~\ref{thm:hamming-obstructions}(ii)): (a)~the $9$-face discrete torus $C_3 \square C_3 \hookrightarrow H(n,q)$ forces $\prod_{F=1}^9 \sgn(F) = +1$; (b)~exhaustive enumeration of all $1{,}024$ gauge equivalence classes confirms that the count of negative faces is always even ($4\binom{9}{2k}$) and vanishes identically at $9$.}
+\label{fig:odd-torus}
+\end{figure}
+
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND VERIFICATION NOTE
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open}
+
+Two natural questions arise directly from Theorems~\ref{thm:seidel-ceiling} and~\ref{thm:hamming-obstructions}.
+
+\begin{problem}[Induced Maximum Degree in $H(n, q)$]
+By Theorem~\ref{thm:hamming-obstructions}(iii), the largest independent set of $H(n, q)$ has cardinality $q^{n-1}$, whereas Theorem~\ref{thm:hamming-obstructions}(ii) excludes every nowhere-zero orthogonal signing of $H(n, q)$ for $n \ge 2$ and $q \ge 3$. For odd $q \ge 3$ (and even $q$ not admitting a spanning Hadamard or conference-crown subgraph), determine the optimal growth rate of
+\[
+  f_q(n) \;:=\; \min\bigl\{\Delta(H(n, q)[S]) : S \subseteq \{0, \dots, q-1\}^n,\; |S| = q^{n-1} + 1\bigr\},
+\]
+as well as the half-density threshold $|S| > \frac{1}{2} q^n$ when $q$ is odd.
+\end{problem}
+
+\begin{problem}[Non-Orthogonal Rayleigh Signings and Weighted Interlacing]
+Theorem~\ref{thm:signed-interlacing}(ii) requires only a Rayleigh floor $(Ex)^\top A(Ex) \ge \lambda \|Ex\|_2^2$ on a $K$-dimensional subspace, not the full orthogonality identity $A^2 = c I$ (indeed, $\Inc(\PG(2, q))^{\square n}$ already succeeds with $A^2 \neq cI$). Can non-orthogonal signings over $\ZZ[\sqrt{D}]$—or Hermitian signings over cyclotomic integer rings $\ZZ[\zeta_q]$ generalizing Alon and Zheng's unitary signings~\cite{AlonZheng2020}—circumvent the real-domain $C_3 \square C_3$ parity obstruction on $H(n, q)$ and produce sharp $\Omega(\sqrt{qn})$ induced-degree lower bounds above the Hoffman threshold $q^{n-1}$?
+\end{problem}
+
+\paragraph{Verification and Formalization Note.}
+All proofs in Sections~\ref{sec:ordered-rings}--\ref{sec:hamming} are complete and self-contained. The algebraic core—specifically the Dedekind--Estermann ordered-domain axioms on $\ZZ[\sqrt{D}]$, fraction-free Gaussian kernel extraction, ordered-domain signed interlacing, Cvetkovi\'c inertia, the bipartite Clifford Cartesian-power theorem, and the constructive proof of Huang's theorem—has also been formalized in standalone Lean~4 code constructed directly over integer arithmetic without external mathematical libraries. In addition, the worked $Q_3$ eigenvector over $\ZZ[\sqrt{3}]$, the ten balanced parity-twisted tribes histograms of Table~\ref{tab:cfgs-table}, all seventeen Clifford power and mixed-lift identities of Table~\ref{tab:clifford-17}, the exact rational rank $\rk_{\QQ}(A + 5 I_{27}) = 21$ on $\GQ(2, 4)$, the Fano-plane $3$-sparse Seidel witness, and the exhaustive $2^{10} = 1{,}024$ gauge-class enumeration on $C_3 \square C_3$ were independently checked using exact arbitrary-precision integer and rational arithmetic.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+{\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.6pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AlonZheng2020}
+N.~Alon and K.~Zheng,
+\newblock \emph{Unitary signings and induced subgraphs of Cayley graphs of $\ZZ_2^n$},
+\newblock Adv.\ Comb.\ 2020:11, 12~pp.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\newblock \emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+\newblock Math.\ Comp.\ \textbf{22} (1968), 565--578.
+
+\bibitem{Belevitch1950}
+V.~Belevitch,
+\newblock \emph{Theory of $2n$-terminal networks with applications to conference telephony},
+\newblock Electr.\ Commun.\ \textbf{27} (1950), no.~3, 231--244.
+
+\bibitem{Belevitch1968}
+V.~Belevitch,
+\newblock \emph{Conference networks and Hadamard matrices},
+\newblock Ann.\ Soc.\ Sci.\ Bruxelles \textbf{82} (1968), 13--32.
+
+\bibitem{BuhrmanDeWolf2002}
+H.~Buhrman and R.~de~Wolf,
+\newblock \emph{Complexity measures and decision tree complexity: a survey},
+\newblock Theoret.\ Comput.\ Sci.\ \textbf{288} (2002), no.~1, 21--43.
+
+\bibitem{CFGS1988}
+F.~R.~K.~Chung, Z.~F\"uredi, R.~L.~Graham, and P.~Seymour,
+\newblock \emph{On induced subgraphs of the cube},
+\newblock J.\ Combin.\ Theory Ser.\ A \textbf{49} (1988), no.~1, 180--187.
+
+\bibitem{Cvetkovic1971}
+D.~M.~Cvetkovi\'c,
+\newblock \emph{Graphs and their spectra},
+\newblock Univ.\ Beograd.\ Publ.\ Elektrotehn.\ Fak.\ Ser.\ Mat.\ Fiz.\ \textbf{354--356} (1971), 1--50.
+
+\bibitem{Delsarte1973}
+P.~Delsarte,
+\newblock \emph{An algebraic approach to the association schemes of coding theory},
+\newblock Philips Res.\ Rep.\ Suppl.\ \textbf{10} (1973), vi+97~pp.
+
+\bibitem{Estermann1975}
+T.~Estermann,
+\newblock \emph{The irrationality of $\sqrt{2}$},
+\newblock Math.\ Gaz.\ \textbf{59} (1975), no.~408, 110.
+
+\bibitem{GotsmanLinial1992}
+C.~Gotsman and N.~Linial,
+\newblock \emph{The equivalence of two problems on the cube},
+\newblock J.\ Combin.\ Theory Ser.\ A \textbf{61} (1992), no.~1, 142--146.
+
+\bibitem{Haemers1995}
+W.~H.~Haemers,
+\newblock \emph{Interlacing eigenvalues and graphs},
+\newblock Linear Algebra Appl.\ \textbf{226--228} (1995), 593--616.
+
+\bibitem{Hoffman1970}
+A.~J.~Hoffman,
+\newblock \emph{On eigenvalues and colorings of graphs},
+\newblock in: \emph{Graph Theory and Its Applications} (B.~Harris, ed.),
+\newblock Academic Press, New York, 1970, pp.~79--91.
+
+\bibitem{Huang2019}
+H.~Huang,
+\newblock \emph{Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture},
+\newblock Ann.\ of Math.\ (2) \textbf{190} (2019), no.~3, 949--955.
+
+\bibitem{Midrijanis2004}
+G.~Midrij\=anis,
+\newblock \emph{Exact quantum query complexity for total Boolean functions},
+\newblock Preprint, arXiv:quant-ph/0403168, 2004.
+
+\bibitem{NisanSzegedy1994}
+N.~Nisan and M.~Szegedy,
+\newblock \emph{On the degree of Boolean functions as real polynomials},
+\newblock Comput.\ Complexity \textbf{4} (1994), no.~4, 301--313.
+
+\bibitem{ODonnell2014}
+R.~O'Donnell,
+\newblock \emph{Analysis of Boolean Functions},
+\newblock Cambridge University Press, Cambridge, 2014.
+
+\bibitem{Paley1933}
+R.~E.~A.~C.~Paley,
+\newblock \emph{On orthogonal matrices},
+\newblock J.\ Math.\ Phys.\ \textbf{12} (1933), 311--320.
+
+\bibitem{PayneThas1984}
+S.~E.~Payne and J.~A.~Thas,
+\newblock \emph{Finite Generalized Quadrangles},
+\newblock Research Notes in Mathematics, vol.~110, Pitman, Boston, 1984 (2nd ed., EMS, 2009).
+
+\bibitem{vanLintSeidel1966}
+J.~H.~van~Lint and J.~J.~Seidel,
+\newblock \emph{Equilateral point sets in elliptic geometry},
+\newblock Indag.\ Math.\ \textbf{28} (1966), no.~3, 335--348.
+
+\bibitem{Witt1937}
+E.~Witt,
+\newblock \emph{Theorie der quadratischen Formen in beliebigen K\"orpern},
+\newblock J.\ Reine Angew.\ Math.\ \textbf{176} (1937), 31--44.
+
+\bibitem{Zaslavsky1982}
+T.~Zaslavsky,
+\newblock \emph{Signed graphs},
+\newblock Discrete Appl.\ Math.\ \textbf{4} (1982), no.~1, 47--74.
+
+\end{thebibliography}
+}
+
+\end{document}

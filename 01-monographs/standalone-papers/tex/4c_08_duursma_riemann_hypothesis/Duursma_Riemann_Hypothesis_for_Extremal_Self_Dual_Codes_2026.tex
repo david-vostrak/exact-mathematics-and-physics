@@ -1,0 +1,1497 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.95cm, right=1.95cm, top=1.95cm, bottom=1.95cm, headheight=23pt, headsep=12pt]{geometry}
+
+% --- Core Math ---
+\usepackage{amsmath, amsthm}
+
+% --- Typography (XeTeX / Tectonic compatible) ---
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    Scale          = 0.91,
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.83,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.80,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}[Scale=0.91]
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.85]{helvet}
+  \usepackage[scaled=0.82]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{1.00}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.08em}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[2]
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6.5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6.5pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1.5pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 1.5pt minus 1pt}%
+}
+
+% --- Float, Table, Graphics, and Header Discipline ---
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=3.5pt, itemsep=1.5pt, parsep=0pt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+% --- Restrained Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F2F5F9}
+\definecolor{NavyBorder}{HTML}{C2D1E2}
+\definecolor{SlateText}{HTML}{4A5968}
+\definecolor{SlateRule}{HTML}{B8C4D0}
+\definecolor{GoldAccent}{HTML}{8C6D2E}
+\definecolor{CrimsonDark}{HTML}{8A2424}
+\definecolor{TealDark}{HTML}{1A5B56}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true,
+  pdftitle={Duursma's Riemann Hypothesis for All Extremal Type II and Type III Self-Dual Codes},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Duursma Zeta Polynomial, Riemann Hypothesis for Self-Dual Codes, Gleason Invariant Rings, Formal Power Series Lagrange Inversion, Sturm Root Counting}
+}
+
+% --- Section Headings & Captions ---
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.05em}{0.36em}
+\titlespacing*{\subsection}{0pt}{0.78em}{0.26em}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{SlateText} Duursma's Riemann Hypothesis for Extremal Type~II and Type~III Codes}
+\fancyhead[R]{\small\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Theorem Environments (Standard AMS) ---
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% --- Mathematical Macros ---
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\Pos}{\operatorname{Pos}}
+\newcommand{\Osc}{\operatorname{Osc}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\rem}{\operatorname{rem}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\cont}{\operatorname{cont}}
+\newcommand{\prim}{\operatorname{pp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyDark} Duursma's Riemann Hypothesis for All Non-Negative\\[0.22em]
+  Extremal Type~II and Type~III Self-Dual Weight Enumerators\par}
+  \vspace{1.05em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.35em}
+  {\small\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.6em}
+
+\begin{quote}\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+Duursma's Open Problem~4.2 (1999, 2001) asks whether every extremal self-dual weight enumerator satisfies the analogue of the Riemann Hypothesis, namely that all zeros of its zeta polynomial $P_W(T)$ lie on the critical circle $|\rho| = q^{-1/2}$. We resolve this question unconditionally for every non-negative extremal weight enumerator in the ternary Type~III family ($q = 3$, $4 \mid n$) and the binary Type~II family ($q = 2$, $8 \mid n$), using exact integer algebra over $\ZZ[[t]]$ and $\ZZ[x]$ together with Sturm's algebraic root-counting theorem over arbitrary real-closed fields.
+
+For Type~III ($n = 12\mu + 4r$, $d_{\min} = 3\mu + 3$), we eliminate complex contour integration via formal power series Lagrange inversion in $\ZZ[[t]]$, a cleared-denominator partial-fraction identity derived from $(1+8t)+8(1-t)=9$, and a natural-number step-ratio induction ($6{,}400$) for all $\mu \ge 65$. Combined with exact integer evaluation on the finite window $38 \le \mu \le 64$, this proves that every extremal Type~III enumerator of length $n > 452$ has a strictly negative coefficient at $A_{12\mu+3r}$ ($\mu$ even) or $A_{12\mu+3r-3}$ ($\mu$ odd)---correcting Miezaki's assignment of the failing weight on $n \equiv 20 \pmod{24}$---and restricts non-negative lengths to an exact $65$-element set $\cL_{\mathrm{III}}$ ($g \le 113$). Via the integer $3$-Chebyshev projection $R_n(3T + T^{-1}) = D\,T^{-g}P_n(T) \in \ZZ[x]$, exact primitive Sturm chains and $2{,}694$ rational sign-alternation endpoints verify that all $2g$ roots of $P_n(T)$ are simple and satisfy $\rho\bar{\rho} = 3^{-1}$ for every $n \in \cL_{\mathrm{III}}$.
+
+For Type~II ($n = 24\mu + 8r$, $d_{\min} = 4\mu + 4$), the same formal power series inversion expresses $A_{4\mu+8}(24\mu+8r) = \binom{5\mu+3}{\mu} P_r(\mu)/Q_r(\mu)$ as an exact rational function of $\mu$ whose shifted integer numerators $-P_r(\mu_0 + u)$ have exclusively positive coefficients at $\mu_0 = 154, 159, 164$, establishing sharp non-existence cutoffs $n \ge 3{,}696$, $3{,}824$, and $3{,}952$ without contour asymptotics. On the remaining $476$ non-negative lengths ($n \le 3{,}928$, $g \le 1{,}309$), where cosine-basis coefficients span more than $334$ decimal orders of magnitude, Horner Gleason assembly, closed-form binomial extraction of $P_n(T)$, and homogeneous dyadic Chebyshev Clenshaw evaluation verify $g$ strict rational sign changes inside $(-2\sqrt{2}, 2\sqrt{2})$ in exact arbitrary-precision integer arithmetic, proving that all $2g$ roots are simple and lie on $\rho\bar{\rho} = 2^{-1}$.
+
+\medskip
+\noindent\textbf{\color{NavyDark}MSC 2020:}\; Primary 94B05, 11M41; Secondary 05A15, 11T71, 12D10, 13A50.\\
+\noindent\textbf{\color{NavyDark}Keywords:}\; Duursma zeta polynomial, Riemann hypothesis for codes, extremal self-dual codes, Gleason invariant rings, formal power series Lagrange inversion, $q$-Chebyshev projection, Sturm sequence, real-closed fields.
+\end{quote}
+
+\vspace{0.4em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Statement of Main Results}
+\label{sec:intro}
+
+\subsection{Duursma's Open Problem~4.2 and Background}
+\label{subsec:background}
+
+In 1999 and 2001, Iwan Duursma~\cite{Duursma1999,Duursma2001a,Duursma2001b} associated to every formal weight enumerator $W(x, y) = x^n + \sum_{w=d_{\min}}^n A_w x^{n-w} y^w$ of a linear code over $\FF_q$ with minimum distance $d_{\min}$ and dual minimum distance $d_{\min}^\perp$ a univariate \emph{zeta polynomial} $P_W(T) \in \QQ[T]$ of degree $n + 2 - d_{\min} - d_{\min}^\perp$, defined uniquely by the generating-series identity
+\begin{equation}
+\label{eq:intro-duursma-def}
+\bigl[T^{n - d_{\min}}\bigr]\,\frac{P_W(T)}{(1 - T)(1 - qT)}\bigl(y(1 - T) + xT\bigr)^n
+\;=\; \frac{W(x, y) - x^n}{q - 1}.
+\end{equation}
+When $W$ is formally self-dual ($W(x, y) = q^{-n/2} W(x + (q-1)y, x - y)$), the MacWilliams identity forces $d_{\min}^\perp = d_{\min}$, so $\deg P_W = 2g$ is even with $g = (n + 2 - 2d_{\min})/2$, and $P_W(T)$ obeys the Weil-type functional equation
+\begin{equation}
+\label{eq:intro-functional-eq}
+P_W(T) \;=\; q^g T^{2g} P_W\!\left(\frac{1}{qT}\right).
+\end{equation}
+By analogy with the zeta function of a smooth projective curve of genus $g$ over $\FF_q$, Duursma~\cite{Duursma2001b} defined $W$ to satisfy the \emph{Riemann Hypothesis} if every root $\rho$ of $P_W(T)$ lies on the critical circle $|\rho| = q^{-1/2}$.
+
+For divisible self-dual codes over $\FF_q$ ($q \in \{2, 3, 4\}$), Gleason's theorem~\cite{Gleason1971,MacWilliamsSloane1977} shows that $W(x, y)$ belongs to a two-generator invariant ring, which determines a unique \emph{Gleason-extremal} formal weight enumerator $W_n^{\mathrm{ext}}(x, y)$ attaining the Mallows--Sloane upper bound on $d_{\min}$~\cite{MallowsSloane1973}. Duursma~\cite{Duursma2003} proved using ultraspherical polynomials that every extremal Type~IV weight enumerator ($q = 4$, $2 \mid n$) satisfies the Riemann Hypothesis, and posed the general question as Open Problem~4.2 in~\cite{Duursma2001b} (see also~\cite[Ch.~4]{JoynerKim2011}):
+\begin{quote}
+\emph{Prove or disprove that all extremal weight enumerators satisfy the Riemann hypothesis.}
+\end{quote}
+
+Prior literature resolved only low-genus instances and constructed counterexamples outside the classical code families. Nishimura~\cite{Nishimura2008} settled all self-dual weight enumerators of genus $g \le 2$, and Chinen and Imamura~\cite{ChinenImamura2021} analyzed genera $g = 3$ and $g = 4$. In the opposite direction, Chinen~\cite{Chinen2005,Chinen2008,Chinen2017a,Chinen2017b} constructed formal divisible invariant polynomials---not arising from classical Type~II or Type~III codes---whose zeta polynomials possess zeros off the critical circle. For the classical binary Type~II ($q = 2$, $8 \mid n$, $d_{\min} = 4\lfloor n/24\rfloor + 4$) and ternary Type~III ($q = 3$, $4 \mid n$, $d_{\min} = 3\lfloor n/12\rfloor + 3$) families, however, two complementary obstacles stood in the way of a complete, unconditional proof across all non-negative (physically admissible) lengths:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Non-negativity cutoffs via complex asymptotics.} Mallows, Odlyzko, and Sloane~\cite{MOS1975} proved via complex contour integration and saddle-point estimates that extremal Type~II and Type~III weight enumerators eventually acquire negative coefficients, and Zhang~\cite{Zhang1999} established explicit finite cutoffs ($n \ge 3{,}696/3{,}824/3{,}952$ for Type~II; $n \ge 72/96/\dots$ and asymptotic bounds for Type~III). Building on Zhang's bound and computation up to $n = 944$, Miezaki~\cite{Miezaki2012} identified the $65$ non-negative Type~III lengths ($n \le 452$) and $476$ non-negative Type~II lengths ($n \le 3{,}928$). Yet both~\cite{MOS1975} and~\cite{Zhang1999} rely on analytic estimates on contour integrals, and Miezaki's summary~\cite[Rem.~2.1]{Miezaki2012} misassigned the failing weight index for $n \equiv 20 \pmod{24}$ to the top degree rather than the next-to-top degree.
+  \item \emph{Extreme numerical ill-conditioning at high genus.} At the largest non-negative Type~II length $n = 3{,}928$, the zeta polynomial has degree $2g = 2{,}618$ ($g = 1{,}309$), and the primitive integer coefficients $\tilde{p}_m$ reach $1{,}389$ decimal digits while the trigonometric cosine-basis coefficients span more than $334$ decimal orders of magnitude. Standard IEEE~754 double precision and even $250$-digit software floating point suffer catastrophic cancellation when evaluating $P_n(T)$ or isolating its roots on $|\rho| = 2^{-1/2}$.
+\end{enumerate}
+
+The purpose of this paper is to overcome both obstacles simultaneously using purely elementary, exact integer algebra in $\ZZ[[t]]$ and $\ZZ[x]$, resolving Duursma's Open Problem~4.2 unconditionally for every non-negative extremal weight enumerator of Types~III and~II.
+
+\subsection{Main Theorems}
+\label{subsec:main-results}
+
+Recall that a Gleason-extremal weight enumerator $W_n^{\mathrm{ext}}(x, y) = \sum_{w=0}^n A_w x^{n-w} y^w$ is called \emph{non-negative} (or \emph{physically admissible}) if $A_w \ge 0$ for all $0 \le w \le n$. Non-negativity is a necessary condition for an actual extremal self-dual code of length $n$ to exist (though not sufficient: for instance, no actual extremal Type~III code exists at $n = 72, 96, 120$ or $n \ge 144$~\cite{Rains1998,NRS2006}).
+
+\begin{maintheorem}[All-$n$ Type~III Non-Negativity Cutoff and Duursma's Riemann Hypothesis]
+\label{mthm:A}
+Let $W_n^{\mathrm{ext},\mathrm{III}}(x, y) = \sum_{w=0}^n A_w x^{n-w} y^w$ be the unique Gleason-extremal ternary Type~III weight enumerator of length $n = 12\mu + 4r$ ($\mu = \lfloor n/12\rfloor \ge 0$, $r \in \{0, 1, 2\}$) and minimum distance $d_{\min} = 3\mu + 3$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Unconditional all-$n$ cutoff (Theorem~\ref{thm:type3-cutoff}):} For every $n > 452$ with $4 \mid n$, $W_n^{\mathrm{ext},\mathrm{III}}$ has a strictly negative coefficient:
+  \[
+    A_{12\mu + 3r} < 0 \quad (\mu \text{ even}), \qquad\qquad A_{12\mu + 3r - 3} < 0 \quad (\mu \text{ odd}).
+  \]
+  In particular, every inadmissible length with $n \equiv 20 \pmod{24}$ (where $\mu$ is odd and $r = 2$, starting at $n = 476$) fails at the next-to-top weight $12\mu + 3 = n - 5$ rather than the top weight $12\mu + 6 = n - 2$ (correcting~\cite[Rem.~2.1]{Miezaki2012}). Among the $113$ multiples of $4$ in $4 \le n \le 452$, exactly $48$ fail at the same parity-indexed coefficient (starting at $n = 72$, $A_{72} < 0$), leaving the exact $65$-element set $\cL_{\mathrm{III}}$ of non-negative lengths ($n_{\max} = 452$, $d_{\min} = 114$, $g_{\max} = 113$).
+  \item \emph{Duursma's Riemann Hypothesis for all Type~III lengths in $\cL_{\mathrm{III}}$ (Theorem~\ref{thm:type3-rh}):} Over every real-closed field $F$ (in particular $\RR_{\mathrm{alg}}$ and $\RR$) with algebraic closure $F(i)$, for every $n \in \cL_{\mathrm{III}}$ all $2g = n + 2 - 2d_{\min}$ roots $\rho \in F(i)$ of the zeta polynomial $P_n(T)$ are simple and lie on the critical circle $\rho\bar{\rho} = 3^{-1}$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Sharp Type~II Polynomial Cutoff and Exact-Integer Verification of Duursma's RH]
+\label{mthm:B}
+For every length $n = 24\mu + 8r$ ($\mu = \lfloor n/24\rfloor \ge 0$, $r \in \{0, 1, 2\}$), let $W_n^{\mathrm{ext},\mathrm{II}}(x, y) = \sum_{w=0}^n A_w x^{n-w} y^w$ be the unique Gleason-extremal binary Type~II weight enumerator of minimum distance $d_{\min} = 4\mu + 4$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Sharp Lagrange--B\"urmann polynomial cutoff (Theorem~\ref{thm:type2-cutoff}):} For every $\mu \ge 1$ and $r \in \{0, 1, 2\}$, the next-to-minimum weight count obeys the exact rational-function identity
+  \[
+    A_{4\mu + 8}(24\mu + 8r) \;=\; \binom{5\mu + 3}{\mu}\,\frac{P_r(\mu)}{Q_r(\mu)},
+  \]
+  where $Q_r(\mu) \in \ZZ[\mu]$ factors into strictly positive linear factors for all $\mu \ge 1$, and the integer numerators $P_0, P_1, P_2 \in \ZZ[\mu]$ (of degrees $10, 8, 7$) satisfy $P_r(\mu_0 - 1) > 0$ and $-P_r(\mu_0 + u) \in \ZZ_{>0}[u]$ at $(\mu_0, r) \in \{(154, 0),\, (159, 1),\, (164, 2)\}$. Consequently, $A_{4\mu+8}(24\mu+8r) < 0$ for all $n \ge 3{,}696$ ($r = 0$), all $n \ge 3{,}824$ ($r = 1$), and all $n \ge 3{,}952$ ($r = 2$), with every threshold sharp in its congruence class modulo~$24$.
+  \item \emph{Complete admissibility classification and Duursma's RH (Theorem~\ref{thm:type2-rh}):} Among all $n \ge 8$ with $8 \mid n$, exactly $476$ lengths have exclusively non-negative coefficients ($8 \le n \le 3{,}928$, maximum genus $g = 1{,}309$), while $18$ lengths in $3{,}696 \le n \le 3{,}952$ and every $n > 3{,}952$ fail at $A_{4\mu+8} < 0$. For all $476$ non-negative lengths, exact arbitrary-precision integer evaluation of the homogeneous dyadic Chebyshev Clenshaw recurrence certifies $g$ strict rational sign changes of $R_n(x)$ inside $(-2\sqrt{2}, 2\sqrt{2})$. Over every real-closed field $F$, all $2g$ roots $\rho \in F(i)$ of $P_n(T)$ are simple and lie on $\rho\bar{\rho} = 2^{-1}$.
+\end{enumerate}
+\end{maintheorem}
+
+\subsection{Foundational Scope and Paper Organization}
+\label{subsec:scope}
+
+Every proof in this paper is elementary and finitary, operating strictly inside $\ZZ$, $\QQ$, the integer formal power series ring $\ZZ[[t]]$, and the polynomial ring $\ZZ[x]$, without invoking the Axiom of Choice, real completeness, complex contour integration, or the analytic Intermediate Value Theorem. In particular, root isolation on the critical circle is established over an arbitrary real-closed field $F$ (such as the real algebraic numbers $\RR_{\mathrm{alg}}$ or $\RR$) via the integer $q$-Chebyshev projection $x = qT + T^{-1}$, primitive Euclidean Sturm chains in $\ZZ[x]$, and the algebraic factorization of $F[x]$ into linear and positive-definite quadratic factors. In the Type~II verification (Section~\ref{sec:type2-verify}), floating-point cosine grids are used solely as an untrusted oracle to suggest candidate dyadic numerators $\nu_i$; strict interiority ($\nu_i^2 < 8 \cdot 2^{2B}$), strict ordering, and the $g$ sign alternations of $2^{Bg} R_n(\nu_i / 2^B)$ are certified exclusively in exact arbitrary-precision integer arithmetic.
+
+\begin{remark}[Scope boundary]
+\label{rem:scope}
+Theorems~\ref{mthm:A} and~\ref{mthm:B} settle Duursma's Open Problem~4.2 for every \emph{non-negative} extremal weight enumerator of Types~III and~II (and hence for every extremal Type~II or Type~III self-dual code that exists or could potentially exist). Virtual extremal weight enumerators that possess negative coefficients (the $48$ inadmissible Type~III lengths $\le 452$, all Type~III lengths $> 452$, and all inadmissible Type~II lengths) and extremal Type~I self-dual weight enumerators lie outside the finite-witness methods developed here; we return to these boundaries in Section~\ref{sec:open}.
+\end{remark}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:gleason-duursma} recalls Gleason's invariant rings for Types~III and~II and derives the closed-form binomial extraction formula for Duursma's zeta polynomial $P_n(T)$. Section~\ref{sec:lagrange} develops integer formal power series Lagrange inversion in $\ZZ[[t]]$ from the Euler Shift-Derivative Identity, proving a unified orthogonality lemma that simultaneously covers both Type~III and Type~II coefficient extractions. Section~\ref{sec:type3-cutoff} proves the cleared-denominator partial-fraction decomposition for $(1+8t)^{-a}(1-t)^{-b}$, executes the pure-$\NN$ $6{,}400$ step-ratio induction for $s \ge 64$, closes the transition window $38 \le \mu \le 64$, and establishes Theorem~\ref{mthm:A}(i). Section~\ref{sec:chebyshev-sturm} introduces the integer $q$-Chebyshev projection $R_n \in \ZZ[x]$, proves the algebraic critical-circle equivalence and primitive Sturm root-counting criterion over arbitrary real-closed fields, works out the extended Golay codes $[12,6,6]_3$ and $[24,12,8]_2$ together with the ternary quadratic-residue code $[24,12,9]_3$ in full arithmetic detail, and proves Theorem~\ref{mthm:A}(ii). Section~\ref{sec:type2-cutoff} proves the sharp Type~II Lagrange--B\"urmann rational-function identity and shifted polynomial positivity witnesses (Theorem~\ref{mthm:B}(i)). Section~\ref{sec:type2-verify} presents the high-genus conditioning analysis, exact Horner assembly, sparse binomial extraction, and homogeneous dyadic Clenshaw verification for all $476$ non-negative Type~II lengths (Theorem~\ref{mthm:B}(ii)). Section~\ref{sec:open} discusses virtual enumerators, open problems, and accompanying verification software.
+
+% ============================================================================
+% SECTION 2: GLEASON INVARIANT RINGS AND DUURSMA ZETA POLYNOMIALS
+% ============================================================================
+\section{Gleason Invariant Rings and Duursma Zeta Polynomials}
+\label{sec:gleason-duursma}
+
+\subsection{Extremal Self-Dual Weight Enumerators of Types~III and~II}
+\label{subsec:gleason}
+
+Let $q \in \{2, 3\}$ and let $C \subset \FF_q^n$ be a linear self-dual code ($C = C^\perp$, hence $\dim C = n/2$) with homogeneous Hamming weight enumerator
+\[
+  W_C(x, y) \;=\; \sum_{c \in C} x^{n - \mathrm{wt}(c)} y^{\mathrm{wt}(c)} \;=\; \sum_{w=0}^n A_w x^{n-w} y^w \in \ZZ[x, y].
+\]
+A binary self-dual code ($q = 2$) is called \emph{Type~II} (or doubly even) if every codeword weight is divisible by $4$, which forces $8 \mid n$. A ternary self-dual code ($q = 3$) is called \emph{Type~III} if every codeword weight is divisible by $3$, which forces $4 \mid n$. By Gleason's invariant-theory theorem~\cite{Gleason1971,MacWilliamsSloane1977,NRS2006}, the weight enumerator of every Type~III or Type~II self-dual code lies in a two-generator polynomial algebra:
+
+\begin{itemize}[leftmargin=1.5em, itemsep=0.35em]
+  \item \emph{Type~III ($q = 3$, $n = 4k = 12\mu + 4r$, $\mu = \lfloor n/12\rfloor$, $r \in \{0, 1, 2\}$):}
+  \begin{equation}
+  \label{eq:gleason-3}
+  W(x, y) \;=\; \sum_{j=0}^\mu c_j\,\psi_4(x, y)^{3\mu + r - 3j}\,\xi_{12}(x, y)^j,
+  \end{equation}
+  where $\psi_4(x, y) = x^4 + 8xy^3$ is the weight enumerator of the ternary tetracode $[4, 2, 3]_3$ and $\xi_{12}(x, y) = y^3(x^3 - y^3)^3$. Setting $x = 1$ and $t = y^3$ converts~\eqref{eq:gleason-3} into the univariate polynomial
+  \begin{equation}
+  \label{eq:gleason-3-uni}
+  W(t) \;=\; \sum_{j=0}^\mu c_j\,(1 + 8t)^{3\mu + r - 3j}\,t^j (1 - t)^{3j} \;\in\; \ZZ[t],
+  \end{equation}
+  whose coefficient $[t^i]W(t)$ equals the weight count $A_{3i}$. Note that $\psi_4(1, 1) = 9 = 3^2$ and $\xi_{12}(1, 1) = 0$, so the total codeword count satisfies $\sum_i A_{3i} = W(1) = c_0 \cdot 9^{3\mu+r} = c_0 \cdot 3^{n/2}$.
+
+  \item \emph{Type~II ($q = 2$, $n = 8k = 24\mu + 8r$, $\mu = \lfloor n/24\rfloor$, $r \in \{0, 1, 2\}$):}
+  \begin{equation}
+  \label{eq:gleason-2}
+  W(x, y) \;=\; \sum_{j=0}^\mu c_j\,W_{e_8}(x, y)^{3\mu + r - 3j}\,\Delta_{24}(x, y)^j,
+  \end{equation}
+  where $W_{e_8}(x, y) = x^8 + 14x^4y^4 + y^8$ is the weight enumerator of the extended Hamming code $[8, 4, 4]_2$ and $\Delta_{24}(x, y) = x^4 y^4 (x^4 - y^4)^4 = (W_{e_8}^3 - W_{\mathcal{G}_{24}})/42$. Setting $x = 1$ and $t = y^4$ yields
+  \begin{equation}
+  \label{eq:gleason-2-uni}
+  W(t) \;=\; \sum_{j=0}^\mu c_j\,(1 + 14t + t^2)^{3\mu + r - 3j}\,t^j (1 - t)^{4j} \;\in\; \ZZ[t],
+  \end{equation}
+  whose coefficient $[t^i]W(t)$ equals $A_{4i}$, with $W(1) = c_0 \cdot 16^{3\mu+r} = c_0 \cdot 2^{n/2}$.
+\end{itemize}
+
+Because the $j$-th basis polynomial in~\eqref{eq:gleason-3-uni} and~\eqref{eq:gleason-2-uni} begins with $t^j + O(t^{j+1})$, the $\mu + 1$ Gleason coefficients $(c_0, c_1, \dots, c_\mu) \in \ZZ^{\mu+1}$ are uniquely determined by the first $\mu + 1$ weight counts $(A_0, A_\delta, \dots, A_{\delta\mu})$, where $\delta = 3$ (Type~III) or $\delta = 4$ (Type~II). Imposing $A_0 = 1$ and $A_{\delta i} = 0$ for $1 \le i \le \mu$ defines the unique \emph{Gleason-extremal} weight enumerator $W_n^{\mathrm{ext}}$ of minimum distance $d_{\min} = \delta(\mu + 1)$ (Mallows--Sloane~\cite{MallowsSloane1973}). Because the triangular system has unit diagonal over $\ZZ$, every $c_j$ and every $A_w$ of $W_n^{\mathrm{ext}}$ is automatically an integer. Table~\ref{tab:family-comparison} summarizes the structural parameters of both families.
+
+\begin{table}[htbp]
+\centering
+\caption{Structural parameters of the extremal Type~III and Type~II self-dual weight enumerator families.}
+\label{tab:family-comparison}
+\renewcommand{\arraystretch}{1.18}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}L{3.5cm}L{5.1cm}L{5.2cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+Parameter & Type~III (Ternary, $q = 3$) & Type~II (Binary, $q = 2$) \\
+\midrule
+Length $n$ & $4 \mid n$, $n = 12\mu + 4r$ ($r \in \{0,1,2\}$) & $8 \mid n$, $n = 24\mu + 8r$ ($r \in \{0,1,2\}$) \\
+Divisibility $\delta$ & $\delta = 3$ ($t = y^3$) & $\delta = 4$ ($t = y^4$) \\
+Gleason generators & $\psi_4(t) = 1+8t$, $\xi_{12}(t) = t(1-t)^3$ & $W_{e_8}(t) = 1+14t+t^2$, $\Delta_{24}(t) = t(1-t)^4$ \\
+Extremal $d_{\min}$ & $3\mu + 3$ & $4\mu + 4$ \\
+Genus $g = \frac{n+2-2d_{\min}}{2}$ & $3\mu + 2r - 2$ & $8\mu + 4r - 3$ \\
+Failing weight & Top $12\mu{+}3r$ ($\mu$ even), subtop $12\mu{+}3r{-}3$ ($\mu$ odd) & Next-to-minimum $4\mu + 8$ (all $r$) \\
+Sharp cutoffs & $n > 452$ ($48$ inadmissible in $72 \le n \le 452$) & $n \ge 3{,}696/3{,}824/3{,}952$ ($r = 0,1,2$) \\
+Non-negative count & $|\cL_{\mathrm{III}}| = 65$ ($n_{\max} = 452$, $g_{\max} = 113$) & $476$ lengths ($n_{\max} = 3{,}928$, $g_{\max} = 1{,}309$) \\
+Critical interval & $(-2\sqrt{3}, 2\sqrt{3})$ ($x^2 < 12$) & $(-2\sqrt{2}, 2\sqrt{2})$ ($x^2 < 8$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Duursma's Zeta Polynomial and Closed-Form Binomial Extraction}
+\label{subsec:binomial-extraction}
+
+Let $W(x, y) = x^n + \sum_{w = d_{\min}}^n A_w x^{n-w} y^w \in \ZZ[x, y]$ be any formally self-dual weight enumerator over $\FF_q$ with minimum distance $d_{\min} \ge 2$ and genus $g := (n + 2 - 2d_{\min})/2 \ge 0$. In practice, expanding~\eqref{eq:intro-duursma-def} naively as a bivariate polynomial product requires $O(n^3)$ operations. We derive a direct closed-form binomial formula for the coefficients of $P_W(T)$ that is simultaneously transparent and computationally optimal.
+
+\begin{proposition}[Closed-Form Binomial Extraction and Weil Functional Equation]
+\label{prop:binomial-extraction}
+Let $W(x, y) = x^n + \sum_{w=d_{\min}}^n A_w x^{n-w} y^w$ be a formally self-dual weight enumerator over $\FF_q$ ($q \ge 2$) of length $n$, minimum distance $d_{\min} \ge 2$, and genus $g = (n + 2 - 2d_{\min})/2 \ge 0$. Set $q_{-2} = q_{-1} = 0$, and for every integer $m \ge 0$ define $(q_m)$ and $(p_m)$ by
+\begin{equation}
+\label{eq:qm-binom}
+q_m \;=\; \frac{1}{(q - 1)\binom{n}{d_{\min} + m}} \sum_{k=0}^m A_{d_{\min} + k}\,\binom{n - d_{\min} - k}{m - k},
+\qquad
+p_m \;=\; q_m - (q + 1) q_{m-1} + q q_{m-2}.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The polynomial $P_W(T) = \sum_{m=0}^{2g} p_m T^m \in \QQ[T]$ is the unique polynomial of degree at most $2g$ satisfying Duursma's defining identity~\eqref{eq:intro-duursma-def}, with $p_m = 0$ for all $m > 2g$ and $p_0 = A_{d_{\min}} / \bigl((q-1)\binom{n}{d_{\min}}\bigr)$.
+  \item $P_W(T)$ satisfies the $q$-palindromic Weil functional equation~\eqref{eq:intro-functional-eq}, i.e.,
+  \begin{equation}
+  \label{eq:palindromic-coeffs}
+  p_{2g - k} \;=\; q^{g - k} p_k \qquad (0 \le k \le 2g).
+  \end{equation}
+  In particular, the first $g + 1$ coefficients $p_0, \dots, p_g$ determine $P_W(T)$ completely, and when $g \ge 1$ the identity $p_{g+1} = q\,p_{g-1}$ provides an independent self-consistency check.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $x = 1$ in~\eqref{eq:intro-duursma-def} and write $Q(T) := P_W(T) / ((1-T)(1-qT)) = \sum_{m \ge 0} q_m T^m \in \QQ[[T]]$. Expanding $(y(1 - T) + T)^n$ by the binomial theorem in powers of $y$ gives
+\[
+  \bigl(y(1 - T) + T\bigr)^n \;=\; \sum_{w=0}^n \binom{n}{w} y^w (1 - T)^w T^{n - w}.
+\]
+Extracting the coefficient of $y^w T^{n - d_{\min}}$ on both sides of~\eqref{eq:intro-duursma-def} for any $w \ge d_{\min}$, and writing $w = d_{\min} + r$ ($0 \le r \le n - d_{\min}$), the power of $T$ coming from $T^{n-w}$ is $n - d_{\min} - r$, so we must extract $[T^r]\bigl(Q(T)(1 - T)^{d_{\min} + r}\bigr)$:
+\[
+  \binom{n}{d_{\min} + r}\,[T^r]\!\bigl(Q(T)(1 - T)^{d_{\min} + r}\bigr) \;=\; \frac{A_{d_{\min} + r}}{q - 1}.
+\]
+Define the normalized weight distribution $b_r := A_{d_{\min}+r} / \bigl((q-1)\binom{n}{d_{\min}+r}\bigr)$ for $0 \le r \le n - d_{\min}$. Expanding $(1 - T)^{d_{\min} + r}$ yields the lower-triangular linear system
+\begin{equation}
+\label{eq:pascal-forward}
+b_r \;=\; \sum_{j=0}^r (-1)^{r-j} \binom{d_{\min} + r}{r - j}\,q_j \qquad (0 \le r \le n - d_{\min}).
+\end{equation}
+To invert~\eqref{eq:pascal-forward} directly in exact arithmetic, substitute $b_k$ into the right-hand side of~\eqref{eq:qm-binom}. Using the binomial absorption identity
+\[
+  \frac{\binom{n - d_{\min} - k}{m - k}}{\binom{n}{d_{\min} + k}} \;=\; \frac{\binom{d_{\min} + m}{m - k}}{\binom{n}{d_{\min} + m}}
+\]
+(verified immediately by expanding both sides into factorials), the proposed formula for $q_m$ becomes
+\[
+  \sum_{k=0}^m \binom{d_{\min} + m}{m - k} b_k
+  \;=\; \sum_{j=0}^m q_j \sum_{k=j}^m (-1)^{k-j} \binom{d_{\min} + m}{m - k}\binom{d_{\min} + k}{k - j}.
+\]
+For any fixed $0 \le j \le m$, rewrite the inner product of binomial coefficients as
+\[
+  \binom{d_{\min} + m}{m - k}\binom{d_{\min} + k}{k - j}
+  \;=\; \binom{d_{\min} + m}{m - j}\binom{m - j}{k - j}.
+\]
+The inner sum is therefore $\binom{d_{\min}+m}{m-j}\sum_{k=j}^m (-1)^{k-j}\binom{m-j}{k-j} = \binom{d_{\min}+m}{m-j}\delta_{j,m} = \delta_{j,m}$. Hence~\eqref{eq:qm-binom} is the exact inverse of~\eqref{eq:pascal-forward}, and multiplying $Q(T) = \sum_{m \ge 0} q_m T^m$ by $(1 - T)(1 - qT) = 1 - (q + 1)T + q T^2$ gives $p_m = q_m - (q+1)q_{m-1} + q q_{m-2}$.
+
+For part~(b), let $M_W(x, y) := q^{-n/2} W(x + (q-1)y, x - y)$ denote the MacWilliams transform of $W$. In Duursma's formalism~\cite{Duursma1999,Duursma2001a}, substituting $(x, y) \mapsto (x + (q-1)y, x - y)$ inside $(y(1 - T) + xT)^n$ yields
+\[
+  \bigl((x - y)(1 - T) + (x + (q-1)y)T\bigr)^n
+  \;=\; q^n T^n \bigl(y(1 - \widetilde{T}) + x\widetilde{T}\bigr)^n,
+  \qquad \widetilde{T} := \frac{1}{qT}.
+\]
+Because $M_W = W$ has dual distance $d_{\min}^\perp = d_{\min}$, the uniqueness of the MDS basis expansion in~\eqref{eq:intro-duursma-def} (equivalently, comparing $Q_W(T)$ and $Q_{M_W}(T)$ across the rational function identity $P_{M_W}(T) = q^g T^{2g} P_W(1/(qT))$; see~\cite[Prop.~4]{Duursma2001a}) forces $\deg P_W = n + 2 - 2d_{\min} = 2g$ and $p_{2g-k} = q^{g-k} p_k$ for all $0 \le k \le 2g$.
+\end{proof}
+
+Observe an important algorithmic consequence of~\eqref{eq:qm-binom}: because $A_w = 0$ unless $\delta \mid w$ ($\delta = 3$ for Type~III and $\delta = 4$ for Type~II), only $\lfloor m/\delta \rfloor + 1$ summands in~\eqref{eq:qm-binom} are nonzero. Moreover, because of~\eqref{eq:palindromic-coeffs}, computing $p_0, \dots, p_{g+1}$ suffices both to construct $P_W(T)$ in full and to check $p_{g+1} = q p_{g-1}$ as an independent verification of the Gleason assembly.
+
+% ============================================================================
+% SECTION 3: INTEGER FORMAL POWER SERIES LAGRANGE INVERSION IN Z[[t]]
+% ============================================================================
+\section{Integer Formal Power Series Lagrange Inversion in \texorpdfstring{$\ZZ[[t]]$}{Z[[t]]}}
+\label{sec:lagrange}
+
+\subsection{The Ring \texorpdfstring{$\ZZ[[t]]$}{Z[[t]]} and the Euler Shift-Derivative Identity}
+\label{subsec:euler-id}
+
+Classical non-existence proofs for extremal self-dual codes~\cite{MOS1975,Zhang1999} extract Gleason coefficients $c_k$ by representing them as complex contour integrals around $t = 0$ and estimating the integrals via steepest descent. Working directly in the formal power series ring $\ZZ[[t]]$ eliminates complex analysis, convergence radii, and fractions entirely.
+
+An element $f \in \ZZ[[t]]$ is a sequence $f : \NN \to \ZZ$ written $f(t) = \sum_{n \ge 0} f_n t^n$, with coefficient extraction $[t^n]f := f_n$, Cauchy product $(fg)_n = \sum_{i+j=n} f_i g_j$, shift $(t f)_0 = 0$, $(t f)_{n+1} = f_n$, and formal derivative $(f')_n = (n + 1) f_{n+1}$. The formal derivative satisfies linearity, the Leibniz rule $(fg)' = f'g + fg'$, and the power rule $(f^m)' = m f^{m-1} f'$ identically in $\ZZ[[t]]$. Any series $h \in \ZZ[[t]]$ with constant term $h_0 = 1$ has a unique multiplicative inverse $h^{-1} \in \ZZ[[t]]$ determined recursively over $\ZZ$ by $(h^{-1})_0 = 1$ and $(h^{-1})_n = -\sum_{i=1}^n h_i (h^{-1})_{n-i}$, and differentiating $h^m h^{-m} = 1$ yields $(h^{-m})' = -m h^{-(m+1)} h'$ for all $m \ge 1$. In particular, $1 - t$, $1 + 8t$, and $1 + 14t + t^2$ are all units in $\ZZ[[t]]$, with explicit binomial expansions
+\begin{equation}
+\label{eq:neg-binom-Z}
+[t^m](1 - t)^{-(b+1)} \;=\; \binom{b + m}{m},
+\qquad
+[t^m](1 + 8t)^{-(a+1)} \;=\; (-8)^m \binom{a + m}{m}
+\qquad (a, b, m \in \NN).
+\end{equation}
+
+In the algebraic theory of Lagrange inversion~\cite{Gessel2016}, the residue lemma $[t^{-1}] H'(t) = 0$ for Laurent series replaces Cauchy's integral theorem. Because we never need negative powers of $t$, the entire formal residue calculus collapses to a one-line identity inside $\ZZ[[t]]$:
+
+\begin{lemma}[Euler Shift-Derivative Identity]
+\label{lem:euler}
+For every formal power series $H \in \ZZ[[t]]$ and every integer $m \ge 0$,
+\begin{equation}
+\label{eq:euler}
+[t^m]\bigl(t H'(t) - m H(t)\bigr) \;=\; m H_m - m H_m \;=\; 0.
+\end{equation}
+\end{lemma}
+
+\subsection{Unified Orthogonality Lemma and Lagrange Inversion for Types~III and~II}
+\label{subsec:unified-lagrange}
+
+Let $g \in \ZZ[[t]]$ be any unit with $[t^0]g = 1$, and set $u(t) := t\,g(t) \in \ZZ[[t]]$. Because $g$ is invertible in $\ZZ[[t]]$, every integer power $g^{-m}$ ($m \ge 1$) lies in $\ZZ[[t]]$, and the formal derivative $u' = g + t g'$ also has constant term $1$.
+
+\begin{lemma}[Formal Orthogonality in \texorpdfstring{$\ZZ[[t]]$}{Z[[t]]}]
+\label{lem:orthogonality}
+Let $g \in \ZZ[[t]]$ satisfy $[t^0]g = 1$, and set $u(t) = t g(t)$. Then for all integers $j, k \ge 0$,
+\begin{equation}
+\label{eq:orthogonality}
+[t^k]\bigl(u(t)^j\, g(t)^{-(k+1)}\, u'(t)\bigr) \;=\; \delta_{j, k}.
+\end{equation}
+Moreover, for every $F \in \ZZ[[t]]$ and every integer $k \ge 1$,
+\begin{equation}
+\label{eq:lagrange-master}
+k \cdot [t^k]\bigl(F(t)\, g(t)^{-(k+1)}\, u'(t)\bigr) \;=\; [t^{k-1}]\bigl(F'(t)\, g(t)^{-k}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every integer $m \ge 1$, the Leibniz and inverse-power rules give
+\begin{equation}
+\label{eq:gm-id}
+t\,(g^{-m})' - m\,g^{-m} \;=\; -m\,t\,g^{-(m+1)} g' - m\,g^{-m} \;=\; -m\,g^{-(m+1)}(g + t g') \;=\; -m\,g^{-(m+1)} u'.
+\end{equation}
+To prove~\eqref{eq:orthogonality}, consider three cases:
+\begin{itemize}[leftmargin=1.5em]
+  \item If $j > k$, then $u(t)^j = t^j g(t)^j$ is divisible by $t^{k+1}$, so $[t^k](u^j g^{-(k+1)} u') = 0$.
+  \item If $j = k$, then $u^k g^{-(k+1)} u' = t^k g^{-1}(g + t g') = t^k(1 + t g^{-1} g')$, whose $[t^k]$-coefficient is $1$.
+  \item If $j < k$, set $m := k - j \ge 1$. Then $u^j g^{-(k+1)} u' = t^j g^{-(m+1)} u'$, so extracting $[t^k]$ equals $[t^m](g^{-(m+1)} u')$. Multiplying by $-m$ and applying~\eqref{eq:gm-id} together with Lemma~\ref{lem:euler} gives
+  \[
+    -m\,[t^m]\bigl(g^{-(m+1)} u'\bigr) \;=\; [t^m]\bigl(t (g^{-m})' - m g^{-m}\bigr) \;=\; 0.
+  \]
+  Since $\ZZ$ is an integral domain and $m \ge 1$, we conclude $[t^m](g^{-(m+1)} u') = 0$.
+\end{itemize}
+
+To prove~\eqref{eq:lagrange-master}, set $H := g^{-k}$ and multiply~\eqref{eq:gm-id} at $m = k$ by $F$:
+\[
+  -k\,F\,g^{-(k+1)} u' \;=\; F\bigl(t H' - k H\bigr) \;=\; \bigl(t(FH)' - k(FH)\bigr) - t F' H.
+\]
+Extracting $[t^k]$ annihilates the first bracket by Lemma~\ref{lem:euler}, yielding
+\[
+  -k\,[t^k]\bigl(F\,g^{-(k+1)} u'\bigr) \;=\; -[t^k]\bigl(t F' g^{-k}\bigr) \;=\; -[t^{k-1}]\bigl(F' g^{-k}\bigr),
+\]
+which after negating both sides is~\eqref{eq:lagrange-master}.
+\end{proof}
+
+Lemma~\ref{lem:orthogonality} immediately produces the exact Gleason-coefficient and extremal-weight formulas for both Type~III and Type~II codes without leaving $\ZZ[[t]]$.
+
+\begin{theorem}[Integer Formal Power Series Lagrange Inversion for Type~III]
+\label{thm:type3-lagrange}
+Let $\mu \ge 1$, $r \in \NN$, and let $c_0, \dots, c_\mu \in \ZZ$ be the Gleason coefficients of the extremal Type~III polynomial $W(t) = \sum_{j=0}^\mu c_j (1 + 8t)^{3\mu + r - 3j} t^j (1 - t)^{3j} \in \ZZ[t]$ satisfying $[t^0]W = 1$ and $[t^d]W = 0$ for $1 \le d \le \mu$. Then for every $1 \le k \le \mu$,
+\begin{equation}
+\label{eq:type3-ck}
+k \cdot c_k \;=\; -8(3\mu + r)\cdot [t^{k-1}]\Bigl((1 + 8t)^{-(3\mu + r + 1 - 3k)} (1 - t)^{-3k}\Bigr).
+\end{equation}
+Moreover, the two highest-degree coefficients of $W(t)$ are given identically in $\ZZ$ by
+\begin{align}
+[t^{4\mu + r}]W &\;=\; (-1)^\mu 8^r c_\mu, \label{eq:type3-top}\\
+[t^{4\mu + r - 1}]W &\;=\; (-1)^\mu\Bigl(\bigl(r\cdot 8^{r-1} - 3\mu\cdot 8^r\bigr) c_\mu - 8^{r+3} c_{\mu - 1}\Bigr), \label{eq:type3-subtop}
+\end{align}
+where $r \cdot 8^{r-1}$ is understood as $0$ when $r = 0$.
+\end{theorem}
+
+\begin{proof}
+Set $N := 3\mu + r$, $F(t) := (1 + 8t)^{-N} \in \ZZ[[t]]$, $g(t) := (1 - t)^3 (1 + 8t)^{-3} \in \ZZ[[t]]$, and $u(t) := t g(t)$. Dividing~\eqref{eq:gleason-3-uni} by $(1 + 8t)^N$ gives
+\[
+  \sum_{j=0}^\mu c_j u(t)^j \;=\; F(t) W(t).
+\]
+Because $W(t) = 1 + O(t^{\mu+1})$, the series $\sum_{j=0}^\mu c_j u(t)^j$ agrees with $F(t)$ through degree $\mu$. For any $1 \le k \le \mu$, applying the linear functional $H \mapsto [t^k](H g^{-(k+1)} u')$ to both sides and using~\eqref{eq:orthogonality} gives
+\[
+  c_k \;=\; [t^k]\!\left(\sum_{j=0}^\mu c_j u(t)^j g(t)^{-(k+1)} u'(t)\right) \;=\; [t^k]\bigl(F(t)\,g(t)^{-(k+1)} u'(t)\bigr).
+\]
+Multiplying by $k$ and applying~\eqref{eq:lagrange-master} yields $k \cdot c_k = [t^{k-1}](F'(t) g(t)^{-k})$. Substituting $F'(t) = -8N(1 + 8t)^{-(N+1)}$ and $g(t)^{-k} = (1 + 8t)^{3k}(1 - t)^{-3k}$ gives~\eqref{eq:type3-ck}.
+
+For the highest-degree terms of $W(t)$, observe that the $j$-th basis polynomial $B_j(t) := (1+8t)^{N - 3j} t^j (1 - t)^{3j}$ has exact degree $(N - 3j) + j + 3j = N + j = 3\mu + r + j$. Thus only $j = \mu$ contributes to $[t^{4\mu+r}]W$, with leading coefficient $(-1)^{3\mu} 8^r = (-1)^\mu 8^r$, proving~\eqref{eq:type3-top}. Only $j \in \{\mu - 1, \mu\}$ contribute to $[t^{4\mu+r-1}]W$. In $B_\mu(t) = (1+8t)^r t^\mu (1 - t)^{3\mu}$, the coefficient of $t^{4\mu+r-1}$ equals the coefficient of $t^{3\mu+r-1}$ in $(1+8t)^r (1-t)^{3\mu}$, namely
+\[
+  r\cdot 8^{r-1} \cdot (-1)^{3\mu} + 8^r \cdot (-1)^{3\mu - 1} \cdot 3\mu
+  \;=\; (-1)^\mu\bigl(r\cdot 8^{r-1} - 3\mu\cdot 8^r\bigr).
+\]
+In $B_{\mu-1}(t) = (1+8t)^{r+3} t^{\mu-1}(1-t)^{3(\mu-1)}$, the leading term has degree $4\mu + r - 1$ with coefficient $8^{r+3}(-1)^{3(\mu-1)} = -(-1)^\mu 8^{r+3}$. Summing $c_\mu [t^{4\mu+r-1}]B_\mu + c_{\mu-1}[t^{4\mu+r-1}]B_{\mu-1}$ yields~\eqref{eq:type3-subtop}.
+\end{proof}
+
+Exactly the same orthogonality functional extracts the lowest nonzero weight counts $A_{4\mu+4}$ and $A_{4\mu+8}$ in the binary Type~II family---again purely in $\ZZ[[t]]$, without complex residues:
+
+\begin{theorem}[Integer Formal Power Series Extraction for Type~II]
+\label{thm:type2-lagrange}
+Let $\mu \ge 1$, $r \in \{0, 1, 2\}$, $m := 3\mu + r$, and let $A(t) := 1 + 14t + t^2 \in \ZZ[t]$. For the extremal Type~II polynomial $W(t) = 1 + A_{4\mu+4} t^{\mu+1} + A_{4\mu+8} t^{\mu+2} + O(t^{\mu+3}) = \sum_{j=0}^\mu c_j A(t)^{m-3j} t^j (1-t)^{4j}$, define the rational numbers
+\begin{equation}
+\label{eq:Lk-def}
+L_k \;:=\; -\frac{m}{k}\,[t^{k-1}]\!\Bigl(A'(t)\,A(t)^{3k - m - 1}\,(1 - t)^{-4k}\Bigr) \qquad (k \ge 1).
+\end{equation}
+Then $c_k = L_k$ for $1 \le k \le \mu$, while the minimum and next-to-minimum weight counts satisfy
+\begin{align}
+A_{4\mu + 4} &\;=\; -L_{\mu + 1}, \label{eq:type2-Amin}\\
+A_{4\mu + 8} &\;=\; -L_{\mu + 2} - \bigl(14(3 - r) + 4(\mu + 1)\bigr)\,A_{4\mu + 4}. \label{eq:type2-Anext}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Set $F(t) := A(t)^{-m} \in \ZZ[[t]]$, $g(t) := (1 - t)^4 A(t)^{-3} \in \ZZ[[t]]$, and $u(t) := t g(t)$. Dividing~\eqref{eq:gleason-2-uni} by $A(t)^m$ gives
+\[
+  \sum_{j=0}^\mu c_j u(t)^j \;=\; F(t) W(t) \;=\; F(t) + A_{4\mu+4} t^{\mu+1} F(t) + A_{4\mu+8} t^{\mu+2} F(t) + O(t^{\mu+3}).
+\]
+For every $k \ge 1$, denote the linear functional $\Lambda_k(H) := [t^k](H\,g^{-(k+1)} u')$. By Lemma~\ref{lem:orthogonality}, $\Lambda_k(F) = k^{-1}[t^{k-1}](F' g^{-k}) = -m k^{-1}[t^{k-1}](A' A^{3k-m-1} (1-t)^{-4k}) = L_k$. For $1 \le k \le \mu$, orthogonality gives $c_k = \Lambda_k(FW) = \Lambda_k(F) = L_k$.
+
+Now apply $\Lambda_k$ at $k = \mu + 1$ and $k = \mu + 2$. Because every index $j$ in $\sum_{j=0}^\mu c_j u(t)^j$ satisfies $j \le \mu < k$, Lemma~\ref{lem:orthogonality} forces $\Lambda_k(\sum_{j=0}^\mu c_j u^j) = 0$. At $k = \mu + 1$, only $F$ and $A_{4\mu+4} t^{\mu+1} F$ contribute up to degree $\mu + 1$, and $[t^0](F g^{-(\mu+2)} u') = 1$, giving
+\[
+  0 \;=\; \Lambda_{\mu+1}(F) + A_{4\mu+4} \cdot 1 \;=\; L_{\mu+1} + A_{4\mu+4},
+\]
+which proves~\eqref{eq:type2-Amin}. At $k = \mu + 2$,
+\[
+  0 \;=\; \Lambda_{\mu+2}(F) + A_{4\mu+4}\,[t^1]\!\bigl(F\,g^{-(\mu+3)} u'\bigr) + A_{4\mu+8}\,[t^0]\!\bigl(F\,g^{-(\mu+3)} u'\bigr).
+\]
+Expanding to first order in $t$:
+\begin{align*}
+  g(t) &= (1 - 4t + O(t^2))(1 - 42t + O(t^2)) = 1 - 46t + O(t^2),\\
+  u'(t) &= (t g(t))' = 1 - 92t + O(t^2),\\
+  g(t)^{-(\mu+3)} &= 1 + 46(\mu + 3)t + O(t^2),\\
+  F(t) &= (1 + 14t + t^2)^{-m} = 1 - 14m t + O(t^2).
+\end{align*}
+Hence $[t^0](F g^{-(\mu+3)} u') = 1$ and
+\begin{align*}
+  [t^1]\!\bigl(F\,g^{-(\mu+3)} u'\bigr)
+  &\;=\; -14m + 46(\mu + 3) - 92 \;=\; -14(3\mu + r) + 46\mu + 46 \\
+  &\;=\; 4\mu + 46 - 14r \;=\; 14(3 - r) + 4(\mu + 1).
+\end{align*}
+Solving for $A_{4\mu+8}$ proves~\eqref{eq:type2-Anext}.
+\end{proof}
+
+Notice that for $k = \mu + 1$ and $k = \mu + 2$, the exponent $3k - m - 1$ equals $2 - r \ge 0$ and $5 - r \ge 3$, respectively, so $A'(t) A(t)^{3k-m-1}$ is a finite integer polynomial of degree at most $5$ (for $k = \mu + 1$) or at most $11$ (for $k = \mu + 2$). This is what turns $A_{4\mu+8}(24\mu+8r)$ into an exact closed-form rational function of $\mu$ in Section~\ref{sec:type2-cutoff}.
+
+% ============================================================================
+% SECTION 4: PARTIAL FRACTIONS AND UNCONDITIONAL TYPE III CUTOFF AT n = 452
+% ============================================================================
+\section{Cleared-Denominator Partial Fractions and the Type~III Cutoff at \texorpdfstring{$n = 452$}{n = 452}}
+\label{sec:type3-cutoff}
+
+By Theorem~\ref{thm:type3-lagrange}, the signs of $c_\mu$ and $c_{\mu-1}$ in the Type~III family are governed by the integer power-series coefficients $[t^{s-1}] F_{a, 3s}(t)$, where
+\begin{equation}
+\label{eq:Fab-def}
+F_{a, b}(t) \;:=\; (1 + 8t)^{-a} (1 - t)^{-b} \;\in\; \ZZ[[t]] \qquad (a, b \ge 1).
+\end{equation}
+Specifically,~\eqref{eq:type3-ck} evaluates $c_\mu$ via $(a, b, m) = (r + 1, 3\mu, \mu - 1)$ ($1 \le a \le 3$) and $c_{\mu-1}$ via $(a, b, m) = (r + 4, 3(\mu - 1), \mu - 2)$ ($4 \le a \le 6$). If $[t^{s-1}] F_{a, 3s}(t) > 0$ for all $1 \le a \le 6$ and all $s \ge 64$, then for every $\mu \ge 65$ we obtain simultaneously $c_\mu < 0$ and $c_{\mu-1} < 0$, which forces negativity of the top or next-to-top weight count with zero magnitude comparison between $c_\mu$ and $c_{\mu-1}$. We now prove this positivity bound purely in $\NN$.
+
+\subsection{Cleared-Denominator Partial-Fraction Decomposition}
+\label{subsec:partial-frac}
+
+\begin{theorem}[Exact Partial-Fraction Decomposition in \texorpdfstring{$\ZZ$}{Z}]
+\label{thm:pf-decomp}
+For all integers $a \ge 1$, $b \ge 1$, and $m \ge 0$, the coefficient $[t^m] F_{a, b}(t)$ obeys the exact integer identity
+\begin{equation}
+\label{eq:pf-decomp}
+9^{a + b - 1} \cdot [t^m] F_{a, b}(t) \;=\; \Pos(a, b, m) + (-1)^m \Osc(a, b, m),
+\end{equation}
+where both $\Pos(a, b, m)$ and $\Osc(a, b, m)$ are sums of strictly positive integers:
+\begin{align}
+\Pos(a, b, m) &\;=\; \sum_{i=0}^{b-1} \binom{a + b - i - 2}{a - 1} 8^{b - i - 1} 9^i \binom{i + m}{m}, \label{eq:Pos-def}\\
+\Osc(a, b, m) &\;=\; \sum_{i=0}^{a-1} \binom{a + b - i - 2}{b - 1} 8^{b + m} 9^i \binom{i + m}{m}. \label{eq:Osc-def}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $S := a + b \ge 2$, using the ring identity $(1 + 8t) + 8(1 - t) = 9$ in $\ZZ[[t]]$.
+
+\emph{Base case $a = 1, b \ge 1$:} When $a = 1$ and $b = 1$, multiplying $(1+8t)+8(1-t)=9$ by $F_{1,1}$ gives $9 F_{1,1}(t) = (1-t)^{-1} + 8(1+8t)^{-1}$. Extracting $[t^m]$ via~\eqref{eq:neg-binom-Z} yields
+\[
+  9\,[t^m]F_{1,1}(t) \;=\; 1 + (-1)^m 8^{m+1} \;=\; \Pos(1, 1, m) + (-1)^m \Osc(1, 1, m).
+\]
+For $a = 1$ and $b \ge 1$, assume~\eqref{eq:pf-decomp} holds for $(1, b)$. Multiplying $(1+8t)+8(1-t)=9$ by $F_{1,b+1}$ yields $9 F_{1,b+1} = F_{0,b+1} + 8 F_{1,b}$, where $F_{0,b+1}(t) = (1-t)^{-(b+1)}$. Multiplying by $9^b$ and extracting $[t^m]$ gives
+\begin{align*}
+  9^{b+1} [t^m] F_{1, b+1}(t)
+  &= 9^b \binom{b + m}{m} + 8 \cdot 9^b [t^m] F_{1, b}(t) \\
+  &= 9^b \binom{b + m}{m} + \sum_{i=0}^{b-1} 8^{b - i} 9^i \binom{i + m}{m} + (-1)^m 8^{b + 1 + m} \\
+  &= \sum_{i=0}^{b} 8^{b - i} 9^i \binom{i + m}{m} + (-1)^m 8^{b + 1 + m} \\
+  &= \Pos(1, b+1, m) + (-1)^m \Osc(1, b+1, m),
+\end{align*}
+since $\binom{b - i - 1}{0} = 1$ and $\binom{b - 1}{b - 1} = 1$.
+
+\emph{Base case $b = 1, a \ge 1$:} Similarly, assume~\eqref{eq:pf-decomp} holds for $(a, 1)$. From $9 F_{a+1,1} = F_{a,1} + 8 F_{a+1,0}$ with $F_{a+1,0}(t) = (1 + 8t)^{-(a+1)}$, multiplying by $9^a$ and extracting $[t^m]$ gives
+\begin{align*}
+  9^{a+1} [t^m] F_{a+1, 1}(t)
+  &= 9^a [t^m] F_{a, 1}(t) + 8 \cdot 9^a (-8)^m \binom{a + m}{m} \\
+  &= 1 + (-1)^m \sum_{i=0}^{a-1} 8^{1 + m} 9^i \binom{i + m}{m} + (-1)^m 8^{1 + m} 9^a \binom{a + m}{m} \\
+  &= \Pos(a+1, 1, m) + (-1)^m \Osc(a+1, 1, m).
+\end{align*}
+
+\emph{Inductive step ($a \ge 2, b \ge 2$):} Write $(a, b) = (a' + 1, b' + 1)$ with $a', b' \ge 1$. Multiplying $(1 + 8t) + 8(1 - t) = 9$ by $F_{a'+1, b'+1}$ gives
+\[
+  9 F_{a'+1, b'+1}(t) \;=\; F_{a', b'+1}(t) + 8 F_{a'+1, b'}(t).
+\]
+Multiplying by $9^{a' + b'}$ and applying the inductive hypothesis to $(a', b'+1)$ and $(a'+1, b')$ (each of sum $a' + b' + 1 < a' + b' + 2$) yields
+\begin{align*}
+  9^{a' + b' + 1} [t^m] F_{a'+1, b'+1}(t)
+  &= \bigl(\Pos(a', b'+1, m) + 8\Pos(a'+1, b', m)\bigr) \\
+  &\quad + (-1)^m \bigl(\Osc(a', b'+1, m) + 8\Osc(a'+1, b', m)\bigr).
+\end{align*}
+Comparing the $\Pos$ terms termwise for $0 \le i \le b'$: at $i = b'$, only $\Pos(a', b'+1, m)$ contributes, with coefficient $\binom{a'-1}{a'-1} 8^0 9^{b'} \binom{b'+m}{m} = 9^{b'} \binom{b'+m}{m}$, matching the $i = b'$ term of $\Pos(a'+1, b'+1, m)$. For $0 \le i \le b' - 1$, the combined coefficient of $8^{b'-i} 9^i \binom{i+m}{m}$ is
+\[
+  \binom{a' + b' - i - 1}{a' - 1} + \binom{a' + b' - i - 1}{a'} \;=\; \binom{a' + b' - i}{a'}
+\]
+by Pascal's identity, reproducing $\Pos(a'+1, b'+1, m)$ identically. Likewise, for $\Osc$: at $i = a'$, only $8 \Osc(a'+1, b', m)$ contributes, with coefficient $\binom{b'-1}{b'-1} 8^{b'+1+m} 9^{a'} \binom{a'+m}{m}$, matching $i = a'$ of $\Osc(a'+1, b'+1, m)$; for $0 \le i \le a' - 1$, Pascal's identity gives $\binom{a'+b'-i-1}{b'} + \binom{a'+b'-i-1}{b'-1} = \binom{a'+b'-i}{b'}$, reproducing $\Osc(a'+1, b'+1, m)$ identically.
+\end{proof}
+
+\subsection{Pure-\texorpdfstring{$\NN$}{N} Step-Ratio Induction for \texorpdfstring{$s \ge 64$}{s >= 64}}
+\label{subsec:step-ratio}
+
+Theorem~\ref{thm:pf-decomp} splits $9^{a+3s-1}[t^{s-1}]F_{a, 3s}(t)$ into a positive part $\Pos(a, 3s, s-1)$ and a signed part $(-1)^{s-1}\Osc(a, 3s, s-1)$. The single leading term ($i = 3s - 1$) of $\Pos(a, 3s, s-1)$,
+\begin{equation}
+\label{eq:L-def}
+L(s) \;:=\; 9^{3s - 1} \binom{4s - 2}{s - 1},
+\end{equation}
+is independent of $a$ and grows faster exponentially than $\Osc(a, 3s, s-1)$: as $s \to \infty$, $L(s+1)/L(s) \to 9^3 \cdot \frac{4^4}{3^3} = 27 \cdot 256 = 6{,}912$, whereas $\Osc(a, 3s, s-1)$ grows asymptotically by $8^4 = 4{,}096$ per step. Choosing the integer separation threshold $6{,}400 \in (4{,}096,\, 6{,}912)$ turns this asymptotic gap into an elementary natural-number induction valid for all $s \ge 64$.
+
+\begin{theorem}[All-$s \ge 64$ Positivity via $6{,}400$ Step-Ratio Induction]
+\label{thm:pos-64}
+For every integer $s \ge 64$ and every $a \in \{1, 2, 3, 4, 5, 6\}$,
+\begin{equation}
+\label{eq:dom-64}
+\Osc(a, 3s, s - 1) \;<\; L(s) \;=\; 9^{3s - 1} \binom{4s - 2}{s - 1} \;\le\; \Pos(a, 3s, s - 1),
+\end{equation}
+and consequently $[t^{s-1}] F_{a, 3s}(t) > 0$.
+\end{theorem}
+
+\begin{proof}
+Since every summand in~\eqref{eq:Osc-def} is positive and $\binom{a + 3s - i - 2}{3s - 1}$ is strictly increasing in $a$, we have $\Osc(a, 3s, s - 1) \le \Osc(6, 3s, s - 1) =: U(s)$ for all $1 \le a \le 6$. Meanwhile $L(s)$ is the $i = 3s - 1$ term of $\Pos(a, 3s, s - 1)$, so $L(s) \le \Pos(a, 3s, s - 1)$ holds trivially for all $a, s \ge 1$. To prove $U(s) < L(s)$ for every $s \ge 64$, we establish the two separated step bounds
+\begin{equation}
+\label{eq:step-6400}
+6{,}400 \cdot L(s) \;\le\; L(s + 1) \qquad \text{and} \qquad U(s + 1) \;\le\; 6{,}400 \cdot U(s) \qquad (s \ge 64).
+\end{equation}
+
+\emph{Lower bound on $L(s+1)/L(s)$:} From the factorial definition of binomial coefficients,
+\[
+  s(3s)(3s + 1)(3s + 2)\binom{4s + 2}{s} \;=\; (4s - 1)(4s)(4s + 1)(4s + 2)\binom{4s - 2}{s - 1}.
+\]
+For every integer $s \ge 64$, four elementary linear inequalities hold:
+\begin{align*}
+  255(3s + 2) &= 765s + 510 \;\le\; 780s - 195 = 195(4s - 1) &&\text{(since $15s \ge 960 > 705$)},\\
+  256(3s + 1) &= 768s + 256 \;\le\; 772s = 193(4s) &&\text{(since $4s \ge 256$)},\\
+  4(3s) &= 12s \;\le\; 12s + 3 = 3(4s + 1),\\
+  4s &\;\le\; 4s + 2.
+\end{align*}
+Multiplying these four inequalities together gives
+\[
+  (255 \cdot 256 \cdot 16)\, s(3s)(3s + 1)(3s + 2) \;\le\; (195 \cdot 193 \cdot 3)\, (4s - 1)(4s)(4s + 1)(4s + 2).
+\]
+Multiplying by $\binom{4s+2}{s}$ and substituting the binomial recurrence cancels the positive factor $s(3s)(3s+1)(3s+2)$ and leaves
+\[
+  (195 \cdot 193 \cdot 3)\,\binom{4s + 2}{s} \;\ge\; (255 \cdot 256 \cdot 16)\,\binom{4s - 2}{s - 1}.
+\]
+Checking the fixed integer product
+\[
+  6{,}400 \cdot (195 \cdot 193 \cdot 3) \;=\; 722{,}592{,}000 \;\le\; 761{,}425{,}920 \;=\; 729 \cdot (255 \cdot 256 \cdot 16)
+\]
+shows that $6{,}400 \binom{4s-2}{s-1} \le 729 \binom{4s+2}{s}$. Multiplying both sides by $9^{3s-1}$ and noting $729 = 9^3$ establishes $6{,}400\, L(s) \le L(s + 1)$.
+
+\emph{Upper bound on $U(s+1)/U(s)$:} Write $U(s) = \sum_{i=0}^5 u_i(s)$, where
+\[
+  u_i(s) \;=\; \binom{3s + 4 - i}{5 - i}\, 8^{4s - 1}\, 9^i\, \binom{s + i - 1}{i}.
+\]
+We verify $u_i(s + 1) \le 6{,}400\, u_i(s)$ term by term for each $0 \le i \le 5$. First, for any integers $m \ge k \ge 0$, the identity $(m + 1 - k)\binom{m+1}{k} = (m + 1)\binom{m}{k}$ yields two uniform linear bounds for $0 \le k \le 5$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If $m \ge 60$, then $20(m + 1) \le 22(m + 1 - k)$ (since $2m \ge 120 > 22k - 2 \le 108$), so $20\binom{m+1}{k} \le 22\binom{m}{k}$.
+  \item If $m \ge 180$, then $100(m + 1) \le 103(m + 1 - k)$ (since $3m \ge 540 > 103k - 3 \le 512$), so $100\binom{m+1}{k} \le 103\binom{m}{k}$. Iterating three times gives $10^6 \binom{m+3}{k} \le 103^3 \binom{m}{k} = 1{,}092{,}727 \binom{m}{k} < 1{,}100{,}000 \binom{m}{k}$, hence $20 \binom{m+3}{k} \le 22 \binom{m}{k}$.
+\end{itemize}
+Now fix $s \ge 64$ and $0 \le i \le 5$. Then $m_1 := 3s + 4 - i \ge 191 \ge 180$ with $k_1 := 5 - i \le 5$, and $m_2 := s + i - 1 \ge 63 \ge 60$ with $k_2 := i \le 5$. Applying the two bounds yields
+\[
+  20\binom{3(s+1) + 4 - i}{5 - i} \;\le\; 22\binom{3s + 4 - i}{5 - i},
+  \qquad
+  20\binom{(s+1) + i - 1}{i} \;\le\; 22\binom{s + i - 1}{i}.
+\]
+Multiplying these inequalities and noting that $8^{4(s+1)-1} = 4{,}096 \cdot 8^{4s-1}$ gives
+\[
+  400\, u_i(s + 1) \;\le\; 484 \cdot 4{,}096\, u_i(s) \;=\; 1{,}982{,}464\, u_i(s) \;\le\; 2{,}560{,}000\, u_i(s) \;=\; 400 \cdot 6{,}400\, u_i(s).
+\]
+Dividing by $400$ and summing over $i = 0, \dots, 5$ proves $U(s + 1) \le 6{,}400\, U(s)$.
+
+\emph{Base case $s = 64$:} Exact integer evaluation of $L(64) = 9^{191}\binom{254}{63}$ and $U(64) = \Osc(6, 192, 63)$ (both $243$-digit integers) confirms $U(64) < L(64)$ with ratio $L(64)/U(64) > 1.3803$ (in fact $s = 64$ is the exact first threshold for the single-term lower bound, as $L(63)/U(63) < 0.8908 < 1$). Induction via~\eqref{eq:step-6400} gives $U(s) < L(s)$ for all $s \ge 64$, and Theorem~\ref{thm:pf-decomp} then forces $9^{a+3s-1}[t^{s-1}]F_{a,3s}(t) \ge L(s) - U(s) > 0$.
+\end{proof}
+
+\subsection{Transition Window, Exact \texorpdfstring{$65$}{65}-Length Classification, and Correction of Miezaki's Index}
+\label{subsec:type3-classification}
+
+\begin{theorem}[Unconditional All-$n$ Type~III Cutoff at $n = 452$]
+\label{thm:type3-cutoff}
+For every integer $n > 452$ with $4 \mid n$, write $n = 12\mu + 4r$ with $\mu = \lfloor n/12\rfloor \ge 38$ and $r \in \{0, 1, 2\}$. Then the extremal Type~III weight enumerator $W_n^{\mathrm{ext},\mathrm{III}}(x, y) = \sum_{w=0}^n A_w x^{n-w} y^w$ has a strictly negative coefficient:
+\[
+  A_{12\mu + 3r} < 0 \quad (\mu \text{ even}),
+  \qquad\qquad
+  A_{12\mu + 3r - 3} < 0 \quad (\mu \text{ odd}).
+\]
+Among the $113$ multiples of $4$ in $4 \le n \le 452$, exactly $48$ lengths fail non-negativity at the same parity-indexed coefficient (starting at $n = 72$, $A_{72} < 0$), leaving the exact $65$-element set of non-negative Type~III lengths
+\begin{align*}
+\cL_{\mathrm{III}} = \bigl\{&4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68,\\
+&76, 80, 84, 88, 92, 100, 104, 108, 112, 116, 124, 128, 132, 136, 140,\\
+&148, 152, 156, 160, 164, 176, 180, 184, 188, 200, 204, 208, 212,\\
+&224, 228, 232, 236, 248, 252, 256, 260, 280, 284, 304, 308, 328, 332,\\
+&352, 356, 380, 404, 428, 452\bigr\}, \qquad |\cL_{\mathrm{III}}| = 65.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+We split all lengths $n \ge 4$ ($4 \mid n$) into three disjoint ranges.
+
+\emph{Asymptotic range $\mu \ge 65$ ($n \ge 780$):} Let $r \in \{0, 1, 2\}$. Applying Theorem~\ref{thm:pos-64} at $(a, s) = (r + 1, \mu)$ ($1 \le a \le 3$, $s \ge 65 > 64$) gives $[t^{\mu-1}] F_{r+1, 3\mu}(t) > 0$, whence Theorem~\ref{thm:type3-lagrange} yields $c_\mu < 0$. Applying Theorem~\ref{thm:pos-64} simultaneously at $(a, s) = (r + 4, \mu - 1)$ ($4 \le a \le 6$, $s \ge 64$) gives $[t^{\mu-2}] F_{r+4, 3(\mu-1)}(t) > 0$, whence Theorem~\ref{thm:type3-lagrange} yields $c_{\mu-1} < 0$.
+\begin{itemize}[leftmargin=1.5em]
+  \item If $\mu$ is even, then~\eqref{eq:type3-top} gives $A_{12\mu+3r} = [t^{4\mu+r}]W = 8^r c_\mu < 0$.
+  \item If $\mu$ is odd, then $(-1)^\mu = -1$, so~\eqref{eq:type3-subtop} gives
+  \begin{equation}
+  \label{eq:odd-subtop-neg}
+  A_{12\mu + 3r - 3} \;=\; [t^{4\mu+r-1}]W \;=\; \bigl(3\mu\cdot 8^r - r\cdot 8^{r-1}\bigr)\, c_\mu + 8^{r+3}\, c_{\mu - 1}.
+  \end{equation}
+  Because $r \in \{0, 1, 2\}$ and $\mu \ge 1$, the factor $3\mu \cdot 8^r - r \cdot 8^{r-1}$ is strictly positive (at least $3$ when $r = 0$, $23$ when $r = 1$, and $176$ when $r = 2$). Both summands in~\eqref{eq:odd-subtop-neg} are therefore strictly negative integers, forcing $A_{12\mu + 3r - 3} < 0$ without comparing $|c_\mu|$ and $|c_{\mu-1}|$.
+\end{itemize}
+
+\emph{Transition window $38 \le \mu \le 64$ ($81$ lengths $456 \le n \le 776$):} Clearing the positive denominators $\mu$ and $\mu - 1$ in~\eqref{eq:type3-top}--\eqref{eq:type3-subtop} via~\eqref{eq:type3-ck} shows that the targeted coefficient is strictly negative if and only if the decidable integer predicate $\cW(\mu, r)$ holds:
+\begin{align*}
+  \mu \text{ even}: &\qquad [t^{\mu-1}] F_{r+1, 3\mu}(t) \;>\; 0,\\
+  \mu \text{ odd}: &\qquad (\mu - 1)\bigl(3\mu\cdot 8^r - r\cdot 8^{r-1}\bigr)[t^{\mu-1}]F_{r+1, 3\mu}(t) + \mu\cdot 8^{r+3}[t^{\mu-2}]F_{r+4, 3(\mu-1)}(t) \;>\; 0.
+\end{align*}
+Exact integer evaluation confirms $\cW(\mu, r)$ for all $81$ pairs $(\mu, r) \in [38, 64] \times \{0, 1, 2\}$.
+
+\emph{Low-length range $4 \le n \le 452$ ($113$ lengths):} Direct exact integer triangular elimination of~\eqref{eq:gleason-3-uni} constructs all $113$ weight enumerators $W_n^{\mathrm{ext},\mathrm{III}}(t) \in \ZZ[t]$ (verifying $W_n(1) = 3^{n/2}$ at every length). Exactly $65$ lengths have $A_w \ge 0$ for all $w$---forming $\cL_{\mathrm{III}}$ with maximum length $n = 452$ ($\mu = 37, r = 2, d_{\min} = 114, g = 113$)---while all $48$ remaining lengths fail at $A_{12\mu+3r} < 0$ ($\mu$ even) or $A_{12\mu+3r-3} < 0$ ($\mu$ odd).
+\end{proof}
+
+\begin{remark}[Correction of Miezaki's failing index on \texorpdfstring{$n \equiv 20 \pmod{24}$}{n = 20 (mod 24)}]
+\label{rem:miezaki-correction}
+In~\cite[Thm.~2.2 and Rem.~2.1]{Miezaki2012}, Miezaki identified the exact $65$-element non-negative set $\cL_{\mathrm{III}}$ by combining direct computation up to $n = 944$ with Zhang's analytic cutoff~\cite{Zhang1999}, but assigned the congruence class $n \equiv 20 \pmod{24}$ to the top-weight failure $A_{n-2} < 0$. However, writing $n = 24k + 20 = 12(2k + 1) + 4 \cdot 2$ shows that $\mu = 2k + 1$ is \emph{odd} and $r = 2$. Whenever $c_\mu < 0$,~\eqref{eq:type3-top} gives $A_{n-2} = A_{12\mu+6} = (-1)^\mu 8^2 c_\mu = -64 c_\mu > 0$, whereas~\eqref{eq:odd-subtop-neg} gives $A_{n-5} = A_{12\mu+3} < 0$. For example, at the first inadmissible length $n = 476$ ($\mu = 39, r = 2$) in this congruence class, direct integer evaluation yields $A_{474} > 0$ and $A_{471} < 0$. Thus the true failing index across all six congruence classes modulo~$24$ depends strictly on the parity of $\mu = \lfloor n/12 \rfloor$: top weight $12\mu + 3r$ for $n \equiv 0, 4, 8 \pmod{24}$ ($\mu$ even), and next-to-top weight $12\mu + 3r - 3$ for $n \equiv 12, 16, 20 \pmod{24}$ ($\mu$ odd).
+\end{remark}
+
+Table~\ref{tab:type3-milestones} records representative milestones across the entire Type~III family, spanning both $\cL_{\mathrm{III}}$ and the three inadmissibility regimes.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative milestones across the Type~III extremal family ($4 \mid n$, $n = 12\mu + 4r$, $d_{\min} = 3\mu + 3$, $g = (n + 2 - 2d_{\min})/2$). All $65$ non-negative lengths in $\cL_{\mathrm{III}}$ satisfy Duursma's RH via primitive Sturm chains ($V(-B) - V(B) = g$) and rational sign-alternation brackets ($2{,}694$ endpoints total); every inadmissible length fails at $A_{12\mu+3r} < 0$ ($\mu$ even) or $A_{12\mu+3r-3} < 0$ ($\mu$ odd).}
+\label{tab:type3-milestones}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrcll@{}}
+\toprule
+\rowcolor{NavyTint}
+$n$ & $(\mu, r)$ & $d_{\min}$ & $g$ & Admiss. & Failing Index / Sturm Outcome & Context \\
+\midrule
+$4$ & $(0, 1)$ & $3$ & $0$ & Yes & $P_4(T) = 1$ (trivial) & Tetracode $[4,2,3]_3$ \\
+$12$ & $(1, 0)$ & $6$ & $1$ & Yes & $R_{12}(x) = x + 3$, root $x = -3$ & Extended ternary Golay $[12,6,6]_3$ \\
+$24$ & $(2, 0)$ & $9$ & $4$ & Yes & $V(-17/5) - V(17/5) = 4$ & Quadratic-residue $[24,12,9]_3$ \\
+$48$ & $(4, 0)$ & $15$ & $10$ & Yes & $V(-B) - V(B) = 10$ & Extended QR $[48,24,15]_3$ \\
+$60$ & $(5, 0)$ & $18$ & $13$ & Yes & $V(-B) - V(B) = 13$ & Extended QR $[60,30,18]_3$ \\
+$68$ & $(5, 2)$ & $18$ & $17$ & Yes & $V(-B) - V(B) = 17$ & End of initial consecutive block \\
+$72$ & $(6, 0)$ & $21$ & -- & No & $A_{72} < 0$ ($\mu = 6$ even, top) & First inadmissible Type~III length \\
+$92$ & $(7, 2)$ & $24$ & $23$ & Yes & $V(-B) - V(B) = 23$ & $n \equiv 20 \pmod{24}$ admissible \\
+$140$ & $(11, 2)$ & $36$ & $35$ & Yes & $V(-B) - V(B) = 35$ & $n \equiv 20 \pmod{24}$ admissible \\
+$260$ & $(21, 2)$ & $66$ & $65$ & Yes & $V(-B) - V(B) = 65$ & Largest $n \equiv 20 \pmod{24}$ before gaps \\
+$356$ & $(29, 2)$ & $90$ & $89$ & Yes & $V(-B) - V(B) = 89$ & Paired with $n = 352$ ($\mu = 29, r = 1$) \\
+$404$ & $(33, 2)$ & $102$ & $101$ & Yes & $V(-B) - V(B) = 101$ & $n \equiv 20 \pmod{24}$ tail \\
+$428$ & $(35, 2)$ & $108$ & $107$ & Yes & $V(-B) - V(B) = 107$ & Penultimate admissible length \\
+$452$ & $(37, 2)$ & $114$ & $113$ & Yes & $V(-B) - V(B) = 113$ & Maximum admissible Type~III length \\
+$456$ & $(38, 0)$ & $117$ & -- & No & $A_{456} < 0$ ($\mu = 38$ even, top) & Start of transition window ($38 \le \mu \le 64$) \\
+$476$ & $(39, 2)$ & $120$ & -- & No & $A_{471} < 0$, $A_{474} > 0$ ($\mu$ odd) & Corrects Miezaki's $20\pmod{24}$ index \\
+$780$ & $(65, 0)$ & $198$ & -- & No & $A_{777} < 0$, $A_{780} > 0$ ($\mu$ odd) & Start of all-$\NN$ $6{,}400$-ratio regime \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 5: INTEGER q-CHEBYSHEV PROJECTION & STURM ROOT COUNTING
+% ============================================================================
+\section{Integer \texorpdfstring{$q$}{q}-Chebyshev Projection, Algebraic Sturm Root Counting, and the Type~III Proof}
+\label{sec:chebyshev-sturm}
+
+\subsection{The Integer \texorpdfstring{$q$}{q}-Chebyshev Reduction \texorpdfstring{$R_n \in \ZZ[x]$}{Rn in Z[x]}}
+\label{subsec:q-cheb}
+
+Let $P_n(T) = \sum_{k=0}^{2g} p_k T^k \in \QQ[T]$ be a $q$-palindromic zeta polynomial ($p_{2g-k} = q^{g-k} p_k$ for $0 \le k \le 2g$, with $g \ge 1$ and $p_0 \neq 0$). Let $D \in \NN_{>0}$ be the least positive integer clearing the denominators of $p_0, \dots, p_g$, and divide out any common factor to obtain primitive integer coefficients $\tilde{p}_k = (D / \gcd) p_k \in \ZZ$ satisfying $\tilde{p}_{2g-k} = q^{g-k} \tilde{p}_k$.
+
+\begin{definition}[Integer $q$-Chebyshev Polynomials and Projection $R_n$]
+\label{def:q-cheb}
+For an integer $q \ge 2$, define the sequence $(S_k(x))_{k \ge 0} \subset \ZZ[x]$ recursively by
+\begin{equation}
+\label{eq:q-cheb}
+S_0(x) \;=\; 2, \qquad S_1(x) \;=\; x, \qquad S_{k+1}(x) \;=\; x S_k(x) - q S_{k-1}(x) \quad (k \ge 1).
+\end{equation}
+The \emph{integer $q$-Chebyshev projection} of $P_n(T)$ is the degree-$g$ polynomial
+\begin{equation}
+\label{eq:Rn-def}
+R_n(x) \;:=\; \tilde{p}_g + \sum_{k=1}^g \tilde{p}_{g-k}\, S_k(x) \;\in\; \ZZ[x].
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Algebraic Laurent Identity]
+\label{lem:laurent-cheb}
+In the Laurent polynomial ring $\ZZ[T, T^{-1}]$,
+\begin{equation}
+\label{eq:Sk-laurent}
+S_k(qT + T^{-1}) \;=\; q^k T^k + T^{-k} \qquad (k \ge 0),
+\end{equation}
+and consequently
+\begin{equation}
+\label{eq:Rn-laurent}
+R_n(qT + T^{-1}) \;=\; T^{-g} \sum_{m=0}^{2g} \tilde{p}_m T^m \;=\; \frac{D}{\gcd}\,T^{-g} P_n(T).
+\end{equation}
+In particular, $\deg R_n = g$ with leading coefficient $\tilde{p}_0 \neq 0$.
+\end{lemma}
+
+\begin{proof}
+Identity~\eqref{eq:Sk-laurent} holds for $k = 0$ ($2 = 1 + 1$) and $k = 1$ ($qT + T^{-1}$). Assuming it holds up to $k$,
+\[
+  S_{k+1}(qT + T^{-1})
+  \;=\; (qT + T^{-1})(q^k T^k + T^{-k}) - q(q^{k-1} T^{k-1} + T^{-(k-1)})
+  \;=\; q^{k+1} T^{k+1} + T^{-(k+1)},
+\]
+completing the induction. Grouping the palindromic sum $T^{-g} \sum_{m=0}^{2g} \tilde{p}_m T^m$ into symmetric pairs around $m = g$ and using $\tilde{p}_{g+k} = q^k \tilde{p}_{g-k}$ gives
+\[
+  T^{-g} \sum_{m=0}^{2g} \tilde{p}_m T^m
+  \;=\; \tilde{p}_g + \sum_{k=1}^g \tilde{p}_{g-k} \bigl(q^k T^k + T^{-k}\bigr)
+  \;=\; \tilde{p}_g + \sum_{k=1}^g \tilde{p}_{g-k} S_k(qT + T^{-1})
+  \;=\; R_n(qT + T^{-1}).
+\]
+Since $S_k(x)$ is monic of degree $k$ by induction on~\eqref{eq:q-cheb}, $R_n(x)$ has degree $g$ and leading coefficient $\tilde{p}_0 \neq 0$.
+\end{proof}
+
+\subsection{Critical-Circle Equivalence and Algebraic Sturm Root Isolation}
+\label{subsec:sturm}
+
+A key feature of working with $R_n \in \ZZ[x]$ is that Duursma's Riemann Hypothesis admits a purely algebraic formulation valid over \emph{every} real-closed field $F$---for instance, the field $\RR_{\mathrm{alg}}$ of real algebraic numbers or $\RR$---without ever invoking completeness or analytic continuity. Recall that in any real-closed field $F$, every positive element has a unique positive square root in $F$, every polynomial of odd degree has a root in $F$, the extension $F(i) = F[z]/(z^2+1)$ is algebraically closed with conjugation $\overline{a + bi} = a - bi$, and every nonzero polynomial in $F[x]$ factors into linear factors $(x - \alpha)$ ($\alpha \in F$) and irreducible quadratic factors $(x - u)^2 + v^2$ ($u, v \in F$, $v \neq 0$)~\cite[Ch.~2]{BasuPollackRoy2006}.
+
+To compute Sturm sequences without rational-number coefficient swell, we use \emph{sign-preserving primitive pseudo-remainders} in $\ZZ[x]$. For a nonzero polynomial $f \in \ZZ[x]$, denote its leading coefficient by $\lc(f) \in \ZZ \setminus \{0\}$, its content by $\cont(f) := \gcd(|f_0|, \dots, |f_d|) \in \NN_{>0}$, and its primitive part by $\prim(f) := f / \cont(f) \in \ZZ[x]$; because $\cont(f) > 0$, $\prim(f)$ has the same sign as $f$ at every point of $F$.
+
+\begin{lemma}[Sign-Preserving Primitive Euclidean Remainder in \texorpdfstring{$\ZZ[x]$}{Z[x]}]
+\label{lem:primitive-rem}
+Let $a, b \in \ZZ[x]$ be nonzero polynomials with $\deg a \ge \deg b \ge 1$, and write $a = q_{\QQ} b + r_{\QQ}$ for Euclidean division in $\QQ[x]$ ($\deg r_{\QQ} < \deg b$). Let $a^{(0)} := a$, and for $s = \deg a - \deg b, \dots, 0$ define recursively
+\[
+  a^{(\mathrm{next})} \;:=\; |\lc(b)| \cdot a^{(\mathrm{cur})} - \sgn(\lc(b))\,\bigl([x^{s+\deg b}] a^{(\mathrm{cur})}\bigr)\, x^s b(x) \;\in\; \ZZ[x].
+\]
+Then the final polynomial $r_{\ZZ} \in \ZZ[x]$ has $\deg r_{\ZZ} < \deg b$ and satisfies $r_{\ZZ}(x) = |\lc(b)|^{\deg a - \deg b + 1}\, r_{\QQ}(x)$ identically in $\QQ[x]$. In particular, when $r_{\ZZ} \neq 0$, its negated primitive part $p_{\mathrm{next}} := -\prim(r_{\ZZ}) \in \ZZ[x]$ is a strictly positive rational multiple of $-\rem(a, b) = -r_{\QQ}$.
+\end{lemma}
+
+\begin{proof}
+Write $\delta := \deg a - \deg b$ and $c := [x^{s+\deg b}] a^{(\mathrm{cur})}$. At each step $s$, the coefficient of $x^{s + \deg b}$ in $a^{(\mathrm{next})}$ equals $|\lc(b)| c - \sgn(\lc(b)) c \lc(b) = (|\lc(b)| - |\lc(b)|) c = 0$, so $\deg a^{(\mathrm{next})} < s + \deg b$. By induction, $a^{(\mathrm{next})} \equiv |\lc(b)|^{\delta + 1 - s} a \pmod{b}$ in $\QQ[x]$. At $s = 0$, we obtain $\deg r_{\ZZ} < \deg b$ and $r_{\ZZ} \equiv |\lc(b)|^{\delta + 1} r_{\QQ} \pmod{b}$, forcing $r_{\ZZ} = |\lc(b)|^{\delta + 1} r_{\QQ}$ by uniqueness of the Euclidean remainder. Since $|\lc(b)| > 0$ and $\cont(r_{\ZZ}) > 0$, $-\prim(r_{\ZZ}) = -(|\lc(b)|^{\delta + 1} / \cont(r_{\ZZ}))\, r_{\QQ}$ is a strictly positive rational multiple of $-r_{\QQ}$.
+\end{proof}
+
+\begin{proposition}[Algebraic Critical-Circle Equivalence and Sturm Root Isolation]
+\label{prop:crit-circle}
+Let $F$ be any real-closed field with algebraic closure $F(i)$, and let $P_n(T) \in \QQ[T]$ be $q$-palindromic of degree $2g$ ($g \ge 1$) with integer $q$-Chebyshev projection $R_n(x) \in \ZZ[x]$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Critical-circle equivalence:} A nonzero $\rho \in F(i)$ satisfies $\rho\bar{\rho} = q^{-1}$ if and only if $x = q\rho + \rho^{-1}$ lies in $F$ and obeys $x^2 \le 4q$. Consequently, $P_n(T)$ satisfies Duursma's Riemann Hypothesis in $F(i)$ if and only if all $g$ roots of $R_n(x)$ in $F(i)$ lie in $F$ and satisfy $x^2 \le 4q$.
+  \item \emph{Primitive Sturm root counting over $\QQ$:} Let $p_0 = \prim(R_n)$, $p_1 = \prim(R_n')$, and $p_{k+1} = -\prim(r_{\ZZ}(p_{k-1}, p_k)) \in \ZZ[x]$ be the sign-preserving primitive Sturm chain of $R_n$ (terminating at $p_m$ when $r_{\ZZ}(p_{m-1}, p_m) = 0$), and for $x \in \QQ$ denote by $V(x)$ the number of sign changes in $(p_0(x), \dots, p_m(x))$ after deleting zeros. If rationals $a < b$ satisfy $a^2 < 4q$, $b^2 < 4q$, $R_n(a) R_n(b) \neq 0$, and $V(a) - V(b) = g = \deg R_n$, then $R_n$ is square-free and all $g$ of its roots in $F(i)$ lie in $(a, b) \subset F$ with $x^2 < 4q$, so all $2g$ roots of $P_n$ in $F(i)$ are simple and satisfy $\rho\bar{\rho} = q^{-1}$.
+  \item \emph{Algebraic sign-alternation criterion:} Likewise, if strictly ordered rationals $r_0 > r_1 > \dots > r_M$ satisfying $r_i^2 < 4q$ exhibit $g$ indices $i_1 < \dots < i_g$ with $R_n(r_{i_k}) R_n(r_{i_k + 1}) < 0$, then all $g$ roots of $R_n$ in $F(i)$ are simple and lie strictly inside $(r_M, r_0) \subset (-2\sqrt{q}, 2\sqrt{q}) \subset F$, so all $2g$ roots of $P_n$ in $F(i)$ are simple and satisfy $\rho\bar{\rho} = q^{-1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), the equation $q\rho + \rho^{-1} = x$ is equivalent to the quadratic $q\rho^2 - x\rho + 1 = 0$ of discriminant $\Delta = x^2 - 4q$. If $x \in F$ and $x^2 \le 4q$, then $4q - x^2 \ge 0$ has a square root $s \in F$, so the two roots in $F(i)$ are $\rho_{\pm} = (x \pm i s)/(2q) \in F(i)$, which satisfy $\rho_{\pm}\overline{\rho_{\pm}} = (x^2 + s^2)/(4q^2) = 4q/(4q^2) = q^{-1}$ (and are distinct whenever $x^2 < 4q$). Conversely, if $\rho\bar{\rho} = q^{-1}$, then $\rho^{-1} = q\bar{\rho}$, so $x = q(\rho + \bar{\rho}) \in F$ and $x^2 - 4q = q^2(\rho + \bar{\rho})^2 - 4q^2 \rho\bar{\rho} = q^2(\rho - \bar{\rho})^2 \le 0$ because $\rho - \bar{\rho} \in i F$. By Lemma~\ref{lem:laurent-cheb}, $R_n(q\rho + \rho^{-1}) = 0 \iff P_n(\rho) = 0$ (since $P_n(0) = p_0 \neq 0$), and the $2$-to-$1$ map $\rho \mapsto q\rho + \rho^{-1}$ sends simple roots of $R_n$ with $x^2 < 4q$ to distinct simple conjugate pairs of roots of $P_n$ on $\rho\bar{\rho} = q^{-1}$.
+
+For~(b), by Lemma~\ref{lem:primitive-rem} every $p_k$ is a strictly positive rational multiple of the corresponding term in the standard monic Euclidean Sturm sequence over $\QQ[x]$, so $V(x)$ coincides with the standard Sturm variation count at every $x \in F$. By Sturm's algebraic theorem over any real-closed field $F$~\cite[Thm.~2.50]{BasuPollackRoy2006}---whose proof depends solely on Euclidean division in $F[x]$ and the local sign behavior of linear and positive-definite quadratic factors near roots in $F$---the difference $V(a) - V(b)$ equals the exact number of \emph{distinct} roots of $R_n$ in the open interval $(a, b) \subset F$. Since $\deg R_n = g$, the equality $V(a) - V(b) = g$ forces $R_n$ to have $g$ distinct roots in $(a, b)$, leaving zero room for repeated roots or non-$F$ roots in $F(i)$. Every root $x \in (a, b)$ obeys $x^2 < \max(a^2, b^2) < 4q$, so part~(a) implies that all $2g$ roots of $P_n$ in $F(i)$ are simple and lie on $\rho\bar{\rho} = q^{-1}$.
+
+For~(c), factor $R_n(x) = c \prod_j (x - \alpha_j) \prod_\ell ((x - u_\ell)^2 + v_\ell^2)$ over $F[x]$ with $c \in F \setminus \{0\}$, $\alpha_j, u_\ell \in F$, and $v_\ell \in F \setminus \{0\}$. Every quadratic factor $(x - u_\ell)^2 + v_\ell^2$ is strictly positive on $F$. Across any interval $(r_{i_k+1}, r_{i_k})$ where $R_n(r_{i_k+1}) R_n(r_{i_k}) < 0$, the product of linear factors must change sign, so at least one factor $(x - \alpha_j)$ must have opposite signs at the two endpoints, forcing $\alpha_j \in (r_{i_k+1}, r_{i_k})$ (equivalently, by Sturm's theorem, $V(r_{i_k+1}) - V(r_{i_k}) \ge 1$). Because the $g$ open intervals $(r_{i_k+1}, r_{i_k})$ are pairwise disjoint and $\deg R_n = g$, all $g$ roots of $R_n$ in $F(i)$ are simple and lie in $(r_M, r_0)$ with $x^2 < \max(r_0^2, r_M^2) < 4q$ (Figure~\ref{fig:q-cheb-map}). Part~(a) completes the proof.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[font=\footnotesize\sffamily\bfseries, NavyDark] at (6.7, 1.98) {Integer $q$-Chebyshev Projection $x = qT + T^{-1}$};
+
+  \draw[SlateRule, ->] (0.5, 0.55) -- (3.05, 0.55) node[below=2pt, font=\tiny, SlateText] {$\re T$};
+  \draw[SlateRule, ->] (1.8, -0.60) -- (1.8, 1.72) node[above, font=\tiny, SlateText] {$\im T$};
+  \draw[TealDark, line width=1.15pt] (1.8, 0.55) circle (0.85);
+  \foreach \ang in {25, 65, 115, 155, -25, -65, -115, -155} {
+    \fill[CrimsonDark] ({1.8 + 0.85*cos(\ang)}, {0.55 + 0.85*sin(\ang)}) circle (1.7pt);
+  }
+  \node[font=\tiny, TealDark, align=center] at (1.8, -0.84) {$2g$ roots on $\rho\bar{\rho} = q^{-1}$};
+
+  \draw[-{Stealth[length=5.5pt]}, thick, NavyMid] (3.55, 0.55) -- node[above, font=\scriptsize\bfseries, NavyDark] {$x = qT + T^{-1}$} node[below, font=\tiny, SlateText] {$R_n(x) \in \ZZ[x]$} (6.35, 0.55);
+
+  \draw[SlateRule, ->] (6.8, 0.55) -- (13.1, 0.55) node[right, font=\tiny, SlateText] {$x \in F$};
+  \draw[TealDark, line width=2.2pt] (7.5, 0.55) -- (12.3, 0.55);
+  \fill[NavyDark] (7.5, 0.55) circle (2.0pt) node[below=4pt, font=\tiny, NavyDark] {$-2\sqrt{q}$};
+  \fill[NavyDark] (12.3, 0.55) circle (2.0pt) node[below=4pt, font=\tiny, NavyDark] {$+2\sqrt{q}$};
+
+  \draw[NavyMid, line width=0.95pt, smooth]
+    plot coordinates {(7.7, 0.95) (8.2, 0.55) (8.8, 0.15) (9.4, 0.55) (10.0, 0.95) (10.6, 0.55) (11.2, 0.15) (11.8, 0.55) (12.1, 0.85)};
+  \foreach \rx/\ry/\sg in {7.7/0.95/+, 8.8/0.15/-, 10.0/0.95/+, 11.2/0.15/-, 12.1/0.85/+} {
+    \fill[GoldAccent] (\rx, \ry) circle (1.7pt);
+    \node[font=\tiny\bfseries, GoldAccent] at (\rx, {\ry + (\ry>0.55 ? 0.24 : -0.24)}) {$\sg$};
+  }
+  \foreach \rx in {8.2, 9.4, 10.6, 11.8} {
+    \fill[CrimsonDark] (\rx, 0.55) circle (1.8pt);
+  }
+  \node[font=\tiny, SlateText] at (9.9, -0.48) {Sturm count $V(a)-V(b)=g$ / $g$ rational sign changes ($r_i^2 < 4q$) $\implies g$ simple roots in $(-2\sqrt{q}, 2\sqrt{q})$};
+\end{tikzpicture}
+\caption{Geometric action of the integer $q$-Chebyshev projection $x = qT + T^{-1}$, mapping the critical circle $\rho\bar{\rho} = q^{-1}$ in $F(i)$ onto the closed interval $[-2\sqrt{q}, 2\sqrt{q}] \subset F$ so that Duursma's Riemann Hypothesis reduces to exact algebraic Sturm root counting or rational sign alternation for $R_n(x) \in \ZZ[x]$.}
+\label{fig:q-cheb-map}
+\end{figure}
+
+\subsection{Worked Examples: Extended Golay Codes and Ternary QR \texorpdfstring{$[24,12,9]_3$}{[24,12,9]\_3}}
+\label{subsec:worked-examples}
+
+To illustrate Proposition~\ref{prop:binomial-extraction}, Lemma~\ref{lem:primitive-rem}, and Proposition~\ref{prop:crit-circle} completely by hand, we work through three canonical extremal self-dual codes~\cite{Golay49,ConwaySloane1999}.
+
+\begin{example}[Extended Ternary Golay Code {$[12, 6, 6]_3$} ($q = 3, g = 1$)]
+\label{ex:golay-3}
+Its weight enumerator is $W_{12}(x, y) = x^{12} + 264 x^6 y^6 + 440 x^3 y^9 + 24 y^{12}$. Formula~\eqref{eq:qm-binom} yields $q_0 = 264/(2\binom{12}{6}) = 1/7$, $q_1 = 264\binom{6}{1}/(2\binom{12}{7}) = 1$, giving $p_0 = 1/7$ and $p_1 = 1 - 4/7 = 3/7$, hence
+\[
+  P_{12}(T) \;=\; \frac{1}{7}\bigl(1 + 3T + 3T^2\bigr).
+\]
+Clearing $D = 7$ produces $R_{12}(x) = \tilde{p}_1 + \tilde{p}_0 S_1(x) = x + 3 \in \ZZ[x]$. Its unique root $x = -3$ satisfies $(-3)^2 = 9 < 12 = 4q$, placing both simple roots of $P_{12}$ on $\rho\bar{\rho} = 3^{-1}$.
+\end{example}
+
+\begin{example}[Ternary Quadratic-Residue Code {$[24, 12, 9]_3$} ($q = 3, g = 4$)]
+\label{ex:qr-24}
+Here $\mu = 2, r = 0, d_{\min} = 9, g = 4$. Formula~\eqref{eq:qm-binom} clears with denominator $D = 8{,}398$ to the integer $3$-Chebyshev projection
+\[
+  R_{24}^{\mathrm{III}}(x) \;=\; 13x^4 + 78x^3 + 78x^2 - 216x - 306 \;\in\; \ZZ[x].
+\]
+Executing Lemma~\ref{lem:primitive-rem} yields the five-term primitive Sturm sequence
+\begin{align*}
+  p_0(x) &= 13x^4 + 78x^3 + 78x^2 - 216x - 306, &
+  p_1(x) &= 26x^3 + 117x^2 + 78x - 108,\\
+  p_2(x) &= 65x^2 + 294x + 300, &
+  p_3(x) &= 28x + 75, \qquad p_4(x) = 1.
+\end{align*}
+Take rational endpoints $a = -17/5$ and $b = 17/5$, which obey $a^2 = b^2 = 289/25 < 12 = 4q$. Exact rational evaluation gives sign vectors $(+, -, +, -, +)$ at $x = -17/5$ ($V(-17/5) = 4$) and $(+, +, +, +, +)$ at $x = 17/5$ ($V(17/5) = 0$). Thus $V(-17/5) - V(17/5) = 4 = g$, proving by Proposition~\ref{prop:crit-circle}(b) that all $8$ roots of $P_{24}^{\mathrm{III}}(T)$ are simple and lie on $\rho\bar{\rho} = 3^{-1}$.
+\end{example}
+
+\begin{example}[Extended Binary Golay Code {$[24, 12, 8]_2$} ($q = 2, g = 5$)]
+\label{ex:golay-2}
+From $W_{24}(x, y) = x^{24} + 759 x^{16} y^8 + 2{,}576 x^{12} y^{12} + 759 x^8 y^{16} + y^{24}$, formula~\eqref{eq:qm-binom} yields $P_{24}(T)$ with least clearing denominator $D = 12{,}597$ and $2$-Chebyshev projection
+\[
+  R_{24}^{\mathrm{II}}(x) \;=\; 13x^5 + 78x^4 + 130x^3 - 118x - 36 \;\in\; \ZZ[x].
+\]
+We verify all $5$ roots in $(-2\sqrt{2}, 2\sqrt{2})$ by both criteria of Proposition~\ref{prop:crit-circle}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Primitive Sturm chain:} Lemma~\ref{lem:primitive-rem} produces the six-term sequence
+  \begin{align*}
+    p_0(x) &= 13x^5 + 78x^4 + 130x^3 - 118x - 36, &
+    p_1(x) &= 65x^4 + 312x^3 + 390x^2 - 118,\\
+    p_2(x) &= 143x^3 + 585x^2 + 590x + 48, &
+    p_3(x) &= 17x^2 + 54x + 34,\\
+    p_4(x) &= 133x + 255, &
+    p_5(x) &= 1.
+  \end{align*}
+  Evaluating at $a = -14/5$ ($a^2 = 196/25 < 8$) and $b = 1$ ($b^2 = 1 < 8$) yields the exact rational values in Table~\ref{tab:golay-sturm}, giving $V(-14/5) = 5$ and $V(1) = 0$, hence $V(-14/5) - V(1) = 5 = g$.
+  \item \emph{Rational sign alternation:} At the six ordered rationals $-\frac{14}{5} < -\frac{12}{5} < -\frac{8}{5} < -\frac{7}{10} < -\frac{1}{5} < 1$ (every point obeying $r_i^2 \le \frac{196}{25} < 8$), exact evaluation gives
+  \begin{align*}
+    R_{24}^{\mathrm{II}}\!\left(-\tfrac{14}{5}\right) &= -\tfrac{7{,}472}{3{,}125} < 0, &
+    R_{24}^{\mathrm{II}}\!\left(-\tfrac{12}{5}\right) &= \tfrac{8{,}724}{3{,}125} > 0, &
+    R_{24}^{\mathrm{II}}\!\left(-\tfrac{8}{5}\right) &= -\tfrac{15{,}044}{3{,}125} < 0,\\
+    R_{24}^{\mathrm{II}}\!\left(-\tfrac{7}{10}\right) &= \tfrac{1{,}855{,}289}{100{,}000} > 0, &
+    R_{24}^{\mathrm{II}}\!\left(-\tfrac{1}{5}\right) &= -\tfrac{41{,}623}{3{,}125} < 0, &
+    R_{24}^{\mathrm{II}}(1) &= 67 > 0,
+  \end{align*}
+  exhibiting $5$ strict sign changes and certifying all $10$ simple roots of $P_{24}^{\mathrm{II}}$ on $\rho\bar{\rho} = 2^{-1}$.
+\end{enumerate}
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational evaluation of the primitive Sturm sequence for the extended binary Golay code $[24, 12, 8]_2$ ($q = 2, g = 5$) at $a = -14/5$ and $b = 1$ ($a^2, b^2 < 8$), yielding $V(-14/5) - V(1) = 5 - 0 = 5$.}
+\label{tab:golay-sturm}
+\renewcommand{\arraystretch}{1.15}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}crrcc@{}}
+\toprule
+\rowcolor{NavyTint}
+Index $k$ & $p_k(-14/5)$ & $p_k(1)$ & $\sgn p_k(-14/5)$ & $\sgn p_k(1)$ \\
+\midrule
+$0$ & $-7{,}472/3{,}125$ & $67$ & $-$ & $+$ \\
+$1$ & $2{,}146/25$ & $649$ & $+$ & $+$ \\
+$2$ & $-19{,}592/125$ & $1{,}366$ & $-$ & $+$ \\
+$3$ & $402/25$ & $105$ & $+$ & $+$ \\
+$4$ & $-587/5$ & $388$ & $-$ & $+$ \\
+$5$ & $1$ & $1$ & $+$ & $+$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Duursma's Riemann Hypothesis for All Type~III Enumerators}
+\label{subsec:type3-proof}
+
+\begin{theorem}[Duursma's Riemann Hypothesis for All Non-Negative Extremal Type~III Enumerators]
+\label{thm:type3-rh}
+Every non-negative extremal Type~III self-dual weight enumerator $W_n^{\mathrm{ext},\mathrm{III}}$ ($4 \mid n$, $n \ge 4$, $A_w \ge 0$ for all $w$) satisfies Duursma's Riemann Hypothesis over every real-closed field $F$: all $2g = n + 2 - 2d_{\min}$ roots $\rho \in F(i)$ of $P_n(T)$ are simple and satisfy $\rho\bar{\rho} = 3^{-1}$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:type3-cutoff}, every non-negative length $n$ belongs to the $65$-element set $\cL_{\mathrm{III}}$ ($4 \le n \le 452$). At $n = 4$ (the tetracode $[4, 2, 3]_3$), $g = 0$ and $P_4(T) = 1$, which holds vacuously. For each of the remaining $64$ lengths in $\cL_{\mathrm{III}}$, whose genera satisfy $1 \le g \le 113$ with total genus sum $\sum_{n \in \cL_{\mathrm{III}}} g(n) = 2{,}629$, we construct $P_n(T)$ via Proposition~\ref{prop:binomial-extraction} (checking $p_{g+1} = 3p_{g-1}$) and form the exact primitive integer $3$-Chebyshev projection $R_n \in \ZZ[x]$.
+
+We certify all $g$ roots of $R_n$ strictly inside $(-2\sqrt{3}, 2\sqrt{3})$ by two independent exact algebraic methods:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact primitive Sturm chains:} Set $B := \lfloor \sqrt{12}\cdot 10^9\rfloor / 10^9 = 3{,}464{,}101{,}615 / 10^9 \in \QQ$, which obeys $B^2 < 12$ identically in exact integer arithmetic since
+  \[
+    3{,}464{,}101{,}615^2 \;=\; 11{,}999{,}999{,}999{,}066{,}410{,}225 \;<\; 12 \cdot 10^{18}.
+  \]
+  Running the sign-preserving primitive pseudo-remainder chain of Lemma~\ref{lem:primitive-rem} and evaluating the exact homogeneous integer signs at $-B$ and $+B$ confirms $R_n(-B) R_n(B) \neq 0$ and $V(-B) - V(B) = g$ for all $64$ lengths of positive genus up to $n = 452$ ($g = 113$).
+  \item \emph{Minimal-denominator rational sign-alternation brackets:} Independently, for each length $n \in \cL_{\mathrm{III}}$ with $g \ge 1$, an ordered list of $g + 1$ low-denominator rational points $r_0 > r_1 > \dots > r_g$ satisfying $r_i^2 < 12$ exhibits $g$ strict sign changes $R_n(r_k) R_n(r_{k+1}) < 0$ ($2{,}694$ endpoints across all $65$ lengths, i.e., $2{,}693 = \sum_{g \ge 1}(g + 1)$ endpoints plus the trivial $n = 4$ entry).
+\end{enumerate}
+By Proposition~\ref{prop:crit-circle}(b)--(c), both verifications establish unconditionally that all $2g$ roots of $P_n(T)$ in $F(i)$ are simple and lie on $\rho\bar{\rho} = 3^{-1}$.
+\end{proof}
+
+% ============================================================================
+% SECTION 6: SHARP LAGRANGE-BURMANN CUTOFF FOR TYPE II
+% ============================================================================
+\section{Sharp Lagrange--B\"urmann Polynomial Cutoff for Type~II Enumerators}
+\label{sec:type2-cutoff}
+
+In the binary Type~II family ($q = 2$, $n = 24\mu + 8r$, $r \in \{0, 1, 2\}$, $d_{\min} = 4\mu + 4$), Mallows, Odlyzko, and Sloane~\cite{MOS1975} proved non-existence for sufficiently large $n$, and Zhang~\cite{Zhang1999} proved $A_{4\mu+8}(24\mu + 8r) < 0$ for $n \ge 3{,}696$ ($r = 0$), $n \ge 3{,}824$ ($r = 1$), and $n \ge 3{,}952$ ($r = 2$) using contour-integral estimates. We show that the integer formal power series formula of Theorem~\ref{thm:type2-lagrange} yields a completely finitary, contour-free proof of Zhang's exact thresholds---and proves simultaneously that every one of the three thresholds is sharp.
+
+\begin{theorem}[Sharp Finitary Lagrange--B\"urmann Cutoff for Extremal Type~II Enumerators]
+\label{thm:type2-cutoff}
+Write $n = 24\mu + 8r$ with $\mu = \lfloor n/24 \rfloor \ge 1$ and $r \in \{0, 1, 2\}$. Then the next-to-minimum weight count $A_{4\mu+8}(24\mu + 8r) \in \ZZ$ of the extremal Type~II weight enumerator $W_n^{\mathrm{ext},\mathrm{II}}$ satisfies the exact rational-function identity
+\begin{equation}
+\label{eq:type2-rat}
+A_{4\mu + 8}(24\mu + 8r) \;=\; \binom{5\mu + 3}{\mu}\,\frac{P_r(\mu)}{Q_r(\mu)},
+\end{equation}
+where the denominators factor into strictly positive linear factors for every $\mu \ge 1$,
+\begin{align}
+  Q_0(\mu) &= 5(\mu+1)(\mu+2)(2\mu+3)(4\mu+5)(4\mu+7)(5\mu-2)(5\mu+1)(5\mu+2)(5\mu+3), \label{eq:Q0}\\
+  Q_1(\mu) &= 5(\mu+1)(\mu+2)(2\mu+3)(4\mu+5)(4\mu+7)(5\mu+2)(5\mu+3), \label{eq:Q1}\\
+  Q_2(\mu) &= (\mu+1)(\mu+2)(2\mu+3)(4\mu+5)(4\mu+7)(5\mu+2), \label{eq:Q2}
+\end{align}
+and the integer numerators $P_0, P_1, P_2 \in \ZZ[\mu]$ (of degrees $10, 8, 7$, respectively) are given explicitly by
+\begin{align}
+  P_0(\mu) &= -254{,}803{,}968\,\mu^{10} + 39{,}600{,}783{,}360\,\mu^9 - 68{,}308{,}254{,}720\,\mu^8 + 49{,}002{,}024{,}960\,\mu^7 \notag\\
+           &\quad - 19{,}009{,}557{,}504\,\mu^6 + 4{,}335{,}609{,}600\,\mu^5 - 590{,}359{,}680\,\mu^4 + 46{,}376{,}640\,\mu^3 \notag\\
+           &\quad - 1{,}895{,}328\,\mu^2 + 30{,}240\,\mu, \label{eq:P0}\\
+  P_1(\mu) &= -2{,}654{,}208\,\mu^8 + 417{,}927{,}168\,\mu^7 + 574{,}682{,}112\,\mu^6 + 329{,}058{,}048\,\mu^5 \notag\\
+           &\quad + 102{,}892{,}608\,\mu^4 + 19{,}339{,}392\,\mu^3 + 2{,}251{,}728\,\mu^2 + 155{,}712\,\mu + 5{,}040, \label{eq:P1}\\
+  P_2(\mu) &= -27{,}648\,\mu^7 + 4{,}444{,}416\,\mu^6 + 14{,}077{,}632\,\mu^5 + 18{,}310{,}320\,\mu^4 \notag\\
+           &\quad + 12{,}592{,}128\,\mu^3 + 4{,}836{,}564\,\mu^2 + 984{,}828\,\mu + 83{,}160. \label{eq:P2}
+\end{align}
+Furthermore, at the thresholds $(\mu_0, r) \in \{(154, 0),\, (159, 1),\, (164, 2)\}$, each shifted polynomial $-P_r(\mu_0 + u) \in \ZZ[u]$ has exclusively strictly positive coefficients in $u$, while $P_r(\mu_0 - 1) > 0$. Consequently,
+\[
+  A_{4\mu + 8}(24\mu + 8r) < 0 \quad \Longleftrightarrow \quad
+  \begin{cases}
+    \mu \ge 154 \;\;(n \ge 3{,}696), & r = 0,\\
+    \mu \ge 159 \;\;(n \ge 3{,}824), & r = 1,\\
+    \mu \ge 164 \;\;(n \ge 3{,}952), & r = 2.
+  \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+Set $m = 3\mu + r$ and $A(t) = 1 + 14t + t^2$, so $A'(t) = 14 + 2t$. By Theorem~\ref{thm:type2-lagrange},
+\[
+  A_{4\mu+4} = -L_{\mu+1}, \qquad A_{4\mu+8} = -L_{\mu+2} - \bigl(14(3 - r) + 4(\mu + 1)\bigr)\, A_{4\mu+4},
+\]
+where
+\begin{align*}
+  -L_{\mu+1} &= \frac{3\mu + r}{\mu + 1}\,[t^\mu]\!\Bigl(A'(t)\,A(t)^{2 - r}\,(1 - t)^{-4(\mu + 1)}\Bigr),\\
+  -L_{\mu+2} &= \frac{3\mu + r}{\mu + 2}\,[t^{\mu + 1}]\!\Bigl(A'(t)\,A(t)^{5 - r}\,(1 - t)^{-4(\mu + 2)}\Bigr).
+\end{align*}
+For each fixed $r \in \{0, 1, 2\}$, write the finite polynomials
+\[
+  G_r^{(1)}(t) \;:=\; A'(t)\,A(t)^{2 - r} \;=\; \sum_{d=0}^{5 - 2r} \alpha_{r, d}\, t^d,
+  \qquad
+  G_r^{(2)}(t) \;:=\; A'(t)\,A(t)^{5 - r} \;=\; \sum_{d=0}^{11 - 2r} \beta_{r, d}\, t^d,
+\]
+with explicit integer coefficients $\alpha_{r, d}, \beta_{r, d} \in \ZZ$. Extracting $[t^\mu]$ and $[t^{\mu+1}]$ via~\eqref{eq:neg-binom-Z} gives the finite sums
+\begin{align*}
+  -L_{\mu+1} &= \frac{3\mu + r}{\mu + 1} \sum_{d=0}^{5 - 2r} \alpha_{r, d} \binom{5\mu + 3 - d}{\mu - d},\\
+  -L_{\mu+2} &= \frac{3\mu + r}{\mu + 2} \sum_{d=0}^{11 - 2r} \beta_{r, d} \binom{5\mu + 8 - d}{\mu + 1 - d},
+\end{align*}
+valid for all $\mu \ge 1$ under the standard convention $\binom{N}{k} = 0$ for $k < 0$.
+
+Now factor out the common binomial coefficient $\binom{5\mu + 3}{\mu}$ from every summand. For the terms of $-L_{\mu+1}$ ($0 \le d \le 5 - 2r$),
+\[
+  \frac{\binom{5\mu + 3 - d}{\mu - d}}{\binom{5\mu + 3}{\mu}}
+  \;=\; \frac{\prod_{j=0}^{d-1}(\mu - j)}{\prod_{j=0}^{d-1}(5\mu + 3 - j)}.
+\]
+For the terms of $-L_{\mu+2}$ ($0 \le d \le 11 - 2r$), comparing $\binom{5\mu+8-d}{\mu+1-d} = \frac{(5\mu+8-d)!}{(\mu+1-d)!(4\mu+7)!}$ with $\binom{5\mu+3}{\mu} = \frac{(5\mu+3)!}{\mu!(4\mu+3)!}$ yields the exact rational ratio
+\[
+  \frac{\binom{5\mu + 8 - d}{\mu + 1 - d}}{\binom{5\mu + 3}{\mu}}
+  \;=\;
+  \begin{cases}
+    \dfrac{\prod_{j=1}^{5}(5\mu + 3 + j)}{(\mu + 1)\,\prod_{j=4}^{7}(4\mu + j)}, & d = 0,\\[1.05em]
+    \dfrac{\prod_{j=1}^{5-d}(5\mu + 3 + j)\,\prod_{j=0}^{d-2}(\mu - j)}{\prod_{j=4}^{7}(4\mu + j)}, & 1 \le d \le 5,\\[1.05em]
+    \dfrac{\prod_{j=0}^{d-2}(\mu - j)}{\prod_{j=0}^{d-6}(5\mu + 3 - j)\,\prod_{j=4}^{7}(4\mu + j)}, & 6 \le d \le 11,
+  \end{cases}
+\]
+where empty products equal $1$, and the factors $(\mu - j)$ vanish automatically whenever $\mu < d - 1$ so that every expression remains valid for all $\mu \ge 1$. Collecting over a common denominator in $\QQ(\mu)$ and cancelling common linear factors in $\ZZ[\mu]$ reduces $A_{4\mu+8}(24\mu + 8r)/\binom{5\mu+3}{\mu}$ identically to $P_r(\mu)/Q_r(\mu)$ with $Q_r$ and $P_r$ given by~\eqref{eq:Q0}--\eqref{eq:P2}. (Because the cleared identity is an equality of polynomials in $\mu$ of degree at most $19$, verifying it at $\mu = 1, \dots, 24$ already serves as an independent algebraic check.)
+
+Every linear factor of $Q_0(\mu), Q_1(\mu), Q_2(\mu)$ is strictly positive for all $\mu \ge 1$ (the smallest being $5\mu - 2 \ge 3 > 0$), so $\sgn A_{4\mu+8}(24\mu + 8r) = \sgn P_r(\mu)$ for every $\mu \ge 1$. Expanding $-P_r(\mu_0 + u) = \sum_{k=0}^{\deg P_r} \gamma_{r, k}\, u^k$ by the binomial theorem at $(\mu_0, r) = (154, 0)$, $(159, 1)$, and $(164, 2)$ produces the exact strictly positive integer coefficient vectors listed in Table~\ref{tab:shifted-Pr}. Since $\gamma_{r, k} > 0$ for every $k$, we immediately obtain $-P_r(\mu_0 + u) > 0$, hence $P_r(\mu) < 0$ and $A_{4\mu+8}(24\mu + 8r) < 0$, for every integer $\mu \ge \mu_0$.
+
+Finally, direct evaluation at $\mu_0 - 1$ yields
+\begin{align*}
+  P_0(153) &= 7{,}874{,}927{,}250{,}274{,}695{,}517{,}007{,}774{,}400 \;>\; 0,\\
+  P_1(158) &= 5{,}439{,}136{,}913{,}262{,}211{,}302{,}000 \;>\; 0,\\
+  P_2(163) &= 466{,}069{,}358{,}831{,}010{,}480 \;>\; 0,
+\end{align*}
+and direct exact-integer check of $P_r(\mu) > 0$ for all $1 \le \mu \le \mu_0 - 1$ confirms that $n = 3{,}696$, $3{,}824$, and $3{,}952$ are the exact sharp onset lengths of $A_{4\mu+8} < 0$ in each congruence class modulo~$24$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact strictly positive integer coefficients $\gamma_{r, k} = [u^k]\bigl(-P_r(\mu_0 + u)\bigr) > 0$ certifying $A_{4\mu+8}(24\mu + 8r) < 0$ for all $\mu \ge \mu_0$ without contour integration or asymptotics.}
+\label{tab:shifted-Pr}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+\rowcolor{NavyTint}
+$k$ & $r = 0$, $\mu_0 = 154$ ($n \ge 3{,}696$) & $r = 1$, $\mu_0 = 159$ ($n \ge 3{,}824$) & $r = 2$, $\mu_0 = 164$ ($n \ge 3{,}952$) \\
+\midrule
+$0$ & $3{,}923{,}078{,}050{,}510{,}885{,}157{,}714{,}222{,}400$ & $1{,}193{,}368{,}085{,}677{,}197{,}480{,}960$ & $64{,}850{,}932{,}235{,}489{,}400$ \\
+$1$ & $12{,}503{,}708{,}583{,}167{,}800{,}498{,}576{,}698{,}720$ & $6{,}930{,}268{,}033{,}343{,}112{,}740{,}832$ & $550{,}650{,}124{,}793{,}731{,}428$ \\
+$2$ & $724{,}190{,}855{,}685{,}932{,}842{,}400{,}471{,}328$ & $303{,}413{,}143{,}923{,}990{,}449{,}712$ & $20{,}031{,}516{,}113{,}191{,}212$ \\
+$3$ & $18{,}769{,}067{,}980{,}444{,}361{,}950{,}827{,}840$ & $5{,}709{,}466{,}726{,}551{,}745{,}152$ & $304{,}134{,}949{,}708{,}032$ \\
+$4$ & $284{,}245{,}994{,}973{,}313{,}558{,}154{,}880$ & $59{,}730{,}837{,}185{,}241{,}792$ & $2{,}463{,}765{,}130{,}320$ \\
+$5$ & $2{,}769{,}232{,}658{,}680{,}112{,}728{,}320$ & $375{,}041{,}065{,}705{,}728$ & $11{,}228{,}649{,}792$ \\
+$6$ & $17{,}992{,}147{,}220{,}468{,}757{,}504$ & $1{,}413{,}101{,}288{,}448$ & $27{,}295{,}488$ \\
+$7$ & $77{,}947{,}271{,}479{,}848{,}960$ & $2{,}958{,}225{,}408$ & $27{,}648$ \\
+$8$ & $217{,}113{,}513{,}246{,}720$ & $2{,}654{,}208$ & -- \\
+$9$ & $352{,}797{,}327{,}360$ & -- & -- \\
+$10$ & $254{,}803{,}968$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 7: EXACT-INTEGER VERIFICATION OF ALL 476 TYPE II ENUMERATORS
+% ============================================================================
+\section{Exact Arbitrary-Precision Integer Verification of All \texorpdfstring{$476$}{476} Non-Negative Type~II Enumerators}
+\label{sec:type2-verify}
+
+\subsection{High-Genus Conditioning Barrier}
+\label{subsec:conditioning}
+
+Theorem~\ref{thm:type2-cutoff} guarantees that every binary Type~II length $n \ge 3{,}952$ fails non-negativity at $A_{4\mu+8} < 0$, leaving the finite domain $n \in \{8, 16, \dots, 3{,}944\}$. At the largest non-negative length $n = 3{,}928$ ($\mu = 163, r = 2, d_{\min} = 656$), the Duursma zeta polynomial $P_{3928}(T)$ has degree $2g = 2{,}618$ ($g = 1{,}309$). Clearing denominators produces primitive integer coefficients $\tilde{p}_m$ reaching $1{,}389$ decimal digits. On the critical circle $T = 2^{-1/2} e^{i\theta}$, where $x = 2T + T^{-1} = 2\sqrt{2}\cos\theta$, Lemma~\ref{lem:laurent-cheb} writes
+\[
+  R_n(2\sqrt{2}\cos\theta) \;=\; \tilde{p}_g + \sum_{k=1}^g 2\tilde{p}_{g-k}\, 2^{k/2} \cos(k\theta).
+\]
+At $n = 3{,}928$, the central term has $\log_{10}|\tilde{p}_g| \approx 1{,}388.8$ whereas the highest harmonic has $\log_{10}|2\tilde{p}_0 2^{g/2}| \approx 1{,}054.1$, a dynamic range exceeding $334$ decimal orders of magnitude. Evaluating $R_{3928}(x)$ in the monomial basis $x^k$ is even worse conditioned, and computing a degree-$1{,}309$ primitive Sturm sequence directly in $\ZZ[x]$ experiences massive intermediate coefficient swell.
+
+\subsection{Three Exact Arbitrary-Precision Integer Algorithms}
+\label{subsec:type2-algorithms}
+
+We bypass both floating-point cancellation and Sturm-chain swell by combining three exact arbitrary-precision integer procedures:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact $O(\mu k)$ Horner Gleason assembly.} Write $n = 8k = 24\mu + 8r$. We first determine $c_0, \dots, c_\mu \in \ZZ$ by degree-$\mu$ truncated triangular elimination of~\eqref{eq:gleason-2-uni} (maintaining polynomials modulo $t^{\mu+1}$). We then assemble the full weight enumerator $W_n(t) \in \ZZ[t]$ via Horner evaluation,
+  \[
+    W_n(t) \;=\; W_{e_8}(t)^r \sum_{j=0}^\mu c_j \bigl(W_{e_8}(t)^3\bigr)^{\mu - j} \Delta_{24}(t)^j,
+  \]
+  and verify the exact codeword-count invariant $\sum_{i=0}^{2k} [t^i]W_n(t) = 2^{4k} = 2^{n/2}$ at every length. Any negative entry $[t^i]W_n(t) < 0$ immediately certifies inadmissibility.
+
+  \item \emph{Sparse closed-form binomial extraction of $P_n(T)$.} For each non-negative length, Proposition~\ref{prop:binomial-extraction} computes $q_0, \dots, q_{g+1}$ and $p_0, \dots, p_{g+1}$ directly in exact rational arithmetic via~\eqref{eq:qm-binom}. Because $A_w = 0$ unless $4 \mid w$, only $\lfloor m/4 \rfloor + 1$ summands contribute to $q_m$ (at most $328$ terms even at $g = 1{,}309$). We check the Weil palindromic identity $p_{g+1} = 2 p_{g-1}$ at every admissible length with $g \ge 1$, then clear the least common denominator to obtain primitive integers $\tilde{p}_0, \dots, \tilde{p}_g \in \ZZ$.
+
+  \item \emph{Homogeneous dyadic Chebyshev Clenshaw evaluation.} Instead of expanding $R_n(x)$ in the monomial basis $x^k$, we evaluate $R_n(x)$ at dyadic rational points $x = \nu / 2^B$ ($\nu \in \ZZ$, $B \in \NN_{>0}$) directly in the $2$-Chebyshev basis $S_k(x)$ using homogeneous integer scaling.
+\end{enumerate}
+
+\begin{lemma}[Exact Homogeneous Dyadic Chebyshev Evaluation]
+\label{lem:dyadic-clenshaw}
+Fix integers $B \ge 1$ and $\nu \in \ZZ$, and define the integer sequence $(U_k)_{k \ge 0} \subset \ZZ$ by
+\begin{equation}
+\label{eq:Uk-rec}
+U_0 \;=\; 2, \qquad U_1 \;=\; \nu, \qquad U_{k+1} \;=\; \nu\, U_k - 2^{2B + 1}\, U_{k-1} \qquad (k \ge 1).
+\end{equation}
+Then $U_k = 2^{Bk}\, S_k(\nu / 2^B)$ for every $k \ge 0$ (where $S_k$ is the $2$-Chebyshev sequence~\eqref{eq:q-cheb} with $q = 2$), and consequently
+\begin{equation}
+\label{eq:clenshaw-int}
+2^{Bg}\, R_n\!\left(\frac{\nu}{2^B}\right) \;=\; 2^{Bg}\tilde{p}_g + \sum_{k=1}^g 2^{B(g-k)}\,\tilde{p}_{g-k}\, U_k \;\in\; \ZZ.
+\end{equation}
+In particular, $\sgn R_n(\nu / 2^B)$ equals the exact sign of the integer on the right-hand side of~\eqref{eq:clenshaw-int}, computed purely by integer multiplications, additions, and bit shifts.
+\end{lemma}
+
+\begin{proof}
+The base cases $k = 0$ ($U_0 = 2 = 2^0 S_0(\nu / 2^B)$) and $k = 1$ ($U_1 = \nu = 2^B S_1(\nu / 2^B)$) are immediate. Assuming $U_j = 2^{Bj} S_j(\nu/2^B)$ for $j \le k$, recurrence~\eqref{eq:q-cheb} at $q = 2$ gives
+\[
+  2^{B(k+1)} S_{k+1}\!\left(\frac{\nu}{2^B}\right)
+  \;=\; 2^{B(k+1)}\!\left(\frac{\nu}{2^B} S_k\!\left(\frac{\nu}{2^B}\right) - 2\, S_{k-1}\!\left(\frac{\nu}{2^B}\right)\right)
+  \;=\; \nu\, U_k - 2^{2B+1}\, U_{k-1}
+  \;=\; U_{k+1}.
+\]
+Multiplying~\eqref{eq:Rn-def} at $x = \nu / 2^B$ by $2^{Bg} > 0$ yields~\eqref{eq:clenshaw-int}.
+\end{proof}
+
+To choose candidate evaluation points, floating-point cosines propose a strictly decreasing grid of dyadic numerators $\nu_0 > \nu_1 > \dots > \nu_M$ approximating $2\sqrt{2}\cos\theta_i$ (with grid density $M \in \{\lceil 1.30 g \rceil + 6,\, 2g + 8,\, 4g + 16\}$ and dyadic precision $B \in \{16, 18, 20, 24\}$). Once the integer list $(\nu_0, \dots, \nu_M)$ is proposed, floating-point arithmetic plays zero role in the proof: the verifier checks purely in exact integer arithmetic that
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\nu_i^2 < 8 \cdot 2^{2B}$ for every $0 \le i \le M$ (strict interiority $r_i^2 < 4q = 8$),
+  \item $\nu_i > \nu_{i+1}$ for every $0 \le i < M$ (strict ordering $r_0 > r_1 > \dots > r_M$), and
+  \item the exact integer values~\eqref{eq:clenshaw-int} exhibit $g$ strict sign changes across adjacent pairs $(\nu_i, \nu_{i+1})$.
+\end{enumerate}
+By Proposition~\ref{prop:crit-circle}(c), any grid passing~(i)--(iii) is an unconditional algebraic certificate that all $2g$ roots of $P_n(T)$ in $F(i)$ are simple and lie on $\rho\bar{\rho} = 2^{-1}$.
+
+\subsection{Complete Classification and Verification Through \texorpdfstring{$n = 3{,}952$}{n = 3,952}}
+\label{subsec:type2-theorem}
+
+\begin{theorem}[Complete Admissibility Classification and Duursma's RH for Type~II]
+\label{thm:type2-rh}
+Among all $494$ lengths $n \in \{8, 16, \dots, 3{,}952\}$ ($8 \mid n$), the extremal Type~II weight enumerator $W_n^{\mathrm{ext},\mathrm{II}}$ has exclusively non-negative coefficients for exactly $476$ lengths (maximum length $n = 3{,}928$, $d_{\min} = 656$, genus $g = 1{,}309$), while exactly $18$ lengths fail non-negativity at $A_{4\mu+8} < 0$:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+  \item $n \equiv 0 \pmod{24}$ ($11$ lengths): $3{,}696$ ($A_{624} < 0$), $3{,}720$ ($A_{628} < 0$), $3{,}744$ ($A_{632} < 0$), $3{,}768$ ($A_{636} < 0$), $3{,}792$ ($A_{640} < 0$), $3{,}816$ ($A_{644} < 0$), $3{,}840$ ($A_{648} < 0$), $3{,}864$ ($A_{652} < 0$), $3{,}888$ ($A_{656} < 0$), $3{,}912$ ($A_{660} < 0$), $3{,}936$ ($A_{664} < 0$);
+  \item $n \equiv 8 \pmod{24}$ ($6$ lengths): $3{,}824$ ($A_{644} < 0$), $3{,}848$ ($A_{648} < 0$), $3{,}872$ ($A_{652} < 0$), $3{,}896$ ($A_{656} < 0$), $3{,}920$ ($A_{660} < 0$), $3{,}944$ ($A_{664} < 0$);
+  \item $n \equiv 16 \pmod{24}$ ($1$ length $\le 3{,}952$): $3{,}952$ ($A_{664} < 0$).
+\end{itemize}
+Combined with Theorem~\ref{thm:type2-cutoff}, these $476$ lengths constitute the complete set of all non-negative extremal Type~II weight enumerators. For every one of the $476$ non-negative lengths, exact arbitrary-precision integer evaluation of~\eqref{eq:clenshaw-int} verifies $g$ strict sign changes inside $(-2\sqrt{2}, 2\sqrt{2})$ with $0$ exceptions. Consequently, over every real-closed field $F$, every non-negative extremal Type~II weight enumerator satisfies Duursma's Riemann Hypothesis, with all $2g$ roots of $P_n(T)$ simple and lying on $\rho\bar{\rho} = 2^{-1}$.
+\end{theorem}
+
+\begin{proof}
+Exact Horner Gleason assembly verifies $A_w \ge 0$ for all $w$ at every multiple of $8$ in $8 \le n \le 3{,}688$ ($461$ lengths) and at the $15$ surviving lengths in $3{,}696 \le n \le 3{,}928$ (namely $n \equiv 8 \pmod{24}$ through $3{,}800$ and $n \equiv 16 \pmod{24}$ through $3{,}928$), totaling $476$ non-negative lengths, while confirming $A_{4\mu+8} < 0$ at all $18$ listed lengths in $3{,}696 \le n \le 3{,}952$. Theorem~\ref{thm:type2-cutoff} proves $A_{4\mu+8} < 0$ for all $n \ge 3{,}952$ (and independently confirms all $18$ failures in $3{,}696 \le n \le 3{,}952$). Across all $476$ non-negative lengths, Proposition~\ref{prop:binomial-extraction} extracts exact primitive $\tilde{p}_0, \dots, \tilde{p}_g$ (passing the Weil check $p_{g+1} = 2 p_{g-1}$ at every length), and Lemma~\ref{lem:dyadic-clenshaw} verifies $g$ strict sign changes on a strictly ordered dyadic grid inside $(-2\sqrt{2}, 2\sqrt{2})$. Applying Proposition~\ref{prop:crit-circle}(c) completes the proof.
+\end{proof}
+
+Figure~\ref{fig:type2-boundary} displays the exact congruence-class admissibility boundary across $3{,}648 \le n \le 3{,}952$, and Table~\ref{tab:type2-milestones} summarizes representative milestones across the entire $494$-length sweep, including the exact decimal digit length of $\max_k |\tilde{p}_k|$ illustrating the conditioning growth up to $n = 3{,}928$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[font=\footnotesize\sffamily\bfseries, NavyDark] at (7.0, 3.00) {Type~II Admissibility Boundary by Congruence Class Modulo $24$ ($3{,}648 \le n \le 3{,}952$)};
+
+  \fill[NavyTint!60!white] (1.7, 1.70) rectangle (12.6, 2.30);
+  \fill[NavyTint!30!white] (1.7, 1.00) rectangle (12.6, 1.60);
+  \fill[NavyTint!60!white] (1.7, 0.30) rectangle (12.6, 0.90);
+
+  \node[left, font=\scriptsize\bfseries, NavyDark] at (1.55, 2.00) {$n \equiv 0 \pmod{24}$};
+  \node[left, font=\scriptsize\bfseries, NavyDark] at (1.55, 1.30) {$n \equiv 8 \pmod{24}$};
+  \node[left, font=\scriptsize\bfseries, NavyDark] at (1.55, 0.60) {$n \equiv 16 \pmod{24}$};
+
+  \foreach \n in {3648, 3672} {
+    \fill[TealDark] ({1.8 + (\n-3648)*0.033}, 2.00) circle (2.8pt);
+  }
+  \foreach \n in {3696, 3720, 3744, 3768, 3792, 3816, 3840, 3864, 3888, 3912, 3936} {
+    \fill[CrimsonDark] ({1.8 + (\n-3648)*0.033 - 0.07}, 1.93) rectangle ++(0.14, 0.14);
+  }
+  \foreach \n in {3656, 3680, 3704, 3728, 3752, 3776, 3800} {
+    \fill[TealDark] ({1.8 + (\n-3648)*0.033}, 1.30) circle (2.8pt);
+  }
+  \foreach \n in {3824, 3848, 3872, 3896, 3920, 3944} {
+    \fill[CrimsonDark] ({1.8 + (\n-3648)*0.033 - 0.07}, 1.23) rectangle ++(0.14, 0.14);
+  }
+  \foreach \n in {3664, 3688, 3712, 3736, 3760, 3784, 3808, 3832, 3856, 3880, 3904, 3928} {
+    \fill[TealDark] ({1.8 + (\n-3648)*0.033}, 0.60) circle (2.8pt);
+  }
+  \fill[CrimsonDark] ({1.8 + (3952-3648)*0.033 - 0.07}, 0.53) rectangle ++(0.14, 0.14);
+
+  \draw[dashed, CrimsonDark, line width=0.8pt] (3.384, 0.15) -- (3.384, 2.40);
+  \node[below, CrimsonDark, font=\tiny\bfseries, align=center] at (3.384, 0.12) {First failure\\$n=3{,}696$ ($A_{624}<0$)};
+
+  \draw[dashed, TealDark, line width=0.8pt] (11.04, 0.15) -- (11.04, 2.40);
+  \node[below, TealDark, font=\tiny\bfseries, align=center] at (10.30, 0.12) {Last admissible\\$n=3{,}928$ ($g=1{,}309$)};
+
+  \draw[dashed, NavyDark, line width=0.9pt] (11.832, 0.15) -- (11.832, 2.40);
+  \node[anchor=south east, NavyDark, font=\tiny\bfseries] at (12.60, 2.42) {Cutoff $n \ge 3{,}952$};
+
+  \node[draw=NavyBorder, fill=white, rounded corners=2pt, inner sep=3.5pt, font=\tiny] at (6.75, -0.84)
+    {{\color{TealDark}$\bullet$}\; Non-negative \& exact-integer RH verified (all $476$ for $8 \le n \le 3{,}928$)\qquad
+     {\color{CrimsonDark}\rule{4pt}{4pt}}\; Inadmissible ($A_{4\mu+8} < 0$: $18$ lengths in $3{,}696 \le n \le 3{,}952$)};
+\end{tikzpicture}
+\caption{Type~II extremal non-negativity boundary across the three congruence classes modulo $24$ for $3{,}648 \le n \le 3{,}952$ (all $455$ multiples of $8$ below $3{,}648$ are non-negative and verified). All $476$ non-negative lengths up to $n = 3{,}928$ ($g = 1{,}309$) pass exact-integer dyadic Chebyshev sign-alternation checks.}
+\label{fig:type2-boundary}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Representative milestones from the exact-integer dyadic Chebyshev verification across all $494$ Type~II lengths $8 \le n \le 3{,}952$ (all $476$ non-negative lengths verified with $0$ exceptions). The final column records the exact decimal digit count of $\max_k |\tilde{p}_k|$.}
+\label{tab:type2-milestones}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrclcr@{}}
+\toprule
+\rowcolor{NavyTint}
+$n$ & $n \bmod 24$ & $d_{\min}$ & Genus $g$ & Admiss. & First Neg.\ / Sign Changes & Dyadic Grid & Peak $|\tilde{p}_k|$ Digits \\
+\midrule
+$8$ & $8$ & $4$ & $1$ & Yes & $1$ sign change & $B=16$, $25$ pts & $1$ \\
+$24$ & $0$ & $8$ & $5$ & Yes & $5$ sign changes & $B=16$, $25$ pts & $4$ \\
+$48$ & $0$ & $12$ & $13$ & Yes & $13$ sign changes & $B=16$, $25$ pts & $11$ \\
+$72$ & $0$ & $16$ & $21$ & Yes & $21$ sign changes & $B=16$, $34$ pts & $19$ \\
+$120$ & $0$ & $24$ & $37$ & Yes & $37$ sign changes & $B=16$, $55$ pts & $35$ \\
+$312$ & $0$ & $56$ & $101$ & Yes & $101$ sign changes & $B=16$, $138$ pts & $104$ \\
+$504$ & $0$ & $88$ & $165$ & Yes & $165$ sign changes & $B=16$, $221$ pts & $170$ \\
+$1{,}000$ & $16$ & $168$ & $333$ & Yes & $333$ sign changes & $B=16$, $439$ pts & $343$ \\
+$2{,}000$ & $8$ & $336$ & $665$ & Yes & $665$ sign changes & $B=20$, $1{,}339$ pts & $706$ \\
+$3{,}000$ & $0$ & $504$ & $997$ & Yes & $997$ sign changes & $B=18$, $1{,}303$ pts & $1{,}058$ \\
+$3{,}696$ & $0$ & $620$ & -- & No & $A_{624} < 0$ & -- & -- \\
+$3{,}720$ & $0$ & $624$ & -- & No & $A_{628} < 0$ & -- & -- \\
+$3{,}928$ & $16$ & $656$ & $1{,}309$ & Yes & $1{,}309$ sign changes & $B=18$, $1{,}708$ pts & $1{,}389$ \\
+$3{,}936$ & $0$ & $660$ & -- & No & $A_{664} < 0$ & -- & -- \\
+$3{,}944$ & $8$ & $660$ & -- & No & $A_{664} < 0$ & -- & -- \\
+$3{,}952$ & $16$ & $660$ & -- & No & $A_{664} < 0$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 8: SCOPE BOUNDARIES, OPEN PROBLEMS, AND FORMALIZATION NOTE
+% ============================================================================
+\section{Scope Boundaries, Open Problems, and Software Note}
+\label{sec:open}
+
+\subsection{Virtual Enumerators and Extremal Type~I Codes}
+\label{subsec:virtual-type1}
+
+Theorems~\ref{mthm:A} and~\ref{mthm:B} rely on the finiteness of the non-negative extremal sets $\cL_{\mathrm{III}}$ ($65$ lengths) and $\cL_{\mathrm{II}}$ ($476$ lengths) to turn Duursma's Open Problem~4.2 into a finite algebraic certification problem. Two natural directions lie outside this finite-cutoff regime:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Virtual negative-coefficient extremal weight enumerators.} Although $W_n^{\mathrm{ext},\mathrm{III}}$ has negative coefficients for $n = 72, 96, 120, \dots$ and all $n > 452$, its formal zeta polynomial $P_n(T)$ remains well defined for every length. Interestingly, exact primitive Sturm checks on sample inadmissible Type~III lengths ($n = 72, 96, 120, \dots, 360, 456, 476$) still show all $2g$ roots lying on $\rho\bar{\rho} = 3^{-1}$, suggesting that the critical-circle property may persist far beyond the physical non-negativity cutoff---or possibly for all formal Type~III and Type~II extremal polynomials---even though Chinen~\cite{Chinen2017a,Chinen2017b} proved that more general extremal invariant polynomials can violate the Riemann Hypothesis.
+  \item \emph{Singly even (Type~I) extremal self-dual codes.} For binary Type~I self-dual codes ($2 \mid n$, weights even), the Gleason ring is generated by $x^2 + y^2$ and $x^2 y^2(x^2 - y^2)^2$ and the Rains shadow bound~\cite{Rains1998} gives $d_{\min} \le 4\lfloor n/24\rfloor + 4$ (or $+6$ for $n \equiv 22 \pmod{24}$), leaving free parameters in the extremal weight enumerator rather than a single unique polynomial at each length.
+\end{enumerate}
+
+\subsection{Open Problems}
+\label{subsec:open-problems}
+
+Three concrete problems remain open after Theorems~\ref{mthm:A} and~\ref{mthm:B}:
+
+\begin{problem}[Conceptual All-$n$ Proof for Formal Extremal Type~II and Type~III Enumerators]
+Does every \emph{formal} Gleason-extremal Type~II or Type~III weight enumerator $W_n^{\mathrm{ext}}$---including virtual negative-coefficient lengths $n > 452$ (Type~III) and $n \ge 3{,}696$ (Type~II)---satisfy Duursma's Riemann Hypothesis, or does there exist a large inadmissible length at which a root leaves the critical circle? A positive answer would require an all-$n$ structural proof analogous to Duursma's ultraspherical argument for Type~IV~\cite{Duursma2003}, independent of non-negativity cutoffs.
+\end{problem}
+
+\begin{problem}[Parameterized Type~I Extremal Self-Dual Weight Enumerators]
+For binary Type~I self-dual codes attaining the Rains bound~\cite{Rains1998}, determine the exact algebraic region of the free weight-enumerator parameters on which $P_W(T)$ satisfies the Riemann Hypothesis, and test whether every non-negative Type~I extremal enumerator satisfies it.
+\end{problem}
+
+\begin{problem}[Machine-Checked Kernel Export for the Type~II Proof]
+The entire Type~III proof (Theorem~\ref{mthm:A}: formal power series Lagrange inversion in $\ZZ[[t]]$, partial-fraction induction, transition window, and all $2{,}694$ rational sign-alternation endpoints) has been exported to standalone Lean~4 modules. Exporting both the Type~II polynomial cutoff (Theorem~\ref{thm:type2-cutoff}) and the $476$ homogeneous dyadic Clenshaw sign-alternation grids (Theorem~\ref{thm:type2-rh}) into sharded standalone Lean~4 modules would bring Type~II to the same machine-checked formalization level.
+\end{problem}
+
+\subsection{Code and Formalization Note}
+\label{subsec:code-note}
+
+The complete all-$n$ Type~III proof of Theorem~\ref{mthm:A}---including formal power series Lagrange inversion in $\ZZ[[t]]$, the partial-fraction and $6{,}400$ step-ratio inductions, the transition-window check, and the rational sign-alternation verification across $\cL_{\mathrm{III}}$---has been independently machine-checked in standalone Lean~4. The Type~II polynomial cutoff of Theorem~\ref{thm:type2-cutoff}, the $476$-length exact arbitrary-precision integer dyadic Chebyshev Clenshaw sweep of Theorem~\ref{thm:type2-rh}, and the primitive Sturm sequences across all $65$ Type~III lengths are accompanied by self-contained exact-arithmetic verification scripts.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\small
+\raggedright
+\setlength{\itemsep}{1.2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BasuPollackRoy2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy,
+\emph{Algorithms in Real Algebraic Geometry}, 2nd ed.,
+Algorithms and Computation in Mathematics, vol.~10, Springer, Berlin, 2006.
+
+\bibitem{Chinen2005}
+K.~Chinen,
+\emph{Zeta functions for formal weight enumerators and the extremal property},
+Proc.\ Japan Acad.\ Ser.~A Math.\ Sci.\ 81 (2005), 168--173.
+
+\bibitem{Chinen2008}
+K.~Chinen,
+\emph{An abundance of invariant polynomials satisfying the Riemann hypothesis},
+Discrete Math.\ 308 (2008), 6426--6440.
+
+\bibitem{Chinen2017a}
+K.~Chinen,
+\emph{Construction of divisible formal weight enumerators and extremal polynomials not satisfying the Riemann hypothesis},
+arXiv:1709.03380 (2017).
+
+\bibitem{Chinen2017b}
+K.~Chinen,
+\emph{Extremal invariant polynomials not satisfying the Riemann hypothesis},
+arXiv:1709.03389 (2017).
+
+\bibitem{ChinenImamura2021}
+K.~Chinen and Y.~Imamura,
+\emph{On the Riemann hypothesis for self-dual weight enumerators of genera three and four},
+SUT J.\ Math.\ 57 (2021), no.~1, 55--75.
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups}, 3rd ed.,
+Grundlehren Math.\ Wiss.\ 290, Springer, New York, 1999.
+
+\bibitem{Duursma1999}
+I.~M.~Duursma,
+\emph{Weight distributions of geometric Goppa codes},
+Trans.\ Amer.\ Math.\ Soc.\ 351 (1999), 3609--3639.
+
+\bibitem{Duursma2001a}
+I.~M.~Duursma,
+\emph{From weight enumerators to zeta functions},
+Discrete Appl.\ Math.\ 111 (2001), 55--73.
+
+\bibitem{Duursma2001b}
+I.~M.~Duursma,
+\emph{A Riemann hypothesis analogue for self-dual codes},
+in: \emph{Codes and Association Schemes}, DIMACS Ser.\ Discrete Math.\ Theoret.\ Comput.\ Sci.\ 56, Amer.\ Math.\ Soc., Providence, RI, 2001, pp.~115--124.
+
+\bibitem{Duursma2003}
+I.~M.~Duursma,
+\emph{Extremal weight enumerators and ultraspherical polynomials},
+Discrete Math.\ 268 (2003), 103--127.
+
+\bibitem{Gessel2016}
+I.~M.~Gessel,
+\emph{Lagrange inversion},
+J.\ Combin.\ Theory Ser.~A 144 (2016), 212--249.
+
+\bibitem{Gleason1971}
+A.~M.~Gleason,
+\emph{Weight polynomials of self-dual codes and the MacWilliams identities},
+in: \emph{Actes du Congr\`es International des Math\'ematiciens} (Nice, 1970), Vol.~3, Gauthier-Villars, Paris, 1971, pp.~211--215.
+
+\bibitem{Golay49}
+M.~J.~E.~Golay,
+\emph{Notes on digital coding},
+Proc.\ IRE 37 (1949), 657.
+
+\bibitem{JoynerKim2011}
+D.~Joyner and J.-L.~Kim,
+\emph{Selected Unsolved Problems in Coding Theory},
+Applied and Numerical Harmonic Analysis, Birkh\"auser, New York, 2011.
+
+\bibitem{MacWilliamsSloane1977}
+F.~J.~MacWilliams and N.~J.~A.~Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland Mathematical Library, vol.~16, North-Holland, Amsterdam, 1977.
+
+\bibitem{MallowsSloane1973}
+C.~L.~Mallows and N.~J.~A.~Sloane,
+\emph{An upper bound for self-dual codes},
+Information and Control 22 (1973), 188--200.
+
+\bibitem{MOS1975}
+C.~L.~Mallows, A.~M.~Odlyzko, and N.~J.~A.~Sloane,
+\emph{Upper bounds for modular forms, lattices, and codes},
+J.\ Algebra 36 (1975), 68--76.
+
+\bibitem{Miezaki2012}
+T.~Miezaki,
+\emph{On the nonexistence of ternary extremal self-dual codes},
+arXiv:0812.3233v2 (2012).
+
+\bibitem{NRS2006}
+G.~Nebe, E.~M.~Rains, and N.~J.~A.~Sloane,
+\emph{Self-Dual Codes and Invariant Theory},
+Algorithms and Computation in Mathematics, vol.~17, Springer, Berlin, 2006.
+
+\bibitem{Nishimura2008}
+S.~Nishimura,
+\emph{On a Riemann hypothesis analogue for selfdual weight enumerators of genus less than $3$},
+Discrete Appl.\ Math.\ 156 (2008), 2352--2358.
+
+\bibitem{Rains1998}
+E.~M.~Rains,
+\emph{Shadow bounds for self-dual codes},
+IEEE Trans.\ Inform.\ Theory 44 (1998), 134--139.
+
+\bibitem{Zhang1999}
+S.~Zhang,
+\emph{On the nonexistence of extremal self-dual codes},
+Discrete Appl.\ Math.\ 91 (1999), 277--286.
+
+\end{thebibliography}
+
+\end{document}

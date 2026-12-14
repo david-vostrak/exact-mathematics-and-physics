@@ -1,0 +1,1196 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.72cm, top=1.65cm, bottom=1.65cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=NavyBlue,
+  urlcolor=SlateGray,
+  bookmarks=true,
+  bookmarksopen=true
+]{hyperref}
+
+% --- Restrained Monochrome / Navy / Slate Palette ---
+\definecolor{NavyBlue}{RGB}{20, 48, 92}
+\definecolor{SlateGray}{RGB}{68, 82, 98}
+\definecolor{RuleGray}{RGB}{185, 194, 205}
+\definecolor{NavyTint}{RGB}{241, 245, 250}
+\definecolor{LightTint}{RGB}{247, 249, 252}
+
+% --- Page Geometry and Running Headers ---
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateGray} Galois Obstructions for Quantum XOR Games}
+\fancyhead[R]{\footnotesize\scshape\color{SlateGray} D.~Vost\v{r}\'ak}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% --- Clean AMS-Style Section Typography ---
+\linespread{0.935}
+\titleformat{\section}{\large\bfseries\color{NavyBlue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyBlue}}{\thesubsection.}{0.45em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\color{SlateGray}}{\thesubsubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{0.95em}{0.32em}
+\titlespacing*{\subsection}{0pt}{0.72em}{0.24em}
+\setlist{topsep=2pt, itemsep=1pt, parsep=0pt}
+\makeatletter
+\g@addto@macro\normalsize{%
+  \setlength\abovedisplayskip{5pt plus 1.5pt minus 1.5pt}%
+  \setlength\belowdisplayskip{5pt plus 1.5pt minus 1.5pt}%
+  \setlength\abovedisplayshortskip{3.5pt plus 1pt minus 1pt}%
+  \setlength\belowdisplayshortskip{3.5pt plus 1pt minus 1pt}%
+}
+\makeatother
+
+% --- Standard AMS Theorem Environments ---
+\newtheoremstyle{compactplain}{5pt}{5pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\newtheoremstyle{compactdef}{5pt}{5pt}{\normalfont}{}{\bfseries}{.}{0.5em}{}
+\newtheoremstyle{compactrem}{4pt}{4pt}{\normalfont}{}{\itshape}{.}{0.5em}{}
+
+\theoremstyle{compactplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{compactdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{compactrem}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Mathematical Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\id}{\mathrm{id}}
+
+\pdfstringdefDisableCommands{%
+  \def\R{R}\def\C{C}\def\Q{Q}\def\Z{Z}\def\N{N}\def\F{F}%
+  \def\subset{in }\def\not{}\def\le{<=}\def\ge{>=}\def\ne{!=}%
+  \def\times{x}\def\to{->}\def\leftrightarrow{<->}\def\top{T}%
+  \def\alpha{alpha}\def\beta{beta}\def\gamma{gamma}\def\Delta{Delta}\def\Gamma{Gamma}%
+  \def\sigma{sigma}\def\lambda{lambda}\def\omega{omega}\def\mathrm#1{#1}\def\mathcal#1{#1}%
+  \def\Gal{Gal}\def\Res{Res}\def\disc{disc}\def\adj{adj}\def\wr{ wr }%
+}
+
+\hypersetup{
+  pdftitle={Galois Obstructions and Minimal Fields of Definition for Quantum XOR Games},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Quantum XOR Games, Tsirelson Bias, Minimal Fields of Definition, Galois Obstructions, Siegel Four-Squares Theorem, Wreath Products, Binary Constraint Systems}
+}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{NavyBlue} Galois Obstructions and Minimal Fields of Definition\\[0.2em]
+  for Quantum XOR Games\par}
+  \vspace{0.75em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.2em}
+  {\small\color{SlateGray} December 2026\par}
+\end{center}
+\vspace{0.25em}
+\noindent\rule{\textwidth}{0.6pt}
+
+\begin{abstract}
+\noindent
+By Tsirelson's characterization of two-player quantum XOR games, the optimal quantum bias $\beta_Q(M)$ of a rational game matrix $M \in \Q^{n\times m}$ is the value of a semidefinite program over the correlation elliptope, whose algebraic degree over $\Q$ is governed by the theory of Nie, Ranestad, and Sturmfels. We determine the minimal real algebraic number fields over which optimal finite-dimensional quantum strategies exist and establish the exact dimensional and entry-norm thresholds at which $\beta_Q(M)$ and every optimal strategy cease to be expressible in radicals.
+
+First, Mal'cev residual finiteness descends every perfect finite-dimensional strategy of a $\Z_2$ binary constraint system game to symmetric $\{0,\pm 1\}$ signed-permutation observables over $\Q$, whereas for any rational XOR game with unique optimal Gram matrix $G^*$, Siegel's four-squares theorem characterizes real fields of definition $K \subset \R$ by the exact condition $\Q(G^*) \subseteq K$ with $\sigma(G^*) \succeq 0$ at every real embedding $\sigma : K \hookrightarrow \R$. Every $2\times 2$ rational XOR game satisfies $\beta_Q(M)^2 \in \Q$ (realizing every real quadratic field via Pell's equation), while for $2\times 3$ games the stationarity degree is at most~$4$: we exhibit an integer $2\times 3$ game whose unique minimal real field $\Q(G^*) = \Q(\beta)$ has degree~$8$ and solvable non-abelian Galois closure $C_2 \wr S_4$, ruling out optimal abelian strategies and strictly separating $\Q(G^*)$ from the degree-$16$ two-qubit Clifford field. Passing to $3\times 3$ and $2\times 4$ games crosses the Abel--Ruffini obstruction: we construct explicit symmetric $3\times 3$ games $M^*$, $M_{\min}$ ($\|M_{\min}\|_1 = 8$), and $M_{S_6}$ with $\Gal(\Q(\omega_q^2)/\Q) \cong S_5, S_5, S_6$; a one-parameter family $M_k$ ($|k| \ge 2$) achieving $\Gal \cong S_5$ unconditionally for all $k \equiv \pm 2 \pmod{5}$ ($40\%$ density), with algebraic shifted-polynomial and Sturm root isolation and asymptotic excess $\omega_q(M_k) - 2|k| \to \frac{3\sqrt{6}}{2}$; and an integer $2\times 4$ game $M_{2\times 4}$ with $\Gal(\Q(\beta^2)/\Q) \cong S_{12}$, Galois closure $C_2 \wr S_{12}$ (certified by a general $2\times n$ square-root collapse lemma and Kummer theory at the unramified prime $457$), and unique minimal real field of degree~$24$. For all of these $S_5$, $S_6$, and $S_{12}$ games, neither the optimal winning probability nor any optimal strategy exists in radicals in any finite Hilbert space dimension.
+
+\smallskip
+\noindent\textbf{MSC 2020:} 81P40, 11R32 (Primary); 90C22, 12F10, 15A66 (Secondary).\\
+\noindent\textbf{Keywords:} quantum XOR games, Tsirelson bias, minimal fields of definition, Galois groups, Siegel four-squares theorem, wreath products, Sturm root isolation, binary constraint systems.
+\end{abstract}
+\noindent\rule{\textwidth}{0.6pt}
+
+\vspace{0.35em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A two-player quantum XOR game with rational payoff matrix $M \in \Q^{n\times m}$ asks Alice and Bob, sharing a finite-dimensional entangled state $|\psi\rangle$ and local dichotomic observables $A_x, B_y$ ($A_x^2 = B_y^2 = I$), to maximize the quantum correlation bias $\sum_{x,y} M_{xy}\langle\psi|A_x \otimes B_y|\psi\rangle$. By Tsirelson's representation theorem~\cite{Tsirelson1980,Tsirelson1987}, the optimal quantum bias $\beta_Q(M)$ equals the maximum of a linear functional over the real correlation elliptope $\{G \in \Sym_{n+m}^+ : \diag(G) = \mathbf{1}\}$, an instance of semidefinite programming whose algebraic degree over $\Q$ is governed by the general framework of Nie, Ranestad, and Sturmfels~\cite{NRS2010}. Parallel work on binary constraint system (BCS) linear-system games~\cite{CleveMittal2014,CleveLiuSlofstra2017,Slofstra2019} has revealed deep connections between optimal quantum strategies and the representation theory of finitely presented groups.
+
+Two fundamental algebraic questions arise immediately from Tsirelson's characterization:
+\begin{enumerate}[label=\textup{(\Roman*)}, leftmargin=2.2em]
+  \item \emph{Minimal fields of definition:} Given $M \in \Q^{n\times m}$, which real algebraic number fields $K \subset \R$ admit an optimal finite-dimensional quantum strategy with state and observable matrix entries in $K$? In particular, when does the entry field $\Q(G^*)$ of the unique optimal Gram matrix $G^*$ itself suffice, and when can it be strictly smaller than the field generated by a direct low-dimensional Pauli--Clifford realization?
+  \item \emph{Radical non-solvability:} Classical benchmarks of quantum nonlocality---the CHSH game~\cite{CHSH1969} ($\beta_Q = 2\sqrt{2} \in \Q(\sqrt{2})$), the Peres--Mermin magic square~\cite{Peres1990,Mermin1990} (rational observables over $\Q$), and every $2\times 2$ rational XOR game---have optimal values and strategies in abelian, quadratic, or rational extensions of $\Q$. At what exact question dimensions $(n, m)$ and integer entry norms $\|M\|_1$ do the optimal quantum winning probability and every optimal finite-dimensional strategy cross the Abel--Ruffini obstruction~\cite{Abel1826} and become non-solvable by radicals in every finite Hilbert space dimension?
+\end{enumerate}
+
+The purpose of this paper is to give a complete, constructive resolution of both questions across binary constraint systems and all small rational XOR game dimensions ($2\times 2$, $2\times 3$, $3\times 3$, and $2\times 4$), together with an unconditional infinite $S_5$ family in $3\times 3$ and the generic degree law $d(n) = (n-1)2^{n-2}$ for $2\times n$ games.
+
+\subsection{Summary of Main Results}
+\label{subsec:summary}
+
+Our first pair of results establishes exact algebraic descent criteria governing which number fields can host optimal quantum strategies. For $\Z_2$ binary constraint system (BCS) games, Mal'cev residual finiteness~\cite{Malcev1940} and the rational module $(1 - z)\Q[H]$ descend every perfect finite-dimensional complex strategy to symmetric orthogonal $\{0, \pm 1\}$ signed-permutation observables over $\Q$ (Theorem~\ref{thm:bcs-descent}). For any two-player rational XOR game $M \in \Q^{n\times m}$ with unique optimal correlation Gram matrix $G^*$, combining pivoted $LDL^\top$ elimination with Siegel's four-squares theorem~\cite{Siegel1921} and rational Jordan--Wigner Clifford matrices (Proposition~\ref{prop:clifford}) proves that a real number field $K \subset \R$ (not necessarily totally real) hosts an optimal strategy with symmetric orthogonal observables over $K$ if and only if $\Q(G^*) \subseteq K$ and $\sigma(G^*) \succeq 0$ at every real embedding $\sigma : K \hookrightarrow \R$ (Theorem~\ref{thm:xor-galois}).
+
+Applying this descent criterion alongside exact algebraic duality, polynomial elimination, Dedekind finite-field factorization, Kummer theory, and Sturm root isolation resolves both questions~(I) and~(II) across all small game dimensions (Table~\ref{tab:classification}). Every $2\times 2$ rational XOR game satisfies $\beta_Q(M)^2 \in \Q$, and conversely every real quadratic field $\Q(\sqrt{\Delta})$ arises via Pell's equation (Theorem~\ref{thm:2x2-pell}). For arbitrary $2\times n$ games, an exact rank-$n$ Schur-complement factorization of the dual SDP certifies global optimality and uniqueness of $G^*$ purely algebraically (Proposition~\ref{prop:2xn-dual}), while a Galois collapse lemma forces $\sqrt{S_y(t^*)/S_0(t^*)} \in \Q(t^*)$ whenever no proper subsum vanishes (Lemma~\ref{lem:sqrt-collapse}). Every $2\times 3$ game remains solvable inside $C_2 \wr S_4$, and an explicit integer matrix $M_{2\times 3}$ attains the full wreath closure $C_2 \wr S_4$ with unique minimal real field $\Q(G^*) = \Q(\beta)$ of degree~$8$, ruling out all abelian fields while strictly separating $\Q(G^*)$ from the degree-$16$ two-qubit Clifford field (Theorem~\ref{thm:s4-xor}). Passing to symmetric $3\times 3$ games via Hadamard block-diagonalization (Proposition~\ref{prop:hadamard-kkt}) crosses the Abel--Ruffini obstruction at minimal degree~$5$ and entry norm $\|M_{\min}\|_1 = 8$: explicit integer matrices $M^*, M_{\min}, M_{S_6}$ realize $\Gal(\Q(\omega_q^2)/\Q) \cong S_5, S_5, S_6$ (Theorem~\ref{thm:s5-s6-xor}), and a one-parameter family $M_k$ ($|k| \ge 2$) attains $S_5$ unconditionally for all $k \equiv \pm 2 \pmod{5}$ ($40\%$ density) with purely algebraic shifted-polynomial root isolation and asymptotic excess $\omega_q(M_k) - 2|k| \to \frac{3\sqrt{6}}{2}$ (Theorem~\ref{thm:infinite-s5}). Finally, an explicit $2\times 4$ integer game $M_{2\times 4}$ attains $\Gal(\Q(\beta^2)/\Q) \cong S_{12}$, wreath closure $C_2 \wr S_{12}$, and unique minimal real field of degree~$24$ (Theorem~\ref{thm:s12-xor}), illustrating the generic $2\times n$ degree law $d(n) = (n-1)2^{n-2}$ (Proposition~\ref{prop:2xn-degree}). For all of these $S_5$, $S_6$, and $S_{12}$ games, neither the optimal winning probability nor any optimal finite-dimensional quantum strategy exists in radicals in any finite Hilbert space dimension.
+
+\begin{table}[htbp]
+\centering
+\caption{Galois classification of minimal fields of definition and radical solvability across binary constraint systems and two-player rational XOR games.}
+\label{tab:classification}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{2.8cm}L{3.15cm}L{2.65cm}L{6.8cm}@{}}
+\toprule
+\textbf{Game Class} & \textbf{Minimal / Optimal Field} & \textbf{Galois Closure} & \textbf{Algebraic Mechanism and Result} \\
+\midrule
+Perfect $\Z_2$ BCS games & $\Q$ ($\{0,\pm 1\}$ signed perms.) & Trivial $\{1\}$ & Mal'cev finite quotient and $(1-z)\Q[H]$ module (Theorem~\ref{thm:bcs-descent}) \\
+$2\times 2$ XOR / CHSH & $\Q(\sqrt{\Delta})$ ($\Delta \ge 2$ sq.-free) & Abelian $C_2$ & Rational $t^*$, quadratic $\beta_Q$, Pell realization (Theorem~\ref{thm:2x2-pell}) \\
+$2\times 3$ game $M_{2\times 3}$ & $\Q(G^*) = \Q(\beta)$ (deg~$8$) & Solvable $C_2 \wr S_4$ & $S_4$ quartic, Kummer norm $97$, Siegel descent (Theorem~\ref{thm:s4-xor}) \\
+$3\times 3$ $M^*, M_{\min}$ & $\deg_\Q(\omega_q^2) = 5$ & Non-solvable $S_5$ & Hadamard KKT, Sturm count $3$, mod $5$ and mod $7$ (Theorem~\ref{thm:s5-s6-xor}) \\
+$3\times 3$ $M_{S_6}$ & $\deg_\Q(\omega_q^2) = 6$ & Non-solvable $S_6$ & Dedekind $(6)\bmod 7$, $(1,5)\bmod 11$, $(1^4,2)\bmod 61$ (Theorem~\ref{thm:s5-s6-xor}) \\
+Infinite $3\times 3$ $M_k$ & $\deg_\Q(\omega_q^2) = 5$ ($|k|\ge 2$) & Non-solvable $S_5$ & $\disc_z(P_t) < 0$, shifted Sturm isolation, $k\equiv\pm 2\pmod 5$ (Theorem~\ref{thm:infinite-s5}) \\
+$2\times 4$ game $M_{2\times 4}$ & $\Q(G^*) = \Q(\beta)$ (deg~$24$) & Non-solvable $C_2 \wr S_{12}$ & Dedekind mod $1009, 1151, 1021$; Kummer at $457$; Siegel (Theorem~\ref{thm:s12-xor}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Algebraic Scope and Organization}
+\label{subsec:scope}
+
+The quantum XOR game maximization problem over real or complex Hilbert spaces is the standard external setting from quantum information theory~\cite{Tsirelson1980,Tsirelson1987}. Within that setting, every positive optimality certificate, uniqueness proof, root-isolation argument, and Galois-group determination in this paper is purely algebraic over $\Z$, $\Q$, finite fields $\F_p$, and real-closed algebraic extensions (such as $\overline{\Q} \cap \R$), avoiding the Axiom of Choice, real completeness, and analytic continuity: global optimality and uniqueness for all $2\times n$ games follow from an exact sum-of-squares dual factorization rather than second-derivative concavity, and root isolation uses exact Sturm sequences~\cite{Sturm1835,BasuPollackRoy2006} and shifted-polynomial sign variations rather than the Intermediate Value Theorem. Where an exploratory floating-point sweep is cited (Remark~\ref{rem:ternary-sweep}), that status is stated explicitly. Section~\ref{sec:prelims} sets up subfield strategies, Clifford lifts, and Galois criteria; Section~\ref{sec:descent} proves BCS descent, Siegel descent, and the $2\times 2$ Pell theorem; Sections~\ref{sec:s4}--\ref{sec:s12} establish the $2\times 3$ ($C_2 \wr S_4$), $3\times 3$ ($S_5, S_6$), infinite $M_k$ ($S_5$), and $2\times 4$ ($C_2 \wr S_{12}$) theorems; and Section~\ref{sec:open} records open problems and verification scope.
+
+% ============================================================================
+% SECTION 2: PRELIMINARIES AND ALGEBRAIC TOOLBOX
+% ============================================================================
+\section{Preliminaries: Strategies Over Subfields and Algebraic Tools}
+\label{sec:prelims}
+
+To make questions about minimal fields of definition precise, we first fix finite-dimensional operator definitions over an arbitrary subfield $K \subset \C$ (not necessarily closed under complex conjugation).
+
+\subsection{Quantum Strategies Over a Subfield \texorpdfstring{$K \subset \C$}{K in C} and Tsirelson's SDP}
+\label{subsec:subfield-strategies}
+
+Write $M_d(K)$ for the ring of $d\times d$ matrices with entries in $K$, and $M^\dagger := \overline{M}^\top$ for the Hermitian adjoint in $M_d(\C)$. Let $F := K \cap \overline{K}$ denote the conjugation-closed core of $K$. If $M \in M_d(K)$ is Hermitian ($M^\dagger = M$), then every entry satisfies $\overline{M_{ij}} = M_{ji} \in K$, so $M \in M_d(F)$; in particular, if $K \subset \R$ then every Hermitian matrix in $M_d(K)$ is real symmetric.
+
+\begin{definition}[Finite-Dimensional Quantum XOR Strategy Over $K$]\label{def:k-strategy}
+Let $K \subset \C$ be a subfield and let $M \in \Q^{n\times m}$ be a rational payoff matrix. A \emph{finite-dimensional quantum strategy over $K$} for the two-player XOR game $M$ consists of finite-dimensional Hilbert spaces $\HH_A = \C^{d_A}$ and $\HH_B = \C^{d_B}$, a density matrix $\rho \in M_{d_A d_B}(K)$ ($\rho^\dagger = \rho \succeq 0$, $\Tr(\rho) = 1$), and Hermitian contraction observables $A_0, \dots, A_{n-1} \in M_{d_A}(K)$ and $B_0, \dots, B_{m-1} \in M_{d_B}(K)$ ($A_x^\dagger = A_x$, $A_x^2 \preceq I_{d_A}$; $B_y^\dagger = B_y$, $B_y^2 \preceq I_{d_B}$). The strategy is \emph{projective} if $A_x^2 = I_{d_A}$ and $B_y^2 = I_{d_B}$ for all $x, y$, and \emph{pure} if $\rho = |\psi\rangle\langle\psi|$ with $|\psi\rangle \in K^{d_A d_B}$ and $\langle\psi|\psi\rangle = 1$ (more generally, factored as $\rho = V^\dagger V$ with $V \in M_{r \times d_A d_B}(K)$). Its correlation matrix is $C = (C_{xy}) \in \R^{n\times m}$ with $C_{xy} := \Tr[\rho\,(A_x \otimes B_y)]$, and its quantum bias is $\beta(M; \rho, A, B) := \sum_{x=0}^{n-1}\sum_{y=0}^{m-1} M_{xy}\, C_{xy}$.
+\end{definition}
+
+When $M \in \Z^{n\times m}$ is nonzero, the associated XOR game has distribution $\pi(x,y) = |M_{xy}| / \|M\|_1$ (where $\|M\|_1 := \sum_{x,y}|M_{xy}|$) and winning predicate $a \oplus b = \mathbf{1}[M_{xy} < 0]$ on $a, b \in \{0,1\}$. A strategy of bias $\beta$ achieves winning probability $p = \frac{1}{2} + \frac{\beta}{2\|M\|_1}$, and the classical maximum bias is
+\[
+  \beta_C(M) := \max_{a \in \{\pm 1\}^n,\, b \in \{\pm 1\}^m} \sum_{x=0}^{n-1}\sum_{y=0}^{m-1} M_{xy} a_x b_y
+  = \max_{a \in \{\pm 1\}^n} \sum_{y=0}^{m-1} \left|\sum_{x=0}^{n-1} M_{xy} a_x\right|.
+\]
+In Sections~\ref{sec:3x3} and~\ref{sec:infinite-s5}, following standard notation for symmetric $n\times n$ games, we also write $\omega_c(M) := \beta_C(M)$ and $\omega_q(M) := \beta_Q(M)$.
+
+By Tsirelson's theorem~\cite{Tsirelson1980,Tsirelson1987}, a matrix $C \in \R^{n\times m}$ arises as the correlation matrix of a finite-dimensional quantum strategy (using projective or POVM observables, pure or mixed states) if and only if there exist unit vectors $u_0,\dots,u_{n-1}, v_0,\dots,v_{m-1} \in S^{N-1} \subset \R^N$ (for some $N \le n+m$) with $C_{xy} = \langle u_x, v_y\rangle$. Equivalently, collecting the inner products into an $(n+m)\times(n+m)$ symmetric Gram matrix $G = \begin{psmallmatrix} G_{AA} & C \\ C^\top & G_{BB} \end{psmallmatrix} \in \Sym_{n+m}^+$ with $\diag(G) = \mathbf{1}$, the optimal quantum bias is given by the primal--dual semidefinite program
+\begin{equation}\label{eq:tsirelson-sdp}
+  \beta_Q(M)
+  = \max_{\substack{G \in \Sym_{n+m}^+\\ \diag(G) = \mathbf{1}}} \frac{1}{2}\Tr(\tilde{M} G)
+  = \min_{\substack{\lambda \in \R^n,\; \mu \in \R^m\\ S(\lambda,\mu) \succeq 0}}
+    \frac{1}{2}\left(\sum_{x=0}^{n-1} \lambda_x + \sum_{y=0}^{m-1} \mu_y\right),
+\end{equation}
+where
+\begin{equation}\label{eq:tsirelson-blocks}
+  \tilde{M} := \begin{pmatrix} 0 & M \\ M^\top & 0 \end{pmatrix},
+  \qquad
+  S(\lambda,\mu) := \begin{pmatrix} \diag(\lambda) & -M \\ -M^\top & \diag(\mu) \end{pmatrix}.
+\end{equation}
+Weak duality in~\eqref{eq:tsirelson-sdp} is an elementary trace identity valid over any linearly ordered field $E \supseteq \Q$: for every $G \in \Sym_{n+m}(E)$ with $G \succeq 0$ and $\diag(G) = \mathbf{1}$ and every $(\lambda,\mu) \in E^{n+m}$ with $S(\lambda,\mu) \succeq 0$,
+\begin{equation}\label{eq:weak-duality}
+  \frac{1}{2}\left(\sum_{x=0}^{n-1} \lambda_x + \sum_{y=0}^{m-1} \mu_y\right) - \frac{1}{2}\Tr(\tilde{M} G)
+  = \frac{1}{2}\Tr\bigl(S(\lambda,\mu)\, G\bigr) \ge 0,
+\end{equation}
+with equality if and only if complementary slackness $S(\lambda,\mu)\,G = 0$ holds. In every explicit theorem below, we exhibit an algebraic primal--dual pair $(G^*, S(\lambda^*,\mu^*))$ satisfying $G^* \succeq 0$, $\diag(G^*) = \mathbf{1}$, $S(\lambda^*,\mu^*) \succeq 0$, and $S(\lambda^*,\mu^*)G^* = 0$ identically over an algebraic number field, certifying global optimality in~\eqref{eq:tsirelson-sdp} by~\eqref{eq:weak-duality} alone.
+
+\subsection{Rational Jordan--Wigner Clifford Realizations}
+\label{subsec:clifford}
+
+To turn an exact Gram factorization $G^* = W^\top W$ over a field $K$ into a quantum strategy over $K$ without introducing square roots or complex entries, we use rational real symmetric anticommuting matrices.
+
+\begin{proposition}[Rational Symmetric Clifford Representation]\label{prop:clifford}
+For every integer $N \ge 2$, there exist $N$ symmetric orthogonal $\{0,\pm 1\}$-valued matrices $\Gamma_1, \dots, \Gamma_N \in M_D(\Q)$ of dimension $D = 2^{N-1}$ satisfying the Clifford anticommutation relations
+\begin{equation}\label{eq:clifford-rel}
+  \Gamma_a^\top = \Gamma_a, \qquad \Gamma_a \Gamma_b + \Gamma_b \Gamma_a = 2\delta_{ab} I_D \qquad (1 \le a, b \le N).
+\end{equation}
+Consequently, for any field $K \subset \R$ and any unit vectors $u_0,\dots,u_{n-1}, v_0,\dots,v_{m-1} \in K^N$ ($\langle u_x, u_x\rangle = \langle v_y, v_y\rangle = 1$), the matrices
+\[
+  A_x := \sum_{a=1}^N (u_x)_a \Gamma_a \in M_D(K), \qquad
+  B_y := \sum_{a=1}^N (v_y)_a \Gamma_a \in M_D(K)
+\]
+are symmetric involutions ($A_x^2 = B_y^2 = I_D$) over $K$ whose correlations on the rational maximally entangled density matrix $\rho_{\Phi_D} := \frac{1}{D}\sum_{i,j=1}^D |i,i\rangle\langle j,j| \in M_{D^2}(\Q)$ satisfy
+\begin{equation}\label{eq:clifford-corr}
+  \Tr\bigl[\rho_{\Phi_D}\,(A_x \otimes B_y)\bigr] = \frac{1}{D}\Tr(A_x B_y^\top) = \langle u_x, v_y\rangle.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $X := \begin{psmallmatrix} 0 & 1 \\ 1 & 0 \end{psmallmatrix}$ and $Z := \begin{psmallmatrix} 1 & 0 \\ 0 & -1 \end{psmallmatrix}$, which are real symmetric $\{0,\pm 1\}$ involutions obeying $XZ + ZX = 0$. We construct $\Gamma_1,\dots,\Gamma_N \in M_{2^{N-1}}(\Q)$ by induction on $N \ge 2$: take $(\Gamma_1, \Gamma_2) = (X, Z)$ at $N = 2$, and given $N$ anticommuting real symmetric $\{0,\pm 1\}$ involutions $E_1,\dots,E_N \in M_d(\Q)$, set $\widetilde{E}_a := E_a \otimes Z$ ($1 \le a \le N$) and $\widetilde{E}_{N+1} := I_d \otimes X$ in $M_{2d}(\Q)$. Every $\widetilde{E}_r$ is a real symmetric $\{0,\pm 1\}$ involution, and pairwise anticommutation follows from $E_a E_b + E_b E_a = 0$, $Z^2 = I_2$, and $ZX + XZ = 0$. (Bott-periodic real Clifford representations lower $D$ to $2^{\lfloor N/2\rfloor}$ when $N \equiv 0,1,2 \pmod 8$, while $D = 2^{N-1}$ works uniformly for all $N \ge 2$ and gives $D = 2$ at $N = 2$.)
+
+For unit vectors $u_x, v_y \in K^N$,~\eqref{eq:clifford-rel} yields $A_x^2 = \sum_{a=1}^N (u_x)_a^2 I_D = \|u_x\|_2^2 I_D = I_D$ and $B_y^2 = I_D$. For $a \ne b$, $\Tr(\Gamma_a \Gamma_b) = \Tr(\Gamma_b \Gamma_a) = -\Tr(\Gamma_a \Gamma_b) = 0$, while $\Tr(\Gamma_a^2) = D$. Since $\Tr[\rho_{\Phi_D}(A \otimes B)] = \frac{1}{D}\Tr(A B^\top)$ and $\rho_{\Phi_D} \in M_{D^2}(\Q)$ requires no square root $\sqrt{D}$, we obtain $\Tr[\rho_{\Phi_D}(A_x \otimes B_y)] = \frac{1}{D}\sum_{a,b} (u_x)_a (v_y)_b \Tr(\Gamma_a\Gamma_b) = \langle u_x, v_y\rangle$.
+\end{proof}
+
+\subsection{Dedekind, Jordan, and Kummer Galois Criteria}
+\label{subsec:galois-tools}
+
+All Galois groups in this paper are established unconditionally using finite-field factorization and elementary permutation-group and Kummer theory. We record the exact criteria used in Sections~\ref{sec:s4}--\ref{sec:s12}.
+
+\begin{proposition}[Dedekind--Jordan--Kummer Criteria]\label{prop:galois-criteria}
+Let $P(t) \in \Z[t]$ be a primitive polynomial of degree $d \ge 2$ with leading coefficient $c_d \ne 0$, nonzero discriminant $\disc(P) \ne 0$, and splitting field $L/\Q$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Dedekind's theorem:} For any prime $p \nmid c_d \cdot \disc(P)$ (equivalently, $p \nmid c_d$ and $\gcd(\overline{P}, \overline{P}') = 1$ in $\F_p[t]$), if $\overline{P} = P \bmod p$ factors into distinct monic irreducibles of degrees $d_1,\dots,d_k$ over $\F_p$, then $\Gal(P/\Q) \le S_d$ contains a permutation of cycle type $(d_1,\dots,d_k)$.
+  \item \emph{Full symmetric group criteria:} (i)~If $d$ is prime, $P$ is irreducible over $\Q$, and $P$ has exactly $d - 2$ real roots (one non-real complex conjugate pair), then $\Gal(P/\Q) \cong S_d$. (ii)~By Jordan's theorem~\cite{Jordan1871}, if $G \le S_d$ is transitive, contains a $(d-1)$-cycle (making $G$ $2$-transitive, hence primitive), and contains a transposition (e.g.\ an odd power of a cycle type $(2, q, q, \dots)$ with $q$ odd), then $G = S_d$.
+  \item \emph{Wreath-product Kummer criterion for even $d$:} Suppose $d \ge 4$ is even, $\Gal(P/\Q) \cong S_d$, $t^*$ is a root of $P$, and $\alpha \in \Q(t^*)^\times$ has conjugates $\alpha_1, \dots, \alpha_d \in L^\times$ whose norm $N := N_{\Q(t^*)/\Q}(\alpha) = \prod_{i=1}^d \alpha_i \in \Q^\times$ satisfies $N \notin (L^\times)^2$ (for instance, if there is a prime $q$ with odd $q$-adic valuation $v_q(N) \equiv 1 \pmod 2$ that is unramified in $L$). Then $\alpha \notin (\Q(t^*)^\times)^2$, the quadratic extension $E := \Q(t^*, \sqrt{\alpha})$ has degree $2d$ over $\Q$, and its Galois closure $\widetilde{E} = L(\sqrt{\alpha_1},\dots,\sqrt{\alpha_d})$ satisfies
+  \begin{equation}\label{eq:kummer-wreath}
+    \Gal(\widetilde{E}/\Q) \cong C_2 \wr S_d \qquad (\text{order } 2^d \cdot d!).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(a) and~(b) are classical: in~(b), irreducibility over $\Q$ for prime $d$ implies $d \mid |G|$, giving a $d$-cycle by Cauchy's theorem, while complex conjugation acts as a single transposition on the unique non-real pair; a $d$-cycle and a transposition generate $S_d$ when $d$ is prime. For Jordan's theorem, a transitive subgroup of $S_d$ containing a $(d-1)$-cycle acts transitively on the remaining $d-1$ points in a point stabilizer, hence is $2$-transitive and primitive, and any primitive subgroup of $S_d$ containing a transposition is all of $S_d$~\cite{Jordan1871}.
+
+For~(c), consider the $S_d$-equivariant Kummer homomorphism
+\[
+  \Phi : \F_2^d \longrightarrow L^\times / (L^\times)^2,
+  \qquad
+  (v_1,\dots,v_d) \longmapsto \left[\prod_{i=1}^d \alpha_i^{v_i}\right].
+\]
+Its kernel $W := \ker(\Phi)$ is an $\F_2[S_d]$-submodule of the standard permutation module $\F_2^d$. We claim that when $d \ge 4$ is even, the only $\F_2[S_d]$-submodules of $\F_2^d$ are $\{0\}$, the diagonal line $D := \langle (1,\dots,1)\rangle$, the even-weight hyperplane $H := \{v \in \F_2^d : \sum_{i=1}^d v_i = 0\}$, and $\F_2^d$. Indeed, let $W \ne \{0\}, D$ contain a non-constant vector $v$, which has both a $1$-entry (at index $i$) and a $0$-entry (at index $j$). Applying the transposition $(i\,j) \in S_d$ gives $v + (i\,j)v = e_i + e_j \in W$. By $2$-transitivity of $S_d$, every weight-$2$ vector $e_r + e_s$ lies in $W$, so $H \subseteq W$. Since $\dim_{\F_2}(\F_2^d / H) = 1$, either $W = H$ or $W = \F_2^d$. Because $d$ is even, the all-ones vector $(1,\dots,1)$ satisfies $\sum_{i=1}^d 1 = d \equiv 0 \pmod 2$, so $D \subset H$. Hence \emph{every} nonzero $\F_2[S_d]$-submodule of $\F_2^d$ contains $(1,\dots,1)$.
+
+Now $\Phi(1,\dots,1) = [N]$ in $L^\times/(L^\times)^2$. By hypothesis $N \notin (L^\times)^2$, so $(1,\dots,1) \notin W$, which forces $W = \{0\}$. By Kummer theory, $[\widetilde{E} : L] = |\im(\Phi)| = 2^d$, so $|\Gal(\widetilde{E}/\Q)| = [\widetilde{E}:L]\cdot[L:\Q] = 2^d \cdot d!$. Because every automorphism in $\Gal(\widetilde{E}/\Q)$ acts faithfully on the $2d$ signed roots $\{\pm\sqrt{\alpha_1},\dots,\pm\sqrt{\alpha_d}\}$ while preserving the $d$ opposite pairs $\{\pm\sqrt{\alpha_i}\}$, this action embeds $\Gal(\widetilde{E}/\Q)$ into the signed permutation group $C_2 \wr S_d$ of order $2^d \cdot d!$. Equality of orders forces the isomorphism $\Gal(\widetilde{E}/\Q) \cong C_2 \wr S_d$. Finally, $\alpha \notin (\Q(t^*)^\times)^2$ because any square in $\Q(t^*)$ has a rational square norm, contradicting $N \notin (L^\times)^2$.
+\end{proof}
+
+% ============================================================================
+% SECTION 3: RATIONAL DESCENT AND SIEGEL DESCENT
+% ============================================================================
+\section{Rational BCS Descent, Siegel Descent, and \texorpdfstring{$2\times 2$}{2x2} Games}
+\label{sec:descent}
+
+We now establish the two foundational descent theorems governing fields of definition for nonlocal games, together with the complete quadratic classification of $2\times 2$ rational XOR games.
+
+\subsection{BCS Rational Descent via Signed-Permutation Representations}
+\label{subsec:bcs-descent}
+
+A $\Z_2$ binary constraint system (BCS) consists of $v$ binary variables $x_1,\dots,x_v$ and $m$ parity constraints $\prod_{i \in C_\ell} x_i = (-1)^{b_\ell}$ ($b_\ell \in \{0,1\}$). In the associated nonlocal game~\cite{CleveMittal2014}, Alice receives a constraint $C_\ell$ and outputs a satisfying assignment to the variables in $C_\ell$, while Bob receives a variable $x_i \in C_\ell$ and must match Alice's value. The base level of the field-of-definition hierarchy shows that every perfect finite-dimensional strategy for such a game descends all the way to $\Q$.
+
+\begin{theorem}[BCS Rational Descent via Signed-Permutation Representations]\label{thm:bcs-descent}
+Every $\Z_2$ binary constraint system nonlocal game that admits a perfect finite-dimensional complex quantum strategy also admits a perfect finite-dimensional strategy over $\Q$ whose state density matrix has entries in $\Q$ and whose Alice and Bob observables are symmetric orthogonal $\{0, \pm 1\}$ signed-permutation matrices.
+\end{theorem}
+
+\begin{proof}
+This descent is implicit in~\cite{CleveLiuSlofstra2017,Slofstra2019}, building on the solution-group characterization of Cleve and Mittal~\cite{CleveMittal2014}; we record a self-contained signed-permutation proof via Mal'cev's theorem~\cite{Malcev1940}. By~\cite{CleveMittal2014}, a $\Z_2$ BCS game admits a perfect finite-dimensional complex quantum strategy if and only if its finitely presented solution group $\Gamma$---generated by variable involutions $x_1,\dots,x_v$ ($x_i^2 = 1$) and a central involution $j$ ($j^2 = 1$, $[j, x_i] = 1$) subject to mutual commutation $[x_i, x_{i'}] = 1$ within each constraint $C_\ell$ and parity relations $\prod_{i \in C_\ell} x_i = j^{b_\ell}$---admits a finite-dimensional unitary representation $\pi : \Gamma \to U(d)$ with $\pi(j) = -I_d$.
+
+Because $\Gamma$ is finitely generated, $\pi(\Gamma) \subset \mathrm{GL}_d(\C)$ is a finitely generated linear group over a field of characteristic~$0$. By Mal'cev's theorem~\cite{Malcev1940}, $\pi(\Gamma)$ is residually finite. Since $\pi(j) = -I_d \ne I_d$, there exists a homomorphism $\phi : \Gamma \to H$ onto a finite group $H$ such that the central involution $z := \phi(j)$ satisfies $z \ne 1$ in $H$.
+
+Consider the rational group algebra $\Q[H]$ and its left $H$-invariant subspace $V := (1 - z)\Q[H] \subset \Q[H]$. Since $z$ has order~$2$ and acts freely on $H$ by left multiplication, $H$ partitions into $N := |H|/2$ two-element cosets $\{h_r, z h_r\}$ ($r = 1,\dots,N$). The vectors $b_r := e_{h_r} - e_{z h_r}$ form a $\Q$-basis of $V$ satisfying $z \cdot b_r = -b_r$. Endow $V$ with the rational inner product $\langle b_r, b_s\rangle_V := \delta_{rs}$. For any $g \in H$ and any $r$, left multiplication maps $g h_r$ either to $h_{\sigma(r)}$ or to $z h_{\sigma(r)}$ for a unique permutation $\sigma \in S_N$, so $g \cdot b_r = \pm b_{\sigma(r)}$. Thus the left action of $H$ on $V$ in the basis $\{b_1,\dots,b_N\}$ is given by exact $\{0,\pm 1\}$ signed-permutation matrices $\rho(g) \in O(N, \Z)$ obeying $\rho(z) = -I_N$.
+
+For every variable generator $x_i$, $x_i^2 = 1$ implies $\rho(\phi(x_i))^2 = I_N$, and orthogonality forces $\rho(\phi(x_i))^\top = \rho(\phi(x_i))^{-1} = \rho(\phi(x_i))$; hence each $A_i := \rho(\phi(x_i)) \in M_N(\Q)$ is a symmetric orthogonal $\{0,\pm 1\}$ matrix. Within each constraint $C_\ell$, the matrices $A_i$ ($i \in C_\ell$) commute pairwise and satisfy $\prod_{i\in C_\ell} A_i = \rho(z)^{b_\ell} = (-1)^{b_\ell} I_N$. Equipping Alice and Bob with the rational maximally entangled density matrix $\rho_{\Phi_N} = \frac{1}{N}\sum_{r,s=1}^N |r,r\rangle\langle s,s| \in M_{N^2}(\Q)$ and observables $A_i$ for Alice and $B_i := A_i^\top = A_i$ for Bob yields $\Tr[\rho_{\Phi_N}(A_i \otimes B_i)] = \frac{1}{N}\Tr(A_i^2) = 1$, winning every constraint with probability~$1$.
+\end{proof}
+
+\begin{example}[Worked Rational BCS Realizations]\label{ex:bcs-worked}
+For the Peres--Mermin magic square~\cite{Peres1990,Mermin1990}, the nine $4\times 4$ real symmetric $\{0,\pm 1\}$ matrices $X \otimes I_2, I_2 \otimes X, X \otimes X$; $I_2 \otimes Z, Z \otimes I_2, Z \otimes Z$; and $-X \otimes Z, -Z \otimes X, -(XZ)\otimes(XZ)$ (since $(XZ)^\top = -XZ$, the tensor square $(XZ)\otimes(XZ)$ is symmetric) acting on $|\psi\rangle = \frac{1}{2}\sum_{i=0}^3 |i,i\rangle \in \Q^{16}$ win every row ($+I_4$) and column ($+I_4, +I_4, -I_4$) check with probability~$1$. For Mermin--GHZ~\cite{Mermin1990}, $Z$ and $X$ acting on $\frac{1}{2}(|000\rangle - |011\rangle - |101\rangle - |110\rangle) \in \Q^8$ win all four queries with probability~$1$.
+\end{example}
+
+\subsection{Number-Field Siegel Descent for Rational XOR Games}
+\label{subsec:siegel-descent}
+
+For general two-player rational XOR games $M \in \Q^{n\times m}$, optimal strategies need not descend to $\Q$. By Tarski--Seidenberg quantifier elimination~\cite{Tarski1951,BasuPollackRoy2006}, the optimal face of~\eqref{eq:tsirelson-sdp} is a nonempty semialgebraic set defined over $\Q$; whenever the optimal correlation Gram matrix $G^*$ is unique, every entry of $G^*$ is algebraic over $\Q$ and $\Q(G^*)$ is a finite algebraic number field. Siegel's four-squares theorem~\cite{Siegel1921} holds in every algebraic number field $K$, requiring positivity strictly at the real embeddings $\sigma : K \hookrightarrow \R$ without restricting $K$ to be totally real. Combining Siegel's theorem with Proposition~\ref{prop:clifford} yields an exact necessary and sufficient field-of-definition criterion.
+
+\begin{theorem}[Number-Field Siegel Descent Criterion for Rational XOR Games]\label{thm:xor-galois}
+Let $M \in \Q^{n\times m}$ be a rational XOR game whose Tsirelson semidefinite program~\eqref{eq:tsirelson-sdp} admits a unique optimal Gram matrix $G^*$ (without uniqueness, the criterion reads ``there exists an optimal Gram matrix $G^*$ such that\dots''). For any real number field $K \subset \R$ (not necessarily totally real), the game admits an optimal finite-dimensional quantum strategy with state $\rho = V^\top V$ ($V$ over $K$, or a rational maximally entangled state $\rho_{\Phi_D}$) and symmetric orthogonal observables over $K$ if and only if
+\begin{equation}\label{eq:galois-descent}
+  \Q(G^*) \subseteq K \qquad \text{and} \qquad \sigma(G^*) \succeq 0 \quad \text{for every real embedding } \sigma : K \hookrightarrow \R.
+\end{equation}
+In particular, whenever every real conjugate $\sigma(G^*)$ of $G^*$ is positive semidefinite, $\Q(G^*)$ itself is the unique minimal real field of definition admitting an optimal quantum strategy.
+\end{theorem}
+
+\begin{proof}
+\emph{Necessity ($\Rightarrow$).} Suppose $(\rho, \{A_x\}, \{B_y\})$ is an optimal quantum strategy over $K \subset \R$ with $\rho = V^\top V$ ($V \in M_{r \times D}(K)$, $D = d_A d_B$) and real symmetric orthogonal observables $A_x \in M_{d_A}(K)$, $B_y \in M_{d_B}(K)$ ($A_x^2 = I_{d_A}$, $B_y^2 = I_{d_B}$). In the Euclidean space $\R^{rD}$ equipped with the Frobenius inner product $\langle X, Y\rangle_F = \Tr(X^\top Y)$, define the $n+m$ vectors
+\[
+  \tilde{u}_x := V (A_x \otimes I_{d_B}), \qquad
+  \tilde{v}_y := V (I_{d_A} \otimes B_y) \qquad \in M_{r\times D}(K).
+\]
+Since $A_x^2 = I_{d_A}$ and $B_y^2 = I_{d_B}$, their squared Frobenius norms equal $\|\tilde{u}_x\|_F^2 = \Tr(\rho) = 1$ and $\|\tilde{v}_y\|_F^2 = \Tr(\rho) = 1$. Thus their Gram matrix $G \in \Sym_{n+m}(K)$ has unit diagonal, achieves the optimal bias $\beta_Q(M)$, and hence equals $G^*$ by uniqueness, forcing $\Q(G^*) \subseteq K$. Applying any real embedding $\sigma : K \hookrightarrow \R$ entrywise turns $\sigma(G^*)$ into the real Euclidean Gram matrix of $\{\sigma(\tilde{u}_x), \sigma(\tilde{v}_y)\} \subset M_{r\times D}(\R)$, proving $\sigma(G^*) \succeq 0$.
+
+\emph{Sufficiency ($\Leftarrow$).} Assume~\eqref{eq:galois-descent} holds for a real number field $K \subset \R$. Let $r := \rk(G^*) \le n+m$. Performing symmetric pivoted $LDL^\top$ elimination on $G^*$ over the field $K$---at each step choosing a nonzero diagonal pivot among the remaining uneliminated rows and columns, which always exists as long as the remaining Schur complement is nonzero because $G^* \succeq 0$ over $\R$---yields a permutation matrix $P \in M_{n+m}(\{0,1\})$, a lower-triangular matrix $L \in M_{(n+m)\times r}(K)$ with ones on its leading diagonal, and nonzero pivots $d_1, \dots, d_r \in K^\times$ such that
+\[
+  P^\top G^* P = L\, \diag(d_1, \dots, d_r)\, L^\top
+\]
+identically over $K$. Because $\sigma(G^*) \succeq 0$ at every real embedding $\sigma : K \hookrightarrow \R$, applying $\sigma$ gives $\sigma(P^\top G^* P) = \sigma(L)\,\diag(\sigma(d_1),\dots,\sigma(d_r))\,\sigma(L)^\top \succeq 0$. Since $\sigma(L)$ has full column rank $r$, every pivot satisfies $\sigma(d_k) > 0$ at every real place $\sigma : K \hookrightarrow \R$ (i.e., each $d_k$ is totally positive in $K$).
+
+By Siegel's four-squares theorem~\cite{Siegel1921}, every element of an algebraic number field $K$ that is positive at all real embeddings of $K$ is a sum of four squares in $K$: for each $k = 1,\dots,r$, there exist $a_{k1}, a_{k2}, a_{k3}, a_{k4} \in K$ with $d_k = a_{k1}^2 + a_{k2}^2 + a_{k3}^2 + a_{k4}^2$. Define the $4r \times (n+m)$ matrix $W \in M_{4r \times (n+m)}(K)$ with rows indexed by $(k,j) \in \{1,\dots,r\} \times \{1,2,3,4\}$ and entries $W_{(k,j),\, i} := a_{kj} L_{i,k}$. Then $(W^\top W)_{i,i'} = \sum_{k=1}^r (\sum_{j=1}^4 a_{kj}^2) L_{i,k} L_{i',k} = \sum_{k=1}^r d_k L_{i,k} L_{i',k} = (P^\top G^* P)_{i,i'}$.
+Unpermuting the columns via $W P^\top$ yields exact $K$-valued unit vectors $u_0,\dots,u_{n-1}, v_0,\dots,v_{m-1} \in K^{4r}$ whose Gram matrix is $G^*$. Choosing $N = 4r$ pairwise anticommuting real symmetric $\{0,\pm 1\}$ matrices $\Gamma_1,\dots,\Gamma_{4r} \in M_D(\Q)$ by Proposition~\ref{prop:clifford} and setting $A_x := \sum_{a=1}^{4r} (u_x)_a \Gamma_a \in M_D(K)$ and $B_y := \sum_{a=1}^{4r} (v_y)_a \Gamma_a \in M_D(K)$ on the rational maximally entangled state $\rho_{\Phi_D} \in M_{D^2}(\Q)$ gives $\Tr[\rho_{\Phi_D}(A_x \otimes B_y)] = \langle u_x, v_y\rangle = G^*_{x, n+y}$, attaining $\beta_Q(M)$ over $K$.
+\end{proof}
+
+\begin{remark}[Hilbert Space Dimension Versus Minimal Field]\label{rem:dim-vs-field}
+Siegel's four-squares decomposition trades Hilbert space dimension for field minimality: whereas a rank-$2$ optimal Gram matrix $G^*$ admits a direct $2$-qubit realization over $\Q(G^*, \sqrt{d_1}, \sqrt{d_2})$ (dimension $D = 2$), descending to $\Q(G^*)$ itself via Theorem~\ref{thm:xor-galois} replaces two square roots by $4r = 8$ Clifford coordinates over $\Q(G^*)$. Theorem~\ref{thm:s4-xor}(d) proves that this separation between the minimal real field and the minimal-dimension Clifford field is already strict for $2\times 3$ games (degree $8$ versus degree $16$).
+\end{remark}
+
+\subsection{Complete Classification of \texorpdfstring{$2\times 2$}{2x2} Rational XOR Games}
+\label{subsec:2x2-pell}
+
+Before examining $2\times n$ games for $n \ge 3$, we resolve the $2\times 2$ case completely.
+
+\begin{theorem}[Quadratic Classification of $2\times 2$ XOR Games and Pell Realization]\label{thm:2x2-pell}
+Let $M \in \Q^{2\times 2}$ be any rational $2\times 2$ XOR game matrix.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The squared Tsirelson bias satisfies $\beta_Q(M)^2 \in \Q$, so $\Q(\beta_Q(M))$ is either $\Q$ or a real quadratic field $\Q(\sqrt{\Delta})$.
+  \item Conversely, for every square-free integer $\Delta \ge 2$, choosing any positive integer solution $(x, y)$ to Pell's equation $x^2 - \Delta y^2 = 1$ and setting
+  \begin{equation}\label{eq:pell-matrix}
+    M_\Delta := \begin{pmatrix} \Delta y^2 & 1 \\ 1 & -1 \end{pmatrix}
+  \end{equation}
+  yields a $2\times 2$ integer XOR game with unique optimal Gram matrix $G^*$ satisfying
+  \[
+    \beta_Q(M_\Delta) = \frac{x^3}{\Delta y}\sqrt{\Delta},
+    \qquad
+    \Q(G^*) = \Q\bigl(\beta_Q(M_\Delta)\bigr) = \Q(\sqrt{\Delta}),
+  \]
+  and $\Q(\sqrt{\Delta})$ is its unique minimal real field of definition.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), up to negating rows/columns and permuting columns (which leaves $\beta_Q(M)$ invariant), we may assume $M = \begin{psmallmatrix} a & b \\ c & -d \end{psmallmatrix}$ with $a, b, c, d \in \Q_{\ge 0}$. (If all four signs can be aligned to $\ge 0$ by row/column negations, then $\beta_Q(M) = \beta_C(M) = \sum_{x,y}|M_{xy}| \in \Q$ trivially.) If any entry is $0$, say $d = 0$, then setting $u_0 = u_1$ aligns both columns and $\beta_Q(M) = a + b + c \in \Q$. Assume therefore $a, b, c, d > 0$. Setting $t := \langle u_0, u_1\rangle \in [-1,1]$, the two Bob column norms squared are $S_0(t) = a^2 + c^2 + 2act$ and $S_1(t) = b^2 + d^2 - 2bdt$. Consider the linear stationarity equation $ac / \sqrt{S_0(t)} - bd / \sqrt{S_1(t)} = 0$, i.e., $a^2 c^2 S_1(t) = b^2 d^2 S_0(t)$, which has the unique rational solution
+\begin{equation}\label{eq:2x2-tstar}
+  t^* = \frac{a^2 c^2(b^2 + d^2) - b^2 d^2(a^2 + c^2)}{2abcd(ac + bd)} \in \Q.
+\end{equation}
+Direct algebraic factorization gives
+\[
+  S_0(t^*) = \frac{ac(ab + cd)(ad + bc)}{bd(ac + bd)},
+  \qquad
+  S_1(t^*) = \frac{bd(ab + cd)(ad + bc)}{ac(ac + bd)},
+\]
+so $\sqrt{S_0(t^*)}/\sqrt{S_1(t^*)} = ac/(bd)$ and
+\begin{equation}\label{eq:2x2-beta2}
+  \bigl(\sqrt{S_0(t^*)} + \sqrt{S_1(t^*)}\bigr)^2 = \frac{(ab + cd)(ac + bd)(ad + bc)}{abcd} \in \Q_{>0}.
+\end{equation}
+If $|t^*| < 1$, Proposition~\ref{prop:2xn-dual} below (which applies identically for $n = 2$) certifies via an exact rank-$2$ dual SDP matrix $S(\lambda,\mu) \succeq 0$ that $\beta_Q(M) = \sqrt{S_0(t^*)} + \sqrt{S_1(t^*)}$, so $\beta_Q(M)^2 \in \Q$. If instead $t^* \ge 1$, then $1 - t^* = \frac{b^2 d^2(a+c)^2 - a^2 c^2(b-d)^2}{2abcd(ac+bd)} \le 0$ forces $b \ne d$ and $\gamma := \frac{ac}{a+c} - \frac{bd}{|b-d|} \ge 0$; setting $\mu_0 = a + c$, $\mu_1 = |b - d|$, $\lambda_0 = \frac{a^2}{a+c} + \frac{b^2}{|b-d|} + \gamma$, and $\lambda_1 = \frac{c^2}{a+c} + \frac{d^2}{|b-d|} + \gamma$ yields a rational dual matrix $S(\lambda, \mu)$ whose Schur complement with respect to $\diag(\mu_0, \mu_1)$ equals $\gamma\begin{psmallmatrix} 1 & -1 \\ -1 & 1 \end{psmallmatrix} \succeq 0$ and whose dual objective equals $\frac{1}{2}(\lambda_0 + \lambda_1 + \mu_0 + \mu_1) = (a + c) + |b - d| = \beta_C(M) \in \Q$ (attained at $u_0 = u_1$). Symmetrically, $t^* \le -1$ forces $a \ne c$ and certifies $\beta_Q(M) = |a - c| + (b + d) = \beta_C(M) \in \Q$ (attained at $u_0 = -u_1$). In every case, $\beta_Q(M)^2 \in \Q$.
+
+For~(b), let $\Delta \ge 2$ be square-free and $(x, y) \in \Z_{>0}^2$ satisfy $x^2 - \Delta y^2 = 1$. Setting $(a, b, c, d) = (\Delta y^2, 1, 1, 1)$ in~\eqref{eq:2x2-tstar} gives
+\[
+  t^* = \frac{\Delta y^2 - 1}{2\Delta y^2} \in \left(0, \frac{1}{2}\right) \subset (-1, 1),
+\]
+and~\eqref{eq:2x2-beta2} becomes
+\[
+  \beta_Q(M_\Delta)^2 = \frac{(\Delta y^2 + 1)^3}{\Delta y^2} = \frac{x^6}{\Delta y^2} = \left(\frac{x^3}{\Delta y}\right)^2 \Delta.
+\]
+Hence $\beta_Q(M_\Delta) = \frac{x^3}{\Delta y}\sqrt{\Delta}$ generates $\Q(\sqrt{\Delta})$. Furthermore, evaluating the two column radicands gives
+\[
+  S_0(t^*) = \Delta y^2 (\Delta y^2 + 1) = (xy)^2 \Delta, \qquad
+  S_1(t^*) = \frac{\Delta y^2 + 1}{\Delta y^2} = \left(\frac{x}{\Delta y}\right)^2 \Delta.
+\]
+Therefore $\sqrt{S_0(t^*)} = xy\sqrt{\Delta}$ and $\sqrt{S_1(t^*)} = \frac{x}{\Delta y}\sqrt{\Delta}$ both lie in $\Q(\sqrt{\Delta})$, so $\Q(G^*) = \Q(\sqrt{\Delta})$. Under the non-trivial real embedding $\sigma(\sqrt{\Delta}) = -\sqrt{\Delta}$, the Alice block $\begin{psmallmatrix}1 & t^*\\ t^* & 1\end{psmallmatrix}$ is rational and positive definite while $\sigma(v_y) = -v_y$, so $\sigma(G^*) \succeq 0$ at both real places of $\Q(\sqrt{\Delta})$. Theorem~\ref{thm:xor-galois} concludes that $\Q(\sqrt{\Delta})$ is the unique minimal real field of definition. (For example, $\Delta = 3$ with $(x,y)=(2,1)$ yields $M_3 = \begin{psmallmatrix}3 & 1\\ 1 & -1\end{psmallmatrix}$ and $\beta_Q = \frac{8}{3}\sqrt{3}$; $\Delta = 7$ with $(8,3)$ yields $M_7 = \begin{psmallmatrix}63 & 1\\ 1 & -1\end{psmallmatrix}$ and $\beta_Q = \frac{512}{21}\sqrt{7}$.)
+\end{proof}
+
+% ============================================================================
+% SECTION 4: 2 x n ALGEBRAIC DUALITY AND THE 2 x 3 S_4 THRESHOLD
+% ============================================================================
+\section{Algebraic Duality for \texorpdfstring{$2\times n$}{2xn} Games and the \texorpdfstring{$2\times 3$ ($C_2\wr S_4$)}{2x3 (C2 wr S4)} Threshold}
+\label{sec:s4}
+
+To treat $2\times 3$ and $2\times 4$ XOR games without analytic derivatives or compactness, we first establish two general algebraic structural results valid for all $2\times n$ rational XOR games.
+
+\subsection{Algebraic Dual SDP Certificate and Universal Square-Root Collapse}
+\label{subsec:2xn-structure}
+
+Let $M = \begin{pmatrix} a_0 & \cdots & a_{n-1} \\ b_0 & \cdots & b_{n-1} \end{pmatrix} \in \Q^{2\times n}$ ($n \ge 2$). For an indeterminate $t$, define the $n$ linear radicands
+\begin{equation}\label{eq:Sy-def}
+  S_y(t) := a_y^2 + b_y^2 + 2 a_y b_y t \qquad (y = 0, \dots, n-1).
+\end{equation}
+
+\begin{proposition}[Algebraic Global Optimality and Uniqueness for $2\times n$ XOR Games]\label{prop:2xn-dual}
+Let $M \in \Q^{2\times n}$ ($n \ge 2$) have at least one column with $a_y b_y \ne 0$. Suppose an algebraic number $t^* \in (-1, 1)$ satisfies $S_y(t^*) > 0$ for all $y = 0, \dots, n-1$ and the algebraic stationarity equation
+\begin{equation}\label{eq:2xn-stat}
+  \sum_{y=0}^{n-1} \frac{a_y b_y}{\sqrt{S_y(t^*)}} = 0,
+\end{equation}
+where $\mu_y := \sqrt{S_y(t^*)} > 0$. Set $\lambda_0 := \sum_{y=0}^{n-1} a_y^2 / \mu_y$, $\lambda_1 := \sum_{y=0}^{n-1} b_y^2 / \mu_y$, and $D := \diag(\mu_0,\dots,\mu_{n-1})$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The dual SDP matrix $S(\lambda, \mu) = \begin{psmallmatrix} \diag(\lambda_0, \lambda_1) & -M \\ -M^\top & D \end{psmallmatrix}$ factors identically as the rank-$n$ sum of squares
+  \begin{equation}\label{eq:2xn-dual-sos}
+    S(\lambda, \mu) = B B^\top \succeq 0, \qquad B := \begin{pmatrix} M D^{-1/2} \\ -D^{1/2} \end{pmatrix},
+  \end{equation}
+  with dual objective $\frac{1}{2}\bigl(\lambda_0 + \lambda_1 + \sum_{y=0}^{n-1}\mu_y\bigr) = \sum_{y=0}^{n-1} \mu_y$.
+  \item The primal rank-$2$ Gram matrix
+  \begin{equation}\label{eq:2xn-gram}
+    G^* := \begin{pmatrix} I_2 \\ D^{-1} M^\top \end{pmatrix}
+           \begin{pmatrix} 1 & t^* \\ t^* & 1 \end{pmatrix}
+           \begin{pmatrix} I_2 & M D^{-1} \end{pmatrix} \succeq 0
+  \end{equation}
+  satisfies $\diag(G^*) = \mathbf{1}$ and exact complementary slackness $S(\lambda,\mu) G^* = 0$, certifying globally that $\beta_Q(M) = \sum_{y=0}^{n-1} \sqrt{S_y(t^*)}$ over every linearly ordered field extension of $\Q(\mu_0,\dots,\mu_{n-1})$ (in particular over $\R$).
+  \item $G^*$ is the unique optimal Gram matrix of~\eqref{eq:tsirelson-sdp}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), compute the $(2+n)\times(2+n)$ product $B B^\top$: its bottom-right block is $D$, its off-diagonal blocks are $-M$ and $-M^\top$, and its top-left $2\times 2$ block is
+\[
+  M D^{-1} M^\top = \begin{pmatrix} \sum_y a_y^2/\mu_y & \sum_y a_y b_y/\mu_y \\ \sum_y a_y b_y/\mu_y & \sum_y b_y^2/\mu_y \end{pmatrix}
+  = \begin{pmatrix} \lambda_0 & 0 \\ 0 & \lambda_1 \end{pmatrix}
+\]
+by~\eqref{eq:2xn-stat}, establishing~\eqref{eq:2xn-dual-sos}. Since $D^{1/2}$ is invertible of size $n\times n$, $\rk(B) = n$. For the dual objective, using $\mu_y^2 = S_y(t^*) = a_y^2 + b_y^2 + 2 a_y b_y t^*$ and~\eqref{eq:2xn-stat},
+\[
+  \frac{1}{2}\left(\lambda_0 + \lambda_1 + \sum_{y=0}^{n-1}\mu_y\right)
+  = \frac{1}{2}\sum_{y=0}^{n-1} \frac{a_y^2 + b_y^2 + \mu_y^2}{\mu_y}
+  = \sum_{y=0}^{n-1} \frac{\mu_y^2 - a_y b_y t^*}{\mu_y}
+  = \sum_{y=0}^{n-1} \mu_y - t^*\sum_{y=0}^{n-1} \frac{a_y b_y}{\mu_y}
+  = \sum_{y=0}^{n-1} \mu_y.
+\]
+
+For~(b), since $|t^*| < 1$, $C^* := \begin{psmallmatrix} 1 & t^* \\ t^* & 1 \end{psmallmatrix} \succ 0$ gives $G^* \succeq 0$. Its top two diagonal entries are $1$, and its $(2+y)$-th diagonal entry is $(a_y^2 + b_y^2 + 2a_y b_y t^*)/\mu_y^2 = S_y(t^*)/S_y(t^*) = 1$. Moreover, $B^\top \begin{psmallmatrix} I_2 \\ D^{-1} M^\top \end{psmallmatrix} = D^{-1/2} M^\top - D^{1/2} D^{-1} M^\top = 0$, so $S(\lambda,\mu) G^* = 0$, and weak duality~\eqref{eq:weak-duality} forces $\beta_Q(M) = \sum_{y=0}^{n-1}\mu_y$.
+
+For~(c), let $G \succeq 0$ be any optimal Gram matrix with $\diag(G) = \mathbf{1}$. By~\eqref{eq:weak-duality}, $\Tr(B B^\top G) = 0$, so $B^\top G = 0$. Because $\rk(B^\top) = n$ inside dimension $n+2$, $\dim\ker(B^\top) = 2$, and the two linearly independent columns of $\begin{psmallmatrix} I_2 \\ D^{-1} M^\top \end{psmallmatrix}$ span $\ker(B^\top)$. Therefore $G = \begin{psmallmatrix} I_2 \\ D^{-1} M^\top \end{psmallmatrix} C \begin{psmallmatrix} I_2 & M D^{-1} \end{psmallmatrix}$ for a symmetric $2\times 2$ matrix $C$. Matching the top two diagonal entries forces $C = \begin{psmallmatrix} 1 & \tau \\ \tau & 1 \end{psmallmatrix}$, and matching the $(2+y)$-th diagonal entry yields
+\[
+  1 = G_{2+y, 2+y} = \frac{a_y^2 + b_y^2 + 2 a_y b_y \tau}{S_y(t^*)}
+  = 1 + \frac{2 a_y b_y (\tau - t^*)}{S_y(t^*)}.
+\]
+Choosing any index $y$ with $a_y b_y \ne 0$ forces $\tau = t^*$, so $C = C^*$ and $G = G^*$ uniquely.
+\end{proof}
+
+Our second general lemma reveals why the optimal Gram matrix field $\Q(G^*)$ of a $2\times n$ XOR game never splits into a multi-quadratic extension of degree $2^n$ over $\Q(t^*)$, but collapses to at most a single quadratic extension $\Q(t^*, \sqrt{S_0(t^*)})$.
+
+\begin{lemma}[Universal Square-Root Collapse for $2\times n$ XOR Games]\label{lem:sqrt-collapse}
+Let $t^*$ be an algebraic number satisfying $\sum_{y=0}^{n-1} c_y / \sqrt{S_y(t^*)} = 0$ with $c_y \in \Q^\times$ and $S_y(t^*) \in \Q(t^*)_{>0}$. Assume that no proper nonempty subset $I \subsetneq \{0,\dots,n-1\}$ satisfies $\sum_{y\in I} c_y / \sqrt{S_y(t^*)} = 0$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every ratio $\sqrt{S_y(t^*) / S_0(t^*)}$ ($y = 0,\dots,n-1$) lies in $\Q(t^*)$.
+  \item For the associated $2\times n$ XOR game with $c_y = a_y b_y$, setting $\beta := \sum_{y=0}^{n-1}\sqrt{S_y(t^*)}$, one has $\beta^2 \in \Q(t^*)$ and
+  \[
+    \Q(G^*) = \Q\bigl(t^*, \sqrt{S_0(t^*)}\bigr), \qquad \Q(\beta) \subseteq \Q(G^*), \qquad [\Q(G^*) : \Q(t^*)] \le 2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $E := \Q(t^*, \sqrt{S_0(t^*)}, \dots, \sqrt{S_{n-1}(t^*)})$, which is a Galois extension of $\Q(t^*)$ (as a compositum of quadratic extensions). Let $\tau \in \Gal(E / \Q(t^*))$. Since $\tau$ fixes $t^*$ and each $S_y(t^*) \in \Q(t^*)$, there exist signs $\varepsilon_0, \dots, \varepsilon_{n-1} \in \{\pm 1\}$ such that $\tau(\sqrt{S_y(t^*)}) = \varepsilon_y \sqrt{S_y(t^*)}$ for every $y$. Applying $\tau$ to the stationarity relation $\sum_{y=0}^{n-1} c_y / \sqrt{S_y(t^*)} = 0$ gives $\sum_{y=0}^{n-1} \varepsilon_y c_y / \sqrt{S_y(t^*)} = 0$. Adding and subtracting these two equations and dividing by $2$ yields
+\[
+  \sum_{y :\, \varepsilon_y = +1} \frac{c_y}{\sqrt{S_y(t^*)}} = 0
+  \qquad \text{and} \qquad
+  \sum_{y :\, \varepsilon_y = -1} \frac{c_y}{\sqrt{S_y(t^*)}} = 0.
+\]
+By the non-vanishing hypothesis on proper nonempty subsums, either $\{y : \varepsilon_y = +1\} = \emptyset$ or $\{y : \varepsilon_y = -1\} = \emptyset$, so $\varepsilon_0 = \varepsilon_1 = \cdots = \varepsilon_{n-1}$. Consequently,
+\[
+  \tau\!\left(\frac{\sqrt{S_y(t^*)}}{\sqrt{S_0(t^*)}}\right)
+  = \frac{\varepsilon_y}{\varepsilon_0}\cdot\frac{\sqrt{S_y(t^*)}}{\sqrt{S_0(t^*)}}
+  = \frac{\sqrt{S_y(t^*)}}{\sqrt{S_0(t^*)}}
+\]
+for every $\tau \in \Gal(E / \Q(t^*))$. By the fundamental theorem of Galois theory, $\sqrt{S_y(t^*)/S_0(t^*)} \in \Q(t^*)$ for all $y$, proving~(a).
+
+For~(b), writing $\alpha := \sum_{y=0}^{n-1} \sqrt{S_y(t^*)/S_0(t^*)} \in \Q(t^*)_{>0}$, we obtain $\beta = \alpha\sqrt{S_0(t^*)}$, so $\beta^2 = \alpha^2 S_0(t^*) \in \Q(t^*)$ and $\Q(\beta) \subseteq \Q(t^*, \sqrt{S_0(t^*)})$. Inspecting the Gram matrix~\eqref{eq:2xn-gram}, its Alice--Alice entry is $t^*$, its Alice--Bob entries are $(a_y + b_y t^*)/\sqrt{S_y(t^*)} \in \Q(t^*, \sqrt{S_0(t^*)})$ (by~(a)), and its Bob--Bob entries are $(a_y a_{y'} + b_y b_{y'} + (a_y b_{y'} + a_{y'} b_y)t^*)/\sqrt{S_y(t^*) S_{y'}(t^*)} \in \Q(t^*)$. Moreover, the pair $G^*_{0, 2} = (a_0 + b_0 t^*)/\sqrt{S_0(t^*)}$ and $G^*_{1, 2} = (b_0 + a_0 t^*)/\sqrt{S_0(t^*)}$ satisfies $a_0 G^*_{0,2} + b_0 G^*_{1,2} = S_0(t^*)/\sqrt{S_0(t^*)} = \sqrt{S_0(t^*)}$, so $\sqrt{S_0(t^*)} \in \Q(G^*)$. Since $t^* = G^*_{0,1} \in \Q(G^*)$, we conclude $\Q(G^*) = \Q(t^*, \sqrt{S_0(t^*)})$.
+\end{proof}
+
+\subsection{The Non-Abelian Solvable \texorpdfstring{$2\times 3$}{2x3} Threshold: \texorpdfstring{$S_4$}{S4} and Degree-\texorpdfstring{$8$}{8} Minimal Field}
+\label{subsec:s4-xor}
+
+For any $2\times 3$ rational XOR game, squaring~\eqref{eq:2xn-stat} twice eliminates the three square roots and yields a polynomial in $t$ of degree at most $4$; hence $\Q(t^*)$ has Galois group contained in $S_4$ and $\Q(G^*) = \Q(t^*, \sqrt{S_0(t^*)})$ has Galois closure contained in the solvable wreath product $C_2 \wr S_4$ of order $384$. The next theorem exhibits an explicit integer $2\times 3$ game attaining the full group $C_2 \wr S_4$ and establishes its exact minimal real field of definition.
+
+\begin{theorem}[Explicit $2\times 3$ XOR Game with $S_4$ Maximizer and Unique Minimal Degree-$8$ Field]\label{thm:s4-xor}
+Consider the $2\times 3$ integer XOR game defined by
+\begin{equation}\label{eq:s4-matrix}
+  M_{2\times 3} := \begin{pmatrix} -2 & -3 & 1 \\ -3 & 4 & 4 \end{pmatrix},
+\end{equation}
+with $\|M_{2\times 3}\|_1 = 17$, question distribution $\pi(x,y) = |(M_{2\times 3})_{xy}|/17$, and winning predicate $a \oplus b = \mathbf{1}[(M_{2\times 3})_{xy} < 0]$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Classical versus quantum bias.} The classical maximum bias is $\beta_C(M_{2\times 3}) = 11$ (winning probability $14/17$). The three column radicands are $S_0(t) = 13 + 12t$, $S_1(t) = 25 - 24t$, and $S_2(t) = 17 + 8t$, all strictly positive on $[-1,1]$. The unique interior root $t^* = 0.10722173250961931\dots \in (\frac{1}{10}, \frac{1}{9})$ of the stationarity equation~\eqref{eq:2xn-stat} attains the global quantum optimum
+  \[
+    \beta = \beta_Q(M_{2\times 3}) = \sqrt{13 + 12t^*} + \sqrt{25 - 24t^*} + \sqrt{17 + 8t^*} = 12.741297283328749\dots > 11,
+  \]
+  and defines the unique optimal correlation Gram matrix $G^*$.
+  \item \emph{Irreducible quartic and Galois group $S_4$.} The maximizer $t^*$ is a root of the primitive quartic polynomial
+  \begin{equation}\label{eq:s4-quartic}
+    P(t) := 32{,}182{,}272\, t^4 + 155{,}879{,}424\, t^3 + 231{,}334{,}272\, t^2 + 84{,}120{,}096\, t - 11{,}875{,}439 \in \Z[t],
+  \end{equation}
+  which is irreducible over $\Q$, has negative discriminant
+  \[
+    \disc(P) = -2^{60}\cdot 3^{24}\cdot 5^6\cdot 7\cdot 17^3\cdot 19^3\cdot 31\cdot 1229 < 0
+  \]
+  (exact Sturm real-root count~$2$: $t_2 \in (-\frac{4}{5}, -\frac{3}{4})$ and $t^* \in (\frac{1}{10}, \frac{1}{9})$, plus one complex conjugate pair), and has full symmetric Galois group $\Gal(P/\Q) \cong S_4$.
+  \item \emph{Exact degree-$8$ Gram and bias field ($C_2 \wr S_4$) and impossibility over abelian fields.} The optimal Gram field equals $\Q(G^*) = \Q(\beta) = \Q(t^*, \sqrt{13 + 12t^*})$ of degree~$8$ over $\Q$, with Galois closure group $C_2 \wr S_4$ (order $384$). The bias $\beta$ has irreducible minimal polynomial
+  \begin{equation}\label{eq:s4-beta-poly}
+    Q_\beta(x) := 1296\, x^8 - 450{,}144\, x^6 + 56{,}319{,}192\, x^4 - 3{,}148{,}245{,}336\, x^2 + 52{,}574{,}481{,}217,
+  \end{equation}
+  which is irreducible modulo $23$. No optimal finite-dimensional quantum strategy exists over any abelian number field $K \subset \C$.
+  \item \emph{Unique minimal real field (degree $8$) versus direct $2$-qubit realization (degree $16$).} Both real roots $t_2, t^*$ of $P$ lie in $(-1, 1)$ with $S_y(t) > 0$, so every real conjugate $\sigma(G^*)$ is positive semidefinite and $\Q(G^*) = \Q(\beta)$ is the unique minimal real field of definition (degree~$8$). By contrast, $\sqrt{1 - t^{*2}} \notin \Q(G^*)$, so the direct single-Bell-pair $2$-qubit realization $u_0 = (1,0)$, $u_1 = (t^*, \sqrt{1-t^{*2}})$ requires the strictly larger degree-$16$ real field $L = \Q(G^*, \sqrt{1-t^{*2}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Evaluating $\sum_{y=0}^2 |M_{0y} a_0 + M_{1y} a_1|$ over $a \in \{\pm 1\}^2$ gives $|{-5}| + |1| + |5| = 11$ for $a = (1,1)$ and $|1| + |{-7}| + |{-3}| = 11$ for $a = (1,-1)$, so $\beta_C(M_{2\times 3}) = 11$. The column products are $c_0 = 6$, $c_1 = -12$, $c_2 = 4$, so~\eqref{eq:2xn-stat} reads
+\begin{equation}\label{eq:s4-stat}
+  \frac{3}{\sqrt{13 + 12t}} + \frac{2}{\sqrt{17 + 8t}} = \frac{6}{\sqrt{25 - 24t}}.
+\end{equation}
+For $P(t)$ in~\eqref{eq:s4-quartic}, exact Sturm evaluation gives $(V(-\infty), V(-1), V(0), V(1), V(+\infty)) = (3, 3, 2, 1, 1)$, so $P$ has exactly two real roots, both in $(-1, 1)$: one in $(-1, 0)$ and one in $(0, 1)$. Evaluating at rational endpoints yields $P(-4/5) = 1{,}408{,}757{,}377/625 > 0$, $P(-3/4) = -418{,}943 < 0$, $P(1/10) = -619{,}368{,}143/625 < 0$, and $P(1/9) = 44{,}221{,}825/81 > 0$, isolating $t_2 \in (-4/5, -3/4)$ and $t^* \in (1/10, 1/9)$ purely algebraically. On $(1/10, 1/9)$, $S_0(t) > 14$, $S_1(t) > 22$, and $S_2(t) > 17$, and one verifies directly that $t^*$ satisfies the unsquared equation~\eqref{eq:s4-stat} (whereas at $t_2 \in (-4/5, -3/4)$ one has $S_0(t_2) < 4$, so $3/\sqrt{S_0(t_2)} > 3/2 > 6/\sqrt{43} > 6/\sqrt{S_1(t_2)}$, meaning $t_2$ solves the flipped-sign branch $3/\sqrt{S_0} - 2/\sqrt{S_2} = 6/\sqrt{S_1}$). Proposition~\ref{prop:2xn-dual} immediately certifies global optimality $\beta_Q(M_{2\times 3}) = \beta$ and uniqueness of $G^*$ without calculus.
+
+\emph{Part (b).} Squaring~\eqref{eq:s4-stat} gives $9/S_0 + 4/S_2 + 12/\sqrt{S_0 S_2} = 36/S_1$; isolating $12/\sqrt{S_0 S_2}$, squaring again, and clearing denominators $S_0^2 S_1^2 S_2^2$ produces $P(t) = 0$ with $P$ primitive as in~\eqref{eq:s4-quartic} (leading coefficient $32{,}182{,}272 = 2^{12}\cdot 3^4\cdot 97$). Exact Sylvester resultant computation gives $\disc(P) = -2^{60}\cdot 3^{24}\cdot 5^6\cdot 7\cdot 17^3\cdot 19^3\cdot 31\cdot 1229 < 0$. Neither $11$ nor $29$ divides $32{,}182{,}272 \cdot \disc(P)$. Modulo~$11$, $P$ is irreducible (pattern $[4]$, proving irreducibility over $\Q$); modulo~$29$, $P$ factors as $[1, 3]$. By Proposition~\ref{prop:galois-criteria}(a), $\Gal(P/\Q) \le S_4$ contains a $4$-cycle and a $3$-cycle (and complex conjugation acts as a transposition since $\disc(P) < 0$), forcing $\Gal(P/\Q) \cong S_4$. Independently, the primitive integer resolvent cubic of $P$ is
+\begin{align*}
+  R(y) &= 21{,}801{,}815{,}801{,}856\, y^3 - 156{,}716{,}939{,}897{,}856\, y^2 \\
+       &\quad + 308{,}204{,}586{,}525{,}024\, y - 191{,}531{,}438{,}863{,}849,
+\end{align*}
+which reduces modulo $29$ to $4(y^3 + 8y^2 - y + 11)$ with no root in $\F_{29}$, confirming $\Gal(P/\Q) \cong S_4$. Table~\ref{tab:s4-dedekind} records the exact Frobenius cycle-shape distribution of $P$ across all $70$ good primes $p < 400$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Dedekind Frobenius cycle-shape distribution of the $S_4$ quartic~\eqref{eq:s4-quartic} across all $70$ good primes $p < 400$ ($p \nmid 32{,}182{,}272\cdot\disc(P)$), compared with exact $S_4$ Chebotarev densities.}
+\label{tab:s4-dedekind}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Cycle shape in $S_4$} & $[4]$ & $[1,3]$ & $[1,1,2]$ & $[2,2]$ & $[1,1,1,1]$ \\
+\midrule
+Conjugacy class size / $24$ & $6/24 = 25.0\%$ & $8/24 = 33.3\%$ & $6/24 = 25.0\%$ & $3/24 = 12.5\%$ & $1/24 = 4.2\%$ \\
+Observed count (out of $70$) & $21$ ($30.0\%$) & $19$ ($27.1\%$) & $19$ ($27.1\%$) & $9$ ($12.9\%$) & $2$ ($2.9\%$) \\
+First good prime witness & $p = 11$ & $p = 29$ & $p = 43$ & $p = 13$ & $p = 241$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Part (c).} Because no two terms in~\eqref{eq:s4-stat} can sum to zero ($3/\sqrt{S_0}, 2/\sqrt{S_2} > 0$, while $3/\sqrt{S_0} = 6/\sqrt{S_1}$ would force $t^*$ rational), Lemma~\ref{lem:sqrt-collapse} guarantees $\Q(G^*) = \Q(t^*, \sqrt{S_0(t^*)})$. Concretely, defining the explicit cubic polynomials
+\begin{align*}
+  h_1(t) &:= \frac{-1{,}340{,}928\, t^3 - 3{,}645{,}504\, t^2 - 1{,}436{,}232\, t + 1{,}013{,}789}{45{,}600}, \\
+  h_2(t) &:= \frac{1{,}340{,}928\, t^3 + 7{,}891{,}776\, t^2 + 11{,}719{,}944\, t + 3{,}108{,}527}{279{,}072},
+\end{align*}
+exact polynomial division in $\Z[t]$ verifies the identities
+\begin{align*}
+  45{,}600^2\bigl(h_1(t)^2 - S_0(t)S_1(t)\bigr) &= (55{,}872\, t^2 + 33{,}168\, t - 29{,}639)\, P(t), \\
+  279{,}072^2\bigl(h_2(t)^2 - S_0(t)S_2(t)\bigr) &= (55{,}872\, t^2 + 387{,}024\, t + 635{,}665)\, P(t).
+\end{align*}
+On $(1/10, 1/9)$ both $h_1(t^*) > 0$ and $h_2(t^*) > 0$, whence $\sqrt{S_1(t^*)} = h_1(t^*)/\sqrt{S_0(t^*)}$ and $\sqrt{S_2(t^*)} = h_2(t^*)/\sqrt{S_0(t^*)}$ lie in $\Q(t^*, \sqrt{S_0(t^*)})$. Computing the norm of $S_0(t^*) = 12(t^* + 13/12)$ yields
+\[
+  N_{\Q(t^*)/\Q}\bigl(S_0(t^*)\bigr)
+  = \frac{12^4\, P(-13/12)}{32{,}182{,}272}
+  = \frac{14{,}630{,}625}{1552}
+  = \frac{3^4 \cdot 5^4 \cdot 17^2}{2^4 \cdot 97}.
+\]
+Its square-free part is $97$, which does not divide $\disc(P)$. Because the unique quadratic subfield of the $S_4$ splitting field $L$ of $P$ is $\Q(\sqrt{\disc(P)})$ and neither $97$ nor $97\,\disc(P)$ is a rational square, $N_{\Q(t^*)/\Q}(S_0(t^*)) \notin (L^\times)^2$. By Proposition~\ref{prop:galois-criteria}(c) with $d = 4$, $[\Q(G^*):\Q] = 8$ and the Galois closure of $\Q(G^*)/\Q$ has Galois group $C_2 \wr S_4$ of order $2^4 \cdot 4! = 384$. Eliminating $t^*$ between $P(t^*) = 0$ and $\beta^2 S_0(t^*) = (S_0(t^*) + h_1(t^*) + h_2(t^*))^2$ via $\Res_t$ produces the primitive octic $Q_\beta(x)$ in~\eqref{eq:s4-beta-poly}, which is irreducible modulo $23$ (pattern $[8]$), proving $\Q(\beta) = \Q(G^*)$. Finally, any optimal strategy over a subfield $K \subset \C$ forces $\beta = \sum_{x,y} (M_{2\times 3})_{xy}\Tr(\rho(A_x\otimes B_y)) \in K \cdot \overline{K}$, so $\Q(t^*) \subset \Q(\beta) \subseteq K \cdot \overline{K}$; if $K$ were abelian over $\Q$, then $K \cdot \overline{K}$ would also be abelian over $\Q$, contradicting that $\Gal(P/\Q) \cong S_4$ is non-abelian.
+
+\emph{Part (d).} Both real roots $t_2 \in (-4/5, -3/4)$ and $t^* \in (1/10, 1/9)$ of $P$ lie in $(-1, 1)$, so $1 - t^2 > 0$ and $S_0(t), S_1(t), S_2(t) > 0$ at every real embedding $\sigma : \Q(G^*) \hookrightarrow \R$. In~\eqref{eq:2xn-gram}, the $2\times 2$ Alice block $\begin{psmallmatrix} 1 & \sigma(t^*) \\ \sigma(t^*) & 1 \end{psmallmatrix}$ is strictly positive definite and the Bob vectors satisfy $\sigma(v_y) = \pm \sigma(w_y)/\sqrt{S_y(\sigma(t^*))}$ with $\sigma(S_y(t^*)) > 0$, so $\sigma(G^*) \succeq 0$ at all four real places of $\Q(G^*)$. By Theorem~\ref{thm:xor-galois}, $\Q(G^*) = \Q(\beta)$ is the unique minimal real field of definition. To separate it from the direct $2$-qubit Clifford realization, observe that $P(3) \equiv 0 \pmod{37}$ (a simple root modulo $37$, since $37 \nmid 32{,}182{,}272 \cdot \disc(P)$). At $\bar{t} \equiv 3 \pmod{37}$, we compute
+\[
+  1 - \bar{t}^2 \equiv 29 \pmod{37}, \qquad
+  (1 - \bar{t}^2)\, S_0(\bar{t}) \equiv 29 \cdot (13 + 36) \equiv 15 \pmod{37},
+\]
+and both Legendre symbols equal $\bigl(\frac{29}{37}\bigr) = \bigl(\frac{15}{37}\bigr) = -1$. Hence neither $1 - t^{*2}$ nor $(1 - t^{*2})S_0(t^*)$ is a square in $\Q(t^*)$, proving $\sqrt{1 - t^{*2}} \notin \Q(t^*, \sqrt{S_0(t^*)}) = \Q(G^*)$ and $[L:\Q] = 16$.
+\end{proof}
+
+% ============================================================================
+% SECTION 5: HADAMARD BLOCK-DIAGONALIZATION AND 3 x 3 S_5 / S_6 GAMES
+% ============================================================================
+\section{Hadamard Block-Diagonalization and Explicit Non-Solvable \texorpdfstring{$3\times 3$}{3x3} Games}
+\label{sec:3x3}
+
+Every $2\times 3$ rational XOR game remains solvable by radicals inside $C_2 \wr S_4$. Crossing the Abel--Ruffini solvability obstruction requires passing either to $3\times 3$ games or to $2\times 4$ games. We begin with symmetric $3\times 3$ integer games, which achieve non-solvability at minimal algebraic degree~$5$ and entry norm $\|M\|_1 = 8$.
+
+\subsection{Hadamard Block-Diagonalization and Rank-\texorpdfstring{$2$}{2} KKT Reduction}
+\label{subsec:hadamard-kkt}
+
+For a symmetric $n\times n$ rational XOR game $M = M^\top \in \Q^{n\times n}$, averaging any dual feasible pair $(\lambda, \mu)$ with its transpose $(\mu, \lambda)$ preserves feasibility and objective value in~\eqref{eq:tsirelson-sdp}, so the dual optimum is always achieved at a symmetric multiplier vector $\mu = \lambda \in \R^n$. Conjugating $S(\lambda, \lambda)$ by the orthogonal block-Hadamard matrix $H := \frac{1}{\sqrt{2}}\begin{psmallmatrix} I_n & I_n \\ I_n & -I_n \end{psmallmatrix} \in O(2n)$ diagonalizes it into two $n\times n$ blocks:
+\begin{equation}\label{eq:hadamard-kkt}
+  H^\top S(\lambda, \lambda) H = \begin{pmatrix} \Lambda - M & 0 \\ 0 & \Lambda + M \end{pmatrix},
+  \qquad \Lambda := \diag(\lambda_1, \dots, \lambda_n).
+\end{equation}
+Thus $S(\lambda, \lambda) \succeq 0$ holds if and only if $\Lambda - M \succeq 0$ and $\Lambda + M \succeq 0$, with dual objective $\sum_{i=1}^n \lambda_i$.
+
+\begin{proposition}[Rank-$2$ KKT System and Uniqueness for Symmetric $3\times 3$ Games]\label{prop:hadamard-kkt}
+Let $M = \begin{psmallmatrix} a & d & e \\ d & b & f \\ e & f & c \end{psmallmatrix} \in \Z^{3\times 3}$ be symmetric, and let $\Lambda = \diag(\lambda_1, \lambda_2, \lambda_3)$ over a linearly ordered algebraic field $K \subset \R$. Denote by $p_i := (\adj(\Lambda - M))_{ii}$ and $q_i := (\adj(\Lambda + M))_{ii}$ ($i = 1, 2, 3$) the principal $2\times 2$ minors of $\Lambda - M$ and $\Lambda + M$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Suppose $\det(\Lambda - M) = \det(\Lambda + M) = 0$, $\Tr(\Lambda \mp M) > 0$, $p_i > 0$, $q_i > 0$ ($i = 1,2,3$), and there exist scalars $\alpha, \beta \in K_{>0}$ such that $\alpha p_i + \beta q_i = 1$ for $i = 1,2,3$. Setting $A_{\mathrm{prim}} := \alpha\adj(\Lambda - M)$ and $B_{\mathrm{prim}} := \beta\adj(\Lambda + M)$, the matrix
+  \begin{equation}\label{eq:3x3-gram}
+    G^* := H \begin{pmatrix} 2 A_{\mathrm{prim}} & 0 \\ 0 & 2 B_{\mathrm{prim}} \end{pmatrix} H^\top
+    = \begin{pmatrix} A_{\mathrm{prim}} + B_{\mathrm{prim}} & A_{\mathrm{prim}} - B_{\mathrm{prim}} \\ A_{\mathrm{prim}} - B_{\mathrm{prim}} & A_{\mathrm{prim}} + B_{\mathrm{prim}} \end{pmatrix}
+  \end{equation}
+  satisfies $G^* \succeq 0$, $\rk(G^*) = 2$, $\diag(G^*) = \mathbf{1}$, and $S(\lambda,\lambda) G^* = 0$, proving globally that $\omega_q(M) = \lambda_1 + \lambda_2 + \lambda_3$, achieved on a single two-qubit Bell pair $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$ by real Pauli $X$--$Z$ observables $A_i = c_i Z + s_i X$ and $B_i = c_i Z - s_i X$ ($c_i^2 = \alpha p_i$, $s_i^2 = \beta q_i$).
+  \item If in addition $p_1 q_2 - p_2 q_1 \ne 0$, then $G^*$ is the unique optimal $6\times 6$ Gram matrix of~\eqref{eq:tsirelson-sdp}.
+  \item The conditions $\det(\Lambda \mp M) = 0$ and collinearity $\det(\mathbf{1}, p, q) = 0$ are equivalent to the exact three-polynomial KKT system
+  \begin{align}
+    F_1(\lambda) &:= \lambda_1\lambda_2\lambda_3 + (bc - f^2)\lambda_1 + (ac - e^2)\lambda_2 + (ab - d^2)\lambda_3 = 0, \label{eq:kkt-f1} \\
+    F_2(\lambda) &:= a\lambda_2\lambda_3 + b\lambda_1\lambda_3 + c\lambda_1\lambda_2 + \det(M) = 0, \label{eq:kkt-f2} \\
+    F_3(\lambda) &:= \det\!\begin{pmatrix} 1 & 1 & 1 \\ \lambda_2\lambda_3 + bc - f^2 & \lambda_1\lambda_3 + ac - e^2 & \lambda_1\lambda_2 + ab - d^2 \\ c\lambda_2 + b\lambda_3 & c\lambda_1 + a\lambda_3 & b\lambda_1 + a\lambda_2 \end{pmatrix} = 0. \label{eq:kkt-f3}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), a symmetric $3\times 3$ matrix $X$ with $\det(X) = 0$, $\Tr(X) > 0$, and $e_2(X) = \sum_{i=1}^3 (\adj X)_{ii} > 0$ has characteristic polynomial $t(t^2 - \Tr(X)t + e_2(X))$ with two strictly positive roots (by Descartes's rule of signs, since $X$ is real symmetric so all roots are real). Hence both $\Lambda - M$ and $\Lambda + M$ are PSD of exact rank~$2$, so $S(\lambda,\lambda) \succeq 0$ of exact rank~$4$. By the adjugate identity $X\,\adj(X) = \det(X)I_3 = 0$, the rank-$1$ symmetric matrices $A_{\mathrm{prim}} = \alpha\adj(\Lambda - M) = c c^\top \succeq 0$ and $B_{\mathrm{prim}} = \beta\adj(\Lambda + M) = s s^\top \succeq 0$ satisfy $(\Lambda - M)A_{\mathrm{prim}} = 0$ and $(\Lambda + M)B_{\mathrm{prim}} = 0$ (with $c_i^2 = \alpha p_i > 0$, $s_i^2 = \beta q_i > 0$). Thus $G^* \succeq 0$ has rank~$2$, diagonal entries $(G^*)_{ii} = (G^*)_{3+i,3+i} = \alpha p_i + \beta q_i = 1$, and exact complementary slackness $H^\top S(\lambda,\lambda) G^* H = \diag\bigl((\Lambda - M)(2A_{\mathrm{prim}}),\, (\Lambda + M)(2B_{\mathrm{prim}})\bigr) = 0$. Weak duality~\eqref{eq:weak-duality} gives $\omega_q(M) = \lambda_1 + \lambda_2 + \lambda_3$. Since $c_i^2 + s_i^2 = 1$, the planar unit vectors $u_i = (c_i, s_i)$ and $v_i = (c_i, -s_i)$ satisfy $u_i \cdot u_j = c_i c_j + s_i s_j = (A_{\mathrm{prim}} + B_{\mathrm{prim}})_{ij}$ and $u_i \cdot v_j = c_i c_j - s_i s_j = (A_{\mathrm{prim}} - B_{\mathrm{prim}})_{ij}$, realized on $|\Phi^+\rangle$ by $A_i = c_i Z + s_i X$ and $B_i = c_i Z - s_i X$.
+
+For~(b), any optimal $6\times 6$ Gram matrix $G \succeq 0$ satisfies $\Tr(S(\lambda,\lambda)G) = 0$, so its range lies in $\ker S(\lambda,\lambda) = \mathrm{span}\{w_+, w_-\}$ with $w_+ := (c, c)^\top$ and $w_- := (s, -s)^\top$. Writing $G = W \Gamma W^\top$ where $W := \begin{psmallmatrix} w_+ & w_- \end{psmallmatrix}$ and $\Gamma = \begin{psmallmatrix}\gamma_{11}&\gamma_{12}\\\gamma_{12}&\gamma_{22}\end{psmallmatrix}$, the six diagonal equations $G_{ii} = G_{3+i, 3+i} = 1$ ($i=1,2,3$) read $\gamma_{11} c_i^2 \pm 2\gamma_{12} c_i s_i + \gamma_{22} s_i^2 = 1$. Subtracting the two equations gives $4\gamma_{12} c_i s_i = 0$; since $c_i^2 s_i^2 = \alpha\beta p_i q_i > 0$, this forces $\gamma_{12} = 0$. Adding gives $(\gamma_{11} - 1)\alpha p_i + (\gamma_{22} - 1)\beta q_i = 0$ for $i = 1, 2, 3$. Since $p_1 q_2 - p_2 q_1 \ne 0$ and $\alpha, \beta > 0$, this homogeneous $2\times 2$ system forces $\gamma_{11} = \gamma_{22} = 1$, hence $G = G^*$ uniquely.
+
+For~(c), expanding $\det(\Lambda \mp M)$ yields $\det(\Lambda - M) = F_1(\lambda) - F_2(\lambda)$ and $\det(\Lambda + M) = F_1(\lambda) + F_2(\lambda)$, so $\det(\Lambda \mp M) = 0 \iff F_1 = F_2 = 0$. Similarly, $p_1 = (\lambda_2 - b)(\lambda_3 - c) - f^2$ and $q_1 = (\lambda_2 + b)(\lambda_3 + c) - f^2$ have half-sum $\frac{1}{2}(p_1 + q_1) = \lambda_2\lambda_3 + bc - f^2$ and half-difference $\frac{1}{2}(q_1 - p_1) = c\lambda_2 + b\lambda_3$ (and cyclically for $i = 2, 3$). Taking column operations in $\det(\mathbf{1}, p, q) = 0$ replaces $(p, q)$ by $(\frac{p+q}{2}, \frac{q-p}{2})$, yielding $F_3(\lambda) = 0$ identically.
+\end{proof}
+
+Because $F_1, F_3$ are odd and $F_2$ is even under $\lambda \mapsto -\lambda$, eliminating $(\lambda_1,\lambda_2,\lambda_3)$ in favor of $w := \lambda_1 + \lambda_2 + \lambda_3$ produces an even polynomial $P(w^2) = 0$. In $\mathbb{P}^3$, the intersection of the surfaces $F_1 = 0$ (degree~$3$), $F_2 = 0$ (degree~$2$), and $F_3 = 0$ (degree~$3$) has B\'ezout degree $3 \times 2 \times 3 = 18$, of which $6$ excess intersections lie at infinity, leaving generically $12$ affine solutions occurring in $6$ antipodal pairs $\pm\lambda$ (generic degree~$6$ and Galois group $S_6$ in $z = w^2$). When an off-diagonal entry of $M$ vanishes, a trivial linear factor can split off and lower the generic degree to~$5$ (Galois group $S_5$).
+
+\subsection{Explicit \texorpdfstring{$S_5$}{S5} and \texorpdfstring{$S_6$}{S6} Games and Radical Impossibility}
+\label{subsec:nonsolvable-3x3}
+
+\begin{theorem}[Explicit Non-Solvable $3\times 3$ Quantum XOR Games ($S_5$ and $S_6$) and Radical Impossibility]\label{thm:s5-s6-xor}
+Consider the three symmetric $3\times 3$ integer XOR games
+\begin{equation}\label{eq:3x3-matrices}
+  M^* := \begin{pmatrix} 1 & 0 & 1 \\ 0 & -1 & 2 \\ 1 & 2 & -1 \end{pmatrix}, \qquad
+  M_{\min} := \begin{pmatrix} 1 & 1 & 1 \\ 1 & -2 & 0 \\ 1 & 0 & -1 \end{pmatrix}, \qquad
+  M_{S_6} := \begin{pmatrix} 2 & 0 & -1 \\ 0 & -1 & -2 \\ -1 & -2 & -1 \end{pmatrix},
+\end{equation}
+with entry norms $\|M\|_1 = 9, 8, 10$ and classical optima $\omega_c = 7, 6, 8$ respectively. Each game satisfies:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Exact unique Tsirelson optimum and non-solvable Galois group for $z^* = \omega_q(M)^2$.}
+  \begin{itemize}[leftmargin=1.4em]
+    \item \emph{$M^*$ ($\Gal \cong S_5$, $\|M^*\|_1 = 9$):} $\omega_q(M^*) = 7.726106728583\dots > 7$, where $z^* = \omega_q(M^*)^2 \in (\frac{5969}{100}, \frac{597}{10})$ is the largest real root of the irreducible quintic
+    \begin{equation}\label{eq:pstar}
+      P^*(z) := 3z^5 - 227z^4 + 3086z^3 - 13254z^2 - 12097z + 3481,
+    \end{equation}
+    which is irreducible modulo~$5$ and has exact Sturm real-root count~$3$, proving $\Gal(P^*/\Q) \cong S_5$. Furthermore, the single optimal Gram entry $G^*_{1,3} = u_1 \cdot u_3 = -0.171084636\dots$ satisfies the compact $S_5$ quintic
+    \begin{equation}\label{eq:q5-gram}
+      Q_5(y) := 6y^5 - 2y^4 - 4y^3 + 12y^2 + 8y + 1 = 0.
+    \end{equation}
+    \item \emph{$M_{\min}$ ($\Gal \cong S_5$, $\|M_{\min}\|_1 = 8$, single entry of magnitude~$2$):} $\omega_q(M_{\min}) = 6.125971757693\dots > 6$, where $z^* = \omega_q(M_{\min})^2 \in (\frac{938}{25}, \frac{3753}{100})$ is the largest real root of the irreducible quintic
+    \begin{equation}\label{eq:pmin}
+      P_{\min}(z) := 24z^5 - 1660z^4 + 33718z^3 - 203313z^2 + 278728z - 110224,
+    \end{equation}
+    which is irreducible modulo~$7$ and has exact Sturm real-root count~$3$, proving $\Gal(P_{\min}/\Q) \cong S_5$.
+    \item \emph{$M_{S_6}$ ($\Gal \cong S_6$, order $720$):} $\omega_q(M_{S_6}) = 8.539090122599\dots > 8$, where $z^* = \omega_q(M_{S_6})^2 \in (\frac{7291}{100}, \frac{1823}{25})$ is the largest real root of the irreducible sextic
+    \begin{equation}\label{eq:p6}
+      P_6(z) := 144z^6 - 14784z^5 + 349768z^4 - 2706880z^3 - 1350915z^2 - 4621808z + 369920,
+    \end{equation}
+    with good-reduction Dedekind factorization patterns $(6) \bmod 7$, $(1,5) \bmod 11$, and $(1^4, 2) \bmod 61$, proving $\Gal(P_6/\Q) \cong S_6$.
+  \end{itemize}
+  \item \emph{Strict complementarity, unique Gram matrix, and two-qubit realization.} For each game, the dual matrix $S(\lambda^*,\lambda^*)$ is PSD of exact rank~$4$, the optimal $6\times 6$ Gram matrix $G^*$ is unique of rank~$2$, and the optimum is achieved on a single two-qubit Bell pair $|\Phi^+\rangle$ by real Pauli $X$--$Z$ observables.
+  \item \emph{Radical impossibility in every finite dimension.} For $M \in \{M^*, M_{\min}, M_{S_6}\}$, neither $\omega_q(M)$ nor the optimal winning probability $p_q(M) = \frac{1}{2} + \frac{\omega_q(M)}{2\|M\|_1}$ is expressible in radicals, and no optimal finite-dimensional quantum strategy exists over any radical extension $K \subset \C$ in any finite Hilbert space dimension.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each of $M^*, M_{\min}, M_{S_6}$, exact elimination of $(\lambda_1,\lambda_2,\lambda_3)$ from the KKT system~\eqref{eq:kkt-f1}--\eqref{eq:kkt-f3} with $w = \lambda_1 + \lambda_2 + \lambda_3$ yields the minimal polynomial $P(w^2) = 0$ in~\eqref{eq:pstar}, \eqref{eq:pmin}, and~\eqref{eq:p6} (for $M^*$, this is the $t = 4$ specialization of the exact bivariate Sylvester identity established in Section~\ref{sec:infinite-s5}). Exact Sturm sequences verify the real-root counts and rational isolating intervals recorded in Table~\ref{tab:3x3-kkt}, and exact algebraic evaluation of $(\lambda_1,\lambda_2,\lambda_3)$ in the quotient field $\Q[z]/(P(z))[w]/(w^2 - z)$ verifies $F_1 = F_2 = F_3 = 0$ identically together with the strict positivity inequalities $\Tr(\Lambda \mp M) > 0$, $p_i > 0$, $q_i > 0$, $\alpha > 0$, $\beta > 0$, and $p_1 q_2 - p_2 q_1 \ne 0$ (whose values are summarized in Table~\ref{tab:3x3-kkt}). By Proposition~\ref{prop:hadamard-kkt}(a)--(b), this certifies global optimality $\omega_q(M) = \sqrt{z^*}$, rank-$4$ strict complementarity, uniqueness of $G^*$, and the two-qubit Pauli $X$--$Z$ realization.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Sturm root counts, rational isolating intervals for $z^* = \omega_q(M)^2$, Dedekind prime witnesses, and verified KKT positivity data for $M^*$, $M_{\min}$, and $M_{S_6}$ (Theorem~\ref{thm:s5-s6-xor}).}
+\label{tab:3x3-kkt}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Quantity} & $M^*$ ($\|M^*\|_1 = 9$) & $M_{\min}$ ($\|M_{\min}\|_1 = 8$) & $M_{S_6}$ ($\|M_{S_6}\|_1 = 10$) \\
+\midrule
+Classical optimum $\omega_c(M)$ & $7$ & $6$ & $8$ \\
+Quantum optimum $\omega_q(M)$ & $7.726106728583\dots$ & $6.125971757693\dots$ & $8.539090122599\dots$ \\
+Isolating interval for $z^* = \omega_q^2$ & $\bigl(\frac{5969}{100},\, \frac{597}{10}\bigr)$ & $\bigl(\frac{938}{25},\, \frac{3753}{100}\bigr)$ & $\bigl(\frac{7291}{100},\, \frac{1823}{25}\bigr)$ \\
+Sturm $(V(-\infty), V(0), V(+\infty))$ & $(4, 3, 1)$ ($3$ real) & $(4, 4, 1)$ ($3$ real) & $(4, 4, 2)$ ($2$ real) \\
+Dedekind prime witnesses & $(5) \bmod 5$ & $(5) \bmod 7$ & $(6)_7,\; (1,5)_{11},\; (1^4,2)_{61}$ \\
+Galois group $\Gal(P/\Q)$ & $S_5$ (order $120$) & $S_5$ (order $120$) & $S_6$ (order $720$) \\
+Dual multipliers $(\lambda_1,\lambda_2,\lambda_3)$ & $(1.2876, 2.9479, 3.4906)$ & $(1.5685, 2.7716, 1.7858)$ & $(2.3044, 2.9320, 3.3027)$ \\
+$\bigl(\Tr(\Lambda-M),\, \Tr(\Lambda+M)\bigr)$ & $(8.7261,\, 6.7261)$ & $(8.1260,\, 4.1260)$ & $(8.5391,\, 8.5391)$ \\
+$\bigl(e_2(\Lambda-M),\, e_2(\Lambda+M)\bigr)$ & $(15.1552,\, 10.0050)$ & $(15.5896,\, 2.6067)$ & $(14.4247,\, 17.6767)$ \\
+$(\alpha,\, \beta,\, p_1 q_2 - p_2 q_1)$ & $(0.0599,\, 0.2092,\, 64.242)$ & $(0.0313,\, 0.9639,\, 13.184)$ & $(0.0736,\, 0.1097,\, 114.984)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the Galois groups: for $M^*$, $P^*(z) \equiv 3(z^5 + z^4 + 2z^3 + 2z^2 + z + 2) \pmod{5}$ is irreducible over $\F_5$ ($5 \nmid 3$), and Sturm real-root count $4 - 1 = 3$ (one non-real pair) forces $\Gal(P^*/\Q) \cong S_5$ by Proposition~\ref{prop:galois-criteria}(b). Similarly, for $M_{\min}$, $P_{\min}(z) \equiv 3(z^5 + 2z^4 + 2z^3 + 3z^2 + 3z + 4) \pmod{7}$ is irreducible over $\F_7$ ($7 \nmid 24$) with Sturm real-root count~$3$, proving $\Gal(P_{\min}/\Q) \cong S_5$. For $M_{S_6}$, $144 = 2^4 \cdot 3^2$ is coprime to $7, 11, 61$, and exact Euclidean computation in $\F_p[z]$ confirms $\gcd(\overline{P}_6, \overline{P}_6') = 1$ for $p \in \{7, 11, 61\}$ (good reduction); finite-field factorization yields cycle types $(6) \bmod 7$ (transitivity and irreducibility), $(1,5) \bmod 11$ (a $5$-cycle, giving $2$-transitivity and primitivity), and $(1^4,2) \bmod 61$ (a transposition), forcing $\Gal(P_6/\Q) \cong S_6$ by Proposition~\ref{prop:galois-criteria}(a)--(b) (Jordan's theorem).
+
+For the Gram entry $G^*_{1,3}$ of $M^*$, eliminating $\lambda_1, \lambda_2, \lambda_3$ in favor of $y := G^*_{1,3} = (\alpha\adj(\Lambda - M^*) + \beta\adj(\Lambda + M^*))_{1,3}$ yields the quintic $Q_5(y)$ in~\eqref{eq:q5-gram}, whose three real roots are $-1.072356\dots$, $-0.449458\dots$, and $G^*_{1,3} = -0.171085\dots$ (exact Sturm count~$3$, one non-real pair). Modulo~$5$, $Q_5(y) \equiv y^5 + 3y^4 + y^3 + 2y^2 + 3y + 1$ is irreducible over $\F_5$ (and $Q_5$ factors as $(2,3) \bmod 13$ and $(1,4) \bmod 17$), so Proposition~\ref{prop:galois-criteria}(b) independently confirms $\Gal(Q_5/\Q) \cong S_5$.
+
+Finally, for~(c), let $(\rho, \{A_x\}, \{B_y\})$ be \emph{any} optimal finite-dimensional quantum strategy for $M \in \{M^*, M_{\min}, M_{S_6}\}$ with matrix entries in a subfield $K \subset \C$ (without assuming uniqueness of $G^*$ or any bound on the Hilbert space dimension). Because $M \in \Z^{3\times 3}$, the scalar quantum optimum satisfies
+\[
+  \omega_q(M) = \sum_{x,y=1}^3 M_{xy} \Tr\bigl[\rho(A_x \otimes B_y)\bigr] \in K \cdot \overline{K},
+\]
+and therefore $z^* = \omega_q(M)^2 \in K \cdot \overline{K}$. Suppose for contradiction that $K$ were contained in a radical extension of $\Q$. Then the Galois closure $\widetilde{K}/\Q$ of $K$ is a finite Galois extension with solvable Galois group $\Gal(\widetilde{K}/\Q)$ that is closed under complex conjugation, so $K \cdot \overline{K} \subseteq \widetilde{K}$. Since $z^* \in \widetilde{K}$ and $\widetilde{K}/\Q$ is normal, the entire splitting field $L$ of $P(z)$ lies inside $\widetilde{K}$, making $\Gal(L/\Q) \in \{S_5, S_6\}$ a quotient of the solvable group $\Gal(\widetilde{K}/\Q)$. Because $S_5$ and $S_6$ are non-solvable, this is a contradiction. Since $p_q(M) = \frac{1}{2} + \frac{\omega_q(M)}{2\|M\|_1}$ generates the same field as $\omega_q(M)$, neither $\omega_q(M)$ nor $p_q(M)$ lies in any radical extension of $\Q$.
+\end{proof}
+
+\begin{remark}[Numerical Status of the $\{-1,0,1\}^{3\times 3}$ Solvability Threshold]\label{rem:ternary-sweep}
+Up to signed row and column permutations and transposition, there are exactly $26$ full-support matrices $M \in \{-1,0,1\}^{3\times 3}$ of rank at least~$2$. Numerical optimization in $\R^3$ paired with dual checks and PSLQ integer-relation finding across all $26$ equivalence classes finds $\max \deg_\Q(\omega_q(M)^2) = 3$, attained by the solvable cubics $z^3 - 48z^2 + 552z - 1936$ (which reappears as the $k = 1$ boundary collapse in Theorem~\ref{thm:infinite-s5}(c)) and $z^3 - 39z^2 + 48z - 64$. Because this $26$-class sweep is numerical rather than an exact per-class algebraic proof, $M_{\min}$ ($\|M_{\min}\|_1 = 8$) is the smallest-entry non-solvable $3\times 3$ game established algebraically to date (see Problem~2 in Section~\ref{sec:open}).
+\end{remark}
+
+% ============================================================================
+% SECTION 6: UNCONDITIONAL INFINITE S_5 FAMILY M_k
+% ============================================================================
+\section{An Unconditional Infinite \texorpdfstring{$S_5$}{S5} Family of \texorpdfstring{$3\times 3$}{3x3} XOR Games}
+\label{sec:infinite-s5}
+
+Replacing the single entry $2$ in $M^*$ by an arbitrary integer $k$ yields an explicit one-parameter family of symmetric $3\times 3$ integer XOR games whose Galois group equals $S_5$ unconditionally on a positive-density congruence class, without invoking Hilbert's irreducibility theorem.
+
+\begin{theorem}[Unconditional Infinite $S_5$ Family of $3\times 3$ Quantum XOR Games]\label{thm:infinite-s5}
+For every integer $|k| \ge 2$ with $t := k^2 \ge 4$, define the symmetric $3\times 3$ XOR game
+\begin{equation}\label{eq:mk-family}
+  M_k := \begin{pmatrix} 1 & 0 & 1 \\ 0 & -1 & k \\ 1 & k & -1 \end{pmatrix},
+\end{equation}
+and the explicit bivariate quintic polynomial $P_t(z) \in \Z[t, z]$ by
+\begin{align}\label{eq:pt-quintic}
+  P_t(z) &:= (t - 1) z^5 - (8t^2 + 36t - 45) z^4 + (16t^3 + 7t^2 + 674t - 746) z^3 \nonumber \\
+         &\quad - 2(126t^3 - 673t^2 + 3028t - 2781) z^2 \nonumber \\
+         &\quad + (783t^3 - 8663t^2 + 23669t - 18277) z + (t - 3)^2(27t - 49)^2.
+\end{align}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Unconditional $S_5$ Galois group for $40\%$ of all integers.} For every $t \ge 4$, the $z$-discriminant of $P_t$ factors identically in $\Z[t]$ as
+  \begin{equation}\label{eq:pt-disc}
+    \disc_z(P_t) = -t^2 \cdot C_3(t)^2 \cdot Q_5(t)^3 < 0,
+  \end{equation}
+  where $C_3(t) = 27t^3 - 625t^2 + 4288t - 3584 \ge 106 > 0$ for all $t \ge 1$ and, setting $u := t - 4 \ge 0$,
+  \[
+    Q_5(u + 4) = 10368 u^5 + 150099 u^4 + 866942 u^3 + 2508147 u^2 + 3659256 u + 2174256 > 0.
+  \]
+  Consequently, $P_t(z)$ has exactly $3$ simple real roots and $1$ complex conjugate pair for every $t \ge 4$. Whenever $|k| \ge 2$ satisfies $k \equiv \pm 2 \pmod{5}$, one has $t \equiv 4 \pmod{5}$, whence $P_t(z) \equiv 3z^5 + 3z^4 + z^3 + z^2 + 3z + 1 \pmod{5}$ is irreducible over $\F_5$ with leading coefficient $t - 1 \equiv 3 \not\equiv 0 \pmod{5}$, proving unconditionally that $\Gal(P_{k^2}/\Q) \cong S_5$.
+  \item \emph{Rank-$2$ KKT structure and algebraic isolation of $\omega_q(M_k)^2$.} For every $|k| \ge 2$, the classical optimum is $\omega_c(M_k) = 2|k| + 3$, while the $120^\circ$ planar unit vectors $v_1 = (1,0)$, $v_3 = (-1/2, \sqrt{3}/2)$, and $v_2 = -\sgn(k)\,v_3$ achieve
+  \[
+    \omega_q(M_k) \ge 2|k| + 2 + \sqrt{k^2 + 3|k| + 3} > 2|k| + 3 = \omega_c(M_k).
+  \]
+  At any symmetric dual optimum $\Lambda = \diag(\lambda_1,\lambda_2,\lambda_3)$, both PSD blocks $\Lambda - M_k$ and $\Lambda + M_k$ must have exact rank~$2$, forcing $F_1 = F_2 = F_3 = 0$ and $(2w^2 + t - 2)P_t(w^2) = 0$. Furthermore, for every $t \ge 4$, $P_t(z)$ has a unique real root $z^*(t) > 4t$ (with exact Sturm profile $(V(-\infty), V(0), V(4t), V(+\infty)) = (4, 3, 2, 1)$), so unconditionally $\omega_q(M_k)^2 = z^*(k^2)$ for every $|k| \ge 2$. In particular, for every $k \equiv \pm 2 \pmod{5}$, neither $\omega_q(M_k)$ nor any optimal finite-dimensional quantum strategy exists in radicals in any finite dimension.
+  \item \emph{Boundary collapse and asymptotic limit.} At $k = 1$ ($t = 1$), the degree-$5$ term vanishes and $P_1(z)$ collapses to
+  \[
+    P_1(z) = (z - 1)\bigl(z^3 - 48z^2 + 552z - 1936\bigr),
+  \]
+  recovering the solvable cubic of the $\{-1,0,1\}$ regime. As $|k| \to \infty$, substituting $z = (2|k| + L)^2$ into $P_{k^2}(z)$ gives leading $k^{10}$-coefficient $512(2L^2 - 27)$, proving
+  \begin{equation}\label{eq:mk-asymptotic}
+    \lim_{|k|\to\infty}\bigl(\omega_q(M_k) - 2|k|\bigr) = \frac{3\sqrt{6}}{2} = 3.6742346\dots > 3.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Direct polynomial expansion in $\Z[t]$ verifies~\eqref{eq:pt-disc} with $C_3(t) = (t - 1)(27t^2 - 598t + 3690) + 106$. The quadratic factor $27t^2 - 598t + 3690$ has negative discriminant $(-598)^2 - 4(27)(3690) = -40{,}916 < 0$, so $C_3(t) \ge 106 > 0$ for all $t \ge 1$. Similarly, every coefficient of $Q_5(u+4)$ is strictly positive, so $Q_5(t) > 0$ for all $t \ge 4$. Hence $\disc_z(P_t) < 0$ for every $t \ge 4$. Over any real-closed field $R$ (such as $\overline{\Q} \cap \R$), the sign of the discriminant of a separable degree-$d$ polynomial with $r_2$ non-real conjugate pairs is $(-1)^{r_2}$; for $d = 5$, $\disc_z(P_t) < 0$ forces $r_2$ to be odd, hence $r_2 = 1$ and $r_1 = d - 2r_2 = 3$ simple roots in $R$. When $k \equiv \pm 2 \pmod{5}$, we have $t = k^2 \equiv 4 \pmod{5}$, so $P_t(z) \equiv P_4(z) = P^*(z) \pmod{5}$, which is irreducible over $\F_5$ with leading coefficient $t - 1 \equiv 3 \not\equiv 0 \pmod{5}$ (Theorem~\ref{thm:s5-s6-xor}). Proposition~\ref{prop:galois-criteria}(b) forces $\Gal(P_{k^2}/\Q) \cong S_5$.
+
+\emph{Part (b): KKT forcing and bivariate elimination.} Evaluating $\sum_{i=1}^3 |\sum_{j=1}^3 (M_k)_{ij} b_j| = |b_1 + b_3| + |-b_2 + k b_3| + |b_1 + k b_2 - b_3|$ over all $2^3 = 8$ sign vectors $b \in \{\pm 1\}^3$ yields $\omega_c(M_k) = 2|k| + 3$, attained at $b = (1, -\sgn(k), 1)$. On the $120^\circ$ unit vectors $v_1 = (1,0)$, $v_3 = (-1/2, \sqrt{3}/2)$, and $v_2 = -\sgn(k)\,v_3 \in S^1$, setting $w_i := \sum_{j=1}^3 (M_k)_{ij} v_j$ and $u_i := w_i / \|w_i\|_2$ gives
+\begin{align*}
+  \|w_1\|_2 &= \|v_1 + v_3\|_2 = 1, \qquad
+  \|w_2\|_2 = (|k|+1)\|v_3\|_2 = |k|+1, \\
+  \|w_3\|_2 &= \|v_1 - (|k|+1)v_3\|_2 = \sqrt{k^2 + 3|k| + 3},
+\end{align*}
+and the strict quantum advantage $1 + (|k|+1) + \sqrt{k^2 + 3|k| + 3} > 2|k| + 3$ holds because $(|k|+1)^2 < k^2 + 3|k| + 3 \iff |k| + 2 > 0$.
+
+Now let $\Lambda = \diag(\lambda_1, \lambda_2, \lambda_3)$ be an optimal symmetric dual matrix for $M_k$, so $\Lambda - M_k \succeq 0$ and $\Lambda + M_k \succeq 0$. Deleting row~$1$ and column~$2$ from $\Lambda \mp M_k$ leaves the $2\times 2$ submatrix $\begin{psmallmatrix} 0 & \mp k \\ \mp 1 & \lambda_3 \pm 1 \end{psmallmatrix}$ of determinant $-k \ne 0$, so neither PSD block can have rank $\le 1$. If either block---say $\Lambda + M_k$---had full rank~$3$, then complementary slackness~\eqref{eq:hadamard-kkt} would force $B_{\mathrm{prim}} = 0$ and $\rk(A_{\mathrm{prim}}) = \dim\ker(\Lambda - M_k) = 1$ (since $\rk(\Lambda - M_k) \ge 2$ and $G^* \ne 0$). Then $G^*$ would have rank~$1$, making $A_{\mathrm{prim}} = x x^\top$ with $x \in \{\pm 1\}^3$, a classical strategy of value $\le \omega_c(M_k) = 2|k| + 3$, contradicting $\omega_q(M_k) > \omega_c(M_k)$. Consequently, both $\Lambda - M_k$ and $\Lambda + M_k$ have exact rank~$2$, and complementary slackness with an optimal Gram matrix forces the adjugate diagonals $p, q$ to satisfy $\alpha p_i + \beta q_i = 1$ ($i=1,2,3$), hence $F_1 = F_2 = F_3 = 0$ in~\eqref{eq:kkt-f1}--\eqref{eq:kkt-f3}.
+
+To eliminate $(\lambda_1, \lambda_2, \lambda_3)$ symbolically over $\Z[t, w]$, perform the linear change of variables
+\[
+  \lambda_1 = w - s, \qquad \lambda_2 = \frac{s + d}{2}, \qquad \lambda_3 = \frac{s - d}{2},
+\]
+so $\lambda_1 + \lambda_2 + \lambda_3 = w$. For $M_k$, we have $a = 1, b = c = -1, d_{\mathrm{off}} = 0, e = 1, f = k$ and $\det(M_k) = 2 - k^2 = 2 - t$. Substituting into $4F_2(\lambda) = 0$ solves directly for $d^2$, and inserting this expression into $4F_1(\lambda) = 0$ cancels $d^2$ and solves linearly for $d$:
+\begin{equation}\label{eq:mk-d2}
+  d^2 = 5s^2 - 4sw - 4t + 8, \qquad
+  d(s, w) = 2s^3 - 4ws^2 + 2w^2 s - s - 2w.
+\end{equation}
+Inserting $d = d(s,w)$ back into~\eqref{eq:mk-d2} yields the monic sextic in $s$,
+\begin{align}\label{eq:mk-e1}
+  E_1(s, w, t) &:= \frac{d(s,w)^2 - (5s^2 - 4sw - 4t + 8)}{4} \nonumber \\
+  &\phantom{:}= s^6 - 4ws^5 + (6w^2 - 1)s^4 - 4w^3 s^3 + (w^4 + 3w^2 - 1)s^2 \nonumber \\
+  &\phantom{:=}\; + 2w(1 - w^2)s + w^2 + t - 2 = 0.
+\end{align}
+Meanwhile, reducing $d^3 = d \cdot d^2$ in $4F_3(\lambda) = 0$ via~\eqref{eq:mk-d2} produces identically the partial derivative
+\begin{equation}\label{eq:mk-e2}
+  E_2(s, w) := \frac{\partial E_1}{\partial s}
+  = 6s^5 - 20ws^4 + 4(6w^2 - 1)s^3 - 12w^3 s^2 + 2(w^4 + 3w^2 - 1)s + 2w(1 - w^2) = 0.
+\end{equation}
+Computing the exact Sylvester resultant of $E_1$ and $E_2$ with respect to $s$ over $\Z[t, w]$ yields the polynomial identity
+\begin{equation}\label{eq:mk-resultant}
+  \Res_s(E_1, E_2) = 64(2w^2 + t - 2)\, P_t(w^2) = 0.
+\end{equation}
+Since $2w^2 + t - 2 \ge 2 > 0$ for all $t \ge 4$, $z = w^2 = \omega_q(M_k)^2$ must be a root of $P_t(z)$ in the real-closed field $R$.
+
+\emph{Part (b): Purely algebraic shifted-polynomial and Sturm root isolation.} To prove unconditionally for all $t \ge 4$ that $P_t(z)$ has a unique root exceeding $4t$ without invoking continuity or the Intermediate Value Theorem, expand the shifted polynomial $P_t(y + 4t) = \sum_{j=0}^5 q_j(u)\, y^j$ in $u := t - 4 \ge 0$:
+\begin{align*}
+  q_5(u) &= u + 3 > 0, \qquad q_4(u) = 12u^2 + 40u + 13 > 0, \\
+  q_3(u) &= 48u^3 - 153u^2 - 2134u - 3762, \qquad
+  q_2(u) = 64u^4 - 3240u^3 - 31270u^2 - 93264u - 90918, \\
+  q_1(u) &= -(12176u^4 + 139393u^3 + 596739u^2 + 1131939u + 802305) < 0, \\
+  q_0(u) &= P_t(4t) = -(13824u^5 + 196427u^4 + 1117304u^3 + 3189510u^2 + 4587408u + 2673783) < 0.
+\end{align*}
+The middle two coefficients satisfy the exact identity
+\begin{equation}\label{eq:q3-q2-identity}
+  4u\, q_3(u) - 3\, q_2(u) = 9108u^3 + 85274u^2 + 264744u + 272754 > 0 \qquad (\forall\, u \ge 0).
+\end{equation}
+Consequently, whenever $q_3(u) \le 0$ for some $u \ge 0$,~\eqref{eq:q3-q2-identity} forces $q_2(u) < 0$. Therefore the sign sequence $(q_5, q_4, q_3, q_2, q_1, q_0)$ exhibits \emph{exactly one} sign variation for every $t \ge 4$: there exists a unique index $m \in \{2, 3, 4\}$ such that $q_5, \dots, q_m > 0$ and $q_{m-1}, \dots, q_0 \le 0$ (with $q_5 > 0$ and $q_0 < 0$). Dividing by $y^m$ expresses $P_t(y + 4t)/y^m = \sum_{j=m}^5 q_j(u)\, y^{j-m} + \sum_{j=0}^{m-1} q_j(u)\, y^{-(m-j)}$ as a sum of strictly positive multiples of $y^{j-m}$ ($j \ge m$, with $q_5 > 0$ on $y^{5-m}$) and non-positive multiples of $y^{-(m-j)}$ ($j < m$, with $q_0 < 0$ on $y^{-m}$), which is strictly increasing in $y > 0$ over any ordered field. Hence $P_t(z)$ has \emph{at most one} root exceeding $4t$.
+
+Conversely, over the real-closed field $R$, part~(a) factors $P_t(z) = (t - 1)(z - r_1)(z - r_2)(z - r_3)Q(z)$ with $r_1 < r_2 < r_3$ in $R$ and a monic irreducible quadratic $Q(z) > 0$ everywhere on $R$. Evaluating at $z = 4t$ gives $\prod_{i=1}^3 (4t - r_i) = P_t(4t)/((t - 1) Q(4t)) = q_0(u)/((t - 1) Q(4t)) < 0$, so an odd number of roots among $\{r_1, r_2, r_3\}$ exceed $4t$. Combined with the upper bound of at most one root exceeding $4t$, we conclude that $r_1 < r_2 < 4t < r_3 =: z^*(t)$ unconditionally for every $t \ge 4$. (To locate $r_1$ and $r_2$ as well, expanding $P_t(-z)$ in $u = t - 4 \ge 0$ gives coefficients of $z^5, z^4, z^3, z^2, z^1, z^0$ with signs $(-, -, -, -, ?, +)$---explicitly $-(u+3)$, $-(8u^2+100u+227)$, $-(16u^3+199u^2+1498u+3086)$, $-(252u^3+1678u^2+7384u+13254)$, $(-783u^3 - 733u^2 + 8051u + 12097)$, and $+(729u^4+4644u^3+10582u^2+10148u+3481)$---which has exactly one sign variation for every $u \ge 0$, proving $r_1 < 0 < r_2 < 4t < r_3$ and exact Sturm profile $(V(-\infty), V(0), V(4t), V(+\infty)) = (4, 3, 2, 1)$ for all $t \ge 4$.)
+
+Finally, since $\omega_q(M_k) > \omega_c(M_k) = 2|k| + 3 > 2|k|$, we have $\omega_q(M_k)^2 > 4k^2 = 4t$. Because $z^*(k^2)$ is the unique root of $P_{k^2}(z)$ exceeding $4k^2$, we obtain $\omega_q(M_k)^2 = z^*(k^2)$ unconditionally for every $|k| \ge 2$. Radical impossibility for $k \equiv \pm 2 \pmod{5}$ follows identically to Theorem~\ref{thm:s5-s6-xor}(c).
+
+\emph{Part (c).} Setting $t = 1$ in~\eqref{eq:pt-quintic} annihilates the $z^5$ term and yields $P_1(z) = z^4 - 49z^3 + 600z^2 - 2488z + 1936 = (z - 1)(z^3 - 48z^2 + 552z - 1936)$.
+For the asymptotic limit as $|k| \to \infty$, write $z = (2|k| + L)^2 = 4k^2 + 4|k|L + L^2$ with $t = k^2$. Expanding $P_{k^2}((2|k|+L)^2)$ as a polynomial in $|k|$ cancels the $k^{12}$ and $k^{11}$ terms identically and leaves leading $k^{10}$-term $512(2L^2 - 27)\,k^{10} + O(|k|^9)$. Since $\omega_q(M_k) > 2|k| + 3$, the unique positive root $L = \frac{3\sqrt{6}}{2}$ yields~\eqref{eq:mk-asymptotic}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Specializations of the infinite $3\times 3$ family $M_k$ (Theorem~\ref{thm:infinite-s5}). Shaded rows belong to the unconditional congruence class $k \equiv \pm 2 \pmod{5}$ ($40\%$ of all integers), where irreducibility modulo~$5$ directly certifies $\Gal(P_{k^2}/\Q) \cong S_5$.}
+\label{tab:mk-specializations}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$k$ & $t = k^2$ & $\omega_c(M_k) = 2k+3$ & $\omega_q(M_k)$ & $\omega_q(M_k) - 2k$ & Real roots of $P_t$ & Galois group \\
+\midrule
+$1$ & $1$ & $5$ & $5.751863403\dots$ & $3.751863\dots$ & $2$ (splits $1 + 3$) & Solvable cubic \\
+\rowcolor{NavyTint}
+$2$ & $4$ & $7$ & $7.726106729\dots$ & $3.726107\dots$ & $3$ (irred.\ mod $5$) & $S_5$ (uncond.\ mod $5$) \\
+\rowcolor{NavyTint}
+$3$ & $9$ & $9$ & $9.713181709\dots$ & $3.713182\dots$ & $3$ (irred.\ mod $5$) & $S_5$ (uncond.\ mod $5$) \\
+$4$ & $16$ & $11$ & $11.705412233\dots$ & $3.705412\dots$ & $3$ (irred.\ mod $29$) & $S_5$ \\
+$5$ & $25$ & $13$ & $13.700226752\dots$ & $3.700227\dots$ & $3$ (irred.\ over $\Q$) & $S_5$ \\
+\rowcolor{NavyTint}
+$7$ & $49$ & $17$ & $17.693738554\dots$ & $3.693739\dots$ & $3$ (irred.\ mod $5$) & $S_5$ (uncond.\ mod $5$) \\
+\rowcolor{NavyTint}
+$8$ & $64$ & $19$ & $19.691574299\dots$ & $3.691574\dots$ & $3$ (irred.\ mod $5$) & $S_5$ (uncond.\ mod $5$) \\
+$\to\infty$ & $k^2$ & $2k + 3$ & $2k + \frac{3\sqrt{6}}{2} + o(1)$ & $\to 3.674235\dots$ & $3$ for all $t \ge 4$ & $S_5$ ($k \equiv \pm 2 \pmod 5$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mk-specializations} and Figure~\ref{fig:bias-curves} illustrate both the $2\times 3$ $S_4$ optimization profile of Theorem~\ref{thm:s4-xor} and the monotonic convergence of the quantum excess $\omega_q(M_k) - 2k$ toward $\frac{3\sqrt{6}}{2}$ in Theorem~\ref{thm:infinite-s5}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=0.98, yscale=0.88]
+  % ==================== PANEL (a): 2x3 S_4 Bias Curve ====================
+  \begin{scope}[xshift=0cm]
+    % Axes: t in [-1, 1] -> x in [0, 5.6], f(t) in [10.6, 13.0] -> y in [0, 4.0]
+    % Map: x = 2.8*(t + 1), y = (f - 10.6) * (4.0 / 2.4) = (f - 10.6)*1.6667
+    \draw[color=RuleGray, very thin] (0, 0) rectangle (5.6, 4.0);
+    % Horizontal gridlines at f = 11, 12, 13
+    \draw[color=RuleGray, densely dotted] (0, 0.6667) -- (5.6, 0.6667);
+    \draw[color=RuleGray, densely dotted] (0, 2.3333) -- (5.6, 2.3333);
+    % Classical ceiling beta_C = 11 (y = 0.6667)
+    \draw[color=SlateGray, dashed, thick] (0, 0.6667) -- (5.6, 0.6667);
+    \node[anchor=south west, font=\scriptsize, color=SlateGray] at (0.08, 0.70) {$\beta_C = 11$};
+    % Curve f(t)
+    \draw[color=NavyBlue, very thick] plot[smooth] coordinates {
+      (0.00, 0.6667) (0.28, 1.4003) (0.56, 1.9133) (0.84, 2.3107)
+      (1.12, 2.6302) (1.40, 2.8902) (1.68, 3.1010) (1.96, 3.2690)
+      (2.24, 3.3983) (2.52, 3.4908) (2.80, 3.5478) (3.08, 3.5687)
+      (3.10, 3.5688) (3.36, 3.5525) (3.64, 3.4965) (3.92, 3.3962)
+      (4.20, 3.2450) (4.48, 3.0322) (4.76, 2.7392) (5.04, 2.3327)
+      (5.32, 1.7363) (5.60, 0.6667)
+    };
+    % Maximizer point t* = 0.10722 -> x = 3.100, f(t*) = 12.7413 -> y = 3.5688
+    \draw[color=NavyBlue, densely dashed, thin] (3.100, 0) -- (3.100, 3.5688);
+    \fill[color=NavyBlue] (3.100, 3.5688) circle (2.2pt);
+    \node[anchor=north, font=\scriptsize, color=NavyBlue] at (3.25, 3.38) {$(t^*, \beta_Q)$};
+    % Ticks & labels
+    \foreach \tx/\tl in {0/{$-1$}, 1.4/{$-0.5$}, 2.8/{$0$}, 4.2/{$0.5$}, 5.6/{$1$}} {
+      \draw (\tx, 0) -- (\tx, -0.09);
+      \node[anchor=north, font=\scriptsize] at (\tx, -0.10) {\tl};
+    }
+    \foreach \ty/\tl in {0.6667/{$11$}, 2.3333/{$12$}, 4.0/{$13$}} {
+      \draw (0, \ty) -- (-0.09, \ty);
+      \node[anchor=east, font=\scriptsize] at (-0.10, \ty) {\tl};
+    }
+    \node[anchor=north, font=\footnotesize] at (2.8, -0.45) {Alice overlap $t = \langle u_0, u_1\rangle$};
+    \node[rotate=90, anchor=south, font=\footnotesize] at (-0.52, 2.0) {Bias $f(t)$};
+    \node[anchor=south, font=\footnotesize\bfseries, color=NavyBlue] at (2.8, 4.08) {(a) $2\times 3$ game $M_{2\times 3}$ ($C_2\wr S_4$)};
+  \end{scope}
+
+  % ==================== PANEL (b): Infinite S_5 Excess Curve ====================
+  \begin{scope}[xshift=7.4cm]
+    % Axes: k in [0.5, 12.5] -> x = (k - 0.5)*0.4667 in [0, 5.6]
+    % Excess in [3.65, 3.77] -> y = (ex - 3.65) * (4.0 / 0.12) = (ex - 3.65)*33.333
+    \draw[color=RuleGray, very thin] (0, 0) rectangle (5.6, 4.0);
+    % Horizontal asymptote 3*sqrt(6)/2 = 3.674235 -> y = 0.8078
+    \draw[color=SlateGray, dashed, thick] (0, 0.8078) -- (5.6, 0.8078);
+    \node[anchor=north east, font=\scriptsize, color=SlateGray] at (5.48, 0.74) {Asymptote $\frac{3\sqrt{6}}{2} \approx 3.6742$};
+    % Connecting line for k = 1..12
+    \draw[color=NavyBlue, thick]
+      (0.233, 3.395) -- (0.700, 2.537) -- (1.167, 2.106) -- (1.633, 1.847) --
+      (2.100, 1.674) -- (2.567, 1.551) -- (3.033, 1.458) -- (3.500, 1.386) --
+      (3.967, 1.328) -- (4.433, 1.281) -- (4.900, 1.241) -- (5.367, 1.208);
+    % Non-mod-5 points (open circles): k = 1 (cubic), 4, 5, 6, 9, 10, 11
+    \foreach \px/\py in {(0.233,3.395), (1.633,1.847), (2.100,1.674), (2.567,1.551), (3.967,1.328), (4.433,1.281), (4.900,1.241)} {
+      \fill[white] \px circle (2.2pt);
+      \draw[color=NavyBlue, thick] \px circle (2.2pt);
+    }
+    % Unconditional mod-5 S_5 points (filled navy circles): k = 2, 3, 7, 8, 12
+    \foreach \px/\py in {(0.700,2.537), (1.167,2.106), (3.033,1.458), (3.500,1.386), (5.367,1.208)} {
+      \fill[color=NavyBlue] \px circle (2.4pt);
+    }
+    % Legend inside top-right (comfortably inside frame x <= 5.6)
+    \fill[color=NavyBlue] (1.30, 3.55) circle (2.3pt);
+    \node[anchor=west, font=\scriptsize] at (1.45, 3.55) {$k \equiv \pm 2 \pmod{5}$ ($S_5$ mod $5$)};
+    \fill[white] (1.30, 3.10) circle (2.1pt);
+    \draw[color=NavyBlue, thick] (1.30, 3.10) circle (2.1pt);
+    \node[anchor=west, font=\scriptsize] at (1.45, 3.10) {other $k$ ($k=1$: cubic)};
+    % Ticks & labels
+    \foreach \kv in {1, 2, 4, 6, 8, 10, 12} {
+      \pgfmathsetmacro{\tx}{(\kv - 0.5)*0.4667}
+      \draw (\tx, 0) -- (\tx, -0.09);
+      \node[anchor=north, font=\scriptsize] at (\tx, -0.10) {$\kv$};
+    }
+    \foreach \yv/\yl in {0/{$3.65$}, 1.3333/{$3.69$}, 2.6667/{$3.73$}, 4.0/{$3.77$}} {
+      \draw (0, \yv) -- (-0.09, \yv);
+      \node[anchor=east, font=\scriptsize] at (-0.10, \yv) {\yl};
+    }
+    \node[anchor=north, font=\footnotesize] at (2.8, -0.45) {Integer parameter $k$};
+    \node[rotate=90, anchor=south, font=\footnotesize] at (-0.72, 2.0) {Excess $\omega_q(M_k) - 2k$};
+    \node[anchor=south, font=\footnotesize\bfseries, color=NavyBlue] at (2.8, 4.08) {(b) Infinite $3\times 3$ family $M_k$ ($S_5$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Quantitative profiles of Theorems~\ref{thm:s4-xor} and~\ref{thm:infinite-s5}. (a)~Quantum bias $f(t)$ of $M_{2\times 3}$ on $[-1,1]$ exceeding the classical ceiling $\beta_C = 11$, with unique algebraic $S_4$ maximizer $t^* \approx 0.10722$. (b)~Monotonic decay of the quantum excess $\omega_q(M_k) - 2k$ toward $\frac{3\sqrt{6}}{2} \approx 3.6742$ (strictly above the classical excess $\omega_c(M_k) - 2k = 3$), highlighting the unconditional $k \equiv \pm 2 \pmod{5}$ congruence class.}
+\label{fig:bias-curves}
+\end{figure}
+
+\begin{remark}[Symbolic Verification Scope for the Bivariate Resultant]\label{rem:mk-scope}
+The bivariate Sylvester resultant identity $\Res_s(E_1, E_2) = 64(2w^2 + t - 2)P_t(w^2)$ in~\eqref{eq:mk-resultant} is an exact polynomial identity in $\Z[t, w]$ verified symbolically over $\Z[t, w]$ by exact determinant computation and cross-checked at $25$ integer specializations of $t$. Together with the algebraic root-isolation argument in Part~(b), the identification $\omega_q(M_k)^2 = z^*(k^2) > 4k^2$ is unconditional for all $|k| \ge 2$.
+\end{remark}
+
+% ============================================================================
+% SECTION 7: THE 2 x 4 S_12 OBSTRUCTION AND GENERIC 2 x n DEGREES
+% ============================================================================
+\section{The \texorpdfstring{$2\times 4$ ($C_2 \wr S_{12}$)}{2x4 (C2 wr S12)} Obstruction and Generic \texorpdfstring{$2\times n$}{2xn} Degrees}
+\label{sec:s12}
+
+While $3\times 3$ symmetric games cross the Abel--Ruffini threshold at degree~$5$ ($S_5$) and degree~$6$ ($S_6$), increasing Bob's question set by a single input from $2\times 3$ to $2\times 4$ produces an abrupt jump in algebraic complexity from solvable degree~$4$ ($C_2 \wr S_4$) to non-solvable degree~$12$ ($C_2 \wr S_{12}$).
+
+\begin{theorem}[Explicit $2\times 4$ XOR Game with $\Gal \cong S_{12}$, Wreath Closure $C_2 \wr S_{12}$, and Minimal Degree-$24$ Field]\label{thm:s12-xor}
+Consider the $2\times 4$ integer XOR game defined by
+\begin{equation}\label{eq:s12-matrix}
+  M_{2\times 4} := \begin{pmatrix} -1 & 1 & 1 & -1 \\ 1 & -2 & 1 & -3 \end{pmatrix},
+\end{equation}
+with $\|M_{2\times 4}\|_1 = 11$ and classical maximum bias $\beta_C(M_{2\times 4}) = 7$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Stationarity polynomial and $S_{12}$ Galois group.} The four column radicands are $S_0(t) = 2 - 2t$, $S_1(t) = 5 - 4t$, $S_2(t) = 2 + 2t$, and $S_3(t) = 10 + 6t$. The unique global maximizer $t^* = 0.040070978632687\dots \in (0, \frac{1}{20})$ attains $\beta = \beta_Q(M_{2\times 4}) = 8.227861159665416\dots > 7$ and is a root of the irreducible primitive degree-$12$ polynomial
+  \begin{align}\label{eq:p12-poly}
+    P_{12}(t) &:= 9{,}476{,}352\, t^{12} - 6{,}144{,}768\, t^{11} - 41{,}491{,}872\, t^{10} + 31{,}251{,}408\, t^9 \nonumber \\
+              &\quad + 72{,}109{,}321\, t^8 - 72{,}526{,}680\, t^7 - 45{,}738{,}900\, t^6 + 72{,}771{,}800\, t^5 \nonumber \\
+              &\quad + 2{,}072{,}550\, t^4 - 30{,}373{,}800\, t^3 + 4{,}619{,}500\, t^2 + 4{,}215{,}000\, t - 174{,}375 \in \Z[t].
+  \end{align}
+  Good-reduction Dedekind factorizations modulo $p = 1009$ (cycle type $(12)$), $p = 1151$ ($(1, 11)$), and $p = 1021$ ($(2, 5, 5)$) prove unconditionally that $\Gal(P_{12}/\Q) \cong S_{12}$.
+  \item \emph{Degree-$24$ optimal field and wreath-product Galois closure $C_2 \wr S_{12}$.} The unique optimal Gram matrix $G^*$ satisfies
+  \[
+    \Q(\beta^2) = \Q(t^*), \qquad \Q(G^*) = \Q(\beta) = \Q\bigl(t^*, \sqrt{2 - 2t^*}\bigr), \qquad [\Q(G^*) : \Q] = 24,
+  \]
+  and the Galois closure of $\Q(G^*)/\Q$ has full wreath-product Galois group
+  \[
+    \Gal\bigl(\text{closure of }\Q(G^*)/\Q\bigr) \cong C_2 \wr S_{12} \qquad (\text{order } 2^{12}\cdot 12!).
+  \]
+  \item \emph{Unique minimal real field and radical impossibility.} Exact Sturm root isolation proves that all six real roots of $P_{12}(t)$ lie strictly inside $(-1, 1)$, where $S_0, S_1, S_2, S_3 > 0$. Consequently $\sigma(G^*) \succeq 0$ at every real embedding $\sigma : \Q(G^*) \hookrightarrow \R$, making the degree-$24$ field $\Q(G^*) = \Q(\beta)$ the unique minimal real field of definition for $M_{2\times 4}$. Neither $\beta_Q(M_{2\times 4})$ nor any optimal finite-dimensional quantum strategy exists over any radical extension of $\Q$ in any finite Hilbert space dimension.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Evaluating over $a \in \{\pm 1\}^2$ gives $\beta_C(M_{2\times 4}) = \max(0 + 1 + 2 + 4,\, 2 + 3 + 0 + 2) = 7$. The column products are $(c_0, c_1, c_2, c_3) = (-1, -2, 1, 3)$, so the stationarity equation~\eqref{eq:2xn-stat} reads
+\begin{equation}\label{eq:s12-stat}
+  \frac{-1}{\sqrt{2 - 2t}} + \frac{-2}{\sqrt{5 - 4t}} + \frac{1}{\sqrt{2 + 2t}} + \frac{3}{\sqrt{10 + 6t}} = 0.
+\end{equation}
+Setting $v_y := c_y^2 / S_y(t)$, the norm of $\sum_{y=0}^3 \pm \sqrt{v_y}$ over all $8$ sign choices $(1, \varepsilon_1, \varepsilon_2, \varepsilon_3) \in \{1\} \times \{\pm 1\}^3$ is the rational identity
+\[
+  \Bigl((v_0 + v_1 - v_2 - v_3)^2 - 4(v_0 v_1 + v_2 v_3)\Bigr)^2 - 64 v_0 v_1 v_2 v_3 = 0.
+\]
+Clearing denominators $(S_0 S_1 S_2 S_3)^4$ and removing integer content yields the exact primitive degree-$12$ polynomial $P_{12}(t)$ in~\eqref{eq:p12-poly} (with leading coefficient $9{,}476{,}352 = 2^8 \cdot 3^4 \cdot 457$ and constant term $-174{,}375 = -3^2 \cdot 5^4 \cdot 31$).
+
+Exact Sturm evaluation of $P_{12}$ yields
+\[
+  \bigl(V(-\infty),\, V(-1),\, V(0),\, V(1/20),\, V(1),\, V(+\infty)\bigr) = (9,\, 9,\, 6,\, 5,\, 3,\, 3).
+\]
+Hence $P_{12}$ has $9 - 3 = 6$ real roots in total, all six lying strictly inside $(-1, 1)$ (since $V(-\infty) = V(-1)$ and $V(1) = V(+\infty)$, with $P_{12}(-1) = 1{,}679{,}616 > 0$ and $P_{12}(1) = 65{,}536 > 0$), and a unique root $t^* \in (0, 1/20)$ (since $V(0) - V(1/20) = 1$). On $(0, 1/20)$ all four radicands $S_y(t)$ are strictly positive, and direct verification confirms that $t^* = 0.040070978632687\dots$ solves~\eqref{eq:s12-stat} (whereas the other five real roots solve flipped-sign branches). Proposition~\ref{prop:2xn-dual} certifies global optimality $\beta_Q(M_{2\times 4}) = \beta$ and uniqueness of $G^*$.
+
+For $\Gal(P_{12}/\Q)$, the primes $p \in \{1009, 1151, 1021\}$ do not divide $9{,}476{,}352$ ($9{,}476{,}352 \equiv 833, 169, 451$ respectively), and exact Euclidean computation in $\F_p[t]$ confirms $\gcd(\overline{P}_{12}, \overline{P}_{12}') = 1$ at all three primes, ensuring good reduction. Finite-field factorization yields cycle types $(12) \bmod 1009$ (irreducibility over $\Q$ and transitivity), $(1, 11) \bmod 1151$ (an $11$-cycle, hence $2$-transitivity and primitivity), and $(2, 5, 5) \bmod 1021$ (an element $\pi$ whose fifth power $\pi^5$ is a transposition). By Proposition~\ref{prop:galois-criteria}(a)--(b) (Jordan's theorem), $\Gal(P_{12}/\Q) \cong S_{12}$.
+
+\emph{Part (b).} We first apply Lemma~\ref{lem:sqrt-collapse} to~\eqref{eq:s12-stat}. Because $c_0/\sqrt{S_0} < 0$, $c_1/\sqrt{S_1} < 0$, $c_2/\sqrt{S_2} > 0$, and $c_3/\sqrt{S_3} > 0$, any vanishing proper nonempty subsum of~\eqref{eq:s12-stat} must contain exactly one negative term and one positive term, forcing $c_i^2 S_j(t^*) = c_j^2 S_i(t^*)$ for some $i \in \{0,1\}, j \in \{2,3\}$; since every $S_y(t)$ is linear, such a relation would force $t^* \in \Q$, contradicting $\deg_\Q(t^*) = 12$. Lemma~\ref{lem:sqrt-collapse} therefore gives $\beta = \alpha \sqrt{S_0(t^*)}$ for some $\alpha \in \Q(t^*)_{>0}$, $\beta^2 = \alpha^2 S_0(t^*) \in \Q(t^*)$, and $\Q(G^*) = \Q(t^*, \sqrt{S_0(t^*)})$.
+
+Next we compute the exact field norm of $S_0(t^*) = 2 - 2t^* = -2(t^* - 1)$:
+\begin{equation}\label{eq:s12-norm}
+  N_{\Q(t^*)/\Q}\bigl(S_0(t^*)\bigr)
+  = \frac{(-2)^{12} (-1)^{12} P_{12}(1)}{9{,}476{,}352}
+  = \frac{2^{12} \cdot 2^{16}}{2^8 \cdot 3^4 \cdot 457}
+  = \frac{2^{20}}{3^4 \cdot 457}.
+\end{equation}
+Notice that the odd prime $q := 457$ divides $N_{\Q(t^*)/\Q}(S_0(t^*))$ to the exact odd exponent $-1$. We show that $457$ is unramified in the $S_{12}$ splitting field $L$ of $P_{12}$ by examining the reversed polynomial $Q_{\mathrm{rev}}(s) := s^{12} P_{12}(1/s) \in \Z[s]$, which has the exact same splitting field $L$ (as its roots are the reciprocals $1/t_i$). The leading coefficient of $Q_{\mathrm{rev}}$ is $-174{,}375 \equiv 199 \not\equiv 0 \pmod{457}$, and modulo $457$ we have
+\[
+  Q_{\mathrm{rev}}(s) \equiv s \cdot \overline{R}_{11}(s) \pmod{457},
+\]
+with $\overline{R}_{11}(0) = -6{,}144{,}768 \equiv 54 \not\equiv 0 \pmod{457}$. Direct polynomial computation in $\F_{457}[s]$ verifies $\gcd(\overline{Q}_{\mathrm{rev}}, \overline{Q}_{\mathrm{rev}}') = 1$ (specifically, $Q_{\mathrm{rev}} \bmod 457$ factors into five distinct irreducibles of degrees $1, 2, 2, 3, 4$). Therefore $457 \nmid \disc(Q_{\mathrm{rev}})$, which implies that $457$ is unramified in $L$. Because $\Q(\sqrt{457})$ is ramified at $457$, we have $\sqrt{457} \notin L$, and~\eqref{eq:s12-norm} forces $N_{\Q(t^*)/\Q}(S_0(t^*)) \notin (L^\times)^2$.
+
+From this single valuation obstruction, three conclusions follow immediately:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2em]
+  \item By Proposition~\ref{prop:galois-criteria}(c) with even degree $d = 12$, $[\Q(G^*) : \Q] = 24$ and the Galois closure of $\Q(G^*)/\Q$ has Galois group $C_2 \wr S_{12}$.
+  \item Since $\beta^2 = \alpha^2 S_0(t^*)$ ($\alpha \in \Q(t^*)^\times$), $v_{457}(N_{\Q(t^*)/\Q}(\beta^2)) \equiv -1 \pmod 2$. Any rational number $r \in \Q$ has $N_{\Q(t^*)/\Q}(r) = r^{12}$ of even $457$-adic valuation, so $\beta^2 \notin \Q$. Because $\Gal(P_{12}/\Q) \cong S_{12}$ is primitive, $\Q(t^*)$ admits no proper intermediate subfields over $\Q$; hence $\beta^2 \in \Q(t^*) \setminus \Q$ forces $\Q(\beta^2) = \Q(t^*)$.
+  \item Similarly, $\beta^2 \notin (\Q(t^*)^\times)^2$, so $[\Q(\beta) : \Q(t^*)] = 2$ and $\Q(\beta) = \Q(G^*)$.
+\end{enumerate}
+
+\emph{Part (c).} The Sturm count in Part~(a) proved that all six real roots of $P_{12}$ lie strictly inside $(-1, 1)$. On $(-1, 1)$, all four linear radicands $S_0(t) = 2 - 2t$, $S_1(t) = 5 - 4t$, $S_2(t) = 2 + 2t$, and $S_3(t) = 10 + 6t$ are strictly positive and the Alice block $\begin{psmallmatrix} 1 & t \\ t & 1 \end{psmallmatrix}$ is strictly positive definite. Thus $\sigma(G^*) \succeq 0$ at every real embedding $\sigma : \Q(G^*) \hookrightarrow \R$, and Theorem~\ref{thm:xor-galois} proves that $\Q(G^*) = \Q(\beta)$ (degree $24$) is the unique minimal real field of definition for $M_{2\times 4}$. Radical impossibility in every finite Hilbert space dimension follows identically to Theorem~\ref{thm:s5-s6-xor}(c) because $S_{12}$ is non-solvable.
+\end{proof}
+
+We close this section by recording the general algebraic degree law for $2\times n$ rational XOR games.
+
+\begin{proposition}[Generic Algebraic Degree of $2\times n$ XOR Games]\label{prop:2xn-degree}
+For any $n \ge 2$ and generic $M \in \Q^{2\times n}$ with linear radicands $S_y(t) = a_y^2 + b_y^2 + 2 a_y b_y t$ and nonzero products $c_y = a_y b_y$, clearing the $n$ square roots in the stationarity equation $\sum_{y=0}^{n-1} c_y / \sqrt{S_y(t)} = 0$ yields a polynomial in $t$ of degree at most
+\begin{equation}\label{eq:2xn-deg}
+  d(n) := (n - 1) 2^{n-2},
+\end{equation}
+giving $d(2) = 1$, $d(3) = 4$, $d(4) = 12$, $d(5) = 32$, and $d(6) = 80$, and confining the Galois closure of $\Q(G^*)$ inside the wreath product $C_2 \wr S_{d(n)}$ whenever Lemma~\ref{lem:sqrt-collapse} applies.
+\end{proposition}
+
+\begin{proof}
+Let $R(t) := \prod_{y=0}^{n-1} S_y(t)$ (degree $n$) and consider the rational function obtained by multiplying $\sum_{y=0}^{n-1} \varepsilon_y c_y / \sqrt{S_y(t)}$ over all $2^{n-1}$ sign choices $\varepsilon \in \{+1\} \times \{\pm 1\}^{n-1}$:
+\[
+  \Phi(t) := \prod_{\varepsilon \in \{+1\}\times\{\pm 1\}^{n-1}} \left(\sum_{y=0}^{n-1} \varepsilon_y \frac{c_y}{\sqrt{S_y(t)}}\right).
+\]
+Because reversing any single sign $\varepsilon_j \mapsto -\varepsilon_j$ permutes the factors of $\Phi(t)$ (up to an overall $\pm 1$ if $j = 0$, which is squared out for $n \ge 2$ since $2^{n-1}$ is even), $\Phi(t)$ is invariant under all sign flips of $\sqrt{S_0},\dots,\sqrt{S_{n-1}}$ and hence is a rational function in $\Q(t)$. Clearing each denominator $\sqrt{S_y(t)}$ in all $2^{n-1}$ factors multiplies $\Phi(t)$ by $R(t)^{2^{n-2}}$, yielding a polynomial
+\[
+  F(t) := R(t)^{2^{n-2}} \Phi(t) = \prod_{\varepsilon \in \{+1\}\times\{\pm 1\}^{n-1}} \left(\sum_{y=0}^{n-1} \varepsilon_y c_y \prod_{j \ne y} \sqrt{S_j(t)}\right) \in \Q[t].
+\]
+Each factor in the product has formal degree $\frac{n-1}{2}$ in $t$, so $F(t)$ has degree at most $2^{n-1} \cdot \frac{n-1}{2} = (n - 1) 2^{n-2}$. Let us verify that the leading coefficient of $t^{(n-1)2^{n-2}}$ is generically nonzero: as $t \to \infty$, $\sqrt{S_j(t)} = \sqrt{2 c_j}\, t^{1/2}(1 + O(t^{-1}))$, so the leading term of each factor is
+\[
+  \left(\prod_{j=0}^{n-1} \sqrt{2 c_j}\right) t^{(n-1)/2} \sum_{y=0}^{n-1} \varepsilon_y \sqrt{\frac{c_y}{2}},
+\]
+whose product over $\varepsilon \in \{+1\} \times \{\pm 1\}^{n-1}$ is a nonzero polynomial in $(c_0,\dots,c_{n-1})$ (for generic $c_y$, no signed sum $\sum_y \varepsilon_y \sqrt{c_y}$ vanishes). Thus $\deg_t(F) = (n - 1) 2^{n-2}$ generically. Whenever Lemma~\ref{lem:sqrt-collapse} applies, $[\Q(G^*) : \Q(t^*)] \le 2$, so the Galois closure of $\Q(G^*)/\Q$ embeds into $C_2 \wr S_{d(n)}$.
+\end{proof}
+
+Notice how Proposition~\ref{prop:2xn-degree} contrasts sharply with the generic complex SDP algebraic degree of Nie, Ranestad, and Sturmfels~\cite{NRS2010}: because Tsirelson's correlation elliptope for a $2\times n$ XOR game has rank-$2$ optimal solutions parameterized by a single real overlap $t = \langle u_0, u_1\rangle$ coupled to $n$ independent rank-$1$ Bob polarizations, its exact algebraic degree in $t$ grows as $(n-1)2^{n-2}$ rather than the full generic Pataki-range SDP degree in dimension $n+2$.
+
+% ============================================================================
+% SECTION 8: OPEN PROBLEMS AND VERIFICATION NOTE
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open}
+
+Theorems~\ref{thm:bcs-descent}--\ref{thm:s12-xor} determine the minimal fields of definition and radical non-solvability thresholds across small rational XOR games, leaving four sharp algebraic problems open:
+
+\begin{enumerate}[label=\textup{\textbf{Problem~\arabic*.}}, leftmargin=*, itemsep=0.18em]
+  \item \emph{An explicit one-parameter infinite $S_6$ family in $3\times 3$.} Theorem~\ref{thm:infinite-s5} constructs an unconditional infinite $S_5$ family $M_k$ ($|k| \ge 2$) by exploiting the zero entry $M_{12} = 0$ that lowers the generic KKT degree from $6$ to $5$, while Theorem~\ref{thm:s5-s6-xor} exhibits the single $S_6$ witness $M_{S_6}$. Construct an explicit one-parameter family of symmetric $3\times 3$ integer XOR games whose KKT sextic $P_t(z)$ has $\Gal(P_t/\Q) \cong S_6$ unconditionally on a positive-density congruence class of integers.
+
+  \item \emph{Exact algebraic resolution of the $\{-1,0,1\}^{3\times 3}$ solvability threshold.} Remark~\ref{rem:ternary-sweep} records that numerical sweeps over all $26$ equivalence classes of full-support rank-$\ge 2$ matrices $M \in \{-1,0,1\}^{3\times 3}$ find $\max\deg_\Q(\omega_q(M)^2) = 3$. Replace this numerical survey by exact per-class KKT elimination and dual certificates, proving unconditionally whether every $\{-1,0,1\}^{3\times 3}$ XOR game is solvable by radicals (and hence whether $\|M_{\min}\|_1 = 8$ is the exact minimal $L_1$-norm for radical non-solvability among $3\times 3$ integer XOR games).
+
+  \item \emph{Full congruence coverage and mechanized bivariate resultant for $M_k$.} In Theorem~\ref{thm:infinite-s5}, reduction modulo~$5$ establishes $\Gal(P_{k^2}/\Q) \cong S_5$ unconditionally for all $k \equiv \pm 2 \pmod{5}$ ($40\%$ of all integers), while Table~\ref{tab:mk-specializations} shows that $k = 4$ and $k = 5$ also attain $S_5$. Determine whether $P_{k^2}(z)$ is irreducible over $\Q$ (and hence $\Gal(P_{k^2}/\Q) \cong S_5$) for \emph{every} integer $|k| \ge 2$, and construct a direct machine-checked formalization of the $11\times 11$ bivariate Sylvester resultant identity~\eqref{eq:mk-resultant} over $\Z[t, w]$.
+
+  \item \emph{The Tsirelson inverse Galois problem.} Every explicit non-solvable XOR game constructed in this paper realizes a full symmetric group ($S_5, S_6, S_{12}$) or wreath product ($C_2 \wr S_4, C_2 \wr S_{12}$). Which proper transitive permutation groups $G \le S_d$---in particular alternating groups $A_5$ or $A_n$, dihedral or Frobenius groups of prime degree, or sporadic simple groups---occur as $\Gal(\Q(\omega_q(M)^2)/\Q)$ or $\Gal(\Q(G^*)/\Q)$ for integer XOR games $M \in \Z^{n\times m}$?
+\end{enumerate}
+
+\paragraph{Computational Verification Note.}
+Every polynomial identity, Sylvester resultant, discriminant factorization, Dedekind finite-field factorization, Sturm sign-variation sequence, norm valuation, and KKT complementary-slackness witness in Sections~\ref{sec:descent}--\ref{sec:s12} was independently verified in exact integer and rational arithmetic; the foundational algebraic elimination and finite-field checks also accompany a companion Lean~4 formalization. All matrices, polynomials, and rational isolating intervals are printed in full above so that every bound and Galois group can be checked directly with standard computer-algebra software.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begingroup
+\raggedright
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Abel1826}
+N.~H.~Abel,
+\emph{Beweis der Unm\"oglichkeit, algebraische Gleichungen von h\"oheren Graden als dem vierten allgemein aufzul\"osen},
+J.\ Reine Angew.\ Math.\ \textbf{1} (1826), 65--84.
+
+\bibitem{BasuPollackRoy2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy,
+\emph{Algorithms in Real Algebraic Geometry}, 2nd ed.,
+Algorithms and Computation in Mathematics, vol.~10, Springer, Berlin (2006).
+
+\bibitem{CHSH1969}
+J.~F.~Clauser, M.~A.~Horne, A.~Shimony, and R.~A.~Holt,
+\emph{Proposed experiment to test local hidden-variable theories},
+Phys.\ Rev.\ Lett.\ \textbf{23} (1969), 880--884.
+
+\bibitem{CleveLiuSlofstra2017}
+R.~Cleve, L.~Liu, and W.~Slofstra,
+\emph{Perfect commuting-operator strategies for linear system games},
+J.\ Math.\ Phys.\ \textbf{58} (2017), 012202.
+
+\bibitem{CleveMittal2014}
+R.~Cleve and R.~Mittal,
+\emph{Characterization of binary constraint system games},
+in Proc.\ 41st Int.\ Colloq.\ Automata, Languages, and Programming (ICALP 2014), LNCS 8572, Springer (2014), 320--331.
+
+\bibitem{Jordan1871}
+C.~Jordan,
+\emph{Th\'eor\`emes sur les groupes primitifs},
+J.\ Math.\ Pures Appl.\ (2) \textbf{16} (1871), 383--408.
+
+\bibitem{Malcev1940}
+A.~I.~Mal'cev,
+\emph{On isomorphic matrix representations of infinite groups},
+Mat.\ Sb.\ (N.S.) \textbf{8(50)} (1940), 405--422 (in Russian; English transl.\ Amer.\ Math.\ Soc.\ Transl.\ (2) \textbf{45} (1965), 1--18).
+
+\bibitem{Mermin1990}
+N.~D.~Mermin,
+\emph{Simple unified form for the major no-hidden-variables theorems},
+Phys.\ Rev.\ Lett.\ \textbf{65} (1990), 3373--3376.
+
+\bibitem{NRS2010}
+J.~Nie, K.~Ranestad, and B.~Sturmfels,
+\emph{The algebraic degree of semidefinite programming},
+Math.\ Program.\ \textbf{122} (2010), no.~2, 379--405.
+
+\bibitem{Peres1990}
+A.~Peres,
+\emph{Incompatible results of quantum measurements},
+Phys.\ Lett.\ A \textbf{151} (1990), 107--108.
+
+\bibitem{Siegel1921}
+C.~L.~Siegel,
+\emph{Darstellung total positiver Zahlen durch Quadrate},
+Math.\ Z.\ \textbf{11} (1921), 246--275.
+
+\bibitem{Slofstra2019}
+W.~Slofstra,
+\emph{The set of quantum correlations is not closed},
+Forum Math.\ Pi \textbf{7} (2019), e1, 41~pp.
+
+\bibitem{Sturm1835}
+C.~Sturm,
+\emph{M\'emoire sur la r\'esolution des \'equations num\'eriques},
+M\'em.\ Pr\'es.\ Divers Savants Acad.\ Roy.\ Sci.\ Inst.\ France \textbf{6} (1835), 271--318.
+
+\bibitem{Tarski1951}
+A.~Tarski,
+\emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed.,
+University of California Press, Berkeley (1951).
+
+\bibitem{Tsirelson1980}
+B.~S.~Cirel'son,
+\emph{Quantum generalizations of Bell's inequality},
+Lett.\ Math.\ Phys.\ \textbf{4} (1980), 93--100.
+
+\bibitem{Tsirelson1987}
+B.~S.~Tsirelson,
+\emph{Quantum analogues of the Bell inequalities. The case of two spatially separated domains},
+J.\ Soviet Math.\ \textbf{36} (1987), 557--570.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
