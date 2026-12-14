@@ -1,0 +1,1359 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=1.9cm, right=1.9cm, top=1.85cm, bottom=1.95cm, headheight=14pt]{geometry}
+
+\usepackage{amsmath, amsthm}
+\usepackage{mathtools}
+
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.88,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.85,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}
+  \AtBeginDocument{%
+    \renewcommand{\Box}{\mathord{\mdlgwhtsquare}}%
+    \providecommand{\square}{\mathord{\mdlgwhtsquare}}%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.88]{helvet}
+  \usepackage[scaled=0.85]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{1.00}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.06em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\emergencystretch=2.0em
+\widowpenalty=10000
+\clubpenalty=10000
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1.5pt minus 1.5pt}%
+}
+
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{hyperref}
+
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+% --- Restrained Monochrome / Navy / Slate Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F3F5F8}
+\definecolor{NavyBorder}{HTML}{C6D1DE}
+\definecolor{SlateText}{HTML}{424F5C}
+\definecolor{SlateDark}{HTML}{2B3847}
+\definecolor{SlateMid}{HTML}{5C6D7E}
+\definecolor{SlateTint}{HTML}{F7F8FA}
+\definecolor{SlateRule}{HTML}{D5DCE3}
+\definecolor{MutedRust}{HTML}{6E3B3B}
+
+\hypersetup{
+  pdftitle={Exact Rational Three-Point Semidefinite Bounds for Sphere Packing and Spherical Codes},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Three-point semidefinite programming bounds for sphere packing, kissing numbers, spherical codes, and the Tammes problem},
+  pdfkeywords={Bachoc-Vallentin bound, Cohn-de Laat-Salmon bound, sphere packing, kissing numbers, spherical codes, Tammes problem, semidefinite programming, sum of squares, Bareiss elimination, Sturm sequences},
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true
+}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=8pt
+}
+
+% --- Clean AMS-style Section Headings ---
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{NavyDark}}
+  {\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{1.25em plus 0.3em minus 0.15em}{0.42em}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{NavyMid}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.95em plus 0.25em minus 0.12em}{0.26em}
+
+% --- Running Headers & Footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText}Exact Rational Three-Point Semidefinite Bounds}
+\fancyhead[R]{\footnotesize\color{SlateText}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}%
+}
+
+% --- Theorem Environments (Standard AMS) ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Column Types for booktabs Tables ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Mathematical Macros ---
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Ssp}{\mathbb{S}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\Sym}{\mathfrak{S}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\prim}{\operatorname{prim}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark}
+    Exact Rational Three-Point Semidefinite Bounds for\\[3pt]
+    Sphere Packing and Spherical Codes\par}
+  \vspace{0.85em}
+  {\normalsize\color{SlateDark} David Vost\v{r}\'ak\par}
+  \vspace{0.25em}
+  {\footnotesize\color{SlateText} December 2026\par}
+\end{center}
+\vspace{0.55em}
+
+\begin{quote}
+\small
+\noindent\textbf{Abstract.}\;
+The three-point semidefinite programming hierarchies of Bachoc and Vallentin (2008, 2009) for spherical codes and kissing numbers, and of Cohn, de~Laat, and Salmon (2022) for Euclidean sphere packing, break the two-point linear programming barriers of Delsarte and Cohn--Elkies in every intermediate dimension.
+At high polynomial degree, however, double-precision interior-point solvers become severely ill-conditioned and routinely incur inward rounding error below the true primal--dual optimum by $5.5\times 10^{-6}$ to $1.17\times 10^{-4}$, invalidating uncertified floating-point upper bounds.
+In this paper I develop a self-contained exact rational verification architecture for three-point semidefinite bounds, built from a general-cutoff domain redundancy lemma over arbitrary ordered fields, exact Newton-polytope facial reduction ($a + c \le d$, reducing trivariate symmetric monomial counts by $53\%$--$57\%$ at degrees $8$--$14$ and asymptotically by $5/8$), a radical-free $\Sym_3$-isotypic sum-of-squares decomposition over $\QQ$, fraction-free integer Bareiss $LDL^\top$ elimination, sign-preserving primitive M\"obius--Sturm root counting, and $200$-bit Ozaki--Dixon rational lifting.
+
+This framework yields four groups of exact rational results:
+\textup{(i)}~exact optimality $A(4, 1/5) = 10$ for four-dimensional spherical codes, matched by the $10$-point regular $4$-simplex edge-midpoint code and extending Bachoc and Vallentin's $A(4, 1/6) = 10$ across the interval $[1/6, 1/5]$;
+\textup{(ii)}~a $\pi^2$-free decoupled three-point upper bound $\Delta_4 \le 0.642951$ on four-dimensional sphere packing, improving on the infinite-degree two-point Cohn--Elkies limit ($0.647705$) by $0.004755$;
+\textup{(iii)}~exact rational three-point kissing number bounds recovering $K(3) \le 12$ and $K(4) \le 24$ and proving $K(5) \le 45$, $K(6) \le 78$, $K(7) \le 135$, $K(9) \le 366$, $K(10) \le 566$, $K(11) \le 890$, and $K(12) \le 1375$; and
+\textup{(iv)}~sixteen additional exact rational spherical-code bounds at $t_0 \in \{1/5, 1/4, 1/3\}$ ($5 \le n \le 12$) together with three outward-rounded Tammes bounds ($\theta_{15} < 55.5978^\circ$, $\theta_{16} < 53.8430^\circ$, $\theta_{17} < 52.1933^\circ$) sharpening Robinson's classical bounds.
+Alongside these exact proofs, I document the quantitative limitations of the present degree range: the exact rational values for $\Delta_4$ and $K(5\dots 12)$ remain looser than published higher-degree floating-point three-point and four-point bounds ($\Delta_4 \le 0.63611$; Leijenhorst--de~Laat 2024; Tomar 2026), and single-interval decoupled packing saturates near $0.641097$, clarifying what asymmetric or multi-shell constructions are required to close the remaining gap in exact arithmetic.
+
+\vspace{0.45em}
+\noindent\textbf{MSC 2020.}\; 52C17 (Primary); 33C45, 90C22, 65G20, 68W30 (Secondary).\\
+\noindent\textbf{Keywords.}\; Bachoc--Vallentin bound, Cohn--de~Laat--Salmon bound, three-point semidefinite programming, sphere packing, kissing numbers, spherical codes, Tammes problem, Newton-polytope facial reduction, Bareiss elimination, Sturm sequences.
+\end{quote}
+\vspace{0.35em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+In 2008, Bachoc and Vallentin~\cite{BachocVallentin2008} introduced a three-point semidefinite programming hierarchy for spherical codes $C \subset \Ssp^{n-1}$ that generalizes Delsarte's two-point linear programming method~\cite{Delsarte1973,DelsarteGoethalsSeidel1977} by constraining triplewise harmonic correlations, and in 2009 they used this hierarchy to prove the exact optimality and uniqueness of the $10$-point spherical code at inner-product cutoff $t_0 = 1/6$ on $\Ssp^3$, establishing $A(4, 1/6) = 10$~\cite{BachocVallentin2009}.
+More recently, Cohn, de~Laat, and Salmon~\cite{CohnDeLaatSalmon2022} formulated an analogous Euclidean three-point semidefinite hierarchy for sphere packing in $\RR^n$, breaking the Cohn--Elkies two-point linear programming barrier~\cite{CohnElkies2003} in dimensions $4 \le n \le 7$ and $n = 9$ and obtaining a numerical density bound $\Delta_4 \le 0.63611$ in $\RR^4$ (compared to the infinite-degree two-point Cohn--Elkies limit $\Delta_4^{\mathrm{2\text{-}pt}} \approx 0.647705$ and the $D_4$ lattice density $\pi^2/16 \approx 0.616850$).
+
+Two-point linear programming is sharp in dimensions $n \in \{1, 2, 8, 24\}$ for kissing numbers~\cite{OdlyzkoSloane1979} and sphere packing~\cite{CohnElkies2003}, yet stalls strictly above the true optimum in intermediate dimensions: on $\Ssp^{n-1}$, the Delsarte bound stops at $K(3) \le 13$, $K(4) \le 25$, $K(5) \le 46$, $K(6) \le 82$, $K(7) \le 140$, and $K(12) \le 1416$, whereas $K(3) = 12$~\cite{SchutteVanDerWaerden1953} and $K(4) = 24$~\cite{Musin2008}.
+Moving to three-point semidefinite relaxations breaks every one of these two-point barriers, and subsequent floating-point refinements by Mittelmann and Vallentin~\cite{MittelmannVallentin2010}, Machado and de~Oliveira~Filho~\cite{MachadoOliveira2018}, and Leijenhorst and de~Laat~\cite{LeijenhorstDeLaat2024} (up to degree $d = 20$ in $256$-bit arithmetic) have tightened kissing bounds dramatically across $5 \le n \le 23$.
+
+Turning a numerical three-point semidefinite relaxation into a rigorous proof over $\QQ$, however, confronts a sharp computational obstruction.
+At degree $d \ge 10$ on $\Ssp^{n-1}$, or in single-interval decoupled four-dimensional packing, the monomial--Gegenbauer equality system becomes severely ill-conditioned ($\kappa(A) > 10^{10}$).
+Standard IEEE-754 double-precision interior-point solvers terminate prematurely and systematically incur inward rounding error below the true primal--dual optimum by $5.50\times 10^{-6}$ to $1.17\times 10^{-4}$ (Section~\ref{subsec:float64_rounding}).
+In such regimes, floating-point objectives cannot even separate genuine upper bounds from infeasible duality violations, and naive rounding of double-precision dual matrices fails to preserve positive semidefiniteness.
+
+The purpose of this paper is to construct a self-contained algebraic and exact-arithmetic verification framework for three-point semidefinite bounds in both Euclidean and spherical geometry.
+Five technical ingredients form the core of the method:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item a \emph{general-cutoff domain redundancy lemma} valid over any linearly ordered field (Lemma~\ref{lem:domain_redundancy}), eliminating redundant quadratic box inequalities from the triangle domain $\Delta(t_0)$ for every cutoff $t_0 < 1$;
+  \item \emph{exact Newton-polytope facial reduction} (Proposition~\ref{prop:newton_polytope}), restricting the trivariate sum-of-squares constraint to the invariant monomial face $a + c \le d$ and restoring strict Slater interiority ($M \succ 0$) while cutting the $d = 8$ standard Gram block from $54\times 54$ down to $14\times 14$;
+  \item a \emph{radical-free $\Sym_3$-isotypic sum-of-squares decomposition} over $\QQ$ (Lemma~\ref{lem:s3_radical_free}), avoiding $\sqrt{3}$ in the two-dimensional standard irreducible block via the exact invariant weight matrix $\diag(1/2, 1/6)$;
+  \item \emph{exact algebraic positivity tests} combining fraction-free Bareiss $LDL^\top$ elimination~\cite{Bareiss1968} (Lemma~\ref{lem:bareiss}) with sign-preserving primitive Sturm chains~\cite{Sturm1835,Collins1967,BasuPollackRoy2006} and fixed-parity M\"obius--Sturm root counting on compact rational intervals (Proposition~\ref{prop:sturm_sound} and Corollary~\ref{cor:mobius_sturm}); and
+  \item a \emph{$200$-bit rational lifting pipeline} pairing six-slice Ozaki error-free matrix multiplication~\cite{Ozaki2012} with $65$-digit QR whitening, Douglas--Rachford polishing, and exact Dixon $p$-adic linear solving~\cite{Dixon1982,PeyrlParrilo2008}.
+\end{enumerate}
+Once a dual feasible solution is projected into $\QQ$, the interior-point solver plays no logical role in the proof: verification consists strictly of finite exact polynomial identities in $\QQ[u]$ and $\QQ[u, v, t]$, strictly positive integer Bareiss minors, and exact integer Sturm sign-variation counts.
+
+\subsection{Statements of Main Theorems}
+\label{subsec:main_theorems}
+
+All printed decimal upper bounds below are rounded outward (upward), and all lower bounds inward (downward).
+
+\begin{theorem}[$\pi^2$-Free Exact Rational Three-Point Bound on $\Delta_4$]
+\label{thm:delta4_3pt}
+Every sphere packing in $\RR^4$ has density satisfying the exact $\pi^2$-free rational upper bound
+\begin{equation}
+\label{eq:delta4_exact_intro}
+  \Delta_4 \;\le\; \frac{1{,}285{,}900{,}000{,}000{,}001{,}177}{1{,}999{,}999{,}999{,}999{,}996{,}200}
+  \;<\; 0.642950000000002 \;\le\; 0.642951.
+\end{equation}
+This improves strictly upon the infinite-degree two-point Cohn--Elkies limit ($\Delta_4^{\mathrm{2\text{-}pt}} \approx 0.647705$) by $-0.004755$, a factor of more than $3.05$ deeper below the two-point barrier than the coupled three-point rational baseline $0.646150$.
+\end{theorem}
+
+\begin{theorem}[Exact Rational Three-Point Kissing Number Bounds for $n = 3,\dots, 12$]
+\label{thm:kissing_exact}
+Via exact rational dual feasible solutions to the Bachoc--Vallentin three-point semidefinite hierarchy at cutoff $t_0 = 1/2$ and degrees $d \in \{8, 12, 14\}$ (each having zero polynomial residual in $\QQ[u]$ and $\QQ[u, v, t]$ and strictly positive integer Bareiss $LDL^\top$ pivots across all $d + 18$ blocks), the Euclidean kissing numbers $K(n)$ satisfy
+\begin{align*}
+  K(3) &\le 12, & K(4) &\le 24, & K(5) &\le 45, & K(6) &\le 78, & K(7) &\le 135, \\
+  K(9) &\le 366, & K(10) &\le 566, & K(11) &\le 890, & K(12) &\le 1375.
+\end{align*}
+In particular, the exact values $K(3) = 12$ and $K(4) = 24$ are recovered at degree $d = 8$, and every bound for $n \in \{5, 6, 7, 9, 10, 11, 12\}$ strictly improves on two-point Delsarte linear programming (by up to $41$ spheres at $n = 12$).
+\end{theorem}
+
+\begin{theorem}[Exact Optimality $A(4, 1/5) = 10$, Open Spherical Codes, and Tammes Bounds]
+\label{thm:codes_tammes}
+The following exact rational three-point bounds hold:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.9em, itemsep=2pt]
+  \item \emph{Exact optimality in $\RR^4$.} The maximum cardinality of a spherical code $C \subset \Ssp^3$ with pairwise inner products $\langle x, y\rangle \le 1/5$ ($x \neq y$) is
+  \[
+    A(4, 1/5) \;=\; 10,
+  \]
+  attained by the $10$ edge midpoints of the regular $4$-simplex (whose normalized pairwise inner products lie in $\{-2/3, 1/6\}$) and matched by a $25$-block degree-$(6, 8)$ exact rational three-point upper bound $10.923060 < 11$.
+  This extends Bachoc and Vallentin's exact result $A(4, 1/6) = 10$~\cite{BachocVallentin2009} to the entire interval $t_0 \in [1/6, 1/5]$.
+  \item \emph{Sixteen open spherical-code parameters.} Across sixteen further parameters $(n, t_0)$ with $n \in \{5, \dots, 12\}$ and $t_0 \in \{1/5, 1/4, 1/3\}$, exact rational three-point proofs establish the integer upper bounds listed in Table~\ref{tab:codes_all}, improving on two-point Delsarte linear programming by up to $11$ codewords (including $A(5, 1/3) \le 23$, $A(6, 1/3) \le 35$, $A(9, 1/3) \le 99$, $A(10, 1/3) \le 135$, $A(11, 1/3) \le 183$, and $A(12, 1/3) \le 250$).
+  \item \emph{Outward-rounded Tammes bounds on $\Ssp^2$.} Exact rational three-point proofs at cutoffs $t_0 \in \{113/200,\allowbreak 59/100,\allowbreak 613/1000\}$ establish $A(3, 113/200) \le 14$, $A(3, 59/100) \le 15$, and $A(3, 613/1000) \le 16$, yielding the outward-rounded Tammes minimum-angle upper bounds
+  \begin{align*}
+    \theta_{15} &\;<\; \arccos(113/200) \;<\; 55.5978^\circ, \\
+    \theta_{16} &\;<\; \arccos(59/100) \;<\; 53.8430^\circ, \\
+    \theta_{17} &\;<\; \arccos(613/1000) \;<\; 52.1933^\circ,
+  \end{align*}
+  each strictly sharpening Robinson's classical bounds~\cite{Robinson1961}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Scope, Honesty Boundaries, and Notation}
+\label{subsec:scope_notation}
+
+Two methodological boundaries are maintained explicitly throughout this paper.
+
+First, \emph{exact rational bounds versus higher-degree floating-point literature bounds.}
+The exact rational results in Theorems~\ref{thm:delta4_3pt} and~\ref{thm:kissing_exact} eliminate inward floating-point rounding error and solver duality violations completely, but they remain looser than the sharpest published numerical bounds obtained at higher degree or with four-point hierarchies.
+Specifically, Theorem~\ref{thm:delta4_3pt} gives $\Delta_4 \le 0.642951$, whereas Cohn, de~Laat, and Salmon~\cite{CohnDeLaatSalmon2022} reported the numerical bound $\Delta_4 \le 0.63611$; Remark~\ref{rem:asymmetric_gap} analyzes the exact single-interval saturation near $0.641097$ responsible for this $0.005$ gap.
+Similarly, in Theorem~\ref{thm:kissing_exact}, our exact rational kissing bounds $K(5) \le 45$, $K(6) \le 78$, $K(7) \le 135$, and $K(9\dots 12) \le 366, 566, 890, 1375$ are weaker than the standing floating-point three-point bounds of Mittelmann--Vallentin~\cite{MittelmannVallentin2010}, Machado--de~Oliveira~Filho~\cite{MachadoOliveira2018}, and Leijenhorst--de~Laat~\cite{LeijenhorstDeLaat2024} (for example, $K(12) \le 1355$ at $d = 20$ in $256$-bit arithmetic) and the exact four-point bounds of Tomar~\cite{Tomar2026} ($K(5) \le 43$, $K(6) \le 76$, $K(7) \le 132$).
+None of the standing December~2026 integer kissing bounds in $5 \le n \le 23$ is beaten in this paper.
+In Theorem~\ref{thm:codes_tammes}, the exact optimality $A(4, 1/5) = 10$ is new to our knowledge, extending $A(4, 1/6) = 10$ of~\cite{BachocVallentin2009}, while the sixteen open spherical-code bounds and three Tammes bounds are benchmarked explicitly against two-point Delsarte linear programming and Robinson's classical bounds~\cite{Robinson1961} (a comprehensive comparison with published floating-point three-point tables~\cite{BachocVallentin2009,MittelmannVallentin2010} has not been carried out).
+
+Second, \emph{algebraic verification versus classical real harmonic analysis.}
+Every algebraic reduction and positivity certificate developed here---Lemma~\ref{lem:domain_redundancy}, Proposition~\ref{prop:newton_polytope}, Lemma~\ref{lem:s3_radical_free}, fraction-free Bareiss $LDL^\top$ elimination, primitive Sturm chains, and exact polynomial matching in $\QQ[u]$ and $\QQ[u, v, t]$---is completely elementary and finitary over $(\ZZ, \QQ)$ (and over arbitrary linearly ordered fields), using neither floating-point arithmetic nor the axiom of choice.
+On the other hand, the positive semidefiniteness of the three-point harmonic kernel matrices $\sum_{x, y, z \in C} S_k^n(\langle x, y\rangle,\allowbreak \langle x, z\rangle,\allowbreak \langle y, z\rangle)$ on $\Ssp^{n-1}$ and the Poisson-summation formulation of the Euclidean three-point packing bound belong to classical real harmonic analysis~\cite{BachocVallentin2008,CohnDeLaatSalmon2022} (with transfer of spherical-code bounds to arbitrary real closed fields following classically from Tarski--Seidenberg completeness).
+We keep this boundary explicit whenever invoking those external harmonic positivity theorems.
+
+Table~\ref{tab:notation} collects the principal symbols used throughout Sections~\ref{sec:bv_theory}--\ref{sec:open_problems}.
+
+\begin{table}[htbp]
+\centering
+\caption{Core notation and normalization conventions.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}L{3.3cm}L{12.1cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition and Normalization} \\
+\midrule
+$\Ssp^{n-1},\; A(n, t_0)$ & Unit sphere $\{x \in \RR^n : \|x\| = 1\}$; maximum cardinality of a spherical code $C \subset \Ssp^{n-1}$ with $\langle x, y\rangle \le t_0$ for all distinct $x, y \in C$. \\
+$K(n),\; \theta_N$ & Euclidean kissing number $K(n) = A(n, 1/2)$; optimal Tammes minimum angular separation $\theta_N$ on $\Ssp^2$, characterized by $A(3, \cos\theta_N) \ge N$. \\
+$\Delta_4,\; \Vol(B_1^4)$ & Supremum Euclidean sphere-packing density in $\RR^4$; volume of the unit $4$-ball $\Vol(B_1^4) = \pi^2/2$. \\
+$P_k^{(n)}(t),\; L_k^{(1)}(u)$ & Gegenbauer polynomial normalized by $P_k^{(n)}(1) = 1$; generalized Laguerre polynomial of order $\alpha = 1$, normalized by $L_k^{(1)}(0) = k + 1$. \\
+$Q_k^n,\, Y_k^n,\, S_k^n$ & Bachoc--Vallentin trivariate harmonic polynomials $Q_k^n(u, v, t)$, kernel matrices $Y_k^n$, and their $\Sym_3$-symmetrizations $S_k^n$. \\
+$\Delta(t_0),\; g_4(u,v,t)$ & Triplewise inner-product domain $\{(u,v,t) \in [-1, t_0]^3 : g_4(u,v,t) \ge 0\}$, where $g_4(u,v,t) = 1 + 2uvt - u^2 - v^2 - t^2$. \\
+$\cN_d,\; M_3(d)$ & Reduced Newton-polytope index set $\{(a,b,c) \in \ZZ^3 : a \ge b \ge c \ge 0,\; a + c \le d\}$ and its cardinality $M_3(d) = |\cN_d|$. \\
+$\prim(f),\; \lc(f)$ & Primitive integer multiple of $f \in \QQ[x]$ with $\sgn(\prim(f)) = \sgn(f)$ on $\RR$; leading coefficient of a nonzero polynomial $f$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 2: THREE-POINT SDP, DOMAIN REDUNDANCY, NEWTON POLYTOPE, S_3 BLOCKS
+% ============================================================================
+\section{Three-Point Semidefinite Formulation, Domain Redundancy, and \texorpdfstring{$\Sym_3$}{S3} Reduction}
+\label{sec:bv_theory}
+
+This section lays out the Bachoc--Vallentin three-point semidefinite relaxation in self-contained algebraic form and establishes the three exact structural reductions that make high-degree rational lifting feasible: general-cutoff domain redundancy, Newton-polytope facial reduction, and radical-free $\Sym_3$-isotypic block decomposition.
+
+\subsection{The Bachoc--Vallentin Three-Point Semidefinite Bound}
+\label{subsec:bv_setup}
+
+Fix a dimension $n \ge 3$.
+The normalized Gegenbauer polynomials $P_k^{(n)} \in \QQ[t]$ ($k \ge 0$) are defined recursively by $P_0^{(n)}(t) = 1$, $P_1^{(n)}(t) = t$, and
+\begin{equation}
+\label{eq:gegen_rec}
+  (k + n - 2)\,P_{k+1}^{(n)}(t) \;=\; (2k + n - 2)\,t\,P_k^{(n)}(t) - k\,P_{k-1}^{(n)}(t) \qquad (k \ge 1),
+\end{equation}
+so that $P_k^{(n)}(1) = 1$ for every $k \ge 0$~\cite{Szego1975}.
+By Schoenberg's theorem~\cite{Schoenberg1942}, the zonal matrix $\bigl(P_k^{(n)}(\langle x, y\rangle)\bigr)_{x,y \in C}$ is positive semidefinite for every finite subset $C \subset \Ssp^{n-1}$.
+
+To capture three-point correlations, Bachoc and Vallentin~\cite{BachocVallentin2008} define for each integer $k \ge 0$ a trivariate polynomial $Q_k^n(u, v, t) \in \QQ[u, v, t]$ by $Q_0^n(u, v, t) = 1$, $Q_1^n(u, v, t) = t - uv$, and the three-term recurrence
+\begin{equation}
+\label{eq:Q_rec}
+  (k + n - 3)\,Q_{k+1}^n \;=\; (2k + n - 3)(t - uv)\,Q_k^n - k(1 - u^2)(1 - v^2)\,Q_{k-1}^n \qquad (k \ge 1).
+\end{equation}
+When $(u, v, t) = (\langle x, y\rangle, \langle x, z\rangle, \langle y, z\rangle)$ for unit vectors $x, y, z \in \Ssp^{n-1}$ with $u, v \in (-1, 1)$, the polynomial $Q_k^n(u, v, t)$ equals $(1 - u^2)^{k/2}(1 - v^2)^{k/2} P_k^{(n-1)}\bigl((t - uv)/\sqrt{(1 - u^2)(1 - v^2)}\bigr)$, yet the recurrence~\eqref{eq:Q_rec} expresses $Q_k^n$ directly in $\QQ[u, v, t]$ without square roots.
+
+Fix a relaxation degree $d \ge 1$.
+For each $0 \le k \le d$, let $Y_k^n(u, v, t)$ be the $(d - k + 1) \times (d - k + 1)$ matrix of polynomials with entries
+\begin{equation}
+\label{eq:Y_def}
+  \bigl(Y_k^n(u, v, t)\bigr)_{i,j} \;:=\; P_i^{(n + 2k)}(u)\,P_j^{(n + 2k)}(v)\,Q_k^n(u, v, t) \qquad (0 \le i, j \le d - k),
+\end{equation}
+and let $S_k^n(u, v, t)$ denote its $\Sym_3$-symmetrization over the six permutations of $(u, v, t)$:
+\begin{equation}
+\label{eq:S_def}
+  S_k^n(u, v, t) \;:=\; \frac{1}{6} \sum_{\pi \in \Sym_3} Y_k^n\bigl(\pi(u, v, t)\bigr).
+\end{equation}
+Because $S_k^n(u, v, t)$ is invariant under $(u, v) \leftrightarrow (v, u)$, it is a symmetric matrix for every $(u, v, t)$, and for every finite spherical code $C \subset \Ssp^{n-1}$ the harmonic triple sum $\sum_{(x,y,z) \in C^3} S_k^n(\langle x, y\rangle, \langle x, z\rangle, \langle y, z\rangle)$ is positive semidefinite~\cite[Theorem~3.1]{BachocVallentin2008}.
+
+Every triple of distinct points $(x, y, z)$ in a spherical code $C \subset \Ssp^{n-1}$ with maximum pairwise inner product $t_0 \in (-1, 1)$ has Gram matrix
+\[
+  G(x, y, z) \;=\; \begin{pmatrix} 1 & u & v \\ u & 1 & t \\ v & t & 1 \end{pmatrix} \;\succeq\; 0,
+\]
+whose determinant is the cubic polynomial $g_4(u, v, t) := 1 + 2uvt - u^2 - v^2 - t^2 \ge 0$.
+Hence $(u, v, t)$ lies in the compact semialgebraic triangle domain
+\begin{equation}
+\label{eq:Delta_def}
+  \Delta(t_0) \;:=\; \bigl\{(u, v, t) \in [-1, t_0]^3 : g_4(u, v, t) := 1 + 2uvt - u^2 - v^2 - t^2 \ge 0\bigr\}.
+\end{equation}
+Expanding the triple sum over the partition of $C^3$ into coincident triples ($x = y = z$), pairs ($|\{x, y, z\}| = 2$), and distinct triples ($|\{x, y, z\}| = 3$) yields the dual three-point semidefinite bound of Bachoc and Vallentin~\cite[Theorem~4.1]{BachocVallentin2008}: if real scalars $a_0, \dots, a_{2d} \ge 0$ and real symmetric positive-semidefinite matrices $F_0, \dots, F_d$ (with $F_k$ of size $(d - k + 1) \times (d - k + 1)$) satisfy the two polynomial nonnegativity inequalities
+\begin{align}
+  \Phi_1(u) &\;:=\; -\sum_{k=0}^{2d} a_k\,P_k^{(n)}(u)
+    - \frac{1}{3}\sum_{k=0}^d \bigl\langle F_k,\, S_k^n(u, u, 1) + S_k^n(u, 1, u) + S_k^n(1, u, u)\bigr\rangle
+    \;\ge\; 0 \notag \\
+  &\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\qquad\quad (u \in [-1, t_0]), \label{eq:bv_1d} \\
+  \Phi_3(u, v, t) &\;:=\; -\sum_{k=0}^d \bigl\langle F_k,\, S_k^n(u, v, t)\bigr\rangle
+    \;\ge\; 0 \qquad \bigl((u, v, t) \in \Delta(t_0)\bigr), \label{eq:bv_3d}
+\end{align}
+where $\langle A, B\rangle = \tr(AB)$ is the Frobenius inner product, then every spherical code $C \subset \Ssp^{n-1}$ with maximum inner product $\le t_0$ obeys
+\begin{equation}
+\label{eq:bv_bound}
+  |C| \;\le\; 1 + \sum_{k=0}^{2d} a_k + \langle J_{d+1}, F_0\rangle,
+\end{equation}
+where $J_{d+1}$ is the $(d + 1) \times (d + 1)$ all-ones matrix (which arises because $S_0^n(1, 1, 1) = J_{d+1}$ while $S_k^n(1, 1, 1) = 0$ for every $k \ge 1$).
+
+\subsection{General-Cutoff Domain Redundancy over Ordered Fields}
+\label{subsec:domain_redundancy}
+
+In a Putinar sum-of-squares certificate~\cite{Putinar93} for~\eqref{eq:bv_3d} on $\Delta(t_0)$, the naive presentation of $[-1, t_0]^3 \cap \{g_4 \ge 0\}$ uses quadratic box inequalities $(t_0 - u)(u + 1) \ge 0$ in each coordinate, doubling the generator degrees and weakening fixed-degree relaxations.
+The following elementary lemma shows that the lower box constraints $u, v, t \ge -1$ are completely redundant whenever $t_0 < 1$.
+
+\begin{lemma}[General-Cutoff Domain Redundancy Lemma]
+\label{lem:domain_redundancy}
+Let $R$ be any linearly ordered field and fix any cutoff $t_0 \in R$ with $t_0 < 1$.
+If $u, v, t \in R$ satisfy $u \le t_0$, $v \le t_0$, $t \le t_0$, and $g_4(u, v, t) = 1 + 2uvt - u^2 - v^2 - t^2 \ge 0$, then automatically $u \ge -1$, $v \ge -1$, and $t \ge -1$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that at least one coordinate is strictly smaller than $-1$.
+By $\Sym_3$-symmetry of the hypotheses, assume $u < -1$, so $1 - u^2 < 0$.
+Completing the square in $t$ gives the polynomial identity
+\[
+  (1 - u^2)(1 - v^2) \;=\; (t - uv)^2 + g_4(u, v, t).
+\]
+Since $(t - uv)^2 \ge 0$ and $g_4(u, v, t) \ge 0$ in the ordered field $R$, the right-hand side is nonnegative.
+Dividing by $1 - u^2 < 0$ yields $1 - v^2 \le 0$, so $v^2 \ge 1$, meaning either $v \ge 1$ or $v \le -1$.
+Because $v \le t_0 < 1$, this forces $v \le -1$.
+Applying the symmetric identity $(1 - u^2)(1 - t^2) = (v - ut)^2 + g_4(u, v, t) \ge 0$ in the same way forces $t \le -1$.
+Now $u < -1$, $v \le -1$, and $t \le -1$ imply $uv > 1$ and hence $uvt < -1$, while $u^2 > 1$, $v^2 \ge 1$, and $t^2 \ge 1$ imply $u^2 + v^2 + t^2 > 3$.
+Therefore
+\[
+  g_4(u, v, t) \;=\; 1 + 2uvt - (u^2 + v^2 + t^2) \;<\; 1 - 2 - 3 \;=\; -4 \;<\; 0,
+\]
+contradicting $g_4(u, v, t) \ge 0$.
+\end{proof}
+
+By Lemma~\ref{lem:domain_redundancy}, the three linear slacks
+\[
+  h_1 \;:=\; t_0 - u, \qquad h_2 \;:=\; t_0 - v, \qquad h_3 \;:=\; t_0 - t
+\]
+together with $g_4(u, v, t) \ge 0$ cut out $\Delta(t_0)$ exactly over every ordered field, for every $t_0 < 1$.
+Passing to elementary symmetric combinations of $h_1, h_2, h_3$ yields five $\Sym_3$-invariant generators of degrees $(0, 1, 2, 3, 3)$:
+\begin{equation}
+\label{eq:putinar_gens}
+\begin{gathered}
+  g_0 = 1, \qquad
+  s_1 = h_1 + h_2 + h_3, \qquad
+  s_2 = h_1 h_2 + h_2 h_3 + h_3 h_1, \\
+  s_3 = h_1 h_2 h_3, \qquad
+  g_4 = 1 + 2uvt - u^2 - v^2 - t^2.
+\end{gathered}
+\end{equation}
+Each generator in~\eqref{eq:putinar_gens} is manifestly $\Sym_3$-invariant and nonnegative on $\Delta(t_0)$.
+Replacing quadratic box generators $(t_0 - u)(u + 1)$ by $(1, s_1, s_2, s_3, g_4)$ strictly sharpens fixed-degree semidefinite relaxations: at $(n, d) = (3, 6)$ (with $t_0 = 1/2$), the bound drops from $12.7188$ to $12.6449$; at $(4, 7)$, from $24.7711$ to $24.6318$; and at $(5, 7)$, from $46.1535$ to $46.1354$.
+
+\subsection{Exact Newton-Polytope Facial Reduction}
+\label{subsec:newton_polytope}
+
+A naive Putinar sum-of-squares expansion of~\eqref{eq:bv_3d} matches coefficients across all $\Sym_3$-invariant monomials of total degree $\le 2d$.
+Because the entries of $S_k^n(u, v, t)$ never fill the full degree-$2d$ simplex, however, an unreduced formulation suffers severe facial degeneracy: zero-valued rows and columns in the sum-of-squares Gram matrices destroy strict Slater interiority ($M \succ 0$) and prevent direct rational rounding.
+The exact support of $S_k^n$ is governed by a much smaller polytope.
+
+\begin{proposition}[Exact Newton-Polytope Facial Reduction]
+\label{prop:newton_polytope}
+For every $n \ge 3$, $d \ge 1$, and $0 \le k \le d$, every monomial $u^\alpha v^\beta t^\gamma$ appearing with nonzero coefficient in any entry of the $\Sym_3$-symmetrized matrix $S_k^n(u, v, t)$ satisfies
+\begin{equation}
+\label{eq:newton_poly}
+  a + c \;\le\; d,
+\end{equation}
+where $(a, b, c)$ is the non-increasing rearrangement $a \ge b \ge c \ge 0$ of $(\alpha, \beta, \gamma)$.
+Consequently, $\Phi_3(u, v, t)$ lies in the subspace spanned by $\Sym_3$-orbit monomials indexed by
+\[
+  \cN_d \;:=\; \bigl\{(a, b, c) \in \ZZ^3 : a \ge b \ge c \ge 0,\; a + c \le d\bigr\},
+\]
+whose exact cardinality is
+\begin{equation}
+\label{eq:M3_closed}
+  M_3(d) \;=\; |\cN_d| \;=\; \sum_{c=0}^{\lfloor d/2\rfloor} \binom{d - 2c + 2}{2}
+  \;=\; \begin{cases}
+    \dfrac{(m + 1)(m + 2)(4m + 3)}{6} & \text{if } d = 2m, \\[8pt]
+    \dfrac{(m + 1)(m + 2)(4m + 9)}{6} & \text{if } d = 2m + 1.
+  \end{cases}
+\end{equation}
+In particular, $M_3(d) = 95, 161, 252, 372$ for $d = 8, 10, 12, 14$, compared to the full degree-$2d$ symmetric monomial counts $204, 358, 575, 865$ (a reduction of $53.43\%$--$56.99\%$, converging asymptotically to $5/8 = 62.5\%$).
+\end{proposition}
+
+\begin{proof}
+We first prove by induction on $k \ge 0$ that every monomial $u^\alpha v^\beta t^\gamma$ occurring in $Q_k^n(u, v, t)$ satisfies
+\begin{equation}
+\label{eq:Q_newton}
+  \alpha + \gamma \;\le\; k \qquad\text{and}\qquad \beta + \gamma \;\le\; k.
+\end{equation}
+At $k = 0$, $Q_0^n = 1$ has $(\alpha, \beta, \gamma) = (0, 0, 0)$, and at $k = 1$, $Q_1^n = t - uv$ has $(0, 0, 1)$ and $(1, 1, 0)$, both satisfying~\eqref{eq:Q_newton}.
+Assuming~\eqref{eq:Q_newton} holds through index $k$, consider the recurrence~\eqref{eq:Q_rec}.
+Multiplying a monomial of $Q_k^n$ by $t$ increases $\gamma$ by $1$ (raising both $\alpha + \gamma$ and $\beta + \gamma$ by $1$); multiplying by $uv$ increases $\alpha$ and $\beta$ each by $1$ with $\gamma$ unchanged (again raising both sums by $1$).
+Multiplying a monomial of $Q_{k-1}^n$ by any term of $(1 - u^2)(1 - v^2) = 1 - u^2 - v^2 + u^2 v^2$ increases $\alpha$ and $\beta$ each by at most $2$ while leaving $\gamma$ fixed, so both $\alpha + \gamma$ and $\beta + \gamma$ remain at most $(k - 1) + 2 = k + 1$.
+Since $k + n - 3 \ge 1$ for $k \ge 1$ and $n \ge 3$,~\eqref{eq:Q_newton} holds for all $k \ge 0$.
+
+Now consider any entry $(Y_k^n)_{i,j}(u, v, t) = P_i^{(n+2k)}(u)\,P_j^{(n+2k)}(v)\,Q_k^n(u, v, t)$ with $0 \le i, j \le d - k$.
+Multiplying $Q_k^n$ by $P_i^{(n+2k)}(u)$ increases $\alpha$ by at most $i \le d - k$, and multiplying by $P_j^{(n+2k)}(v)$ increases $\beta$ by at most $j \le d - k$, while leaving $\gamma$ unchanged.
+Every monomial $u^\alpha v^\beta t^\gamma$ of $(Y_k^n)_{i,j}$ therefore satisfies $\alpha + \gamma \le d$ and $\beta + \gamma \le d$, i.e., $\max(\alpha, \beta) + \gamma \le d$.
+Let $(a, b, c)$ be the non-increasing rearrangement of $(\alpha, \beta, \gamma)$.
+Three exhaustive cases arise:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item if $c = \gamma$, then $a = \max(\alpha, \beta)$ and $a + c = \max(\alpha, \beta) + \gamma \le d$;
+  \item if $b = \gamma$, then $c \le b = \gamma$ and $a = \max(\alpha, \beta)$, so $a + c \le a + \gamma = \max(\alpha, \beta) + \gamma \le d$;
+  \item if $a = \gamma$, then $c = \min(\alpha, \beta) \le \max(\alpha, \beta)$, so $a + c \le \gamma + \max(\alpha, \beta) \le d$.
+\end{itemize}
+Because $(a, b, c)$ is invariant under $\Sym_3$, every monomial in every entry of $S_k^n(u, v, t)$ satisfies $a + c \le d$.
+
+To count $|\cN_d|$, fix $c \in \{0, 1, \dots, \lfloor d/2\rfloor\}$.
+The integer $a$ ranges over $c \le a \le d - c$, and for each such $a$ there are $a - c + 1$ integers $b$ satisfying $c \le b \le a$.
+Summing over $a$ gives $\sum_{j=1}^{d - 2c + 1} j = \binom{d - 2c + 2}{2}$, yielding the sum in~\eqref{eq:M3_closed}.
+For $d = 2m$, setting $r = m - c$ gives
+\[
+  M_3(2m) \;=\; \sum_{r=0}^m \binom{2r + 2}{2} \;=\; \sum_{r=0}^m (2r^2 + 3r + 1) \;=\; \frac{(m + 1)(m + 2)(4m + 3)}{6};
+\]
+for $d = 2m + 1$, setting $r = m - c$ gives
+\[
+  M_3(2m + 1) \;=\; \sum_{r=0}^m \binom{2r + 3}{2} \;=\; \sum_{r=0}^m (2r^2 + 5r + 3) \;=\; \frac{(m + 1)(m + 2)(4m + 9)}{6}.
+\]
+As $d \to \infty$, $M_3(d) \sim \frac{1}{12}d^3$, whereas the number of $\Sym_3$-invariant monomials of total degree $\le 2d$ satisfies $\frac{1}{6}\binom{2d + 3}{3} + O(d^2) \sim \frac{2}{9}d^3$, giving an asymptotic reduction of $1 - \frac{1/12}{2/9} = \frac{5}{8}$.
+\end{proof}
+
+Table~\ref{tab:newton_counts} summarizes the exact monomial-space compression across degrees $d \in \{6, 7, 8, 10, 12, 14\}$.
+Restricting every sum-of-squares Gram matrix to basis polynomials whose products stay inside $\cN_d$ eliminates facial degeneracy, shrinks the largest $d = 8$ trivariate Gram block from $54\times 54$ ($2{,}916$ entries) down to $14\times 14$ ($196$ entries, a $14.88$-fold reduction in matrix entries), and restores strict Slater interiority ($M \succ 0$).
+
+\begin{table}[htbp]
+\centering
+\caption{Newton-polytope monomial compression $M_3(d) = |\cN_d|$ versus full degree-$2d$ $\Sym_3$-symmetric monomial counts and total positive-definite block count $d + 18$ in the radical-free $\Sym_3$-isotypic formulation.}
+\label{tab:newton_counts}
+\footnotesize
+\setlength{\tabcolsep}{7.0pt}
+\begin{tabular}{@{}C{1.5cm}R{2.6cm}R{3.0cm}R{2.2cm}C{2.6cm}@{}}
+\toprule
+Degree $d$ & Reduced $M_3(d)$ & Full deg-$\le 2d$ $\Sym_3$ & Reduction & Total PSD Blocks \\
+\midrule
+$6$  & $50$  & $102$ & $50.98\%$ & $24$ \\
+$7$  & $70$  & $147$ & $52.38\%$ & $25$ \\
+$8$  & $95$  & $204$ & $53.43\%$ & $26$ \\
+$10$ & $161$ & $358$ & $55.03\%$ & $28$ \\
+$12$ & $252$ & $575$ & $56.17\%$ & $30$ \\
+$14$ & $372$ & $865$ & $56.99\%$ & $32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Radical-Free \texorpdfstring{$\Sym_3$}{S3}-Isotypic Sum-of-Squares Decomposition}
+\label{subsec:s3_blocks}
+
+To block-diagonalize the Putinar multipliers while keeping every matrix entry strictly inside $\QQ$ (without introducing $\sqrt{3}$ from an orthonormal basis of the two-dimensional irreducible representation of $\Sym_3$), we work in shifted Chebyshev coordinates $x(u) := (2u - t_0 + 1)/(t_0 + 1) \in [-1, 1]$ on $u \in [-1, t_0]$ and form $\Sym_3$-orbit averages $b_{a,b,c}(u, v, t) := \frac{1}{6}\sum_{\pi \in \Sym_3} T_a(x(u_\pi)) T_b(x(v_\pi)) T_c(x(t_\pi))$ indexed by sorted triples $(a, b, c)$ in the appropriate reduced basis faces.
+For each of the five invariant generators $g \in \{1, s_1, s_2, s_3, g_4\}$ of~\eqref{eq:putinar_gens}, the $\Sym_3$-invariant sum-of-squares multiplier decomposes into three isotypic blocks over $\QQ$:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Trivial block:} $g \cdot v_{\mathrm{triv}}^\top M_{g,\mathrm{triv}} v_{\mathrm{triv}}$, where $v_{\mathrm{triv}}$ collects the orbit averages $b_{a,b,c}$ compatible with $\cN_d$.
+  \item \emph{Alternating block:} $g \cdot \Delta_{\mathrm{V}}^2 \cdot v_{\mathrm{alt}}^\top M_{g,\mathrm{alt}} v_{\mathrm{alt}}$, where $\Delta_{\mathrm{V}}(u, v, t) := (u - v)(v - t)(t - u)$ is the Vandermonde alternating polynomial (note that $\Delta_{\mathrm{V}}^2 \in \QQ[u, v, t]^{\Sym_3}$ is nonnegative everywhere).
+  \item \emph{Standard $2$D block:} define the two $\Sym_3$-covariant pairs
+  \begin{equation}
+  \label{eq:cov_pairs}
+    (\theta_1, \theta_2) \;:=\; (u - v,\; u + v - 2t), \qquad
+    (\eta_1, \eta_2) \;:=\; (u^2 - v^2,\; u^2 + v^2 - 2t^2),
+  \end{equation}
+  and form the twin basis vectors $V^{(r)} := \bigl(b_i \theta_r,\; c_j \eta_r\bigr)^\top$ ($r = 1, 2$) using invariant orbit averages $b_i, c_j$ whose weighted products remain inside $\cN_d$.
+  We associate to each $g$ a single symmetric matrix $M_{g,\mathrm{std}}$ via the rational quadratic form
+  \begin{equation}
+  \label{eq:std_block}
+    \Psi_{g,\mathrm{std}}(u, v, t) \;:=\; g \cdot \left(\frac{1}{2}\,(V^{(1)})^\top M_{g,\mathrm{std}}\,V^{(1)} + \frac{1}{6}\,(V^{(2)})^\top M_{g,\mathrm{std}}\,V^{(2)}\right).
+  \end{equation}
+\end{enumerate}
+
+\begin{lemma}[Radical-Free $\Sym_3$-Invariance of the Standard Block]
+\label{lem:s3_radical_free}
+For every symmetric rational matrix $M_{g,\mathrm{std}}$ of compatible dimension, the polynomial $\Psi_{g,\mathrm{std}}(u, v, t)$ in~\eqref{eq:std_block} belongs to $\QQ[u, v, t]^{\Sym_3}$.
+Moreover, if $M_{g,\mathrm{std}} \succeq 0$, then $\Psi_{g,\mathrm{std}}(u, v, t) \ge 0$ at every point $(u, v, t) \in \Delta(t_0)$ over any linearly ordered field.
+\end{lemma}
+
+\begin{proof}
+Let $W := \diag(1/2, 1/6) \in \QQ^{2\times 2}$.
+Consider the linear action of $\Sym_3$ on the $2$-dimensional vector $(x - y,\; x + y - 2z)^\top$ induced by permuting $(x, y, z)$ (applied simultaneously to $(x, y, z) = (u, v, t)$ for $\theta$ and to $(u^2, v^2, t^2)$ for $\eta$).
+The transposition $\tau = (12)$ swaps $x \leftrightarrow y$, sending $(x - y,\; x + y - 2z)^\top$ to $(-(x - y),\; x + y - 2z)^\top$, represented by $R_\tau = \diag(-1, 1) \in \GL_2(\QQ)$.
+The $3$-cycle $\sigma = (123)$ sends $(x, y, z) \mapsto (y, z, x)$, and a direct expansion in $\QQ[x, y, z]$ verifies
+\begin{align*}
+  y - z &\;=\; -\tfrac{1}{2}(x - y) + \tfrac{1}{2}(x + y - 2z), \\
+  y + z - 2x &\;=\; -\tfrac{3}{2}(x - y) - \tfrac{1}{2}(x + y - 2z),
+\end{align*}
+represented by $R_\sigma = \frac{1}{2}\begin{pmatrix} -1 & 1 \\ -3 & -1 \end{pmatrix} \in \GL_2(\QQ)$.
+Both generators preserve the rational bilinear form $W$: trivially $R_\tau^\top W R_\tau = W$, and
+\[
+  R_\sigma^\top W R_\sigma \;=\; \frac{1}{4}\begin{pmatrix} -1 & -3 \\ 1 & -1 \end{pmatrix}
+  \begin{pmatrix} 1/2 & 0 \\ 0 & 1/6 \end{pmatrix}
+  \begin{pmatrix} -1 & 1 \\ -3 & -1 \end{pmatrix}
+  \;=\; \frac{1}{4}\begin{pmatrix} \frac{1}{2} + \frac{9}{6} & -\frac{1}{2} + \frac{3}{6} \\ -\frac{1}{2} + \frac{3}{6} & \frac{1}{2} + \frac{1}{6} \end{pmatrix}
+  \;=\; \begin{pmatrix} 1/2 & 0 \\ 0 & 1/6 \end{pmatrix} \;=\; W.
+\]
+Since $\tau$ and $\sigma$ generate $\Sym_3$, every $\pi \in \Sym_3$ acts on the $2$-row matrix $\mathbf{V} := \binom{(V^{(1)})^\top}{(V^{(2)})^\top}$ by left multiplication by $R_\pi \in \GL_2(\QQ)$ with $R_\pi^\top W R_\pi = W$ (because the orbit averages $b_i, c_j$ are $\Sym_3$-invariant).
+Writing~\eqref{eq:std_block} as $g \cdot \tr(W \mathbf{V} M_{g,\mathrm{std}} \mathbf{V}^\top)$, applying $\pi$ gives
+\[
+  \tr\bigl(W R_\pi \mathbf{V} M_{g,\mathrm{std}} \mathbf{V}^\top R_\pi^\top\bigr)
+  \;=\; \tr\bigl((R_\pi^\top W R_\pi)\,\mathbf{V} M_{g,\mathrm{std}} \mathbf{V}^\top\bigr)
+  \;=\; \tr\bigl(W \mathbf{V} M_{g,\mathrm{std}} \mathbf{V}^\top\bigr),
+\]
+proving $\Sym_3$-invariance over $\QQ$.
+Nonnegativity on $\Delta(t_0)$ when $M_{g,\mathrm{std}} \succeq 0$ follows directly from $g \ge 0$ on $\Delta(t_0)$ and the positive rational weights $1/2, 1/6 > 0$.
+\end{proof}
+
+Combining all five generators~\eqref{eq:putinar_gens} with their three isotypic blocks produces $5 \times 3 = 15$ trivariate sum-of-squares Gram blocks.
+For the univariate constraint~\eqref{eq:bv_1d} on $[-1, t_0]$, the Luk\'acs sum-of-squares representation over $\QQ[u]$ uses two symmetric blocks $Q_{1\mathrm{D},0}, Q_{1\mathrm{D},1}$ via
+\begin{equation}
+\label{eq:lukacs_1d}
+  \Phi_1(u) \;=\; T(u)^\top Q_{1\mathrm{D},0}\,T(u) + (t_0 - u)(u + 1)\,\widetilde{T}(u)^\top Q_{1\mathrm{D},1}\,\widetilde{T}(u),
+\end{equation}
+where $T(u)$ and $\widetilde{T}(u)$ are vectors of shifted Chebyshev polynomials $T_j(x(u))$ of degrees $\le d$ and $\le d - 1$ respectively.
+Adding the $d + 1$ harmonic matrices $F_0, \dots, F_d$, a full degree-$d$ rational proof consists of exactly
+\[
+  (d + 1) + 15 + 2 \;=\; d + 18
+\]
+symmetric positive-definite rational blocks ($24$ at $d = 6$, $25$ at degree-$(6, 8)$ mixed formulations where the smallest alternating block is empty, $26$ at $d = 8$, $28$ at $d = 10$, $30$ at $d = 12$, and $32$ at $d = 14$).
+
+% ============================================================================
+% SECTION 3: EXACT POSITIVITY PRIMITIVES & 200-BIT RATIONAL LIFTING
+% ============================================================================
+\section{Exact Algebraic Positivity Tests and \texorpdfstring{$200$}{200}-Bit Rational Lifting}
+\label{sec:verification_lifting}
+
+Once a dual tuple $(a_k, F_k)$ and its sum-of-squares Gram blocks are projected into $\QQ$, certifying an upper bound requires two exact checks: strict positive definiteness of every rational symmetric block, and (for the Euclidean packing problem in Section~\ref{sec:delta4}) univariate positivity of polynomials on $[0, \infty)$ and compact rational intervals $[a, b]$.
+We formulate both checks in exact integer arithmetic and then document the double-precision solver failure that necessitated $200$-bit rational lifting.
+
+\subsection{Fraction-Free Integer Bareiss \texorpdfstring{$LDL^\top$}{LDL\^{}T} Elimination}
+\label{subsec:bareiss}
+
+\begin{lemma}[Fraction-Free Bareiss $LDL^\top$ Positive-Definiteness Criterion]
+\label{lem:bareiss}
+Let $M \in \QQ^{m\times m}$ be a symmetric rational matrix, let $D_M := \operatorname{lcm}_{1\le i\le j\le m} \operatorname{denom}(M_{ij}) \in \ZZ_{>0}$, and set $A := D_M M \in \ZZ^{m\times m}$.
+Define $B^{(0)} := A$, $p_0 := 1$, and inductively for $k = 0, \dots, m - 1$:
+\begin{equation}
+\label{eq:bareiss_rec}
+  p_{k+1} \;:=\; B_{k+1,k+1}^{(k)}, \qquad
+  B_{ij}^{(k+1)} \;:=\; \frac{p_{k+1}\,B_{ij}^{(k)} - B_{i,k+1}^{(k)}\,B_{k+1,j}^{(k)}}{p_k} \qquad (k + 2 \le i, j \le m).
+\end{equation}
+If $p_1, \dots, p_m$ are all nonzero, then every division in~\eqref{eq:bareiss_rec} is exact in $\ZZ$ and $p_k$ equals the $k$-th leading principal minor $\det(A_{1\dots k, 1\dots k})$ of $A$.
+Consequently, $M$ is strictly positive definite over $\QQ$ (and over every linearly ordered field extending $\QQ$) if and only if $p_k > 0$ for all $k = 1, \dots, m$, in which case $M = L D L^\top$ over $\QQ$ with unit lower-triangular $L$ and strictly positive diagonal pivots $d_k = p_k / (D_M p_{k-1}) > 0$.
+\end{lemma}
+
+\begin{proof}
+By Bareiss's exact-divisibility theorem~\cite{Bareiss1968} (an immediate consequence of Sylvester's determinant identity), assuming $p_1, \dots, p_k \neq 0$, each entry $B_{ij}^{(k)}$ equals the $(k + 1) \times (k + 1)$ determinant of the submatrix of $A$ on rows $\{1, \dots, k, i\}$ and columns $\{1, \dots, k, j\}$, so $p_{k+1} = B_{k+1,k+1}^{(k)} = \det(A_{1\dots k+1, 1\dots k+1}) \in \ZZ$ and the division by $p_k$ in~\eqref{eq:bareiss_rec} is exact in $\ZZ$.
+Since $A = D_M M$ with $D_M > 0$, Sylvester's criterion gives $M \succ 0 \iff A \succ 0 \iff p_k > 0$ for all $1 \le k \le m$.
+In that case, Gaussian elimination without pivoting yields $A = L \operatorname{diag}(p_1/p_0, \dots, p_m/p_{m-1}) L^\top$ with $L_{i,k} = B_{i,k}^{(k-1)}/p_k \in \QQ$ ($i \ge k$), so $M = L D L^\top$ with $d_k = p_k/(D_M p_{k-1}) > 0$ expresses $v^\top M v = \sum_{k=1}^m d_k (L^\top v)_k^2 > 0$ for every nonzero $v$ over any linearly ordered field.
+\end{proof}
+
+\subsection{Sign-Preserving Primitive Sturm Chains and Fixed-Parity M\"obius--Sturm Soundness}
+\label{subsec:sturm_mobius}
+
+For any nonzero rational polynomial $f(x) = \sum_{j=0}^N (r_j / q_j) x^j \in \QQ[x]$, clearing denominators by $L = \operatorname{lcm}(q_0, \dots, q_N) > 0$ and dividing by the positive integer content $g = \gcd_j |L r_j / q_j| > 0$ yields the primitive integer polynomial $\prim(f) \in \ZZ[x]$, which satisfies $\sgn(\prim(f)(x)) = \sgn(f(x))$ for every $x$.
+To avoid both rational coefficient blow-up and the sign flips caused by naive pseudo-division when $\lc(B) < 0$~\cite{Collins1967,BasuPollackRoy2006}, we use strictly positive leading-coefficient scaling with per-step content removal.
+
+\begin{definition}[Sign-Preserving Primitive Negated Pseudo-Remainder]
+\label{def:neg_prem}
+Given nonzero primitive polynomials $A, B \in \ZZ[x]$ with $\deg A \ge \deg B \ge 1$, the polynomial $\operatorname{negprem}(A, B) \in \ZZ[x]$ is defined by the finite integer procedure:
+\begin{enumerate}[label=\textup{\arabic*.}, leftmargin=1.8em, itemsep=1pt]
+  \item Initialize $R \leftarrow A$, $b \leftarrow \lc(B)$, $|b| \leftarrow |b| > 0$, and $s_b \leftarrow \sgn(b) \in \{\pm 1\}$.
+  \item While $R \neq 0$ and $\deg R \ge \deg B$: set $r \leftarrow \lc(R)$, $\delta \leftarrow \deg R - \deg B$, $g_0 \leftarrow \gcd(|r|, |b|) > 0$, $\alpha \leftarrow |b|/g_0 > 0$, $\beta \leftarrow s_b (r/g_0) \in \ZZ$; replace $R(x) \leftarrow \alpha R(x) - \beta x^\delta B(x)$ (canceling the leading term since $\alpha r - \beta b = 0$); if $R \neq 0$, divide $R$ by its positive integer content $\gcd_j |R_j|$.
+  \item Return $-R$ (or $0$ if $R = 0$).
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Primitive Integer Sturm Positivity Soundness]
+\label{prop:sturm_sound}
+Let $f_0 \in \ZZ[x]$ be primitive of degree $N \ge 1$, set $f_1 := \prim(f_0')$, and define $f_{i+1} := \operatorname{negprem}(f_{i-1}, f_i)$ inductively until $f_{k+1} = 0$ or $\deg f_k = 0$.
+Let $V(0)$ and $V(+\infty)$ denote the number of sign changes in the nonzero entries of $(f_0(0), \dots, f_k(0))$ and $(\lc(f_0), \dots, \lc(f_k))$, respectively.
+If $f_0(0) > 0$, $\lc(f_0) > 0$, $\deg f_k = 0$, and $V(0) - V(+\infty) = 0$, then $f_0$ is square-free and $f_0(x) > 0$ for all $x \in [0, \infty)$ over $\RR$ (and over every real closed field).
+\end{proposition}
+
+\begin{proof}
+At every iteration of Definition~\ref{def:neg_prem}, the current remainder is multiplied by the strictly positive rational scalar $\alpha / \gcd_j |R_j| > 0$ prior to subtracting an integer multiple of $B$.
+By induction over the elimination steps, there exist strictly positive integers $C_i, D_i > 0$ and polynomials $Q_i \in \ZZ[x]$ satisfying
+\[
+  C_i\,f_{i-1}(x) \;=\; Q_i(x)\,f_i(x) - D_i\,f_{i+1}(x) \qquad (1 \le i \le k - 1).
+\]
+Consequently, $\gcd_{\QQ[x]}(f_0, f_0')$ divides $f_k$ up to a nonzero scalar; since $\deg f_k = 0$ and $f_k \neq 0$, $f_0$ is square-free.
+Furthermore, whenever $f_i(\xi) = 0$ for some $1 \le i \le k - 1$, the identity gives $C_i f_{i-1}(\xi) = -D_i f_{i+1}(\xi)$, so $f_{i-1}(\xi) f_{i+1}(\xi) < 0$ (they cannot both vanish because $f_k \neq 0$ is constant).
+Hence $(f_0, \dots, f_k)$ is a Sturm sequence for $f_0$~\cite{Sturm1835,BasuPollackRoy2006}.
+By Sturm's theorem~\cite[Theorem~2.50]{BasuPollackRoy2006}, the number of distinct roots of $f_0$ in $(0, \infty)$ equals $V(0) - V(+\infty) = 0$.
+Together with $f_0(0) > 0$ and the intermediate value property on $\RR$ (or any real closed field), it follows that $f_0(x) > 0$ for all $x \in [0, \infty)$.
+\end{proof}
+
+\begin{corollary}[Fixed-Parity M\"obius--Sturm Soundness on Compact Rational Intervals]
+\label{cor:mobius_sturm}
+Let $P(u) \in \QQ[u]$ have degree $N \ge 1$ and let $[a, b]$ be a compact rational interval with $a < b$.
+Define the M\"obius-transformed numerator polynomial
+\[
+  \widetilde{P}(t) \;:=\; (1 + t)^N P\!\left(\frac{a + bt}{1 + t}\right) \;\in\; \QQ[t].
+\]
+If $f_0 := \prim(\widetilde{P})$ satisfies the hypotheses of Proposition~\ref{prop:sturm_sound} (namely $f_0(0) > 0$, $\lc(f_0) > 0$, $\deg f_k = 0$, and $V(0) = V(+\infty)$), then $P(u) > 0$ for every $u \in [a, b]$.
+\end{corollary}
+
+\begin{proof}
+The rational map $\varphi(t) := (a + bt)/(1 + t)$ is a strictly increasing bijection from $[0, \infty)$ onto $[a, b)$, with $\varphi(0) = a$ and $\lim_{t \to +\infty} \varphi(t) = b$.
+By Proposition~\ref{prop:sturm_sound}, $\widetilde{P}(t) > 0$ for all $t \in [0, \infty)$, and since $(1 + t)^N > 0$, we obtain $P(u) > 0$ for all $u \in [a, b)$.
+Moreover, expanding $\widetilde{P}(t)$ in powers of $t$ yields $\lc(\widetilde{P}) = P(b)$ (matching the coefficient of $t^N$, which is strictly positive since $\lc(f_0) > 0$), so $P(b) > 0$ as well.
+\end{proof}
+
+\subsection{Inward Rounding Error of Double-Precision Solvers and \texorpdfstring{$200$}{200}-Bit Rational Lifting}
+\label{subsec:float64_rounding}
+
+In practice, constructing rational dual solutions at degree $d \ge 10$ or in decoupled four-dimensional packing exposes a severe pitfall of IEEE-754 double-precision semidefinite solvers.
+Because the shifted Chebyshev and Gegenbauer monomial-matching equations have condition numbers exceeding $10^{10}$, double-precision interior-point solvers lose primal--dual feasibility and stall prematurely at objective values \emph{strictly below} the true primal--dual optimum.
+Table~\ref{tab:float64_rounding} records four concrete three-point instances comparing a standard double-precision solver report against a $200$-bit arbitrary-precision interior-point optimum verified to relative duality gap $< 10^{-14}$ (and down to $1.04\times 10^{-37}$).
+In every case, double precision under-reports the true optimum by $5.50\times 10^{-6}$ to $1.17\times 10^{-4}$: unverified floating-point outputs therefore cannot be trusted as rigorous upper bounds, nor can naive rounding of double-precision dual matrices succeed when the target objective lies outside the feasible cone.
+
+\begin{table}[htbp]
+\centering
+\caption{IEEE-754 double-precision interior-point solver reports versus true $200$-bit arbitrary-precision primal--dual optima. In all four instances, double precision incurs inward rounding error strictly below the true optimum.}
+\label{tab:float64_rounding}
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}L{4.9cm}R{2.2cm}R{3.4cm}R{2.2cm}R{2.6cm}@{}}
+\toprule
+Three-Point SDP Instance & Float64 Report & True $200$-Bit Optimum & Float64 Error & $200$-Bit Rel.\ Gap \\
+\midrule
+$\Delta_4$ ($D_{\mathrm{sos}}=8$, $m_{\mathrm{con}}=185$) & $0.6428115$ & $0.642860822003212$ & $-4.93\times 10^{-5}$ & $1.04\times 10^{-37}$ \\
+$K(5)$ 3-pt ($d = 10$, $M_3 = 161$) & $45.3521724$ & $45.352177902397715$ & $-5.50\times 10^{-6}$ & $4.72\times 10^{-35}$ \\
+$K(6)$ 3-pt ($d = 10$, $M_3 = 161$) & $79.5295531$ & $79.529560944612150$ & $-7.84\times 10^{-6}$ & $< 10^{-30}$ \\
+$K(7)$ 3-pt ($d = 10$, $M_3 = 161$) & $136.374695$ & $136.37481234075$ & $-1.17\times 10^{-4}$ & $7.92\times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To obtain strictly interior rational solutions cleanly, I use a three-stage numerical-to-exact lifting pipeline:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.9em, itemsep=2pt]
+  \item \emph{$200$-bit primal--dual interior-point solve with Ozaki acceleration:} the dense linear algebra inside the interior-point iterations is executed via six-slice Ozaki error-free matrix multiplication~\cite{Ozaki2012} at $200$-bit working precision, locating the true optimum to $15$--$37$ digits.
+  \item \emph{$65$-digit QR whitening and Douglas--Rachford polishing:} the exact rational linear constraint matrix $A$ enforcing the monomial identities~\eqref{eq:bv_1d}--\eqref{eq:bv_3d} is preconditioned by $65$-digit QR factorization, reducing $\kappa(A)$ from $> 10^{10}$ to $1.000$. Shifting the target objective slightly upward into the strict interior of the dual cone, high-precision Douglas--Rachford iterations center the Gram blocks well away from the positive-semidefinite boundary.
+  \item \emph{Exact Dixon $p$-adic rational projection:} rounding the interior point to a nearby rational vector and solving the residual exact linear system $A\,\delta x = b - A x_0$ over $\QQ$ via Dixon's $p$-adic lifting algorithm~\cite{Dixon1982,PeyrlParrilo2008} enforces every monomial equality identically with zero residual while preserving strict positive definiteness of every block.
+\end{enumerate}
+As noted in Section~\ref{sec:intro}, stages~(a)--(c) serve purely as a witness-discovery engine and play no logical role in the finished proof: each final theorem rests solely on exact polynomial matching in $\QQ$ and the integer checks of Lemma~\ref{lem:bareiss}, Proposition~\ref{prop:sturm_sound}, and Corollary~\ref{cor:mobius_sturm}.
+
+% ============================================================================
+% SECTION 4: PI^2-FREE DECOUPLED THREE-POINT PACKING BOUND IN R^4
+% ============================================================================
+\section{A \texorpdfstring{$\pi^2$}{pi\^{}2}-Free Decoupled Three-Point Sphere Packing Bound in \texorpdfstring{$\RR^4$}{R\^{}4}}
+\label{sec:delta4}
+
+We now apply the exact rational verification machinery to four-dimensional sphere packing, proving Theorem~\ref{thm:delta4_3pt} ($\Delta_4 \le 0.642951$) and examining the structural obstruction separating single-interval polynomial cutoffs from the numerical bound $0.63611$ of Cohn, de~Laat, and Salmon~\cite{CohnDeLaatSalmon2022}.
+
+\subsection{Exact \texorpdfstring{$\pi^2$}{pi\^{}2}-Cancellation via Four-Dimensional Laguerre--Gaussian Functions}
+\label{subsec:pi2_cancel}
+
+Let $\widehat{f}(y) := \int_{\RR^4} f(x)\,e^{-2\pi i \langle x, y\rangle}\dd x$ denote the Fourier transform on $\RR^4$.
+Consider radial functions of the form
+\begin{equation}
+\label{eq:f2_ansatz}
+  f_2(x) \;=\; p_2(\pi \|x\|^2)\,e^{-\pi \|x\|^2}, \qquad p_2(u) \;=\; \sum_{k=0}^{M_2} c_k\,u^k \;\in\; \QQ[u].
+\end{equation}
+In dimension $4$, the Fourier transform of the dilated Gaussian $e^{-a\pi \|x\|^2}$ ($a > 0$) is $a^{-2} e^{-\pi \|y\|^2 / a}$.
+Setting $a = 1 - z$ and applying the generating function of the generalized Laguerre polynomials $L_k^{(1)}(v) := \sum_{j=0}^k (-1)^j \binom{k+1}{k-j} \frac{v^j}{j!} \in \QQ[v]$~\cite{Szego1975},
+\[
+  (1 - z)^{-2}\,e^{-v / (1 - z)} \;=\; e^{-v}\,(1 - z)^{-2}\,e^{-v z / (1 - z)} \;=\; e^{-v} \sum_{k=0}^\infty L_k^{(1)}(v)\,z^k,
+\]
+differentiating $k$ times with respect to $z$ at $z = 0$ (equivalently applying $(-\partial_a)^k$ at $a = 1$) gives the exact radial transform identity
+\begin{equation}
+\label{eq:laguerre_ft}
+  \widehat{g}_k(y) \;=\; k!\,L_k^{(1)}(\pi \|y\|^2)\,e^{-\pi \|y\|^2}
+  \qquad\text{for } g_k(x) = (\pi \|x\|^2)^k e^{-\pi \|x\|^2}.
+\end{equation}
+Consequently, $\widehat{f}_2(y) = q_2(\pi \|y\|^2)\,e^{-\pi \|y\|^2}$, where
+\[
+  q_2(v) \;:=\; \sum_{k=0}^{M_2} c_k\,k!\,L_k^{(1)}(v) \;\in\; \QQ[v]
+\]
+has exact rational coefficients and evaluates at the origin (using $L_k^{(1)}(0) = k + 1$) to
+\begin{equation}
+\label{eq:f2hat_zero}
+  \widehat{f}_2(0) \;=\; q_2(0) \;=\; \sum_{k=0}^{M_2} c_k\,(k + 1)! \;\in\; \QQ.
+\end{equation}
+
+In the Euclidean three-point packing bound of Cohn, de~Laat, and Salmon~\cite{CohnDeLaatSalmon2022}, one combines the two-point radial function $f_2$ with a three-point kernel $f_3(x, y)$ expanded in Gegenbauer harmonics up to cutoff $K$ and supported on pairs $(x, y)$ within a hard interaction horizon $U_R$, decoupling the apex variable by adding an explicit atomic point mass $\alpha_{00}\,\mathbf{1}_{x = 0}$ with $\alpha_{00} \in \QQ_{\ge 0}$.
+Choosing the minimum inter-center distance $r_{\min} = \sqrt{u_0 / \pi}$ for a rational cutoff $u_0 \in \QQ_{>0}$, the volume of a $4$-ball of radius $r_{\min}/2$ is
+\[
+  \Vol\!\left(B_4(r_{\min}/2)\right) \;=\; \frac{\pi^2}{2}\left(\frac{r_{\min}}{2}\right)^4
+  \;=\; \frac{\pi^2}{32}\cdot\frac{u_0^2}{\pi^2} \;=\; \frac{u_0^2}{32} \;\in\; \QQ.
+\]
+The transcendental factor $\pi^2$ cancels identically, yielding the purely rational three-point density bound
+\begin{equation}
+\label{eq:delta4_pi2free}
+  \Delta_4 \;\le\; \frac{u_0^2}{32}\cdot\frac{f_2(0) + \alpha_{00}}{\widehat{f}_2(0)} \;\in\; \QQ
+\end{equation}
+whenever $\widehat{f}_2(y) \ge 0$ for all $y \in \RR^4$, the harmonic block matrices of $f_3$ are positive semidefinite, and the nonnegativity inequalities for the combined two-point and three-point test function hold on $\|x\| \ge r_{\min}$ and on all admissible triples $(\|x\|, \|y\|, \|x - y\|)$ with pairwise distances $\ge r_{\min}$~\cite{CohnDeLaatSalmon2022}.
+
+\subsection{Proof of Theorem~\ref{thm:delta4_3pt}}
+\label{subsec:proof_delta4}
+
+\begin{proof}[Proof of Theorem~\ref{thm:delta4_3pt}]
+Fix the rational cutoff $u_0 = 22/5 = 4.40$ and the hard three-point horizon $U_R = 42/5 = 8.40$ (chosen just below the second $D_4$ lattice shell at $2u_0 = 8.80$), with two-point polynomial degree $M_2 = 19$, harmonic cutoff $K = 7$, harmonic Gram block sizes $[5, 4, 4, 3, 3, 2, 2, 1]$, Putinar degree $D_{\mathrm{sos}} = 8$, and $m_{\mathrm{con}} = 185$ linear polynomial-matching constraints.
+The full dual relaxation comprises $50$ symmetric positive-definite blocks:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item $8$ harmonic Gram blocks for $k = 0, \dots, 7$;
+  \item $20$ trivariate three-point ($T_3$) Putinar blocks over $41$ monomials; and
+  \item $22$ two-point ($T_2$) Putinar blocks over $95$ monomials.
+\end{itemize}
+Applying the $200$-bit lifting pipeline of Section~\ref{subsec:float64_rounding} to the $200$-bit optimum $0.642860822003212$ (relative duality gap $1.04\times 10^{-37}$, Table~\ref{tab:float64_rounding}) and shifting upward into the strict interior at level $0.642950$ produces $50$ symmetric rational matrices and rational polynomials $p_2, q_2 \in \QQ[u]$ satisfying four exact checks:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.9em, itemsep=2pt]
+  \item \emph{Fraction-free Bareiss positive definiteness:} all $50$ rational blocks pass integer Bareiss $LDL^\top$ elimination (Lemma~\ref{lem:bareiss}) with every leading principal minor strictly positive and global minimum diagonal pivot $3.1955\times 10^{-9} > 0$.
+  \item \emph{Zero-residual polynomial identities:} all $41$ monomials of the $T_3$ three-point identity and all $95$ monomials of the $T_2$ two-point identity match identically in $\QQ[u, v, w]$ with zero residual.
+  \item \emph{Compact two-point interval $[22/5, 42/5]$:} because the two-point function $f_2(r) = p_2(u)e^{-u}$ carries the exponential factor $e^{-u}$ alongside the polynomial $T_2$ contribution on $[u_0, U_R] = [22/5, 42/5]$, we partition this interval into three equal subintervals
+  \[
+    I_1 \;=\; \left[\frac{22}{5},\,\frac{86}{15}\right], \qquad
+    I_2 \;=\; \left[\frac{86}{15},\,\frac{106}{15}\right], \qquad
+    I_3 \;=\; \left[\frac{106}{15},\,\frac{42}{5}\right],
+  \]
+  each of width $4/3$ and half-width $h_s = 2/3 < 1$.
+  On each $I_j$, enclosing $e^{-u}$ from both sides by alternating Taylor--Lagrange polynomials of center truncation $M = 32$ and polynomial expansion order $N = 20$ yields a rational approximation error at most $8.03\times 10^{-26}$ uniformly on $I_j$, replacing the transcendental inequality by a strictly stronger univariate rational polynomial inequality on $I_j$.
+  Applying fixed-parity M\"obius--Sturm root counting (Corollary~\ref{cor:mobius_sturm}) to the negated upper envelope on each of $I_1$, $I_2$, and $I_3$ yields $V(0) = V(+\infty) = 17$ with constant final remainder and strictly positive endpoint values, proving zero real roots on $[0, \infty)$ in the M\"obius variable and hence strict positivity on $[22/5, 42/5]$.
+  \item \emph{Fourier positivity and infinite tail:} on the semi-infinite domains $v \in [0, \infty)$ for $\widehat{f}_2(y) = q_2(v)e^{-v} \ge 0$ and $u = U_R + w$ ($w \in [0, \infty)$) for the tail $-p_2(42/5 + w) \ge 0$ beyond the three-point horizon $U_R$, exact primitive integer Sturm counting (Proposition~\ref{prop:sturm_sound}) yields $V(0) = V(+\infty) = 9$ in both cases, proving strict positivity on $[0, \infty)$.
+\end{enumerate}
+Evaluating the $\pi^2$-free rational formula~\eqref{eq:delta4_pi2free} on the verified rational scalars $f_2(0) = c_0$, $\alpha_{00}$, and $\widehat{f}_2(0) = \sum_{k=0}^{19} c_k(k+1)!$ yields the exact fraction
+\[
+  \Delta_4 \;\le\; \frac{1{,}285{,}900{,}000{,}000{,}001{,}177}{1{,}999{,}999{,}999{,}999{,}996{,}200}
+  \;=\; 0.6429500000000018\ldots \;<\; 0.642950000000002 \;\le\; 0.642951.
+\]
+Comparing against $\Delta_4^{\mathrm{2\text{-}pt}} \approx 0.647705067611$ gives an improvement of $0.004755$, exceeding $3.05$ times the improvement $0.001555$ achieved by the coupled three-point rational baseline $0.646150$.
+\end{proof}
+
+\subsection{Structural Obstructions Toward the Numerical Bound \texorpdfstring{$0.63611$}{0.63611}}
+\label{subsec:delta4_obstruction}
+
+\begin{remark}[Single-Interval Saturation and the Asymmetric Gap to $0.63611$]
+\label{rem:asymmetric_gap}
+Cohn, de~Laat, and Salmon~\cite{CohnDeLaatSalmon2022} obtained the stronger numerical three-point bound $\Delta_4 \le 0.63611$ using a broader unbounded test-function family.
+Systematic experiments with exact-arithmetic decoupled formulations reveal two structural obstructions that separate single-interval polynomial cutoffs from $0.63611$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.9em, itemsep=1.5pt]
+  \item \emph{Symmetric Gaussian decay collapse:} symmetric unbounded Gaussian ansatzes $P(u, v, w)e^{-\beta(u + v + w)}$ decay too rapidly along elongated triangles $(u,\allowbreak v,\allowbreak w) = (R,\allowbreak R,\allowbreak u_0)$ as $R \to \infty$, forcing the harmonic block toward degeneracy and collapsing the packing bound back toward the two-point Cohn--Elkies barrier.
+  \item \emph{Single-interval degree saturation:} holding the single-interval decoupled structure fixed and increasing the sum-of-squares degree up to $D_{\mathrm{sos}} = 12$ and the horizon up to $U_R = 10.50$ causes the optimal objective to saturate monotonically near $0.641097$.
+\end{enumerate}
+Closing the remaining $\approx 0.005$ gap between $0.641097$ and $0.63611$ in exact rational arithmetic therefore requires either an asymmetric decay profile $e^{-\alpha(u + v)}$ independent of the third side $w$, or multi-shell Putinar decompositions spanning the second $D_4$ shell transition at $2u_0$.
+Figure~\ref{fig:delta4_scale} displays the exact progression of upper bounds in $\RR^4$ relative to the $D_4$ lattice density $\pi^2/16$.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1.0cm, >=Stealth]
+  \draw[SlateRule, line width=0.5pt] (0,0) rectangle (15.30, 5.30);
+  \node[anchor=north west, font=\small\bfseries\color{NavyDark}] at (0.22, 5.13) {Progression of Sphere Packing Upper Bounds in $\RR^4$ ($\Delta_4$)};
+
+  \draw[SlateText, line width=0.8pt, ->] (0.65, 1.95) -- (14.75, 1.95);
+  \foreach \val/\xx in {0.615/0.850, 0.620/2.807, 0.625/4.764, 0.630/6.721, 0.635/8.679, 0.640/10.636, 0.645/12.593, 0.650/14.550} {
+    \draw[SlateText, line width=0.5pt] (\xx, 1.85) -- (\xx, 2.05);
+    \node[anchor=north, font=\scriptsize\color{SlateText}] at (\xx, 1.78) {\val};
+  }
+  \node[font=\scriptsize\color{SlateText}] at (7.70, 1.25) {Sphere packing upper density bound $\Delta_4$};
+
+  \fill[NavyTint] (11.790, 2.08) rectangle (13.652, 2.75);
+  \draw[NavyDark, line width=0.9pt, <->] (11.83, 2.30) -- (13.61, 2.30);
+  \node[font=\tiny\bfseries\color{NavyDark}, fill=NavyTint, inner sep=1pt] at (12.42, 2.58) {$-0.004755$};
+
+  \fill[SlateTint] (9.113, 2.08) rectangle (11.065, 2.75);
+  \draw[MutedRust, dashed, line width=0.8pt, <->] (9.16, 2.30) -- (11.02, 2.30);
+  \node[font=\tiny\color{MutedRust}, fill=SlateTint, inner sep=1pt] at (10.09, 2.58) {asymmetric gap};
+
+  \draw[NavyDark, line width=1.4pt] (1.574, 1.95) -- (1.574, 3.30);
+  \fill[NavyDark] (1.574, 1.95) circle (2.6pt);
+  \node[anchor=south, align=center, font=\scriptsize\bfseries\color{NavyDark}] at (1.85, 3.35) {$D_4$ Lattice\\[-1pt]{\normalfont\tiny $\pi^2/16 \approx 0.616850$}};
+
+  \draw[MutedRust, line width=1.1pt, dashed] (9.113, 1.95) -- (9.113, 3.45);
+  \fill[MutedRust] (9.113, 1.95) circle (2.4pt);
+  \node[anchor=south, align=center, font=\scriptsize\color{MutedRust}] at (8.45, 3.49) {CdLS (2022)\\[-1pt]{\tiny $0.63611$ (numerical)}};
+
+  \draw[SlateMid, line width=1.0pt] (11.065, 1.95) -- (11.065, 3.00);
+  \fill[SlateMid] (11.065, 1.95) circle (2.2pt);
+  \node[anchor=south, align=center, font=\tiny\color{SlateDark}] at (10.58, 3.02) {1-int.\ sat.\\$0.641097$};
+
+  \draw[NavyDark, line width=1.6pt] (11.790, 1.95) -- (11.790, 3.72);
+  \fill[NavyDark] (11.790, 1.95) circle (2.9pt);
+  \node[anchor=south, align=center, font=\scriptsize\bfseries\color{NavyDark}] at (11.88, 3.75) {Theorem~\ref{thm:delta4_3pt}\\[-1pt]{\normalfont\tiny $\mathbf{\le 0.642951}$ ($\pi^2$-free)}};
+
+  \draw[SlateText, line width=1.0pt] (13.043, 1.95) -- (13.043, 3.00);
+  \fill[SlateText] (13.043, 1.95) circle (2.1pt);
+  \node[anchor=south, align=center, font=\tiny\color{SlateText}] at (12.92, 3.02) {Coupled 3-pt\\$0.646150$};
+
+  \draw[NavyMid, line width=1.3pt] (13.652, 1.95) -- (13.652, 3.40);
+  \fill[NavyMid] (13.652, 1.95) circle (2.5pt);
+  \node[anchor=south, align=center, font=\scriptsize\color{NavyMid}] at (14.12, 3.42) {2-Pt CE Limit\\[-1pt]{\tiny $0.647705$}};
+
+  \node[draw=NavyBorder, fill=SlateTint, rounded corners=1.5pt, text width=14.4cm, align=left, inner sep=3.2pt, font=\scriptsize\color{NavyDark}] at (7.65, 0.50) {The $\pi^2$-free decoupled three-point proof ($\Delta_4 \le 0.642951$, $50$ Bareiss blocks) lies $> 3.05\times$ deeper below the two-point Cohn--Elkies limit than the coupled three-point rational baseline $0.646150$; reaching $0.63611$ requires asymmetric decay $e^{-\alpha(u+v)}$ or multi-shell Putinar blocks.};
+\end{tikzpicture}
+\caption{Exact rational and numerical three-point sphere packing bounds in $\RR^4$ relative to the $D_4$ lattice ($\pi^2/16$) and the infinite-degree two-point Cohn--Elkies limit ($0.647705$).}
+\label{fig:delta4_scale}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: EXACT RATIONAL KISSING BOUNDS & HYBRID SURVEY (n = 3..23)
+% ============================================================================
+\section{Exact Rational Kissing Bounds (\texorpdfstring{$n = 3\dots 12$}{n = 3...12}) and Hybrid Survey (\texorpdfstring{$n = 5\dots 23$}{n = 5...23})}
+\label{sec:kissing_sdp}
+
+Specializing the Newton-polytope $\Sym_3$-isotypic architecture of Section~\ref{sec:bv_theory} and the exact verification pipeline of Section~\ref{sec:verification_lifting} to the kissing cutoff $t_0 = 1/2$ yields exact rational upper bounds across nine dimensions $n \in \{3, 4, 5, 6, 7, 9, 10, 11, 12\}$, complemented by a systematic double-precision hybrid Musin--Delsarte survey across all eighteen open dimensions $5 \le n \le 23$.
+
+\subsection{Proof of Theorem~\ref{thm:kissing_exact}}
+\label{subsec:proof_kissing}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kissing_exact}]
+For each dimension $n \in \{3, 4, 5, 6, 7, 9, 10, 11, 12\}$ and relaxation degree $d \in \{8, 12, 14\}$ listed in Table~\ref{tab:kissing_exact_master}, we construct rational nonnegative scalars $a_0, \dots, a_{2d} \in \QQ_{\ge 0}$, rational symmetric harmonic matrices $F_0, \dots, F_d$, two rational Luk\'acs univariate blocks $Q_{1\mathrm{D},0}, Q_{1\mathrm{D},1}$, and $15$ rational $\Sym_3$-isotypic Putinar blocks ($d + 18$ symmetric blocks in total).
+By Lemma~\ref{lem:domain_redundancy}, the five generators~\eqref{eq:putinar_gens} at $t_0 = 1/2$ are nonnegative throughout $\Delta(1/2)$, and by Proposition~\ref{prop:newton_polytope} and Lemma~\ref{lem:s3_radical_free}, the trivariate sum-of-squares expansion lies strictly inside the $\Sym_3$-invariant Newton-polytope subspace indexed by $\cN_d$.
+For every row of Table~\ref{tab:kissing_exact_master}:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.9em, itemsep=1.5pt]
+  \item every scalar $a_k$ ($0 \le k \le 2d$) satisfies $a_k \ge 0$ in $\QQ$;
+  \item every one of the $d + 18$ rational symmetric blocks passes fraction-free integer Bareiss $LDL^\top$ elimination (Lemma~\ref{lem:bareiss}) with strictly positive leading principal minors (the global minimum diagonal pivot across all blocks is recorded in the penultimate column of Table~\ref{tab:kissing_exact_master}); and
+  \item the polynomial identities~\eqref{eq:bv_1d} (expanded via~\eqref{eq:lukacs_1d}) and~\eqref{eq:bv_3d} (expanded via~\eqref{eq:putinar_gens} and~\eqref{eq:std_block}) hold identically in $\QQ[u]$ and $\QQ[u, v, t]$ with zero monomial residual.
+\end{enumerate}
+Invoking the Bachoc--Vallentin bound~\eqref{eq:bv_bound}~\cite[Theorem~4.1]{BachocVallentin2008} and taking the integer floor of the exact rational objective $1 + \sum_{k=0}^{2d} a_k + \langle J_{d+1}, F_0\rangle$ yields the claimed integer upper bounds:
+\begin{itemize}[leftmargin=1.6em, itemsep=1.5pt]
+  \item at $d = 8$ ($26$ blocks, max block $14\times 14$), exact rational proofs recover the sharp values $K(3) \le \lfloor 12.94999702\rfloor = 12$ and $K(4) \le \lfloor 24.94999913\rfloor = 24$;
+  \item at $d = 12$ ($30$ blocks, $M_3(12) = 252$), exact rational proofs establish $K(6) \le 78$ ($78.98$ at $d = 12$), $K(7) \le 135$, $K(9) \le 366$, $K(10) \le 566$, $K(11) \le 890$, and---via $200$-bit Dixon--Bareiss refinement---$K(12) \le 1375$ ($1375.949981$, improving by $41$ spheres over two-point Delsarte linear programming $1416$, while looser than the published degree-$20$ floating-point bound $1355$ of~\cite{LeijenhorstDeLaat2024});
+  \item at $d = 14$ ($32$ blocks, $M_3(14) = 372$), $200$-bit Dixon--Bareiss proofs sharpen the exact rational bounds to $K(5) \le 45$ ($45.099998$, within $0.05$ of the degree-$14$ numerical estimate $45.049$) and $K(6) \le 78$ ($78.549989$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational three-point Bachoc--Vallentin kissing number proofs ($t_0 = 1/2$) with zero polynomial residual in $\QQ[u]$ and $\QQ[u, v, t]$ and strictly positive Bareiss $LDL^\top$ pivots across all $d + 18$ blocks. Published floating-point three- and four-point benchmarks follow~\cite{MittelmannVallentin2010,MachadoOliveira2018,LeijenhorstDeLaat2024,Tomar2026}. $^*$At $n = 12$, the classical Leech--Sloane lower bound is $840$~\cite{ConwaySloane1999}; $841$ is reported in~\cite{Takhanov2026} (unconfirmed here).}
+\label{tab:kissing_exact_master}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}C{0.60cm}R{0.80cm}R{0.95cm}C{0.70cm}C{1.00cm}R{2.05cm}C{1.25cm}R{1.80cm}L{4.85cm}@{}}
+\toprule
+$n$ & LB & $2$-pt LP & Deg $d$ & Blocks (PD) & Exact $\QQ$ UB & Proved Int. & Min Pivot & Benchmark Context \\
+\midrule
+\rowcolor{NavyTint}
+$3$  & $12$  & $13$   & $8$  & $26$ & $12.94999702$   & $\mathbf{\le 12}$   & $1.506\times 10^{-4}$ & Exact ($K(3) = 12$) \\
+\rowcolor{NavyTint}
+$4$  & $24$  & $25$   & $8$  & $26$ & $24.94999913$   & $\mathbf{\le 24}$   & $4.881\times 10^{-5}$ & Exact ($K(4) = 24$) \\
+$5$  & $40$  & $46$   & $14$ & $32$ & $45.099998$     & $\mathbf{\le 45}$   & $3.500\times 10^{-7}$ & $200$-bit; float 3-pt/4-pt: $44$/$43$ \\
+$6$  & $72$  & $82$   & $14$ & $32$ & $78.549989$     & $\mathbf{\le 78}$   & $2.868\times 10^{-7}$ & $200$-bit ($d=12$: $78.98$); 4-pt: $76$ \\
+$7$  & $126$ & $140$  & $12$ & $30$ & $135.980028$    & $\mathbf{\le 135}$  & $1.634\times 10^{-6}$ & $d=10$ $200$-bit: $136$; float 3-pt: $134$ \\
+$9$  & $306$ & $380$  & $12$ & $30$ & $366.979986$    & $\mathbf{\le 366}$  & $2.418\times 10^{-7}$ & $-14$ vs.\ LP; float: $363$ \\
+$10$ & $510$ & $595$  & $12$ & $30$ & $566.949964$    & $\mathbf{\le 566}$  & $3.658\times 10^{-7}$ & $-29$ vs.\ LP; float: $552$ \\
+$11$ & $604$ & $915$  & $12$ & $30$ & $890.949982$    & $\mathbf{\le 890}$  & $2.260\times 10^{-7}$ & $-25$ vs.\ LP; float: $867$ \\
+$12$ & $840^*$ & $1416$ & $12$ & $30$ & $1375.949981$ & $\mathbf{\le 1375}$ & $1.474\times 10^{-8}$ & $200$-bit ($-41$ vs.\ LP; float: $1355$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Real Validity and Tarski--Seidenberg Transfer]
+\label{rem:tarski_transfer}
+While the univariate and trivariate sum-of-squares identities, Lemma~\ref{lem:domain_redundancy}, Lemma~\ref{lem:s3_radical_free}, and the integer Bareiss $LDL^\top$ factorizations hold over every linearly ordered field, the positive semidefiniteness of $\sum_{x, y, z \in C} S_k^n(\langle x, y\rangle,\allowbreak \langle x, z\rangle,\allowbreak \langle y, z\rangle)$ rests on classical real spherical harmonic analysis~\cite{BachocVallentin2008}.
+Hence Table~\ref{tab:kissing_exact_master} directly proves the bounds over $\RR$; for fixed dimension $n$ and code size $m$, transfer of the first-order statement ``no $m$-point kissing configuration exists on $\Ssp^{n-1}$'' to arbitrary real closed fields (and ordered subfields) follows classically from Tarski--Seidenberg completeness.
+\end{remark}
+
+\subsection{Hybrid Musin--Delsarte Antipodal-Cap Survey Across \texorpdfstring{$5 \le n \le 23$}{5 <= n <= 23}}
+\label{subsec:hybrid_musin}
+
+To probe the remaining open dimensions $5 \le n \le 23$ at moderate degree, one can augment the Bachoc--Vallentin relaxation with Musin-style antipodal-cap cardinality constraints~\cite{Musin2008}.
+For any point $x$ in a kissing configuration $C \subset \Ssp^{n-1}$ and any threshold $\tau \in (0, 1)$, define the antipodal cap $S_\tau(x) := \{y \in C : \langle x, y\rangle < -\tau\}$.
+
+\begin{lemma}[Algebraic Antipodal-Cap Cardinality Bounds]
+\label{lem:antipodal_cap}
+Let $C \subset \Ssp^{n-1}$ be a finite kissing configuration ($\langle y, z\rangle \le 1/2$ for all distinct $y, z \in C$) over any linearly ordered field, and fix $x \in C$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.9em, itemsep=1.5pt]
+  \item For every integer $k \ge 1$, if $\tau > 0$ satisfies $\tau^2 \ge \frac{k + 2}{2k + 2}$, then $|S_\tau(x)| \le k$.
+  \item If $\tau > 0$ satisfies $\tau^2 \ge \frac{1}{2}$, then $|S_\tau(x)| \le n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), let $m = |S_\tau(x)| \ge 1$ and set $w := \sum_{y \in S_\tau(x)} y$.
+Since $\langle x, y\rangle < -\tau$ for every $y \in S_\tau(x)$, we have $-\langle x, w\rangle > m\tau > 0$, so Cauchy--Schwarz ($\langle x, w\rangle^2 \le \|x\|^2 \|w\|^2 = \|w\|^2$) gives $\|w\|^2 > m^2 \tau^2$.
+On the other hand, expanding $\|w\|^2$ using $\|y\|^2 = 1$ and $\langle y, z\rangle \le 1/2$ ($y \neq z$) gives
+\[
+  \|w\|^2 \;=\; \sum_{y \in S_\tau(x)} \|y\|^2 + \sum_{\substack{y, z \in S_\tau(x) \\ y \neq z}} \langle y, z\rangle
+  \;\le\; m + \frac{m(m - 1)}{2} \;=\; \frac{m(m + 1)}{2}.
+\]
+Thus $m^2 \tau^2 < m(m + 1)/2$, i.e., $\tau^2 < (m + 1)/(2m)$.
+If $m \ge k + 1$, then $(m + 1)/(2m) \le (k + 2)/(2k + 2) \le \tau^2$, a contradiction; hence $m \le k$.
+
+For~(b), project each $y \in S_\tau(x)$ orthogonally to $x$ by setting $y_\perp := y - \langle x, y\rangle x \in x^\perp$, where $\dim(x^\perp) = n - 1$.
+For distinct $y, z \in S_\tau(x)$, we have $\langle x, y\rangle < -\tau$ and $\langle x, z\rangle < -\tau$, so $\langle x, y\rangle \langle x, z\rangle > \tau^2 \ge 1/2 \ge \langle y, z\rangle$ and hence
+\[
+  \langle y_\perp, z_\perp\rangle \;=\; \langle y, z\rangle - \langle x, y\rangle\langle x, z\rangle \;<\; 0.
+\]
+We claim by induction on $r \ge 0$ that any set of vectors $v_1, \dots, v_m$ in an $r$-dimensional Euclidean space (over any ordered field) with $\langle v_i, v_j\rangle < 0$ for all $i \neq j$ has size $m \le r + 1$.
+For $r = 0$, $v_i = 0$ forces $m \le 1$.
+For $r \ge 1$, if $m \ge 2$ then $\langle v_1, v_2\rangle < 0$ implies $v_1 \neq 0$ and $\langle v_1, v_1\rangle > 0$.
+The projections $w_i := v_i - \frac{\langle v_i, v_1\rangle}{\langle v_1, v_1\rangle} v_1 \in v_1^\perp$ ($2 \le i \le m$) lie in an $(r - 1)$-dimensional subspace and satisfy
+\[
+  \langle w_i, w_j\rangle \;=\; \langle v_i, v_j\rangle - \frac{\langle v_i, v_1\rangle \langle v_j, v_1\rangle}{\langle v_1, v_1\rangle} \;<\; 0 \qquad (2 \le i < j \le m),
+\]
+so induction yields $m - 1 \le r$, i.e., $m \le r + 1$.
+Applying this Rankin obtuse-angle bound with $r = n - 1$ gives $|S_\tau(x)| \le n$.
+\end{proof}
+
+In the dual three-point relaxation, imposing a cap bound $|S_{\tau_r}(x)| \le c_r$ allows relaxing the univariate nonnegativity condition~\eqref{eq:bv_1d} on $[-1, -\tau_r]$ by $+\lambda_r \ge 0$ at an objective penalty $+c_r \lambda_r$.
+Table~\ref{tab:open_dimensions_sdp} reports a systematic double-precision computational survey comparing pure three-point SDP against this hybrid Musin--Delsarte relaxation at $d = 8$ (and selected $d = 9$ runs) across all eighteen open dimensions $5 \le n \le 23$.
+At $d = 8$, the antipodal-cap relaxation yields strict gains in $n = 11$ ($+0.0717$), $n = 12$ ($+0.0096$), $n = 16$ ($+0.7106$), and $n = 17$ ($+1.8151$), while reducing dual equality residuals by $100\times$--$400\times$ across $18 \le n \le 23$ (where the slightly larger double-precision decimals reflect tighter dual feasibility rather than a genuine weakening).
+
+\begin{table}[htbp]
+\centering
+\caption{Systematic double-precision three-point and hybrid Musin--Delsarte SDP computational survey across all $18$ open dimensions $5 \le n \le 23$ at $d = 8$ and $d = 9$, compared against degree-$20$ $256$-bit floating-point bounds of Leijenhorst--de~Laat~\cite{LeijenhorstDeLaat2024} (L\&dL) and standing December~2026 integer bounds. $^*$For $n \ge 15$, the hybrid relaxation achieves $100\times$--$400\times$ tighter dual residuals ($7\times 10^{-8}$--$7\times 10^{-7}$), so the slightly higher decimal reflects stricter feasibility.}
+\label{tab:open_dimensions_sdp}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}R{0.55cm}R{1.90cm}R{1.95cm}R{1.55cm}R{1.75cm}R{1.75cm}R{1.50cm}R{1.55cm}@{}}
+\toprule
+$n$ & Pure 3-pt ($d=8$) & Hybrid ($d=8$) & Hybrid Gain & Pure 3-pt ($d=9$) & L\&dL ($d=20$) & Dec 2026 UB & Gap ($d=8$) \\
+\midrule
+$5$  & $45.5142$ & $45.5142$ & $-0.0000$ & $45.3121$ & $44.9703$ & $43$ & $+2.51$ \\
+$6$  & $79.7849$ & $79.7845$ & $+0.0004$ & \text{--} & $78.1436$ & $76$ & $+3.78$ \\
+$7$  & $136.8333$ & $136.8329$ & $+0.0004$ & \text{--} & $134.1071$ & $132$ & $+4.83$ \\
+$9$  & $372.8308$ & $372.8308$ & $-0.0000$ & $369.1100$ & $363.3457$ & $363$ & $+9.83$ \\
+$10$ & $592.9847$ & $592.9841$ & $+0.0007$ & \text{--} & $553.0553$ & $552$ & $+40.98$ \\
+\rowcolor{NavyTint}
+$11$ & $915.3890$ & $\mathbf{915.3173}$ & $\mathbf{+0.0717}$ & \text{--} & $868.0107$ & $867$ & $+48.32$ \\
+\rowcolor{NavyTint}
+$12$ & $1{,}416.0889$ & $\mathbf{1{,}416.0793}$ & $\mathbf{+0.0096}$ & $1{,}415.8810$ & $1{,}355.2976$ & $1{,}355$ & $+61.08$ \\
+$13$ & $2{,}233.6293$ & $2{,}233.6282$ & $+0.0011$ & \text{--} & $2{,}064.0029$ & $2{,}063$ & $+170.63$ \\
+$14$ & $3{,}492.2113$ & $3{,}492.2106$ & $+0.0007$ & \text{--} & $3{,}174.1890$ & $3{,}173$ & $+319.21$ \\
+$15$ & $5{,}430.9877$ & $5{,}431.0167$ & $-0.0289^*$ & \text{--} & $4{,}853.7561$ & $4{,}853$ & $+577.99$ \\
+\rowcolor{NavyTint}
+$16$ & $8{,}313.7805$ & $\mathbf{8{,}313.0698}$ & $\mathbf{+0.7106}$ & \text{--} & $7{,}320.1068$ & $7{,}319$ & $+994.07$ \\
+\rowcolor{NavyTint}
+$17$ & $12{,}218.6691$ & $\mathbf{12{,}216.8540}$ & $\mathbf{+1.8151}$ & \text{--} & $10{,}978.622$ & $10{,}974$ & $+1{,}242.85$ \\
+$18$ & $17{,}876.4326$ & $17{,}876.8339$ & $-0.4014^*$ & $17{,}876.8532$ & $16{,}406.358$ & $16{,}406$ & $+1{,}470.43$ \\
+$19$ & $25{,}900.2429$ & $25{,}900.7548$ & $-0.5119^*$ & \text{--} & $24{,}417.472$ & $24{,}417$ & $+1{,}483.24$ \\
+$20$ & $37{,}970.1894$ & $37{,}973.8912$ & $-3.7018^*$ & \text{--} & $36{,}195.348$ & $36{,}195$ & $+1{,}775.19$ \\
+$21$ & $56{,}825.9420$ & $56{,}851.1710$ & $-25.229^*$ & $56{,}841.3706$ & $53{,}524.085$ & $53{,}524$ & $+3{,}301.94$ \\
+$22$ & $86{,}521.7061$ & $86{,}536.0750$ & $-14.369^*$ & \text{--} & $80{,}810.158$ & $80{,}810$ & $+5{,}711.71$ \\
+$23$ & $127{,}950.9105$ & $128{,}095.0695$ & $-144.16^*$ & \text{--} & $122{,}351.67$ & $122{,}351$ & $+5{,}599.91$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:open_dimensions_sdp} also clarifies where future improvements must come from: sharpening $n \in \{5, 6, 7\}$ beyond degree-$14$ three-point SDP requires four-point semidefinite hierarchies~\cite{Tomar2026}, whereas improving integer bounds in $n \ge 12$ requires $256$-bit solvers at degree $d \ge 21$~\cite{LeijenhorstDeLaat2024}.
+In particular, the five tightest fractional margins remaining in the degree-$20$ literature~\cite{LeijenhorstDeLaat2024} occur at $n = 21$ (margin $0.085$ above $53{,}524$, dropping at rate $-43.5/\text{deg}$), $n = 22$ ($0.158$ above $80{,}810$, rate $-49.9/\text{deg}$), $n = 12$ ($0.298$ above $1{,}355$, rate $-0.18/\text{deg}$), $n = 20$ ($0.348$ above $36{,}195$, rate $-23.5/\text{deg}$), and $n = 18$ ($0.358$ above $16{,}406$, rate $-11.9/\text{deg}$).
+Figure~\ref{fig:sdp_compression_gains} summarizes the exact rational gains over two-point Delsarte linear programming for both kissing numbers ($d = 12$) and the open spherical codes of Section~\ref{sec:codes_tammes} ($d = 10$).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1.0cm, >=Stealth]
+  % Panel A: Exact d=12 Kissing Gains over 2-pt LP
+  \begin{scope}[shift={(0,0)}]
+    \draw[SlateRule, line width=0.5pt] (0,0) rectangle (7.45, 5.75);
+    \node[anchor=north west, font=\small\bfseries\color{NavyDark}] at (0.20, 5.58) {(a) Exact $d=12$ Kissing Gains vs.\ $2$-Pt LP};
+
+    \fill[NavyDark!85!white] (0.95, 4.76) rectangle (1.22, 4.96);
+    \node[anchor=west, font=\scriptsize\color{NavyDark}] at (1.28, 4.86) {$d=12$ exact gain};
+    \fill[SlateMid!55!white] (4.10, 4.76) rectangle (4.37, 4.96);
+    \node[anchor=west, font=\scriptsize\color{SlateDark}] at (4.43, 4.86) {Prior $d \le 10$ gain};
+
+    \draw[SlateText, line width=0.6pt] (0.95, 0.85) -- (7.05, 0.85);
+    \draw[SlateText, line width=0.6pt] (0.95, 0.85) -- (0.95, 4.42);
+    \foreach \val/\lbl in {0/0, 10/10, 20/20, 30/30, 40/40} {
+      \pgfmathsetmacro{\yy}{0.85 + \val*0.080}
+      \draw[SlateRule, dashed, line width=0.35pt] (0.95, \yy) -- (7.00, \yy);
+      \node[anchor=east, font=\scriptsize\color{SlateText}] at (0.87, \yy) {\lbl};
+    }
+    \node[rotate=90, font=\scriptsize\color{SlateText}] at (0.30, 2.50) {Spheres eliminated ($\Delta K$)};
+
+    \foreach \idx/\dimn/\gain/\prior in {0/6/4/3, 1/7/5/3, 2/9/14/7, 3/10/29/0, 4/11/25/0, 5/12/41/0} {
+      \pgfmathsetmacro{\xx}{1.32 + \idx*0.95}
+      \pgfmathsetmacro{\hh}{0.85 + \gain*0.080}
+      \pgfmathsetmacro{\hp}{0.85 + \prior*0.080}
+      \fill[NavyDark!85!white] (\xx, 0.85) rectangle (\xx+0.54, \hh);
+      \draw[NavyDark, line width=0.5pt] (\xx, 0.85) rectangle (\xx+0.54, \hh);
+      \ifnum\prior>0
+        \fill[SlateMid!55!white] (\xx, 0.85) rectangle (\xx+0.54, \hp);
+        \draw[SlateDark, line width=0.45pt] (\xx, \hp) -- (\xx+0.54, \hp);
+      \fi
+      \node[anchor=south, font=\scriptsize\bfseries\color{NavyDark}] at (\xx+0.27, \hh+0.05) {+\gain};
+      \node[anchor=north, font=\scriptsize\color{SlateText}] at (\xx+0.27, 0.76) {$n=\dimn$};
+    }
+  \end{scope}
+
+  % Panel B: Exact d=10 Open Spherical Code Gains (t0=1/4, 1/3)
+  \begin{scope}[shift={(7.85,0)}]
+    \draw[SlateRule, line width=0.5pt] (0,0) rectangle (7.45, 5.75);
+    \node[anchor=north west, font=\small\bfseries\color{NavyDark}] at (0.20, 5.58) {(b) Exact $d=10$ Code Gains ($t_0 = \tfrac{1}{4}, \tfrac{1}{3}$)};
+
+    \fill[NavyMid!85!white] (0.95, 4.76) rectangle (1.22, 4.96);
+    \node[anchor=west, font=\scriptsize\color{NavyDark}] at (1.28, 4.86) {$t_0 = 1/4$};
+    \fill[SlateMid!55!white] (3.45, 4.76) rectangle (3.72, 4.96);
+    \node[anchor=west, font=\scriptsize\color{SlateDark}] at (3.78, 4.86) {$t_0 = 1/3$};
+
+    \draw[SlateText, line width=0.6pt] (0.95, 0.85) -- (7.05, 0.85);
+    \draw[SlateText, line width=0.6pt] (0.95, 0.85) -- (0.95, 4.42);
+    \foreach \val/\lbl in {0/0, 4/4, 8/8, 12/12} {
+      \pgfmathsetmacro{\yy}{0.85 + \val*0.265}
+      \draw[SlateRule, dashed, line width=0.35pt] (0.95, \yy) -- (7.00, \yy);
+      \node[anchor=east, font=\scriptsize\color{SlateText}] at (0.87, \yy) {\lbl};
+    }
+    \node[rotate=90, font=\scriptsize\color{SlateText}] at (0.30, 2.50) {Codewords eliminated ($\Delta A$)};
+
+    \foreach \idx/\lbl/\gain/\col in {
+      0/{9,\tfrac{1}{4}}/4/NavyMid!85!white, 1/{10,\tfrac{1}{4}}/5/NavyMid!85!white,
+      2/{11,\tfrac{1}{4}}/7/NavyMid!85!white, 3/{12,\tfrac{1}{4}}/10/NavyMid!85!white,
+      4/{10,\tfrac{1}{3}}/10/SlateMid!55!white, 5/{11,\tfrac{1}{3}}/11/SlateMid!55!white,
+      6/{12,\tfrac{1}{3}}/7/SlateMid!55!white%
+    } {
+      \pgfmathsetmacro{\xx}{1.20 + \idx*0.82}
+      \pgfmathsetmacro{\hh}{0.85 + \gain*0.265}
+      \fill[\col] (\xx, 0.85) rectangle (\xx+0.52, \hh);
+      \draw[NavyDark, line width=0.45pt] (\xx, 0.85) rectangle (\xx+0.52, \hh);
+      \node[anchor=south, font=\scriptsize\bfseries\color{NavyDark}] at (\xx+0.26, \hh+0.05) {+\gain};
+      \node[anchor=north, font=\tiny\color{SlateText}] at (\xx+0.26, 0.76) {$(\lbl)$};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact rational three-point semidefinite gains over two-point Delsarte linear programming: (a)~degree-$12$ kissing gains across $n \in \{6, 7, 9, 10, 11, 12\}$ (reaching $+41$ at $n = 12$ via $K(12) \le 1375$); (b)~degree-$10$ spherical-code gains at $t_0 \in \{1/4, 1/3\}$ across $n \in \{9, 10, 11, 12\}$.}
+\label{fig:sdp_compression_gains}
+\end{figure}
+
+% ============================================================================
+% SECTION 6: EXACT OPTIMALITY A(4, 1/5) = 10, SPHERICAL CODES, TAMMES
+% ============================================================================
+\section{Exact Optimality \texorpdfstring{$A(4, 1/5) = 10$}{A(4, 1/5) = 10}, Open Spherical Codes, and Tammes Bounds}
+\label{sec:codes_tammes}
+
+Because Lemma~\ref{lem:domain_redundancy} holds for every rational cutoff $t_0 < 1$, the Newton-polytope $\Sym_3$-isotypic architecture extends without structural modification to general spherical codes $A(n, t_0)$ and the Tammes problem on $\Ssp^2$.
+In dimension $n = 4$, Bachoc and Vallentin~\cite{BachocVallentin2009} established $A(4, 1/6) = 10$ (attained uniquely by the $10$ edge midpoints of the regular $4$-simplex).
+Here we push the exact optimality threshold strictly upward from $t_0 = 1/6$ to $t_0 = 1/5$, and establish nineteen additional exact rational bounds across $n \in \{3, 5, \dots, 12\}$.
+
+\subsection{Proof of Theorem~\ref{thm:codes_tammes}}
+\label{subsec:proof_codes_tammes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codes_tammes}]
+\emph{Part~(1): Exact optimality $A(4, 1/5) = 10$.}
+For the lower bound, consider the $10$ edge midpoints of the regular $4$-simplex embedded in the $4$-dimensional rational hyperplane $H := \{x \in \QQ^5 : \sum_{r=1}^5 x_r = 0\}$:
+\begin{equation}
+\label{eq:4simplex_code}
+  v_{i,j} \;:=\; e_i + e_j - \frac{2}{5}\mathbf{1} \;\in\; H \qquad (1 \le i < j \le 5),
+\end{equation}
+where $e_1, \dots, e_5$ is the standard basis of $\QQ^5$ and $\mathbf{1} = (1, 1, 1, 1, 1)^\top$.
+Each vector $v_{i,j}$ has two coordinates equal to $3/5$ and three coordinates equal to $-2/5$, giving uniform squared norm
+\[
+  \|v_{i,j}\|^2 \;=\; 2\!\left(\frac{3}{5}\right)^2 + 3\!\left(-\frac{2}{5}\right)^2 \;=\; \frac{18 + 12}{25} \;=\; \frac{6}{5}.
+\]
+For distinct pairs $\{i, j\} \neq \{i', j'\}$, two cases arise:
+\begin{itemize}[leftmargin=1.6em, itemsep=1pt]
+  \item if $|\{i, j\} \cap \{i', j'\}| = 1$, then $\langle v_{i,j}, v_{i',j'}\rangle = \left(\frac{3}{5}\right)^2 + 2\left(\frac{3}{5}\right)\left(-\frac{2}{5}\right) + 2\left(-\frac{2}{5}\right)^2 = \frac{1}{5}$, so the normalized inner product is $\frac{1/5}{6/5} = \frac{1}{6}$;
+  \item if $\{i, j\} \cap \{i', j'\} = \emptyset$, then $\langle v_{i,j}, v_{i',j'}\rangle = 4\left(\frac{3}{5}\right)\left(-\frac{2}{5}\right) + \left(-\frac{2}{5}\right)^2 = -\frac{4}{5}$, so the normalized inner product is $\frac{-4/5}{6/5} = -\frac{2}{3}$.
+\end{itemize}
+Moreover, the four differences $v_{1,5} - v_{4,5} = e_1 - e_4$, $v_{2,5} - v_{4,5} = e_2 - e_4$, $v_{3,5} - v_{4,5} = e_3 - e_4$, and $v_{1,2} - v_{1,5} = e_2 - e_5$ span $H$, so the $10\times 10$ rational Gram matrix $G$ of $\{v_{i,j}\}$ has exact rank $4$ (and is isometric to a $10$-point spherical code on $\Ssp^3$ with normalized inner products in $\{-2/3, 1/6\} \subset [-1, 1/5]$).
+Hence $A(4, 1/5) \ge 10$.
+
+For the matching upper bound, at $(n, t_0) = (4, 1/5)$ the two-point Delsarte linear programming bound gives $11.3371$ (yielding only $A(4, 1/5) \le 11$).
+Constructing a $25$-block degree-$(6, 8)$ exact rational three-point dual witness (where $d = 6$ on the harmonic blocks and degree $8$ on the univariate constraint, with $25$ positive-definite rational blocks) satisfies $a_k \ge 0$, zero monomial residual in $\QQ[u]$ and $\QQ[u, v, t]$, and strictly positive integer Bareiss $LDL^\top$ pivots across all $25$ blocks (minimum pivot $1.02\times 10^{-5} > 0$).
+Evaluating~\eqref{eq:bv_bound} yields
+\[
+  A(4, 1/5) \;\le\; 10.923060 \;<\; 11,
+\]
+whence $A(4, 1/5) = 10$.
+Since $A(4, t_0)$ is non-decreasing in $t_0$ and $A(4, 1/6) \ge 10$, it follows that $A(4, t_0) = 10$ for every $t_0 \in [1/6, 1/5]$.
+
+\emph{Part~(2): Sixteen open spherical-code parameters.}
+For each of the sixteen rows with $n \in \{5, \dots, 12\}$ and $t_0 \in \{1/5, 1/4, 1/3\}$ in Table~\ref{tab:codes_all}, an exact rational dual tuple $(a_k, F_k)$ and its corresponding $25$, $26$, or $28$ positive-definite rational blocks satisfy $a_k \ge 0$, zero polynomial residual in $\QQ[u]$ and $\QQ[u, v, t]$, and strictly positive Bareiss $LDL^\top$ pivots (with minimum pivot ranging from $3.27\times 10^{-8}$ to $1.65\times 10^{-4}$).
+Taking integer floors in~\eqref{eq:bv_bound} yields every upper bound listed in Table~\ref{tab:codes_all}, matching two-point Delsarte linear programming at $(6, 1/5)$, $(8, 1/5)$, and $(5, 1/4)$ and strictly improving upon it on the remaining thirteen parameter pairs (by up to $10$ codewords at $(12, 1/4)$ and $(10, 1/3)$ and $11$ codewords at $(11, 1/3)$).
+
+\emph{Part~(3): Outward-rounded Tammes bounds on $\Ssp^2$.}
+On $\Ssp^2$, proving $A(3, t_0) \le N - 1$ implies that no $N$-point spherical code can achieve pairwise inner products $\le t_0$, i.e., the optimal Tammes minimum angular separation $\theta_N$ obeys $\theta_N < \arccos(t_0)$.
+At the three rational cutoffs $t_0 = 113/200$, $59/100$, and $613/1000$, the final three rows of Table~\ref{tab:codes_all} supply $26$-block degree-$(7, 8)$ exact rational witnesses with zero polynomial residual and strictly positive Bareiss pivots ($\ge 2.14\times 10^{-7}$), proving
+\begin{align*}
+  A(3, 113/200) &\;\le\; 14.987770 < 15, \qquad
+  A(3, 59/100) \;\le\; 15.989406 < 16, \\
+  A(3, 613/1000) &\;\le\; 16.985865 < 17,
+\end{align*}
+hence $A(3, 113/200) \le 14$, $A(3, 59/100) \le 15$, and $A(3, 613/1000) \le 16$.
+Evaluating the corresponding inverse cosines with outward rounding gives
+\begin{align*}
+  \arccos(113/200) &\;=\; 55.597708\ldots^\circ \;<\; 55.5978^\circ \;<\; 55.8340^\circ, \\
+  \arccos(59/100) &\;=\; 53.842991\ldots^\circ \;<\; 53.8430^\circ \;<\; 53.9124^\circ, \\
+  \arccos(613/1000) &\;=\; 52.193259\ldots^\circ \;<\; 52.1933^\circ \;<\; 52.1960^\circ,
+\end{align*}
+strictly improving upon Robinson's classical upper bounds~\cite{Robinson1961} in all three cases.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{All twenty exact rational three-point proofs for spherical codes $A(n, t_0)$ ($t_0 \in \{1/5, 1/4, 1/3\}$) and Tammes instances on $\Ssp^2$ ($N = 15, 16, 17$). Every entry has zero polynomial residual in $\QQ[u]$ and $\QQ[u, v, t]$ and strictly positive Bareiss $LDL^\top$ pivots across all blocks. Baseline column reports two-point Delsarte LP bounds (codes) and Robinson's classical bounds~\cite{Robinson1961} (Tammes).}
+\label{tab:codes_all}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}L{2.35cm}C{1.85cm}R{2.15cm}C{0.90cm}R{1.65cm}L{3.15cm}C{0.80cm}R{1.55cm}@{}}
+\toprule
+Target & $(n, t_0)$ & $2$-Pt LP / Rob. & Deg & Exact $\QQ$ UB & Proved Bound ($\RR$) & Blocks & Min Pivot \\
+\midrule
+\rowcolor{NavyTint}
+$A(4, 1/5)$ & $(4, 1/5)$ & $11.3371$ ($\le 11$) & $(6, 8)$ & $10.923060$ & $\mathbf{= 10}$ (exact; $4$-simplex) & $25$ & $1.02\times 10^{-5}$ \\
+$A(6, 1/5)$ & $(6, 1/5)$ & $21.474$ ($\le 21$) & $8$ & $21.949992$ & $\le 21$ (matches LP) & $26$ & $1.29\times 10^{-4}$ \\
+$A(8, 1/5)$ & $(8, 1/5)$ & $35.765$ ($\le 35$) & $8$ & $35.949999$ & $\le 35$ (matches LP) & $26$ & $1.11\times 10^{-5}$ \\
+$A(5, 1/4)$ & $(5, 1/4)$ & $18.695$ ($\le 18$) & $8$ & $18.950000$ & $\le 18$ (matches LP) & $26$ & $1.65\times 10^{-4}$ \\
+$A(7, 1/4)$ & $(7, 1/4)$ & $36.400$ ($\le 36$) & $(6, 8)$ & $35.913958$ & $\le 35$ ($-1$ vs.\ LP) & $25$ & $3.31\times 10^{-6}$ \\
+$A(8, 1/4)$ & $(8, 1/4)$ & $48.000$ ($\le 48$) & $(6, 8)$ & $46.808581$ & $\le 46$ ($-2$ vs.\ LP) & $25$ & $4.20\times 10^{-6}$ \\
+$A(9, 1/4)$ & $(9, 1/4)$ & $62.308$ ($\le 62$) & $10$ & $58.970039$ & $\mathbf{\le 58}$ ($-4$ vs.\ LP) & $28$ & $7.38\times 10^{-7}$ \\
+$A(10, 1/4)$ & $(10, 1/4)$ & $< 80$ ($\le 79$) & $10$ & $74.949992$ & $\mathbf{\le 74}$ ($-5$ vs.\ LP) & $28$ & $3.51\times 10^{-6}$ \\
+$A(11, 1/4)$ & $(11, 1/4)$ & $< 102$ ($\le 101$) & $10$ & $94.949990$ & $\mathbf{\le 94}$ ($-7$ vs.\ LP) & $28$ & $4.84\times 10^{-6}$ \\
+$A(12, 1/4)$ & $(12, 1/4)$ & $129.600$ ($\le 129$) & $10$ & $119.950075$ & $\mathbf{\le 119}$ ($-10$ vs.\ LP) & $28$ & $1.48\times 10^{-6}$ \\
+$A(5, 1/3)$ & $(5, 1/3)$ & $24.904$ ($\le 24$) & $(6, 8)$ & $23.860482$ & $\le 23$ ($-1$ vs.\ LP) & $25$ & $5.81\times 10^{-6}$ \\
+$A(6, 1/3)$ & $(6, 1/3)$ & $37.660$ ($\le 37$) & $(7, 8)$ & $35.825040$ & $\le 35$ ($-2$ vs.\ LP) & $26$ & $2.59\times 10^{-6}$ \\
+$A(8, 1/3)$ & $(8, 1/3)$ & $78.588$ ($\le 78$) & $(7, 8)$ & $74.935703$ & $\le 74$ ($-4$ vs.\ LP) & $26$ & $3.55\times 10^{-7}$ \\
+$A(9, 1/3)$ & $(9, 1/3)$ & $< 108$ ($\le 107$) & $(7, 8)$ & $99.964271$ & $\mathbf{\le 99}$ ($-8$ vs.\ LP) & $26$ & $3.27\times 10^{-8}$ \\
+$A(10, 1/3)$ & $(10, 1/3)$ & $< 146$ ($\le 145$) & $10$ & $135.949989$ & $\mathbf{\le 135}$ ($-10$ vs.\ LP) & $28$ & $1.50\times 10^{-6}$ \\
+$A(11, 1/3)$ & $(11, 1/3)$ & $194.857$ ($\le 194$) & $10$ & $183.950000$ & $\mathbf{\le 183}$ ($-11$ vs.\ LP) & $28$ & $8.59\times 10^{-7}$ \\
+$A(12, 1/3)$ & $(12, 1/3)$ & $257.538$ ($\le 257$) & $10$ & $250.949993$ & $\mathbf{\le 250}$ ($-7$ vs.\ LP) & $28$ & $9.18\times 10^{-7}$ \\
+\midrule
+Tammes $N=15$ & $(3, 113/200)$ & $55.8340^\circ$ & $(7, 8)$ & $14.987770$ & $\theta_{15} < 55.5978^\circ$ & $26$ & $1.20\times 10^{-6}$ \\
+Tammes $N=16$ & $(3, 59/100)$ & $53.9124^\circ$ & $(7, 8)$ & $15.989406$ & $\theta_{16} < 53.8430^\circ$ & $26$ & $7.71\times 10^{-7}$ \\
+Tammes $N=17$ & $(3, 613/1000)$ & $52.1960^\circ$ & $(7, 8)$ & $16.985865$ & $\theta_{17} < 52.1933^\circ$ & $26$ & $2.14\times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND REPRODUCIBILITY
+% ============================================================================
+\section{Open Problems and Reproducibility Remarks}
+\label{sec:open_problems}
+
+The exact rational bounds established in Sections~\ref{sec:delta4}--\ref{sec:codes_tammes} leave three concrete problems open at the boundary of current exact semidefinite verification:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2.5pt]
+  \item \emph{Closing the exact rational packing gap in $\RR^4$ from $0.642951$ to $0.63611$.}
+  As explained in Remark~\ref{rem:asymmetric_gap}, single-interval decoupled polynomial cutoffs saturate near $0.641097$ as $D_{\mathrm{sos}} \to 12$.
+  Obtaining an exact rational proof of $\Delta_4 < 0.63611$ (matching or improving upon~\cite{CohnDeLaatSalmon2022}) requires extending the M\"obius--Sturm and Bareiss pipeline to asymmetric Gaussian decay $e^{-\alpha(u+v)}$ or multi-shell Putinar decompositions spanning the $2u_0$ shell transition.
+  \item \emph{Higher-degree and four-point exact rational kissing bounds.}
+  Improving exact rational Dixon--Bareiss bounds past $K(5) \le 45$ and $K(6) \le 78$ requires lifting four-point semidefinite hierarchies~\cite{Tomar2026} into exact rational arithmetic.
+  In higher dimensions, converting the five tightest degree-$20$ floating-point margins ($n \in \{12, 18, 20, 21, 22\}$~\cite{LeijenhorstDeLaat2024}) into certified rational proofs---and pushing to degree $d \ge 21$ to eliminate an additional sphere---requires $256$-bit multi-precision interior-point solvers paired with Newton-polytope facial reduction.
+  \item \emph{Exact optimality thresholds for $10$-point spherical codes in $\RR^4$.}
+  Theorem~\ref{thm:codes_tammes}(1) establishes $A(4, t_0) = 10$ across $t_0 \in [1/6, 1/5]$.
+  Determining the maximal threshold $t_{\max}(4, 10) := \sup\{t_0 : A(4, t_0) = 10\}$ (necessarily bounded above by the maximum inner product of optimal $11$-point codes on $\Ssp^3$) via higher-degree exact rational three-point bounds remains open.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Computational reproducibility.}
+All exact rational polynomial identities, Bareiss $LDL^\top$ factorizations, and primitive integer Sturm verifications reported in Theorems~\ref{thm:delta4_3pt}--\ref{thm:codes_tammes} were executed in exact integer and rational arithmetic without floating-point operations during certification.
+The complete rational witness matrices and a standalone exact verifier are being packaged for archival release alongside the companion code repository.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\FloatBarrier
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1.1pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BachocVallentin2008}
+C.~Bachoc and F.~Vallentin,
+\emph{New upper bounds for kissing numbers from semidefinite programming},
+J.~Amer.\ Math.\ Soc.\ \textbf{21} (2008), no.~3, 909--924.
+
+\bibitem{BachocVallentin2009}
+C.~Bachoc and F.~Vallentin,
+\emph{Optimality and uniqueness of the $(4, 10, 1/6)$ spherical code},
+J.~Combin.\ Theory Ser.~A \textbf{116} (2009), no.~1, 195--204.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ \textbf{22} (1968), no.~103, 565--578.
+
+\bibitem{BasuPollackRoy2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy,
+\emph{Algorithms in Real Algebraic Geometry},
+2nd ed., Algorithms Comput.\ Math.\ \textbf{10}, Springer-Verlag, Berlin, 2006.
+
+\bibitem{CohnDeLaatSalmon2022}
+H.~Cohn, D.~de~Laat, and A.~Salmon,
+\emph{Three-point bounds for sphere packing},
+arXiv:2206.15373 (2022).
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies,
+\emph{New upper bounds on sphere packings~I},
+Ann.\ of Math.\ (2) \textbf{157} (2003), no.~2, 689--714.
+
+\bibitem{Collins1967}
+G.~E.~Collins,
+\emph{Subresultants and reduced polynomial remainder sequences},
+J.~ACM \textbf{14} (1967), no.~1, 128--142.
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups},
+3rd ed., Grundlehren der mathematischen Wissenschaften \textbf{290}, Springer-Verlag, New York, 1999.
+
+\bibitem{Delsarte1973}
+P.~Delsarte,
+\emph{An algebraic approach to the association schemes of coding theory},
+Philips Res.\ Repts.\ Suppl.\ \textbf{10} (1973), 1--97.
+
+\bibitem{DelsarteGoethalsSeidel1977}
+P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel,
+\emph{Spherical codes and designs},
+Geom.\ Dedicata \textbf{6} (1977), no.~3, 363--388.
+
+\bibitem{Dixon1982}
+J.~D.~Dixon,
+\emph{Exact solution of linear equations using $p$-adic expansions},
+Numer.\ Math.\ \textbf{40} (1982), no.~1, 137--141.
+
+\bibitem{LeijenhorstDeLaat2024}
+N.~Leijenhorst and D.~de~Laat,
+\emph{Solving clustered low-rank semidefinite programs},
+Math.\ Program.\ Comput.\ \textbf{16} (2024), 489--530.
+
+\bibitem{MachadoOliveira2018}
+F.~C.~Machado and F.~M.~de~Oliveira~Filho,
+\emph{Improving the semidefinite programming bound for the kissing number by exploiting polynomial symmetry},
+Experiment.\ Math.\ \textbf{27} (2018), no.~3, 362--369.
+
+\bibitem{MittelmannVallentin2010}
+H.~D.~Mittelmann and F.~Vallentin,
+\emph{High-accuracy semidefinite programming bounds for kissing numbers},
+Experiment.\ Math.\ \textbf{19} (2010), no.~2, 175--179.
+
+\bibitem{Musin2008}
+O.~R.~Musin,
+\emph{The kissing number in four dimensions},
+Ann.\ of Math.\ (2) \textbf{168} (2008), no.~1, 1--32.
+
+\bibitem{OdlyzkoSloane1979}
+A.~M.~Odlyzko and N.~J.~A.~Sloane,
+\emph{New bounds on the number of unit spheres that can touch a unit sphere in $n$ dimensions},
+J.~Combin.\ Theory Ser.~A \textbf{26} (1979), no.~2, 210--214.
+
+\bibitem{Ozaki2012}
+K.~Ozaki, T.~Ogita, S.~Oishi, and S.~M.~Rump,
+\emph{Error-free transformations of matrix multiplication by using fast routines of matrix multiplication and its applications},
+Numer.\ Algorithms \textbf{59} (2012), no.~1, 95--118.
+
+\bibitem{PeyrlParrilo2008}
+H.~Peyrl and P.~A.~Parrilo,
+\emph{Computing sum of squares decompositions with rational coefficients},
+Theoret.\ Comput.\ Sci.\ \textbf{409} (2008), no.~2, 269--281.
+
+\bibitem{Putinar93}
+M.~Putinar,
+\emph{Positive polynomials on compact semi-algebraic sets},
+Indiana Univ.\ Math.\ J.\ \textbf{42} (1993), no.~3, 969--984.
+
+\bibitem{Robinson1961}
+R.~M.~Robinson,
+\emph{Arrangement of $24$ points on a sphere},
+Math.\ Ann.\ \textbf{144} (1961), 17--48.
+
+\bibitem{Schoenberg1942}
+I.~J.~Schoenberg,
+\emph{Positive definite functions on spheres},
+Duke Math.\ J.\ \textbf{9} (1942), 96--108.
+
+\bibitem{SchutteVanDerWaerden1953}
+K.~Sch\"utte and B.~L.~van~der~Waerden,
+\emph{Das Problem der dreizehn Kugeln},
+Math.\ Ann.\ \textbf{125} (1953), 325--334.
+
+\bibitem{Sturm1835}
+J.~C.~F.~Sturm,
+\emph{M\'emoire sur la r\'esolution des \'equations num\'eriques},
+M\'em.\ Pr\'es.\ Divers Savants Acad.\ Roy.\ Sci.\ Inst.\ France \textbf{6} (1835), 271--318.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials},
+4th ed., Amer.\ Math.\ Soc.\ Colloq.\ Publ.\ \textbf{23}, Providence, RI, 1975.
+
+\bibitem{Takhanov2026}
+R.~Takhanov, Z.~Assylbekov, and S.~Yun,
+\emph{Structure of kissing arrangements in $\mathbb{R}^{12}$ and a place for the $841^{\mathrm{st}}$ sphere},
+preprint, arXiv:2606.18984 (2026).
+
+\bibitem{Tomar2026}
+R.~Tomar,
+\emph{Exact rational four-point semidefinite bounds for kissing numbers in dimensions $5$, $6$, and $7$},
+Zenodo (2026), \nolinkurl{https://doi.org/10.5281/zenodo.23638108}.
+
+\end{thebibliography}
+
+\end{document}

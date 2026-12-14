@@ -1,0 +1,1536 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[top=0.68in,bottom=0.69in,left=0.68in,right=0.68in,headheight=13pt]{geometry}
+\linespread{0.965}
+\usepackage{booktabs,array,colortbl}
+\usepackage[font=small,labelfont={bf,color=NavyDark},skip=5pt]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+% Restrained monochrome/navy/slate academic palette
+\definecolor{NavyDark}{RGB}{20,42,76}
+\definecolor{NavyMid}{RGB}{44,76,120}
+\definecolor{NavyBorder}{RGB}{172,188,210}
+\definecolor{NavyTint}{RGB}{240,244,250}
+\definecolor{NavyTintSoft}{RGB}{247,249,252}
+\definecolor{NavyTintDeep}{RGB}{228,236,246}
+\definecolor{SlateText}{RGB}{72,82,96}
+\definecolor{SlateRule}{RGB}{196,204,214}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyDark,
+  citecolor=NavyMid,
+  urlcolor=NavyDark,
+  pdftitle={Division-Free Determinant Identities for Ihara-Bass, Tutte, Multigraph Kirchhoff, and Graph Jacobians},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Ihara-Bass determinant identity, Tutte directed matrix-tree theorem, Cayley formula, Desnanot-Jacobi condensation, Sylvester inertia over Z, multigraph Kirchhoff theorem, Hermite normal form, Dhar burning algorithm, graph Jacobians}
+}
+
+% Understated AMS-style page headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateText}\textsc{D.~Vost\v{r}\'ak}}
+\fancyhead[R]{\footnotesize\color{SlateText}\emph{Division-Free Graph Determinant Identities and Jacobians}}
+\fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Clean AMS-style section formatting
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{NavyDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1ex plus 0.25ex minus 0.15ex}{0.45ex plus 0.15ex}
+\titlespacing*{\subsection}{0pt}{0.85ex plus 0.2ex minus 0.1ex}{0.3ex plus 0.1ex}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\floatsep}{7pt plus 2pt minus 2pt}%
+  \setlength{\textfloatsep}{9pt plus 2pt minus 2pt}%
+  \setlength{\intextsep}{8pt plus 2pt minus 2pt}%
+}
+
+% Standard AMS theorem environments (compact journal spacing)
+\newtheoremstyle{amsplaincompact}{5pt plus 2pt minus 1pt}{5pt plus 2pt minus 1pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\newtheoremstyle{amsdefcompact}{5pt plus 2pt minus 1pt}{5pt plus 2pt minus 1pt}{\normalfont}{}{\bfseries}{.}{0.5em}{}
+\newtheoremstyle{amsremcompact}{4pt plus 1.5pt minus 1pt}{4pt plus 1.5pt minus 1pt}{\normalfont}{}{\itshape}{.}{0.5em}{}
+
+\theoremstyle{amsplaincompact}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{amsdefcompact}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\theoremstyle{amsremcompact}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% Table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Arb}{\operatorname{Arb}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Chio}{\operatorname{Chio}}
+\newcommand{\outdeg}{\operatorname{outdeg}}
+\newcommand{\ind}[1]{\mathbf{1}[#1]}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\IB}{\mathrm{IB}}
+
+\setlist[enumerate]{itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlist[itemize]{itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+\begin{center}
+  {\Large\bfseries\color{NavyDark} Division-Free Determinant Identities for Ihara--Bass, Tutte,\\[3pt]
+  Multigraph Kirchhoff, and Graph Jacobians\par}
+  \vspace{10pt}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{2pt}
+  {\small\color{SlateText} Independent Researcher, Prague \quad\textperiodcentered\quad December 2026\par}
+\end{center}
+
+\vspace{4pt}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+Four foundational determinant theorems of algebraic graph theory convert global walk counts, spanning trees, and chip-firing equivalence classes into compact vertex-level determinants: Bass's determinant identity for the Ihara zeta function of a finite graph (1992), Tutte's directed matrix--tree theorem (1948), Kirchhoff's matrix--tree theorem for general multigraphs (1847), and the sandpile--Jacobian order identity $|\Jac(G)| = \tau(G)$ (Dhar 1990; Biggs 1999; Baker--Norine 2007). Conventional proofs invert $1 - t^2$ in $\Q(t)$, invoke real eigenvalues and orthogonal diagonalization, rely on Cauchy--Binet or exterior algebras for directed arborescences, or appeal to non-constructive quotient-group cardinalities. We give a self-contained, division-free development of all four theorems strictly over $\Z$, without symmetric-group libraries, rational denominators, real spectra, or the axiom of choice. Built on two lightweight cofactor determinant constructions, the paper proves: the cleared general Ihara--Bass identity $\det_{2m}(I_{2m} - tB)(1 - t^2)^n = (1 - t^2)^m \det_n(I_n - tA + t^2(D - I_n))$ via scaled Weinstein--Aronszajn and paired edge reversal, alongside Chebyshev walk recurrences and four sharpness counterexamples; Tutte's directed theorem without Cauchy--Binet via functional-space expansion, pigeonhole cycle telescoping, and path compression, yielding Cayley's $n^{n-2}$ and unimodular Smith factors for $L_{\mathrm{red}}(K_n)$; all-size Desnanot--Jacobi condensation, constructive $\Z$-Sylvester inertia, the sharp Pearson inequality $M_3^2 + M_2^3 \le M_2 M_4$, and one-matrix Laplacian inertia $n_-(L) = 0$; general multigraph Kirchhoff via all-size Cauchy--Binet and total unimodularity; and all-dimension Hermite reduction with mixed-radix lattice index coupled with Dhar's burning algorithm to prove $|\Jac(G)| = |\det L_{\mathrm{red}}(G)| = \tau(G)$ constructively.
+
+\vspace{4pt}
+\noindent{\footnotesize\color{SlateText}\textbf{MSC 2020:} Primary 05C50, 05C30; Secondary 15A15, 15A21, 15A63, 11H06, 05C25.}\\[1pt]
+\noindent{\footnotesize\color{SlateText}\textbf{Keywords:} Ihara--Bass formula, Weinstein--Aronszajn identity, Tutte matrix--tree theorem, Cayley's formula, Desnanot--Jacobi condensation, Sylvester's law of inertia, Pearson inequality, total unimodularity, Hermite normal form, Dhar's burning algorithm, graph Jacobian.}
+\end{minipage}
+\end{center}
+\vspace{4pt}
+
+% ============================================================================
+\section{Introduction and Principal Results}
+\label{sec:intro}
+% ============================================================================
+
+Four classical determinant theorems form the algebraic backbone of finite graph enumeration and discrete potential theory. First, Bass's determinant identity~\cite{Bass1992}, generalizing Ihara's $p$-adic graph zeta function~\cite{Ihara1966} and subsequent treatments by Sunada~\cite{Sunada1986} and Hashimoto~\cite{Hashimoto1989} (see also Stark--Terras~\cite{ST1996} and Kotani--Sunada~\cite{KS2000}), expresses the reciprocal Ihara zeta function of a finite graph $G = (V, E)$ with $n = |V|$ vertices and $m = |E|$ edges as a compact vertex-level determinant:
+\begin{equation}
+  \det\nolimits_{2m}(I_{2m} - tB) \;=\; (1 - t^2)^{m - n} \det\nolimits_n\!\bigl(I_n - tA + t^2(D - I_n)\bigr),
+  \label{eq:intro-ib-classical}
+\end{equation}
+where $B$ is the $2m \times 2m$ Hashimoto non-backtracking edge operator, $A$ is the $n \times n$ adjacency matrix, and $D$ is the diagonal degree matrix. Second, Tutte's directed matrix--tree theorem~\cite{Tutte1948}, extending the undirected spanning-tree determinants of Kirchhoff~\cite{Kirchhoff1847}, Borchardt~\cite{Borchardt1860}, and Cayley~\cite{Cayley1889} (with later combinatorial proofs by Chaiken~\cite{Chaiken1982} and Zeilberger~\cite{Zeilberger1985}), equates the cofactor of the out-degree Laplacian of a finite directed graph to the number of spanning in-arborescences rooted at a designated sink. Third, Kirchhoff's matrix--tree theorem for general finite multigraphs with parallel edges and self-loops equates $\det L_{\mathrm{red}}(G)$ to the spanning-tree count $\tau(G)$ via the oriented incidence factorization $L = B B^\top$, Cauchy--Binet~\cite{Binet1813,Cauchy1815}, and total unimodularity~\cite{Poincare1900,HoffmanKruskal1956}. Fourth, the chip-firing and sandpile theory developed by Dhar~\cite{Dhar1990}, Lorenzini~\cite{Lorenzini1989,Lorenzini1991}, Biggs~\cite{Biggs1999}, Cori--Rossin~\cite{CoriRossin2000}, and Baker--Norine~\cite{BakerNorine2007} identifies the order of the graph Jacobian (sandpile or critical group) $\Jac(G)$ with both the lattice index $|\Z^{n-1} / L_{\mathrm{red}}\Z^{n-1}|$ and the spanning-tree count $\tau(G)$:
+\begin{equation}
+  |\Jac(G)| \;=\; \bigl|\det L_{\mathrm{red}}(G)\bigr| \;=\; \tau(G).
+  \label{eq:intro-jac-classical}
+\end{equation}
+
+Standard textbook presentations of these four theorems freely mix disparate analytical and algebraic tools. Proofs of~\eqref{eq:intro-ib-classical} invert $1 - t^2$ in $\Q(t)$---leaving a negative exponent $m - n < 0$ on trees and forests and a pole at $t = \pm 1$---or pass to formal Euler products over equivalence classes of prime cycles. Proofs of Tutte's theorem typically rely either on oriented incidence matrices and Cauchy--Binet or on exterior-algebra manipulations. Proofs of graph Laplacian positive semidefiniteness and Sylvester's law of inertia~\cite{Sylvester1852} invoke real eigenvalues and orthogonal diagonalization, while proofs of~\eqref{eq:intro-jac-classical} invoke abstract finite-abelian quotient cardinalities or Smith normal form over principal ideal domains using non-constructive well-ordering principles.
+
+Yet the mathematical content of every one of these theorems is finite, discrete, and purely integral. The goal of this paper is to give a complete, self-contained, division-free development of all four theorems---together with their exact supporting linear-algebraic machinery (Desnanot--Jacobi condensation, constructive $\Z$-Sylvester inertia, the sharp cleared-denominator Pearson moment inequality, total unimodularity, and all-dimension Hermite reduction)---working strictly over the integers $\Z$ without symmetric-group libraries, rational denominators, real spectra, continuous limits, or the axiom of choice.
+
+\subsection{Organization of the Paper}
+\label{subsec:intro-overview}
+
+Section~\ref{sec:det-constructions} builds two lightweight integer determinant formalisms directly from first-row cofactor expansion over $\Z$ without symmetric groups $S_n$: function-indexed cofactor determinants on total maps $\N \times \N \to \Z$ (proving block-triangular rules, transpose invariance, Chio condensation, and Cauchy multiplicativity in Proposition~\ref{prop:cauchy-mult}) and finite-indexed Laplace determinants on $\{0, \dots, n - 1\}^2 \to \Z$ (proving the rowwise functional-space expansion in Proposition~\ref{prop:rowwise-det}).
+
+Table~\ref{tab:paper-map} maps out the five theorem groups proved in Sections~\ref{sec:ihara-bass}--\ref{sec:hnf-jacobian}: the cleared general Ihara--Bass identity, Chebyshev walk recurrences, and four sharpness witnesses (Section~\ref{sec:ihara-bass}, Theorems~\ref{thm:weinstein}--\ref{thm:ihara-general} and Proposition~\ref{prop:nb-walks}); Tutte's directed matrix--tree theorem without Cauchy--Binet, Cayley's $n^{n-2}$, and explicit unimodular Smith factors of $L_{\mathrm{red}}(K_n)$ (Section~\ref{sec:tutte}, Theorems~\ref{thm:tutte}--\ref{thm:cayley-smith}); all-size Desnanot--Jacobi condensation, constructive $\Z$-Sylvester inertia, the sharp Pearson inequality $M_3^2 + M_2^3 \le M_2 M_4$, and one-matrix multigraph Laplacian inertia (Section~\ref{sec:inertia-laplacian}, Theorems~\ref{thm:desnanot-sylvester}--\ref{thm:laplacian}); all-size Cauchy--Binet, Poincar\'e--Hoffman--Kruskal total unimodularity, and general multigraph Kirchhoff (Section~\ref{sec:multigraph-kirchhoff}, Theorems~\ref{thm:cauchy-binet}--\ref{thm:multigraph-kirchhoff}); and all-dimension lower-triangular Hermite reduction with computable mixed-radix lattice index coupled with Dhar's burning algorithm to prove~\eqref{eq:intro-jac-classical} constructively (Section~\ref{sec:hnf-jacobian}, Theorems~\ref{thm:hnf-lattice}--\ref{thm:jacobian-order}). Section~\ref{sec:boundaries} records three structural scope boundaries and two open problems.
+
+\begin{table}[t]
+\centering
+\caption{Overview of sections, classical theorems proved over $\Z$, and algebraic mechanisms.}
+\label{tab:paper-map}
+\renewcommand{\arraystretch}{1.14}
+\footnotesize
+\begin{tabular}{@{}L{1.05cm}L{3.95cm}L{11.55cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+{\bfseries Sec.} & {\bfseries Classical Domain} & {\bfseries Theorems and Division-Free Mechanisms} \\
+\midrule
+\S\ref{sec:det-constructions} & Integer Determinants & Function-indexed $\det_n$ ($\N^2 \to \Z$): Chio condensation and Cauchy multiplicativity without $S_n$; finite-indexed Laplace $\det_n$: rowwise functional-space expansion \\
+\addlinespace[2pt]
+\S\ref{sec:ihara-bass} & Ihara--Bass Zeta Identity & Cleared $\det_{2m}(I - tB)(1 - t^2)^n = (1 - t^2)^m \det_n(M_G(t))$ via scaled Weinstein--Aronszajn and paired reversal $J_m(t)$; Chebyshev walks, traces, $4$ sharpness witnesses \\
+\addlinespace[2pt]
+\S\ref{sec:tutte} & Directed Tutte \& Cayley & Directed $\det_k L_{\mathrm{red}} = \Arb(\mathrm{adj}, k)$ without Cauchy--Binet via pigeonhole cycle telescoping and path compression; Cayley $n^{n-2}$; explicit unimodular $K_n$ Smith form \\
+\addlinespace[2pt]
+\S\ref{sec:inertia-laplacian} & Condensation \& Inertia & Desnanot--Jacobi via three-point Vandermonde perturbation; Chio square completion; Sylvester definite criteria and $\Z$-inertia; sharp Pearson $M_3^2 + M_2^3 \le M_2 M_4$; Laplacian $n_-(L) = 0$ \\
+\addlinespace[2pt]
+\S\ref{sec:multigraph-kirchhoff} & Multigraph Kirchhoff & All-size Cauchy--Binet over $\Z$; Poincar\'e--Hoffman--Kruskal total unimodularity; general multigraph $\det L_{\mathrm{red}}(G) = \tau(G)$ with parallel edges and self-loops \\
+\addlinespace[2pt]
+\S\ref{sec:hnf-jacobian} & HNF Index \& Jacobians & Fuel-bounded extended-GCD column-shear Hermite reduction; mixed-radix lattice-index bijection $|\Z^n / A\Z^n| = |\det A|$; Dhar burning and $|\Jac(G)| = \tau(G)$ \\
+\addlinespace[2pt]
+\S\ref{sec:boundaries} & Scope \& Open Problems & Formal power series $\Z[[t]]$ vs.\ $\forall t \in \Z$; Chaiken all-minors signs; canonical HNF and all-$n$ Smith normal form for $\Jac(G)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Notation.}
+Throughout this paper, $\N = \{0, 1, 2, \dots\}$ denotes the natural numbers and $\Z$ the integers. For $n \in \N$, we write $I_n$ for the $n \times n$ identity matrix, $J_n$ for the $n \times n$ all-ones matrix, $e_i$ for the $i$-th standard basis vector ($\delta_{i, \cdot}$), $\delta_{i, j} \in \{0, 1\}$ for the Kronecker delta, and $\ind{P} \in \{0, 1\}$ for the indicator of a decidable predicate $P$. For a matrix $A$, $A^{(r, c)}$ denotes the index-shifted submatrix obtained by deleting row $r$ and column $c$, and $\det_n(A)$ denotes the leading $n \times n$ determinant. Every concrete matrix product, determinant, spanning-tree count, and table entry reported below has been verified directly in exact integer arithmetic.
+
+% ============================================================================
+\section{Two Integer Determinant Constructions}
+\label{sec:det-constructions}
+% ============================================================================
+
+Across Sections~\ref{sec:ihara-bass}--\ref{sec:hnf-jacobian}, matrix dimensions vary across $n$, $m$, $k$, $2m$, $m + k$, and $n + 1$. Rather than forcing one indexing discipline onto every theorem, we develop two elementary determinant representations directly over $\Z$ from first-row cofactor expansion, requiring neither symmetric groups $S_n$ nor division.
+
+\subsection{Function-Indexed Cofactor Determinants on \texorpdfstring{$\N \times \N \to \Z$}{N x N -> Z}}
+\label{subsec:total-det}
+
+Model an integer matrix as a total function $M : \N \times \N \to \Z$. For $n \in \N$, two matrices $A, B : \N \times \N \to \Z$ agree on $[0, n)^2$ if $A_{i, j} = B_{i, j}$ for all $0 \le i, j < n$. For fixed inner dimension $k \in \N$, define the $k$-truncated matrix product $(A \cdot_k B)_{i, j} := \sum_{r = 0}^{k - 1} A_{i, r} B_{r, j}$ (dropping the subscript $k$ when the inner dimension is clear from context) and the transpose $(M^\top)_{i, j} := M_{j, i}$. For any $r, c \in \N$, define the \emph{index-shifted deletion map} $\iota_p(i) := i$ if $i < p$ and $\iota_p(i) := i + 1$ if $i \ge p$, and set the $(r, c)$-minor matrix to be
+\[
+  \bigl(M^{(r, c)}\bigr)_{i, j} \;:=\; M_{\iota_r(i),\, \iota_c(j)}.
+\]
+The \emph{leading $n \times n$ cofactor determinant} $\det_n(M) \in \Z$ is defined recursively on $n \in \N$ by
+\begin{equation}
+  \det\nolimits_0(M) \;:=\; 1, \qquad
+  \det\nolimits_{n+1}(M) \;:=\; \sum_{j = 0}^{n} (-1)^j\, M_{0, j}\, \det\nolimits_n\!\bigl(M^{(0, j)}\bigr).
+  \label{eq:det-total-def}
+\end{equation}
+Clearly $\det_n(M)$ depends only on the restriction of $M$ to $\{0, \dots, n - 1\}^2$, $\det_1(M) = M_{0,0}$, and $\det_2(M) = M_{0,0} M_{1,1} - M_{0,1} M_{1,0}$.
+
+We first establish the full repertoire of determinant identities directly from~\eqref{eq:det-total-def} by structural induction on $n$, without constructing $S_n$.
+
+\begin{lemma}[Multilinearity, Alternation, Triangularity, and Transpose Invariance]
+\label{lem:det-basic}
+For every $n \in \N$ and all integer matrices $A, B, M : \N \times \N \to \Z$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Row linearity.)} If $A, B, C$ agree on all rows $r \in \{0, \dots, n - 1\} \setminus \{r_0\}$ and $C_{r_0, j} = \alpha A_{r_0, j} + \beta B_{r_0, j}$ for all $j < n$, then $\det_n(C) = \alpha \det_n(A) + \beta \det_n(B)$.
+  \item \emph{(Adjacent row swap and repeated-row vanishing.)} Swapping rows $r$ and $r + 1$ ($r + 1 < n$) negates $\det_n(M)$. Consequently, if rows $r_1 \neq r_2$ ($r_1, r_2 < n$) coincide on $\{0, \dots, n - 1\}$, then $\det_n(M) = 0$; and adding $\alpha$ times row $r_1$ to row $r_2$ ($r_1 \neq r_2$) leaves $\det_n(M)$ unchanged.
+  \item \emph{(General row cofactor expansion.)} For every $0 \le r < n$, expanding along row~$r$ yields $\det_n(M) = \sum_{j=0}^{n-1} (-1)^{r+j} M_{r, j}\,\allowbreak\det_{n-1}(M^{(r, j)})$.
+  \item \emph{(Triangular and block-triangular determinants.)} If $M$ is upper or lower triangular on $[0, n)^2$, then $\det_n(M) = \prod_{i=0}^{n-1} M_{i, i}$. For block matrices $U = \bigl(\begin{smallmatrix} A & B \\ 0 & D \end{smallmatrix}\bigr)$ and $L = \bigl(\begin{smallmatrix} A & 0 \\ C & D \end{smallmatrix}\bigr)$ of size $(m + k) \times (m + k)$, $\det_{m+k}(U) = \det_{m+k}(L) = \det_m(A)\det_k(D)$.
+  \item \emph{(Transpose invariance and column properties.)} $\det_n(M^\top) = \det_n(M)$. Consequently, parts~(1)--(3) hold verbatim for columns.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate by induction on $n$: if $r_0 = 0$, linearity holds termwise in~\eqref{eq:det-total-def}; if $r_0 > 0$, each minor $C^{(0, j)}$ agrees with $A^{(0, j)}$ and $B^{(0, j)}$ except on row $r_0 - 1$, where the induction hypothesis applies.
+
+For part~(2), induct on $n \ge 2$. When $r > 0$, swapping rows $r$ and $r + 1$ in $M$ swaps rows $r - 1$ and $r$ in every first-row minor $M^{(0, j)}$, negating every summand by the induction hypothesis. When $r = 0$, expand~\eqref{eq:det-total-def} twice along rows~$0$ and~$1$:
+\begin{equation}
+  \det\nolimits_{n+2}(M) \;=\; \sum_{j = 0}^{n+1} \sum_{p = 0}^{n} (-1)^{j + p}\, M_{0, j}\, M_{1, \iota_j(p)}\, \det\nolimits_n\!\bigl((M^{(0, j)})^{(0, p)}\bigr).
+  \label{eq:double-laplace}
+\end{equation}
+Reindexing $(j, \iota_j(p))$ as distinct column pairs $(a, b) \in \{0, \dots, n + 1\}^2$ ($a \neq b$) writes~\eqref{eq:double-laplace} as
+\[
+  \det\nolimits_{n+2}(M) \;=\; \sum_{0 \le a < b \le n+1} (-1)^{a + b - 1}\,\bigl(M_{0, a} M_{1, b} - M_{0, b} M_{1, a}\bigr)\,\det\nolimits_n\!\bigl(M^{(0,1;\, a,b)}\bigr),
+\]
+where $M^{(0,1;\, a,b)}$ deletes rows $0, 1$ and columns $a, b$ (the double deletion commutes for $a < b$: $(M^{(0, a)})^{(0, b-1)} = (M^{(0, b)})^{(0, a)}$). Swapping rows $0$ and $1$ negates each factor $M_{0, a} M_{1, b} - M_{0, b} M_{1, a}$ while fixing $M^{(0,1;\, a,b)}$, so $\det_{n+2}(\mathrm{swap}_{01}(M)) = -\det_{n+2}(M)$. If rows $r_1 < r_2$ are equal, bubbling row $r_2$ up to $r_1 + 1$ by $r_2 - r_1 - 1$ adjacent swaps yields a matrix $M'$ with adjacent equal rows; swapping them gives $\det_n(M') = -\det_n(M')$, hence $2\det_n(M') = 0$ and $\det_n(M) = 0$ in $\Z$. Row-addition invariance then follows from part~(1) and repeated-row vanishing.
+
+For part~(3), moving row $r$ up to row~$0$ by $r$ adjacent swaps multiplies $\det_n(M)$ by $(-1)^r$ and leaves the remaining rows in their original relative order, so first-row expansion~\eqref{eq:det-total-def} gives the formula. For part~(4), consider first a block-lower-triangular matrix $L = \bigl(\begin{smallmatrix} A & 0 \\ C & D \end{smallmatrix}\bigr)$ of size $(m + k) \times (m + k)$, and induct on $m$. When $m = 0$, both sides equal $\det_k(D)$. For $m \ge 1$, every entry in row~$0$ beyond column $m - 1$ is $0$, so~\eqref{eq:det-total-def} truncates to $0 \le j < m$, and each minor $L^{(0, j)}$ retains block-lower-triangular shape with top-left $(m - 1) \times (m - 1)$ block $A^{(0, j)}$ and bottom-right block $D$; applying the induction hypothesis yields
+\[
+  \det\nolimits_{m+k}(L) \;=\; \sum_{j = 0}^{m - 1} (-1)^j A_{0, j}\,\det\nolimits_{m-1}\!\bigl(A^{(0, j)}\bigr)\,\det\nolimits_k(D) \;=\; \det\nolimits_m(A)\,\det\nolimits_k(D).
+\]
+Iterating the $m = 1$ case yields the diagonal product formula for lower-triangular matrices.
+
+To prove part~(5) ($\det_n(M^\top) = \det_n(M)$), we first establish column-$0$ cofactor expansion $\det_{n+1}(M) = \sum_{j=0}^{n} (-1)^j M_{j, 0}\,\allowbreak\det_n(M^{(j, 0)})$ by induction on $n \in \N$. The base $n = 0$ is $M_{0,0} = M_{0,0}$. Assuming the identity for $n$, expand $\det_{n+1}(M)$ along row~$0$ by~\eqref{eq:det-total-def}, separate the $c = 0$ term, and expand each $\det_n(M^{(0, c)})$ ($1 \le c \le n$) along its column~$0$ via the induction hypothesis to get $\det_n(M^{(0, c)}) = \sum_{j=1}^{n} (-1)^{j - 1} M_{j, 0}\,\allowbreak\det_{n-1}((M^{(0, c)})^{(j - 1, 0)})$.
+Because $(M^{(0, c)})^{(j - 1, 0)} = (M^{(j, 0)})^{(0, c - 1)}$ for all $j \ge 1$ and $c \ge 1$, interchanging the finite sums over $c$ and $j$ yields
+\begin{align*}
+  \det\nolimits_{n+1}(M)
+  &= M_{0,0}\det\nolimits_n(M^{(0,0)}) + \sum_{j = 1}^{n} (-1)^j M_{j, 0} \sum_{c = 1}^{n} (-1)^{c - 1} M_{0, c}\, \det\nolimits_{n-1}\!\bigl((M^{(j, 0)})^{(0, c - 1)}\bigr) \\
+  &= M_{0,0}\det\nolimits_n(M^{(0,0)}) + \sum_{j = 1}^{n} (-1)^j M_{j, 0}\, \det\nolimits_n\!\bigl(M^{(j, 0)}\bigr) \;=\; \sum_{j = 0}^{n} (-1)^j M_{j, 0}\, \det\nolimits_n\!\bigl(M^{(j, 0)}\bigr),
+\end{align*}
+where the inner sum over $c = 1, \dots, n$ is first-row expansion~\eqref{eq:det-total-def} of $\det_n(M^{(j, 0)})$. Now induct on $n$ to prove $\det_n(M^\top) = \det_n(M)$: the cases $n \in \{0, 1\}$ are immediate, and for $n + 1$ we use $(M^\top)^{(0, j)} = (M^{(j, 0)})^\top$ together with the induction hypothesis and column-$0$ expansion:
+\[
+  \det\nolimits_{n+1}(M^\top) \;=\; \sum_{j = 0}^{n} (-1)^j M_{j, 0}\,\det\nolimits_n\!\bigl((M^{(j, 0)})^\top\bigr) \;=\; \sum_{j = 0}^{n} (-1)^j M_{j, 0}\,\det\nolimits_n\!\bigl(M^{(j, 0)}\bigr) \;=\; \det\nolimits_{n+1}(M).
+\]
+Finally, for block-upper-triangular $U = \bigl(\begin{smallmatrix} A & B \\ 0 & D \end{smallmatrix}\bigr)$, transpose invariance gives $\det_{m+k}(U) = \det_{m+k}(U^\top) = \det_m(A^\top)\det_k(D^\top) = \det_m(A)\det_k(D)$, and iterating $m = 1$ gives the upper-triangular diagonal product, completing part~(4).
+\end{proof}
+
+Two consequences of Lemma~\ref{lem:det-basic} power Sections~\ref{sec:ihara-bass}--\ref{sec:hnf-jacobian}: Chio condensation without division, and Cauchy multiplicativity without symmetric groups.
+
+\begin{lemma}[Division-Free Chio Condensation]
+\label{lem:chio-basic}
+For any integer matrix $A : \N \times \N \to \Z$, define its \emph{Chio condensed matrix} $\Chio(A) : \N \times \N \to \Z$ by
+\begin{equation}
+  \Chio(A)_{r, c} \;:=\; A_{0,0}\,A_{r+1, c+1} - A_{r+1, 0}\,A_{0, c+1}.
+  \label{eq:chio-def-sec2}
+\end{equation}
+Then for every $n \in \N$,
+\begin{equation}
+  A_{0,0}^n \det\nolimits_{n+1}(A) \;=\; A_{0,0}\, \det\nolimits_n\!\bigl(\Chio(A)\bigr),
+  \label{eq:chio-id-sec2}
+\end{equation}
+and whenever $n \ge 1$ and $A_{0,0} \neq 0$, cancelling $A_{0,0}$ over $\Z$ yields $A_{0,0}^{n-1}\det_{n+1}(A) = \det_n(\Chio(A))$.
+\end{lemma}
+
+\begin{proof}
+For $n = 0$, both sides of~\eqref{eq:chio-id-sec2} equal $A_{0,0}$. For $n \ge 1$, form the matrix $\widetilde{A}$ agreeing with $A$ on row~$0$ and having row $r \in \{1, \dots, n\}$ equal to $A_{0,0}\,\row_r(A) - A_{r, 0}\,\row_0(A)$. By Lemma~\ref{lem:det-basic}(1)--(2), scaling each of rows $1, \dots, n$ by $A_{0,0}$ multiplies $\det_{n+1}(A)$ by $A_{0,0}^n$, while subtracting $A_{r, 0}\,\row_0(A)$ from row $r \ge 1$ preserves the determinant, so $\det_{n+1}(\widetilde{A}) = A_{0,0}^n \det_{n+1}(A)$. Meanwhile, column~$0$ of $\widetilde{A}$ has $\widetilde{A}_{0,0} = A_{0,0}$ and $\widetilde{A}_{r, 0} = A_{0,0} A_{r, 0} - A_{r, 0} A_{0,0} = 0$ for all $1 \le r \le n$, while $\widetilde{A}_{r+1, c+1} = \Chio(A)_{r, c}$ for $0 \le r, c < n$. Expanding $\det_{n+1}(\widetilde{A})$ along column~$0$ (via Lemma~\ref{lem:det-basic}(5)) yields $A_{0,0} \det_n(\Chio(A))$.
+\end{proof}
+
+\begin{proposition}[Cauchy Multiplicativity Without Symmetric Groups]
+\label{prop:cauchy-mult}
+For every $n \in \N$ and all integer matrices $A, B : \N \times \N \to \Z$,
+\begin{equation}
+  \det\nolimits_n(A B) \;=\; \det\nolimits_n(A)\,\det\nolimits_n(B),
+  \label{eq:cauchy-mult}
+\end{equation}
+where $(AB)_{i, j} = \sum_{r = 0}^{n - 1} A_{i, r} B_{r, j}$.
+\end{proposition}
+
+\begin{proof}
+Fix $B$ and view $F_B(A) := \det_n(AB)$ as a function of the $n$ rows $a_0, \dots, a_{n-1}$ of $A$ restricted to $[0, n)^2$. Since $\row_r(AB) = \sum_{k=0}^{n-1} A_{r, k}\,\row_k(B)$, Lemma~\ref{lem:det-basic}(1)--(2) implies that $F_B$ is $\Z$-multilinear in the rows of $A$, negates under adjacent row swaps, and vanishes whenever two rows of $A$ coincide. More generally, let $F$ be any function of $n \times n$ integer matrices with these three properties; we prove $F(A) = \det_n(A)\,F(I_n)$ without constructing $S_n$.
+
+Inductively expand rows $0, 1, \dots, n - 1$ of $A$ as $a_r = \sum_{k=0}^{n-1} A_{r, k} e_k$. By row multilinearity,
+\[
+  F(A) \;=\; \sum_{\pi : \{0, \dots, n - 1\} \to \{0, \dots, n - 1\}} \Bigl(\prod_{r = 0}^{n - 1} A_{r, \pi(r)}\Bigr)\, F(E_\pi),
+\]
+where $\row_r(E_\pi) = e_{\pi(r)}$. If $\pi$ is not injective, two rows of $E_\pi$ coincide, so both $F(E_\pi) = 0$ and $\det_n(E_\pi) = 0$. If $\pi$ is injective (hence a bijection on $\{0, \dots, n - 1\}$), finite bubble sort reorders the list $(\pi(0), \dots, \pi(n - 1))$ into $(0, 1, \dots, n - 1)$ using a finite number $s(\pi) \in \N$ of adjacent transpositions. Each adjacent transposition swaps two adjacent rows of $E_\pi$, multiplying both $F$ and $\det_n$ by $-1$. Thus $F(E_\pi) = (-1)^{s(\pi)} F(I_n)$ and $\det_n(E_\pi) = (-1)^{s(\pi)} \det_n(I_n) = (-1)^{s(\pi)}$, so $F(E_\pi) = \det_n(E_\pi) F(I_n)$ for every $\pi$. Applying the same expansion to $\det_n(A)$ gives
+\[
+  F(A) \;=\; \Bigl(\sum_{\pi} \Bigl(\prod_{r=0}^{n-1} A_{r, \pi(r)}\Bigr)\det\nolimits_n(E_\pi)\Bigr) F(I_n) \;=\; \det\nolimits_n(A)\,F(I_n).
+\]
+Setting $F = F_B$ gives $\det_n(AB) = \det_n(A)\det_n(I_n B) = \det_n(A)\det_n(B)$.
+\end{proof}
+
+\subsection{Finite-Indexed Laplace Determinants and Functional-Space Expansion}
+\label{subsec:fin-det}
+
+For combinatorial inductions on finite vertex sets, especially Tutte's directed matrix--tree theorem in Section~\ref{sec:tutte}, it is convenient to type an $n \times n$ integer matrix directly on finite indices $M : \{0, \dots, n - 1\}^2 \to \Z$ with the same recursive first-row Laplace expansion
+\begin{equation}
+  \det\nolimits_0(M) \;:=\; 1, \qquad
+  \det\nolimits_{n+1}(M) \;:=\; \sum_{j = 0}^{n} (-1)^j\, M_{0, j}\, \det\nolimits_n\!\bigl(\mathrm{minor}(M, j)\bigr),
+  \label{eq:fin-det-def}
+\end{equation}
+where $\mathrm{minor}(M, j)(r, c) := M(r + 1, \iota_j(c))$ for $r, c \in \{0, \dots, n - 1\}$. Double expansion along rows~$0$ and~$1$ produces $\det_{n+2}(M) = \sum_{p, q} K_M(p, q)$ with $K_{\mathrm{swap}_{01}(M)}(p, q) = -K_M(q, p)$ exactly as in~\eqref{eq:double-laplace}, giving row multilinearity, alternation, repeated-row vanishing, and row-addition invariance without invoking Cauchy multiplicativity. Its distinguishing tool is the following functional-space expansion.
+
+\begin{proposition}[Rowwise Functional-Space Expansion]
+\label{prop:rowwise-det}
+Let $k, m \in \N$, and suppose $R(i, v, c) \in \Z$ is defined for $0 \le i, c < k$ and $0 \le v < m$. Let $M$ be the $k \times k$ matrix with entries $M_{i, c} := \sum_{v = 0}^{m - 1} R(i, v, c)$. Then
+\begin{equation}
+  \det\nolimits_k(M)
+  \;=\;
+  \sum_{\varphi : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}} \det\nolimits_k\!\bigl(R_\varphi\bigr),
+  \label{eq:rowwise-det}
+\end{equation}
+where $(R_\varphi)_{i, c} := R(i, \varphi(i), c)$ and the sum runs over all $m^k$ functions $\varphi : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}$.
+\end{proposition}
+
+\begin{proof}
+Induct on $k$. For $k = 0$, there is a unique empty function $\varphi : \emptyset \to \{0, \dots, m - 1\}$, and both sides equal $1$. For $k + 1$, expand $\det_{k+1}(M)$ along row~$0$ using~\eqref{eq:fin-det-def} and interchange the finite sums over $j \in \{0, \dots, k\}$ and $v_0 \in \{0, \dots, m - 1\}$:
+\[
+  \det\nolimits_{k+1}(M) \;=\; \sum_{v_0 = 0}^{m - 1} \sum_{j = 0}^{k} (-1)^j\, R(0, v_0, j)\, \det\nolimits_k\!\bigl(\mathrm{minor}(M, j)\bigr).
+\]
+For each fixed $j$, entry $(r, c)$ of $\mathrm{minor}(M, j)$ is $\sum_{v=0}^{m-1} R(r + 1, v, \iota_j(c))$. Applying the induction hypothesis to $\det_k(\mathrm{minor}(M, j))$ and interchanging the finite sums over $j$ and $\psi : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}$ yields
+\[
+  \det\nolimits_{k+1}(M) \;=\; \sum_{v_0 = 0}^{m - 1} \sum_{\psi} \sum_{j = 0}^{k} (-1)^j\, R(0, v_0, j)\, \det\nolimits_k\!\bigl(\mathrm{minor}(R_{v_0 \cdot \psi}, j)\bigr)
+  \;=\; \sum_{\varphi} \det\nolimits_{k+1}(R_\varphi),
+\]
+where $(v_0 \cdot \psi)(0) := v_0$ and $(v_0 \cdot \psi)(r + 1) := \psi(r)$ bijects $\{0, \dots, m - 1\} \times \{0, \dots, m - 1\}^k$ onto $\{0, \dots, m - 1\}^{k+1}$.
+\end{proof}
+
+\begin{remark}[Structural Roles of the Two Representations]
+\label{rem:two-reps}
+Total-function matrices $\N^2 \to \Z$ handle dynamic block dimensions ($m + k$, $2m$, $n + 1$), submatrix slicing, Cauchy multiplicativity, Cauchy--Binet, and column-shear Hermite reduction without dependent index arithmetic, powering Sections~\ref{sec:ihara-bass}, \ref{sec:inertia-laplacian}, \ref{sec:multigraph-kirchhoff}, and~\ref{sec:hnf-jacobian}. Finite-indexed matrices $\{0, \dots, n - 1\}^2 \to \Z$ handle summations over explicit finite function spaces $\{0, \dots, k - 1\} \to \{0, \dots, k\}$ and vertex-contraction inductions from $k + 1$ to $k$ cleanly, powering Section~\ref{sec:tutte}.
+\end{remark}
+
+% ============================================================================
+\section{The General Ihara--Bass Determinant Identity}
+\label{sec:ihara-bass}
+% ============================================================================
+
+Let $G$ be a finite simple graph on vertex set $\{0, \dots, n - 1\}$ with $m$ undirected edges. In the classical Ihara--Bass identity~\eqref{eq:intro-ib-classical}, the factor $(1 - t^2)^{m - n}$ carries a negative exponent whenever $G$ is a tree ($m = n - 1$) or a forest ($m < n$). Clearing denominators by $(1 - t^2)^n$ produces an exact polynomial identity over $\Z$ valid uniformly for \emph{every} finite simple graph and \emph{every} integer parameter $t \in \Z$:
+\begin{equation}
+  \det\nolimits_{2m}\!\bigl(I_{2m} - t B\bigr) \cdot (1 - t^2)^n \;=\; (1 - t^2)^m \cdot \det\nolimits_n\!\bigl(I_n - t A + t^2(D - I_n)\bigr).
+  \label{eq:ihara-cleared}
+\end{equation}
+In this section we prove~\eqref{eq:ihara-cleared} strictly over $\Z$ without inverting $1 - t^2$, derive the accompanying Chebyshev non-backtracking walk recurrences and trace formulas, and verify four counterexamples demonstrating the exact sharpness of every graph hypothesis.
+
+\subsection{Paired Arc Indexing and Scaled Weinstein--Aronszajn}
+\label{subsec:wa-reversal}
+
+Represent a finite simple graph on $\{0, \dots, n - 1\}$ by a total adjacency map $A : \N \times \N \to \Z$ satisfying symmetry, $\{0, 1\}$-idempotence, and looplessness:
+\begin{equation}
+  \forall i, j < n,\quad A(i, j) = A(j, i) \;\wedge\; A(i, j)^2 = A(i, j), \qquad
+  \forall v < n,\quad A(v, v) = 0.
+  \label{eq:simple-graph-axioms}
+\end{equation}
+Define vertex degrees $d_c := \sum_{b=0}^{n-1} A(c, b)$, the diagonal degree matrix $D_{b, c} := d_c\,\delta_{b, c}$, and the deformed vertex operator $M_G(t) := I_n - t A + t^2(D - I_n)$, with entries $M_G(t)_{b, c} = \delta_{b, c} - t A(b, c) + t^2(d_c - 1)\,\delta_{b, c}$.
+
+Let $\cU = [(u_0, v_0), \dots, (u_{L-1}, v_{L-1})]$ be any duplicate-free list of all undirected edges $(a, b)$ satisfying $0 \le a < b < n$ and $A(a, b) = 1$, so $L = m$ is the number of undirected edges. Index the $2L$ directed arcs in adjacent opposite pairs $(2x, 2x + 1)$ for $0 \le x < L$, setting $\mathrm{src}(2x) := u_x$, $\mathrm{tgt}(2x) := v_x$, $\mathrm{src}(2x + 1) := v_x$, and $\mathrm{tgt}(2x + 1) := u_x$. Define the \emph{edge-reversal involution} $\bar{\imath}$ on $\{0, \dots, 2L - 1\}$ by $\overline{2x} := 2x + 1$ and $\overline{2x + 1} := 2x$. Then $\bar{\bar{\imath}} = i$, $\bar{\imath} \neq i$, $\mathrm{src}(\bar{\imath}) = \mathrm{tgt}(i)$, and $\mathrm{tgt}(\bar{\imath}) = \mathrm{src}(i)$. Because $\cU$ is duplicate-free and consists of strictly ordered pairs $u_x < v_x$, distinct directed arcs cannot share both source and target; hence for all $i, j < 2L$,
+\begin{equation}
+  \delta_{\mathrm{tgt}(i),\, \mathrm{src}(j)}\,\delta_{\mathrm{src}(i),\, \mathrm{tgt}(j)} \;=\; \delta_{\bar{\imath},\, j}.
+  \label{eq:rev-char}
+\end{equation}
+With the non-backtracking kernel $B_{\mathrm{nb}}(a, b, c, d) := A(a, b)\,A(c, d)\,\delta_{b, c}\,(1 - \delta_{a, d})$, the $2L \times 2L$ Hashimoto operator $B$ has entries $B_{i, j} := B_{\mathrm{nb}}(\mathrm{src}(i), \mathrm{tgt}(i), \mathrm{src}(j), \mathrm{tgt}(j))$, and $Q_G(t) := I_{2L} - t B$.
+
+For any $q \in \N$ and $t \in \Z$, let $J_q(t) : \N \times \N \to \Z$ be the block-diagonal matrix consisting of $q$ diagonal $2 \times 2$ blocks $\bigl(\begin{smallmatrix} 1 & t \\ t & 1 \end{smallmatrix}\bigr)$ on $[0, 2q)^2$, equivalently $J_q(t)_{i, k} = \delta_{i, k} + t\,\delta_{\bar{\imath}, k}$ for $0 \le i, k < 2q$.
+
+\begin{theorem}[Scaled Weinstein--Aronszajn Identity~\cite{AronszajnWeinstein41,Aronszajn51} and Paired Reversal Involution]
+\label{thm:weinstein}
+For all $m, k, q \in \N$, all scalars $s, t \in \Z$, and all integer matrices $X, Y : \N \times \N \to \Z$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Scaled Weinstein--Aronszajn over $\Z$.)} With $XY := X \cdot_k Y$ and $YX := Y \cdot_m X$,
+  \begin{equation}
+    s^k \det\nolimits_m\!\bigl(s I_m - X Y\bigr) \;=\; s^m \det\nolimits_k\!\bigl(s I_k - Y X\bigr).
+    \label{eq:wa-scaled}
+  \end{equation}
+  In particular, setting $s = 1$ and replacing $X$ by $-X$ recovers $\det_m(I_m + XY) = \det_k(I_k + YX)$.
+  \item \emph{(Paired reversal determinant and involution algebra.)} $\det_{2q}(J_q(t)) = (1 - t^2)^q$, and for all $0 \le i, k < 2q$,
+  \begin{equation}
+    \bigl(J_q(-t)\cdot_{2q} J_q(t)\bigr)_{i, k} \;=\; (1 - t^2)\,\delta_{i, k}.
+    \label{eq:j-square}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), consider the $(m + k) \times (m + k)$ integer block matrix $M := \bigl(\begin{smallmatrix} s I_m & X \\ Y & I_k \end{smallmatrix}\bigr)$. Direct block multiplication verifies two exact integer factorizations requiring no division by $s$:
+\[
+  M \;=\; \begin{pmatrix} I_m & X \\ 0 & I_k \end{pmatrix} \begin{pmatrix} s I_m - XY & 0 \\ Y & I_k \end{pmatrix},
+  \qquad
+  M \begin{pmatrix} I_m & 0 \\ 0 & s I_k \end{pmatrix} \;=\; \begin{pmatrix} s I_m & 0 \\ Y & I_k \end{pmatrix} \begin{pmatrix} I_m & X \\ 0 & s I_k - YX \end{pmatrix}.
+\]
+Applying Proposition~\ref{prop:cauchy-mult} and Lemma~\ref{lem:det-basic}(4) gives $\det_{m+k}(M) = \det_m(s I_m - XY)$ from the first factorization and $\det_{m+k}(M)\cdot s^k = s^m \det_k(s I_k - YX)$ from the second. Substituting the first equality into the second establishes~\eqref{eq:wa-scaled}.
+
+For part~(2), induct on $q \in \N$. The base $q = 0$ gives $\det_0(J_0(t)) = 1 = (1 - t^2)^0$. For $q + 1$, $J_{q+1}(t)$ is block-diagonal with blocks $J_q(t)$ and $\bigl(\begin{smallmatrix} 1 & t \\ t & 1 \end{smallmatrix}\bigr)$ of determinant $1 - t^2$, so Lemma~\ref{lem:det-basic}(4) gives $\det_{2q+2}(J_{q+1}(t)) = (1 - t^2)^q (1 - t^2) = (1 - t^2)^{q+1}$. Finally, for $0 \le i, k < 2q$,
+\[
+  \sum_{r = 0}^{2q - 1} (\delta_{i, r} - t\,\delta_{\bar{\imath}, r})(\delta_{r, k} + t\,\delta_{\bar{r}, k})
+  \;=\; (\delta_{i, k} + t\,\delta_{\bar{\imath}, k}) - t(\delta_{\bar{\imath}, k} + t\,\delta_{\bar{\bar{\imath}}, k})
+  \;=\; (1 - t^2)\,\delta_{i, k},
+\]
+since $\bar{\bar{\imath}} = i$.
+\end{proof}
+
+\subsection{Proof of the Cleared Ihara--Bass Identity}
+\label{subsec:ihara-proof}
+
+\begin{theorem}[General Ihara--Bass Determinant Identity~\cite{Bass1992}]
+\label{thm:ihara-general}
+Let $n \in \N$ and let $A : \N \times \N \to \Z$ satisfy~\eqref{eq:simple-graph-axioms}, with duplicate-free undirected edge list $\cU$ of length $m = |\cU|$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Handshaking lemma.)} $\sum_{v = 0}^{n - 1} d_v = 2m$.
+  \item \emph{(Cleared Ihara--Bass identity.)} For every $t \in \Z$,
+  \begin{equation}
+    \det\nolimits_{2m}\!\bigl(I_{2m} - t B\bigr) \cdot (1 - t^2)^n \;=\; (1 - t^2)^m \cdot \det\nolimits_n\!\bigl(I_n - t A + t^2(D - I_n)\bigr).
+    \label{eq:ihara-main}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $L = m$. For each $v < n$, every neighbor $w < n$ with $A(v, w) = 1$ appears uniquely as either $(v, w)$ (if $v < w$) or $(w, v)$ (if $w < v$) in $\cU$, contributing exactly one directed arc $i < 2L$ with $\mathrm{src}(i) = v$ and $\mathrm{tgt}(i) = w$. Hence
+\begin{equation}
+  \sum_{i = 0}^{2L - 1} \delta_{v, \mathrm{src}(i)}\,\delta_{\mathrm{tgt}(i), w} \;=\; A(v, w),
+  \qquad
+  \sum_{i = 0}^{2L - 1} \delta_{v, \mathrm{src}(i)} \;=\; \sum_{w = 0}^{n - 1} A(v, w) \;=\; d_v.
+  \label{eq:arc-sum-identities}
+\end{equation}
+Summing the second identity over $0 \le v < n$ yields $\sum_{v=0}^{n-1} d_v = \sum_{i=0}^{2L-1} 1 = 2L$, proving part~(1).
+
+For part~(2), note that $A(\mathrm{src}(i), \mathrm{tgt}(i)) = 1$ for every $i < 2L$. Therefore, by~\eqref{eq:rev-char},
+\begin{align*}
+  Q_G(t)_{i, j}
+  &= \delta_{i, j} - t\,\delta_{\mathrm{tgt}(i), \mathrm{src}(j)}\bigl(1 - \delta_{\mathrm{src}(i), \mathrm{tgt}(j)}\bigr) \\
+  &= \delta_{i, j} + t\,\delta_{\bar{\imath}, j} - t\,\delta_{\mathrm{tgt}(i), \mathrm{src}(j)}
+   \;=\; J_L(t)_{i, j} - t\,\delta_{\mathrm{tgt}(i), \mathrm{src}(j)}.
+\end{align*}
+Define the $2L \times n$ matrix $X(t)_{i, v} := t\bigl(\delta_{\mathrm{tgt}(i), v} - t\,\delta_{\mathrm{src}(i), v}\bigr)$ and the $n \times 2L$ source-incidence matrix $Y_{v, k} := \delta_{v, \mathrm{src}(k)}$. Left-multiplying $Q_G(t)$ by $J_L(-t)$ and using~\eqref{eq:j-square} together with $\mathrm{tgt}(\bar{\imath}) = \mathrm{src}(i)$ gives, for all $0 \le i, j < 2L$,
+\begin{align*}
+  \bigl(J_L(-t)\cdot_{2L} Q_G(t)\bigr)_{i, j}
+  &= \bigl(J_L(-t)\cdot_{2L} J_L(t)\bigr)_{i, j} - t \sum_{r = 0}^{2L - 1} (\delta_{i, r} - t\,\delta_{\bar{\imath}, r})\,\delta_{\mathrm{tgt}(r), \mathrm{src}(j)} \\
+  &= (1 - t^2)\,\delta_{i, j} - t\bigl(\delta_{\mathrm{tgt}(i), \mathrm{src}(j)} - t\,\delta_{\mathrm{src}(i), \mathrm{src}(j)}\bigr) \\
+  &= (1 - t^2)\,\delta_{i, j} - \sum_{v = 0}^{n - 1} X(t)_{i, v}\,Y_{v, j}
+   \;=\; \bigl((1 - t^2) I_{2L} - X(t)\cdot_n Y\bigr)_{i, j}.
+\end{align*}
+On the vertex side, using~\eqref{eq:arc-sum-identities}, for all $0 \le v, w < n$,
+\begin{align*}
+  \bigl(Y \cdot_{2L} X(t)\bigr)_{v, w}
+  &= \sum_{i = 0}^{2L - 1} \delta_{v, \mathrm{src}(i)}\,t\bigl(\delta_{\mathrm{tgt}(i), w} - t\,\delta_{\mathrm{src}(i), w}\bigr) \\
+  &= t A(v, w) - t^2 d_v\,\delta_{v, w}.
+\end{align*}
+Because $d_v \delta_{v, w} = d_w \delta_{v, w}$, it follows entrywise on $[0, n)^2$ that
+\[
+  (1 - t^2) I_n - Y \cdot_{2L} X(t) \;=\; I_n - t A + t^2(D - I_n) \;=\; M_G(t).
+\]
+Set $s := 1 - t^2 \in \Z$. Applying Theorem~\ref{thm:weinstein}(1) with dimensions $(2L, n)$ and matrices $(X(t), Y)$, Proposition~\ref{prop:cauchy-mult}, and Theorem~\ref{thm:weinstein}(2) yields
+\[
+  s^n \cdot s^L \cdot \det\nolimits_{2L}\!\bigl(Q_G(t)\bigr)
+  \;=\; s^n \det\nolimits_{2L}\!\bigl(J_L(-t)\cdot_{2L} Q_G(t)\bigr)
+  \;=\; s^{2L} \det\nolimits_n\!\bigl(M_G(t)\bigr).
+\]
+We conclude~\eqref{eq:ihara-main} over $\Z$ without division by three exhaustive cases:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $L = 0$, then $s^L = s^0 = 1$, and the displayed equation is already~\eqref{eq:ihara-main}.
+  \item If $L \ge 1$ and $s = 0$ (i.e.\ $t = \pm 1$), then $\cU$ contains at least one edge $(u_0, v_0)$ with $0 \le u_0 < v_0 < n$, which forces $n \ge 2$. Hence $s^n = 0$ and $s^L = 0$, so both sides of~\eqref{eq:ihara-main} equal $0$.
+  \item If $L \ge 1$ and $s \neq 0$, then $s^L \neq 0$ in the integral domain $\Z$, and cancelling $s^L$ from both sides yields $s^n \det_{2L}(Q_G(t)) = s^L \det_n(M_G(t))$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Because both sides of~\eqref{eq:ihara-main} are polynomials in $t$ with integer coefficients and agree for every $t \in \Z$, the identity holds identically in $\Z[t]$; Section~\ref{sec:boundaries} notes the remaining boundary to formal power series $\Z[[t]]$ and Euler products.
+
+\subsection{Non-Backtracking Walk Recurrences, Traces, Examples, and Sharpness}
+\label{subsec:nb-walks}
+
+Let $N_r(u, c)$ denote the number of non-backtracking walks of length $r$ from vertex $u$ to vertex $c$ in $G$ (with $N_0 = I_n$, $N_1 = A$, and $N_2 = A^2 - D$), and let $E_r(u, x, c)$ denote the number of non-backtracking walks of length $r$ from $u$ to $c$ whose final directed step is $(x, c)$.
+
+\begin{proposition}[Chebyshev Walk Recurrence, Trace Formula, and Hypothesis Sharpness]
+\label{prop:nb-walks}
+Let $A : \N \times \N \to \Z$ satisfy~\eqref{eq:simple-graph-axioms} on $\{0, \dots, n - 1\}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Chebyshev recurrence and exact polynomial telescoping.)} For all $r \in \N$ and $0 \le u, c < n$,
+  \begin{equation}
+    N_{r+3}(u, c) \;=\; \sum_{b = 0}^{n - 1} N_{r+2}(u, b)\,A(b, c) - (d_c - 1)\,N_{r+1}(u, c).
+    \label{eq:chebyshev-rec}
+  \end{equation}
+  For every $K \in \N$, the truncated generating matrix $G_{K+2}(t) := \sum_{r=0}^{K+2} t^r N_r$ satisfies
+  \begin{equation}
+    G_{K+2}(t)\cdot_n M_G(t) \;=\; (1 - t^2) I_n - t^{K+3} N_{K+3} + t^{K+4} N_{K+2}(D - I_n).
+    \label{eq:nb-telescoping}
+  \end{equation}
+  \item \emph{(Hashimoto powers and cyclically reduced traces.)} For all $r, K \in \N$ and all directed edges $(c, d)$ of $G$, $\sum_{b=0}^{n-1} B^r(u, b, c, d)\,A(u, b) = E_{r+1}(u, c, d)$, the finite geometric identity $(I_{2m} - tB)\sum_{r=0}^K t^r B^r = I_{2m} - t^{K+1} B^{K+1}$ holds entrywise, and
+  \begin{equation}
+    \Tr(B^{r+1}) \;=\; \sum_{u = 0}^{n - 1} N_{r+1}(u, u) - \sum_{u = 0}^{n - 1} \sum_{b = 0}^{n - 1} B^r(u, b, b, u)\,A(b, u)\,A(u, b).
+    \label{eq:hashimoto-trace}
+  \end{equation}
+  \item \emph{(Necessity of all four graph hypotheses.)} Dropping any single hypothesis of Theorem~\ref{thm:ihara-general} or Proposition~\ref{prop:nb-walks}(1) breaks the corresponding identity over $\Z$, as witnessed by the four explicit small graphs in Table~\ref{tab:ib-sharpness}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(1), any walk obtained by extending a length-$(r + 2)$ non-backtracking walk $w = (w_0, \dots, w_{r+2})$ from $u = w_0$ to a neighbor $b = w_{r+2}$ of $c$ along $(b, c)$ is non-backtracking unless $w_{r+1} = c$. Those backtracking extensions correspond bijectively to length-$(r + 1)$ non-backtracking walks from $u$ to $c$ followed by one step $(c, b)$ with $b \neq w_r$ and immediate reversal $(b, c)$. Since $r + 1 \ge 1$, the penultimate vertex $w_r$ forbids exactly one of the $d_c$ neighbors of $c$, leaving $d_c - 1$ choices for $b$ and establishing~\eqref{eq:chebyshev-rec}. Expanding the product $G_{K+2}(t)(I_n - tA + t^2(D - I_n))$ collects coefficients of $t^r$ as follows: $t^0$ gives $N_0 = I_n$; $t^1$ gives $N_1 - N_0 A = A - A = 0$; $t^2$ gives $N_2 - N_1 A + N_0(D - I_n) = (A^2 - D) - A^2 + D - I_n = -I_n$; every intermediate power $t^r$ ($3 \le r \le K + 2$) gives $N_r - N_{r-1} A + N_{r-2}(D - I_n) = 0$ by~\eqref{eq:chebyshev-rec}; $t^{K+3}$ gives $-N_{K+2} A + N_{K+1}(D - I_n) = -N_{K+3}$; and $t^{K+4}$ gives $N_{K+2}(D - I_n)$. This proves~\eqref{eq:nb-telescoping}.
+
+For part~(2), $B^r(u, b, c, d)$ counts non-backtracking sequences of $r + 1$ directed edges starting with $(u, b)$ and ending with $(c, d)$; summing over all neighbors $b$ of $u$ yields $E_{r+1}(u, c, d)$. The geometric series identity is immediate by telescoping. A diagonal entry $B^{r+1}(u, b, u, b)$ counts closed non-backtracking walks of length $r + 1$ based at $u$ whose first edge is $(u, b)$ and whose last edge $(x, u)$ satisfies $x \neq b$ (cyclically reduced walks). Summing over all directed edges $(u, b)$ counts all closed non-backtracking walks $\sum_u N_{r+1}(u, u)$ except those whose final edge is the reverse $(b, u)$ of the initial edge $(u, b)$, yielding~\eqref{eq:hashimoto-trace}.
+
+For part~(3), direct arithmetic verifies each of the four witnesses in Table~\ref{tab:ib-sharpness}:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Looplessness:} Take $n = 1$ with $A_{00} = 1$, so $d_0 = 1$ and the list $\cU$ of edges $0 \le a < b < 1$ is empty ($m = 0$). At $t = 2$, the left-hand side of~\eqref{eq:ihara-main} is $\det_0(I_0 - 2B)(1 - 4)^1 = 1 \cdot (-3) = -3$, whereas $M_G(2) = 1 - 2(1) + 4(1 - 1) = -1$ gives right-hand side $(1 - 4)^0 (-1) = -1 \neq -3$.
+  \item \emph{The $(1 - t^2)$ prefactor:} On the star $K_{1,3}$ ($n = 4, m = 3$), every length-$2$ walk through a leaf backtracks, so $B = 0$ and $\det_6(I_6 - 2B) = 1$, whereas $\det_4(M_{K_{1,3}}(2)) = 1 - 2^2 = -3 \neq 1$.
+  \item \emph{Symmetry:} On the $2$-vertex directed arc $0 \to 1$ ($A = \bigl(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\bigr)$, $d_0 = 1$, $d_1 = 0$), $(A^2 - D)_{0,0} = 0 - 1 = -1 \neq 0$, breaking length-$2$ non-backtracking walk reciprocity and count nonnegativity.
+  \item \emph{Idempotence $A_{ij}^2 = A_{ij}$:} On the weighted path $0$--$1$--$2$ with weights $(1, 2)$ ($A_{01} = A_{10} = 1$, $A_{12} = A_{21} = 2$, $d = (1, 3, 2)$), there are $0$ non-backtracking walks of length~$2$ from vertex~$2$ to itself, yet $(A^2)_{2, 2} = 4 \neq 2 = d_2$, giving $(A^2 - D)_{2, 2} = 2 \neq 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Four explicit integer witnesses establishing sharpness of the hypotheses in Theorem~\ref{thm:ihara-general} and Proposition~\ref{prop:nb-walks}.}
+\label{tab:ib-sharpness}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{@{}L{2.75cm}L{3.95cm}L{4.55cm}L{4.35cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+{\bfseries Dropped Hypothesis} & {\bfseries Witness Graph} & {\bfseries Evaluation Point / Quantity} & {\bfseries Discrepancy Over $\Z$} \\
+\midrule
+Looplessness ($A_{vv}=0$) & $1$-vertex self-loop $A_{00} = 1$ ($m = 0$) & Eq.~\eqref{eq:ihara-main} at $t = 2$ & $\text{LHS} = -3 \neq -1 = \text{RHS}$ \\
+\addlinespace[2pt]
+$(1 - t^2)$ prefactor & Star $K_{1,3}$ ($n = 4, m = 3$) & $\det_6(I_6 - 2B)$ vs.\ $\det_4(M_G(2))$ & $1 \neq -3$ \\
+\addlinespace[2pt]
+Symmetry ($A = A^\top$) & Directed arc $0 \to 1$ ($n = 2$) & Length-$2$ formula $(A^2 - D)_{0,0}$ & $-1 \neq 0$ (reciprocity fails) \\
+\addlinespace[2pt]
+Idempotence ($A_{ij}^2 = A_{ij}$) & Weighted path, weights $(1, 2)$ & Vertex-$2$ returning walks $(A^2)_{2,2}$ vs.\ $d_2$ & $4 \neq 2$ (gives $N_2(2,2) = 2 \neq 0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Worked Evaluations on $K_3$, $P_3$, and $K_{1,3}$]
+\label{ex:ihara-small}
+Two contrasting regimes illustrate~\eqref{eq:ihara-main} and the Chebyshev matrices $U_0 = I_n$, $U_1 = A$, $U_{k+2} = U_{k+1} A - U_k(D - I_n)$ (related to $N_k$ for $k \ge 2$ by the base shift $N_2 = A^2 - D = U_2 - I_n$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Triangle $K_3$ ($n = 3, m = 3, d_v = 2$).} The $6 \times 6$ Hashimoto matrix $B_{K_3}$ splits into two disjoint directed $3$-cycles (clockwise and counter-clockwise), so $\det_6(I_6 - t B_{K_3}) = (1 - t^3)^2$ and $\Tr(B_{K_3}^3) = 6$. On the vertex side, $M_{K_3}(t) = (1 + t + t^2)I_3 - t J_3$ has determinant $(1 + t + t^2)^2(1 - 2t + t^2) = (1 - t^3)^2$, matching~\eqref{eq:ihara-main} identically across all $t \in \Z$. Meanwhile,
+  \[
+    U_2(K_3) \;=\; \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix}\; (\Tr = 3),
+    \qquad
+    U_3(K_3) \;=\; \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}\; (\Tr = 6 = \Tr(B_{K_3}^3)),
+  \]
+  where the diagonal entries $2$ of $U_3(K_3) = N_3(K_3)$ count the two oriented $3$-cycles based at each vertex.
+  \item \emph{Path $P_3$ ($n = 3, m = 2$) and star $K_{1,3}$ ($n = 4, m = 3$).} On both trees, $m - n = -1$ and every $2$-step walk through a leaf backtracks, so $B = 0$ and $\det_{2m}(I_{2m} - tB) = 1$. On $P_3$, $M_{P_3}(t)$ has diagonal $(1, 1 + t^2, 1)$ and off-diagonal $-t$ along edges $(0, 1), (1, 2)$, yielding $\det_3(M_{P_3}(t)) = 1 + t^2 - 2t^2 = 1 - t^2$. On $K_{1,3}$, $M_{K_{1,3}}(t)$ has diagonal $(1 + 2t^2, 1, 1, 1)$ with $-t$ in row~$0$ and column~$0$, yielding $\det_4(M_{K_{1,3}}(t)) = 1 + 2t^2 - 3t^2 = 1 - t^2$. In both cases~\eqref{eq:ihara-main} becomes $1 \cdot (1 - t^2)^n = (1 - t^2)^{n-1}(1 - t^2)$, holding for all $t \in \Z$ including $t = \pm 1$. Evaluating $U_k$ on $K_{1,3}$ gives
+  \[
+    U_2(K_{1,3}) \;=\; \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 \end{pmatrix},
+    \qquad
+    U_3(K_{1,3}) \;=\; U_1(K_{1,3}) \;=\; A_{K_{1,3}},
+  \]
+  displaying the exact $(d_c - 1)$ correction: at center vertex~$0$ ($d_0 - 1 = 2$), subtracting $2 U_0$ reduces the $3$ length-$2$ returning walks to $1$, leaving $N_2(0, 0) = (U_2 - I_4)_{0,0} = 0$.
+\end{enumerate}
+\end{example}
+
+% ============================================================================
+\section{Tutte's Directed Matrix--Tree Theorem, Cayley's Formula, and the Smith Form of \texorpdfstring{$K_n$}{Kn}}
+\label{sec:tutte}
+% ============================================================================
+
+We now turn to the finite-indexed Laplace determinant formalism of Subsection~\ref{subsec:fin-det} to prove Tutte's directed matrix--tree theorem~\cite{Tutte1948} directly over $\Z$, without Cauchy--Binet, oriented incidence factorizations, or exterior algebras.
+
+\subsection{Directed Matrix--Tree Theorem Without Cauchy--Binet}
+\label{subsec:tutte-proof}
+
+Consider a finite directed graph on $k + 1$ vertices $\{0, \dots, k\}$ with designated sink root $k$ and adjacency map $\mathrm{adj} : \N \times \N \to \{0, 1\}$ that is loopless on the non-root vertices: $\mathrm{adj}(i, i) = 0$ for all $0 \le i < k$. Its $k \times k$ \emph{reduced out-degree Laplacian} $L_{\mathrm{red}}$ on $\{0, \dots, k - 1\}^2$ has entries
+\[
+  (L_{\mathrm{red}})_{i, i} \;:=\; \sum_{v = 0}^{k} \mathrm{adj}(i, v),
+  \qquad
+  (L_{\mathrm{red}})_{i, c} \;:=\; -\mathrm{adj}(i, c) \quad (i \neq c).
+\]
+A \emph{parent function} $\varphi : \{0, \dots, k - 1\} \to \{0, \dots, k\}$ extends to $\widehat{\varphi} : \N \to \N$ by $\widehat{\varphi}(v) := \varphi(v)$ for $v < k$ and $\widehat{\varphi}(v) := v$ for $v \ge k$. We call $\varphi$ a \emph{spanning in-arborescence rooted at $k$} if $\mathrm{adj}(v, \varphi(v)) = 1$ and $\widehat{\varphi}^{(k)}(v) = k$ for every $v \in \{0, \dots, k - 1\}$, where $\widehat{\varphi}^{(t)}$ denotes $t$-fold iteration. Write $\Arb(\mathrm{adj}, k)$ for the number of such parent functions.
+
+\begin{theorem}[Tutte's Directed Matrix--Tree Theorem~\cite{Tutte1948}]
+\label{thm:tutte}
+For every $k \in \N$ and every directed graph $\mathrm{adj} : \N \times \N \to \{0, 1\}$ on $\{0, \dots, k\}$ with $\mathrm{adj}(i, i) = 0$ for all $i < k$,
+\begin{equation}
+  \det\nolimits_k\!\bigl(L_{\mathrm{red}}\bigr) \;=\; \Arb(\mathrm{adj}, k).
+  \label{eq:tutte-main}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We execute four elementary stages inside the finite-indexed determinant construction of Subsection~\ref{subsec:fin-det}, illustrated in Figure~\ref{fig:tutte-mechanism}.
+
+\emph{Stage~1: Rowwise functional-space expansion.} For $0 \le i, c < k$ and $0 \le v \le k$, define
+\[
+  R(i, v, c) \;:=\; \mathrm{adj}(i, v)\,\bigl(\delta_{c, i} - \delta_{c, v}\bigr).
+\]
+(Note that when $v = k$, $\delta_{c, k} = 0$ for all $c < k$, so $R(i, k, c) = \mathrm{adj}(i, k)\,\delta_{c, i}$.) Summing over $v \in \{0, \dots, k\}$ gives: for $c = i$, $\sum_{v=0}^k \mathrm{adj}(i, v)(\delta_{i, i} - \delta_{i, v}) = \sum_{v=0}^k \mathrm{adj}(i, v) - \mathrm{adj}(i, i) = (L_{\mathrm{red}})_{i, i}$ using looplessness $\mathrm{adj}(i, i) = 0$; for $c \neq i$, only $v = c$ contributes, giving $-\mathrm{adj}(i, c) = (L_{\mathrm{red}})_{i, c}$. Applying Proposition~\ref{prop:rowwise-det} with $m = k + 1$ yields
+\[
+  \det\nolimits_k(L_{\mathrm{red}}) \;=\; \sum_{\varphi : \{0, \dots, k - 1\} \to \{0, \dots, k\}} \det\nolimits_k(M_\varphi),
+\]
+where row $i$ of $M_\varphi$ has entries $(M_\varphi)_{i, c} = R(i, \varphi(i), c)$.
+
+\emph{Stage~2: Invalid-arc elimination.} If $\mathrm{adj}(i, \varphi(i)) = 0$ for some $i < k$, then row $i$ of $M_\varphi$ is identically zero, so $\det_k(M_\varphi) = 0$. Otherwise $\mathrm{adj}(i, \varphi(i)) = 1$ for every $i < k$, and $M_\varphi = I_k - P_\varphi$ has entries $(I_k - P_\varphi)_{i, c} = \delta_{c, i} - \delta_{c, \varphi(i)}$.
+
+\emph{Stage~3: Cycle vanishing via constructive pigeonhole and row telescoping.} Suppose $\varphi$ is valid on all non-root vertices, yet $\widehat{\varphi}^{(k)}(u) \neq k$ for some $u < k$. Since $k$ is a fixed point of $\widehat{\varphi}$, the $k + 1$ iterates $u_t := \widehat{\varphi}^{(t)}(u)$ ($0 \le t \le k$) all lie in the $k$-element set $\{0, \dots, k - 1\}$. By the finite pigeonhole principle on $\{0, \dots, k\} \to \{0, \dots, k - 1\}$, there exist $0 \le a < b \le k$ with $u_a = u_b$. Set $v := u_a < k$, $N := b - a \ge 1$, and $v_t := \widehat{\varphi}^{(t)}(v) < k$ for $0 \le t \le N$, so $v_N = v_0 = v$ and $v_{t+1} = \varphi(v_t)$ for all $0 \le t < N$. Define integer visitation weights
+\[
+  w(r) \;:=\; \sum_{t = 0}^{N - 1} \ind{v_t = r} \qquad (0 \le r < k).
+\]
+Then $w(v) \ge 1$ (from $t = 0$), and for every column $c \in \{0, \dots, k - 1\}$,
+\[
+  \sum_{r = 0}^{k - 1} w(r)\,(I_k - P_\varphi)_{r, c}
+  \;=\; \sum_{t = 0}^{N - 1} \bigl(\delta_{c, v_t} - \delta_{c, v_{t+1}}\bigr)
+  \;=\; \delta_{c, v_0} - \delta_{c, v_N} \;=\; 0.
+\]
+Hence the matrix obtained from $I_k - P_\varphi$ by replacing row $v$ with $\sum_{r=0}^{k-1} w(r)\,\row_r(I_k - P_\varphi)$ has a zero row and therefore determinant $0$. On the other hand, by row linearity and repeated-row vanishing, replacing row $v$ by $w(v)\,\row_v + \sum_{r \neq v} w(r)\,\row_r$ multiplies the determinant by $w(v)$, giving $w(v)\det_k(I_k - P_\varphi) = 0$. Since $w(v) \ge 1$, cancelling $w(v)$ in $\Z$ gives $\det_k(I_k - P_\varphi) = 0$.
+
+\emph{Stage~4: Unit determinant on arborescences via path compression and contraction.} It remains to prove that $\det_k(I_k - P_\varphi) = 1$ whenever $\widehat{\varphi}^{(k)}(u) = k$ for every $u < k$. We induct on $k \in \N$. The base $k = 0$ is $\det_0 = 1$. Assume the statement holds for $k$, and let $\varphi : \{0, \dots, k\} \to \{0, \dots, k + 1\}$ satisfy $\widehat{\varphi}^{(k+1)}(u) = k + 1$ for all $u \le k$. Note that vertex~$0$ can never revisit $0$ before reaching $k + 1$: if $\widehat{\varphi}^{(t)}(0) = 0$ for some $t \ge 1$, the orbit of $0$ would cycle forever inside $\{0, \dots, k\}$, contradicting $\widehat{\varphi}^{(k+1)}(0) = k + 1$.
+
+Define a sequence of parent maps $\varphi_0, \varphi_1, \dots, \varphi_{k+1}$ agreeing with $\varphi$ on $\{1, \dots, k\}$ by setting $\varphi_0 := \varphi$ and, at each step $s$, if $j := \varphi_s(0) \in \{1, \dots, k\}$, replacing $\varphi_s(0)$ by $\varphi(j)$ (and keeping $\varphi_{s+1} := \varphi_s$ once $\varphi_s(0) = k + 1$). In the matrix $I_{k+1} - P_{\varphi_s}$, row~$0$ is $e_0 - e_j$ and row $j$ is $e_j - e_{\varphi(j)}$ (with $e_{k+1} := 0$). Because $j \neq 0$, adding row $j$ to row~$0$ leaves $\det_{k+1}$ unchanged and transforms row~$0$ into $(e_0 - e_j) + (e_j - e_{\varphi(j)}) = e_0 - e_{\varphi(j)}$, which is precisely row~$0$ of $I_{k+1} - P_{\varphi_{s+1}}$. Since $\varphi_s(0) = \widehat{\varphi}^{(s+1)}(0)$ for every $s$ before hitting $k + 1$ and $\widehat{\varphi}^{(k+1)}(0) = k + 1$, the terminal map $\varphi' := \varphi_k$ satisfies $\varphi'(0) = k + 1$, $\varphi'(u) = \varphi(u)$ for $1 \le u \le k$, and $\det_{k+1}(I_{k+1} - P_\varphi) = \det_{k+1}(I_{k+1} - P_{\varphi'})$.
+
+Now row~$0$ of $I_{k+1} - P_{\varphi'}$ is $(1, 0, \dots, 0)$, so first-row Laplace expansion~\eqref{eq:fin-det-def} gives
+\[
+  \det\nolimits_{k+1}(I_{k+1} - P_{\varphi'}) \;=\; \det\nolimits_k\!\bigl(\mathrm{minor}(I_{k+1} - P_{\varphi'}, 0)\bigr).
+\]
+For $0 \le r, c < k$, entry $(r, c)$ of $\mathrm{minor}(I_{k+1} - P_{\varphi'}, 0)$ is $\delta_{c+1, r+1} - \delta_{c+1, \varphi'(r+1)}$, which equals $\delta_{c, r} - \delta_{c, \tilde{\varphi}(r)}$ where the contracted map $\tilde{\varphi} : \{0, \dots, k - 1\} \to \{0, \dots, k\}$ identifies vertex~$0$ with the root $k + 1$:
+\[
+  \tilde{\varphi}(r) \;:=\; \begin{cases} k & \text{if } \varphi'(r + 1) \in \{0, k + 1\}, \\ \varphi'(r + 1) - 1 & \text{if } 1 \le \varphi'(r + 1) \le k. \end{cases}
+\]
+Define the contraction projection $\rho : \N \to \N$ by $\rho(0) := k$, $\rho(u) := u - 1$ for $1 \le u \le k$, and $\rho(u) := k$ for $u \ge k + 1$. Direct case inspection verifies exact step commutation $\widehat{\tilde{\varphi}}(\rho(u)) = \rho(\widehat{\varphi'}(u))$ for all $u \in \N$: if $u = 0$ or $u \ge k + 1$, both sides equal $k$; if $1 \le u \le k$, both sides equal $k$ when $\varphi'(u) \in \{0, k + 1\}$ and $\varphi'(u) - 1$ otherwise. By induction on $t$, $\widehat{\tilde{\varphi}}^{(t)}(\rho(u)) = \rho(\widehat{\varphi'}^{(t)}(u))$. For every $r < k$, since $\widehat{\varphi'}(u) = \widehat{\varphi}(u)$ whenever $u \ge 1$ and $\widehat{\varphi'}(0) = k + 1$, we have $\widehat{\varphi'}^{(k+1)}(r + 1) = k + 1$, so $\widehat{\tilde{\varphi}}^{(k+1)}(r) = \rho(k + 1) = k$. Finally, if $\widehat{\tilde{\varphi}}^{(k)}(r) \neq k$, then the $k + 1$ iterates $r, \widehat{\tilde{\varphi}}(r), \dots, \widehat{\tilde{\varphi}}^{(k)}(r)$ would all lie in $\{0, \dots, k - 1\}$ and hence repeat by pigeonhole, preventing the orbit from ever reaching $k$, a contradiction. Therefore $\widehat{\tilde{\varphi}}^{(k)}(r) = k$ for every $r < k$, and the induction hypothesis gives $\det_k(I_k - P_{\tilde{\varphi}}) = 1$.
+
+Summing over all $\varphi$ in Stage~1 counts $1$ for each spanning in-arborescence and $0$ for every other parent function, yielding~\eqref{eq:tutte-main}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.94, transform shape,
+  font=\scriptsize\sffamily,
+  vtx/.style={draw=NavyDark, fill=NavyTint, circle, inner sep=1.8pt, minimum size=0.48cm, font=\scriptsize\bfseries},
+  vtxW/.style={draw=NavyMid, fill=white, circle, inner sep=1.8pt, minimum size=0.48cm},
+  rt/.style={draw=NavyDark, fill=NavyTintDeep, rounded corners=1.5pt, inner sep=3.2pt, font=\scriptsize\bfseries},
+  arr/.style={-{Stealth[length=4.5pt]}, thick, color=NavyMid}
+]
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.20, 3.20) {(a) Stage 3: Directed Cycle ($\det = 0$)};
+
+    \node[vtxW] (u) at (0.65, 1.85) {$u$};
+    \node[vtx, draw=NavyDark, fill=NavyTintDeep] (v0) at (2.25, 1.85) {$v_0$};
+    \node[vtxW, draw=NavyDark] (v1) at (3.85, 2.45) {$v_1$};
+    \node[vtxW, draw=NavyDark] (v2) at (5.10, 1.55) {$v_2$};
+    \node[vtxW, draw=NavyDark] (v3) at (3.75, 0.90) {$v_{N-1}$};
+
+    \draw[arr, dashed] (u) -- node[above, font=\scriptsize, color=SlateText] {$a$ steps} (v0);
+    \draw[-{Stealth[length=4.5pt]}, very thick, color=NavyDark] (v0) -- (v1);
+    \draw[-{Stealth[length=4.5pt]}, very thick, color=NavyDark] (v1) -- (v2);
+    \draw[-{Stealth[length=4.5pt]}, very thick, dashed, color=NavyDark] (v2) -- (v3);
+    \draw[-{Stealth[length=4.5pt]}, very thick, color=NavyDark] (v3) -- (v0);
+
+    \node[draw=NavyBorder, fill=NavyTintSoft, rounded corners=1.5pt, text width=6.15cm, align=center, font=\scriptsize, inner sep=4pt] at (3.20, -0.42) {
+      {\bfseries\color{NavyDark}Telescoping row combination ($w(v_0) \ge 1$):}\\[1.5pt]
+      $\sum_{r} w(r)\,\row_r = \sum_{t=0}^{N-1} (e_{v_t} - e_{v_{t+1}}) = 0$\\[1.5pt]
+      $w(v_0)\det_k(I - P_\varphi) = 0 \;\Longrightarrow\; \det_k(I - P_\varphi) = 0$
+    };
+  \end{scope}
+
+  \draw[SlateRule, thick] (6.65, -0.85) -- (6.65, 3.45);
+
+  \begin{scope}[shift={(7.65, 0)}]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (3.45, 3.20) {(b) Stage 4: Path Compression \& Contraction ($\det = 1$)};
+
+    \node[vtx] (a0) at (0.60, 2.25) {$0$};
+    \node[vtxW] (aj) at (2.20, 2.25) {$j$};
+    \node[vtxW] (agj) at (3.90, 2.25) {$\varphi(j)$};
+    \node[rt] (rk) at (5.85, 2.25) {root $k+1$};
+
+    \draw[arr] (a0) -- node[above, font=\scriptsize] {$\varphi(0)=j$} (aj);
+    \draw[arr] (aj) -- (agj);
+    \draw[arr, dashed] (agj) -- (rk);
+
+    \draw[-{Stealth[length=4.8pt]}, thick, color=SlateText] (2.60, 1.80) -- node[right=4pt, color=SlateText, font=\scriptsize, align=left] {$\row_0 \leftarrow \row_0 + \row_j$ ($k$ steps)\\($\det$ invariant; non-returning orbit)} (2.60, 1.00);
+
+    \node[vtx, draw=NavyDark, fill=NavyTintDeep] (b0) at (0.60, 0.48) {$0$};
+    \node[vtxW] (bj) at (2.20, 0.48) {$j$};
+    \node[vtxW] (bgj) at (3.90, 0.48) {$\varphi(j)$};
+    \node[rt] (rk2) at (5.85, 0.48) {root $k+1$};
+
+    \draw[-{Stealth[length=4.5pt]}, very thick, color=NavyDark] (b0) to[out=-22, in=-158] node[below=3pt, font=\scriptsize, color=NavyDark] {$\varphi'(0) = k+1 \implies \row_0 = e_0 \implies$ contract $0 \mapsto \text{root}$} (rk2);
+    \draw[arr] (bj) -- (bgj);
+    \draw[arr, dashed] (bgj) -- (rk2);
+  \end{scope}
+\end{tikzpicture}
+\caption{Combinatorial mechanism of Theorem~\ref{thm:tutte} without Cauchy--Binet. (a)~Non-reaching maps contain a directed cycle whose visitation-weighted row sum telescopes to $0$. (b)~Arborescences compress vertex~$0$ directly to root $k + 1$ by elementary row additions, reducing $\det_{k+1}$ to $\det_k$ by first-row cofactor expansion.}
+\label{fig:tutte-mechanism}
+\end{figure}
+
+\begin{remark}[Extension to Integer-Weighted Directed Graphs]
+\label{rem:tutte-weighted}
+If each directed arc $(i, v)$ carries an arbitrary integer weight $w(i, v) \in \Z$ (with $w(i, i) = 0$ for $i < k$), replacing $\mathrm{adj}(i, v)$ by $w(i, v)$ in Stage~1 factors $\prod_{i=0}^{k-1} w(i, \varphi(i))$ out of $\det_k(M_\varphi)$ by row linearity, leaving the exact same matrices $I_k - P_\varphi$ in Stages~2--4. Thus $\det_k(L_{\mathrm{red}}) = \sum_{\varphi \in \Arb} \prod_{i=0}^{k-1} w(i, \varphi(i))$ by the identical proof.
+\end{remark}
+
+\begin{example}[Non-Symmetric $4$-Vertex Weighted Digraph]
+\label{ex:tutte-worked}
+Consider the non-symmetric weighted directed graph $D$ on $\{0, 1, 2, 3\}$ rooted at sink~$3$ with eight weighted arcs:
+\[
+  0 \xrightarrow{2} 1,\quad 0 \xrightarrow{1} 3,\quad
+  1 \xrightarrow{3} 0,\quad 1 \xrightarrow{1} 2,\quad 1 \xrightarrow{2} 3,\quad
+  2 \xrightarrow{1} 0,\quad 2 \xrightarrow{2} 1,\quad 2 \xrightarrow{3} 3.
+\]
+Its $3 \times 3$ non-symmetric reduced out-Laplacian deleting row and column~$3$ is
+\[
+  L_{\mathrm{red}}(D) \;=\; \begin{pmatrix} 3 & -2 & 0 \\ -3 & 6 & -1 \\ -1 & -2 & 6 \end{pmatrix},
+  \qquad
+  \det\nolimits_3\!\bigl(L_{\mathrm{red}}(D)\bigr) \;=\; 3(36 - 2) + 2(-18 - 1) \;=\; 64.
+\]
+Expanding rowwise generates $2 \times 3 \times 3 = 18$ nonzero parent assignments $\varphi : \{0, 1, 2\} \to \{0, 1, 2, 3\}$. Table~\ref{tab:tutte-worked} lists all $18$ assignments: $12$ form spanning in-arborescences rooted at $3$ whose arc-weight products sum to $64$, while the remaining $6$ contain a directed cycle ($0 \leftrightarrow 1$, $1 \leftrightarrow 2$, or $0 \to 1 \to 2 \to 0$) of total weight $44$ whose matrices $I_3 - P_\varphi$ vanish identically in Stage~3.
+\end{example}
+
+\begin{table}[t]
+\centering
+\caption{Complete enumeration of all $18$ valid functional assignments $\varphi : \{0, 1, 2\} \to \{0, 1, 2, 3\}$ for the non-symmetric directed graph $D$ of Example~\ref{ex:tutte-worked} ($\det_3 L_{\mathrm{red}}(D) = 64$).}
+\label{tab:tutte-worked}
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\begin{tabular}{@{}L{2.55cm}R{0.60cm}L{2.50cm}|L{2.80cm}R{0.60cm}L{2.95cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+{\bfseries Arborescence $\varphi$} & {\bfseries Wt} & {\bfseries Path Compression} & {\bfseries Arborescence / Cycle} & {\bfseries Wt} & {\bfseries Stage~3 / Stage~4 Status} \\
+\midrule
+$0{\to}1,\; 1{\to}2,\; 2{\to}3$ & $6$ & $0{\to}1{\to}2{\to}3$ ($\det=1$) & $0{\to}3,\; 1{\to}3,\; 2{\to}0$ & $2$ & Arborescence ($\det=1$) \\
+$0{\to}1,\; 1{\to}3,\; 2{\to}0$ & $4$ & $0{\to}1{\to}3$ ($\det=1$) & $0{\to}3,\; 1{\to}3,\; 2{\to}1$ & $4$ & Arborescence ($\det=1$) \\
+$0{\to}1,\; 1{\to}3,\; 2{\to}1$ & $8$ & $0{\to}1{\to}3$ ($\det=1$) & $0{\to}3,\; 1{\to}3,\; 2{\to}3$ & $6$ & Arborescence ($\det=1$) \\
+$0{\to}1,\; 1{\to}3,\; 2{\to}3$ & $12$ & $0{\to}1{\to}3$ ($\det=1$) & \emph{Cyclic:} $0{\to}1,\; 1{\to}0,\; 2{\to}0$ & $6$ & Cycle $0 \leftrightarrow 1$ ($\det=0$) \\
+$0{\to}3,\; 1{\to}0,\; 2{\to}0$ & $3$ & $0{\to}3$ directly ($\det=1$) & \emph{Cyclic:} $0{\to}1,\; 1{\to}0,\; 2{\to}1$ & $12$ & Cycle $0 \leftrightarrow 1$ ($\det=0$) \\
+$0{\to}3,\; 1{\to}0,\; 2{\to}1$ & $6$ & $0{\to}3$ directly ($\det=1$) & \emph{Cyclic:} $0{\to}1,\; 1{\to}0,\; 2{\to}3$ & $18$ & Cycle $0 \leftrightarrow 1$ ($\det=0$) \\
+$0{\to}3,\; 1{\to}0,\; 2{\to}3$ & $9$ & $0{\to}3$ directly ($\det=1$) & \emph{Cyclic:} $0{\to}1,\; 1{\to}2,\; 2{\to}0$ & $2$ & Cycle $0{\to}1{\to}2{\to}0$ ($\det=0$) \\
+$0{\to}3,\; 1{\to}2,\; 2{\to}0$ & $1$ & $0{\to}3$ directly ($\det=1$) & \emph{Cyclic:} $0{\to}1,\; 1{\to}2,\; 2{\to}1$ & $4$ & Cycle $1 \leftrightarrow 2$ ($\det=0$) \\
+$0{\to}3,\; 1{\to}2,\; 2{\to}3$ & $3$ & $0{\to}3$ directly ($\det=1$) & \emph{Cyclic:} $0{\to}3,\; 1{\to}2,\; 2{\to}1$ & $2$ & Cycle $1 \leftrightarrow 2$ ($\det=0$) \\
+\midrule
+\rowcolor{NavyTintDeep}
+\multicolumn{3}{@{}l}{{\bfseries $12$ Arborescences Total Weight:} $64$} & \multicolumn{3}{l@{}}{\bfseries $6$ Cyclic Assignments Total Weight: $44$ ($\det = 0$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cayley's Formula and Complete-Graph Smith Normal Form}
+\label{subsec:cayley-smith}
+
+\begin{theorem}[Cayley's Formula, Complete-Graph Smith Form, and Graph Families]
+\label{thm:cayley-smith}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Parametric determinant.)} For all $k \in \N$ and $a, b \in \Z$,
+  \begin{equation}
+    \det\nolimits_{k+1}\!\bigl(a I_{k+1} - b J_{k+1}\bigr) \;=\; a^k\bigl(a - (k + 1)b\bigr).
+    \label{eq:param-ij}
+  \end{equation}
+  \item \emph{(Cayley's formula~\cite{Cayley1889}.)} For every $n \ge 2$, $\det_{n-1}(L_{\mathrm{red}}(K_n)) = n^{n-2}$, whereas $\det_n(L(K_n)) = 0$ for every $n \ge 1$. Combined with Theorem~\ref{thm:tutte},
+  \[
+    \Arb(K_n,\, n - 1) \;=\; n^{n-2} \qquad (n \ge 2).
+  \]
+  \item \emph{(Explicit unimodular Smith normal form of $L_{\mathrm{red}}(K_n)$.)} For every $n \ge 2$, the $(n - 1) \times (n - 1)$ integer matrices
+  \[
+    U_{r, c} \;:=\; \delta_{r, c} - \ind{r \neq 0}\,\delta_{c, 0},
+    \qquad
+    V_{r, c} \;:=\; \begin{cases} 1 & \text{if } c = 0, \\ 1 + \delta_{r, c} & \text{if } c \neq 0 \end{cases}
+  \]
+  satisfy $\det_{n-1}(U) = \det_{n-1}(V) = 1$ and
+  \begin{equation}
+    U \cdot L_{\mathrm{red}}(K_n) \cdot V \;=\; \diag\bigl(1, \underbrace{n, \dots, n}_{n - 2}\bigr),
+    \label{eq:kn-smith}
+  \end{equation}
+  giving invariant factors $(1, n, \dots, n)$ and identifying the sandpile group $\Jac(K_n) \cong (\Z/n\Z)^{n-2}$.
+  \item \emph{(Paths, cycles, stars, and all $n \le 4$ simple graphs.)} Tridiagonal cofactor recurrences evaluate $\det L_{\mathrm{red}}$ on $(n + 1)$-vertex paths ($1$), cycles ($n + 1$ for $n \ge 2$), and stars ($1$). Exhaustive finite enumeration confirms $\tau(G) = \det_{n-1}(L_{\mathrm{red}}(G))$ across all $1 + 2 + 8 + 64 = 75$ labeled simple graphs on $n \le 4$ vertices; at $n = 4$, the distribution of $\tau(G)$ is $26$ disconnected ($\tau = 0$), $16$ trees ($\tau = 1$), $12$ unicyclic ($\tau = 3$), $3$ four-cycles ($\tau = 4$), $6$ diamonds ($\tau = 8$), and $K_4$ ($\tau = 16$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), for each $1 \le m \le k + 1$ define the $(k + 1) \times (k + 1)$ matrix $Y_m(a, b)$ whose row~$0$ is the all-ones vector $\mathbf{1}$, whose rows $1 \le r < m$ are $a e_r$, and whose rows $m \le r \le k$ are $a e_r - b \mathbf{1}$. Adding $b$ times row~$0$ to row $m$ preserves $\det_{k+1}$ and converts $Y_m(a, b)$ into $Y_{m+1}(a, b)$, so by induction on $m$,
+\[
+  \det\nolimits_{k+1}\!\bigl(Y_1(a, b)\bigr) \;=\; \det\nolimits_{k+1}\!\bigl(Y_{k+1}(a, b)\bigr) \;=\; a^k,
+\]
+since $Y_{k+1}(a, b)$ is upper triangular with diagonal $(1, a, \dots, a)$. Now write row~$0$ of $a I_{k+1} - b J_{k+1}$ as $a e_0 + (-b)\mathbf{1}$. By first-row linearity,
+\[
+  \det\nolimits_{k+1}\!\bigl(a I_{k+1} - b J_{k+1}\bigr)
+  \;=\; a\,\det\nolimits_k\!\bigl(a I_k - b J_k\bigr) - b\,\det\nolimits_{k+1}\!\bigl(Y_1(a, b)\bigr)
+  \;=\; a\,\det\nolimits_k\!\bigl(a I_k - b J_k\bigr) - b a^k.
+\]
+Inducting on $k$ (base $k = 0$ gives $a - b$) solves this recurrence directly to $a^k(a - (k + 1)b)$.
+
+Part~(2) sets $a = n, b = 1$ with $k = n - 2$ (yielding $L_{\mathrm{red}}(K_n) = n I_{n-1} - J_{n-1}$ and determinant $n^{n-2}(n - (n - 1)) = n^{n-2}$) and with $k = n - 1$ (yielding $\det_n(L(K_n)) = n^{n-1}(n - n) = 0$), and applies Theorem~\ref{thm:tutte}.
+
+For part~(3), write $m = n - 2$, so $L_{\mathrm{red}}(K_n) = n I_{m+1} - J_{m+1}$. The column sums of $V$ are $\sum_{s=0}^{m} V_{s, 0} = m + 1 = n - 1$ for $c = 0$ and $\sum_{s=0}^{m} V_{s, c} = m + 2 = n$ for $1 \le c \le m$. Hence for all $0 \le r, c \le m$,
+\[
+  \bigl((n I_{m+1} - J_{m+1}) V\bigr)_{r, c} \;=\; n V_{r, c} - \sum_{s=0}^{m} V_{s, c}
+  \;=\; \begin{cases} n - (n - 1) = 1 & \text{if } c = 0, \\ n(1 + \delta_{r, c}) - n = n\,\delta_{r, c} & \text{if } c \neq 0. \end{cases}
+\]
+Left-multiplying by $U$ keeps row~$0$ unchanged (giving $(1, 0, \dots, 0)$) and subtracts row~$0$ from every row $r \ge 1$ (cancelling the $1$ in column~$0$ while preserving $n\,\delta_{r, c}$ in columns $c \ge 1$), producing $\diag(1, n, \dots, n)$. Moreover, $U$ is lower unitriangular ($\det_{m+1}(U) = 1$), while $V$ has row~$0$ equal to $\mathbf{1}$ and rows $r \ge 1$ equal to $e_r + \mathbf{1}$, so $V = Y_1(1, -1)$ has $\det_{m+1}(V) = 1^m = 1$ by part~(1).
+
+For part~(4), deleting the final vertex of the path $P_{n+1}$ yields the $n \times n$ tridiagonal matrix with diagonal $(1, 2, \dots, 2)$ and off-diagonals $-1$; first-row Laplace expansion satisfies $p_0 = 1$, $p_1 = 1$, and $p_{k+1} = 2 p_k - p_{k-1}$ for the trailing block, giving $\det L_{\mathrm{red}}(P_{n+1}) = 1$. For the cycle $C_{n+1}$ ($n \ge 2$), deleting vertex $n$ leaves the $n \times n$ tridiagonal matrix with diagonal $(2, \dots, 2)$ and off-diagonals $-1$, obeying $c_0 = 1, c_1 = 2, c_{k+2} = 2 c_{k+1} - c_k$, whose unique solution is $c_k = k + 1$. For the star $K_{1, n}$ with root at the center, $L_{\mathrm{red}}(K_{1, n}) = I_n$ has determinant $1$. Direct evaluation across all $75$ graphs on $n \le 4$ vertices completes part~(4).
+\end{proof}
+
+At $n = 4$, equation~\eqref{eq:kn-smith} reads explicitly
+\[
+  U L_{\mathrm{red}}(K_4) V \;=\;
+  \begin{pmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ -1 & 0 & 1 \end{pmatrix}
+  \begin{pmatrix} 3 & -1 & -1 \\ -1 & 3 & -1 \\ -1 & -1 & 3 \end{pmatrix}
+  \begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} 1 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & 4 \end{pmatrix},
+\]
+displaying both $\tau(K_4) = 16$ and the non-cyclic critical group $\Jac(K_4) \cong \Z/4\Z \oplus \Z/4\Z$.
+
+% ============================================================================
+\section{Desnanot--Jacobi Condensation, Sylvester Inertia Over \texorpdfstring{$\Z$}{Z}, Sharp Pearson Moments, and Laplacian Inertia}
+\label{sec:inertia-laplacian}
+% ============================================================================
+
+We now return to the function-indexed determinant $\det_n$ on $\N^2 \to \Z$ to develop integer quadratic-form inertia and graph Laplacian positivity without real numbers or eigenvalues. For $A : \N \times \N \to \Z$ and $x : \N \to \Z$, write $Q_m(A, x) := \sum_{r=0}^{m-1} x_r \sum_{c=0}^{m-1} A_{r, c} x_c$.
+
+\subsection{Desnanot--Jacobi Condensation, Adjugate, and Sylvester Definite Criteria}
+\label{subsec:desnanot-sylvester}
+
+\begin{theorem}[All-Size Desnanot--Jacobi, Right Adjugate, Chio Square Completion, and Sylvester Criteria]
+\label{thm:desnanot-sylvester}
+For every integer matrix $A : \N \times \N \to \Z$ and all $m, n \in \N$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Desnanot--Jacobi / Dodgson condensation~\cite{Jacobi1834,Dodgson1866}.)}
+  \begin{equation}
+    \det\nolimits_{m+2}(A)\cdot \det\nolimits_m(A)
+    \;=\;
+    \det\nolimits_{m+1}\!\bigl(A^{(m, m)}\bigr)\cdot \det\nolimits_{m+1}(A)
+    - \det\nolimits_{m+1}\!\bigl(A^{(m, m+1)}\bigr)\cdot \det\nolimits_{m+1}\!\bigl(A^{(m+1, m)}\bigr).
+    \label{eq:desnanot-jacobi}
+  \end{equation}
+  \item \emph{(Right adjugate identity.)} With $\adj_n(A)_{r, c} := (-1)^{r+c}\det_{n-1}(A^{(c, r)})$ for $n \ge 1$ (and $\adj_0(A) := 0$), for all $0 \le i, k < n$,
+  \begin{equation}
+    \sum_{j = 0}^{n - 1} A_{i, j}\,\adj_n(A)_{j, k} \;=\; \det\nolimits_n(A)\,\delta_{i, k}.
+    \label{eq:right-adj}
+  \end{equation}
+  \item \emph{(Division-free Chio completion of the square.)} If $A$ is symmetric on $[0, n + 1)^2$, then for every $x : \N \to \Z$,
+  \begin{equation}
+    A_{0,0}\,Q_{n+1}(A, x) \;=\; \Bigl(\sum_{c = 0}^{n} A_{0, c}\,x_c\Bigr)^2 + Q_n\!\bigl(\Chio(A),\, x \circ \mathrm{succ}\bigr),
+    \label{eq:chio-square}
+  \end{equation}
+  where $(x \circ \mathrm{succ})_r := x_{r+1}$.
+  \item \emph{(Sylvester positive- and negative-definite criteria.)} If $A$ is symmetric on $[0, n)^2$, then $Q_n(A, x) > 0$ for all nonzero $x \in \Z^n$ if and only if $\det_{k+1}(A) > 0$ for all $0 \le k < n$, and $Q_n(A, x) < 0$ for all nonzero $x \in \Z^n$ if and only if $(-1)^{k+1}\det_{k+1}(A) > 0$ for all $0 \le k < n$. Symmetry cannot be dropped: $A = \bigl(\begin{smallmatrix} 1 & 4 \\ 0 & 1 \end{smallmatrix}\bigr)$ satisfies $\det_1(A) = \det_2(A) = 1 > 0$ while $Q_2(A, (1, -1)) = -2 < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), we first prove~\eqref{eq:desnanot-jacobi} under the assumption $A_{0,0} \neq 0$, by induction on $m$. At $m = 0$, $\det_0(A) = 1$, $\det_1(A^{(0,0)}) = A_{1,1}$, $\det_1(A) = A_{0,0}$, $\det_1(A^{(0,1)}) = A_{1,0}$, and $\det_1(A^{(1,0)}) = A_{0,1}$, so~\eqref{eq:desnanot-jacobi} is literally $\det_2(A) = A_{1,1} A_{0,0} - A_{1,0} A_{0,1}$. At $m = 1$, $\det_1(A) = A_{0,0}$, so the left-hand side is $A_{0,0}\det_3(A) = \det_2(\Chio(A))$ by Lemma~\ref{lem:chio-basic}; meanwhile the four $2 \times 2$ determinants on the right-hand side are directly $\Chio(A)_{1,1}$, $\Chio(A)_{0,0}$, $\Chio(A)_{1,0}$, and $\Chio(A)_{0,1}$, whose difference is also $\det_2(\Chio(A))$. For $m = k + 1 \ge 2$ ($k \ge 1$), note that for all $r, c \ge 1$, deletion commutes with Chio condensation: $\Chio(A^{(r, c)}) = \Chio(A)^{(r-1, c-1)}$. Multiplying both sides of~\eqref{eq:desnanot-jacobi} by $A_{0,0}^{2k}$ and applying Lemma~\ref{lem:chio-basic} ($A_{0,0}^{s-1}\det_{s+1}(M) = \det_s(\Chio(M))$ for $s \ge 1$ and $M_{0,0} = A_{0,0} \neq 0$) transforms the left-hand side into
+\[
+  \bigl(A_{0,0}^{k+1}\det\nolimits_{k+3}(A)\bigr)\bigl(A_{0,0}^{k-1}\det\nolimits_{k+1}(A)\bigr)
+  \;=\; \det\nolimits_{k+2}\!\bigl(\Chio(A)\bigr)\cdot \det\nolimits_k\!\bigl(\Chio(A)\bigr),
+\]
+and transforms the right-hand side into
+\begin{align*}
+  &\bigl(A_{0,0}^k \det\nolimits_{k+2}(A^{(k+1,k+1)})\bigr)\bigl(A_{0,0}^k \det\nolimits_{k+2}(A)\bigr)
+  - \bigl(A_{0,0}^k \det\nolimits_{k+2}(A^{(k+1,k+2)})\bigr)\bigl(A_{0,0}^k \det\nolimits_{k+2}(A^{(k+2,k+1)})\bigr) \\
+  &\quad = \det\nolimits_{k+1}\!\bigl(\Chio(A)^{(k,k)}\bigr)\cdot \det\nolimits_{k+1}\!\bigl(\Chio(A)\bigr)
+  - \det\nolimits_{k+1}\!\bigl(\Chio(A)^{(k,k+1)}\bigr)\cdot \det\nolimits_{k+1}\!\bigl(\Chio(A)^{(k+1,k)}\bigr).
+\end{align*}
+These two expressions are equal by the induction hypothesis applied to $\Chio(A)$ at dimension $k$. Cancelling $A_{0,0}^{2k} \neq 0$ in $\Z$ proves~\eqref{eq:desnanot-jacobi} whenever $A_{0,0} \neq 0$.
+
+To remove the hypothesis $A_{0,0} \neq 0$ without passing to a fraction field, define $A(t)$ for $t \in \Z$ by adding $t$ to entry $(0, 0)$ and leaving all other entries unchanged, and let $p(t)$ be the difference between the left- and right-hand sides of~\eqref{eq:desnanot-jacobi} evaluated at $A(t)$. Expanding each determinant along row~$0$ shows that every determinant is affine-linear in $t$, so $p(t) = c_0 + c_1 t + c_2 t^2$ is a quadratic integer polynomial. Since $A_{0,0} + t = 0$ for at most one integer $t$, at least three distinct values $t_1, t_2, t_3 \in \{0, 1, 2, 3\}$ satisfy $A(t_\alpha)_{0,0} \neq 0$, whence $p(t_1) = p(t_2) = p(t_3) = 0$. The integer Vandermonde identity
+\[
+  (t_2 - t_1)(t_3 - t_1)(t_3 - t_2)\,c_2 \;=\; (t_3 - t_2)\,p(t_1) - (t_3 - t_1)\,p(t_2) + (t_2 - t_1)\,p(t_3) \;=\; 0
+\]
+forces $c_2 = 0$; then $(t_2 - t_1) c_1 = p(t_2) - p(t_1) = 0$ forces $c_1 = 0$, and finally $p(0) = c_0 = p(t_1) = 0$, proving~\eqref{eq:desnanot-jacobi} unconditionally over $\Z$.
+
+For part~(2), when $i = k$, the sum $\sum_{j=0}^{n-1} (-1)^{k+j} A_{k, j} \det_{n-1}(A^{(k, j)})$ is row-$k$ cofactor expansion (Lemma~\ref{lem:det-basic}(3)), equal to $\det_n(A)$. When $i \neq k$, replacing row $k$ of $A$ by row $i$ creates a matrix with two equal rows whose row-$k$ cofactor expansion is precisely $\sum_{j=0}^{n-1} A_{i, j} \adj_n(A)_{j, k}$, hence equal to $0$ by Lemma~\ref{lem:det-basic}(2).
+
+For part~(3), symmetry $A_{0, c} = A_{c, 0}$ for $0 \le c \le n$ gives
+\begin{align*}
+  A_{0,0}\,Q_{n+1}(A, x)
+  &= A_{0,0}\Bigl(A_{0,0} x_0^2 + 2 x_0 \sum_{c=1}^{n} A_{0, c} x_c + \sum_{r, c = 1}^{n} A_{r, c} x_r x_c\Bigr) \\
+  &= \Bigl(A_{0,0} x_0 + \sum_{c=1}^{n} A_{0, c} x_c\Bigr)^2
+     + \sum_{r, c = 1}^{n} \bigl(A_{0,0} A_{r, c} - A_{r, 0} A_{0, c}\bigr) x_r x_c,
+\end{align*}
+whose second sum is $Q_n(\Chio(A), x \circ \mathrm{succ})$.
+
+For part~(4), induct on $n \in \N$ (the base $n = 0$ is vacuous). Assume positive definiteness holds in dimension $n$, and let $A$ be symmetric on $[0, n + 1)^2$. If $Q_{n+1}(A, x) > 0$ for all nonzero $x \in \Z^{n+1}$, then evaluating at $e_0$ gives $A_{0,0} = \det_1(A) > 0$. For any nonzero $y \in \Z^n$, define $x \in \Z^{n+1}$ by $x_0 := -\sum_{c=1}^{n} A_{0, c} y_{c-1}$ and $x_c := A_{0,0} y_{c-1}$ ($1 \le c \le n$). Since $A_{0,0} > 0$ and $y \neq 0$, we have $x \neq 0$, while $\sum_{c=0}^{n} A_{0, c} x_c = A_{0,0} x_0 + A_{0,0} \sum_{c=1}^n A_{0, c} y_{c-1} = 0$. Equation~\eqref{eq:chio-square} then yields
+\[
+  A_{0,0}^3\,Q_n\!\bigl(\Chio(A), y\bigr) \;=\; Q_n\!\bigl(\Chio(A), A_{0,0} y\bigr) \;=\; A_{0,0}\,Q_{n+1}(A, x) \;>\; 0,
+\]
+forcing $Q_n(\Chio(A), y) > 0$. Because $\Chio(A)$ is symmetric on $[0, n)^2$, the induction hypothesis gives $\det_{k+1}(\Chio(A)) > 0$ for all $0 \le k < n$. By Lemma~\ref{lem:chio-basic}, $A_{0,0}^k \det_{k+2}(A) = \det_{k+1}(\Chio(A)) > 0$, whence $\det_{k+2}(A) > 0$ for all $k < n$.
+
+Conversely, suppose $\det_{k+1}(A) > 0$ for all $0 \le k \le n$. Then $A_{0,0} = \det_1(A) > 0$ and $\det_{k+1}(\Chio(A)) = A_{0,0}^k \det_{k+2}(A) > 0$ for all $0 \le k < n$, so $\Chio(A)$ is positive definite by the induction hypothesis. For any nonzero $x \in \Z^{n+1}$, either $x \circ \mathrm{succ} \neq 0$ (making $Q_n(\Chio(A), x \circ \mathrm{succ}) > 0$) or $x \circ \mathrm{succ} = 0$ with $x_0 \neq 0$ (making $(A_{0,0} x_0)^2 > 0$). In either case~\eqref{eq:chio-square} yields $A_{0,0} Q_{n+1}(A, x) > 0$, so $Q_{n+1}(A, x) > 0$. Replacing $A$ by $-A$ (which scales $\det_{k+1}$ by $(-1)^{k+1}$) gives the negative-definite criterion.
+\end{proof}
+
+\subsection{Constructive Sylvester Inertia Over \texorpdfstring{$\Z$}{Z} and Sharp Pearson Moments}
+\label{subsec:inertia-pearson}
+
+To prove Sylvester's law of inertia strictly over $\Z$, we first record a constructive fraction-free linear dependence lemma.
+
+\begin{lemma}[Fraction-Free Integer Linear Dependence]
+\label{lem:int-dep}
+For all $n, m \in \N$ with $m > n$ and any matrix $V : \N \times \N \to \Z$ (whose columns $v_0, \dots, v_{m-1}$ live in $\Z^n$), there exist integers $c_0, \dots, c_{m-1} \in \Z$, not all zero, such that $\sum_{j=0}^{m-1} c_j V_{r, j} = 0$ for every $0 \le r < n$.
+\end{lemma}
+
+\begin{proof}
+Induct on $n \in \N$. For $n = 0$ and $m \ge 1$, set $c_0 := 1$ and $c_j := 0$ for $j \ge 1$. For $n + 1$ and $m > n + 1$, inspect row $0$ across columns $0, \dots, m - 1$:
+\begin{itemize}
+  \item If $V_{0, j} = 0$ for all $0 \le j < m$, apply the induction hypothesis to rows $1, \dots, n$ (of height $n < m$).
+  \item Otherwise pick the least index $p < m$ with $a := V_{0, p} \neq 0$, and form the $m - 1 > n$ vectors $w_j := a v_{\iota_p(j)} - V_{0, \iota_p(j)} v_p$ ($0 \le j < m - 1$). Every $w_j$ has zero entry in row~$0$. Applying the induction hypothesis to the trailing $n$ coordinates of $w_0, \dots, w_{m-2}$ gives integers $b_0, \dots, b_{m-2}$, not all zero, with $\sum_{j=0}^{m-2} b_j w_j = 0$ on all $n + 1$ rows. Setting $c_{\iota_p(j)} := a b_j$ and $c_p := -\sum_{j=0}^{m-2} b_j V_{0, \iota_p(j)}$ gives $\sum_{j=0}^{m-1} c_j v_j = 0$; since $a \neq 0$ and some $b_{j_0} \neq 0$, $c_{\iota_p(j_0)} = a b_{j_0} \neq 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+A \emph{diagonalization pair} $(P, d)$ for $A$ in dimension $n$ consists of an integer matrix $P : \N \times \N \to \Z$ and diagonal weights $d : \N \to \Z$ obeying $Q_n(A, P y) = \sum_{i=0}^{n-1} d_i y_i^2$ for every $y : \N \to \Z$. Define its negative and positive inertia indices by
+\[
+  n_-(d) \;:=\; \bigl|\{i < n : d_i < 0\}\bigr|, \qquad
+  n_+(d) \;:=\; \bigl|\{i < n : d_i > 0\}\bigr|.
+\]
+
+\begin{theorem}[Sylvester's Law of Inertia Over $\Z$ and Sharp Pearson Inequality]
+\label{thm:inertia-pearson}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Constructive Sylvester inertia~\cite{Sylvester1852}.)} Let $n \in \N$ and let $(P, d)$ and $(Q, e)$ be diagonalization pairs for $A$ in dimension $n$ with $\det_n(P) \neq 0$ and $\det_n(Q) \neq 0$. Then $n_-(d) = n_-(e)$ and $n_+(d) = n_+(e)$. Nonsingularity cannot be dropped: for $A = \diag(1, -1)$, $P = I_2$ gives $d = (1, -1)$ ($n_- = 1$) while the singular matrix $Q = \bigl(\begin{smallmatrix} 1 & 0 \\ 0 & 0 \end{smallmatrix}\bigr)$ gives $e = (1, 0)$ ($n_- = 0$).
+  \item \emph{(Sharp division-free Pearson skewness--kurtosis inequality~\cite{Pearson1916}.)} For any finite integer sample $x_1, \dots, x_N \in \Z$ with power sums $S_r := \sum_{i=1}^N x_i^r$, define the cleared-denominator central moments
+  \begin{align*}
+    M_2 &:= N S_2 - S_1^2, \qquad M_3 := N^2 S_3 - 3 N S_1 S_2 + 2 S_1^3, \\
+    M_4 &:= N^3 S_4 - 4 N^2 S_1 S_3 + 6 N S_1^2 S_2 - 3 S_1^4,
+  \end{align*}
+  satisfying $N M_k = \sum_{i=1}^N (N x_i - S_1)^k$ ($M_k = N^k \mu_k$). Then
+  \begin{equation}
+    M_3^2 + M_2^3 \;\le\; M_2 M_4.
+    \label{eq:pearson}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), suppose for contradiction that $n_-(d) > n_-(e)$. Let $I_- := \{i < n : d_i < 0\}$ and $J_{\ge} := \{j < n : e_j \ge 0\}$. Then $|I_-| + |J_{\ge}| = n_-(d) + (n - n_-(e)) > n$. Form the $n \times (|I_-| + |J_{\ge}|)$ matrix whose columns are $\{P_{\cdot, i} : i \in I_-\}$ followed by $\{-Q_{\cdot, j} : j \in J_{\ge}\}$. By Lemma~\ref{lem:int-dep}, there exist integers $\{\alpha_i : i \in I_-\}$ and $\{\beta_j : j \in J_{\ge}\}$, not all zero, such that
+\[
+  v \;:=\; \sum_{i \in I_-} \alpha_i P_{\cdot, i} \;=\; \sum_{j \in J_{\ge}} \beta_j Q_{\cdot, j} \in \Z^n.
+\]
+Extend $\alpha$ by $0$ outside $I_-$ and $\beta$ by $0$ outside $J_{\ge}$, so $v = P \alpha = Q \beta$. If $v = 0$, then by the right adjugate identity~\eqref{eq:right-adj} applied to $P^\top$ (and Lemma~\ref{lem:det-basic}(5)), $\det_n(P)\,\alpha = \adj_n(P) P \alpha = 0$, forcing $\alpha = 0$ since $\det_n(P) \neq 0$; similarly $\det_n(Q) \neq 0$ forces $\beta = 0$, contradicting nontriviality. Hence $\alpha$ cannot vanish identically (if $\alpha = 0$ then $v = 0$, contradiction), so there exists $i_0 \in I_-$ with $\alpha_{i_0} \neq 0$. Evaluating $Q_n(A, v)$ through both diagonalization pairs yields
+\[
+  Q_n(A, v) \;=\; \sum_{i \in I_-} d_i \alpha_i^2 \;\le\; d_{i_0} \alpha_{i_0}^2 \;<\; 0
+  \qquad\text{and}\qquad
+  Q_n(A, v) \;=\; \sum_{j \in J_{\ge}} e_j \beta_j^2 \;\ge\; 0,
+\]
+a contradiction. By symmetry $n_-(d) = n_-(e)$; applying the same result to $-A$ yields $n_+(d) = n_+(e)$.
+
+For part~(2), if $N = 0$ then $M_2 = M_3 = M_4 = 0$ and~\eqref{eq:pearson} is $0 \le 0$. For $N \ge 1$, set $z_i := N x_i - S_1 \in \Z$, so $\sum_{i=1}^N z_i = 0$ and $\sum_{i=1}^N z_i^k = N M_k$ for $k = 2, 3, 4$. The integer Cauchy--Schwarz identity
+\[
+  \Bigl(\sum_{i=1}^N u_i^2\Bigr)\Bigl(\sum_{i=1}^N w_i^2\Bigr) - \Bigl(\sum_{i=1}^N u_i w_i\Bigr)^2
+  \;=\; \sum_{1 \le i < j \le N} (u_i w_j - u_j w_i)^2 \;\ge\; 0
+\]
+applied to $u_i := z_i$ and $w_i := N z_i^2 - N M_2$ gives
+\[
+  \Bigl(\sum_{i=1}^N z_i(N z_i^2 - N M_2)\Bigr)^2
+  \;\le\; \Bigl(\sum_{i=1}^N z_i^2\Bigr)\Bigl(\sum_{i=1}^N (N z_i^2 - N M_2)^2\Bigr).
+\]
+Since $\sum_{i=1}^N z_i = 0$, the left-hand side equals $(N \sum z_i^3)^2 = (N^2 M_3)^2 = N^4 M_3^2$. Expanding the second factor on the right-hand side gives
+\[
+  N^2 \sum_{i=1}^N z_i^4 - 2 N^2 M_2 \sum_{i=1}^N z_i^2 + N^3 M_2^2
+  \;=\; N^3 M_4 - 2 N^3 M_2^2 + N^3 M_2^2 \;=\; N^3(M_4 - M_2^2).
+\]
+Multiplying by $\sum_{i=1}^N z_i^2 = N M_2$ gives $N^4 M_3^2 \le N^4(M_2 M_4 - M_2^3)$. Cancelling $N^4 > 0$ over $\Z$ yields $M_3^2 + M_2^3 \le M_2 M_4$. Equality is attained on every two-point sample, such as $[0, 0, 3]$ ($M_2 = 18$, $M_3 = 54$, $M_4 = 486$, $54^2 + 18^3 = 8{,}748 = 18 \cdot 486$) and $[0, 2]$ ($M_2 = 4$, $M_3 = 0$, $M_4 = 16$, $0 + 64 = 64$), strictly separating~\eqref{eq:pearson} from naive Cauchy--Schwarz $M_3^2 \le M_2 M_4$.
+\end{proof}
+
+\subsection{One-Matrix Graph Laplacian Inertia and Kernel Characterization}
+\label{subsec:laplacian-inertia}
+
+Let $G = (n_V, n_E, \mathrm{src}, \mathrm{dst})$ be an arbitrary finite multigraph (allowing parallel edges and self-loops) satisfying the \emph{endpoint-range bound} $\mathrm{src}(e) < n_V$ and $\mathrm{dst}(e) < n_V$ for all $0 \le e < n_E$. Define its oriented vertex--edge incidence matrix $B : \N \times \N \to \Z$ by
+\[
+  B_{v, e} \;:=\; \delta_{v, \mathrm{src}(e)} - \delta_{v, \mathrm{dst}(e)} \qquad (0 \le v < n_V,\; 0 \le e < n_E),
+\]
+which vanishes identically on any self-loop $\mathrm{src}(e) = \mathrm{dst}(e)$, and define its combinatorial Laplacian $L$ by $L_{v, w} := \sum_{e=0}^{n_E - 1} (\delta_{v, \mathrm{src}(e)} - \delta_{v, \mathrm{dst}(e)})(\delta_{w, \mathrm{src}(e)} - \delta_{w, \mathrm{dst}(e)})$ (equivalently, $L_{v, v}$ counts non-loop incident edges at $v$, and $-L_{v, w}$ counts edges between $v$ and $w$ for $v \neq w$). Recall also the Ihara--Bass vertex operator $\IB(A, t) := I_n - t A + t^2(D - I_n)$ from Section~\ref{sec:ihara-bass}.
+
+\begin{theorem}[One-Matrix Graph Laplacian Inertia and Locally Constant Kernel]
+\label{thm:laplacian}
+For every finite multigraph $G = (n_V, n_E, \mathrm{src}, \mathrm{dst})$ with valid endpoints:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Three-way matrix coincidence.)} Entrywise on $0 \le v, w < n_V$, $(B \cdot_{n_E} B^\top)_{v, w} = L_{v, w}$, and for every adjacency matrix $A$ on $\{0, \dots, n - 1\}$, $\IB(A, 1)_{b, c} = d_c \delta_{b, c} - A_{b, c}$, so $\det_n(\IB(A, 1)) = \det_n(D - A)$.
+  \item \emph{(Dirichlet energy and positive semidefiniteness.)} For every $x : \N \to \Z$,
+  \begin{equation}
+    Q_{n_V}(L, x) \;=\; \sum_{e = 0}^{n_E - 1} \bigl(x(\mathrm{src}(e)) - x(\mathrm{dst}(e))\bigr)^2 \;\ge\; 0.
+    \label{eq:dirichlet}
+  \end{equation}
+  \item \emph{(Vanishing negative Sylvester inertia.)} Every diagonalization pair $(P, d)$ for $L$ obeys $n_-(d) = 0$; any two nonsingular pairs $(P, d)$ and $(Q, e)$ agree on $n_-(d) = n_-(e) = 0$.
+  \item \emph{(Exact kernel characterization.)} For every $x : \N \to \Z$,
+  \[
+    \bigl(\forall u < n_V,\; (L x)_u = 0\bigr)
+    \;\Longleftrightarrow\;
+    \bigl(\forall e < n_E,\; x(\mathrm{src}(e)) = x(\mathrm{dst}(e))\bigr).
+  \]
+  Omitting the endpoint-range bound breaks this equivalence: with $n_V = 1$, $n_E = 1$, $\mathrm{src}(0) = 0$, $\mathrm{dst}(0) = 1$, the vector $x = (0, 1)$ satisfies $(Lx)_0 = 0$ on $[0, 1)$ yet $x(\mathrm{src}(0)) = 0 \neq 1 = x(\mathrm{dst}(0))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is immediate from the definitions: $(B \cdot_{n_E} B^\top)_{v, w} = \sum_{e=0}^{n_E - 1} B_{v, e} B_{w, e} = L_{v, w}$, and setting $t = 1$ in $I_n - t A + t^2(D - I_n)$ cancels $I_n$ to leave $D - A$. For part~(2), using the endpoint-range bound $\mathrm{src}(e), \mathrm{dst}(e) < n_V$,
+\[
+  \sum_{v = 0}^{n_V - 1} B_{v, e}\,x_v \;=\; x(\mathrm{src}(e)) - x(\mathrm{dst}(e)),
+\]
+so interchanging finite sums yields $Q_{n_V}(L, x) = \sum_{e < n_E} \bigl(\sum_{v < n_V} B_{v, e} x_v\bigr)^2$, which equals $\sum_{e < n_E} (x(\mathrm{src}(e)) - x(\mathrm{dst}(e)))^2 \ge 0$. For part~(3), evaluating $Q_{n_V}(L, P e_i) = d_i \ge 0$ by~\eqref{eq:dirichlet} excludes $d_i < 0$ for every $i < n_V$, so $n_-(d) = 0$; Theorem~\ref{thm:inertia-pearson}(1) confirms agreement across all nonsingular diagonalizations. For part~(4), if $(L x)_u = 0$ for all $u < n_V$, then $0 = \sum_{u < n_V} x_u (Lx)_u = Q_{n_V}(L, x)$, forcing every square $(x(\mathrm{src}(e)) - x(\mathrm{dst}(e)))^2$ to vanish and hence $x(\mathrm{src}(e)) = x(\mathrm{dst}(e))$ for all $e < n_E$. Conversely, if $x(\mathrm{src}(e)) = x(\mathrm{dst}(e))$ for all $e < n_E$, then $\sum_{w < n_V} B_{w, e} x_w = 0$ for every $e$, whence $(Lx)_u = \sum_{e < n_E} B_{u, e} \sum_{w < n_V} B_{w, e} x_w = 0$ for all $u < n_V$.
+\end{proof}
+
+% ============================================================================
+\section{All-Size Cauchy--Binet, Total Unimodularity, and Multigraph Kirchhoff}
+\label{sec:multigraph-kirchhoff}
+% ============================================================================
+
+While Section~\ref{sec:tutte} established Tutte's directed theorem without Cauchy--Binet, arbitrary finite undirected multigraphs with parallel edges and self-loops are handled most cleanly via the oriented incidence factorization $L_{\mathrm{red}} = B_{\mathrm{red}} B_{\mathrm{red}}^\top$, Cauchy--Binet over $\Z$, and incidence total unimodularity.
+
+\subsection{All-Size Cauchy--Binet Without Symmetric Groups}
+\label{subsec:cauchy-binet}
+
+For $m, k \in \N$, let $\cS(m, k)$ denote the finite list of strictly increasing $m$-tuples $S = (s_0 < s_1 < \dots < s_{m-1})$ in $\{0, \dots, k - 1\}$ (empty when $m > k$, and containing the single empty tuple when $m = 0$). Given $A, B : \N \times \N \to \Z$ and $S \in \cS(m, k)$, write $(A_{\cdot, S})_{r, j} := A_{r, s_j}$ and $(B_{S, \cdot})_{j, c} := B_{s_j, c}$.
+
+\begin{theorem}[All-Size Cauchy--Binet Over $\Z$~\cite{Binet1813,Cauchy1815}]
+\label{thm:cauchy-binet}
+For all $m, k \in \N$ and all integer matrices $A, B : \N \times \N \to \Z$,
+\begin{equation}
+  \det\nolimits_m\!\bigl(A \cdot_k B\bigr) \;=\; \sum_{S \in \cS(m, k)} \det\nolimits_m\!\bigl(A_{\cdot, S}\bigr)\cdot \det\nolimits_m\!\bigl(B_{S, \cdot}\bigr).
+  \label{eq:cauchy-binet}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expand each row $r \in \{0, \dots, m - 1\}$ of $A \cdot_k B$ as $\sum_{j=0}^{k-1} A_{r, j}\,\row_j(B)$. By repeated row multilinearity (Lemma~\ref{lem:det-basic}(1)),
+\[
+  \det\nolimits_m(A \cdot_k B) \;=\; \sum_{\phi : \{0, \dots, m - 1\} \to \{0, \dots, k - 1\}} \Bigl(\prod_{r = 0}^{m - 1} A_{r, \phi(r)}\Bigr)\, \det\nolimits_m\!\bigl(B_{\phi, \cdot}\bigr),
+\]
+where $\row_r(B_{\phi, \cdot}) := \row_{\phi(r)}(B)$. Whenever $\phi$ is not injective, two rows of $B_{\phi, \cdot}$ coincide and $\det_m(B_{\phi, \cdot}) = 0$ by Lemma~\ref{lem:det-basic}(2). (In particular, if $m > k$, no $\phi$ is injective and both sides of~\eqref{eq:cauchy-binet} equal $0$.)
+
+Every injective map $\phi : \{0, \dots, m - 1\} \to \{0, \dots, k - 1\}$ has a unique sorted image $S = (s_0 < \dots < s_{m-1}) \in \cS(m, k)$ and a unique bijection $\pi : \{0, \dots, m - 1\} \to \{0, \dots, m - 1\}$ such that $\phi(r) = s_{\pi(r)}$. As in Proposition~\ref{prop:cauchy-mult}, finite bubble sort reorders $(\pi(0), \dots, \pi(m - 1))$ to $(0, \dots, m - 1)$ in $s(\pi)$ adjacent swaps, so
+\[
+  \det\nolimits_m\!\bigl(B_{\phi, \cdot}\bigr) \;=\; (-1)^{s(\pi)} \det\nolimits_m\!\bigl(B_{S, \cdot}\bigr) \;=\; \det\nolimits_m(E_\pi)\,\det\nolimits_m\!\bigl(B_{S, \cdot}\bigr).
+\]
+Grouping the injective tuples $\phi$ by their sorted image $S \in \cS(m, k)$ yields
+\[
+  \det\nolimits_m(A \cdot_k B)
+  \;=\; \sum_{S \in \cS(m, k)} \Bigl(\sum_{\pi} \Bigl(\prod_{r = 0}^{m - 1} A_{r, s_{\pi(r)}}\Bigr)\det\nolimits_m(E_\pi)\Bigr)\,\det\nolimits_m\!\bigl(B_{S, \cdot}\bigr).
+\]
+By the standard-basis expansion of $\det_m$ established in Proposition~\ref{prop:cauchy-mult}, the inner sum equals $\det_m(A_{\cdot, S})$, establishing~\eqref{eq:cauchy-binet}.
+\end{proof}
+
+\subsection{Poincar\'e--Hoffman--Kruskal Total Unimodularity}
+\label{subsec:tu}
+
+\begin{theorem}[Incidence Total Unimodularity~\cite{Poincare1900,HoffmanKruskal1956}]
+\label{thm:tu}
+Let $n \in \N$ and let $M : \N \times \N \to \Z$ be a matrix such that for every column $0 \le c < n$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $M_{r, c} \in \{-1, 0, 1\}$ for all $0 \le r < n$;
+  \item $|\{r < n : M_{r, c} = 1\}| \le 1$ and $|\{r < n : M_{r, c} = -1\}| \le 1$.
+\end{enumerate}
+Then $\det_n(M) \in \{-1, 0, 1\}$. Hypothesis~\textup{(ii)} cannot be relaxed: placing two $+1$s in one column yields $\det_2\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr) = -2$ and the $3 \times 3$ unoriented odd-cycle incidence matrix $\det_3\bigl(\begin{smallmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{smallmatrix}\bigr) = 2$.
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $n \in \N$. The base $n = 0$ gives $\det_0(M) = 1$. Assume the claim holds for $n$, and let $M$ satisfy~(i)--(ii) on $[0, n + 1)^2$. Three cases are exhaustive:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Some column $c < n + 1$ is identically zero.} Expanding along column $c$ (Lemma~\ref{lem:det-basic}(5)) gives $\det_{n+1}(M) = 0 \in \{-1, 0, 1\}$.
+  \item \emph{Some column $c < n + 1$ has exactly one nonzero entry $\varepsilon \in \{-1, 1\}$, located in row $r$.} Expanding along column $c$ yields $\det_{n+1}(M) = (-1)^{r + c}\,\varepsilon\,\det_n(M^{(r, c)})$. Deleting row $r$ and column $c$ cannot increase the count of $+1$s or $-1$s in any remaining column, so $M^{(r, c)}$ satisfies~(i)--(ii) on $[0, n)^2$. The induction hypothesis gives $\det_n(M^{(r, c)}) \in \{-1, 0, 1\}$, whence $\det_{n+1}(M) \in \{-1, 0, 1\}$.
+  \item \emph{Every column $c < n + 1$ has at least two nonzero entries.} By~(i)--(ii), every column contains exactly one $+1$ and exactly one $-1$, so $\sum_{r=0}^{n} M_{r, c} = 0$ for all $0 \le c \le n$. Adding rows $1, \dots, n$ to row~$0$ leaves $\det_{n+1}(M)$ unchanged (Lemma~\ref{lem:det-basic}(2)) and turns row~$0$ into the zero vector, forcing $\det_{n+1}(M) = 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Kirchhoff's Matrix--Tree Theorem for General Multigraphs}
+\label{subsec:multigraph-kirchhoff}
+
+Let $G = (n_V, n_E, \mathrm{src}, \mathrm{dst})$ be a finite multigraph with valid endpoints ($\mathrm{src}(e), \mathrm{dst}(e) < n_V$ for all $e < n_E$) and $n_V = m + 1 \ge 1$. Delete row~$0$ and column~$0$ from the Laplacian $L$ to form the $m \times m$ \emph{reduced Laplacian} $L_{\mathrm{red}}(G)_{r, c} := L_{r + 1, c + 1}$, and delete row~$0$ from the incidence matrix $B$ to form the $m \times n_E$ matrix $(B_{\mathrm{red}})_{r, e} := B_{r + 1, e}$. A subset $S \in \cS(m, n_E)$ of $m = n_V - 1$ edges is a \emph{spanning tree} of $G$ if every vertex $v \in \{0, \dots, m\}$ is reachable from root~$0$ along undirected edges in $S$. Let $\tau(G)$ denote the number of spanning trees of $G$.
+
+\begin{theorem}[General Multigraph Kirchhoff Matrix--Tree Theorem~\cite{Kirchhoff1847}]
+\label{thm:multigraph-kirchhoff}
+For every $m, n_E \in \N$ and every finite multigraph $G = (m + 1, n_E, \mathrm{src}, \mathrm{dst})$ with valid endpoints (allowing arbitrary parallel edges and self-loops),
+\begin{equation}
+  \det\nolimits_m\!\bigl(L_{\mathrm{red}}(G)\bigr) \;=\; \tau(G) \;\ge\; 0.
+  \label{eq:multigraph-kirchhoff}
+\end{equation}
+In particular, $\det_m(L_{\mathrm{red}}(G)) = 0$ whenever some vertex is unreachable from vertex~$0$.
+\end{theorem}
+
+\begin{proof}
+Because $L_{r+1, c+1} = \sum_{e=0}^{n_E - 1} B_{r+1, e} B_{c+1, e}$, we have $L_{\mathrm{red}}(G) = B_{\mathrm{red}} \cdot_{n_E} B_{\mathrm{red}}^\top$ entrywise on $[0, m)^2$ (every self-loop contributes a zero column to $B_{\mathrm{red}}$ and zero to $L_{\mathrm{red}}$). Applying Theorem~\ref{thm:cauchy-binet} and transpose invariance (Lemma~\ref{lem:det-basic}(5)) yields
+\begin{equation}
+  \det\nolimits_m\!\bigl(L_{\mathrm{red}}(G)\bigr) \;=\; \sum_{S \in \cS(m, n_E)} \bigl(\det\nolimits_m(B_{\mathrm{red}, S})\bigr)^2.
+  \label{eq:kirchhoff-squares}
+\end{equation}
+Every column of $B_{\mathrm{red}}$ is obtained by deleting row~$0$ from a column of $B$, so it contains at most one $+1$ and at most one $-1$ (and zeros elsewhere). By Theorem~\ref{thm:tu}, $\det_m(B_{\mathrm{red}, S}) \in \{-1, 0, 1\}$, hence $(\det_m(B_{\mathrm{red}, S}))^2 \in \{0, 1\}$ for every $S \in \cS(m, n_E)$. It remains to show that $\det_m(B_{\mathrm{red}, S}) \neq 0$ if and only if $S$ is a spanning tree of $G$.
+
+\emph{Necessity (unreachability implies singularity).} Suppose $S \in \cS(m, n_E)$ fails to connect some vertex $u \in \{1, \dots, m\}$ to root~$0$. Let $R \subseteq \{0, \dots, m\}$ be the set of vertices reachable from $0$ using edges in $S$, and let $U := \{1, \dots, m\} \setminus R \neq \emptyset$. Every edge $e \in S$ has either both endpoints in $R$ or both endpoints in $U$. Consequently, for every column $j < m$ (corresponding to edge $e = s_j \in S$),
+\[
+  \sum_{v \in U} (B_{\mathrm{red}, S})_{v - 1,\, j} \;=\; \sum_{v \in U} \bigl(\delta_{v, \mathrm{src}(e)} - \delta_{v, \mathrm{dst}(e)}\bigr) \;=\; 0.
+\]
+Choosing any $u_0 \in U$ and adding all rows $\{v - 1 : v \in U \setminus \{u_0\}\}$ to row $u_0 - 1$ preserves $\det_m(B_{\mathrm{red}, S})$ and turns row $u_0 - 1$ into zero, forcing $\det_m(B_{\mathrm{red}, S}) = 0$.
+
+\emph{Sufficiency (spanning trees have $\det \in \{\pm 1\}$ via breadth-first leaf contraction).} Suppose every vertex in $\{0, \dots, m\}$ is reachable from $0$ along $S \in \cS(m, n_E)$. We show by induction on $m$ that any $m$-edge subset $S$ spanning $\{0, \dots, m\}$ satisfies $\det_m(B_{\mathrm{red}, S}) \in \{-1, 1\}$. The base $m = 0$ is $\det_0 = 1$. For $m \ge 1$, compute exact shortest-path distances $\mathrm{dist}_S(v) \in \{0, \dots, m\}$ from root~$0$ along $S$ via $m$ rounds of breadth-first relaxation. Because $m$ edges span $m + 1$ vertices, the sum of vertex degrees in the subgraph $S$ is $2m$; moreover, no edge in $S$ can be a self-loop or close a cycle, because deleting a loop or cycle edge would leave $m - 1$ edges spanning $m + 1$ vertices, impossible since each edge reduces the number of connected components by at most $1$ (starting from $m + 1$ isolated vertices, $k$ edges leave at least $m + 1 - k$ components). Let $v^* \in \{1, \dots, m\}$ maximize $\mathrm{dist}_S(v)$. At least one edge $e^* = s_{j^*} \in S$ connects $v^*$ to a vertex $p$ at distance $\mathrm{dist}_S(v^*) - 1$. If $v^*$ were incident to any second edge $e' \in S$ with other endpoint $w$, then deleting $e^*$ from $S$ would still allow $v^*$ to reach $0$ through $w$ (or else $w$ itself was only reachable through $v^*$, giving $\mathrm{dist}_S(w) = \mathrm{dist}_S(v^*) + 1$, contradicting maximality of $v^*$), contradicting acyclicity. Thus $v^*$ has degree~$1$ in $S$, so row $v^* - 1$ of $B_{\mathrm{red}, S}$ has a single nonzero entry $\varepsilon \in \{-1, 1\}$ in column $j^*$. Expanding $\det_m(B_{\mathrm{red}, S})$ along row $v^* - 1$ (Lemma~\ref{lem:det-basic}(3)) yields
+\[
+  \det\nolimits_m(B_{\mathrm{red}, S}) \;=\; (-1)^{(v^* - 1) + j^*}\,\varepsilon\,\det\nolimits_{m-1}\!\bigl((B_{\mathrm{red}, S})^{(v^* - 1,\, j^*)}\bigr).
+\]
+The $(m - 1) \times (m - 1)$ minor is the reduced incidence matrix of the $(m - 1)$-edge spanning tree $S \setminus \{e^*\}$ on the $m$ vertices $\{0, \dots, m\} \setminus \{v^*\}$ (reindexed in order). By the induction hypothesis, its determinant lies in $\{-1, 1\}$, hence $\det_m(B_{\mathrm{red}, S}) \in \{-1, 1\}$.
+
+Substituting $(\det_m(B_{\mathrm{red}, S}))^2 = \ind{S \text{ is a spanning tree}}$ into~\eqref{eq:kirchhoff-squares} proves~\eqref{eq:multigraph-kirchhoff}.
+\end{proof}
+
+\begin{example}[Self-Loops, Parallel Multiplicity, Disconnected Multigraphs, and $K_5$]
+\label{ex:kirchhoff-witnesses}
+Theorem~\ref{thm:multigraph-kirchhoff} immediately captures four benchmark cases: adding any number of self-loops $(v, v)$ contributes zero columns to $B_{\mathrm{red}}$, leaves $L_{\mathrm{red}}$ unchanged, and adds no spanning trees; replacing each edge $e$ of a tree $T$ by $k_e \ge 1$ parallel copies yields $\tau(G) = \prod_{e \in T} k_e$ (for a $2$-vertex multigraph with $k$ parallel edges and $\ell$ self-loops, $L_{\mathrm{red}} = (k)$ and $\det_1 = k = \tau$); on the disconnected graph $K_2 \sqcup K_2$ ($n_V = 4$, edges $(0,1),(2,3)$), $L_{\mathrm{red}} = \diag\bigl(1, \bigl(\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\bigr)\bigr)$ gives $\det_3 = 0 = \tau$; and on $K_5$, $L_{\mathrm{red}}(K_5) = 5 I_4 - J_4$ gives $\det_4 = 5^3(5 - 4) = 125 = \tau(K_5)$.
+\end{example}
+
+% ============================================================================
+\section{All-Dimension Hermite Reduction, Lattice Index, and Graph Jacobians via Dhar's Burning Algorithm}
+\label{sec:hnf-jacobian}
+% ============================================================================
+
+We now link the reduced Laplacian determinant $\det L_{\mathrm{red}}(G)$ to the cardinality of the graph Jacobian (sandpile group) $\Jac(G)$ by constructing an explicit computable mixed-radix bijection $\Z^n / A\Z^n \xrightarrow{\sim} \{0, \dots, |\det_n(A)| - 1\}$ for every nonsingular $A \in \Z^{n \times n}$, and combining it with Dhar's burning algorithm.
+
+\subsection{Fuel-Bounded Extended GCD and All-Dimension Hermite Reduction}
+\label{subsec:hnf-index}
+
+Represent $n$-dimensional integer vectors as maps $x : \N \to \Z$, lattice membership as $x \in \Lambda_n(A) :\Longleftrightarrow \exists z : \N \to \Z,\; \forall i < n,\; x_i = \sum_{j=0}^{n-1} A_{i, j} z_j$, and coset equivalence as $x \equiv_A y :\Longleftrightarrow x - y \in \Lambda_n(A)$. Two matrices $A, H : \N \times \N \to \Z$ are \emph{unimodularly column-equivalent} in dimension $n$ (written $A \sim_{\mathrm{col}} H$) if there exist integer matrices $U, V : \N \times \N \to \Z$ satisfying $A \cdot_n U = H$ and $U \cdot_n V = V \cdot_n U = I_n$ on $[0, n)^2$. By Proposition~\ref{prop:cauchy-mult}, $\det_n(U) \det_n(V) = 1$ in $\Z$, so $\det_n(U) \in \{-1, 1\}$, $|\det_n(H)| = |\det_n(A)|$, and $\Lambda_n(H) = \Lambda_n(A)$ (since $Az = H(Vz)$ and $Hw = A(Uw)$).
+
+To keep the extended Euclidean algorithm strictly structural without well-founded recursion libraries, define $\mathrm{xgcd\_aux}(f, a, b) \in \Z^3$ for fuel $f \in \N$ and $a, b \in \Z$ by recursion on $f$: if $b = 0$ or $f = 0$, return $(|a|, \sgn^*(a), 0)$ where $\sgn^*(a) = -1$ if $a < 0$ and $+1$ otherwise; if $b \neq 0$ and $f = f' + 1$, let $q := \lfloor a / b \rfloor$ and $r := a - q b$ (Euclidean division with $0 \le r < |b|$), compute $(g, s', t') := \mathrm{xgcd\_aux}(f', b, r)$, and return $(g,\, t',\, s' - q t')$. Setting $\mathrm{xgcd}(a, b) := \mathrm{xgcd\_aux}(|b| + 1, a, b)$ terminates with $r < |b|$ strictly decreasing at every step, producing $(g, s, t) \in \Z^3$ obeying $g \ge 0$, $g = s a + t b$, $g \mid a$, and $g \mid b$~\cite{Hermite1851,Cassels1959,KB1979,Cohen1993}.
+
+For $1 \le k < n$ and $p, q, u, v \in \Z$, let $G_k(p, q, u, v)$ be the $n \times n$ matrix acting as $\bigl(\begin{smallmatrix} p & u \\ q & v \end{smallmatrix}\bigr)$ on the $(0, k)$ principal submatrix (entries $(0,0) \mapsto p$, $(0,k) \mapsto u$, $(k,0) \mapsto q$, $(k,k) \mapsto v$) and as $\delta_{r, c}$ elsewhere. Whenever $M_{0, k} \neq 0$, write $(g, s, t) := \mathrm{xgcd}(M_{0,0}, M_{0, k})$. Then $g > 0$, and the exact integer quotients $a' := M_{0,0} / g$ and $b' := M_{0, k} / g$ satisfy the B\'ezout identity $s a' + t b' = 1$. Defining
+\begin{equation}
+  U_k \;:=\; G_k(s, t, -b', a'), \qquad
+  V_k \;:=\; G_k(a', -t, b', s)
+  \label{eq:col-shear}
+\end{equation}
+gives $U_k \cdot_n V_k = V_k \cdot_n U_k = I_n$ on $[0, n)^2$, leaves every column $c \notin \{0, k\}$ of $M$ identically untouched, and updates row~$0$ to $(M U_k)_{0, 0} = s M_{0, 0} + t M_{0, k} = g$ and $(M U_k)_{0, k} = -b' M_{0, 0} + a' M_{0, k} = 0$. Because columns $1, \dots, k - 1$ remain untouched, clearing entries $(0, 1), \dots, (0, n - 1)$ in sequence never disturbs previously created zeros in row~$0$.
+
+\begin{theorem}[All-Dimension Hermite Reduction and Mixed-Radix Lattice Index]
+\label{thm:hnf-lattice}
+For every dimension $n \in \N$ and every integer matrix $A : \N \times \N \to \Z$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Lower-triangular Hermite reduction and singularity criterion.)} There exists a lower-triangular integer matrix $H$ ($H_{r, c} = 0$ for all $0 \le r < c < n$) with $A \sim_{\mathrm{col}} H$. Moreover,
+  \[
+    \det\nolimits_n(A) = 0 \;\Longleftrightarrow\; \exists i < n,\; H_{i, i} = 0,
+    \qquad
+    |\det\nolimits_n(A)| \;=\; \prod_{i = 0}^{n - 1} |H_{i, i}|.
+  \]
+  \item \emph{(Computable mixed-radix lattice-index bijection.)} Whenever $\det_n(A) \neq 0$, forward Euclidean reduction along the nonzero diagonal $H_{0,0}, \dots, H_{n-1,n-1}$ defines a computable fundamental-box map $\mathrm{rep}_H : \Z^n \to \mathcal{B}_H := \prod_{i=0}^{n-1} [0, |H_{i, i}|)$ and mixed-radix classifier $\kappa_H : \Z^n \to \N$ obeying:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item $\forall x, y \in \Z^n,\; x \equiv_A y \iff \kappa_H(x) = \kappa_H(y)$;
+    \item $\forall x \in \Z^n,\; \kappa_H(x) < |\det_n(A)|$;
+    \item $\forall k < |\det_n(A)|,\; \exists x \in \Z^n,\; \kappa_H(x) = k$.
+  \end{enumerate}
+  \item \emph{(Three necessity witnesses.)} Lower-triangularity, nonsingularity, and unimodularity are each necessary: on the upper-triangular matrix $H_{\mathrm{ut}} = \bigl(\begin{smallmatrix} 2 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$, forward Euclidean reduction on $x = (0, 1)$ gives quotient $q = (0, 1)$ and remainder $r = (0, 0)$, yet $H_{\mathrm{ut}} q = (1, 1) \neq x - r$; on the singular matrix $\bigl(\begin{smallmatrix} 1 & 0 \\ 0 & 0 \end{smallmatrix}\bigr)$, the quotient $\Z^2 / \Lambda_2$ is infinite while $|\det| = 0$; and on $A = I_2$ with non-unimodular $U = 2 I_2$, $H = AU$ satisfies $\Lambda_2(H) = 2\Z^2 \subsetneq \Z^2 = \Lambda_2(A)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), induct on $n \in \N$. The base $n = 0$ is trivial. For $n + 1$, sweep $k = 1, \dots, n$ applying~\eqref{eq:col-shear} whenever entry $(0, k)$ is nonzero, obtaining $M \sim_{\mathrm{col}} A$ with $M_{0, k} = 0$ for all $1 \le k \le n$. Let $M'$ be the $n \times n$ lower-right submatrix $M'_{r, c} := M_{r+1, c+1}$. By the induction hypothesis, there exist lower-triangular $H'$ and unimodular inverse pair $(U', V')$ on $[0, n)^2$ with $M' U' = H'$. Embedding $\widehat{U} := \diag(1, U')$ and $\widehat{V} := \diag(1, V')$ yields $\widehat{U}\widehat{V} = \widehat{V}\widehat{U} = I_{n+1}$, leaves column~$0$ and row~$0$ of $M$ unchanged, and puts $H'$ in the lower-right $n \times n$ block, so $H := M \widehat{U}$ is lower triangular with $A \sim_{\mathrm{col}} H$. By Lemma~\ref{lem:det-basic}(4), $|\det_{n+1}(A)| = |\det_{n+1}(H)| = \prod_{i=0}^{n} |H_{i, i}|$, which vanishes if and only if some $H_{i, i} = 0$.
+
+For part~(2), assume $\det_n(A) \neq 0$, so $b_i := |H_{i, i}| \ge 1$ for every $0 \le i < n$. Given $x \in \Z^n$, define $\mathrm{quo}_H(x), \mathrm{rep}_H(x) \in \Z^n$ inductively for $i = 0, 1, \dots, n - 1$: set $y_i := x_i - \sum_{j=0}^{i-1} H_{i, j}\,\mathrm{quo}_H(x)_j$, and take the unique integers $q_i, r_i \in \Z$ satisfying $y_i = H_{i, i}\,q_i + r_i$ with $0 \le r_i < |H_{i, i}| = b_i$ (using standard Euclidean division when $H_{i, i} > 0$, and negating the quotient of Euclidean division by $|H_{i, i}|$ when $H_{i, i} < 0$). Setting $\mathrm{quo}_H(x)_i := q_i$ and $\mathrm{rep}_H(x)_i := r_i$ yields $\mathrm{rep}_H(x) \in \mathcal{B}_H$ and, by lower-triangularity of $H$, $x_i - \mathrm{rep}_H(x)_i = \sum_{j=0}^{i} H_{i, j} q_j = (H\,\mathrm{quo}_H(x))_i$ for all $0 \le i < n$, so $x \equiv_H \mathrm{rep}_H(x)$.
+
+Next we show that two box elements $r, r' \in \mathcal{B}_H$ satisfy $r \equiv_H r'$ if and only if $r = r'$ on $[0, n)$. Suppose $r - r' = H z$ for some $z : \N \to \Z$. We prove $z_i = 0$ for all $0 \le i < n$ by strong induction on $i$: assuming $z_j = 0$ for all $j < i$, lower-triangularity gives $r_i - r'_i = H_{i, i} z_i$, hence $|H_{i, i}|\,|z_i| = |r_i - r'_i| < |H_{i, i}|$ because $r_i, r'_i \in [0, |H_{i, i}|)$; since $|H_{i, i}| \ge 1$, this forces $z_i = 0$ and hence $r_i = r'_i$. Consequently, for all $x, y \in \Z^n$, $x \equiv_A y \iff x \equiv_H y \iff \mathrm{rep}_H(x) \equiv_H \mathrm{rep}_H(y) \iff \mathrm{rep}_H(x) = \mathrm{rep}_H(y)$.
+
+Finally, define the mixed-radix encoder $\mathrm{enc}_b : \mathcal{B}_H \to \N$ recursively by $\mathrm{enc}_{()}(r) := 0$ and $\mathrm{enc}_{(b_0, \dots, b_{n-1})}(r) := r_0 \prod_{j=1}^{n-1} b_j + \mathrm{enc}_{(b_1, \dots, b_{n-1})}(r \circ \mathrm{succ})$, and set $\kappa_H(x) := \mathrm{enc}_b(\mathrm{rep}_H(x))$. Standard mixed-radix division by $\prod_{j=1}^{n-1} b_j$ shows by induction on $n$ that $\mathrm{enc}_b$ is a bijection from $\mathcal{B}_H$ onto $\{0, \dots, \prod_{i=0}^{n-1} b_i - 1\} = \{0, \dots, |\det_n(A)| - 1\}$, establishing~(i)--(iii). Part~(3) is immediate by direct substitution.
+\end{proof}
+
+\subsection{Chip-Firing, Dhar's Burning Algorithm, and Graph Jacobian Order}
+\label{subsec:dhar-jacobian}
+
+Now let $G = (m + 1, n_E, \mathrm{src}, \mathrm{dst})$ be a finite multigraph with valid endpoints and designated sink vertex $q = 0$. A \emph{degree-$0$ integer divisor} is a map $D : \N \to \Z$ satisfying $\sum_{v=0}^{m} D(v) = 0$. Two degree-$0$ divisors $D, E$ are \emph{linearly equivalent} ($D \sim E$) if there exists a firing script $f : \N \to \Z$ such that $D(v) - E(v) = (L f)_v$ for all $0 \le v \le m$~\cite{Lorenzini1989,Lorenzini1991,Biggs1999,CoriRossin2000,BakerNorine2007}. For any nonempty subset $S \subseteq \{1, \dots, m\}$ and vertex $v \in S$, let $\outdeg_S(v)$ count the edges of $G$ connecting $v$ to $\{0, \dots, m\} \setminus S$.
+
+\begin{definition}[$q$-Reduced Divisors and Dhar's Burning Criterion~\cite{Dhar1990}]
+\label{def:q-reduced}
+A degree-$0$ divisor $D$ on $G$ is \emph{$q$-reduced} (with respect to sink $q = 0$) if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $D(v) \ge 0$ for every non-sink vertex $v \in \{1, \dots, m\}$;
+  \item every nonempty subset $S \subseteq \{1, \dots, m\}$ contains at least one vertex $v \in S$ with $D(v) < \outdeg_S(v)$.
+\end{enumerate}
+Equivalently, \emph{Dhar's burning algorithm}---initializing the burned set $B_0 := \{0\}$ and iteratively adding every unburned vertex $v \in \{1, \dots, m\} \setminus B_t$ whose number of edges into $B_t$ strictly exceeds $D(v)$, terminating after at most $m$ rounds at a fixed point $B^*$---burns every vertex ($B^* = \{0, \dots, m\}$). Taking singleton subsets $S = \{v\}$ shows that every $q$-reduced divisor obeys $0 \le D(v) < \deg_{\mathrm{nl}}(v)$ for every non-sink vertex $v$ (where $\deg_{\mathrm{nl}}(v) = L_{v, v}$ is the non-loop degree), so all $q$-reduced divisors lie inside the explicit finite box $\prod_{v=1}^m [0, \deg_{\mathrm{nl}}(v) - 1]$. We define $|\Jac(G)|$ constructively as the exact count of $q$-reduced divisors in this finite box.
+\end{definition}
+
+Note why the two conditions in Definition~\ref{def:q-reduced} coincide: if $B^* \neq \{0, \dots, m\}$, then $S := \{1, \dots, m\} \setminus B^*$ is nonempty and every $v \in S$ has $\outdeg_S(v) \le D(v)$ (since its edges out of $S$ are precisely its edges into $B^*$); conversely, if some nonempty $S \subseteq \{1, \dots, m\}$ has $D(v) \ge \outdeg_S(v)$ for all $v \in S$, then by induction on $t$ no vertex of $S$ can ever enter $B_t$ (as the first vertex of $S$ to burn would have all its edges into $B_t$ contained in the edges leaving $S$, numbering at most $\outdeg_S(v) \le D(v)$), so $B^* \cap S = \emptyset$.
+
+\begin{theorem}[Graph Jacobian Order Equals Reduced Laplacian Determinant and Spanning-Tree Count]
+\label{thm:jacobian-order}
+Let $G = (m + 1, n_E, \mathrm{src}, \mathrm{dst})$ be any finite multigraph with valid endpoints.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{(Lattice-quotient isomorphism.)} For all degree-$0$ divisors $D, E$,
+  \[
+    D \sim E \;\Longleftrightarrow\; D(\cdot + 1) \equiv_{L_{\mathrm{red}}} E(\cdot + 1).
+  \]
+  \item \emph{(Exact Jacobian--Kirchhoff--tree identity.)} Whenever $G$ admits a spanning tree rooted at $0$ (equivalently $\tau(G) \ge 1$, so $\det_m L_{\mathrm{red}}(G) \neq 0$),
+  \begin{equation}
+    |\Jac(G)| \;=\; \bigl|\det\nolimits_m L_{\mathrm{red}}(G)\bigr| \;=\; \tau(G).
+    \label{eq:jac-kirchhoff}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), because the row sums of $L$ vanish, subtracting the constant $f(0)$ from any firing script $f$ leaves $L f$ unchanged (Theorem~\ref{thm:laplacian}(4)). Thus we may assume $f(0) = 0$, in which case $(L f)_{r + 1} = (L_{\mathrm{red}}(f \circ \mathrm{succ}))_r$ for all $0 \le r < m$. Moreover, because the column sums of $L$ also vanish ($\sum_{v=0}^m (L f)_v = 0$) and both $D$ and $E$ have degree~$0$, agreement of $D - E$ and $L f$ on $\{1, \dots, m\}$ automatically forces agreement at the sink $v = 0$. This proves part~(1).
+
+For part~(2), assume $G$ has a spanning tree rooted at $0$; then every vertex $v \in \{1, \dots, m\}$ lies at finite graph distance $\mathrm{dist}(v) \le m$ from $0$. We show that every degree-$0$ divisor $D$ is linearly equivalent to a \emph{unique} $q$-reduced divisor.
+
+\emph{Existence (constructive Dhar reduction).} First make $D$ nonnegative on $\{1, \dots, m\}$: starting from the highest-distance layer and sweeping downward, or more simply by firing vertex~$0$ (adding $-L e_0$, which increases chips on all neighbors of $0$) and then iteratively firing vertices at distance $0, 1, \dots, k$ with sufficiently large positive integer weights, we obtain $D' \sim D$ with $D'(v) \ge 0$ for all $1 \le v \le m$. Explicitly, let $M := \max_{1 \le v \le m} \max(0, -D(v))$ and $\Delta := \max_{0 \le v \le m} \deg_{\mathrm{nl}}(v)$, define integers $c_m := 0$ and $c_{d-1} := \Delta c_d + M + 1$ for $d = m, m - 1, \dots, 1$, and set $g(v) := c_{\mathrm{dist}(v)} \ge 0$. Since every non-sink vertex $v$ at distance $d := \mathrm{dist}(v) \ge 1$ has at least one neighbor $p$ at distance $d - 1$ and at most $\Delta - 1$ other incident non-loop edges (each leading to some neighbor $w$ with $c_{\mathrm{dist}(w)} \ge 0$),
+\[
+  -(L g)_v \;=\; \sum_{e = (v, w)} \bigl(c_{\mathrm{dist}(w)} - c_d\bigr)
+  \;\ge\; (c_{d-1} - c_d) - (\Delta - 1) c_d
+  \;=\; c_{d-1} - \Delta c_d \;=\; M + 1,
+\]
+so $D' := D - L g \sim D$ satisfies $D'(v) \ge 1 > 0$ for every $v \in \{1, \dots, m\}$.
+
+Now iterate Dhar's burning algorithm on $D' \ge 0$: if $B^* = \{0, \dots, m\}$, then $D'$ is $q$-reduced and the procedure terminates. Otherwise $S := \{1, \dots, m\} \setminus B^*$ is nonempty and every $v \in S$ satisfies $D'(v) \ge \outdeg_S(v)$. Simultaneously firing all vertices in $S$ replaces $D'$ by $D'' := D' - L \mathbf{1}_S \sim D'$. For every $v \in S$, $(L \mathbf{1}_S)_v = \outdeg_S(v) \le D'(v)$, so $D''(v) = D'(v) - \outdeg_S(v) \ge 0$; for every $v \in \{1, \dots, m\} \setminus S$, $(L \mathbf{1}_S)_v \le 0$, so $D''(v) \ge D'(v) \ge 0$.
+
+To prove finite termination with an explicit integer potential, let $T(D') := \sum_{v=1}^{m} D'(v) \in \N$ be the total non-sink chip count, and let $T_0 := T(D'_{\mathrm{init}})$ be its initial value. Note that $T(D'') = T(D') - |\{\text{edges between } S \text{ and } \{0\}\}| \le T(D')$, so $T(D') \le T_0$ throughout the iteration. Define the single-integer mixed-radix potential
+\[
+  \widetilde{\Pi}(D') \;:=\; \sum_{k = 0}^{m - 1} (T_0 + 1)^{m - 1 - k} \Bigl(T(D') - \sum_{1 \le \mathrm{dist}(v) \le k} D'(v)\Bigr) \in \N,
+\]
+where the $k = 0$ bracket is simply $T(D')$ and every bracket lies in $\{0, \dots, T_0\}$. At each firing of a nonempty unburned set $S \subseteq \{1, \dots, m\}$, let $d^* := \min\{\mathrm{dist}(u) : u \in S\} \ge 1$ and select $u^* \in S$ with $\mathrm{dist}(u^*) = d^*$. Every vertex at distance strictly less than $d^*$ belongs to $B^*$ and therefore does not fire; consequently, for every $1 \le k < d^*$, chips only enter $\{v : 1 \le \mathrm{dist}(v) \le k\}$ from $S$ and never leave it, so $\sum_{1 \le \mathrm{dist}(v) \le k} D'(v)$ is non-decreasing. Furthermore, by shortest-path connectivity, $u^*$ has a neighbor $p$ at distance $d^* - 1 < d^*$, so $p \in B^*$ and firing $S$ sends at least one chip along $(u^*, p)$. If $d^* = 1$, then $p = 0$ and the leading ($k = 0$) bracket $T(D')$ strictly decreases by at least $1$; if $d^* \ge 2$, then either $T(D')$ strictly decreases, or $T(D')$ is unchanged while the bracket at $k = d^* - 1$ strictly decreases by at least $1$ and all earlier brackets $k < d^* - 1$ are non-increasing. In every case, because each bracket stays in $[0, T_0]$, $\widetilde{\Pi}(D'') \le \widetilde{\Pi}(D') - 1$. Thus the iteration terminates in at most $\widetilde{\Pi}(D'_{\mathrm{init}})$ steps at a $q$-reduced divisor linearly equivalent to $D$.
+
+\emph{Uniqueness (discrete maximum principle).} Suppose $D$ and $E$ are both $q$-reduced and $D \sim E$, so $D - E = L f$ for a firing script $f$ normalized to $f(0) = 0$. Suppose $f$ is not identically zero on $\{1, \dots, m\}$. Swapping $D$ and $E$ (and negating $f$) if necessary, assume $M := \max_{1 \le v \le m} f(v) > 0$, and let $S := \{v \in \{1, \dots, m\} : f(v) = M\} \neq \emptyset$. For every $v \in S$, every edge $(v, w)$ contributes $f(v) - f(w) = 0$ if $w \in S$ and $f(v) - f(w) \ge 1$ if $w \notin S$ (since $f(0) = 0 < M$ and $f(w) \le M - 1$ for $w \in \{1, \dots, m\} \setminus S$). Therefore, for every $v \in S$,
+\[
+  D(v) \;=\; E(v) + (L f)_v \;\ge\; 0 + \outdeg_S(v),
+\]
+contradicting Definition~\ref{def:q-reduced}(ii) for $D$. Thus $f \equiv 0$ and $D = E$.
+
+\emph{Bijection and cardinality identity.} By part~(1), each linear-equivalence class of degree-$0$ divisors corresponds to a unique coset in $\Z^m / L_{\mathrm{red}}\Z^m$, and by existence and uniqueness above, the finite set of $q$-reduced divisors forms a complete system of coset representatives. Applying Theorem~\ref{thm:hnf-lattice}(2) to $A = L_{\mathrm{red}}(G)$ restricts the mixed-radix classifier $\kappa_H$ to a bijection from the set of $q$-reduced divisors onto $\{0, \dots, |\det_m L_{\mathrm{red}}(G)| - 1\}$. Hence $|\Jac(G)| = |\det_m L_{\mathrm{red}}(G)|$, and Theorem~\ref{thm:multigraph-kirchhoff} gives $|\det_m L_{\mathrm{red}}(G)| = \tau(G)$.
+\end{proof}
+
+\subsection{Complete Worked Multigraph Calculation}
+\label{subsec:worked-multigraph}
+
+To exhibit Theorems~\ref{thm:multigraph-kirchhoff}, \ref{thm:hnf-lattice}, and~\ref{thm:jacobian-order} simultaneously on a genuine multigraph carrying both a parallel edge pair and a self-loop, consider the $4$-vertex multigraph $G$ on $\{0, 1, 2, 3\}$ (sink $q = 0$) with seven edges (Figure~\ref{fig:multigraph-dhar}(a)):
+\[
+  e_0 = (0, 1),\quad e_1 = (0, 2),\quad e_2 = (1, 2),\quad e_3 = (1, 2),\quad
+  e_4 = (1, 3),\quad e_5 = (2, 3),\quad e_6 = (3, 3).
+\]
+The self-loop $e_6 = (3, 3)$ drops out identically from $B_{\mathrm{red}}$ and $L_{\mathrm{red}}$, leaving
+\[
+  B_{\mathrm{red}}(G) \;=\; \begin{pmatrix} -1 & 0 & 1 & 1 & 1 & 0 & 0 \\ 0 & -1 & -1 & -1 & 0 & 1 & 0 \\ 0 & 0 & 0 & 0 & -1 & -1 & 0 \end{pmatrix},
+  \qquad
+  L_{\mathrm{red}}(G) \;=\; B_{\mathrm{red}} B_{\mathrm{red}}^\top \;=\; \begin{pmatrix} 4 & -2 & -1 \\ -2 & 4 & -1 \\ -1 & -1 & 2 \end{pmatrix}.
+\]
+Direct inspection lists all $12$ spanning trees of $G$ (each choosing $3$ non-loop edges from $\{e_0, \dots, e_5\}$):
+\begin{gather*}
+  \{e_0, e_1, e_4\},\; \{e_0, e_1, e_5\},\; \{e_0, e_2, e_4\},\; \{e_0, e_2, e_5\},\;
+  \{e_0, e_3, e_4\},\; \{e_0, e_3, e_5\}, \\
+  \{e_0, e_4, e_5\},\; \{e_1, e_2, e_4\},\; \{e_1, e_2, e_5\},\; \{e_1, e_3, e_4\},\;
+  \{e_1, e_3, e_5\},\; \{e_1, e_4, e_5\},
+\end{gather*}
+confirming $\tau(G) = 12$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  font=\scriptsize\sffamily,
+  vtx/.style={draw=NavyDark, fill=white, circle, inner sep=2pt, minimum size=0.52cm, font=\scriptsize\bfseries},
+  snk/.style={draw=NavyDark, fill=NavyTintDeep, circle, inner sep=2pt, minimum size=0.52cm, font=\scriptsize\bfseries},
+  burn/.style={draw=NavyDark, fill=NavyTint, circle, inner sep=2pt, minimum size=0.52cm, font=\scriptsize\bfseries},
+  edg/.style={thick, color=NavyMid}
+]
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (2.55, 3.10) {(a) Multigraph $G$ ($n_V = 4$, $n_E = 7$, $\tau = 12$)};
+
+    \node[snk] (v0) at (2.55, 2.30) {$0$};
+    \node[vtx] (v1) at (1.05, 1.15) {$1$};
+    \node[vtx] (v2) at (4.05, 1.15) {$2$};
+    \node[vtx] (v3) at (2.55, 0.10) {$3$};
+
+    \draw[edg] (v0) -- node[above left=-1pt, color=SlateText] {$e_0$} (v1);
+    \draw[edg] (v0) -- node[above right=-1pt, color=SlateText] {$e_1$} (v2);
+    \draw[edg] (v1) to[bend left=18] node[above=-1pt, color=SlateText] {$e_2$} (v2);
+    \draw[edg] (v1) to[bend right=18] node[below=-1pt, color=SlateText] {$e_3$} (v2);
+    \draw[edg] (v1) -- node[below left=-1pt, color=SlateText] {$e_4$} (v3);
+    \draw[edg] (v2) -- node[below right=-1pt, color=SlateText] {$e_5$} (v3);
+    \draw[edg] (v3) to[out=-135, in=-45, looseness=6.2] node[below=1pt, color=SlateText] {$e_6$ (self-loop)} (v3);
+
+    \node[font=\scriptsize, color=SlateText, anchor=west] at (2.98, 2.30) {sink $q=0$};
+  \end{scope}
+
+  \draw[SlateRule, thick] (5.95, -0.88) -- (5.95, 3.35);
+
+  \begin{scope}[shift={(6.55, 0)}]
+    \node[font=\footnotesize\sffamily\bfseries, color=NavyDark] at (4.80, 3.10) {(b) Dhar Burning on $(0, 3, 1) \longrightarrow (3, 0, 0)$};
+
+    % Left sub-panel: (0,3,1) stalls with S={2,3}
+    \node[snk] (a0) at (2.10, 2.25) {$0$};
+    \node[burn] (a1) at (0.85, 1.25) {$1$};
+    \node[vtx, very thick] (a2) at (3.35, 1.25) {$2$};
+    \node[vtx, very thick] (a3) at (2.10, 0.25) {$3$};
+
+    \draw[edg] (a0) -- (a1);
+    \draw[edg] (a0) -- (a2);
+    \draw[edg] (a1) to[bend left=14] (a2);
+    \draw[edg] (a1) to[bend right=14] (a2);
+    \draw[edg] (a1) -- (a3);
+    \draw[edg] (a2) -- (a3);
+
+    \node[font=\scriptsize\bfseries, color=NavyDark, left=6pt] at (a1) {$0$};
+    \node[font=\scriptsize\bfseries, color=NavyDark, right=6pt] at (a2) {$3$};
+    \node[font=\scriptsize\bfseries, color=NavyDark, right=6pt] at (a3) {$1$};
+    \node[font=\scriptsize, color=SlateText, align=center] at (2.10, -0.50) {$B^*=\{0,1\}$, $S=\{2,3\}$ unburned\\$\outdeg_S(2)=3 \le 3,\;\outdeg_S(3)=1 \le 1$};
+
+    % Firing arrow
+    \draw[-{Stealth[length=4.5pt]}, very thick, color=NavyDark] (4.25, 1.25) -- node[above=1pt, font=\scriptsize, color=NavyDark] {fire $S$} node[below=1pt, font=\scriptsize, color=SlateText] {$-L_{\mathrm{red}}\mathbf{1}_S$} (5.40, 1.25);
+
+    % Right sub-panel: (3,0,0) burns completely
+    \node[snk] (b0) at (7.50, 2.25) {$0$};
+    \node[burn] (b1) at (6.25, 1.25) {$1$};
+    \node[burn] (b2) at (8.75, 1.25) {$2$};
+    \node[burn] (b3) at (7.50, 0.25) {$3$};
+
+    \draw[edg] (b0) -- (b1);
+    \draw[edg] (b0) -- (b2);
+    \draw[edg] (b1) to[bend left=14] (b2);
+    \draw[edg] (b1) to[bend right=14] (b2);
+    \draw[edg] (b1) -- (b3);
+    \draw[edg] (b2) -- (b3);
+
+    \node[font=\scriptsize\bfseries, color=NavyDark, left=6pt] at (b1) {$3$};
+    \node[font=\scriptsize\bfseries, color=NavyDark, right=6pt] at (b2) {$0$};
+    \node[font=\scriptsize\bfseries, color=NavyDark, right=6pt] at (b3) {$0$};
+    \node[font=\scriptsize, color=SlateText, align=center] at (7.50, -0.50) {Burns completely:\\$0 \to 2 \to 3 \to 1$ ($q$-reduced)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Worked multigraph example of Subsection~\ref{subsec:worked-multigraph}. (a)~Four-vertex multigraph $G$ with parallel pair $\{e_2, e_3\}$ and self-loop $e_6$. (b)~Dhar's burning algorithm detects the unburned set $S = \{2, 3\}$ on $(0, 3, 1)$; firing $S$ reduces it to the $q$-reduced divisor $(3, 0, 0)$ (shaded vertices indicate burned sites).}
+\label{fig:multigraph-dhar}
+\end{figure}
+
+Executing the column-shear Hermite reduction of Theorem~\ref{thm:hnf-lattice}(1) on $L_{\mathrm{red}}(G)$ uses three unimodular steps ($\det U_1 = \det U_2 = \det U_3 = 1$), where $U_1 = G_1(0, -1, 1, 2)$, $U_2 = G_2(0, -1, 1, 2)$, and $U_3 = \bigl(\begin{smallmatrix} 1 & 0 & 0 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{smallmatrix}\bigr)$:
+\[
+  L_{\mathrm{red}} U_1 = \begin{pmatrix} 2 & 0 & -1 \\ -4 & 6 & -1 \\ 1 & -3 & 2 \end{pmatrix}, \quad
+  L_{\mathrm{red}} U_1 U_2 = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 6 & -6 \\ -2 & -3 & 5 \end{pmatrix}, \quad
+  L_{\mathrm{red}} U_1 U_2 U_3 = \begin{pmatrix} 1 & 0 & 0 \\ 1 & 6 & 0 \\ -2 & -3 & 2 \end{pmatrix}.
+\]
+One final lower-triangular shear subtracting column~$2$ from column~$1$ yields the unimodular product $U$ ($\det U = 1$) and lower-triangular Hermite equivalent $H = L_{\mathrm{red}}(G) U$:
+\[
+  U \;=\; \begin{pmatrix} 0 & 0 & 1 \\ 0 & 1 & 1 \\ -1 & -2 & 2 \end{pmatrix},
+  \qquad
+  H \;=\; L_{\mathrm{red}}(G)\,U \;=\; \begin{pmatrix} 1 & 0 & 0 \\ 1 & 6 & 0 \\ -2 & -5 & 2 \end{pmatrix},
+\]
+with $\det_3 L_{\mathrm{red}}(G) = \det_3 H = 1 \cdot 6 \cdot 2 = 12 = \tau(G)$ and fundamental box $\mathcal{B}_H = [0, 1) \times [0, 6) \times [0, 2)$.
+
+Testing Dhar's burning algorithm across all non-sink chip vectors in the degree box $[0, 4) \times [0, 4) \times [0, 2)$ isolates exactly $12$ $q$-reduced divisors. For example, as shown in Figure~\ref{fig:multigraph-dhar}(b), $(0, 3, 1)$ fails to burn: sink~$0$ sends $1 > 0$ edge into vertex~$1$ (burning $1$), after which $\{0, 1\}$ sends $3 \not> 3$ edges into vertex~$2$ and $1 \not> 1$ edge into vertex~$3$, leaving $S = \{2, 3\}$ unburned; firing $S$ subtracts $L_{\mathrm{red}}(0, 1, 1)^\top = (-3, 3, 1)^\top$ to yield $(3, 0, 0)$, which then burns completely in order $0 \to 2 \to 3 \to 1$. Table~\ref{tab:diamond-bijection} records the exact mixed-radix bijection $\kappa_H(D) = 2 r_1 + r_2 \in \{0, \dots, 11\}$ across all $12$ $q$-reduced divisors, verifying $D - r = H q$ row by row.
+
+\begin{table}[t]
+\centering
+\caption{Complete mixed-radix bijection $\kappa_H(D) = 2 r_1 + r_2 \in \{0, \dots, 11\}$ on all $12$ Dhar $q$-reduced divisors of the multigraph $G$ of Figure~\ref{fig:multigraph-dhar}, where $H = L_{\mathrm{red}}(G) U = \bigl(\begin{smallmatrix} 1 & 0 & 0 \\ 1 & 6 & 0 \\ -2 & -5 & 2 \end{smallmatrix}\bigr)$ satisfies $D - r = H q$.}
+\label{tab:diamond-bijection}
+\renewcommand{\arraystretch}{1.15}
+\scriptsize
+\begin{tabular}{@{}C{1.65cm}C{1.65cm}C{1.85cm}R{0.75cm}|C{1.65cm}C{1.65cm}C{1.85cm}R{0.75cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+{\bfseries Divisor $D$} & {\bfseries Box $r \in \mathcal{B}_H$} & {\bfseries Quotient $q$} & $\kappa_H$ & {\bfseries Divisor $D$} & {\bfseries Box $r \in \mathcal{B}_H$} & {\bfseries Quotient $q$} & $\kappa_H$ \\
+\midrule
+$(0, 0, 0)$ & $(0, 0, 0)$ & $(0, 0, 0)$ & $0$ & $(0, 3, 0)$ & $(0, 3, 0)$ & $(0, 0, 0)$ & $6$ \\
+$(0, 0, 1)$ & $(0, 0, 1)$ & $(0, 0, 0)$ & $1$ & $(3, 0, 0)$ & $(0, 3, 1)$ & $(3, -1, 0)$ & $7$ \\
+$(0, 1, 0)$ & $(0, 1, 0)$ & $(0, 0, 0)$ & $2$ & $(2, 0, 1)$ & $(0, 4, 0)$ & $(2, -1, 0)$ & $8$ \\
+$(0, 1, 1)$ & $(0, 1, 1)$ & $(0, 0, 0)$ & $3$ & $(2, 0, 0)$ & $(0, 4, 1)$ & $(2, -1, -1)$ & $9$ \\
+$(0, 2, 0)$ & $(0, 2, 0)$ & $(0, 0, 0)$ & $4$ & $(1, 0, 1)$ & $(0, 5, 0)$ & $(1, -1, -1)$ & $10$ \\
+$(0, 2, 1)$ & $(0, 2, 1)$ & $(0, 0, 0)$ & $5$ & $(1, 0, 0)$ & $(0, 5, 1)$ & $(1, -1, -2)$ & $11$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Scope Boundaries, Structural Obstructions, and Open Problems}
+\label{sec:boundaries}
+% ============================================================================
+
+The division-free integer constructions of Sections~\ref{sec:det-constructions}--\ref{sec:hnf-jacobian} stop at three sharp algebraic boundaries where passing to stronger statements requires genuinely new machinery:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Pointwise $\forall t \in \Z$ Ihara--Bass versus formal power series and Euler products.} Theorem~\ref{thm:ihara-general} establishes the cleared Ihara--Bass identity for every integer $t \in \Z$, which determines equality of the underlying polynomials in $\Z[t]$. Lifting this identity to the logarithmic-derivative relation $-t \frac{d}{dt}\log \det(I_{2m} - t B) = \sum_{r \ge 1} \Tr(B^r) t^r$ and the Euler product over equivalence classes of prime reduced cycles requires a formal power series ring $\Z[[t]]$ (or $\Q[[t]]$) together with cyclic equivalence classes of primitive non-backtracking words.
+
+  \item \emph{Single-root Tutte path compression versus Chaiken's All-Minors Matrix--Tree theorem.} Theorem~\ref{thm:tutte} (and Remark~\ref{rem:tutte-weighted}) proves Tutte's directed matrix--tree theorem for a single sink root without Cauchy--Binet. Extending the path-compression induction to Chaiken's All-Minors Matrix--Tree theorem~\cite{Chaiken1982}---which expresses an arbitrary cofactor $\det L[I \mid J]$ deleting vertex sets $I, J$ of equal cardinality as a signed sum over spanning rooted forests whose sign depends on the permutation pairing $I$ with $J$---encounters a structural obstacle: elementary row additions compress a single-root arborescence to determinant $+1$ locally, whereas multi-root forests carry global permutation signs across components that cannot be absorbed by a single vertex-$0$ contraction.
+
+  \item \emph{Lower-triangular Hermite reduction versus canonical HNF uniqueness and all-$n$ Smith normal form.} Theorem~\ref{thm:hnf-lattice} produces a column-equivalent lower-triangular matrix $H \sim_{\mathrm{col}} A$ sufficient for both the mixed-radix lattice index $|\Z^n / A\Z^n| = |\det_n(A)|$ and the Jacobian cardinality $|\Jac(G)| = \tau(G)$ (Theorem~\ref{thm:jacobian-order}). It does not enforce column sign normalization ($H_{i, i} > 0$) or off-diagonal Euclidean reduction ($0 \le H_{i, j} < H_{i, i}$ for $i > j$), so canonical uniqueness of Hermite normal form is not proved here. Likewise, while Theorem~\ref{thm:cayley-smith}(3) constructs explicit unimodular Smith factors for $L_{\mathrm{red}}(K_n)$ identifying $\Jac(K_n) \cong (\Z/n\Z)^{n-2}$, determining the complete invariant-factor decomposition (elementary divisors) of $\Jac(G)$ for an arbitrary connected multigraph requires an all-$n$ Smith normal form algorithm over $\Z$.
+\end{enumerate}
+
+These boundaries motivate two concrete open problems.
+
+\begin{problem}[All-Minors Path-Compression Induction]
+Develop a Cauchy--Binet-free path-compression and cycle-telescoping proof of Chaiken's All-Minors Matrix--Tree theorem~\cite{Chaiken1982} for integer-weighted directed multigraphs, tracking the component-pairing sign $\sgn(\sigma_{I, J})$ directly through elementary row operations over $\Z$.
+\end{problem}
+
+\begin{problem}[Constructive All-$n$ Smith Normal Form for Multigraph Jacobians]
+Extend the fuel-bounded extended-GCD column-shear reduction of Theorem~\ref{thm:hnf-lattice} to canonical Hermite normal form and all-$n$ Smith normal form over $\Z$ without non-constructive well-ordering, yielding explicit computable abelian-group isomorphisms $\Jac(G) \cong \bigoplus_{i=1}^{r} \Z / d_i \Z$ for arbitrary connected multigraphs.
+\end{problem}
+
+\begin{remark}[Formal Verification and Related Work]
+All determinant identities, combinatorial reductions, worked examples, and necessity witnesses in Sections~\ref{sec:det-constructions}--\ref{sec:hnf-jacobian} have been cross-checked both in exact integer arithmetic and in a companion standalone Lean~4 formalization developed independently of external mathematical libraries. Related proof-assistant treatments in classical or algebraic-library settings include the Ihara--Bass formalization of the Tau Ceti Project~\cite{TauCeti2025}, Ho's Lean/Mathlib formalization of Kirchhoff's theorem and the Ferrers bound~\cite{Ho2026}, Isabelle/HOL formalizations of Hermite and Smith normal forms by Divas\'on--Aransay~\cite{Divason2015} and Divas\'on--Thiemann~\cite{DT2022}, and Coq/MathComp elementary-divisor linear algebra by Cano et al.~\cite{Cano2016}.
+\end{remark}
+
+% ============================================================================
+% References (strictly alphabetical, every entry cited in text)
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\linespread{0.92}\selectfont
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Aronszajn51}
+N.~Aronszajn, \emph{Approximation methods for eigenvalues of completely continuous symmetric operators}, Proc.\ Symp.\ Spectral Theory and Differential Problems, Oklahoma A\&M College, Stillwater, OK, 1951, pp.~179--202.
+
+\bibitem{AronszajnWeinstein41}
+N.~Aronszajn and A.~Weinstein, \emph{Existence, convergence and equivalence in the unified theory of eigenvalues of plates and membranes}, Proc.\ Natl.\ Acad.\ Sci.\ USA 27 (1941), 188--191.
+
+\bibitem{BakerNorine2007}
+M.~Baker and S.~Norine, \emph{Riemann--Roch and Abel--Jacobi theory on a finite graph}, Adv.\ Math.\ 215 (2007), no.~2, 766--788.
+
+\bibitem{Bass1992}
+H.~Bass, \emph{The Ihara--Selberg zeta function of a tree lattice}, Internat.\ J.\ Math.\ 3 (1992), no.~6, 717--797.
+
+\bibitem{Biggs1999}
+N.~L.~Biggs, \emph{Chip-firing and the critical group of a graph}, J.\ Algebraic Combin.\ 9 (1999), no.~1, 25--45.
+
+\bibitem{Binet1813}
+J.~P.~M.~Binet, \emph{M\'emoire sur un syst\`eme de formules analytiques, et leur application \`a des consid\'erations g\'eom\'etriques}, J.\ \'Ecole Polytech.\ 9 (1813), 280--354.
+
+\bibitem{Borchardt1860}
+C.~W.~Borchardt, \emph{Ueber eine der Interpolation entsprechende Darstellung der Eliminations-Resultante}, J.\ Reine Angew.\ Math.\ 57 (1860), 111--121.
+
+\bibitem{Cano2016}
+G.~Cano, C.~Cohen, M.~D\'en\`es, A.~M\"ortberg, and V.~Siles, \emph{Formalized linear algebra over elementary divisor rings in Coq}, Log.\ Methods Comput.\ Sci.\ 12 (2016), no.~2, paper~7, 1--26.
+
+\bibitem{Cassels1959}
+J.~W.~S.~Cassels, \emph{An Introduction to the Geometry of Numbers}, Grundlehren Math.\ Wiss.\ 99, Springer, Berlin, 1959.
+
+\bibitem{Cauchy1815}
+A.-L.~Cauchy, \emph{M\'emoire sur les fonctions qui ne peuvent obtenir que deux valeurs \'egales et de signes contraires par suite des transpositions op\'er\'ees entre les variables qu'elles renferment}, J.\ \'Ecole Polytech.\ 10 (1815), 29--112.
+
+\bibitem{Cayley1889}
+A.~Cayley, \emph{A theorem on trees}, Quart.\ J.\ Pure Appl.\ Math.\ 23 (1889), 376--378.
+
+\bibitem{Chaiken1982}
+S.~Chaiken, \emph{A combinatorial proof of the all minors matrix tree theorem}, SIAM J.\ Algebraic Discrete Methods 3 (1982), no.~3, 319--329.
+
+\bibitem{Cohen1993}
+H.~Cohen, \emph{A Course in Computational Algebraic Number Theory}, Graduate Texts in Mathematics 138, Springer, Berlin, 1993.
+
+\bibitem{CoriRossin2000}
+R.~Cori and D.~Rossin, \emph{On the sandpile group of dual graphs}, European J.\ Combin.\ 21 (2000), no.~4, 447--459.
+
+\bibitem{Dhar1990}
+D.~Dhar, \emph{Self-organized critical state of sandpile automaton models}, Phys.\ Rev.\ Lett.\ 64 (1990), no.~14, 1613--1616.
+
+\bibitem{Divason2015}
+J.~Divas\'on and J.~Aransay, \emph{Hermite normal form}, Archive of Formal Proofs, July 2015, \nolinkurl{https://isa-afp.org/entries/Hermite.html}.
+
+\bibitem{DT2022}
+J.~Divas\'on and R.~Thiemann, \emph{A formalization of the Smith normal form in higher-order logic}, J.\ Autom.\ Reason.\ 66 (2022), no.~4, 1065--1095.
+
+\bibitem{Dodgson1866}
+C.~L.~Dodgson, \emph{Condensation of determinants, being a new and brief method for computing their arithmetical values}, Proc.\ Roy.\ Soc.\ London 15 (1866), 150--155.
+
+\bibitem{Hashimoto1989}
+K.~Hashimoto, \emph{Zeta functions of finite graphs and representations of $\mathfrak{p}$-adic groups}, in \emph{Automorphic Forms and Geometry of Arithmetic Varieties}, Adv.\ Stud.\ Pure Math.\ 15, Academic Press, Boston, MA, 1989, pp.~211--280.
+
+\bibitem{Hermite1851}
+C.~Hermite, \emph{Sur l'introduction des variables continues dans la th\'eorie des nombres}, J.\ Reine Angew.\ Math.\ 41 (1851), 191--216.
+
+\bibitem{Ho2026}
+B.~S.~Ho, \emph{The Ferrers bound for spanning trees in bipartite graphs}, arXiv:2603.17997 (March 2026).
+
+\bibitem{HoffmanKruskal1956}
+A.~J.~Hoffman and J.~B.~Kruskal, \emph{Integral boundary points of convex polyhedra}, in \emph{Linear Inequalities and Related Systems}, Ann.\ of Math.\ Stud.\ 38, Princeton Univ.\ Press, Princeton, NJ, 1956, pp.~223--246.
+
+\bibitem{Ihara1966}
+Y.~Ihara, \emph{On discrete subgroups of the two by two projective linear group over $\mathfrak{p}$-adic fields}, J.\ Math.\ Soc.\ Japan 18 (1966), no.~3, 219--235.
+
+\bibitem{Jacobi1834}
+C.~G.~J.~Jacobi, \emph{De binis quibuslibet functionibus homogeneis secundi ordinis per substitutiones lineares in alias binas transformandis}, J.\ Reine Angew.\ Math.\ 12 (1834), 1--69.
+
+\bibitem{KB1979}
+R.~Kannan and A.~Bachem, \emph{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix}, SIAM J.\ Comput.\ 8 (1979), no.~4, 499--507.
+
+\bibitem{Kirchhoff1847}
+G.~Kirchhoff, \emph{Ueber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird}, Ann.\ Phys.\ Chem.\ 72 (1847), 497--508.
+
+\bibitem{KS2000}
+M.~Kotani and T.~Sunada, \emph{Zeta functions of finite graphs}, J.\ Math.\ Sci.\ Univ.\ Tokyo 7 (2000), no.~1, 7--25.
+
+\bibitem{Lorenzini1989}
+D.~J.~Lorenzini, \emph{Arithmetical graphs}, Math.\ Ann.\ 285 (1989), no.~3, 481--501.
+
+\bibitem{Lorenzini1991}
+D.~J.~Lorenzini, \emph{A finite group attached to the Laplacian of a graph}, Discrete Math.\ 91 (1991), no.~3, 277--282.
+
+\bibitem{Pearson1916}
+K.~Pearson, \emph{Mathematical contributions to the theory of evolution. XIX. Second supplement to a memoir on skew variation}, Philos.\ Trans.\ Roy.\ Soc.\ London Ser.\ A 216 (1916), 429--457.
+
+\bibitem{Poincare1900}
+H.~Poincar\'e, \emph{Second compl\'ement \`a l'analysis situs}, Proc.\ London Math.\ Soc.\ 32 (1900), 277--308.
+
+\bibitem{ST1996}
+H.~M.~Stark and A.~A.~Terras, \emph{Zeta functions of finite graphs and coverings}, Adv.\ Math.\ 121 (1996), no.~1, 124--165.
+
+\bibitem{Sunada1986}
+T.~Sunada, \emph{$L$-functions in geometry and some applications}, in \emph{Curvature and Topology of Riemannian Manifolds} (Katata, 1985), Lecture Notes in Math.\ 1201, Springer, Berlin, 1986, pp.~266--284.
+
+\bibitem{Sylvester1852}
+J.~J.~Sylvester, \emph{A demonstration of the theorem that every homogeneous quadratic polynomial is reducible by real orthogonal substitutions to the form of a sum of positive and negative squares}, Philos.\ Mag.\ (4) 4 (1852), 138--142.
+
+\bibitem{TauCeti2025}
+Tau Ceti Project, \emph{Ihara--Bass zeta function formalization in Lean~4}, 2025--2026, GitHub repository, \nolinkurl{https://github.com/TauCetiProject/TauCeti}.
+
+\bibitem{Tutte1948}
+W.~T.~Tutte, \emph{The dissection of equilateral triangles into equilateral triangles}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ 44 (1948), no.~4, 463--482.
+
+\bibitem{Zeilberger1985}
+D.~Zeilberger, \emph{A combinatorial approach to matrix algebra}, Discrete Math.\ 56 (1985), no.~1, 61--72.
+
+\end{thebibliography}
+
+\end{document}

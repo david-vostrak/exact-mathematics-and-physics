@@ -1,0 +1,1081 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[top=2.10cm,bottom=2.15cm,left=2.20cm,right=2.20cm,headheight=14pt]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=1.5em
+\allowdisplaybreaks[1]
+\raggedbottom
+\setlist{itemsep=2pt, topsep=4pt}
+
+% Restrained monochrome/navy/slate journal palette
+\definecolor{InkNavy}{RGB}{24,48,84}
+\definecolor{InkSlate}{RGB}{72,84,102}
+\definecolor{NavyMid}{RGB}{44,78,124}
+\definecolor{NavyBorder}{RGB}{150,168,192}
+\definecolor{RuleGray}{RGB}{204,210,218}
+\definecolor{ZebraRow}{RGB}{245,247,250}
+\definecolor{AccentBrick}{RGB}{142,42,46}
+
+% Section formatting (clean AMS journal style)
+\titleformat{\section}{\large\bfseries\color{InkNavy}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{InkNavy}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{InkSlate} David Vost\v{r}\'ak}
+\fancyhead[R]{\footnotesize\itshape\color{InkSlate} Group-Matrix Spencer Discrepancy and Menon--Hadamard Families}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Hyperref PDF metadata
+\hypersetup{
+  pdftitle={Group-Matrix Spencer Discrepancy, Gowers U2 Collision Identities, and Menon-Hadamard Families},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Matrix Spencer Discrepancy, Finite Groups, Gowers U2 Norm, Golay Complementary Pairs, Reed-Muller Codes, Dihedral Groups, Menon-Hadamard Difference Sets},
+  pdfkeywords={Matrix Spencer conjecture, group discrepancy, Gowers U2 norm, Golay pairs, Reed-Muller covering radius, dihedral groups, Menon-Hadamard difference sets, Paley matrices}
+}
+
+% Standard theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}{Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Column helpers for clean booktabs tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Standard mathematical macros
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\distH}{\operatorname{dist}_H}
+\newcommand{\spn}{\texttt{+}}
+\newcommand{\smn}{\texttt{-}\kern0pt}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{InkNavy} Group-Matrix Spencer Discrepancy, Gowers \texorpdfstring{$U^2$}{U2} Collision Identities, and Menon--Hadamard Families\par}
+  \vspace{0.85em}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{0.25em}
+  {\small\itshape Independent Researcher, Prague, Czech Republic\par}
+  \vspace{0.25em}
+  {\small December 2026\par}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+Spencer's six-standard-deviations theorem~\cite{Spencer1985} guarantees a $\pm 1$ signing of any $n$ subsets of an $n$-element set with discrepancy $O(\sqrt{n})$, and the Matrix Spencer conjecture asks whether every $n$-tuple of symmetric $n \times n$ matrices of operator norm at most~$1$ admits a signing $\varepsilon \in \{\pm 1\}^n$ with $\|\sum_i \varepsilon_i A_i\|_{\op} = O(\sqrt{n})$~\cite{BansalJiangMeka2023}. For a finite group $G$ of order~$n$, left-regular translation matrices yield the group-structured discrepancy constant $C^*(G)^2 := \min_{\varepsilon \in \{\pm 1\}^G} \|M(\varepsilon)\|_{\op}^2 / n$, where $M(\varepsilon)_{g,h} = \varepsilon(gh^{-1})$~\cite{BandeiraBolcskei2026,AkbasSra2026}.
+
+We establish an exact algebraic framework connecting $C^*(G)^2$ to the non-abelian Gowers $U^2$ norm and collision energy $P_2(A^{-1}A)$, obtaining the Paley-sharpened chain $1 \le ((n-1)S^4 + (n^2 - S^2)^2)/((n-1)n^3) \le n\|\varepsilon\|_{U^2(G)}^4 \le \|M(\varepsilon)\|_{\op}^2/n$, necessity of $|G|=4u^2$ for $C^*(G)^2=1$ (Menon--Hadamard difference sets~\cite{Menon1962}), a representation-degree upper bound via $D_{\min}(G)$, orthogonal central-involution decoupling, and universal integer spectral floors $T \ge n+1$ for $n \in \{24,27,32,48,60\}$. Three infinite families are treated explicitly: non-abelian group-ring Golay/Turyn doubling proves $C^*(G)^2 \le 2$ for every finite $2$-group (and $C^*(G)^2 \le 8/3$ for index-$2$ chains above $\ZZ_3$); over $\FF_2^k$ we derive the exact Reed--Muller covering-radius identity $C^*(\FF_2^k)^2 = (2^k - 2\rho(\mathrm{RM}(1,k)))^2/2^k$ (yielding $C^*(\FF_2^k)^2 \le 729/512$ for all odd $k \ge 15$); and on dihedral groups $D_m$ we obtain $\|M_{D_m}(a+bs)\|_{\op} = \max_{0 \le j \le \lfloor m/2 \rfloor}(|\widehat{a}(j)| + |\widehat{b}(j)|)$, implying $C^*(D_p)^2 \le 2$ for primes $p \equiv 1 \pmod 4$.
+
+Finally, we report a spectral survey spanning $79$ finite groups ($71$ groups of orders $6$--$60$ together with eight order-$36$ non-$2$-groups). Among the unconditional results, all eight order-$16$ non-abelian Menon--Hadamard groups and eight explicit order-$36$ non-$2$-groups attain $C^*(G)^2 = 1$ via verbatim printed signings satisfying $M(\varepsilon)^\top M(\varepsilon) = 36 I_{36}$, generating an infinite non-$2$-group Kronecker family. For the remaining survey entries, exact rational evaluations of branch-and-bound signings exhibit $\mathrm{Dic}_3$ as a non-Menon zero-gap tight frame ($4/3$, while $U_2^*(\mathrm{Dic}_3)=11/9$), Paley sharpness on $M_{27}$ ($G_\varepsilon = 28 I_{27}-J_{27}$, gap $1/729$), order-$32$ non-abelian spectral flattening on $Q_{32}, M_{32}$ ($9/8$) versus $\ZZ_{32}$ together with $L^4/L^\infty$ inversion on $Q_{16}\times\ZZ_2$, and a spinor-flat Hadamard odd block $48 I_{24}$ in the binary octahedral group $2O$ ($C^*(2O)^2 \le 4/3$).
+
+\vspace{0.45em}
+\noindent\textit{MSC 2020:} Primary 11K38, 05B10; Secondary 15A42, 20C15, 11B30, 94B05.\\
+\noindent\textit{Keywords:} Matrix Spencer conjecture, group discrepancy, Gowers $U^2$ norm, Golay complementary pairs, Reed--Muller covering radius, dihedral groups, Menon--Hadamard difference sets, Paley matrices.
+\end{abstract}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Spencer's celebrated six-standard-deviations theorem~\cite{Spencer1985} asserts that for any $n$ subsets of an $n$-element ground set, there exists a $\pm 1$ coloring with maximum discrepancy at most $6\sqrt{n}$, improving the $\Theta(\sqrt{n\log n})$ random-sign bound by eliminating the logarithmic factor. Its non-commutative generalization, the \emph{Matrix Spencer conjecture}, asks whether every sequence of symmetric $n \times n$ matrices $A_1, \dots, A_n$ with $\|A_i\|_{\op} \le 1$ admits a signing $\varepsilon \in \{\pm 1\}^n$ such that
+\[
+  \Bigl\|\sum_{i=1}^n \varepsilon_i A_i\Bigr\|_{\op} \;\le\; C\sqrt{n}
+\]
+for an absolute constant $C > 0$. Bansal, Jiang, and Meka~\cite{BansalJiangMeka2023} resolved the conjecture whenever the matrices have rank at most $n / \log^3 n$, leaving the full-rank regime open.
+
+A natural full-rank testbed arises from the regular representation of a finite group $G$ of order $n$. For each $x \in G$, let $L_x$ denote the $n \times n$ permutation matrix of left multiplication by~$x$, defined by $(L_x)_{g,h} = 1$ if $gh^{-1} = x$ and $0$ otherwise. Given a sign function $\varepsilon : G \to \{\pm 1\}$, form the left-regular signed group matrix and its Gram matrix:
+\[
+  M(\varepsilon) \;:=\; \sum_{x \in G} \varepsilon(x) L_x,
+  \qquad\text{so } M(\varepsilon)_{g,h} \;=\; \varepsilon(gh^{-1}),
+  \qquad
+  G_\varepsilon \;:=\; M(\varepsilon)^\top M(\varepsilon).
+\]
+Passing to the $2n \times 2n$ symmetric Hermitian dilations $\bigl(\begin{smallmatrix} 0 & L_x \\ L_x^\top & 0 \end{smallmatrix}\bigr)$ embeds the group discrepancy problem directly inside Matrix Spencer: each generator has operator norm~$1$ and full rank~$n$, and the operator norm of the signed dilation equals $\|M(\varepsilon)\|_{\op}$. We define the \emph{group-matrix Spencer constant} $C^*(G)^2$ and the \emph{non-abelian Gowers $U^2$ uniformity norm} $\|\varepsilon\|_{U^2(G)}^4$ by
+\begin{equation}\label{eq:defs-cstar-u2}
+  C^*(G)^2 := \min_{\varepsilon \in \{\pm 1\}^G} \frac{\|M(\varepsilon)\|_{\op}^2}{n}
+  = \min_{\varepsilon \in \{\pm 1\}^G} \frac{\lambda_{\max}(G_\varepsilon)}{n},
+  \quad
+  \|\varepsilon\|_{U^2(G)}^4 := \frac{1}{n^3} \sum_{\substack{a,b,c,d \in G \\ a^{-1}b = c^{-1}d}} \varepsilon(a)\varepsilon(b)\varepsilon(c)\varepsilon(d).
+\end{equation}
+Recent work on group-structured matrix discrepancy by Bandeira and B\"olcskei~\cite{BandeiraBolcskei2026} establishes a non-explicit universal upper bound $C^*(G) = O(1)$ across finite groups, while Akbas and Sra~\cite{AkbasSra2026} develop an algebraic Matrix Spencer framework yielding $O(\sqrt{n})$ spectral bounds. In this setting, the sharpest possible value $C^*(G)^2 = 1$ corresponds precisely to orthogonal $\pm 1$ group matrices $M(\varepsilon)^\top M(\varepsilon) = n I_n$, equivalently Menon--Hadamard difference sets in $G$~\cite{Menon1962,Turyn1965,Kibler1978}.
+
+The purpose of this paper is to determine explicit constants, exact identities, structural obstructions, and concrete families for $C^*(G)^2$ across both abelian and non-abelian finite groups. We state our five main results below.
+
+\subsection{Statements of Main Theorems}
+\label{subsec:main_theorems}
+
+Write every signing $\varepsilon \in \{\pm 1\}^G$ in support form $\varepsilon = 2\mathbf{1}_A - \mathbf{1}_G$, where $A := \{g \in G : \varepsilon(g) = +1\}$ has cardinality $k = |A|$ and total sum $S := \sum_{g \in G} \varepsilon(g) = 2k - n$. Denote by $r_{A^{-1}A}(t) := |\{(x,y) \in A \times A : x^{-1}y = t\}|$ the difference-representation count and by $P_2(A^{-1}A) := k^{-4} \sum_{t \in G} r_{A^{-1}A}(t)^2$ the quadratic collision probability of the product $X^{-1}Y$ for independent uniform $X,Y \in A$.
+
+\begin{theorem}[Spectral--\texorpdfstring{$U^2$}{U2}--Collision Bridge, Representation Bounds, and Integer Floors]
+\label{thm:spencer-bridge}
+Let $G$ be a finite group of order $n$, let $\varepsilon = 2\mathbf{1}_A - \mathbf{1}_G \in \{\pm 1\}^G$ with $|A|=k$ and $S = 2k-n$, and set $G_\varepsilon = M(\varepsilon)^\top M(\varepsilon)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item \emph{Exact fourth-moment and collision identity:}
+  \begin{equation}\label{eq:tr-u2-p2}
+    \Tr(G_\varepsilon^2) \;=\; n^4 \|\varepsilon\|_{U^2(G)}^4 \;=\; S^4 + 16 k^4 \bigl(n\, P_2(A^{-1}A) - 1\bigr).
+  \end{equation}
+  \item \emph{Two-sided Paley-sharpened spectral--$U^2$ inequalities:}
+  \begin{equation}\label{eq:spencer-bounds}
+    1 \;\le\; \frac{(n-1)S^4 + (n^2 - S^2)^2}{(n-1)n^3} \;\le\; n\|\varepsilon\|_{U^2(G)}^4 \;=\; \frac{\Tr(G_\varepsilon^2)}{n^3} \;\le\; \frac{\|M(\varepsilon)\|_{\op}^2}{n},
+  \end{equation}
+  where the middle lower bound equals $1 + (S^2 - n)^2/((n-1)n^2)$.
+  Equality $\Tr(G_\varepsilon^2) = n^3$ holds if and only if $G_\varepsilon = n I_n$, i.e., $A$ is a Menon--Hadamard difference set in $G$~\cite{Menon1962}; for $n \ge 2$, this forces $n = 4u^2$ for some positive integer~$u$, with parameters $(4u^2,\, 2u^2 \pm u,\, u^2 \pm u)$.
+  \item \emph{Quasirandom $D_{\min}(G)$ upper bound~\cite{Gowers2008}:} If every nontrivial irreducible unitary representation of $G$ has degree at least $D_{\min}(G)$, then the maximum eigenvalue $\lambda_{\max,\mathrm{nontriv}}(G_\varepsilon)$ of $G_\varepsilon$ on the orthogonal complement $\mathbf{1}^\perp$ satisfies
+  \begin{equation}\label{eq:dmin-ub}
+    \frac{\lambda_{\max,\mathrm{nontriv}}(G_\varepsilon)}{n} \;\le\; \sqrt{\frac{n^2\|\varepsilon\|_{U^2(G)}^4 - S^4/n^2}{D_{\min}(G)}} \;=\; \frac{1}{n\sqrt{D_{\min}(G)}}\sqrt{\Tr(G_\varepsilon^2) - S^4}.
+  \end{equation}
+  \item \emph{Central-involution coset decoupling:} If $|G| = 2m$ and $z \in Z(G)$ satisfies $z^2 = 1$ and $z \neq 1$, then $M(\varepsilon)$ decomposes orthogonally into an even $m \times m$ block $M_+$ on $G/\langle z \rangle$ and an odd $m \times m$ block $M_-$, with $\lambda_{\max}(G_\varepsilon) = \max\bigl(\lambda_{\max}(M_+^\top M_+),\, \lambda_{\max}(M_-^\top M_-)\bigr)$.
+  \item \emph{Five universal integer floors:} For every group $G$ of order $n \in \{24, 27, 32, 48, 60\}$ and every signing $\varepsilon \in \{\pm 1\}^G$, if $x^\top G_\varepsilon x \le T \|x\|_2^2$ for all $x \in \ZZ^n$ with $T \in \ZZ$, then $T \ge n+1$ (namely $T \ge 25, 28, 33, 49, 61$). Unconditionally,
+  \[
+    n\|\varepsilon\|_{U^2(G)}^4 \;\ge\; 1 + \frac{r_n^2}{(n-1)n^2},
+  \]
+  where $r_n := \min\{|S^2 - n| : S \in \ZZ,\; S \equiv n \pmod 2\}$ takes the values $8, 2, 4, 12, 4$ for $n = 24, 27, 32, 48, 60$, respectively.
+\end{enumerate}
+\end{theorem}
+
+Our second theorem replaces the non-explicit $O(1)$ constant of~\cite{BandeiraBolcskei2026} with the sharp explicit bound $C^*(G)^2 \le 2$ across all finite $2$-groups via a non-abelian group-ring lift of Golay and Turyn complementary pairs~\cite{Golay49,Turyn74}.
+
+\begin{theorem}[Group-Ring Golay/Turyn Doubling for Finite \texorpdfstring{$2$}{2}-Groups and Index-\texorpdfstring{$2$}{2} Chains]
+\label{thm:golay-2group}
+Identify each function $f : G \to \ZZ$ with the group-ring element $f = \sum_{g \in G} f(g) g \in \ZZ[G]$ equipped with the involution $f^* := \sum_{g \in G} f(g) g^{-1}$, so that $M(f)^\top M(f) = M(f^* f)$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item \emph{Index-$2$ doubling identity:} Let $H < K$ be a subgroup of index~$2$, choose any coset representative $t \in K \setminus H$, and let $a, b \in \{\pm 1\}^H$. Setting $A := a + tb$ and $B := a - tb \in \{\pm 1\}^K$ yields the exact group-ring identity
+  \begin{equation}\label{eq:golay-doubling}
+    A^* A + B^* B \;=\; 2(a^* a + b^* b).
+  \end{equation}
+  In particular, if $M_H(a^*a + b^*b) \preceq c I_{|H|}$, then $M_K(A)^\top M_K(A) + M_K(B)^\top M_K(B) \preceq 2c I_{|K|}$, and therefore $\max\bigl(\|M_K(A)\|_{\op}^2,\, \|M_K(B)\|_{\op}^2\bigr) \le 2c$.
+  \item \emph{Universal $2$-group bound $C^*(G)^2 \le 2$:} Every finite $2$-group $G$ admits a pair $(A,B) \in (\{\pm 1\}^G)^2$ satisfying $M(A)^\top M(A) + M(B)^\top M(B) = 2|G| I_{|G|}$. Consequently,
+  \[
+    C^*(G)^2 \;\le\; 2 \qquad \text{for every finite $2$-group $G$,}
+  \]
+  attained with exact equality on $\ZZ_2, D_4, \ZZ_4\times\ZZ_2, \FF_2^3, \FF_2^5,$ and $\FF_2^7$.
+  \item \emph{Index-$2$ chains above $\ZZ_3$:} Every finite group $G$ of order $3\cdot 2^r$ ($r \ge 0$) possessing a subgroup chain $\ZZ_3 = G_0 < G_1 < \dots < G_r = G$ with $[G_{i+1} : G_i] = 2$ satisfies $C^*(G)^2 \le 8/3$, with exact equality $C^*(S_3)^2 = 8/3$.
+\end{enumerate}
+\end{theorem}
+
+Our third theorem determines $C^*(G)^2$ exactly in terms of first-order binary Reed--Muller covering radii on $\FF_2^k$ and reduces the operator norm on any dihedral group $D_m$ to an explicit one-dimensional Fourier maximum, yielding an unconditional prime-dihedral bound via quadratic Gauss sums.
+
+\begin{theorem}[Reed--Muller Covering-Radius Identity and Exact Dihedral Spectral Formula]
+\label{thm:rm-dihedral}\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item \emph{Elementary abelian $2$-groups $\FF_2^k$:} Denote by $\rho(\mathrm{RM}(1,k)) := \max_{f : \FF_2^k \to \FF_2} \distH(f, \mathrm{RM}(1,k))$ the covering radius of the first-order binary Reed--Muller code. For every $k \ge 1$,
+  \begin{equation}\label{eq:rm-spencer}
+    C^*(\FF_2^k)^2 \;=\; \frac{\bigl(2^k - 2\rho(\mathrm{RM}(1,k))\bigr)^2}{2^k}.
+  \end{equation}
+  In particular, $C^*(\FF_2^{2m})^2 = 1$ for all even $2m \ge 2$ (bent functions); $C^*(\FF_2^k)^2 = 2$ for $k \in \{1,3,5,7\}$; unconditionally $\frac{9}{8} \le C^*(\FF_2^9)^2 \le \frac{49}{32}$ (upper bound via Kavut--Y\"ucel~\cite{KavutYucel2010}, lower bound from $\rho(\mathrm{RM}(1,9)) \le 244$, with exact equality $C^*(\FF_2^9)^2 = 49/32$ equivalent to $\rho(\mathrm{RM}(1,9)) = 242$), yielding $C^*(\FF_2^k)^2 \le \frac{49}{32}$ for $k \in \{11, 13\}$; and for every odd $k \ge 15$, the Patterson--Wiedemann construction~\cite{PattersonWiedemann1983} yields the unconditional bound
+  \[
+    C^*(\FF_2^k)^2 \;\le\; \frac{729}{512} \;=\; 1.423828125.
+  \]
+  \item \emph{Exact dihedral spectral formula and prime-dihedral Legendre bound:} For every $m \ge 2$ and $\sigma = a + bs \in \{\pm 1\}^{D_m}$ ($a,b \in \{\pm 1\}^{\ZZ_m}$, $\widehat{a}(j) = \sum_{t=0}^{m-1} a_t e^{2\pi i j t/m}$),
+  \begin{equation}\label{eq:dihedral-spencer}
+    \|M_{D_m}(a + bs)\|_{\op} \;=\; \max_{0 \le j \le \lfloor m/2 \rfloor}\bigl(|\widehat{a}(j)| + |\widehat{b}(j)|\bigr),
+  \end{equation}
+  giving $C^*(D_3)^2 = 8/3$, $C^*(D_4)^2 = 2$, and $C^*(D_5)^2 = 2$. Moreover, for every odd prime~$p$, Legendre-character signings establish
+  \begin{equation}\label{eq:prime-dihedral-ub}
+    C^*(D_p)^2 \;\le\;
+    \begin{cases}
+      2 & \text{if } p \equiv 1 \pmod 4,\\
+      2 + \dfrac{2}{p} & \text{if } p \equiv 3 \pmod 4.
+    \end{cases}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Our fourth theorem collects four exact algebraic phenomena isolated across a computational survey of $71$ finite groups (all $45$ non-abelian groups of order $<32$, $24$ groups of order~$32$, the binary octahedral group $2O$ of order~$48$, and the icosahedral group $A_5$ of order~$60$), where every exhibited signing's spectral norm is verified in exact integer or rational arithmetic.
+
+\begin{theorem}[Exact Algebraic Phenomena from the \texorpdfstring{$71$}{71}-Group Spectral Survey]
+\label{thm:survey-discoveries}
+The following exact identities hold for the exhibited survey signings:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item \emph{Unique non-Menon zero-gap tight frame among $67$ branch-and-bound signings ($\mathrm{Dic}_3$, order~$12$).} Exactly $9$ of the $67$ branch-and-bound signings attain zero spectral gap $n\|\varepsilon\|_{U^2(G)}^4 = \|M(\varepsilon)\|_{\op}^2/n$: the $8$ non-abelian order-$16$ Menon--Hadamard groups~\cite{Kibler1978} (unconditionally $C^*(G)^2 = 1$) and the dicyclic group $\mathrm{Dic}_3$ ($G_\varepsilon^2 = 16 G_\varepsilon$, $\rk(G_\varepsilon) = 9$, $12\|\varepsilon\|_{U^2}^4 = \|M(\varepsilon)\|_{\op}^2/12 = 4/3$). Yet over all $2^{12}$ signings of $\mathrm{Dic}_3$, the global minimum $U^2$ energy is $U_2^*(\mathrm{Dic}_3) := \min_\varepsilon 12\|\varepsilon\|_{U^2}^4 = 11/9 < 4/3$: the discrepancy-minimizing signing does not minimize $U^2$ (a separation observed across five surveyed groups: $\mathrm{Dic}_3, D_9, \mathrm{Dih}(\ZZ_3^2), \mathrm{Dic}_5$, and $D_{10}$).
+  \item \emph{Exact Paley sharpness of $M_{27} = C_9 \rtimes C_3$.} On $M_{27}$, an explicit $13$-element $(27,13,6)$ non-abelian Paley difference set ($S=-1$) produces the Gram matrix $G_\varepsilon = 28 I_{27} - J_{27}$~\cite{Paley1933}, simultaneously attaining the fixed-$S$ Paley lower bound ($26 \cdot 20{,}385 = 530{,}010 = 26 + 728^2$) and the universal integer floor $T \ge 28$ of Theorem~\ref{thm:spencer-bridge}\textup{(v)}, with $\|M(\varepsilon)\|_{\op}^2/27 = 28/27$ and spectral gap $28/27 - 755/729 = 1/729$.
+  \item \emph{Order-$32$ non-abelian spectral flattening and $L^4/L^\infty$ inversion.} The best-found signings on $Q_{32} = \mathrm{Dic}_8$, $M_{32}$, and $\ZZ_{32}$ share the identical normalized $U^2$ energy $71/64$ ($\Tr(G_\varepsilon^2) = 36{,}352$), yet the $2$-dimensional irreducible representations of $Q_{32}$ and $M_{32}$ flatten their spectra to exact signing value $\|M(\varepsilon)\|_{\op}^2/32 = 9/8 = 72/64$ (gap $1/64$, proving $C^*(Q_{32})^2, C^*(M_{32})^2 \le 9/8$), whereas abelian $\ZZ_{32}$ has best-found value $\alpha_{32}/8 \le 1.3560$ ($\alpha_{32}$ the largest root of $x^4 - 36x^3 + 482x^2 - 2844x + 6239 = 0$, a $15.8\times$ larger gap). Conversely, the best-found signings on $Q_{16}\times\ZZ_2$ and $M_{16}\times\ZZ_2$ achieve strictly smaller $U^2$ energy $35/32 = 70/64 < 71/64$ yet strictly larger operator norm ratio $5/4 = 80/64 > 9/8$, proving non-monotonicity between $L^4$ uniformity ($U^2$) and $L^\infty$ discrepancy at fixed order~$32$.
+  \item \emph{Spinor-flat Hadamard odd block in $2O$ (order~$48$).} Central-involution decoupling ($-1 \in Z(2O)$, $m = 24$) of the exhibited signing ($k = 20, S = -8$) splits $G_\varepsilon$ orthogonally into an $S_4$-even block $G_{\mathrm{even}}$ with eigenvalues $64^{17}, 16^4, 0^3$ (certified by a rank-$7$, denominator-$3$ exact Bareiss $LDL^\top$ factorization of $64 I_{24} - G_{\mathrm{even}} \succeq 0$~\cite{Bareiss1968}) and a $24$-dimensional spinor odd block satisfying $G_{\mathrm{odd}} = 48 I_{24}$ identically ($\Tr(G_{\mathrm{odd}}^2) = 55{,}296$), proving $\Tr(G_\varepsilon^2) = 125{,}952 = \frac{41}{36} \cdot 48^3$ and $C^*(2O)^2 \le 4/3$.
+\end{enumerate}
+\end{theorem}
+
+Finally, to escape the realm of $2$-groups at the universal floor $C^*(G)^2 = 1$, we exhibit eight explicit order-$36$ non-$2$-groups attaining exact orthogonality and close them under Kronecker products.
+
+\begin{theorem}[Eight Order-\texorpdfstring{$36$}{36} Non-\texorpdfstring{$2$}{2}-Group Menon--Hadamard Witnesses and Infinite Kronecker Family]
+\label{thm:order36-menon}
+Let $G$ be any of the following eight finite groups of order $36 = 4 \cdot 3^2$ (two abelian and six non-abelian):
+\[
+  \ZZ_6\times\ZZ_6,\quad \ZZ_{12}\times\ZZ_3,\quad S_3\times S_3,\quad S_3\times\ZZ_6,\quad A_4\times\ZZ_3,\quad \mathrm{Dic}_3\times\ZZ_3,\quad (\ZZ_3^2)\rtimes_{\mathrm{inv}}\ZZ_4,\quad (\ZZ_3^2)\rtimes_{\mathrm{rot}}\ZZ_4,
+\]
+where $\ZZ_4$ acts on $\ZZ_3^2$ via $A_{\mathrm{inv}} = -I_2 \pmod 3$ and $A_{\mathrm{rot}} = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr) \pmod 3$, respectively.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item \emph{Exact orthogonality ($C^*(G)^2 = 1$).} Each of these eight groups admits an explicit signing $\varepsilon \in \{\pm 1\}^{36}$ (printed verbatim in Table~\ref{tab:order36-menon}) satisfying $M(\varepsilon)^\top M(\varepsilon) = M(\varepsilon) M(\varepsilon)^\top = 36 I_{36}$, whence $\Tr(G_\varepsilon^2) = 46{,}656$, $36\|\varepsilon\|_{U^2(G)}^4 = 1$, and unconditionally $C^*(G)^2 = 1$.
+  \item \emph{Infinite non-$2$-group family via Kronecker products.} If $C^*(G_1)^2 = C^*(G_2)^2 = 1$ via Hadamard signings $\varepsilon_1, \varepsilon_2$, then $(\varepsilon_1 \otimes \varepsilon_2)(g_1, g_2) := \varepsilon_1(g_1)\varepsilon_2(g_2)$ satisfies $M_{G_1 \times G_2}(\varepsilon_1 \otimes \varepsilon_2) = M_{G_1}(\varepsilon_1) \otimes M_{G_2}(\varepsilon_2)$ and $M^\top M = |G_1||G_2| I_{|G_1||G_2|}$, proving $C^*(G_1 \times G_2)^2 = 1$. Arbitrary finite direct products of these eight order-$36$ groups (optionally combined with order-$16$ Menon groups or $\FF_2^{2m}$) yield an infinite family of abelian and non-abelian non-$2$-groups attaining $C^*(G)^2 = 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact Arithmetic Conventions and Methodological Scope Boundary}
+\label{subsec:scope}
+
+All core algebraic identities, Gram-matrix relations, group-ring Golay/Turyn identities, Menon--Hadamard orthogonality checks, integer spectral floors, and Bareiss $LDL^\top$ positive-semidefiniteness certificates are established over $(\ZZ, \QQ)$ without invoking the Axiom of Choice or real analysis. Complex unitary representations, discrete Fourier transforms on $D_m$, and real eigenvalues $\lambda_{\max}(G_\varepsilon)$ appear exclusively to interface with the standard spectral definition~\eqref{eq:defs-cstar-u2} of the Matrix Spencer problem; for any rational threshold~$T$, the operator-norm inequality $\|M(\varepsilon)\|_{\op}^2 \le T$ is algebraically equivalent to the integer quadratic-form condition $x^\top (T I_n - G_\varepsilon) x \ge 0$ for all $x \in \ZZ^n$, which is decidable in exact rational arithmetic.
+
+We maintain a strict separation between unconditional theorems and search-assisted upper bounds throughout the paper:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em]
+  \item \emph{Unconditional exact results:} Theorems~\ref{thm:spencer-bridge}, \ref{thm:golay-2group}, \ref{thm:rm-dihedral}, and~\ref{thm:order36-menon} are complete unconditional proofs (with the single caveat that exact equality $C^*(\FF_2^9)^2 = 49/32$ is equivalent to the open covering-radius equality $\rho(\mathrm{RM}(1,9)) = 242$). Within the $79$-group survey, the $8$ non-abelian order-$16$ Menon--Hadamard groups and $8$ order-$36$ Menon--Hadamard groups attain the universal lower bound $C^*(G)^2 = 1$; the four small groups $S_3, Q_8, D_4, D_5$ (alongside $\ZZ_3, \ZZ_5, \ZZ_7, \ZZ_8$ in Table~\ref{tab:small-exact}) are verified by exhaustive exact minimization; and $\FF_2^5$ is unconditionally exact ($C^*(\FF_2^5)^2 = 2$) by~\eqref{eq:rm-spencer}.
+  \item \emph{Branch-and-bound and heuristic upper bounds evaluated in exact arithmetic:} For the remaining $54$ groups among the $67$ branch-and-bound entries (plus $4$ larger groups $2_\pm^{1+4}, 2O, A_5$), candidate signings were located via floating-point branch-and-bound (with a $10^{-6}$ pruning margin) or structured search. Every exhibited signing's spectral ratio $\|M(\varepsilon)\|_{\op}^2/n$ is subsequently certified in exact rational or integer arithmetic (via Bareiss $LDL^\top$ factorization or exact minimal-polynomial bracketing), thereby giving an \emph{unconditional upper bound} on $C^*(G)^2$, but global optimality is \emph{not} claimed without a matching unconditional lower bound.
+\end{enumerate}
+Throughout all tables, every printed decimal approximation of an upper bound on $\|M(\varepsilon)\|_{\op}^2/n$ is rounded strictly upward (for instance, $4/3 \le 1.3334$ and $28/27 \le 1.0371$).
+
+% ============================================================================
+% SECTION 2: GOWERS U^2 BRIDGE AND INTEGER FLOORS
+% ============================================================================
+\section{Gowers \texorpdfstring{$U^2$}{U2} Collision Identities, Spectral Bounds, and Integer Floors}
+\label{sec:bridge}
+
+We begin by establishing Theorem~\ref{thm:spencer-bridge} together with direct-product submultiplicativity and exact rational trace--character lower bounds.
+
+\subsection{Proof of Theorem~\ref{thm:spencer-bridge}}
+\label{subsec:proof-bridge}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spencer-bridge}]
+Let $G$ have order $n$, write $\varepsilon = 2\mathbf{1}_A - \mathbf{1}_G$ with $|A|=k$ and $S = 2k-n$, and recall $M(\varepsilon)_{g,h} = \varepsilon(gh^{-1})$ and $G_\varepsilon = M(\varepsilon)^\top M(\varepsilon)$.
+
+\smallskip
+\noindent\emph{Proof of~\textup{(i)}.}
+For any $g, h \in G$, substituting $y = xg^{-1}$ gives
+\[
+  (G_\varepsilon)_{g,h} \;=\; \sum_{x \in G} \varepsilon(xg^{-1})\varepsilon(xh^{-1}) \;=\; \sum_{y \in G} \varepsilon(y)\varepsilon(ygh^{-1}).
+\]
+The $(g,h)$-entry therefore depends only on the quotient $t := gh^{-1} \in G$. As $(g,h)$ ranges over $G \times G$, each $t \in G$ occurs exactly $n$ times, so
+\[
+  \Tr(G_\varepsilon^2) \;=\; \sum_{g,h \in G} (G_\varepsilon)_{g,h}^2
+  \;=\; n \sum_{t \in G} \biggl(\sum_{y \in G} \varepsilon(y)\varepsilon(yt)\biggr)^{\!2}
+  \;=\; n \sum_{t \in G} \sum_{y, z \in G} \varepsilon(y)\varepsilon(yt)\varepsilon(z)\varepsilon(zt).
+\]
+Reindexing by $a = y$, $b = yt$, $c = z$, $d = zt$ maps $(t, y, z) \in G^3$ bijectively onto the set of quadruples $(a,b,c,d) \in G^4$ satisfying $a^{-1}b = c^{-1}d$, yielding $\Tr(G_\varepsilon^2) = n^4 \|\varepsilon\|_{U^2(G)}^4$.
+
+To connect with the collision energy $P_2(A^{-1}A)$, expand $\varepsilon(y)\varepsilon(yt) = (2\mathbf{1}_A(y)-1)(2\mathbf{1}_A(yt)-1) = 4\mathbf{1}_A(y)\mathbf{1}_A(yt) - 2\mathbf{1}_A(y) - 2\mathbf{1}_A(yt) + 1$. Summing over $y \in G$ gives
+\[
+  \sum_{y \in G} \varepsilon(y)\varepsilon(yt) \;=\; 4 r_{A^{-1}A}(t) - 4k + n,
+\]
+because $y \in A$ and $yt \in A$ hold simultaneously if and only if $y^{-1}(yt) = t$ is a representation of $t$ in $A^{-1}A$. Using $\sum_{t \in G} r_{A^{-1}A}(t) = k^2$ and $\sum_{t \in G} r_{A^{-1}A}(t)^2 = k^4 P_2(A^{-1}A)$, we compute
+\begin{align*}
+  \Tr(G_\varepsilon^2)
+  &\;=\; n \sum_{t \in G} \bigl(4 r_{A^{-1}A}(t) - (4k - n)\bigr)^2 \\
+  &\;=\; 16 n k^4 P_2(A^{-1}A) - 8 n k^2 (4k - n) + n^2 (4k - n)^2.
+\end{align*}
+Since $S = 2k - n$, we have $4k - n = 2k + S$ and $n = 2k - S$, so
+\begin{align*}
+  n^2(4k-n)^2 - 8nk^2(4k-n)
+  &\;=\; n(4k-n)\bigl(n(4k-n) - 8k^2\bigr) \\
+  &\;=\; (4k^2 - S^2)\bigl((4k^2 - S^2) - 8k^2\bigr) \\
+  &\;=\; -(4k^2 - S^2)(4k^2 + S^2) \;=\; S^4 - 16 k^4.
+\end{align*}
+Substituting this back yields $\Tr(G_\varepsilon^2) = S^4 + 16 k^4 (n P_2(A^{-1}A) - 1)$, proving~\eqref{eq:tr-u2-p2}.
+
+\smallskip
+\noindent\emph{Proof of~\textup{(ii)}.}
+Let $T \in \QQ$ be any rational upper bound satisfying $x^\top G_\varepsilon x \le T \|x\|_2^2$ for all $x \in \ZZ^n$ (equivalently $\|M(\varepsilon)\|_{\op}^2 \le T$). Denote by $r_1, \dots, r_n \in \{\pm 1\}^n$ the rows of $M(\varepsilon)$. Since each row has squared norm $\|r_j\|_2^2 = n$ and $G_\varepsilon = \sum_{j=1}^n r_j r_j^\top$, summing $r_j^\top G_\varepsilon r_j \le T n$ over $j = 1, \dots, n$ yields
+\[
+  \Tr(G_\varepsilon^2) \;=\; \sum_{j=1}^n r_j^\top G_\varepsilon r_j \;\le\; n^2 T,
+\]
+and dividing by $n^3$ gives $n\|\varepsilon\|_{U^2(G)}^4 = \Tr(G_\varepsilon^2)/n^3 \le T/n$. Taking the infimum over rational $T \ge \|M(\varepsilon)\|_{\op}^2$ establishes the right-hand inequality of~\eqref{eq:spencer-bounds}.
+
+For the Paley lower bound, observe that every row and column of $M(\varepsilon)$ sums to~$S$, so $G_\varepsilon \mathbf{1} = S^2 \mathbf{1}$ where $\mathbf{1} = (1,\dots,1)^\top$. Let $P_{\mathbf{1}} := \frac{1}{n}\mathbf{1}\mathbf{1}^\top$ and $P_\perp := I_n - P_{\mathbf{1}}$, and decompose the symmetric matrix $G_\varepsilon$ orthogonally as
+\[
+  G_\varepsilon \;=\; S^2 P_{\mathbf{1}} + \frac{n^2 - S^2}{n - 1} P_\perp + E,
+\]
+where $E := P_\perp G_\varepsilon P_\perp - \frac{n^2 - S^2}{n-1} P_\perp$. Because $\Tr(G_\varepsilon) = n^2$ and $\Tr(P_{\mathbf{1}} G_\varepsilon) = S^2$, we have $\Tr(E) = (n^2 - S^2) - (n^2 - S^2) = 0$, while $E P_{\mathbf{1}} = P_{\mathbf{1}} E = 0$. Therefore
+\[
+  \Tr(G_\varepsilon^2) \;=\; S^4 + \frac{(n^2 - S^2)^2}{n - 1} + \Tr(E^2)
+  \;\ge\; S^4 + \frac{(n^2 - S^2)^2}{n - 1},
+\]
+with equality if and only if $E = 0$ (since $E$ is symmetric over $\QQ$, $\Tr(E^2) = \sum_{i,j} E_{i,j}^2 \ge 0$). Expanding the numerator gives
+\[
+  (n - 1)S^4 + (n^2 - S^2)^2 \;=\; (n - 1)n^3 + n(S^2 - n)^2,
+\]
+so dividing by $(n - 1)n^3$ yields
+\[
+  \frac{\Tr(G_\varepsilon^2)}{n^3} \;\ge\; 1 + \frac{(S^2 - n)^2}{(n - 1)n^2} \;\ge\; 1.
+\]
+Equality at~$1$ holds if and only if both $S^2 = n$ and $E = 0$, which forces $G_\varepsilon = n P_{\mathbf{1}} + n P_\perp = n I_n$. In this case, for any $g \neq h$ in $G$ (when $n \ge 2$), the vanishing off-diagonal entry $0 = (G_\varepsilon)_{g,h} = \sum_{x \in G} \varepsilon(xg^{-1})\varepsilon(xh^{-1})$ is a sum of $n$ terms in $\{\pm 1\}$, forcing $n$ to be even. An even square has the form $n = (2u)^2 = 4u^2$ for some integer $u \ge 1$. Moreover, $S = \pm 2u$ yields $k = (n+S)/2 = 2u^2 \pm u$, and $0 = 4r_{A^{-1}A}(t) - 4k + n$ for every $t \neq 1$ yields $r_{A^{-1}A}(t) = k - n/4 = u^2 \pm u$, the defining parameters of a $(4u^2,\, 2u^2 \pm u,\, u^2 \pm u)$ Menon--Hadamard difference set~\cite{Menon1962}.
+
+\smallskip
+\noindent\emph{Proof of~\textup{(iii)}.}
+By the Peter--Weyl decomposition of the regular representation of $G$ over $\CC$, $M(\varepsilon)$ is unitarily similar to the block-diagonal matrix $\bigoplus_{\rho \in \widehat{G}} \rho(\varepsilon)^{\oplus d_\rho}$, where $\rho(\varepsilon) := \sum_{g \in G} \varepsilon(g)\rho(g)$ and $d_\rho = \dim \rho$. The trivial representation contributes the single eigenvalue $S^2$ to $G_\varepsilon$. Every eigenvalue $\mu$ of $\rho(\varepsilon)^*\rho(\varepsilon)$ for a nontrivial irreducible representation $\rho$ appears in $G_\varepsilon$ with multiplicity at least $d_\rho \ge D_{\min}(G)$. Consequently,
+\[
+  D_{\min}(G)\, \lambda_{\max,\mathrm{nontriv}}(G_\varepsilon)^2 \;\le\; \sum_{\rho \neq 1} d_\rho \Tr\bigl((\rho(\varepsilon)^*\rho(\varepsilon))^2\bigr) \;=\; \Tr(G_\varepsilon^2) - S^4,
+\]
+and taking square roots and dividing by $n\sqrt{D_{\min}(G)}$ proves~\eqref{eq:dmin-ub}.
+
+\smallskip
+\noindent\emph{Proof of~\textup{(iv)}.}
+Let $z \in Z(G)$ be a central involution and choose coset representatives $g_1, \dots, g_m$ for $G/\langle z \rangle$. Because $z$ is central of order~$2$, left multiplication by $z$ commutes with $M(\varepsilon)$ and satisfies $L_z^2 = I_n$. Thus the $\pm 1$-eigenspaces of $L_z$, spanned by the orthonormal vectors $\frac{1}{\sqrt{2}}(e_{g_i} + e_{g_i z})$ and $\frac{1}{\sqrt{2}}(e_{g_i} - e_{g_i z})$ ($1 \le i \le m$), are orthogonal and $M(\varepsilon)$-invariant. Explicitly, letting $a_i := \varepsilon(g_i)$ and $b_i := \varepsilon(g_i z)$, the even and odd blocks $M_+$ and $M_-$ have entries
+\[
+  (M_\pm)_{i,j} \;=\; \varepsilon(g_i g_j^{-1}) \pm \varepsilon(g_i g_j^{-1} z),
+\]
+so $G_\varepsilon$ is orthogonally similar to $(M_+^\top M_+) \oplus (M_-^\top M_-)$, and its top eigenvalue is the maximum of the two block top eigenvalues.
+
+\smallskip
+\noindent\emph{Proof of~\textup{(v)}.}
+Since $S = 2k - n \equiv n \pmod 2$, for any non-square order $n$ we have $|S^2 - n| \ge r_n \ge 1$. For $n \in \{24, 27, 32, 48, 60\}$, checking the nearest squares of matching parity ($16, 25, 36, 36, 64$ respectively) gives $r_n \in \{8, 2, 4, 12, 4\}$. By~\eqref{eq:spencer-bounds}, every signing satisfies
+\[
+  \frac{\Tr(G_\varepsilon^2)}{n^3} \;\ge\; 1 + \frac{r_n^2}{(n - 1)n^2} \;>\; 1.
+\]
+Hence any integer $T$ satisfying $x^\top G_\varepsilon x \le T \|x\|_2^2$ for all $x \in \ZZ^n$ obeys $n^2 T \ge \Tr(G_\varepsilon^2) > n^3$, which forces $T > n$, and therefore $T \ge n + 1$.
+\end{proof}
+
+\subsection{Submultiplicativity, Trace--Character Lower Bounds, and Bareiss Certification}
+\label{subsec:bareiss-and-floors}
+
+Two elementary companions to Theorem~\ref{thm:spencer-bridge} will be used repeatedly in Sections~\ref{sec:families}--\ref{sec:order36}.
+
+\begin{proposition}[Direct-Product Submultiplicativity and Trace--Character Lower Bound]
+\label{prop:submult-tracechar}\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em]
+  \item For any two finite groups $G_1, G_2$ and signings $\varepsilon_1 \in \{\pm 1\}^{G_1}$, $\varepsilon_2 \in \{\pm 1\}^{G_2}$, the product signing $(\varepsilon_1 \otimes \varepsilon_2)(g_1, g_2) := \varepsilon_1(g_1)\varepsilon_2(g_2)$ on $G_1 \times G_2$ satisfies $M_{G_1\times G_2}(\varepsilon_1\otimes\varepsilon_2) = M_{G_1}(\varepsilon_1) \otimes M_{G_2}(\varepsilon_2)$ (under lexicographic ordering). Consequently,
+  \[
+    C^*(G_1 \times G_2)^2 \;\le\; C^*(G_1)^2\, C^*(G_2)^2.
+  \]
+  \item For every finite group $G$ of order $n \ge 2$,
+  \begin{equation}\label{eq:trace-char-lb}
+    C^*(G)^2 \;\ge\; L_{\mathrm{TC}}(n) \;:=\; \min_{\substack{S \in \ZZ \\ S \equiv n \pmod 2}} \frac{1}{n}\max\!\left(S^2,\; \frac{n^2 - S^2}{n - 1}\right).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), under lexicographic indexing of $G_1 \times G_2$, the $((g_1,g_2),(h_1,h_2))$-entry of $M_{G_1\times G_2}(\varepsilon_1\otimes\varepsilon_2)$ equals $\varepsilon_1(g_1h_1^{-1})\varepsilon_2(g_2h_2^{-1})$, which matches the corresponding entry of $M_{G_1}(\varepsilon_1)\otimes M_{G_2}(\varepsilon_2)$. Hence $\|M_{G_1\times G_2}(\varepsilon_1\otimes\varepsilon_2)\|_{\op}^2 = \|M_{G_1}(\varepsilon_1)\|_{\op}^2 \|M_{G_2}(\varepsilon_2)\|_{\op}^2$; dividing by $|G_1||G_2|$ and minimizing over $(\varepsilon_1,\varepsilon_2)$ yields submultiplicativity. For~(ii), $G_\varepsilon \mathbf{1} = S^2 \mathbf{1}$ gives $\lambda_{\max}(G_\varepsilon) \ge S^2$, while averaging the remaining $n-1$ eigenvalues on $\mathbf{1}^\perp$ (whose sum is $\Tr(G_\varepsilon) - S^2 = n^2 - S^2$) gives $\lambda_{\max}(G_\varepsilon) \ge (n^2 - S^2)/(n - 1)$. Taking the minimum over $S \equiv n \pmod 2$ proves~\eqref{eq:trace-char-lb}.
+\end{proof}
+
+Table~\ref{tab:five-floors} compares the Paley $U^2$ lower floor $1 + r_n^2/((n-1)n^2)$, the sharper trace--character lower bound $L_{\mathrm{TC}}(n)$, and the universal integer spectral floor $T \ge n+1$ across the five featured non-$4u^2$ orders of Theorem~\ref{thm:spencer-bridge}\textup{(v)}.
+
+\begin{table}[htbp]
+\centering
+\caption{Unconditional lower bounds for the five non-$4u^2$ orders in Theorem~\ref{thm:spencer-bridge}\textup{(v)}: nearest parity-matched square gap $r_n$, Paley $U^2$ floor $1 + r_n^2/((n-1)n^2)$, trace--character lower bound $L_{\mathrm{TC}}(n)$ of~\eqref{eq:trace-char-lb}, and universal integer spectral floor $T \ge n+1$. Decimal lower bounds are rounded strictly downward.}
+\label{tab:five-floors}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{Order $n$} & $r_n$ & \textbf{Paley $U^2$ floor} & \textbf{Minimizing $S$} & \textbf{Exact $L_{\mathrm{TC}}(n)$} & \textbf{Decimal LB} & \textbf{Int.\ floor $(n+1)/n$} \\
+\midrule
+$24$ & $8$  & $208/207$     & $\pm 4$ & $70/69$     & $\ge 1.0144$ & $25/24 \approx 1.0417$ \\
+$27$ & $2$  & $9479/9477$   & $\pm 5$ & $352/351$   & $\ge 1.0028$ & $28/27 \approx 1.0370$ \\
+$32$ & $4$  & $1985/1984$   & $\pm 4$ & $63/62$     & $\ge 1.0161$ & $33/32 = 1.03125$      \\
+$48$ & $12$ & $753/752$     & $\pm 6$ & $189/188$   & $\ge 1.0053$ & $49/48 \approx 1.0208$ \\
+$60$ & $4$  & $13276/13275$ & $\pm 6$ & $297/295$   & $\ge 1.0067$ & $61/60 \approx 1.0167$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact rational verification via Bareiss $LDL^\top$ factorization.}
+For any exhibited signing $\varepsilon \in \{\pm 1\}^G$ and any rational candidate bound $T = p/q \in \QQ_{>0}$, verifying $\|M(\varepsilon)\|_{\op}^2 \le T$ is equivalent to checking positive semidefiniteness of the symmetric integer matrix $A(T) := p I_n - q G_\varepsilon \in \ZZ^{n \times n}$. Performing symmetric diagonal-pivoted Gaussian elimination over $\QQ$ (equivalently fraction-free Bareiss Schur updates $p_{k-1} A^{(k+1)}_{i,j} = p_k A^{(k)}_{i,j} - A^{(k)}_{i,k} A^{(k)}_{k,j}$~\cite{Bareiss1968}) either encounters a strictly negative diagonal pivot (refuting $T$) or produces a congruence $P^\top A(T) P = L D L^\top$ with diagonal entries $d_1, \dots, d_r > 0$ and $d_{r+1} = \dots = d_n = 0$, certifying $x^\top A(T) x = \sum_{j=1}^r d_j (L^\top P^\top x)_j^2 \ge 0$ for all $x \in \ZZ^n$. When $\det A(T) = 0$ (verified via exact Bareiss determinant) and $A(T) \succeq 0$, the bound $T$ is proved equal to the exact top eigenvalue $\lambda_{\max}(G_\varepsilon)$. When $\lambda_{\max}(G_\varepsilon)$ is irrational, certifying $A(T_+) \succeq 0$ and $A(T_-) \not\succeq 0$ for adjacent rationals $T_- < T_+$ isolates the exact root of the characteristic polynomial of $G_\varepsilon$ without floating-point rounding ambiguity.
+
+% ============================================================================
+% SECTION 3: EXPLICIT INFINITE FAMILIES
+% ============================================================================
+\section{Explicit Infinite Families: Golay Doubling, Reed--Muller Codes, and Dihedral Groups}
+\label{sec:families}
+
+Three infinite classes of finite groups admit explicit constant bounds or exact spectral formulas: all finite $2$-groups (and index-$2$ chains above $\ZZ_3$), elementary abelian $2$-groups $\FF_2^k$, and dihedral groups $D_m$.
+
+\subsection{Non-Abelian Golay/Turyn Doubling}
+\label{subsec:golay}
+
+\begin{proof}[Proof of Theorem~\ref{thm:golay-2group}]
+Recall that for $f = \sum_{g \in G} f(g) g \in \ZZ[G]$ with $f^* = \sum_{g \in G} f(g) g^{-1}$, the left-regular representation satisfies $M(fg) = M(f)M(g)$ and $M(f^*) = M(f)^\top$, hence $M(f)^\top M(f) = M(f^* f)$.
+
+\smallskip
+\noindent\emph{Part~\textup{(i)}.}
+Let $H < K$ have index~$2$, let $t \in K \setminus H$, and let $a, b \in \{\pm 1\}^H$ viewed in $\ZZ[H] \subset \ZZ[K]$. Because $K = H \sqcup tH$, both $A = a + tb$ and $B = a - tb$ have every coefficient in $\{\pm 1\}$. Applying the anti-involution $*$ gives $A^* = a^* + b^* t^{-1}$ and $B^* = a^* - b^* t^{-1}$. Expanding in $\ZZ[K]$ cancels the cross-terms identically and collapses $t^{-1}t = 1$ without requiring normality of $H$ inside any ambient group:
+\begin{align*}
+  A^* A + B^* B
+  &\;=\; (a^* + b^* t^{-1})(a + tb) + (a^* - b^* t^{-1})(a - tb) \\
+  &\;=\; (a^* a + a^* t b + b^* t^{-1} a + b^* t^{-1} t b) + (a^* a - a^* t b - b^* t^{-1} a + b^* t^{-1} t b) \\
+  &\;=\; 2(a^* a + b^* b).
+\end{align*}
+Because $M_K(a^*a + b^*b)$ is block-diagonal across the two left cosets of $H$ in $K$ (each block equal to $M_H(a^*a + b^*b)$), the hypothesis $M_H(a^*a + b^*b) \preceq c I_{|H|}$ implies
+\[
+  M_K(A)^\top M_K(A) + M_K(B)^\top M_K(B) \;=\; 2 M_K(a^*a + b^*b) \;\preceq\; 2c I_{|K|}.
+\]
+Since both summands on the left are positive semidefinite, each satisfies $M_K(A)^\top M_K(A) \preceq 2c I_{|K|}$ and $M_K(B)^\top M_K(B) \preceq 2c I_{|K|}$.
+
+\smallskip
+\noindent\emph{Part~\textup{(ii)}.}
+Every finite $2$-group $G$ of order $2^r$ is nilpotent and therefore admits a subnormal chain $\{1\} = G_0 < G_1 < \dots < G_r = G$ with $[G_{i+1} : G_i] = 2$ for every $0 \le i < r$. Starting from the trivial pair $a_0 = b_0 = 1 \in \ZZ[\{1\}]$, which satisfies $a_0^* a_0 + b_0^* b_0 = 2 \cdot 1$, iterating~\eqref{eq:golay-doubling} $r$ times yields a complementary pair $(A, B) \in (\{\pm 1\}^G)^2$ obeying
+\[
+  A^* A + B^* B \;=\; 2^{r+1} \cdot 1 \;=\; 2|G| \cdot 1,
+\]
+that is, $M(A)^\top M(A) + M(B)^\top M(B) = 2|G| I_{|G|}$. Consequently $\|M(A)\|_{\op}^2 \le 2|G|$ and $\|M(B)\|_{\op}^2 \le 2|G|$, proving $C^*(G)^2 \le 2$. Equality holds on $\ZZ_2$ (trivially $\lambda_{\max} = 4$ for $\varepsilon = (+,-)$), $D_4$ (Table~\ref{tab:small-exact}), $\FF_2^3, \FF_2^5, \FF_2^7$ (by Theorem~\ref{thm:rm-dihedral}\textup{(i)}), and $\ZZ_4 \times \ZZ_2$. Indeed, on $\ZZ_4 \times \ZZ_2$, every character $\chi$ maps the four elements with even $\ZZ_4$-coordinate to $\{\pm 1\}$ and the four elements with odd $\ZZ_4$-coordinate to $\{\pm i\}$ (or all eight to $\{\pm 1\}$), so $\widehat{\varepsilon}(\chi) \in 2\ZZ[i]$ and $|\widehat{\varepsilon}(\chi)|^2 = 4(u^2 + v^2)$ with $u, v \in \ZZ$. Since $3$ is not a sum of two integer squares, any $|\widehat{\varepsilon}(\chi)|^2 < 16$ must lie in $\{0, 4, 8\}$; if every character obeyed $|\widehat{\varepsilon}(\chi)|^2 \le 8$, Parseval's identity $\sum_\chi |\widehat{\varepsilon}(\chi)|^2 = 64$ would force $|\widehat{\varepsilon}(1)|^2 = S^2 = 8$, which is impossible over $\ZZ$. Hence $\max_\chi |\widehat{\varepsilon}(\chi)|^2 \ge 16$ and $C^*(\ZZ_4 \times \ZZ_2)^2 = 2$.
+
+\smallskip
+\noindent\emph{Part~\textup{(iii)}.}
+Initialize on $G_0 = \ZZ_3 = \langle g \rangle$ with $a_0 = b_0 = 1 + g - g^2$. Its Gram matrix $M_{\ZZ_3}(a_0^* a_0) = 4 I_3 - J_3$ has eigenvalues $1$ (multiplicity~$1$) and $4$ (multiplicity~$2$), so $M_{\ZZ_3}(a_0^* a_0 + b_0^* b_0) \preceq 8 I_3$. Iterating~\eqref{eq:golay-doubling} $r$ times along $\ZZ_3 = G_0 < G_1 < \dots < G_r = G$ produces $(A, B)$ with $M_G(A)^\top M_G(A) + M_G(B)^\top M_G(B) \preceq 8 \cdot 2^r I_{|G|}$. Dividing by $|G| = 3 \cdot 2^r$ gives $C^*(G)^2 \le 8/3$. Equality $C^*(S_3)^2 = 8/3$ is verified in Table~\ref{tab:small-exact}.
+\end{proof}
+
+Identity~\eqref{eq:golay-doubling} lifts classical Golay and Turyn complementary sequences and supplementary difference sets~\cite{Golay49,Turyn74,Egan2020,LKB2023} into arbitrary non-abelian group rings. (These group-ring complementary pairs, satisfying $A^* A + B^* B = 2|G|\cdot 1$, are distinct from the extended binary Golay code $\mathcal{G}_{24} \subset \FF_2^{24}$ of coding theory.)
+
+\begin{example}[Worked Golay/Turyn Doubling on \texorpdfstring{$Q_8$}{Q8} and \texorpdfstring{$D_4$}{D4}]
+\label{ex:golay-q8-d4}
+Iterating~\eqref{eq:golay-doubling} three times from $a_0 = b_0 = 1$ along explicit index-$2$ chains shows how complementary pairs $(A,B)$ attain $G_A + G_B = 16 I_8$ while behaving differently relative to the true optimum $C^*(G)^2$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Quaternion group $Q_8 = (1, i, j, k, -1, -i, -j, -k)$:} Taking the chain $\{1\} < \{\pm 1\} < \langle i \rangle < Q_8$ with coset representatives $t_1 = -1$, $t_2 = i$, $t_3 = j$ produces
+  \[
+    A \;=\; (+1, +1, +1, +1, +1, -1, +1, -1), \qquad B \;=\; (+1, +1, -1, -1, +1, -1, -1, +1).
+  \]
+  Direct multiplication verifies $M_{Q_8}(A)^\top M_{Q_8}(A) + M_{Q_8}(B)^\top M_{Q_8}(B) = 16 I_8$ with identical eigenvalue spectra $\spec(G_A) = \spec(G_B) = \{0^2, 8^4, 16^2\}$. Thus $\|M(A)\|_{\op}^2 / 8 = 2$, strictly above the true minimum $C^*(Q_8)^2 = 3/2$ attained at $k = 3$ in Section~\ref{subsec:worked-examples}.
+  \item \emph{Dihedral group $D_4 = (1, r, r^2, r^3, s, sr, sr^2, sr^3)$ ($rs = sr^3$):} Taking the chain $\{1\} < \langle r^2 \rangle < \langle r \rangle < D_4$ with coset representatives $t_1 = r^2$, $t_2 = r$, $t_3 = s$ produces
+  \[
+    A \;=\; (+1, +1, +1, -1, +1, -1, +1, +1), \qquad B \;=\; (+1, +1, +1, -1, -1, +1, -1, -1).
+  \]
+  Here $M_{D_4}(A)^\top M_{D_4}(A) + M_{D_4}(B)^\top M_{D_4}(B) = 16 I_8$ with $\spec(G_A) = \spec(G_B) = \{0^4, 16^4\}$, so $G_A^2 = 16 G_A$ is a rank-$4$ tight frame attaining the exact minimum $C^*(D_4)^2 = 2$.
+\end{itemize}
+\end{example}
+
+\subsection{Reed--Muller Codes on \texorpdfstring{$\FF_2^k$}{F2\^{}k} and Dihedral Groups \texorpdfstring{$D_m$}{Dm}}
+\label{subsec:rm-dihedral}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rm-dihedral}]
+\emph{Part~\textup{(i)}.}
+Write any signing $\sigma \in \{\pm 1\}^{\FF_2^k}$ as $\sigma(x) = (-1)^{f(x)}$ for a Boolean function $f : \FF_2^k \to \FF_2$. Because $\FF_2^k$ is abelian, the matrix $M(\sigma)$ is diagonalized by the Walsh--Hadamard basis, and its eigenvalues are the Walsh coefficients
+\[
+  \widehat{\sigma}(u) \;=\; \sum_{x \in \FF_2^k} (-1)^{f(x) + u \cdot x}
+  \;=\; 2^k - 2\distH(f, \ell_{u,0})
+  \;=\; -\bigl(2^k - 2\distH(f, \ell_{u,1})\bigr),
+\]
+where $\ell_{u,c}(x) := u \cdot x + c$ ranges over the affine Boolean functions forming $\mathrm{RM}(1,k)$. Since $|\widehat{\sigma}(u)| = 2^k - 2\min\bigl(\distH(f,\ell_{u,0}),\, \distH(f,\ell_{u,1})\bigr)$, maximizing over $u \in \FF_2^k$ yields
+\[
+  \|M(\sigma)\|_{\op} \;=\; \max_{u \in \FF_2^k} |\widehat{\sigma}(u)| \;=\; 2^k - 2\distH\bigl(f,\, \mathrm{RM}(1,k)\bigr).
+\]
+Minimizing over all Boolean functions $f$ maximizes $\distH(f, \mathrm{RM}(1,k))$ at the covering radius $\rho(\mathrm{RM}(1,k))$, proving~\eqref{eq:rm-spencer}.
+
+The specific values follow immediately from classical covering radii:
+\begin{itemize}[leftmargin=1.8em]
+  \item For even $k = 2m$, bent functions attain $\rho(\mathrm{RM}(1,2m)) = 2^{2m-1} - 2^{m-1}$, giving $C^*(\FF_2^{2m})^2 = (2^m)^2 / 2^{2m} = 1$.
+  \item For $k \in \{1, 3, 5, 7\}$, the covering radius equals the bent-concatenation value $\rho(\mathrm{RM}(1,k)) = 2^{k-1} - 2^{(k-1)/2}$, giving $C^*(\FF_2^k)^2 = 2^{k+1}/2^k = 2$.
+  \item For $k = 9$, Kavut and Y\"ucel~\cite{KavutYucel2010} constructed a $9$-variable Boolean function of nonlinearity $242$, proving $\rho(\mathrm{RM}(1,9)) \ge 242$ and hence $C^*(\FF_2^9)^2 \le (512 - 484)^2 / 512 = 784/512 = 49/32$, while the classical upper bound $\rho(\mathrm{RM}(1,9)) \le 244$ gives $C^*(\FF_2^9)^2 \ge (512 - 488)^2 / 512 = 576/512 = 9/8$ (with exact equality $C^*(\FF_2^9)^2 = 49/32$ equivalent to the open question $\rho(\mathrm{RM}(1,9)) = 242$).
+  \item For $k = 15$, Patterson and Wiedemann~\cite{PattersonWiedemann1983} constructed a $15$-variable function with nonlinearity $16{,}276$, yielding $C^*(\FF_2^{15})^2 \le (32{,}768 - 32{,}552)^2 / 32{,}768 = 216^2 / 32{,}768 = 729/512 = 1.423828125$.
+\end{itemize}
+Finally, for any $f$ on $\FF_2^k$ and any bent function $g$ on $\FF_2^{2m}$, the direct-sum signing $\sigma_f \otimes \sigma_g$ on $\FF_2^{k+2m}$ multiplies every Walsh coefficient by $\pm 2^m$ (equivalently by Proposition~\ref{prop:submult-tracechar}\textup{(i)} with $C^*(\FF_2^{2m})^2 = 1$), preserving $C^*(\FF_2^{k+2m})^2 \le C^*(\FF_2^k)^2$. Applying this to $k=9$ yields $C^*(\FF_2^{11})^2, C^*(\FF_2^{13})^2 \le 49/32$, and applying it to $k=15$ yields $C^*(\FF_2^k)^2 \le 729/512$ for every odd $k \ge 15$.
+
+\smallskip
+\noindent\emph{Part~\textup{(ii)}.}
+Present the dihedral group as $D_m = \langle r, s \mid r^m = s^2 = 1,\, srs = r^{-1} \rangle$ and write $\sigma = \sum_{t=0}^{m-1} a_t r^t + \sum_{t=0}^{m-1} b_t r^t s$ with $a_t, b_t \in \{\pm 1\}$. Let $\omega := e^{2\pi i / m}$ and $\widehat{a}(j) := \sum_{t=0}^{m-1} a_t \omega^{jt}$, $\widehat{b}(j) := \sum_{t=0}^{m-1} b_t \omega^{jt}$.
+
+The irreducible unitary representations of $D_m$ consist of:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.0em]
+  \item Two $1$-dimensional characters at $j = 0$ sending $r \mapsto 1$, $s \mapsto \pm 1$, giving scalars $\widehat{a}(0) \pm \widehat{b}(0)$, whose maximum modulus is $|\widehat{a}(0)| + |\widehat{b}(0)|$ (since $\widehat{a}(0), \widehat{b}(0) \in \ZZ$).
+  \item When $m$ is even, two further $1$-dimensional characters at $j = m/2$ sending $r \mapsto -1$, $s \mapsto \pm 1$, giving real scalars $\widehat{a}(m/2) \pm \widehat{b}(m/2)$ of maximum modulus $|\widehat{a}(m/2)| + |\widehat{b}(m/2)|$.
+  \item For each $1 \le j < m/2$, a $2$-dimensional irreducible unitary representation $\rho_j(r) = \operatorname{diag}(\omega^j, \omega^{-j})$, $\rho_j(s) = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$. Because $a_t, b_t$ are real, $\sum_t a_t \omega^{-jt} = \overline{\widehat{a}(j)}$ and $\sum_t b_t \omega^{-jt} = \overline{\widehat{b}(j)}$. Setting $u = \widehat{a}(j)$ and $v = \widehat{b}(j)$, we obtain
+  \[
+    \rho_j(\sigma) \;=\; \begin{pmatrix} u & v \\ \bar{v} & \bar{u} \end{pmatrix},
+    \qquad
+    \rho_j(\sigma)^* \rho_j(\sigma) \;=\; \begin{pmatrix} |u|^2 + |v|^2 & 2\bar{u}v \\ 2u\bar{v} & |u|^2 + |v|^2 \end{pmatrix}.
+  \]
+  This $2 \times 2$ Hermitian matrix has trace $2(|u|^2 + |v|^2)$ and determinant $(|u|^2 + |v|^2)^2 - 4|u|^2|v|^2 = (|u|^2 - |v|^2)^2$, so its eigenvalues are $(|u| + |v|)^2$ and $(|u| - |v|)^2$. Hence $\|\rho_j(\sigma)\|_{\op} = |u| + |v| = |\widehat{a}(j)| + |\widehat{b}(j)|$.
+\end{enumerate}
+Taking the maximum over all irreducible representations gives~\eqref{eq:dihedral-spencer}. Exhaustive exact evaluation of~\eqref{eq:dihedral-spencer} at $m = 3, 4, 5$ yields $C^*(D_3)^2 = 16/6 = 8/3$, $C^*(D_4)^2 = 16/8 = 2$, and $C^*(D_5)^2 = 20/10 = 2$.
+
+Now let $p$ be an odd prime and let $\chi(t) = \bigl(\frac{t}{p}\bigr)$ be the Legendre symbol modulo~$p$ (with $\chi(0) = 0$). Recall the quadratic Gauss sum $\tau := \sum_{t=1}^{p-1} \chi(t) \omega^t$, which satisfies $\tau^2 = (-1)^{(p-1)/2} p$ and $\sum_{t=1}^{p-1} \chi(t) \omega^{jt} = \chi(j) \tau$ for every $1 \le j \le p - 1$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case $p \equiv 1 \pmod 4$:} Here $\tau = \pm\sqrt{p}$ is real. Choose $a_t = \chi(t)$ for $t \neq 0$ with $a_0 = +1$, and $b_t = \chi(t)$ for $t \neq 0$ with $b_0 = -1$. At $j = 0$, $\widehat{a}(0) = +1$ and $\widehat{b}(0) = -1$, so $|\widehat{a}(0)| + |\widehat{b}(0)| = 2 < 2\sqrt{p}$. For every $1 \le j \le (p-1)/2$, $\widehat{a}(j) = 1 + \chi(j)\tau$ and $\widehat{b}(j) = -1 + \chi(j)\tau$ are real numbers with $|\tau| = \sqrt{p} > 1$, so one equals $\sqrt{p} + 1$ in modulus and the other equals $\sqrt{p} - 1$ in modulus; their sum is identically
+  \[
+    |\widehat{a}(j)| + |\widehat{b}(j)| \;=\; (\sqrt{p} + 1) + (\sqrt{p} - 1) \;=\; 2\sqrt{p}.
+  \]
+  Hence $\|M_{D_p}(a + bs)\|_{\op}^2 / (2p) = 4p / (2p) = 2$, proving $C^*(D_p)^2 \le 2$.
+  \item \emph{Case $p \equiv 3 \pmod 4$:} Here $\tau = \pm i\sqrt{p}$ is purely imaginary. Choose $a_t = b_t = \chi(t)$ for $t \neq 0$ with $a_0 = b_0 = +1$. At $j = 0$, $|\widehat{a}(0)| + |\widehat{b}(0)| = 2$. For every $1 \le j \le (p-1)/2$, $\widehat{a}(j) = \widehat{b}(j) = 1 \pm i\sqrt{p}$ has modulus $\sqrt{p+1}$, so $|\widehat{a}(j)| + |\widehat{b}(j)| = 2\sqrt{p+1}$. Thus
+  \[
+    C^*(D_p)^2 \;\le\; \frac{4(p+1)}{2p} \;=\; 2 + \frac{2}{p},
+  \]
+  completing the proof of~\eqref{eq:prime-dihedral-ub}. \qedhere
+\end{itemize}
+\end{proof}
+
+Notice how~\eqref{eq:prime-dihedral-ub} aligns with the exact survey data in Section~\ref{sec:full-tables}: for $p \in \{5, 13\}$ ($p \equiv 1 \pmod 4$), the Legendre upper bound $C^*(D_p)^2 \le 2$ matches the exact/best-found value~$2$ identically, whereas for $p \in \{3, 7, 11\}$ ($p \equiv 3 \pmod 4$) it yields $8/3$ (exact on $D_3$), $16/7 \approx 2.2857$ (versus best-found $2.0706$ on $D_7$), and $24/11 \approx 2.1818$ (versus best-found $2.0003$ on $D_{11}$).
+
+Table~\ref{tab:small-exact} records unconditionally exact values of $C^*(G)^2$ on eight small cyclic, dihedral, and quaternion groups, each verified by exhaustive exact minimization together with an explicit optimal signing.
+
+\begin{table}[htbp]
+\centering
+\caption{Unconditionally exact values of $C^*(G)^2$ on eight small cyclic, dihedral, and quaternion groups, with explicit optimal signings ($+$ = $+1$, $-$ = $-1$; cyclic groups ordered $(0,\dots,n-1)$, $Q_8 = (1,i,j,k,-1,-i,-j,-k)$, and $D_m = (1,r,\dots,r^{m-1},s,sr,\dots,sr^{m-1})$).}
+\label{tab:small-exact}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}L{1.85cm}R{0.85cm}C{1.35cm}R{0.85cm}C{1.45cm}L{5.6cm}@{}}
+\toprule
+\textbf{Group $G$} & $|G|$ & \textbf{Exact $C^*(G)^2$} & $\lambda_{\max}$ & $n\|\varepsilon\|_{U^2}^4$ & \textbf{Explicit Optimal Signing $\varepsilon$} \\
+\midrule
+$\ZZ_3$ & $3$ & $4/3$ & $4$ & $11/9$ & \spn\smn\smn \\
+$\ZZ_5$ & $5$ & $9/5$ & $9$ & $29/25$ & \spn\smn\smn\smn\smn \\
+$S_3 = D_3$ & $6$ & $8/3$ & $16$ & $14/9$ & \spn\smn\smn\smn\smn\smn \\
+$\ZZ_7$ & $7$ & $8/7$ & $8$ & $55/49$ & \spn\spn\smn\spn\smn\smn\smn \\
+$\ZZ_8$ & $8$ & $3/2$ & $12$ & $5/4$ & \spn\spn\smn\spn\smn\smn\smn\smn \\
+$Q_8$ & $8$ & $3/2$ & $12$ & $5/4$ & \spn\spn\spn\smn\smn\smn\smn\smn \\
+$D_4$ & $8$ & $2$ & $16$ & $3/2$ & \spn\spn\smn\smn\smn\smn\smn\smn \\
+$D_5$ & $10$ & $2$ & $20$ & $42/25$ & \spn\spn\smn\smn\spn\;\smn\spn\smn\smn\spn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 4: EXACT ALGEBRAIC PHENOMENA FROM THE 71-GROUP SURVEY
+% ============================================================================
+\section{Exact Algebraic Phenomena from the \texorpdfstring{$71$}{71}-Group Spectral Survey}
+\label{sec:phenomena}
+
+Our computational survey spans $79$ finite groups in two layers: (a)~a $71$-group spectral survey comprising all $45$ non-abelian groups of order $< 32$ (orders $6$--$30$), $24$ groups of order~$32$ ($7$ abelian and $17$ non-abelian), the binary octahedral group $2O$ (order~$48$), and the alternating group $A_5$ (order~$60$); and (b)~eight exact-integer order-$36$ non-$2$-groups attaining the universal floor $C^*(G)^2 = 1$ (Section~\ref{sec:order36}). In this section we work through the core algebraic phenomena isolated in Theorem~\ref{thm:survey-discoveries}.
+
+\subsection{Four Worked Exact Examples: \texorpdfstring{$S_3$}{S3}, \texorpdfstring{$Q_8$}{Q8}, \texorpdfstring{$\mathrm{Dic}_3$}{Dic3}, and \texorpdfstring{$M_{27}$}{M27}}
+\label{subsec:worked-examples}
+
+Before proving Theorem~\ref{thm:survey-discoveries}, we verify four representative group matrices directly in exact integer arithmetic.
+
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em]
+  \item \emph{Symmetric group $S_3$ (order~$6$):} Taking $A = \{1\}$ ($k = 1, S = -4$) gives $P_2(A^{-1}A) = 1$, whence~\eqref{eq:tr-u2-p2} gives $\Tr(G_\varepsilon^2) = 256 + 16(6 - 1) = 336$ and $6\|\varepsilon\|_{U^2}^4 = 336/216 = 14/9$ (matching the fixed-$S$ Paley floor). Direct evaluation gives $G_\varepsilon = 4 I_6 + 2 J_6$, with eigenvalues $16$ (multiplicity~$1$) and $4$ (multiplicity~$5$), yielding $\|M(\varepsilon)\|_{\op}^2 / 6 = 8/3 = C^*(S_3)^2$ and spectral gap $8/3 - 14/9 = 10/9$.
+  \item \emph{Quaternion group $Q_8$ (order~$8$):} Taking $A = \{1, i, j\}$ ($k = 3, S = -2$) yields a Gram matrix $G_\varepsilon$ satisfying the exact quadratic minimal equation $(G_\varepsilon - 4I_8)(G_\varepsilon - 12I_8) = 0$ with $\Tr(G_\varepsilon) = 64$, hence exact eigenvalue spectrum $\{4^4, 12^4\}$. Thus $\Tr(G_\varepsilon^2) = 4 \cdot 16 + 4 \cdot 144 = 640$, $8\|\varepsilon\|_{U^2}^4 = 640/512 = 5/4$, and $\|M(\varepsilon)\|_{\op}^2 / 8 = 12/8 = 3/2 = C^*(Q_8)^2$, strictly beating $C^*(D_4)^2 = 2$ at the same order~$8$.
+  \item \emph{Dicyclic group $\mathrm{Dic}_3 = \langle a, x \mid a^6 = 1,\, x^2 = a^3,\, xax^{-1} = a^{-1} \rangle$ (order~$12$):} Order the elements $a^r x^b$ by $r + 6b$ ($0 \le r \le 5$, $b \in \{0, 1\}$) and take $A = \{1, a^2, x, ax\}$ ($k = 4$, $S = -4$, signing $\varepsilon = (+,-,+,-,-,-,+,+,-,-,-,-)$). Direct integer multiplication of the resulting $12 \times 12$ Gram matrix verifies the tight-frame identity
+  \[
+    G_\varepsilon^2 \;=\; 16 G_\varepsilon.
+  \]
+  Every eigenvalue of $G_\varepsilon$ lies in $\{0, 16\}$; since $\Tr(G_\varepsilon) = 144$, the multiplicity of~$16$ is $\rk(G_\varepsilon) = 144/16 = 9$ and the multiplicity of~$0$ is~$3$. Therefore $\Tr(G_\varepsilon^2) = 9 \cdot 16^2 = 2{,}304$, $12\|\varepsilon\|_{U^2}^4 = 2{,}304 / 1{,}728 = 4/3$, and $\|M(\varepsilon)\|_{\op}^2 / 12 = 16/12 = 4/3$, attaining exact zero spectral gap despite $12$ not being of the form $4u^2$.
+  \item \emph{Modular non-abelian $3$-group $M_{27} = C_9 \rtimes C_3$ (order~$27$):} Realize $M_{27}$ on $\ZZ_9 \times \ZZ_3$ via $(a_1, b_1)(a_2, b_2) = (a_1 + 4^{b_1} a_2 \bmod 9,\, b_1 + b_2 \bmod 3)$, indexed by $3a + b \in \{0, \dots, 26\}$. Let
+  \[
+    A \;=\; \{2,\, 6,\, 8,\, 9,\, 10,\, 13,\, 15,\, 18,\, 19,\, 20,\, 21,\, 23,\, 24\}
+  \]
+  ($k = 13$, $S = -1$). Direct counting verifies $r_{A^{-1}A}(g) = 6$ for every non-identity element $g \in M_{27} \setminus \{1\}$, so $A$ is a non-abelian $(27, 13, 6)$ Paley difference set. Every off-diagonal entry of $G_\varepsilon$ equals $4 \cdot 6 - 4 \cdot 13 + 27 = -1$, giving the exact matrix identity
+  \[
+    G_\varepsilon \;=\; 28 I_{27} - J_{27}.
+  \]
+  Its eigenvalues are $1$ (multiplicity~$1$, eigenvector $\mathbf{1}$) and $28$ (multiplicity~$26$, on $\mathbf{1}^\perp$), whence $\Tr(G_\varepsilon^2) = 1 + 26 \cdot 28^2 = 20{,}385$, $27\|\varepsilon\|_{U^2}^4 = 20{,}385 / 19{,}683 = 755/729$, and $\|M(\varepsilon)\|_{\op}^2 / 27 = 28/27$, with spectral gap $28/27 - 755/729 = 1/729$.
+\end{enumerate}
+
+\subsection{Proof of Theorem~\ref{thm:survey-discoveries} and Structural Comparisons}
+\label{subsec:proof-discoveries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:survey-discoveries}]
+Each statement reduces to finite exact integer matrix identities verified on the explicit signings.
+
+For~\textup{(i)}, across all $67$ branch-and-bound entries of the $71$-group survey (Tables~\ref{tab:full-survey-lt32} and~\ref{tab:full-survey-ge32}), exact comparison of $n\|\varepsilon\|_{U^2}^4$ against $\|M(\varepsilon)\|_{\op}^2/n$ identifies exactly nine zero-gap entries: the eight non-abelian order-$16$ Menon--Hadamard groups (where $G_\varepsilon = 16 I_{16}$, $n\|\varepsilon\|_{U^2}^4 = \|M(\varepsilon)\|_{\op}^2/16 = 1$) and $\mathrm{Dic}_3$, verified above to satisfy $G_\varepsilon^2 = 16 G_\varepsilon$. Enumerating all $2^{11} = 2{,}048$ signings of $\mathrm{Dic}_3$ with $\varepsilon(1) = +1$ (sufficient by global sign flip $\varepsilon \mapsto -\varepsilon$) evaluates $\Tr(G_\varepsilon^2) = 12 \sum_{t \in \mathrm{Dic}_3} (\sum_y \varepsilon(y)\varepsilon(yt))^2$ in pure integer arithmetic and yields the exact minimum $\min_\varepsilon \Tr(G_\varepsilon^2) = 2{,}112$, i.e., $U_2^*(\mathrm{Dic}_3) = 2{,}112 / 1{,}728 = 11/9 < 4/3$. Four further groups of orders $18$ and $20$ exhibit the same strict separation $U_2^*(G) < n\|\varepsilon_{\mathrm{opt}}\|_{U^2}^4$, recorded in Table~\ref{tab:l4-linf-sep}.
+
+For~\textup{(ii)}, the explicit $M_{27}$ signing verified in Section~\ref{subsec:worked-examples} satisfies $G_\varepsilon = 28 I_{27} - J_{27}$. At fixed sum $S = -1$, the Paley lower bound of~\eqref{eq:spencer-bounds} is $(26 \cdot 1 + 728^2)/(26 \cdot 27^3) = 530{,}010 / (26 \cdot 19{,}683) = 755/729$, matching $27\|\varepsilon\|_{U^2}^4$ with zero excess ($26 \cdot 20{,}385 = 530{,}010 = 26 + 728^2$). Furthermore, $\lambda_{\max}(G_\varepsilon) = 28$ attains the universal integer spectral floor $T \ge 28$ of Theorem~\ref{thm:spencer-bridge}\textup{(v)}. By contrast, the other non-abelian group of order~$27$, the exponent-$3$ Heisenberg group $\mathrm{Heis}(\FF_3)$, has best-found signing value $4/3$ ($\lambda_{\max} = 36$, $27\|\varepsilon\|_{U^2}^4 = 899/729$).
+
+For~\textup{(iii)}, exact Bareiss $LDL^\top$ verification of the best-found signings on $Q_{32} = \mathrm{Dic}_8$ ($k=15, S=-2$) and $M_{32}$ ($k=19, S=+6$) certifies $36 I_{32} - G_\varepsilon \succeq 0$ and $\det(36 I_{32} - G_\varepsilon) = 0$, establishing $\lambda_{\max}(G_\varepsilon) = 36$, $\|M(\varepsilon)\|_{\op}^2 / 32 = 9/8$, and $\Tr(G_\varepsilon^2) = 36{,}352 = \frac{71}{64} \cdot 32^3$ (gap $1/64$). On abelian $\ZZ_{32}$ ($k=19, S=+6$), the best-found signing shares the identical trace $\Tr(G_\varepsilon^2) = 36{,}352$ ($32\|\varepsilon\|_{U^2}^4 = 71/64$), yet its top eigenvalue is $4\alpha_{32}$, where $\alpha_{32} \approx 10.847759$ is the largest root of $x^4 - 36x^3 + 482x^2 - 2844x + 6239 = 0$, giving $\|M(\varepsilon)\|_{\op}^2 / 32 = \alpha_{32}/8 \le 1.3560$ and spectral gap $0.2466 \approx 15.8 \times (1/64)$. On $Q_{16}\times\ZZ_2$ and $M_{16}\times\ZZ_2$ ($k=18, S=+4$), exact Bareiss verification certifies $40 I_{32} - G_\varepsilon \succeq 0$ with $\det(40 I_{32} - G_\varepsilon) = 0$, giving $\|M(\varepsilon)\|_{\op}^2 / 32 = 5/4 = 80/64 > 9/8$ despite strictly smaller $U^2$ energy $\Tr(G_\varepsilon^2) = 35{,}840$, i.e., $32\|\varepsilon\|_{U^2}^4 = 35/32 = 70/64 < 71/64$. These order-$32$ comparisons are compiled in Table~\ref{tab:order32-flattening}.
+
+For~\textup{(iv)}, the binary octahedral group $2O$ of order~$48$ has a unique central involution $-1 \in Z(2O)$ with quotient $2O/\{\pm 1\} \cong S_4$. Applying Theorem~\ref{thm:spencer-bridge}\textup{(iv)} to the exhibited signing ($k = 20, S = -8$) splits $G_\varepsilon$ into two $24 \times 24$ integer blocks $G_{\mathrm{even}}$ and $G_{\mathrm{odd}}$ (Table~\ref{tab:2o-blocks}). Direct integer matrix multiplication confirms $G_{\mathrm{odd}} = 48 I_{24}$ identically ($\Tr(G_{\mathrm{odd}}) = 1{,}152$, $\Tr(G_{\mathrm{odd}}^2) = 24 \cdot 48^2 = 55{,}296$). On the even $S_4$ sector, exact Bareiss $LDL^\top$ factorization of $64 I_{24} - G_{\mathrm{even}}$ has rank~$7$ and maximum pivot denominator~$3$ with all $7$ pivots strictly positive, proving $64 I_{24} - G_{\mathrm{even}} \succeq 0$ with nullity~$17$ (eigenvalue $64$ of multiplicity~$17$); the remaining $7$-dimensional subspace splits into eigenvalue~$16$ (multiplicity~$4$) and $0$ (multiplicity~$3$), giving $\Tr(G_{\mathrm{even}}^2) = 17 \cdot 64^2 + 4 \cdot 16^2 = 70{,}656$. Summing both sectors yields $\Tr(G_\varepsilon^2) = 125{,}952 = \frac{41}{36} \cdot 48^3$ and $\lambda_{\max}(G_\varepsilon) = \max(64, 48) = 64$, proving $C^*(2O)^2 \le 64/48 = 4/3$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Five surveyed groups exhibiting strict separation between the global minimum $U^2$ energy $U_2^*(G) = \min_\varepsilon n\|\varepsilon\|_{U^2}^4$ and the normalized $U^2$ energy of the best-found discrepancy signing.}
+\label{tab:l4-linf-sep}
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{2.0cm}rrrrr@{}}
+\toprule
+\textbf{Group $G$} & $|G|$ & \textbf{Global $U_2^*(G)$} & \textbf{$n\|\varepsilon_{\mathrm{opt}}\|_{U^2}^4$} & \textbf{Signing value} & \textbf{Dec.\ UB} \\
+\midrule
+$\mathrm{Dic}_3$ & $12$ & $11/9 \approx 1.2222$ & $4/3 \approx 1.3333$ & $4/3$ & $\le 1.3334$ \\
+$D_9$ & $18$ & $122/81 \approx 1.5062$ & $130/81 \approx 1.6049$ & $2$ & $= 2.0000$ \\
+$\mathrm{Dih}(\ZZ_3^2)$ & $18$ & $38/27 \approx 1.4074$ & $122/81 \approx 1.5062$ & $(8 + 4\sqrt{3})/9$ & $\le 1.6587$ \\
+$\mathrm{Dic}_5$ & $20$ & $29/25 = 1.1600$ & $36/25 = 1.4400$ & $8/5$ & $= 1.6000$ \\
+$D_{10}$ & $20$ & $29/25 = 1.1600$ & $37/25 = 1.4800$ & $9/5$ & $= 1.8000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Order-$32$ comparison of non-abelian spectral flattening and $L^4/L^\infty$ inversion across cyclic, quaternion, modular, and direct-product groups (all best-found signings verified in exact arithmetic).}
+\label{tab:order32-flattening}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{2.4cm}C{1.15cm}R{1.45cm}R{1.35cm}R{2.15cm}R{1.2cm}L{3.55cm}@{}}
+\toprule
+\textbf{Group $G$} & \textbf{Max irrep} & $\Tr(G_\varepsilon^2)$ & $32\|\varepsilon\|_{U^2}^4$ & $\|M(\varepsilon)\|_{\op}^2/32$ & \textbf{Gap} & \textbf{Spectral mechanism} \\
+\midrule
+$Q_{32} = \mathrm{Dic}_8$ & $2$ & $36{,}352$ & $71/64$ & $9/8 = 1.1250$ & $1/64$ & Bareiss $36I_{32}-G_\varepsilon\succeq 0$ \\
+$M_{32}$ & $2$ & $36{,}352$ & $71/64$ & $9/8 = 1.1250$ & $1/64$ & Same $U^2$, $2$-dim.\ flattening \\
+\rowcolor{ZebraRow} $\ZZ_{32}$ & $1$ & $36{,}352$ & $71/64$ & $\alpha_{32}/8 \le 1.3560$ & $0.2466$ & Degree-$4$ root ($15.8\times$ gap) \\
+$Q_{16}\times\ZZ_2$ & $2$ & $35{,}840$ & $35/32$ & $5/4 = 1.2500$ & $5/32$ & Lower $U^2$, higher $L^\infty$ \\
+$M_{16}\times\ZZ_2$ & $2$ & $35{,}840$ & $35/32$ & $5/4 = 1.2500$ & $5/32$ & Lower $U^2$, higher $L^\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Central-involution orthogonal block decomposition of the exhibited signing ($k=20$, $S=-8$) on the binary octahedral group $2O$ ($|2O|=48$, central involution $-1\in Z(2O)$, quotient $2O/\{\pm 1\}\cong S_4$).}
+\label{tab:2o-blocks}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{2.85cm}C{1.0cm}R{1.45cm}R{1.65cm}L{6.2cm}@{}}
+\toprule
+\textbf{Orthogonal sector} & \textbf{Dim.} & $\Tr(G_{\mathrm{sec}})$ & $\Tr(G_{\mathrm{sec}}^2)$ & \textbf{Exact spectrum and verification} \\
+\midrule
+Even block ($S_4$) & $24$ & $1{,}152$ & $70{,}656$ & $64^{17},\; 16^4,\; 0^3$ (rank-$7$, denom.-$3$ Bareiss $LDL^\top$ on $64I_{24}-G_{\mathrm{even}}$) \\
+Odd block (spinor) & $24$ & $1{,}152$ & $55{,}296$ & $48^{24}$ (exact $24\times 24$ Hadamard identity $G_{\mathrm{odd}} = 48 I_{24}$) \\
+\rowcolor{ZebraRow} Full matrix $G_\varepsilon$ & $48$ & $2{,}304$ & $125{,}952$ & $\lambda_{\max}=64 \implies C^*(2O)^2 \le 4/3$, $48\|\varepsilon\|_{U^2}^4 = 41/36$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Alternating group $A_5$ (order~$60$)]
+\label{rem:a5}
+As the smallest non-abelian simple group, $A_5$ has irreducible representation degrees $\{1, 3, 3, 4, 5\}$ and hence quasirandomness floor $D_{\min}(A_5) = 3$. Our exhibited signing ($k = 25$, $S = -10$) gives $\Tr(G_\varepsilon^2) = 302{,}400$ and $60\|\varepsilon\|_{U^2}^4 = 7/5$. The top eigenvalue $\lambda_{\max}(G_\varepsilon)$ is the largest root of the degree-$4$ factor $\lambda^4 - 232\lambda^3 + 17{,}616\lambda^2 - 463{,}104\lambda + 2{,}073{,}600 = 0$ (equivalently $4\alpha_{60}$ with $\alpha_{60}^4 - 58\alpha_{60}^3 + 1101\alpha_{60}^2 - 7236\alpha_{60} + 8100 = 0$). Exact rational Bareiss verification certifies $(1007246/10000) I_{60} - G_\varepsilon \succeq 0$ and $(1007245/10000) I_{60} - G_\varepsilon \not\succeq 0$, isolating $\lambda_{\max}(G_\varepsilon) \in (100.7245,\, 100.7246)$ and proving $C^*(A_5)^2 \le 1.678744$ (whereas the purely $U^2$-based bound~\eqref{eq:dmin-ub} gives $\lambda_{\max,\mathrm{nontriv}}/60 \le \sqrt{302{,}400 - 10{,}000}/(60\sqrt{3}) \approx 5.203$, illustrating the substantial room between fourth-moment bounds and actual non-abelian spectral cancellation).
+\end{remark}
+
+Figure~\ref{fig:spencer-survey-79} displays the spectral discrepancy scatter of $\|M(\varepsilon)\|_{\op}^2/n$ against normalized Gowers uniformity $n\|\varepsilon\|_{U^2}^4$ across the highlighted groups of the $79$-group survey.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+  \draw[-{Stealth[length=5pt]}, thick, color=InkNavy] (0.0, 0.45) -- (13.20, 0.45) node[below, font=\footnotesize] {$n\|\varepsilon\|_{U^2}^4$};
+  \draw[-{Stealth[length=5pt]}, thick, color=InkNavy] (0.0, 0.45) -- (0.0, 6.75) node[above, font=\footnotesize] {$\|M(\varepsilon)\|_{\op}^2/n$};
+
+  % x = (u - 0.95)*24.0  (0.95..1.48 -> 0..12.72cm); y = 0.45 + (c - 0.95)*8.0 (0.95..1.72 -> 0.45..6.61cm)
+  \foreach \u in {1.0, 1.1, 1.2, 1.3, 1.4} {
+    \pgfmathsetmacro{\xp}{(\u-0.95)*24.0}
+    \draw[thin, color=RuleGray!75!white] (\xp, 0.45) -- (\xp, 6.50);
+    \draw[thin, color=InkSlate] (\xp, 0.37) -- (\xp, 0.53);
+    \node[below, font=\footnotesize, color=InkSlate] at (\xp, 0.34) {\u};
+  }
+  \foreach \c in {1.0, 1.2, 1.4, 1.6} {
+    \pgfmathsetmacro{\yp}{0.45+(\c-0.95)*8.0}
+    \draw[thin, color=RuleGray!75!white] (0.0, \yp) -- (12.80, \yp);
+    \draw[thin, color=InkSlate] (-0.08, \yp) -- (0.08, \yp);
+    \node[left, font=\footnotesize, color=InkSlate] at (-0.10, \yp) {\c};
+  }
+
+  % Zero-gap tight frame diagonal
+  \draw[dashed, thick, color=NavyMid] (0.0, 0.45) -- (12.72, 4.69);
+  \node[rotate=18.4, font=\footnotesize\itshape, text=NavyMid, below] at (10.10, 3.62) {Zero-gap tight frames ($\|M\|_{\op}^2/n = n\|\varepsilon\|_{U^2}^4$)};
+
+  % Menon-Hadamard (1.0, 1.0): x=1.20, y=0.85
+  \fill[InkNavy] (1.20, 0.85) circle (3.4pt);
+  \draw[NavyMid, line width=0.8pt] (1.20, 0.85) circle (5.5pt);
+  \node[right, font=\footnotesize, text=InkNavy, fill=white, draw=NavyBorder, rounded corners=1.5pt, inner sep=2.5pt] at (1.75, 0.82) {Menon--Hadamard ($8$ ord.-$16$ $+$ $8$ ord.-$36$, $C^{*2}=1$)};
+
+  % M_27 (1.0357, 1.0370): x=2.06, y=1.15
+  \fill[InkNavy] (2.06, 1.15) circle (2.8pt);
+  \node[right, font=\footnotesize, text=InkNavy, fill=white, inner sep=1.5pt] at (3.25, 1.38) {$M_{27}$ (Paley, gap $1/729$)};
+  \draw[thin, color=InkNavy] (2.12, 1.17) -- (3.22, 1.37);
+
+  % Q_32, M_32 (1.1094, 1.125): x=3.83, y=1.85
+  \fill[InkNavy] (3.83, 1.85) circle (3.0pt);
+  \node[right, font=\footnotesize, text=InkNavy, fill=white, inner sep=1.5pt] at (6.80, 1.98) {$Q_{32}, M_{32}$ ($9/8$, gap $1/64$)};
+  \draw[thin, color=InkNavy] (3.90, 1.86) -- (6.76, 1.98);
+
+  % Z_32 (1.1094, 1.356): x=3.83, y=3.70
+  \fill[AccentBrick] (3.83, 3.70) circle (2.8pt);
+  \node[left, font=\footnotesize, text=AccentBrick, fill=white, inner sep=1.5pt] at (3.40, 4.35) {$\ZZ_{32}$ ($15.8\times$ gap)};
+  \draw[thin, color=AccentBrick] (3.78, 3.77) -- (3.30, 4.25);
+  \draw[dotted, thick, color=AccentBrick] (3.83, 1.92) -- (3.83, 3.63);
+
+  % Q_16 x Z_2 (1.09375, 1.25): x=3.45, y=2.85
+  \fill[InkSlate] (3.45, 2.85) circle (2.8pt);
+  \node[left, align=right, font=\footnotesize, text=InkSlate, fill=white, inner sep=1.5pt] at (2.85, 2.85) {$Q_{16}\times\ZZ_2$\\[-1pt]($L^4/L^\infty$ inversion)};
+  \draw[thin, color=InkSlate] (3.38, 2.85) -- (2.90, 2.85);
+
+  % 2O (1.1389, 1.3333): x=4.53, y=3.52
+  \fill[NavyMid] (4.53, 3.52) circle (3.0pt);
+  \node[above, font=\footnotesize, text=NavyMid, fill=white, draw=NavyBorder, rounded corners=1.5pt, inner sep=2.5pt] at (6.70, 4.92) {$2O$ ($\le 4/3$, flat odd $48 I_{24}$)};
+  \draw[thin, color=NavyMid] (4.60, 3.58) -- (6.20, 4.82);
+
+  % Dic_3 (1.3333, 1.3333): x=9.20, y=3.52
+  \fill[InkNavy] (9.20, 3.52) circle (3.2pt);
+  \node[above, font=\footnotesize, text=InkNavy, fill=white, inner sep=1.5pt] at (9.45, 4.35) {$\mathrm{Dic}_3$ (unique non-Menon tight frame)};
+  \draw[thin, color=InkNavy] (9.20, 3.59) -- (9.35, 4.30);
+
+  % A_5 (1.40, 1.679): x=10.80, y=6.28
+  \fill[InkSlate] (10.80, 6.28) circle (2.8pt);
+  \node[left, font=\footnotesize, text=InkSlate, fill=white, inner sep=1.5pt] at (10.55, 6.28) {$A_5$ ($\le 1.6788$, $D_{\min}=3$)};
+\end{tikzpicture}%
+}
+\caption{Spectral discrepancy scatter across highlighted groups of the $79$-group survey, plotting exact signing ratio $\|M(\varepsilon)\|_{\op}^2/n$ against normalized Gowers uniformity $n\|\varepsilon\|_{U^2}^4$. Points on the dashed diagonal are zero-gap tight frames; the vertical dotted segment highlights the $15.8\times$ spectral-flattening separation between $Q_{32}, M_{32}$ and $\ZZ_{32}$ at identical $U^2 = 71/64$.}
+\label{fig:spencer-survey-79}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: ORDER-36 MENON-HADAMARD WITNESSES AND INFINITE FAMILIES
+% ============================================================================
+\section{Order-\texorpdfstring{$36$}{36} Non-\texorpdfstring{$2$}{2}-Group Menon--Hadamard Witnesses and Infinite Families}
+\label{sec:order36}
+
+By Theorem~\ref{thm:spencer-bridge}\textup{(ii)}, attaining the universal floor $C^*(G)^2 = 1$ requires $|G| = 4u^2$. At $u = 1$ ($|G| = 4$), both groups $\ZZ_4$ and $\FF_2^2$ trivially attain $C^*(G)^2 = 1$ via a single $-1$ entry. At $u = 2$ ($|G| = 16$), all groups are $2$-groups; combining the five abelian groups of order~$16$ ($\ZZ_8 \times \ZZ_2$, $\ZZ_4^2$, $\ZZ_4 \times \ZZ_2^2$, and $\FF_2^4$ attain $C^{*2} = 1$, while $\ZZ_{16}$ is obstructed by Turyn's exponent bound~\cite{Turyn1965} and has $C^*(\ZZ_{16})^2 = 3/2$) with the nine non-abelian groups of order~$16$ in Table~\ref{tab:full-survey-lt32} shows that $12$ of the $14$ isomorphism classes of order~$16$ attain $C^*(G)^2 = 1$, leaving only $\ZZ_{16}$ and $D_8$ obstructed---matching the classical $(16,6,2)$ Menon difference-set classification of Turyn~\cite{Turyn1965} and Kibler~\cite{Kibler1978}.
+
+The smallest non-$2$-group order of the form $4u^2$ is $n = 36 = 4 \cdot 3^2$ ($u = 3$), where a Menon--Hadamard signing has parameters $(36, 15, 6)$ ($S = -6$) or $(36, 21, 12)$ ($S = +6$). Theorem~\ref{thm:order36-menon} settles eight distinct order-$36$ groups unconditionally via explicit signings printed verbatim in Table~\ref{tab:order36-menon}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:order36-menon}]
+For~\textup{(i)}, fix the explicit $36$-element orderings specified in the caption of Table~\ref{tab:order36-menon}: direct products ordered lexicographically with $\ZZ_m = (0, \dots, m-1)$; $S_3$ and $A_4$ in lexicographic permutation order under $(\sigma\tau)(t) = \sigma(\tau(t))$; $\mathrm{Dic}_3 = \{(x,t) \in \ZZ_3 \times \ZZ_4\}$ lexicographically with multiplication
+\[
+  (x, t)(y, u) \;=\; \bigl(x + (-1)^t y \bmod 3,\; t + u \bmod 4\bigr);
+\]
+and the two semidirect products $(\ZZ_3^2) \rtimes_A \ZZ_4 = \{(x,y,t) \in \ZZ_3^2 \times \ZZ_4\}$ lexicographically with multiplication
+\[
+  (x, y, t)(x', y', u) \;=\; \bigl((x, y) + A^t (x', y') \bmod 3,\; t + u \bmod 4\bigr),
+\]
+for $A = A_{\mathrm{inv}} = -I_2 \pmod 3$ and $A = A_{\mathrm{rot}} = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr) \pmod 3$. For each of the eight groups, direct finite verification checks all $36^3 = 46{,}656$ associativity triples, constructs the $36 \times 36$ signed left-regular matrix $M(\varepsilon)_{g,h} = \varepsilon(gh^{-1})$ from the length-$36$ vector $\varepsilon$ in Table~\ref{tab:order36-menon}, and verifies all $36^2 = 1{,}296$ integer entries of $M(\varepsilon)^\top M(\varepsilon) = 36 I_{36}$. Because $M(\varepsilon)$ is square, $M(\varepsilon)^\top M(\varepsilon) = 36 I_{36}$ implies $M(\varepsilon) M(\varepsilon)^\top = 36 I_{36}$, $\Tr(G_\varepsilon^2) = 36 \cdot 36^2 = 46{,}656$, and $\|M(\varepsilon)\|_{\op}^2 / 36 = 1$, matching the universal lower bound $C^*(G)^2 \ge 1$ of Theorem~\ref{thm:spencer-bridge}\textup{(ii)}.
+
+Part~\textup{(ii)} is an immediate specialization of Proposition~\ref{prop:submult-tracechar}\textup{(i)}: writing $M_i := M_{G_i}(\varepsilon_i)$, if $M_i^\top M_i = |G_i| I_{|G_i|}$ for $i = 1, 2$, then $M_{G_1\times G_2}(\varepsilon_1 \otimes \varepsilon_2) = M_1 \otimes M_2$ obeys
+\[
+  (M_1 \otimes M_2)^\top (M_1 \otimes M_2)
+  \;=\; (M_1^\top M_1) \otimes (M_2^\top M_2)
+  \;=\; |G_1||G_2|\, I_{|G_1||G_2|}.
+\]
+Taking arbitrary finite direct products of the eight order-$36$ groups in Table~\ref{tab:order36-menon} (optionally together with any of the $12$ order-$16$ Menon--Hadamard groups or $\FF_2^{2m}$) yields infinitely many abelian and non-abelian groups of orders $2^{2a} 3^{2b}$ ($b \ge 1$) with $C^*(G)^2 = 1$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-integer Menon--Hadamard signings ($M(\varepsilon)^\top M(\varepsilon) = 36 I_{36}$, $C^*(G)^2 = 1$, $\Tr(G_\varepsilon^2) = 46{,}656$) for eight order-$36$ non-$2$-groups. Orderings: direct products lexicographically with $\ZZ_m = (0, \dots, m-1)$; $S_3$ and $A_4$ in lexicographic permutation order under $(\sigma\tau)(t) = \sigma(\tau(t))$; $\mathrm{Dic}_3 = \{(x,t) \in \ZZ_3\times\ZZ_4\}$ lexicographically with $(x,t)(y,u) = (x + (-1)^t y \bmod 3,\, t+u \bmod 4)$; and $(\ZZ_3^2)\rtimes_A \ZZ_4 = \{(x,y,t) \in \ZZ_3^2\times\ZZ_4\}$ lexicographically with $(x,y,t)(x',y',u) = ((x,y) + A^t(x',y'),\, t+u \bmod 4)$.}
+\label{tab:order36-menon}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}L{2.55cm}C{1.15cm}R{0.55cm}R{0.60cm}L{9.45cm}@{}}
+\toprule
+\textbf{Group $G$ ($|G|=36$)} & \textbf{Type} & $k$ & $S$ & \textbf{Exact Length-$36$ Signing $\varepsilon \in \{\pm 1\}^{36}$ ($+$ = $+1$, $-$ = $-1$, grouped $6\times 6$)} \\
+\midrule
+$\ZZ_6\times\ZZ_6$ & Abelian & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \smn\spn\smn\spn\spn\smn \; \spn\smn\spn\spn\spn\spn \; \smn\spn\smn\smn\spn\spn \; \smn\spn\smn\smn\smn\spn \; \smn\smn\smn\spn\spn\spn \; \spn\spn\spn\spn\spn\smn \\
+\rowcolor{ZebraRow} $\ZZ_{12}\times\ZZ_3$ & Abelian & $15$ & $-6$ & \fontsize{7.2}{8.4}\selectfont \smn\spn\smn\smn\smn\spn \; \spn\spn\spn\spn\smn\smn \; \smn\spn\smn\smn\spn\smn \; \smn\smn\smn\smn\spn\smn \; \smn\spn\smn\spn\smn\smn \; \spn\spn\spn\smn\smn\spn \\
+$S_3\times S_3$ & Non-ab. & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \smn\spn\spn\smn\spn\smn \; \spn\smn\smn\spn\smn\smn \; \smn\spn\spn\spn\spn\spn \; \smn\spn\smn\smn\spn\spn \; \smn\smn\spn\smn\spn\spn \; \spn\spn\spn\smn\spn\spn \\
+\rowcolor{ZebraRow} $S_3\times\ZZ_6$ & Non-ab. & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \smn\spn\spn\smn\spn\spn \; \spn\spn\spn\smn\spn\spn \; \smn\spn\smn\smn\smn\spn \; \spn\spn\spn\spn\smn\smn \; \spn\smn\smn\spn\spn\spn \; \smn\spn\smn\smn\smn\spn \\
+$A_4\times\ZZ_3$ & Non-ab. & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \smn\spn\spn\smn\spn\spn \; \spn\smn\spn\smn\spn\spn \; \spn\spn\smn\spn\spn\smn \; \spn\spn\spn\smn\smn\smn \; \smn\smn\smn\smn\spn\spn \; \spn\smn\spn\smn\spn\spn \\
+\rowcolor{ZebraRow} $\mathrm{Dic}_3\times\ZZ_3$ & Non-ab. & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \spn\spn\spn\spn\spn\smn \; \spn\smn\spn\smn\spn\spn \; \smn\smn\smn\smn\spn\spn \; \spn\smn\spn\spn\spn\smn \; \smn\smn\smn\spn\smn\spn \; \spn\smn\spn\spn\smn\spn \\
+$(\ZZ_3^2)\rtimes_{\mathrm{inv}}\ZZ_4$ & Non-ab. & $21$ & $+6$ & \fontsize{7.2}{8.4}\selectfont \smn\smn\spn\spn\spn\spn \; \spn\spn\smn\spn\smn\spn \; \spn\spn\spn\spn\smn\smn \; \spn\spn\smn\spn\smn\spn \; \smn\spn\spn\smn\smn\spn \; \spn\smn\spn\smn\smn\smn \\
+\rowcolor{ZebraRow} $(\ZZ_3^2)\rtimes_{\mathrm{rot}}\ZZ_4$ & Non-ab. & $15$ & $-6$ & \fontsize{7.2}{8.4}\selectfont \spn\smn\smn\smn\spn\spn \; \spn\smn\smn\smn\smn\smn \; \smn\smn\spn\smn\spn\spn \; \smn\smn\spn\smn\smn\smn \; \spn\smn\smn\spn\smn\spn \; \smn\spn\spn\smn\spn\spn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 6: COMPLETE 79-GROUP SURVEY INVENTORY AND EXACT TABLES
+% ============================================================================
+\section{Complete \texorpdfstring{$79$}{79}-Group Survey Inventory and Exact Signing Tables}
+\label{sec:full-tables}
+
+Table~\ref{tab:survey-inventory} summarizes the accounting of all $79$ surveyed finite groups across the five order strata and verification layers. Tables~\ref{tab:full-survey-lt32} and~\ref{tab:full-survey-ge32} then list the complete exact-arithmetic record for all $71$ groups outside the order-$36$ Menon--Hadamard table (which appears in Table~\ref{tab:order36-menon}).
+
+In Tables~\ref{tab:full-survey-lt32} and~\ref{tab:full-survey-ge32}, the Status column obeys the scope boundary of Section~\ref{subsec:scope}:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Ex.}: unconditionally exact optimum $C^*(G)^2$ (either attaining the universal floor $C^*(G)^2 = 1$, verified by exhaustive exact minimization on $S_3, Q_8, D_4, D_5$, or proved exact by the Reed--Muller identity~\eqref{eq:rm-spencer} on $\FF_2^5$, marked Ex.$^\dagger$).
+  \item \textbf{BF}: best signing found by floating-point branch-and-bound with a $10^{-6}$ pruning margin, whose spectral ratio $\|M(\varepsilon)\|_{\op}^2/n$ is subsequently certified in exact integer/rational arithmetic (giving an unconditional upper bound on $C^*(G)^2$).
+  \item \textbf{UB}: exact upper bound from an explicit signing located by structured search and certified in exact Bareiss arithmetic ($2_+^{1+4}, 2_-^{1+4}, 2O, A_5$).
+\end{itemize}
+In the four entries where $\lambda_{\max}(G_\varepsilon)$ is an algebraic root of degree at least~$3$, we denote by $\alpha_7, \alpha_{11}, \alpha_{32}, \alpha_{60}$ the largest real roots of the following exact integer polynomials:
+\begin{align*}
+  D_7:\quad & x^3 - 17x^2 + 94x - 169 = 0, && \alpha_7 \approx 7.246980,\; \|M\|_{\op}^2/14 = 2\alpha_7/7, \\
+  D_{11}:\quad & x^5 - 31x^4 + 347x^3 - 1652x^2 + 2853x - 529 = 0, && \alpha_{11} \approx 11.001582,\; \|M\|_{\op}^2/22 = 2\alpha_{11}/11, \\
+  \ZZ_{32}:\quad & x^4 - 36x^3 + 482x^2 - 2844x + 6239 = 0, && \alpha_{32} \approx 10.847759,\; \|M\|_{\op}^2/32 = \alpha_{32}/8, \\
+  A_5:\quad & x^4 - 58x^3 + 1101x^2 - 7236x + 8100 = 0, && \alpha_{60} \approx 25.181144,\; \|M\|_{\op}^2/60 = \alpha_{60}/15.
+\end{align*}
+For $D_{16}$ (order~$32$), the quartic factor $x^4 - 16x^3 + 88x^2 - 192x + 136 = (x-4)^4 - 8(x-4)^2 + 8$ solves in nested radicals to $4 + \sqrt{4 + 2\sqrt{2}}$, yielding exact signing value $1 + \frac{1}{4}\sqrt{4 + 2\sqrt{2}} \le 1.6533$.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete accounting of all $79$ finite groups in the spectral survey by order stratum and verification layer. Every exhibited signing is evaluated in exact integer or rational arithmetic.}
+\label{tab:survey-inventory}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}L{2.85cm}R{1.05cm}L{3.55cm}L{6.55cm}@{}}
+\toprule
+\textbf{Order stratum} & \textbf{Count} & \textbf{Verification layer} & \textbf{Groups included and principal outcomes} \\
+\midrule
+Orders $6$--$30$ (non-ab.) & $45$ & $12$ Ex.\ ($8$ ord.-$16$, $S_3,Q_8,D_4,D_5$) $+$ $33$ BF & All $45$ non-abelian groups of order $<32$; includes $\mathrm{Dic}_3$ tight frame ($4/3$) and Paley $M_{27}$ ($28/27$) \\
+Order $32$ ($7$ ab., $17$ non-ab.) & $24$ & $1$ Ex.\ ($\FF_2^5$) $+$ $21$ BF $+$ $2$ UB ($2_\pm^{1+4}$) & Flattening on $Q_{32}, M_{32}$ ($9/8$) vs.\ $\ZZ_{32}$ ($15.8\times$ gap); $L^4/L^\infty$ inversion on $Q_{16}\times\ZZ_2, M_{16}\times\ZZ_2$ \\
+Order $36 = 4\cdot 3^2$ & $8$ & $8$ Ex.\ ($M^\top M = 36 I_{36}$) & $2$ abelian $+$ $6$ non-abelian Menon--Hadamard groups ($C^{*2} = 1$, Table~\ref{tab:order36-menon}) \\
+Order $48$ ($2O$) & $1$ & $1$ UB (exact Bareiss) & $S_4$-even ($\lambda_{\max}=64$) $+$ spinor Hadamard odd ($48 I_{24}$), $C^*(2O)^2 \le 4/3$ \\
+Order $60$ ($A_5$) & $1$ & $1$ UB ($D_{\min}=3$, Bareiss) & Smallest non-abelian simple group; $k=25, S=-10$, $C^*(A_5)^2 \le 1.6788$ \\
+\midrule
+\textbf{Total survey} & $\mathbf{79}$ & $21$ Ex.\ $+$ $54$ BF $+$ $4$ UB & $16$ Menon--Hadamard ($C^{*2}=1$); $5$ other exact; $58$ exact-evaluated upper bounds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete exact-arithmetic survey of all $45$ non-abelian finite groups of order $< 32$ (orders $6$--$30$). Decimal values in the UB column are exact when prefixed by $=$ and rounded strictly upward to four decimal places when prefixed by $\le$; the Gap column reports $\|M(\varepsilon)\|_{\op}^2/n - n\|\varepsilon\|_{U^2}^4$ to four decimal places. Here $Q_8 \circ \ZZ_4$ denotes the central product (order-$16$ Pauli group).}
+\label{tab:full-survey-lt32}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}rL{2.55cm}C{0.82cm}rrR{1.28cm}R{1.25cm}L{2.05cm}R{1.35cm}R{0.95cm}@{}}
+\toprule
+$|G|$ & \textbf{Group $G$} & \textbf{Stat.} & $k$ & $S$ & $\Tr(G_\varepsilon^2)$ & $n\|\varepsilon\|_{U^2}^4$ & \textbf{Exact value} & \textbf{Dec.\ UB} & \textbf{Gap} \\
+\midrule
+$6$ & $S_3 = D_3$ & Ex. & $1$ & $-4$ & $336$ & $14/9$ & $8/3$ & $\le 2.6667$ & $1.1111$ \\
+$8$ & $D_4$ & Ex. & $2$ & $-4$ & $768$ & $3/2$ & $2$ & $= 2.0000$ & $0.5000$ \\
+$8$ & $Q_8$ & Ex. & $3$ & $-2$ & $640$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+$10$ & $D_5$ & Ex. & $4$ & $-2$ & $1{,}680$ & $42/25$ & $2$ & $= 2.0000$ & $0.3200$ \\
+\rowcolor{ZebraRow} $12$ & $A_4$ & BF & $5$ & $-2$ & $2{,}112$ & $11/9$ & $4/3$ & $\le 1.3334$ & $0.1111$ \\
+\rowcolor{ZebraRow} $12$ & $D_6$ & BF & $5$ & $-2$ & $2{,}112$ & $11/9$ & $4/3$ & $\le 1.3334$ & $0.1111$ \\
+\rowcolor{ZebraRow} $12$ & $\mathrm{Dic}_3$ & BF & $4$ & $-4$ & $2{,}304$ & $4/3$ & $4/3$ & $\le 1.3334$ & $0.0000$ \\
+$14$ & $D_7$ & BF & $8$ & $+2$ & $3{,}920$ & $10/7$ & $2\alpha_7/7$ & $\le 2.0706$ & $0.6420$ \\
+\rowcolor{ZebraRow} $16$ & $(C_4\times C_2)\rtimes C_2$ & Ex. & $6$ & $-4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $C_4\rtimes C_4$ & Ex. & $6$ & $-4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $M_{16}$ & Ex. & $10$ & $+4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $D_8$ & BF & $6$ & $-4$ & $5{,}120$ & $5/4$ & $1 + \sqrt{2}/2$ & $\le 1.7072$ & $0.4571$ \\
+\rowcolor{ZebraRow} $16$ & $\mathrm{SD}_{16}$ & Ex. & $10$ & $+4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $Q_{16} = \mathrm{Dic}_4$ & Ex. & $6$ & $-4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $D_4\times\ZZ_2$ & Ex. & $10$ & $+4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $Q_8\times\ZZ_2$ & Ex. & $6$ & $-4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+\rowcolor{ZebraRow} $16$ & $Q_8\circ\ZZ_4$ & Ex. & $10$ & $+4$ & $4{,}096$ & $1$ & $1$ & $= 1.0000$ & $0.0000$ \\
+$18$ & $D_9$ & BF & $12$ & $+6$ & $9{,}360$ & $130/81$ & $2$ & $= 2.0000$ & $0.3951$ \\
+$18$ & $S_3\times\ZZ_3$ & BF & $11$ & $+4$ & $7{,}056$ & $98/81$ & $14/9$ & $\le 1.5556$ & $0.3457$ \\
+$18$ & $\mathrm{Dih}(\ZZ_3^2)$ & BF & $7$ & $-4$ & $8{,}784$ & $122/81$ & $(8 + 4\sqrt{3})/9$ & $\le 1.6587$ & $0.1525$ \\
+\rowcolor{ZebraRow} $20$ & $\mathrm{Dic}_5$ & BF & $10$ & $0$ & $11{,}520$ & $36/25$ & $8/5$ & $= 1.6000$ & $0.1600$ \\
+\rowcolor{ZebraRow} $20$ & $\mathrm{AGL}(1,5)$ & BF & $9$ & $-2$ & $11{,}200$ & $7/5$ & $(11 + \sqrt{41})/10$ & $\le 1.7404$ & $0.3403$ \\
+\rowcolor{ZebraRow} $20$ & $D_{10}$ & BF & $13$ & $+6$ & $11{,}840$ & $37/25$ & $9/5$ & $= 1.8000$ & $0.3200$ \\
+$21$ & $C_7\rtimes C_3$ & BF & $9$ & $-3$ & $11{,}025$ & $25/21$ & $4/3$ & $\le 1.3334$ & $0.1429$ \\
+$22$ & $D_{11}$ & BF & $9$ & $-4$ & $15{,}312$ & $174/121$ & $2\alpha_{11}/11$ & $\le 2.0003$ & $0.5623$ \\
+\rowcolor{ZebraRow} $24$ & $C_3\rtimes C_8$ & BF & $14$ & $+4$ & $14{,}592$ & $19/18$ & $7/6$ & $\le 1.1667$ & $0.1111$ \\
+\rowcolor{ZebraRow} $24$ & $2T = \mathrm{SL}(2,\FF_3)$ & BF & $10$ & $-4$ & $17{,}664$ & $23/18$ & $3/2$ & $= 1.5000$ & $0.2222$ \\
+\rowcolor{ZebraRow} $24$ & $\mathrm{Dic}_6$ & BF & $14$ & $+4$ & $16{,}896$ & $11/9$ & $4/3$ & $\le 1.3334$ & $0.1111$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_4\times S_3$ & BF & $14$ & $+4$ & $15{,}360$ & $10/9$ & $4/3$ & $\le 1.3334$ & $0.2222$ \\
+\rowcolor{ZebraRow} $24$ & $D_{12}$ & BF & $15$ & $+6$ & $19{,}584$ & $17/12$ & $(5 + 2\sqrt{6})/6$ & $\le 1.6499$ & $0.2332$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_2\times\mathrm{Dic}_3$ & BF & $14$ & $+4$ & $15{,}360$ & $10/9$ & $4/3$ & $\le 1.3334$ & $0.2222$ \\
+\rowcolor{ZebraRow} $24$ & $(C_6\times C_2)\rtimes C_2$ & BF & $10$ & $-4$ & $15{,}360$ & $10/9$ & $4/3$ & $\le 1.3334$ & $0.2222$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_3\times D_4$ & BF & $14$ & $+4$ & $14{,}592$ & $19/18$ & $7/6$ & $\le 1.1667$ & $0.1111$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_3\times Q_8$ & BF & $13$ & $+2$ & $15{,}744$ & $41/36$ & $3/2$ & $= 1.5000$ & $0.3611$ \\
+\rowcolor{ZebraRow} $24$ & $S_4$ & BF & $10$ & $-4$ & $14{,}592$ & $19/18$ & $7/6$ & $\le 1.1667$ & $0.1111$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_2\times A_4$ & BF & $9$ & $-6$ & $19{,}584$ & $17/12$ & $3/2$ & $= 1.5000$ & $0.0833$ \\
+\rowcolor{ZebraRow} $24$ & $\ZZ_2\times D_6$ & BF & $15$ & $+6$ & $19{,}584$ & $17/12$ & $3/2$ & $= 1.5000$ & $0.0833$ \\
+$26$ & $D_{13}$ & BF & $14$ & $+2$ & $32{,}656$ & $314/169$ & $2$ & $= 2.0000$ & $0.1420$ \\
+\rowcolor{ZebraRow} $27$ & $\mathrm{Heis}(\FF_3)$ & BF & $15$ & $+3$ & $24{,}273$ & $899/729$ & $4/3$ & $\le 1.3334$ & $0.1001$ \\
+\rowcolor{ZebraRow} $27$ & $M_{27} = C_9\rtimes C_3$ & BF & $13$ & $-1$ & $20{,}385$ & $755/729$ & $28/27$ & $\le 1.0371$ & $0.0014$ \\
+$28$ & $D_{14}$ & BF & $15$ & $+2$ & $24{,}640$ & $55/49$ & $8/7$ & $\le 1.1429$ & $0.0204$ \\
+$28$ & $\mathrm{Dic}_7$ & BF & $15$ & $+2$ & $24{,}640$ & $55/49$ & $8/7$ & $\le 1.1429$ & $0.0204$ \\
+\rowcolor{ZebraRow} $30$ & $D_{15}$ & BF & $18$ & $+6$ & $40{,}080$ & $334/225$ & $(14 + 4\sqrt{10})/15$ & $\le 1.7767$ & $0.2922$ \\
+\rowcolor{ZebraRow} $30$ & $\ZZ_5\times S_3$ & BF & $17$ & $+4$ & $36{,}240$ & $302/225$ & $22/15$ & $\le 1.4667$ & $0.1244$ \\
+\rowcolor{ZebraRow} $30$ & $\ZZ_3\times D_5$ & BF & $18$ & $+6$ & $36{,}240$ & $302/225$ & $8/5$ & $= 1.6000$ & $0.2578$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete exact-arithmetic survey of the $24$ surveyed groups of order~$32$ ($7$ abelian and $17$ non-abelian), the binary octahedral group $2O$ (order~$48$), and the alternating group $A_5$ (order~$60$). Status Ex.$^\dagger$ on $\FF_2^5$ reflects unconditional optimality $C^*(\FF_2^5)^2 = 2$ by Theorem~\ref{thm:rm-dihedral}\textup{(i)}; all other entries are exact-evaluated upper bounds.}
+\label{tab:full-survey-ge32}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rL{3.15cm}C{0.82cm}rrR{1.20cm}R{1.05cm}L{2.30cm}R{1.35cm}R{0.90cm}@{}}
+\toprule
+$|G|$ & \textbf{Group $G$} & \textbf{Stat.} & $k$ & $S$ & $\Tr(G_\varepsilon^2)$ & $n\|\varepsilon\|_{U^2}^4$ & \textbf{Exact value} & \textbf{Dec.\ UB} & \textbf{Gap} \\
+\midrule
+$32$ & $Q_{32} = \mathrm{Dic}_8$ & BF & $15$ & $-2$ & $36{,}352$ & $71/64$ & $9/8$ & $= 1.1250$ & $0.0156$ \\
+$32$ & $D_{16}$ & BF & $14$ & $-4$ & $40{,}960$ & $5/4$ & $1 + \frac{1}{4}\sqrt{4+2\sqrt{2}}$ & $\le 1.6533$ & $0.4033$ \\
+$32$ & $\mathrm{SD}_{32}$ & BF & $14$ & $-4$ & $39{,}936$ & $39/32$ & $3/4 + \sqrt{2}/2$ & $\le 1.4572$ & $0.2384$ \\
+$32$ & $M_{32}$ & BF & $19$ & $+6$ & $36{,}352$ & $71/64$ & $9/8$ & $= 1.1250$ & $0.0156$ \\
+\rowcolor{ZebraRow} $32$ & $Q_8\times\ZZ_4$ & BF & $14$ & $-4$ & $36{,}864$ & $9/8$ & $3/2$ & $= 1.5000$ & $0.3750$ \\
+\rowcolor{ZebraRow} $32$ & $Q_8\times\ZZ_2^2$ & BF & $14$ & $-4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+\rowcolor{ZebraRow} $32$ & $D_4\times\ZZ_4$ & BF & $18$ & $+4$ & $36{,}864$ & $9/8$ & $3/2$ & $= 1.5000$ & $0.3750$ \\
+\rowcolor{ZebraRow} $32$ & $D_4\times\ZZ_2^2$ & BF & $20$ & $+8$ & $57{,}344$ & $7/4$ & $2$ & $= 2.0000$ & $0.2500$ \\
+$32$ & $Q_{16}\times\ZZ_2$ & BF & $18$ & $+4$ & $35{,}840$ & $35/32$ & $5/4$ & $= 1.2500$ & $0.1563$ \\
+$32$ & $D_8\times\ZZ_2$ & BF & $18$ & $+4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+$32$ & $\mathrm{SD}_{16}\times\ZZ_2$ & BF & $14$ & $-4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+$32$ & $M_{16}\times\ZZ_2$ & BF & $18$ & $+4$ & $35{,}840$ & $35/32$ & $5/4$ & $= 1.2500$ & $0.1563$ \\
+\rowcolor{ZebraRow} $32$ & $(Q_8\circ\ZZ_4)\times\ZZ_2$ & BF & $14$ & $-4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+\rowcolor{ZebraRow} $32$ & $((C_4\times C_2)\rtimes C_2)\times\ZZ_2$ & BF & $17$ & $+2$ & $46{,}592$ & $91/64$ & $9/8 + \sqrt{2}/2$ & $\le 1.8322$ & $0.4102$ \\
+\rowcolor{ZebraRow} $32$ & $(C_4\rtimes C_4)\times\ZZ_2$ & BF & $18$ & $+4$ & $36{,}864$ & $9/8$ & $3/2$ & $= 1.5000$ & $0.3750$ \\
+$32$ & $\FF_2^5$ (abelian) & Ex.$^\dagger$ & $20$ & $+8$ & $53{,}248$ & $13/8$ & $2$ & $= 2.0000$ & $0.3750$ \\
+$32$ & $\ZZ_4\times\ZZ_2^3$ (abelian) & BF & $20$ & $+8$ & $49{,}152$ & $3/2$ & $2$ & $= 2.0000$ & $0.5000$ \\
+$32$ & $\ZZ_{32}$ (abelian) & BF & $19$ & $+6$ & $36{,}352$ & $71/64$ & $\alpha_{32}/8$ & $\le 1.3560$ & $0.2466$ \\
+$32$ & $\ZZ_{16}\times\ZZ_2$ (abelian) & BF & $14$ & $-4$ & $35{,}840$ & $35/32$ & $5/4 + \sqrt{2}/8$ & $\le 1.4268$ & $0.3330$ \\
+\rowcolor{ZebraRow} $32$ & $\ZZ_8\times\ZZ_4$ (abelian) & BF & $14$ & $-4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+\rowcolor{ZebraRow} $32$ & $\ZZ_8\times\ZZ_2^2$ (abelian) & BF & $18$ & $+4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+\rowcolor{ZebraRow} $32$ & $\ZZ_4^2\times\ZZ_2$ (abelian) & BF & $19$ & $+6$ & $42{,}496$ & $83/64$ & $13/8$ & $= 1.6250$ & $0.3281$ \\
+$32$ & $2_+^{1+4} = D_4\circ D_4$ & UB & $18$ & $+4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+$32$ & $2_-^{1+4} = Q_8\circ D_4$ & UB & $14$ & $-4$ & $40{,}960$ & $5/4$ & $3/2$ & $= 1.5000$ & $0.2500$ \\
+\midrule
+$48$ & $2O$ & UB & $20$ & $-8$ & $125{,}952$ & $41/36$ & $4/3$ & $\le 1.3334$ & $0.1944$ \\
+$60$ & $A_5$ & UB & $25$ & $-10$ & $302{,}400$ & $7/5$ & $\alpha_{60}/15$ & $\le 1.6788$ & $0.2787$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural patterns emerge cleanly from Tables~\ref{tab:full-survey-lt32} and~\ref{tab:full-survey-ge32}. First, among all $24$ surveyed groups of order~$32$, the best-found non-abelian values $9/8$ ($Q_{32}, M_{32}$) and $5/4$ ($Q_{16}\times\ZZ_2, M_{16}\times\ZZ_2$) lie strictly below the best-found abelian value $\alpha_{32}/8 \le 1.3560$ ($\ZZ_{32}$), which in turn lies well below $2$ on $\FF_2^5$ and $\ZZ_4\times\ZZ_2^3$. Second, at orders $24$ and $28$, non-abelian extensions with $2$-dimensional or $3$-dimensional irreducible representations ($S_4$, $C_3\rtimes C_8$, $\ZZ_3\times D_4$ at $7/6$; $D_{14}$ and $\mathrm{Dic}_7$ at $8/7$) consistently achieve spectral ratios well below the Golay ceiling~$2$, confirming that higher-dimensional irreducible blocks absorb signed mass more uniformly than $1$-dimensional characters alone.
+
+\FloatBarrier
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND REPRODUCIBILITY
+% ============================================================================
+\section{Open Problems and Formalization Note}
+\label{sec:open}
+
+The results of Sections~\ref{sec:bridge}--\ref{sec:full-tables} leave four natural problems open.
+
+\begin{problem}[Exact Classification of \texorpdfstring{$C^*(G)^2 = 1$}{C*(G)\^{}2 = 1} at Order \texorpdfstring{$4u^2$}{4u\^{}2}]
+Theorem~\ref{thm:spencer-bridge}\textup{(ii)} forces $|G| = 4u^2$ whenever $C^*(G)^2 = 1$, and Theorem~\ref{thm:order36-menon} supplies eight order-$36$ non-$2$-groups attaining $C^*(G)^2 = 1$. Which remaining isomorphism classes of order~$36$ (for instance $\ZZ_{36}$ and $\ZZ_4 \times \ZZ_9$, where Turyn's exponent obstruction~\cite{Turyn1965} rules out Menon difference sets) satisfy $C^*(G)^2 > 1$, and what is the minimal positive gap $C^*(G)^2 - 1$ across all non-Menon groups of order $4u^2$?
+\end{problem}
+
+\begin{problem}[Asymptotically Vanishing Gap in Non-Menon Families]
+Theorem~\ref{thm:golay-2group} establishes $C^*(G)^2 \le 2$ across all finite $2$-groups, while Theorem~\ref{thm:survey-discoveries} documents strong non-abelian spectral flattening on $Q_{32}, M_{32}$ ($9/8$, gap $1/64$) and a spinor-flat Hadamard odd block $48 I_{24}$ in $2O$. Does there exist an infinite sequence of non-Menon groups (for example, generalized quaternion groups $Q_{2^r}$ for odd~$r$, binary polyhedral extensions, or extraspecial $2$-groups $2_\pm^{1+2k}$) attaining $C^*(G)^2 = 1 + o(1)$ via explicit central-involution decoupling?
+\end{problem}
+
+\begin{problem}[Sharp Universal Constant \texorpdfstring{$\sup_G C^*(G)^2$}{sup C*(G)\^{}2} and Dihedral Asymptotics]
+Across all $79$ surveyed groups and Table~\ref{tab:small-exact}, the maximum observed value is $C^*(S_3)^2 = 8/3$ (matching Theorem~\ref{thm:golay-2group}\textup{(iii)}), while every finite $2$-group obeys $C^*(G)^2 \le 2$ and every odd prime $p \equiv 1 \pmod 4$ obeys $C^*(D_p)^2 \le 2$. Is $C^*(G)^2 \le 8/3$ valid for every finite group~$G$, and does the dihedral family satisfy $\limsup_{m \to \infty} C^*(D_m)^2 \le 2$ and $\liminf_{m \to \infty} C^*(D_m)^2 = 1$ (motivated by $C^*(D_{14})^2 \le 8/7$)?
+\end{problem}
+
+\begin{problem}[Unconditional Global Lower Bounds on the Branch-and-Bound Survey]
+For the $54$ branch-and-bound entries in Tables~\ref{tab:full-survey-lt32} and~\ref{tab:full-survey-ge32} that do not attain the universal floor $C^*(G)^2 = 1$, can exact integer semidefinite relaxations or representation-theoretic lower bounds certify global optimality (in particular, ruling out irrational eigenvalues in $(27.963,\, 28)$ for $M_{27}$ and below $36$ for $Q_{32}$ and $M_{32}$)?
+\end{problem}
+
+\paragraph{Formalization and reproducibility note.}
+Machine-checked Lean~4~\cite{deMouraUllrich2021} formalizations of the $Q_8$ versus $D_4$ separation, the $4u^2$ Menon--Hadamard necessity theorem, the five universal integer floors of Theorem~\ref{thm:spencer-bridge}\textup{(v)}, and the exact Bareiss $LDL^\top$ factorizations for $\mathrm{Dic}_3, M_{27}$, and $2O$, together with exact rational Python verification scripts for all $71$ survey signings, are archived in the accompanying public release. Every finite witness printed in Example~\ref{ex:golay-q8-d4}, Section~\ref{subsec:worked-examples}, Table~\ref{tab:small-exact}, and Table~\ref{tab:order36-menon} (including all eight order-$36$ Menon--Hadamard matrices $M(\varepsilon)^\top M(\varepsilon) = 36 I_{36}$) can be independently verified directly from the printed vectors in elementary integer arithmetic.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{1.5pt}
+
+\bibitem{AkbasSra2026}
+E.~Akbas and S.~Sra,
+\emph{An Algebraic Matrix Spencer Theorem},
+arXiv:2606.16005 (2026; preprint, not peer-reviewed).
+
+\bibitem{BandeiraBolcskei2026}
+A.~S.~Bandeira and H.~B\"olcskei,
+\emph{Matrix Discrepancy for Representations of Finite Groups},
+arXiv:2606.12181 (2026; preprint, not peer-reviewed).
+
+\bibitem{BansalJiangMeka2023}
+N.~Bansal, H.~Jiang, and R.~Meka,
+\emph{Resolving Matrix Spencer conjecture up to poly-logarithmic rank},
+in Proc.\ 55th Annual ACM Symposium on Theory of Computing (STOC 2023), 1814--1819.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ \textbf{22} (1968), 565--578.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{CADE-28}, Lecture Notes in Computer Science 12699, Springer (2021), 625--635.
+
+\bibitem{Egan2020}
+R.~Egan,
+\emph{Generalizing pairs of complementary sequences and a construction of combinatorial structures},
+Discrete Math.\ \textbf{343} (2020), no.~5, 111795.
+
+\bibitem{Golay49}
+M.~J.~E.~Golay,
+\emph{Notes on digital coding},
+Proc.\ IRE \textbf{37} (1949), 657.
+
+\bibitem{Gowers2008}
+W.~T.~Gowers,
+\emph{Quasirandom groups},
+Combin.\ Probab.\ Comput.\ \textbf{17} (2008), no.~3, 363--387.
+
+\bibitem{KavutYucel2010}
+S.~Kavut and M.~D.~Y\"ucel,
+\emph{$9$-variable Boolean functions with nonlinearity $242$ in the generalized rotation symmetric class},
+Inform.\ and Comput.\ \textbf{208} (2010), no.~4, 341--350.
+
+\bibitem{Kibler1978}
+R.~E.~Kibler,
+\emph{A summary of noncyclic difference sets, $k < 20$},
+J.\ Combin.\ Theory Ser.\ A \textbf{25} (1978), no.~1, 62--67.
+
+\bibitem{LKB2023}
+T.~Lumsden, I.~S.~Kotsireas, and C.~Bright,
+\emph{New results on periodic Golay pairs and supplementary difference sets},
+preprint (2023).
+
+\bibitem{Menon1962}
+P.~K.~Menon,
+\emph{On difference sets whose parameters satisfy a certain relation},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{13} (1962), 739--745.
+
+\bibitem{Paley1933}
+R.~E.~A.~C.~Paley,
+\emph{On orthogonal matrices},
+J.\ Math.\ Phys.\ \textbf{12} (1933), 311--320.
+
+\bibitem{PattersonWiedemann1983}
+N.~J.~Patterson and D.~H.~Wiedemann,
+\emph{The covering radius of the $(2^{15}, 16)$ Reed--Muller code is at least $16276$},
+IEEE Trans.\ Inform.\ Theory \textbf{29} (1983), no.~3, 354--356.
+
+\bibitem{Spencer1985}
+J.~Spencer,
+\emph{Six standard deviations suffice},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{289} (1985), 679--706.
+
+\bibitem{Turyn1965}
+R.~J.~Turyn,
+\emph{Character sums and difference sets},
+Pacific J.\ Math.\ \textbf{15} (1965), 319--346.
+
+\bibitem{Turyn74}
+R.~J.~Turyn,
+\emph{Hadamard matrices, Baumert--Hall units, four-symbol sequences, pulse compression, and surface wave encodings},
+J.\ Combin.\ Theory Ser.\ A \textbf{16} (1974), 313--333.
+
+\end{thebibliography}
+
+\end{document}

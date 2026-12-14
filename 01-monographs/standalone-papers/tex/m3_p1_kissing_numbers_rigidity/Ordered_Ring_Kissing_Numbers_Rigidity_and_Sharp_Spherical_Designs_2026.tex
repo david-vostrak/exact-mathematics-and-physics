@@ -1,0 +1,1376 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=2.00cm, right=2.00cm, top=1.92cm, bottom=1.85cm, headheight=22pt, headsep=12pt]{geometry}
+\usepackage{amsmath, amsthm, mathtools}
+
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+  \setmainfont{lmroman10-regular.otf}[
+    BoldFont       = lmroman10-bold.otf,
+    ItalicFont     = lmroman10-italic.otf,
+    BoldItalicFont = lmroman10-bolditalic.otf
+  ]
+  \setsansfont{lmsans10-regular.otf}[
+    Scale          = 0.90,
+    BoldFont       = lmsans10-bold.otf,
+    ItalicFont     = lmsans10-oblique.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.88
+  ]
+  \setmathfont{latinmodern-math.otf}
+  \AtBeginDocument{%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+
+\usepackage{microtype}
+\linespread{1.00}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.06em}
+\emergencystretch=1.8em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{topsep=2.5pt, itemsep=1.5pt}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+% --- Restrained Monochrome / Slate / Navy Academic Palette ---
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{1E466E}
+\definecolor{NavyTint}{HTML}{F3F5F8}
+\definecolor{NavyBorder}{HTML}{C6D1DE}
+\definecolor{SlateText}{HTML}{3F4C59}
+\definecolor{SlateDark}{HTML}{2B3847}
+\definecolor{SlateMid}{HTML}{5C6D7E}
+\definecolor{SlateTint}{HTML}{F7F8FA}
+\definecolor{SlateRule}{HTML}{D5DCE3}
+\definecolor{MutedRust}{HTML}{6E3B3B}
+\definecolor{MutedRustTint}{HTML}{F7F2F2}
+
+\hypersetup{
+  pdftitle={Ordered-Ring Kissing Numbers, Uniqueness Rigidity, and Sharp Spherical Designs},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Kissing Numbers, Bannai--Sloane Rigidity, Sharp Spherical Designs, Discrete E8 Reconstruction, Ordered Rings},
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true
+}
+
+% --- Captions ---
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=6pt
+}
+
+% --- Clean AMS-style Section Headings ---
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{NavyDark}}
+  {\thesection.}{0.55em}{}
+  [\vspace{0.12em}{\color{NavyBorder}\titlerule[0.45pt]}]
+\titlespacing*{\section}{0pt}{1.15em plus 0.25em minus 0.15em}{0.42em}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{NavyMid}}
+  {\thesubsection.}{0.50em}{}
+\titlespacing*{\subsection}{0pt}{0.85em plus 0.20em minus 0.12em}{0.25em}
+
+% --- Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape\color{SlateMid}Ordered-Ring Kissing Numbers, Rigidity, and Sharp Spherical Designs}
+\fancyhead[R]{\footnotesize\color{SlateMid}D.~Vost\v{r}\'ak}
+\fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Standard AMS Theorem Environments (no shaded boxes) ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Table Column Helpers ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% --- Mathematical Macros ---
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\Ssp}{\mathbb{S}}
+\newcommand{\Lam}{\Lambda_{24}}
+\newcommand{\Sym}{\mathfrak{S}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\srg}{\operatorname{srg}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark}
+    Ordered-Ring Kissing Numbers, Uniqueness Rigidity,\\[0.16em]
+    and Sharp Spherical Designs\par}
+  \vspace{0.75em}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{0.20em}
+  {\small\color{SlateMid} December 2026\par}
+\end{center}
+\vspace{0.35em}
+
+\begin{quote}
+\small
+\noindent\textbf{\color{NavyDark}Abstract.}\;
+The kissing number problem asks for the maximum number $\tau(d)$ of non-overlapping unit spheres in $\RR^d$ tangent to a central unit sphere---resolved in dimensions $1, 2, 3, 4, 8, 24$ by Sch\"utte--van~der~Waerden, Odlyzko--Sloane, Levenshtein, and Musin---while Bannai and Sloane proved uniqueness of the maximal configurations in dimensions $8$ and $24$, and Cohn and Kumar established universal energy optimality for all sharp spherical designs. Here I develop a purely algebraic framework over arbitrary linearly ordered commutative rings $R$ and ordered fields $K$ (without Archimedean completeness, square-root closure, spherical integration, or the axiom of choice) based on a denominator-free recurrence for symmetric traceless harmonic tensors $H_k(x)$. This establishes $\tau_R(1)=2$, $\tau_R(2)\le 6$, $\tau_R(4)\le 24$ (via a count-free nine-block Putinar sum-of-squares antipodal cap bound), $\tau_R(8)\le 240$, and $\tau_R(24)\le 196{,}560$. Over every ordered field $K$, rational block-Hadamard similarities $M_4, M_8, M_{24}$ applied to the $24$-cell, $2E_8$, and a Leech shell built from a non-symmetric bordered Paley Golay code $\mathcal{G}_{24}$ eliminate $\sqrt{2}$ and yield $\tau_K(4)=24$, $\tau_K(8)=240$, and $\tau_K(24)=196{,}560$, whereas $\tau_K(2)=6$ holds if and only if $\sqrt{3}\in K$, with $\tau_{\QQ}(2)=5$. Tight complementary slackness proves ordered-ring Bannai--Sloane rigidity ($5$-, $7$-, and $11$-designs, antipodality, forced multiplicities, and integral even $\ZZ$-spans); for discrete $E_8$ subset reconstruction, an exact integer matrix sum-of-squares identity yields the overlap cutoff $112$ ($D_8$), contact-degree anchors, corruption radius $n \ge 113 + e$, and the $Q_8$ ambiguity window $44 \le e_{\max} \le 54$. Across all six exceptional sharp spherical designs, I provide $72$ direct rational Riesz optimality proofs ($s=1,\dots,12$) and $24$ exact rational Gaussian enclosures ($\alpha=1,2,3,4$), together with lower-bound structural obstructions across dimensions $9$ through $23$.
+\end{quote}
+
+\vspace{0.25em}
+\noindent{\footnotesize\color{SlateText}\textbf{MSC 2020:} 52C17 (Primary); 05B25, 05E30, 11H31, 33C45, 52C35 (Secondary).}\\
+{\footnotesize\color{SlateText}\textbf{Keywords:} kissing numbers, ordered rings, traceless harmonic tensors, Musin's theorem, Bannai--Sloane rigidity, $E_8$ root system, sharp spherical designs, universal optimality, $600$-cell, Cayley graphs.}
+\vspace{0.35em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+The $d$-dimensional kissing number $\tau(d)$ is the maximum number of non-overlapping unit spheres in $\RR^d$ simultaneously tangent to a central unit sphere, equivalently the maximum cardinality of a spherical code $X \subset \Ssp^{d-1}$ satisfying $\langle x, y\rangle \le 1/2$ for all distinct $x, y \in X$. Exact values of $\tau(d)$ are known in only six dimensions: the elementary cases $\tau(1) = 2$ and $\tau(2) = 6$, the three-dimensional value $\tau(3) = 12$ proved by Sch\"utte and van~der~Waerden~\cite{SchutteVanDerWaerden1953}, the dimensions $\tau(8) = 240$ and $\tau(24) = 196{,}560$ resolved via Delsarte's linear programming method by Odlyzko and Sloane~\cite{OdlyzkoSloane1979} and independently by Levenshtein~\cite{Levenshtein1979}, and the four-dimensional value $\tau(4) = 24$ proved by Musin~\cite{Musin2008}. Shortly after the resolution of dimensions $8$ and $24$, Bannai and Sloane~\cite{BannaiSloane1981} proved that the maximal kissing configurations in $\RR^8$ and $\RR^{24}$ are unique up to orthogonal transformation, coinciding with the minimal shells of the $E_8$ lattice and the Leech lattice $\Lam$. In a broader energy-minimization setting, Cohn and Kumar~\cite{CohnKumar2007} established that every sharp spherical design---in particular the Schl\"afli configuration $2_{21}$, the Gosset configuration $3_{21}$, the $E_8$ shell, the $600$-cell $H_4$, the $4{,}600$-point Leech cap, and the minimal shell of $\Lam$---is universally optimal among all point configurations of the same cardinality on $\Ssp^{d-1}$.
+
+Classical proofs of these results rely heavily on real analysis on the sphere: Schoenberg's $L^2(\Ssp^{d-1})$ characterization of positive-definite zonal kernels~\cite{Schoenberg1942}, orthogonal projections onto spherical harmonic spaces, spherical trigonometry and cap-cardinality casework in $\RR^4$~\cite{Musin2008}, and real orthogonal diagonalization or continuous Hermite interpolation for universal optimality~\cite{CohnKumar2007}. Even the standard unit-sphere coordinates of $E_8$ and $\Lam$ involve $\sqrt{2}$. This raises a natural foundational and computational question: how much of exact kissing-number theory, Bannai--Sloane rigidity, discrete $E_8$ subset reconstruction, and sharp spherical-design optimality holds purely algebraically over arbitrary linearly ordered commutative rings $R$ or ordered fields $K$, without real completeness, square-root closure, floating-point arithmetic, or the axiom of choice?
+
+To formulate the problem without denominators, fix a dimension $d \ge 1$ and a linearly ordered commutative ring $R$ (so $1 > 0$, order is compatible with addition and multiplication by positive elements, and $a^2 \ge 0$ for all $a \in R$). A finite \emph{unit-sphere kissing configuration} in $R^d$ is a list $X = [x_1, \dots, x_N]$ of vectors in $R^d$ satisfying
+\[
+  \langle x_i, x_i\rangle = 1 \quad (\forall\, i), \qquad
+  2\langle x_i, x_j\rangle \le 1 \quad (\forall\, i < j),
+\]
+where $\langle u, v\rangle = \sum_{a=1}^{d} u_a v_a$. Because $2\langle x_i, x_i\rangle = 2 > 1$ in every linearly ordered ring, all entries of $X$ are distinct, and Cauchy--Schwarz over $R$ implies $\langle x_i, x_j\rangle + 1 \ge 0$. Write $\tau_R(d)$ for the supremum of $|X|$ over all finite unit-sphere kissing configurations $X \subset \Ssp^{d-1}(R)$.
+
+All positive algebraic proofs over ordered rings and over $(\ZZ, \QQ)$ in this paper are constructive and elementary, avoiding the axiom of choice, real completeness, and floating-point arithmetic. Where external real-analytic or numerical ingredients enter---specifically the exponential function $e^{-x}$ and the Hermite--Genocchi divided-difference integral for Gaussian potentials in Section~\ref{subsec:gaussian_24}, and empirical floating-point MILP searches complementing the unconditional combinatorial obstructions in Section~\ref{subsec:d21_obstructions}---their scope is demarcated explicitly.
+
+\subsection{Summary of Main Results}
+\label{subsec:main_theorems}
+
+The principal results of the paper fall into three groups, proved in full in Sections~\ref{sec:harmonic_tensors}--\ref{sec:obstructions}.
+
+\begin{theorem}[Ordered-Ring Kissing Numbers and Bannai--Sloane Rigidity]
+\label{thm:main_kissing}
+Let $R$ be any linearly ordered commutative ring and $K$ any linearly ordered field (with no Archimedean axiom, completeness axiom, square-root closure, or axiom of choice).
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item \emph{Harmonic tensor positivity (Proposition~\ref{prop:harm_tensor} and Theorem~\ref{thm:delsarte_oring}).} The denominator-free symmetric traceless harmonic tensors $H_k(x) \in (R^d)^{\otimes k}$ satisfy $\langle H_k(x), H_k(y)\rangle_F = \alpha_{d,k}\, Q_k^{(d)}(\langle x, y\rangle)$, proving $\sum_{x,y\in X} Q_k^{(d)}(\langle x, y\rangle) \ge 0$ for every finite $X \subset \Ssp^{d-1}(R)$, $d \ge 2$, and $k \in \NN$, with equality if and only if $\sum_{x\in X} H_k(x) = 0$.
+  \item \emph{Exact kissing numbers in $d \in \{1, 2, 4, 8, 24\}$ (Proposition~\ref{prop:dim12}, Lemma~\ref{lem:musin_cap_sos}, and Theorem~\ref{thm:dim8_24}).} Over every $R$, $\tau_R(1)=2$, $\tau_R(2)\le 6$, $\tau_R(4)\le 24$, $\tau_R(8)\le 240$, and $\tau_R(24)\le 196{,}560$. Over every $K$, $\tau_K(4)=24$, $\tau_K(8)=240$, and $\tau_K(24)=196{,}560$ (attained over $\QQ$ without $\sqrt{2}$ via the rational similarities $M_4, M_8, M_{24}$), while $\tau_K(2)=6$ holds if and only if $\sqrt{3}\in K$, with exact rational value $\tau_{\QQ}(2) = 5$.
+  \item \emph{Rigidity and discrete $E_8$ reconstruction (Theorems~\ref{thm:rigidity_master} and~\ref{thm:e8-subset-recon}).} Every maximal kissing configuration in $\Ssp^{d-1}(R)$ ($d \in \{2, 8, 24\}$) is antipodal, has uniquely forced pointwise inner-product multiplicities, forms an exact spherical $5$-, $7$-, or $11$-design over $R$, and generates an integral even scaled $\ZZ$-span. For the $E_8$ shell, the overlap cutoff is $112$ ($D_8$), every subset of size $n \ge 113$ satisfies $N_{\ge 25} \ge \lceil n(n-112)/128\rceil$ (and $N_{\ge 26} \ge \lceil n(n-116)/124\rceil$ for $n \ge 116$), the adversarial corruption radius is $n \ge 113 + e$, and the $Q_8$ ambiguity threshold obeys $44 \le e_{\max} \le 54$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp Spherical-Design Energy Proofs and Lower-Bound Obstructions]
+\label{thm:main_sharp}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item \emph{Exact rational sharp-design optimality (Section~\ref{sec:sharp_energy}).} Across all six exceptional sharp spherical designs---Schl\"afli $2_{21}$ $(6, 27)$, Gosset $3_{21}$ $(7, 56)$, $E_8$ $(8, 240)$, $600$-cell $H_4$ $(4, 120)$, Leech cap $(23, 4{,}600)$, and $\Lam$ $(24, 196{,}560)$---there exist $72$ direct rational Cohn--Kumar optimality proofs for squared-distance Riesz potentials $f_s(t) = (2 - 2t)^{-s}$ ($s = 1, \dots, 12$; via degree-$17$ Galois descent into $\QQ[t]$ with $c_{12} = 0$ for $H_4$, without auxiliary Bernstein degree elevation) and $24$ exact rational enclosures for Gaussian potentials $g_\alpha(t) = e^{-2\alpha(1-t)}$ ($\alpha = 1, 2, 3, 4$; via alternating Taylor brackets, $55$-digit integer brackets for $\sqrt{5}$, and Hermite--Genocchi monotonicity for $H_4$).
+  \item \emph{Lower-bound obstructions in $d = 9, \dots, 23$ (Section~\ref{sec:obstructions}).} In dimension $21$, replacing the $5$-point lines of $PG(2,4)$ in Kevin~Li's $D_{21}$ construction~\cite{Li2026} by $6$-point hyperovals or $7$-point Fano subplanes forces strict upper bounds $|W| \le 3{,}373$ and $|W| \le 3{,}072$ below the $3{,}840$-vector line tier (Proposition~\ref{prop:d21_obstruction}), accompanied by an independent dominating set reduction on $\Gamma = \mathrm{Cay}(C_0, \mathcal{L})$ and quantitative structural barriers across $d \in \{9, 12, 13, 14, 15, 17, 18, 20, 22, 23\}$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:notation} collects the principal notation used throughout Sections~\ref{sec:harmonic_tensors}--\ref{sec:obstructions}.
+
+\begin{table}[htbp]
+\centering
+\caption{Core notation used throughout this paper.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}L{3.70cm}L{12.4cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition and Normalization} \\
+\midrule
+$R, K;\; \Ssp^{d-1}(R)$ & Linearly ordered commutative ring $R$, ordered field $K$, unit sphere $\{x \in R^d : \langle x, x\rangle = 1\}$. \\
+$\tau_R(d),\; \tau(d)$ & Kissing number in $R^d$ ($\langle x_i, x_i\rangle = 1$, $2\langle x_i, x_j\rangle \le 1$ for $i \neq j$); over $\RR$, $\tau(d) = \tau_{\RR}(d)$. \\
+$R(d, k),\; \alpha_{d, k}$ & Radial contraction eigenvalue $R(d, k)$ and Frobenius scalar $\alpha_{d, k} \in \ZZ_{>0}$ (Section~\ref{sec:harmonic_tensors}). \\
+$P_k^{(d)}(t),\; Q_k^{(d)}(t)$ & Classical normalized Gegenbauer polynomial ($P_k^{(d)}(1) = 1$) and integer multiple $Q_k^{(d)} \in \ZZ[t]$~\eqref{eq:gegenQ_rec}. \\
+$H_k(x),\; \langle A, B\rangle_F$ & Rank-$k$ symmetric traceless harmonic tensor $H_k(x) : \{1, \dots, d\}^k \to R$ and Frobenius pairing $\sum_f A_f B_f$. \\
+$E_f(C),\; E_s(C),\; E_{g_\alpha}(C)$ & Pairwise energy $\sum_{x \neq y \in C} f(\langle x, y\rangle)$ for $f_s(t) = (2 - 2t)^{-s}$ and $g_\alpha(t) = e^{-2\alpha(1-t)}$. \\
+$W(t),\; q_4(t)$ & Hermite nodal polynomial of a sharp design; for $H_4$, $q_4(t) = t^4 - \frac{3}{4}t^2 + \frac{1}{16} \in \QQ[t]$. \\
+$\Gamma_{E_8},\; \overline{\Gamma}_{E_8}$ & $240$-vertex $E_8$ contact graph ($x \sim y \iff \langle x, y\rangle = 1/2$) and quotient $\srg(120, 56, 28, 24)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 2: TRACELESS HARMONIC TENSORS AND GEGENBAUER POSITIVITY
+% ============================================================================
+\section{Traceless Harmonic Tensors and Gegenbauer Positivity over Ordered Rings}
+\label{sec:harmonic_tensors}
+
+In Schoenberg's classical theory~\cite{Schoenberg1942} (see also~\cite{DelsarteGoethalsSeidel1977,Szego1975}), positive definiteness of the normalized Gegenbauer polynomial $P_k^{(d)}(\langle x, y\rangle)$ on $\Ssp^{d-1}(\RR)$ follows from the addition theorem
+\[
+  P_k^{(d)}(\langle x, y\rangle) \;=\; \frac{1}{\dim \mathcal{H}_k(\RR^d)} \sum_{j=1}^{\dim \mathcal{H}_k(\RR^d)} Y_{k,j}(x)\, Y_{k,j}(y),
+\]
+where $\{Y_{k,j}\}$ is an orthonormal basis of degree-$k$ spherical harmonics with respect to surface measure on $\Ssp^{d-1}(\RR)$. Constructing such an orthonormal basis requires integration over the sphere and square roots, neither of which exists over a general linearly ordered commutative ring $R$.
+
+Replacing an orthonormal basis of $\mathcal{H}_k(\RR^d)$ by a canonical spanning tensor $H_k(x) \in (R^d)^{\otimes k}$ bypasses both integration and division completely. The entries of $H_k(x)$ are explicit integer polynomials in the coordinates of $x$, and their Frobenius inner product reproduces an exact positive integer multiple of $P_k^{(d)}(\langle x, y\rangle)$.
+
+\begin{definition}[Denominator-Free Gegenbauer Polynomials and Traceless Harmonic Tensors]
+\label{def:harm_tensor}
+Fix a dimension $d \ge 2$ and a commutative ring $R$. Define the integer radial contraction eigenvalues $R(d, k) \in \NN$ by
+\begin{equation}\label{eq:R_eig}
+  R(d, 0) = 0, \qquad R(d, 1) = 1, \qquad R(d, m+2) = (m+2)(d+m-1) \quad (m \ge 0).
+\end{equation}
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item The \emph{denominator-free integer-scaled Gegenbauer polynomials} $Q_k^{(d)}(t) \in \ZZ[t]$ are defined recursively by $Q_0^{(d)}(t) = 1$, $Q_1^{(d)}(t) = t$, and
+  \begin{equation}\label{eq:gegenQ_rec}
+    Q_{m+2}^{(d)}(t) \;=\; (m+2)(d+2m)\, t\, Q_{m+1}^{(d)}(t) \;-\; (m+2)(m+1) R(d, m+1)\, Q_m^{(d)}(t).
+  \end{equation}
+  Each $Q_k^{(d)}(t)$ is a strictly positive integer multiple of the classical normalized Gegenbauer polynomial $P_k^{(d)}(t)$ satisfying $P_k^{(d)}(1) = 1$.
+  \item For any vector $x \in R^d$, the rank-$k$ \emph{harmonic tensor} $H_k(x) : \{1, \dots, d\}^k \to R$ is defined recursively by $H_0(x)() = 1$, $H_1(x)_i = x_i$, and for every index tuple $f = (i_0, \dots, i_{k+1}) \in \{1, \dots, d\}^{k+2}$,
+  \begin{equation}\label{eq:harm_rec}
+    H_{k+2}(x)_f \;=\; (d + 2k)\sum_{r=0}^{k+1} x_{i_r}\, H_{k+1}(x)_{f_{\hat{r}}} \;-\; R(d, k+1) \sum_{\substack{0 \le p, q \le k+1 \\ p \neq q}} \delta_{i_p, i_q}\, H_k(x)_{f_{\hat{p}, \hat{q}}},
+  \end{equation}
+  where $f_{\hat{r}}$ deletes position $r$, $f_{\hat{p}, \hat{q}}$ deletes positions $p$ and $q$, and $\delta_{a, b} \in \{0, 1\}$ is the Kronecker delta.
+\end{enumerate}
+\end{definition}
+
+For low degrees,~\eqref{eq:gegenQ_rec} and~\eqref{eq:harm_rec} unfold immediately to
+\begin{align}
+  Q_2^{(d)}(t) &\;=\; 2d\, t^2 - 2, \qquad\qquad
+  Q_3^{(d)}(t) \;=\; 6d(d+2)\, t^3 - 18d\, t, \nonumber\\
+  H_2(x)_{a, b} &\;=\; 2d\, x_a x_b - 2\delta_{a, b}, \nonumber\\
+  H_3(x)_{a, b, c} &\;=\; 6d(d+2)\, x_a x_b x_c \;-\; 6d\bigl(\delta_{a,b} x_c + \delta_{a,c} x_b + \delta_{b,c} x_a\bigr). \label{eq:H3_explicit}
+\end{align}
+Indeed, at $k = 1$ the first sum in~\eqref{eq:harm_rec} contributes $6d(d+2) x_a x_b x_c - 2(d+2)(\delta_{b,c}x_a + \delta_{a,c}x_b + \delta_{a,b}x_c)$, while the second sum has $R(d, 2) = 2(d-1)$ and counts each unordered pair twice, contributing $-4(d-1)(\delta_{b,c}x_a + \delta_{a,c}x_b + \delta_{a,b}x_c)$, whose total Kronecker coefficient is $-2(d+2) - 4(d-1) = -6d$. Taking the trace over $a = b$ when $\langle x, x\rangle = 1$ yields
+\[
+  \sum_{a=1}^{d} H_3(x)_{a, a, c} \;=\; 6d(d+2) x_c - 6d(d x_c + x_c + x_c) \;=\; 0,
+\]
+and contracting $a$ against $x_a$ gives $6d(d+2)x_b x_c - 6d(x_b x_c + x_c x_b + \delta_{b,c}) = 6d^2 x_b x_c - 6d\delta_{b,c} = 3d\, H_2(x)_{b, c} = R(d, 3)\, H_2(x)_{b, c}$.
+
+For rank-$k$ tensors $A, B : \{1, \dots, d\}^k \to R$, denote their Frobenius pairing by $\langle A, B\rangle_F := \sum_{f \in \{1, \dots, d\}^k} A_f B_f$. In any linearly ordered commutative ring $R$, $\langle A, A\rangle_F = \sum_f A_f^2 \ge 0$, with equality if and only if $A = 0$.
+
+\begin{proposition}[Symmetry, Radial Contraction, Tracelessness, and Frobenius Pairing]
+\label{prop:harm_tensor}
+Let $d \ge 2$, let $R$ be any commutative ring, and let $x, y \in R^d$ satisfy $\langle x, x\rangle = \langle y, y\rangle = 1$. Then for every $k \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item \emph{Total symmetry:} $H_k(x)_{f \circ \sigma} = H_k(x)_f$ for every permutation $\sigma \in \Sym_k$.
+  \item \emph{Radial contraction ($k \ge 1$):} For every $(k-1)$-tuple $g \in \{1, \dots, d\}^{k-1}$,
+  \[
+    \sum_{a=1}^{d} x_a\, H_k(x)_{a, g} \;=\; R(d, k)\, H_{k-1}(x)_g.
+  \]
+  \item \emph{Tracelessness ($k \ge 2$):} For every $(k-2)$-tuple $g \in \{1, \dots, d\}^{k-2}$,
+  \[
+    \sum_{a=1}^{d} H_k(x)_{a, a, g} \;=\; 0.
+  \]
+  \item \emph{Frobenius evaluation:} Defining $\alpha_{d, k} \in \ZZ_{>0}$ recursively by $\alpha_{d, 0} = \alpha_{d, 1} = 1$ and $\alpha_{d, k+2} = (k+2)(d+2k)\,\alpha_{d, k+1}$ (so $\alpha_{d, k} = k! \prod_{j=0}^{k-2} (d + 2j)$ for all $k \ge 2$),
+  \begin{equation}\label{eq:frob_pairing}
+    \langle H_k(x), y^{\otimes k}\rangle_F \;=\; Q_k^{(d)}(\langle x, y\rangle), \qquad
+    \langle H_k(x), H_k(y)\rangle_F \;=\; \alpha_{d, k}\, Q_k^{(d)}(\langle x, y\rangle).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Properties~(1)--(3) hold by simultaneous strong induction on $k$. The base cases $k = 0, 1$ are immediate, and $k = 2$ follows from $H_2(x)_{a, b} = 2d x_a x_b - 2\delta_{a, b}$, which is symmetric, satisfies $\sum_{a=1}^d x_a H_2(x)_{a, b} = 2(d-1) x_b = R(d, 2) H_1(x)_b$, and has trace $\sum_{a=1}^d (2d x_a^2 - 2) = 0$.
+
+For the inductive step from $\{k, k+1\}$ to $k+2$ ($k \ge 1$), assume (1)--(3) hold up to rank $k+1$. Symmetry of $H_{k+2}(x)$ follows immediately from~\eqref{eq:harm_rec}, since both sums range symmetrically over all positions $r \in \{0, \dots, k+1\}$ and all ordered pairs $(p, q)$ with $p \neq q$, and the inductive tensors $H_{k+1}(x)$ and $H_k(x)$ are totally symmetric.
+
+To prove radial contraction at rank $k+2$, let $g = (j_1, \dots, j_{k+1}) \in \{1, \dots, d\}^{k+1}$ and contract index $0$ of $H_{k+2}(x)_{a, g}$ against $x_a$. Splitting~\eqref{eq:harm_rec} according to whether $r = 0$ or $r \ge 1$, and whether $0 \in \{p, q\}$ or $p, q \ge 1$, gives four contributions:
+\begin{itemize}[leftmargin=1.6em, itemsep=1.5pt]
+  \item $r = 0$: $(d+2k)\sum_{a=1}^d x_a^2\, H_{k+1}(x)_g = (d+2k)\, H_{k+1}(x)_g$;
+  \item $r \ge 1$: $(d+2k)\sum_{r=1}^{k+1} x_{j_r} \sum_{a=1}^d x_a\, H_{k+1}(x)_{a, g_{\hat{r}}} = (d+2k) R(d, k+1) \sum_{r=1}^{k+1} x_{j_r}\, H_k(x)_{g_{\hat{r}}}$;
+  \item $p = 0$ or $q = 0$: $-2 R(d, k+1) \sum_{r=1}^{k+1} x_{j_r}\, H_k(x)_{g_{\hat{r}}}$;
+  \item $p, q \ge 1$ ($p \neq q$):
+  \[
+    -R(d, k+1) \sum_{\substack{1 \le p, q \le k+1 \\ p \neq q}} \delta_{j_p, j_q} \sum_{a=1}^{d} x_a\, H_k(x)_{a, g_{\hat{p}, \hat{q}}}
+    \;=\; -R(d, k+1) R(d, k) \sum_{\substack{1 \le p, q \le k+1 \\ p \neq q}} \delta_{j_p, j_q}\, H_{k-1}(x)_{g_{\hat{p}, \hat{q}}}.
+  \]
+\end{itemize}
+Combining the middle two terms gives $(d + 2k - 2) R(d, k+1) = (d + 2(k-1)) R(d, k+1)$. By the recurrence~\eqref{eq:harm_rec} at rank $k+1$, the sum of the last three contributions is precisely $R(d, k+1)\, H_{k+1}(x)_g$. Adding the $r = 0$ term yields
+\[
+  \sum_{a=1}^{d} x_a\, H_{k+2}(x)_{a, g} \;=\; \bigl((d + 2k) + R(d, k+1)\bigr) H_{k+1}(x)_g.
+\]
+Since $R(d, k+1) = (k+1)(d+k-2)$ for $k \ge 1$, the identity $(d + 2k) + (k+1)(d + k - 2) = (k+2)(d + k - 1) = R(d, k+2)$ establishes~(2) at rank $k+2$.
+
+To prove tracelessness at rank $k+2$, let $g = (j_2, \dots, j_{k+1}) \in \{1, \dots, d\}^k$ and sum $H_{k+2}(x)_{a, a, g}$ over $a = 1, \dots, d$:
+\begin{itemize}[leftmargin=1.6em, itemsep=1.5pt]
+  \item $r \in \{0, 1\}$: $2(d+2k) \sum_{a=1}^d x_a\, H_{k+1}(x)_{a, g} = 2(d+2k) R(d, k+1)\, H_k(x)_g$ by radial contraction of $H_{k+1}$;
+  \item $r \ge 2$: $(d+2k) \sum_{r=2}^{k+1} x_{j_r} \sum_{a=1}^d H_{k+1}(x)_{a, a, g_{\hat{r}}} = 0$ by tracelessness of $H_{k+1}$ ($k+1 \ge 2$);
+  \item $(p, q) \in \{(0, 1), (1, 0)\}$: $-2 R(d, k+1) \sum_{a=1}^d \delta_{a, a}\, H_k(x)_g = -2d\, R(d, k+1)\, H_k(x)_g$;
+  \item exactly one of $p, q$ lies in $\{0, 1\}$: there are $4$ ordered ways to pair an element of $\{0, 1\}$ with a position $s \in \{2, \dots, k+1\}$, and for each such choice $\sum_{a=1}^d \delta_{a, j_s} H_k(x)_{a, g_{\hat{s}}} = H_k(x)_{j_s, g_{\hat{s}}} = H_k(x)_g$ by symmetry of $H_k$, giving $-4k\, R(d, k+1)\, H_k(x)_g$ across all $k$ positions $s$;
+  \item $p, q \ge 2$ ($p \neq q$): if $k \ge 2$, the inner sum $\sum_{a=1}^d H_k(x)_{a, a, g_{\hat{p}, \hat{q}}}$ vanishes by tracelessness of $H_k$, while for $k = 1$ this set of pairs is empty.
+\end{itemize}
+Summing the nonzero coefficients gives $\bigl(2(d+2k) - 2d - 4k\bigr) R(d, k+1)\, H_k(x)_g = 0$, proving~(3).
+
+For~(4), we first prove $\langle H_k(x), y^{\otimes k}\rangle_F = Q_k^{(d)}(\langle x, y\rangle)$ by induction on $k$. Cases $k = 0, 1$ are immediate. Pairing~\eqref{eq:harm_rec} against $y^{\otimes(k+2)}$, each of the $k+2$ terms in the first sum contributes $(d+2k)\langle x, y\rangle \langle H_{k+1}(x), y^{\otimes(k+1)}\rangle_F$, while each of the $(k+2)(k+1)$ ordered pairs $(p, q)$ in the second sum contributes $-R(d, k+1)\langle y, y\rangle \langle H_k(x), y^{\otimes k}\rangle_F = -R(d, k+1)\langle H_k(x), y^{\otimes k}\rangle_F$, matching~\eqref{eq:gegenQ_rec} identically. Finally, expanding $H_k(y)$ recursively via~\eqref{eq:harm_rec} yields
+\[
+  H_k(y) \;=\; \alpha_{d, k}\, y^{\otimes k} \;+\; (\text{linear combination of } \delta\text{-contracted tensors}),
+\]
+where each $\delta$-contracted term carries at least one Kronecker factor $\delta_{i_p, i_q}$ with $p \neq q$. Pairing any such term against the totally symmetric traceless tensor $H_k(x)$ gives zero by~(1) and~(3), leaving $\langle H_k(x), H_k(y)\rangle_F = \alpha_{d, k}\langle H_k(x), y^{\otimes k}\rangle_F = \alpha_{d, k}\, Q_k^{(d)}(\langle x, y\rangle)$.
+\end{proof}
+
+Because $Q_k^{(d)}(1) = \langle H_k(e_1), e_1^{\otimes k}\rangle_F = \alpha_{d, k}^{-1} \|H_k(e_1)\|_F^2 > 0$, the ratio $Q_k^{(d)}(t)/Q_k^{(d)}(1)$ coincides over $\QQ$ with the classical normalized Gegenbauer polynomial $P_k^{(d)}(t)$ obeying $P_k^{(d)}(1) = 1$~\cite{Szego1975}. Proposition~\ref{prop:harm_tensor} immediately implies the universal ordered-ring Delsarte inequality.
+
+\begin{theorem}[Universal Ordered-Ring Gegenbauer Positivity and Delsarte Upper Bound]
+\label{thm:delsarte_oring}
+Let $d \ge 2$, let $R$ be any linearly ordered commutative ring, and let $X \subset \Ssp^{d-1}(R)$ be any finite list of unit vectors.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item For every degree $k \ge 0$,
+  \begin{equation}\label{eq:gegenQ_psd}
+    \sum_{x \in X}\sum_{y \in X} Q_k^{(d)}(\langle x, y\rangle) \;\ge\; 0,
+  \end{equation}
+  with equality if and only if the harmonic tensor sum $\sum_{x \in X} H_k(x) \in (R^d)^{\otimes k}$ vanishes identically.
+  \item Suppose $F(t) = c_0 + \sum_{k=1}^{m} c_k Q_k^{(d)}(t)$ with $c_0 \in \ZZ_{>0}$, $c_k \in \ZZ_{\ge 0}$, $F(1) = c_0 M$ for an integer $M \ge 1$, and $F(t) \le 0$ for every $t \in R$ obeying $t + 1 \ge 0$ and $2t \le 1$. Then every finite unit-sphere kissing configuration $X \subset \Ssp^{d-1}(R)$ satisfies $|X| \le M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $S_k := \sum_{x \in X} H_k(x) \in (R^d)^{\otimes k}$. By bilinearity of the Frobenius pairing and Proposition~\ref{prop:harm_tensor}(4),
+\[
+  \alpha_{d, k} \sum_{x \in X}\sum_{y \in X} Q_k^{(d)}(\langle x, y\rangle) \;=\; \langle S_k, S_k\rangle_F \;=\; \sum_{f \in \{1, \dots, d\}^k} (S_k)_f^2 \;\ge\; 0.
+\]
+Because $R$ is linearly ordered and $\alpha_{d, k} \in \ZZ_{>0}$, cancelling $\alpha_{d, k}$ gives~\eqref{eq:gegenQ_psd}, and equality holds if and only if every squared entry $(S_k)_f^2$ vanishes, i.e., $S_k = 0$.
+
+For~(2), if $X$ is empty then $|X| = 0 \le M$. Otherwise, every distinct pair $x \neq y \in X$ satisfies $2\langle x, y\rangle \le 1$ and $2(\langle x, y\rangle + 1) = \langle x + y, x + y\rangle \ge 0$ in $R$, hence $F(\langle x, y\rangle) \le 0$. Splitting the double sum into diagonal and off-diagonal terms and applying~(1) yields
+\[
+  c_0 |X|^2 \;\le\; c_0 |X|^2 + \sum_{k=1}^{m} c_k \sum_{x, y \in X} Q_k^{(d)}(\langle x, y\rangle) \;=\; \sum_{x, y \in X} F(\langle x, y\rangle) \;\le\; |X|\, F(1) \;=\; c_0 M |X|.
+\]
+Since $c_0 |X| > 0$ in $R$, cancelling $c_0 |X|$ proves $|X| \le M$.
+\end{proof}
+
+% ============================================================================
+% SECTION 3: EXACT KISSING NUMBERS IN DIMENSIONS 1, 2, 4, 8, AND 24
+% ============================================================================
+\section{Exact Kissing Numbers in Dimensions 1, 2, 4, 8, and 24}
+\label{sec:exact_dims}
+
+We now apply Theorem~\ref{thm:delsarte_oring} to determine the exact kissing numbers over ordered rings and ordered fields in dimensions $1, 2, 4, 8$, and $24$, isolating the exact arithmetic role of $\sqrt{3}$ in dimension $2$ and eliminating $\sqrt{2}$ in dimensions $4, 8, 24$.
+
+\subsection{Dimensions 1 and 2, and the Exact Rational Value \texorpdfstring{$\tau_{\QQ}(2) = 5$}{tau\_Q(2) = 5}}
+\label{subsec:dim12}
+
+\begin{proposition}[Exact 1D and 2D Kissing Numbers and $\tau_{\QQ}(2) = 5$]
+\label{prop:dim12}
+Let $R$ be any linearly ordered commutative ring and $K$ any linearly ordered field.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item $\tau_R(1) = 2$, attained by $\{+1, -1\} \subset \Ssp^0(R)$.
+  \item $\tau_R(2) \le 6$, proved by the integer Delsarte polynomial
+  \begin{align}
+    F_2(t) &\;=\; 144(t+1)(2t+1)^2(2t-1) \nonumber\\
+           &\;=\; 432 Q_0^{(2)}(t) + 864 Q_1^{(2)}(t) + 360 Q_2^{(2)}(t) + 36 Q_3^{(2)}(t) + Q_4^{(2)}(t). \label{eq:polyF2}
+  \end{align}
+  \item Over $K$, $\tau_K(2) = 6$ if and only if there exists $s \in K$ with $s^2 = 3$.
+  \item Over the rational field $\QQ$, the exact planar kissing number is $\tau_{\QQ}(2) = 5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Every $x \in \Ssp^0(R)$ satisfies $x^2 - 1 = (x-1)(x+1) = 0$. Since a linearly ordered commutative ring has no zero divisors, $x \in \{+1, -1\}$, giving $|X| \le 2$, attained by $[1, -1]$.
+
+(2) Evaluating~\eqref{eq:gegenQ_rec} at $d = 2$ gives $Q_0^{(2)}(t) = 1$, $Q_1^{(2)}(t) = t$, $Q_2^{(2)}(t) = 4t^2 - 2$, $Q_3^{(2)}(t) = 48t^3 - 36t$, and $Q_4^{(2)}(t) = 1152t^4 - 1152t^2 + 144$. Direct expansion in $\ZZ[t]$ verifies~\eqref{eq:polyF2} identically: both sides equal $1152 t^4 + 1728 t^3 + 288 t^2 - 432 t - 144$. For any $t \in R$ with $t + 1 \ge 0$ and $2t \le 1$, the factor $(2t+1)^2 \ge 0$ forces $F_2(t) \le 0$. Moreover $F_2(1) = 144 \cdot 2 \cdot 9 \cdot 1 = 2592 = 432 \cdot 6$, so Theorem~\ref{thm:delsarte_oring}(2) yields $\tau_R(2) \le 6$.
+
+(3) If $s \in K$ satisfies $s^2 = 3$, the regular hexagon $\{(\pm 1, 0), (\pm 1/2, \pm s/2)\} \subset \Ssp^1(K)$ has off-diagonal inner products in $\{-1, -1/2, 1/2\}$, proving $\tau_K(2) = 6$. Conversely, suppose $X \subset \Ssp^1(K)$ satisfies $|X| = 6$. By tight complementary slackness (Theorem~\ref{thm:rigidity_master}(1) below, whose proof uses only~\eqref{eq:polyF2} and Theorem~\ref{thm:delsarte_oring}), every $x \in X$ has exactly two neighbors $y \in X$ satisfying $2\langle x, y\rangle = 1$. Picking any such pair $x = (x_1, x_2)$, $y = (y_1, y_2)$, Lagrange's identity in $K$ gives
+\[
+  \bigl(2(x_1 y_2 - x_2 y_1)\bigr)^2 \;=\; 4\bigl(\langle x, x\rangle\langle y, y\rangle - \langle x, y\rangle^2\bigr) \;=\; 4\Bigl(1 - \frac{1}{4}\Bigr) \;=\; 3,
+\]
+so $s := 2(x_1 y_2 - x_2 y_1) \in K$ satisfies $s^2 = 3$.
+
+(4) Because $3$ is not a square in $\QQ$, parts~(2) and~(3) imply $\tau_{\QQ}(2) \le 5$. To prove $\tau_{\QQ}(2) \ge 5$, take the five rational unit vectors constructed from the primitive Pythagorean triples $(57, 176, 185)$ and $(1431, 1040, 1769)$:
+\begin{equation}\label{eq:tauQ2_witness}
+  v_0 = (1, 0), \qquad
+  v_{1, 2} = \Bigl(\frac{57}{185},\, \pm\frac{176}{185}\Bigr), \qquad
+  v_{3, 4} = \Bigl(-\frac{1431}{1769},\, \pm\frac{1040}{1769}\Bigr).
+\end{equation}
+Their unit norms hold by $57^2 + 176^2 = 34{,}225 = 185^2$ and $1431^2 + 1040^2 = 3{,}129{,}361 = 1769^2$. All ten pairwise inner products are strictly below $1/2$:
+\begin{align*}
+  \langle v_0, v_1\rangle &= \langle v_0, v_2\rangle = \frac{57}{185} < 0.3082, &
+  \langle v_0, v_3\rangle &= \langle v_0, v_4\rangle = -\frac{1431}{1769} < -0.8089, \\
+  \langle v_1, v_2\rangle &= -\frac{27{,}727}{34{,}225} < -0.8101, &
+  \langle v_3, v_4\rangle &= \frac{966{,}161}{3{,}129{,}361} < 0.3088, \\
+  \langle v_1, v_3\rangle &= \langle v_2, v_4\rangle = \frac{101{,}473}{327{,}265} < 0.3101, &
+  \langle v_1, v_4\rangle &= \langle v_2, v_3\rangle = -\frac{264{,}607}{327{,}265} < -0.8085.
+\end{align*}
+Hence the five vectors form a kissing configuration in $\Ssp^1(\QQ)$ (Figure~\ref{fig:tauQ2_rigidity}(a)), proving $\tau_{\QQ}(2) = 5$.
+\end{proof}
+
+\subsection{Dimension 4: Musin's Degree-9 Polynomial and Nine-Block Putinar Cap Bound}
+\label{subsec:dim4}
+
+In dimension $4$, the two-point Delsarte linear programming bound stalls at $\approx 25.5585 > 24$~\cite{OdlyzkoSloane1979}, so no polynomial satisfying Theorem~\ref{thm:delsarte_oring}(2) can prove $\tau(4) \le 24$. Musin~\cite{Musin2008} overcame this barrier by relaxing nonpositivity on the antipodal cap $[-1, -3/5)$ and proving an upper bound on $\sum_{y \in Y} f_4(\langle x, y\rangle)$ for every point $x \in X$ via spherical geometry and cap-size casework ($|Y| \le 6$).
+
+To lift Musin's argument to every linearly ordered commutative ring $R$ without trigonometric functions or casework on $|Y|$, we combine a four-subinterval exact Bernstein proof of nonpositivity on $[-3/5, 1/2]$ with a count-free nine-block Putinar sum-of-squares certificate~\cite{Putinar93} on the antipodal cap. Define the scaled degree-$9$ polynomial $F_4(t) = 500 f_4(t) \in \ZZ[t]$ by
+\begin{equation}\label{eq:musin_F4}
+  F_4(t) \;=\; 26880 t^9 - 53760 t^7 + 35280 t^5 + 8192 t^4 - 4916 t^3 - 2064 t^2 - 217 t - 8 \;=\; (2t - 1) H_4(t),
+\end{equation}
+where $H_4(t) = 13440 t^8 + 6720 t^7 - 23520 t^6 - 11760 t^5 + 11760 t^4 + 9976 t^3 + 2530 t^2 + 233 t + 8$. Direct expansion in $\ZZ[t]$ against $Q_0^{(4)}, \dots, Q_9^{(4)}$ yields $F_4(1) = 9{,}387$ and
+\begin{align}
+  1{,}254{,}113{,}280\, F_4(t) &\;=\; 627{,}056{,}640{,}000\, Q_0^{(4)}(t) + 1{,}254{,}113{,}280{,}000\, Q_1^{(4)}(t) \nonumber\\
+  &\qquad + 639{,}597{,}772{,}800\, Q_2^{(4)}(t) + 30{,}342{,}574{,}080\, Q_3^{(4)}(t) \nonumber\\
+  &\qquad + 2{,}229{,}534{,}720\, Q_4^{(4)}(t) + Q_9^{(4)}(t), \label{eq:F4_gegen}
+\end{align}
+where $c_5^{(4)} = c_6^{(4)} = c_7^{(4)} = c_8^{(4)} = 0$ and $c_0^{(4)} = 500 \cdot 1{,}254{,}113{,}280$. By Theorem~\ref{thm:delsarte_oring}(1), every finite unit-sphere list $X \subset \Ssp^3(R)$ obeys
+\begin{equation}\label{eq:F4_psd_sum}
+  \sum_{x \in X}\sum_{y \in X} F_4(\langle x, y\rangle) \;\ge\; 500\, |X|^2.
+\end{equation}
+
+To prove $F_4(t) \le 0$ for every $t \in R$ with $5t + 3 \ge 0$ and $2t \le 1$, partition $[-3/5, 1/2]$ into four rational subintervals: $[-3/5, -13/40]$, $[-13/40, -3/16]$, $[-3/16, -1/20]$, and $[-1/20, 1/2]$. On each subinterval $[a, b]$, reparametrizing $t = (1-u)a + u b$ with $u = (t-a)/(b-a) \in [0, 1]$ expresses $H_4(t) = \sum_{k=0}^{8} b_k \binom{8}{k} u^k (1-u)^{8-k}$. Exact rational computation confirms that every Bernstein coefficient $b_k$ is strictly positive on all four subintervals, with exact rational minima
+\[
+  \frac{43{,}213{,}739{,}091}{20{,}480{,}000{,}000} > 2.11, \quad
+  \frac{23{,}290{,}086{,}801}{10{,}240{,}000{,}000} > 2.27, \quad
+  \frac{236{,}191{,}323}{358{,}400{,}000} > 0.659, \quad
+  \frac{60{,}192{,}111}{40{,}000{,}000} > 1.504.
+\]
+Clearing the positive integer denominators in $(t - a)^k (b - t)^{8-k}$ proves $H_4(t) \ge 0$, and hence $F_4(t) = (2t - 1) H_4(t) \le 0$, on $[-3/5, 1/2]$ over every linearly ordered commutative ring $R$.
+
+Now fix $x \in X$ and let $Y := \{y \in X : 5\langle x, y\rangle < -3\}$ be its open antipodal cap. Introduce the denominator-free affine cap coordinate $u(y) := 5(-\langle x, y\rangle) - 4 \in (-1, 1]$ (so $\langle x, y\rangle = -(4 + u(y))/5$ and $1 - u(y)^2 \ge 0$) and the pairwise separation variable $v(y_1, y_2) := 2\langle y_1, y_2\rangle \le 1$ for $y_1 \neq y_2 \in Y$. Projecting onto $x^\perp$ via $w(y) := y - \langle x, y\rangle x$ and clearing denominators yields
+\begin{align*}
+  R(u) &\;:=\; 25\|w(y)\|^2 \;=\; 9 - 8u - u^2, \\
+  P_1(u_1, u_2, v) &\;:=\; 50\langle w(y_1), w(y_2)\rangle \;=\; 25v - 2(4 + u_1)(4 + u_2), \\
+  H_{\mathrm{gram}}(u_1, u_2, v) &\;:=\; 4 R(u_1) R(u_2) - P_1(u_1, u_2, v)^2 \;\ge\; 0, \\
+  P_2(u_1, u_2, v) &\;:=\; 3 P_1(u_1, u_2, v)^2 - 4 R(u_1) R(u_2) \;=\; \frac{2500}{3}\langle H_2^{(3)}(w(y_1)), H_2^{(3)}(w(y_2))\rangle_F,
+\end{align*}
+where $H_{\mathrm{gram}} \ge 0$ is Cauchy--Schwarz for $w(y_1), w(y_2)$ in $R^4$, and $H_2^{(3)}(w)_{a, b} = 6 w_a w_b - 2\|w\|^2 \delta_{a, b}$ is the rank-$2$ traceless harmonic tensor on $x^\perp \cong R^3$.
+
+\begin{lemma}[Ordered-Ring Nine-Block Putinar Sum-of-Squares Cap Lemma]
+\label{lem:musin_cap_sos}
+Over every linearly ordered commutative ring $R$, let $D_{\mathrm{glob}} = 12{,}500{,}000{,}000$ and let the nine symmetric integer matrices $M_0, M_1, M_2$, $M_{\mathrm{Sd},0}, M_{\mathrm{Sd},1}$, $M_{\mathrm{one}}, M_{\mathrm{half}}, M_{\mathrm{gram}}, M_{x_1^2}$ have the dimensions, denominators, and multipliers listed in Table~\ref{tab:musin_9blocks}, each shown positive semidefinite over $R$ by an explicit upper-triangular integer factorization $c_j M_j = R_j^\top R_j + E_j$ with $E_j$ symmetric diagonally dominant in $\ZZ$. Define
+\begin{align*}
+  D_{\mathrm{diag}}(u) &\;:=\; 10000\mu_0 \sum_{a=0}^{3} (M_0)_{0,a+1} u^a
+  + 5000\mu_0 \sum_{a,b=0}^{3} (M_0)_{a+1,b+1} u^{a+b} \\
+  &\qquad + 200\mu_1 R(u)\!\sum_{a,b=0}^{3}(M_1)_{a,b}u^{a+b}
+  + 8\mu_2 R(u)^2\!\sum_{a,b=0}^{2}(M_2)_{a,b}u^{a+b}, \\
+  F_{\mathrm{off}}(u_1, u_2, v) &\;:=\; 5000\mu_0 \sum_{a,b=0}^{3}(M_0)_{a+1,b+1}u_1^a u_2^b
+  + 100\mu_1 P_1\!\sum_{a,b=0}^{3}(M_1)_{a,b}u_1^a u_2^b \\
+  &\qquad + \mu_2 P_2\!\sum_{a,b=0}^{2}(M_2)_{a,b}u_1^a u_2^b.
+\end{align*}
+Then the exact polynomial identities
+\begin{align}
+  10 D_{\mathrm{glob}} F_4\Bigl(-\frac{4+u}{5}\Bigr) + D_{\mathrm{diag}}(u)
+  &\;=\; -\Bigl(5000\mu_{\mathrm{Sd},0}\, q_{\mathrm{Sd},0}(u) + 5000\mu_{\mathrm{Sd},1}(1-u^2)\, q_{\mathrm{Sd},1}(u)\Bigr), \label{eq:musin_diag_id}\\
+  F_{\mathrm{off}}(u_1, u_2, v)
+  &\;=\; -\operatorname{Sym}_{u_1\leftrightarrow u_2}\Bigl(
+    2500\mu_{\mathrm{one}}\, q_{\mathrm{one}}
+    + 2500\mu_{\mathrm{half}}(1-v)\, q_{\mathrm{half}} \nonumber\\
+  &\qquad\qquad\qquad\quad
+    + \mu_{\mathrm{gram}} H_{\mathrm{gram}}\, q_{\mathrm{gram}}
+    + 2500\mu_{x_1^2}(1-u_1^2)\, q_{x_1^2}
+  \Bigr) \label{eq:musin_off_id}
+\end{align}
+hold in $\ZZ[u]$ and $\ZZ[u_1, u_2, v]$, where $q_\bullet$ denotes the quadratic form associated to $M_\bullet$ in its monomial basis, with $5000\mu_0 (M_0)_{0,0} = 10 D_{\mathrm{glob}}\cdot 3110$. Consequently, every finite kissing cap $Y \subset R^4$ obeys
+\begin{equation}\label{eq:musin_cap_3110}
+  \sum_{y \in Y} F_4(\langle x, y\rangle) \;\le\; 3110 \qquad \Bigl(\text{equivalently } \sum_{y \in Y} f_4(\langle x, y\rangle) \le \frac{311}{50} = 6.22 < 6.226\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every symmetric diagonally dominant integer matrix $E_j$ satisfies the exact sum-of-squares identity
+\[
+  z^\top E_j z \;=\; \sum_{i} \Bigl((E_j)_{ii} - \sum_{l \neq i} |(E_j)_{il}|\Bigr) z_i^2 \;+\; \sum_{i < l} |(E_j)_{il}|\,\bigl(z_i + \operatorname{sgn}((E_j)_{il}) z_l\bigr)^2 \;\ge\; 0
+\]
+over $R$, so $c_j z^\top M_j z = \|R_j z\|^2 + z^\top E_j z \ge 0$, proving positive semidefiniteness of all nine blocks over $R$. Forming the nonnegative zonal tensor sum $S_{\mathrm{cap}}(Y) \ge 0$ generated by $(M_0, M_1, M_2)$ on the harmonic embeddings $(1, \sum_{y \in Y} u(y)^a)$ ($0 \le a \le 3$), $\sum_{y \in Y} u(y)^a w(y)$ ($0 \le a \le 3$), and $\sum_{y \in Y} u(y)^a H_2^{(3)}(w(y))$ ($0 \le a \le 2$) separates into
+\[
+  0 \;\le\; S_{\mathrm{cap}}(Y) \;=\; 10 D_{\mathrm{glob}}\cdot 3110 \;+\; \sum_{y \in Y} D_{\mathrm{diag}}(u(y)) \;+\; \sum_{y_1 \neq y_2 \in Y} F_{\mathrm{off}}\bigl(u(y_1), u(y_2), v(y_1, y_2)\bigr).
+\]
+Since $1 - u(y)^2 \ge 0$, $1 - v(y_1, y_2) \ge 0$, and $H_{\mathrm{gram}} \ge 0$ on $Y$, identities~\eqref{eq:musin_diag_id}--\eqref{eq:musin_off_id} force $D_{\mathrm{diag}}(u(y)) \le -10 D_{\mathrm{glob}} F_4(\langle x, y\rangle)$ and $F_{\mathrm{off}} \le 0$. Substituting these bounds into $S_{\mathrm{cap}}(Y) \ge 0$ and cancelling $10 D_{\mathrm{glob}} > 0$ gives~\eqref{eq:musin_cap_3110}.
+
+Combining~\eqref{eq:F4_psd_sum}, $F_4(1) = 9{,}387$, nonpositivity of $F_4$ on $[-3/5, 1/2]$, and~\eqref{eq:musin_cap_3110} yields
+\[
+  500\, |X|^2 \;\le\; \sum_{x \in X}\Bigl(F_4(1) + \sum_{y \in Y(x)} F_4(\langle x, y\rangle)\Bigr) \;\le\; (9{,}387 + 3{,}110)\, |X| \;=\; 12{,}497\, |X| \;<\; 12{,}500\, |X|,
+\]
+forcing $|X| \le 24$ over every linearly ordered commutative ring $R$. Attainment $\tau_K(4) = 24$ over every linearly ordered field $K$ follows immediately from the rational $24$-cell consisting of the $8$ coordinate vectors $(\pm 1, 0, 0, 0)$ and the $16$ half-integer vectors $(\pm 1/2)^4$, whose off-diagonal inner products lie in $\{-1, -1/2, 0, 1/2\}$. (The nine explicit integer Gram matrices are verified in the accompanying Lean~4 formalization and await standalone archival release with a verifier; see Section~\ref{sec:formalization}.)
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of the nine integer Putinar sum-of-squares blocks establishing Musin's $d = 4$ antipodal cap bound $\sum_{y \in Y} F_4(\langle x, y\rangle) \le 3110$ (global denominator $D_{\mathrm{glob}} = 1.25 \times 10^{10}$).}
+\label{tab:musin_9blocks}
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcrrrL{4.2cm}L{3.3cm}@{}}
+\toprule
+\textbf{Block} & \textbf{Size} & \textbf{Block Denom.} & \textbf{Chol.\ Scale} & \textbf{Mult.\ $\mu$} & \textbf{Basis / Domain Factor} & \textbf{Role in~\eqref{eq:musin_diag_id}--\eqref{eq:musin_off_id}} \\
+\midrule
+$M_0$ & $5\times 5$ & $12{,}500{,}000{,}000$ & $50{,}000$ & $1$ & $\{1, u, u^2, u^3, u^4\}$ (apex + deg-$0$) & Degree-$0$ zonal harmonic \\
+$M_1$ & $4\times 4$ & $50{,}000$ & $20{,}000$ & $250{,}000$ & $\{1, u, u^2, u^3\}\cdot R(u)$ / $P_1$ & Degree-$1$ zonal harmonic \\
+$M_2$ & $3\times 3$ & $50{,}000$ & $10{,}000$ & $250{,}000$ & $\{1, u, u^2\}\cdot R(u)^2$ / $P_2$ & Degree-$2$ traceless harm. \\
+$M_{\mathrm{Sd},0}$ & $6\times 6$ & $156{,}250{,}000$ & $20{,}000$ & $80$ & $\{1, u, \dots, u^5\}$ (factor $1$) & $1$D diagonal SOS block \\
+$M_{\mathrm{Sd},1}$ & $5\times 5$ & $12{,}500{,}000{,}000$ & $20{,}000$ & $1$ & $\{1, u, \dots, u^4\}\cdot (1-u^2)$ & $1$D diagonal interval \\
+$M_{\mathrm{one}}$ & $20\times 20$ & $125{,}000{,}000$ & $50{,}000$ & $100$ & $20$ monomials in $(u_1, u_2, v)$ & $3$D off-diagonal SOS \\
+$M_{\mathrm{half}}$ & $9\times 9$ & $500{,}000{,}000$ & $50{,}000$ & $25$ & $9$ monomials $\cdot (1-v)$ & Separation $2\langle y_1, y_2\rangle \le 1$ \\
+$M_{\mathrm{gram}}$ & $5\times 5$ & $50{,}000$ & $20{,}000$ & $250{,}000$ & $5$ monomials $\cdot H_{\mathrm{gram}}$ & $3$D Cauchy--Schwarz cone \\
+$M_{x_1^2}$ & $10\times 10$ & $500{,}000{,}000$ & $20{,}000$ & $25$ & $10$ monomials $\cdot (1-u_1^2)$ & Cap interval $u_1 \in [-1, 1]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dimensions 8 and 24 over Ordered Fields without \texorpdfstring{$\sqrt{2}$}{sqrt(2)}}
+\label{subsec:dim8_24}
+
+In standard coordinates over $\RR$, the integer-scaled minimal shells of $E_8$ and $\Lam$ have squared norms $8$ and $32$, so unit-sphere normalization ordinarily divides by $2\sqrt{2}$ and $4\sqrt{2}$. Over an arbitrary linearly ordered field $K$ (including $K = \QQ$), square roots are avoided completely via the $2 \times 2$ orthogonal Hadamard block $B_2 = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$, which satisfies $B_2^\top B_2 = 2 I_2$. Define the three rational similarities
+\begin{equation}\label{eq:hadamard_M}
+  M_4 \;:=\; \frac{1}{2} I_4, \qquad
+  M_8 \;:=\; \frac{1}{4}\diag\bigl(B_2^{\oplus 4}\bigr), \qquad
+  M_{24} \;:=\; \frac{1}{8}\diag\bigl(B_2^{\oplus 12}\bigr),
+\end{equation}
+which obey $\langle M_4 u, M_4 v\rangle = \frac{1}{4}\langle u, v\rangle$, $\langle M_8 u, M_8 v\rangle = \frac{1}{8}\langle u, v\rangle$, and $\langle M_{24} u, M_{24} v\rangle = \frac{1}{32}\langle u, v\rangle$ identically over $K$.
+
+\begin{theorem}[Exact Kissing Numbers in Dimensions 8 and 24 over Every Ordered Field]
+\label{thm:dim8_24}
+For every linearly ordered commutative ring $R$, $\tau_R(8) \le 240$ and $\tau_R(24) \le 196{,}560$. For every linearly ordered field $K$ (including $K = \QQ$ without $\sqrt{2}$), $\tau_K(8) = 240$ and $\tau_K(24) = 196{,}560$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bounds.} In $d = 8$, the integer-scaled Odlyzko--Sloane/Levenshtein polynomial~\cite{OdlyzkoSloane1979,Levenshtein1979}
+\begin{equation}\label{eq:polyF8}
+  F_8(t) \;=\; 19{,}353{,}600\,(t+1)(2t+1)^2 t^2 (2t-1) \;=\; \sum_{k=0}^{6} c_k^{(8)} Q_k^{(8)}(t)
+\end{equation}
+has strictly positive integer Gegenbauer coefficients
+\[
+  (c_0^{(8)}, \dots, c_6^{(8)}) \;=\; (1{,}451{,}520,\; 11{,}612{,}160,\; 2{,}592{,}000,\; 224{,}640,\; 7{,}980,\; 144,\; 1),
+\]
+satisfies $F_8(t) \le 0$ on $[-1, 1/2]$, and evaluates to $F_8(1) = 1{,}451{,}520 \cdot 240$. Theorem~\ref{thm:delsarte_oring}(2) gives $\tau_R(8) \le 240$.
+
+In $d = 24$, the integer-scaled Odlyzko--Sloane/Levenshtein polynomial
+\begin{equation}\label{eq:polyF24}
+  F_{24}(t) \;=\; 55{,}293{,}227{,}458{,}560{,}000\,(t+1)(2t+1)^2(4t+1)^2 t^2 (4t-1)^2 (2t-1) \;=\; \sum_{k=0}^{10} c_k^{(24)} Q_k^{(24)}(t)
+\end{equation}
+has strictly positive integer Gegenbauer coefficients
+\begin{align*}
+  (c_0^{(24)}, \dots, c_{10}^{(24)}) \;=\; \bigl(&1{,}139{,}283{,}532{,}800{,}000,\; 27{,}342{,}804{,}787{,}200{,}000,\; 4{,}791{,}692{,}505{,}600{,}000, \\
+  &377{,}899{,}603{,}200{,}000,\; 13{,}432{,}422{,}780{,}000,\; 303{,}436{,}627{,}200,\; 3{,}801{,}407{,}400, \\
+  &33{,}825{,}600,\; 171{,}000,\; 600,\; 1\bigr),
+\end{align*}
+satisfies $F_{24}(t) \le 0$ on $[-1, 1/2]$, and evaluates to $F_{24}(1) = 1{,}139{,}283{,}532{,}800{,}000 \cdot 196{,}560$. Theorem~\ref{thm:delsarte_oring}(2) gives $\tau_R(24) \le 196{,}560$.
+
+\emph{Rational attainment in $d = 8$.} Define the scaled integer lattice
+\[
+  2E_8 \;:=\; \Bigl\{u \in \ZZ^8 : u_0 \equiv u_1 \equiv \dots \equiv u_7 \pmod 2,\;\; 4 \mid \sum_{i=0}^{7} u_i\Bigr\}.
+\]
+It is closed under subtraction, has minimum nonzero squared norm $8$ (if all $u_i$ are even, then $4 \mid \sum u_i$ forbids a single $\pm 2$ entry, forcing at least two entries of magnitude $\ge 2$ and $\|u\|^2 \ge 8$; if all $u_i$ are odd, then $\|u\|^2 \ge 8$ immediately), and contains exactly
+\begin{align*}
+  4\binom{8}{2}\;\text{vectors of shape } (\pm 2^2, 0^6) \;+\; 2^7\;\text{vectors of shape } (\pm 1^8)\;\text{(even minus count)} \\
+  \;=\; 112 + 128 \;=\; 240
+\end{align*}
+minimal vectors of squared norm $8$. For distinct minimal vectors $u \neq v \in 2E_8$, closure under subtraction gives $\|u - v\|^2 \ge 8$, whence $2\langle u, v\rangle = \|u\|^2 + \|v\|^2 - \|u - v\|^2 \le 8$. Applying $M_8$ from~\eqref{eq:hadamard_M} maps these $240$ vectors into $\Ssp^7(K)$ with $2\langle M_8 u, M_8 v\rangle = \frac{1}{4}\langle u, v\rangle \le 1$, proving $\tau_K(8) = 240$.
+
+\emph{Rational attainment in $d = 24$.} Construct the self-dual doubly-even extended binary Golay code $\mathcal{G}_{24} \subset \FF_2^{24}$~\cite{Golay49} via the systematic generator matrix $G = [I_{12} \mid B]$, where the $12 \times 12$ parity block $B$ is the non-symmetric bordered Paley right-circulant matrix: row $0$ of $B$ is $(0, 1^{11})$ (weight $11$), while rows $1, \dots, 11$ place $1$ in column $0$ followed by the $11$ cyclic shifts of the indicator of $\{0\} \cup (\FF_{11}^\times)^2 = \{0, 1, 3, 4, 5, 9\} \subset \FF_{11}$, namely $(1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0)$ (each row $1, \dots, 11$ of $B$ having weight $7$, so every row of $G$ has weight $12$ or $8$). Direct $\FF_2$-verification confirms $B^\top B = I_{12}$ (with $B^\top \neq B$, because $-1 \notin (\FF_{11}^\times)^2$). Hence $G G^\top = 0$ over $\FF_2$, proving $\mathcal{G}_{24} = \mathcal{G}_{24}^\perp$ and $4 \mid w(c)$ for every $c \in \mathcal{G}_{24}$; exhaustive enumeration of all $4{,}096$ codewords verifies minimum nonzero weight $8$ and weight enumerator $1 + 759 x^8 + 2{,}576 x^{12} + 759 x^{16} + x^{24}$.
+
+Following the standard Golay construction~\cite{ConwaySloane1999}, define the scaled integer Leech lattice $\Lam^{\ZZ} \subset \ZZ^{24}$ as all $v \in \ZZ^{24}$ having uniform coordinate parity $m \in \{0, 1\}$, coordinate sum $\sum_{i=0}^{23} v_i \equiv 4m \pmod 8$, and binary word $c(v) \in \mathcal{G}_{24}$ defined by $c(v)_i = \mathbf{1}[(v_i - m)/2 \equiv 1 \pmod 2]$. Closure under subtraction follows by checking the three parity pairs $(m_u, m_v) \in \{(0, 0), (1, 1), (1, 0)\}$: in each case, $w = u - v$ has parity $m_w = m_u \oplus m_v$, $\sum w_i \equiv 4 m_w \pmod 8$, and $c(w) = c(u) + c(v) \in \mathcal{G}_{24}$.
+
+Every nonzero $v \in \Lam^{\ZZ}$ obeys $\|v\|^2 \ge 32$ by three elementary cases:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.0em, itemsep=1.5pt]
+  \item If $m = 0$ and $c(v) = 0$, then $4 \mid v_i$ for all $i$ and $8 \mid \sum v_i$. Hence either some $|v_j| \ge 8$ ($\|v\|^2 \ge 64$) or at least two coordinates obey $|v_i| \ge 4$ ($\|v\|^2 \ge 32$).
+  \item If $m = 0$ and $c(v) \neq 0$, then $w(c(v)) \ge 8$ gives at least eight entries $v_i \equiv 2 \pmod 4$, hence $\|v\|^2 \ge 32$.
+  \item If $m = 1$, every $v_i$ is odd. If $|v_i| = 1$ for all $i$, then $v_i = 1 - 2 c(v)_i$ forces $\sum v_i = 24 - 2 w(c(v)) \equiv 0 \pmod 8$ (since $4 \mid w(c(v))$), contradicting $\sum v_i \equiv 4 \pmod 8$; thus some $|v_j| \ge 3$ and $\|v\|^2 \ge 9 + 23 = 32$.
+\end{enumerate}
+The minimal shell $\{v \in \Lam^{\ZZ} : \|v\|^2 = 32\}$ separates by $\ell_\infty$-norm into three disjoint classes:
+\begin{align*}
+  4\binom{24}{2}\;\text{of }(\pm 4^2, 0^{22}) \;+\; 759 \cdot 2^7\;\text{of }(\pm 2^8, 0^{16}) \;+\; 24 \cdot 2^{12}\;\text{of }(\mp 3^1, \pm 1^{23}) \\
+  \;=\; 1{,}104 + 97{,}152 + 98{,}304 \;=\; 196{,}560.
+\end{align*}
+For distinct minimal vectors $u \neq v$, subtraction closure gives $\|u - v\|^2 \ge 32$, hence $2\langle u, v\rangle \le 32$. Applying $M_{24}$ from~\eqref{eq:hadamard_M} maps all $196{,}560$ vectors onto $\Ssp^{23}(K)$ with $2\langle M_{24} u, M_{24} v\rangle = \frac{1}{16}\langle u, v\rangle \le 1$, proving $\tau_K(24) = 196{,}560$.
+\end{proof}
+
+% ============================================================================
+% SECTION 4: BANNAI-SLOANE RIGIDITY AND DISCRETE E8 SUBSET RECONSTRUCTION
+% ============================================================================
+\section{Bannai--Sloane Rigidity and Discrete \texorpdfstring{$E_8$}{E8} Subset Reconstruction}
+\label{sec:rigidity}
+
+We now prove the rigidity and subset-reconstruction assertions of Theorem~\ref{thm:main_kissing}(iii), separating the ordered-ring moment-inversion rigidity of maximal kissing configurations in $d \in \{2, 8, 24\}$ from the combinatorial subset-reconstruction theory of the $E_8$ contact graph.
+
+\subsection{Tight Complementary Slackness, Antipodality, and Integral Even \texorpdfstring{$\ZZ$}{Z}-Spans}
+\label{subsec:bs_rigidity}
+
+A finite unit-sphere list $X \subset \Ssp^{d-1}(R)$ is an \emph{exact spherical $t$-design over $R$} if its harmonic tensor sums vanish for every degree $1 \le k \le t$, i.e., $\sum_{x \in X} H_k(x) = 0$ for $1 \le k \le t$ (equivalently, $\sum_{x, y \in X} Q_k^{(d)}(\langle x, y\rangle) = 0$ for $1 \le k \le t$ by Theorem~\ref{thm:delsarte_oring}(1)). Over $\RR$, this coincides with the classical Delsarte--Goethals--Seidel definition~\cite{DelsarteGoethalsSeidel1977}.
+
+\begin{theorem}[Ordered-Ring Tight Complementary Slackness and Bannai--Sloane Rigidity]
+\label{thm:rigidity_master}
+Let $R$ be any linearly ordered commutative ring. If a unit-sphere kissing configuration $X \subset \Ssp^{d-1}(R)$ attains the Delsarte bound $|X| = M$ of Theorem~\ref{thm:delsarte_oring}(2) for $F(t) = c_0 + \sum_{k=1}^{m} c_k Q_k^{(d)}(t)$, then every distinct pair $x \neq y \in X$ satisfies $F(\langle x, y\rangle) = 0$, and for every $1 \le k \le m$ with $c_k > 0$, $\sum_{y \in X} H_k(y) = 0$ and $\sum_{y \in X} Q_k^{(d)}(\langle x, y\rangle) = 0$ for all $x \in \Ssp^{d-1}(R)$. In particular:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item Every $6$-point kissing configuration in $\Ssp^1(R)$ has off-diagonal spectrum $\{-1, -1/2, 1/2\}$, unique pointwise counts $(n_{-1}, n_{-1/2}, n_{1/2}) = (1, 2, 2)$, is antipodal ($-X = X$), and forms a spherical $5$-design over $R$.
+  \item Every $240$-point kissing configuration in $\Ssp^7(R)$ has off-diagonal spectrum $\{-1, -1/2, 0, 1/2\}$, unique pointwise counts $(n_{-1}, n_{-1/2}, n_0, n_{1/2}) = (1, 56, 126, 56)$, is antipodal, forms a spherical $7$-design over $R$, and generates a $\ZZ$-span obeying $2\langle u, v\rangle \in \ZZ$ and $\langle u, u\rangle \in \ZZ_{\ge 1}$ for all nonzero $u \in \ZZ X$.
+  \item Every $196{,}560$-point kissing configuration in $\Ssp^{23}(R)$ has off-diagonal inner-product spectrum $\{-1, -1/2, -1/4, 0, 1/4, 1/2\}$, unique pointwise counts $(1, 4{,}600, 47{,}104, 93{,}150, 47{,}104, 4{,}600)$, is antipodal, forms a spherical $11$-design over $R$, and generates a $\ZZ$-span obeying $4\langle u, v\rangle \in \ZZ$ and $2\langle u, u\rangle \in \ZZ_{\ge 1}$ for all nonzero $u \in \ZZ X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At $|X| = M$, both inequalities in the proof of Theorem~\ref{thm:delsarte_oring}(2) become equalities, forcing $\sum_{k=1}^{m} c_k \sum_{x, y \in X} Q_k^{(d)}(\langle x, y\rangle) = 0$ and $\sum_{x \neq y \in X} F(\langle x, y\rangle) = 0$. Because all terms have fixed signs in $R$, every off-diagonal pair $x \neq y$ obeys $F(\langle x, y\rangle) = 0$, and every degree $1 \le k \le m$ with $c_k > 0$ obeys $\sum_{x, y \in X} Q_k^{(d)}(\langle x, y\rangle) = 0$. By Theorem~\ref{thm:delsarte_oring}(1), $\sum_{y \in X} H_k(y) = 0$, and pairing this tensor identity against $x^{\otimes k}$ via Proposition~\ref{prop:harm_tensor}(4) yields $\sum_{y \in X} Q_k^{(d)}(\langle x, y\rangle) = 0$ for every $x \in \Ssp^{d-1}(R)$.
+
+For $(d, M) \in \{(2, 6), (8, 240), (24, 196{,}560)\}$, every coefficient $c_1, \dots, c_m$ of $F_2, F_8, F_{24}$ is strictly positive. Because $R$ has no zero divisors, $F_d(\langle x, y\rangle) = 0$ restricts $\mu\langle x, y\rangle$ ($\mu = 2$ for $d = 2, 8$; $\mu = 4$ for $d = 24$) to the integer root set $S_d$ of $F_d(s/\mu)$. Fix $x \in X$ and let $n_s := |\{y \in X \setminus \{x\} : \mu\langle x, y\rangle = s\}|$ for $s \in S_d$. Writing the vanishing moments $\sum_{s \in S_d} n_s Q_k^{(d)}(s/\mu) = -Q_k^{(d)}(1)$ ($k = 1, \dots, |S_d|-1$) alongside $\sum_{s \in S_d} n_s = M - 1$ gives a nonsingular integer linear system:
+\begin{itemize}[leftmargin=1.6em, itemsep=2.0pt]
+  \item \emph{Dimension $2$ ($S_2 = \{-2, -1, 1\}$, $M = 6$):} using $Q_0^{(2)}, 2Q_1^{(2)}, Q_2^{(2)}$,
+  \[
+    \begin{pmatrix} 1 & 1 & 1 \\ -2 & -1 & 1 \\ 2 & -1 & -1 \end{pmatrix}
+    \begin{pmatrix} n_{-2} \\ n_{-1} \\ n_{1} \end{pmatrix}
+    \;=\;
+    \begin{pmatrix} 5 \\ -2 \\ -2 \end{pmatrix},
+  \]
+  whose determinant is $6$ and unique solution is $(n_{-2}, n_{-1}, n_1) = (1, 2, 2)$.
+  \item \emph{Dimension $8$ ($S_8 = \{-2, -1, 0, 1\}$, $M = 240$):} using $Q_0^{(8)}, 2Q_1^{(8)}, Q_2^{(8)}, Q_3^{(8)}$,
+  \[
+    \begin{pmatrix} 1 & 1 & 1 & 1 \\ -2 & -1 & 0 & 1 \\ 14 & 2 & -2 & 2 \\ -336 & 12 & 0 & -12 \end{pmatrix}
+    \begin{pmatrix} n_{-2} \\ n_{-1} \\ n_{0} \\ n_{1} \end{pmatrix}
+    \;=\;
+    \begin{pmatrix} 239 \\ -2 \\ -14 \\ -336 \end{pmatrix},
+  \]
+  whose second and fourth rows give $n_{-2} = 1$ and $n_{-1} = n_1$, and whose remaining two rows uniquely force $(n_{-2}, n_{-1}, n_0, n_1) = (1, 56, 126, 56)$.
+  \item \emph{Dimension $24$ ($S_{24} = \{-4, -2, -1, 0, 1, 2\}$, $M = 196{,}560$):} Table~\ref{tab:bs_leech_system} records the complete $6 \times 6$ integer moment system $v_k(s) = \gamma_k Q_k^{(24)}(s/4)$ ($k = 0, \dots, 5$), whose unique solution is $(1, 4{,}600, 47{,}104, 93{,}150, 47{,}104, 4{,}600)$.
+\end{itemize}
+
+In all three dimensions, $n_{-\mu} = 1$, so for every $x \in X$ there exists $y \in X$ with $\langle x, y\rangle = -1$. Then $\langle x + y, x + y\rangle = 0$ in $R$, forcing $y = -x \in X$. Because $X$ and $-X$ are permutations of one another and $H_{2j+1}(-x) = -H_{2j+1}(x)$ (immediate by induction on~\eqref{eq:harm_rec}), every odd harmonic tensor sum $\sum_{x \in X} H_{2j+1}(x)$ vanishes identically, lifting design strength by $1$ from $4, 6, 10$ to $5, 7, 11$.
+
+Finally, write $\mu = 2h$ ($h = 1$ for $d = 8$, $h = 2$ for $d = 24$). Since $\mu\langle x, y\rangle \in \ZZ$ for all $x, y \in X$, bilinearity implies $\mu\langle u, v\rangle \in \ZZ$ for all $u, v \in \ZZ X$. For any $u = \sum_j a_j x_j \in \ZZ X$ ($a_j \in \ZZ$),
+\[
+  h\langle u, u\rangle \;=\; \sum_{j} h a_j^2 \;+\; \sum_{j < l} a_j a_l\, (\mu\langle x_j, x_l\rangle) \;\in\; \ZZ,
+\]
+strictly positive whenever $u \neq 0$, giving $h\langle u, u\rangle \in \ZZ_{\ge 1}$.
+\end{proof}
+
+\begin{remark}[Scope of First-Step Algebraic Rigidity]
+\label{rem:bs_scope}
+Theorem~\ref{thm:rigidity_master} captures the moment-inversion, antipodality, design-strength, and integral-evenness core of~\cite{BannaiSloane1981} over any linearly ordered commutative ring. Classification of $\ZZ X$ up to orthogonal isometry over $\RR$, unimodularity of the scaled lattice $\ZZ X$, and ruling out norm-$2$ roots ($2\langle u, u\rangle = 1$) in the Leech $\ZZ$-span lie outside this first-step moment-inversion argument and require the classification of even unimodular lattices in dimensions $8$ and $24$.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer moment-inversion system $v_k(s) = \gamma_k Q_k^{(24)}(s/4)$ forcing the Leech-lattice pointwise inner-product multiplicities $(1, 4{,}600, 47{,}104, 93{,}150, 47{,}104, 4{,}600)$ over every linearly ordered commutative ring $R$.}
+\label{tab:bs_leech_system}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}C{1.50cm}C{0.62cm}R{1.95cm}R{1.38cm}R{1.38cm}R{1.26cm}R{1.38cm}R{1.38cm}R{1.95cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+\textbf{Degree} & $\gamma_k$ & $s = -4$ & $s = -2$ & $s = -1$ & $s = 0$ & $s = 1$ & $s = 2$ & $s = 4$ \\
+\midrule
+$k = 0$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\
+$k = 1$ & $4$ & $-4$ & $-2$ & $-1$ & $0$ & $1$ & $2$ & $4$ \\
+$k = 2$ & $1$ & $46$ & $10$ & $1$ & $-2$ & $1$ & $10$ & $46$ \\
+$k = 3$ & $2$ & $-6{,}624$ & $-504$ & $99$ & $0$ & $-99$ & $504$ & $6{,}624$ \\
+$k = 4$ & $1$ & $331{,}200$ & $5{,}472$ & $-2{,}250$ & $1{,}728$ & $-2{,}250$ & $5{,}472$ & $331{,}200$ \\
+$k = 5$ & $1$ & $-43{,}056{,}000$ & $93{,}600$ & $-14{,}625$ & $0$ & $14{,}625$ & $-93{,}600$ & $43{,}056{,}000$ \\
+\midrule
+\rowcolor{NavyTint}
+\textbf{Count $n_s$} & -- & $\mathbf{1}$ & $\mathbf{4{,}600}$ & $\mathbf{47{,}104}$ & $\mathbf{93{,}150}$ & $\mathbf{47{,}104}$ & $\mathbf{4{,}600}$ & $\mathbf{1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small, scale=0.81, transform shape]
+  % Left panel: tau_Q(2) = 5 rational unit circle vs hexagon
+  \begin{scope}[shift={(0,0)}]
+    \node[anchor=west, font=\footnotesize\sffamily\bfseries, text=NavyDark] at (-2.35, 2.75) {(a) Exact $\tau_{\QQ}(2)=5$ on $\Ssp^1(\QQ)$ vs.\ Hexagon};
+    \draw[SlateRule, line width=0.5pt] (-2.15, 0) -- (2.15, 0);
+    \draw[SlateRule, line width=0.5pt] (0, -2.15) -- (0, 2.15);
+    \draw[NavyMid, line width=0.9pt] (0, 0) circle (1.80cm);
+
+    \foreach \ang in {0, 60, 120, 180, 240, 300} {
+      \draw[SlateText!55!white, dashed, line width=0.6pt] (\ang:1.80cm) -- ({\ang+60}:1.80cm);
+      \draw[SlateText!70!white, fill=white, line width=0.7pt] (\ang:1.80cm) circle (2.1pt);
+    }
+
+    \coordinate (p0) at (1.80, 0);
+    \coordinate (p1) at (0.5546, 1.7124);
+    \coordinate (p2) at (0.5546, -1.7124);
+    \coordinate (p3) at (-1.4561, 1.0582);
+    \coordinate (p4) at (-1.4561, -1.0582);
+
+    \draw[NavyDark, line width=1.25pt] (p0) -- (p1) -- (p3) -- (p4) -- (p2) -- cycle;
+    \foreach \pt in {p0, p1, p2, p3, p4} {
+      \fill[NavyDark] (\pt) circle (3.0pt);
+    }
+    \node[anchor=west, font=\tiny\sffamily, text=NavyDark] at (1.88, 0.22) {$v_0=(1,0)$};
+    \node[anchor=south west, font=\tiny\sffamily, text=NavyDark] at (0.60, 1.76) {$v_1=(\frac{57}{185},\frac{176}{185})$};
+    \node[anchor=north west, font=\tiny\sffamily, text=NavyDark] at (0.60, -1.76) {$v_2=(\frac{57}{185},-\frac{176}{185})$};
+    \node[anchor=south east, font=\tiny\sffamily, text=NavyDark] at (-1.48, 1.08) {$v_3=(-\frac{1431}{1769},\frac{1040}{1769})$};
+    \node[anchor=north east, font=\tiny\sffamily, text=NavyDark] at (-1.62, -1.16) {$v_4$};
+    \node[font=\tiny\sffamily, text=SlateDark, fill=white, inner sep=1.8pt, draw=NavyBorder, rounded corners=1pt] at (0.0, -2.55) {Max dot $= 101473/327265 < 0.3101 < 1/2$};
+  \end{scope}
+
+  % Right panel: E8 and Leech root/multiplicity synchronization
+  \begin{scope}[shift={(5.05,-2.35)}]
+    \node[anchor=west, font=\footnotesize\sffamily\bfseries, text=NavyDark] at (0.0, 5.10) {(b) $E_8$ ($240$) and $\Lam$ ($196{,}560$) Forced Multiplicities};
+
+    % E8 subpanel
+    \draw[SlateRule, fill=SlateTint, rounded corners=2pt] (0.0, 2.75) rectangle (10.55, 4.78);
+    \node[anchor=west, font=\scriptsize\sffamily, text=NavyDark] at (0.20, 4.52) {$E_8$ ($d=8$, $7$-design): $F_8(t) \propto (t+1)(2t+1)^2 t^2 (2t-1)$};
+    \draw[SlateText, line width=0.5pt] (0.45, 3.12) -- (10.10, 3.12);
+    \foreach \xx/\hh/\cnt/\lbl in {1.25/0.14/1/{$-1$}, 3.85/0.46/56/{$-1/2$}, 6.45/0.86/126/{$0$}, 9.05/0.46/56/{$1/2$}} {
+      \fill[NavyDark!85!white] (\xx-0.30, 3.12) rectangle (\xx+0.30, 3.12+\hh);
+      \node[anchor=south, font=\tiny\sffamily, text=NavyDark] at (\xx, 3.14+\hh) {\cnt};
+      \node[anchor=north, font=\tiny\sffamily, text=SlateText] at (\xx, 3.09) {\lbl};
+    }
+
+    % Leech subpanel
+    \draw[SlateRule, fill=NavyTint, rounded corners=2pt] (0.0, 0.15) rectangle (10.55, 2.48);
+    \node[anchor=west, font=\scriptsize\sffamily, text=NavyDark] at (0.20, 2.25) {$\Lam$ ($d=24$, $11$-design): $F_{24}(t) \propto (t+1)(2t+1)^2(4t+1)^2 t^2 (4t-1)^2(2t-1)$};
+    \draw[SlateText, line width=0.5pt] (0.45, 0.56) -- (10.10, 0.56);
+    \foreach \xx/\hh/\cnt/\lbl in {
+      1.05/0.12/1/{$-1$},
+      2.75/0.24/{4{,}600}/{$-1/2$},
+      4.45/0.58/{47{,}104}/{$-1/4$},
+      6.15/0.98/{93{,}150}/{$0$},
+      7.85/0.58/{47{,}104}/{$1/4$},
+      9.55/0.24/{4{,}600}/{$1/2$}%
+    } {
+      \fill[NavyMid!80!white] (\xx-0.28, 0.56) rectangle (\xx+0.28, 0.56+\hh);
+      \node[anchor=south, font=\tiny\sffamily, text=NavyDark] at (\xx, 0.58+\hh) {\cnt};
+      \node[anchor=north, font=\tiny\sffamily, text=SlateText] at (\xx, 0.53) {\lbl};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Ordered-field kissing geometry and Bannai--Sloane rigidity. (a)~The five-point rational configuration~\eqref{eq:tauQ2_witness} attaining $\tau_{\QQ}(2) = 5$, contrasted with the regular hexagon (dashed) requiring $\sqrt{3} \in K$. (b)~Forced pointwise inner-product multiplicities of every maximal kissing configuration in $d = 8$ and $d = 24$, aligned identically with the roots of $F_8$ and $F_{24}$.}
+\label{fig:tauQ2_rigidity}
+\end{figure}
+
+\subsection{Discrete \texorpdfstring{$E_8$}{E8} Subset Reconstruction, Contact-Degree Anchors, and \texorpdfstring{$Q_8$}{Q8} Ambiguity}
+\label{subsec:e8_recon}
+
+Bannai--Sloane uniqueness~\cite{BannaiSloane1981} characterizes the complete $240$-point $E_8$ shell, while Cohn, Jiao, Kumar, and Torquato~\cite{CohnJiaoKumarTorquato11} analyzed continuous metric rigidity of spherical codes under small perturbations. A distinct discrete inverse question asks how many clean points of an $E_8$ kissing shell are needed to reconstruct the ambient $E_8$ copy uniquely---even in the presence of adversarial corrupted points---and what contact-degree signatures distinguish a subset from a maximal proper root subsystem.
+
+Let $\Gamma_{E_8}$ denote the $240$-vertex $E_8$ contact graph, in which two unit roots $x, y \in E_8$ are adjacent if and only if $\langle x, y\rangle = 1/2$. Each vertex has degree $56$, and common-neighbor counts by inner product are $27$ for $\langle x, y\rangle = 1/2$, $12$ for $\langle x, y\rangle = 0$, $1$ for $\langle x, y\rangle = -1/2$, and $0$ for $y = -x$. Identifying antipodal pairs $\{x, -x\}$ collapses $\Gamma_{E_8}$ to the $120$-vertex projective quotient $\overline{\Gamma}_{E_8} = \Gamma_{E_8}/\{\pm 1\}$, which is the strongly regular graph $\srg(120, 56, 28, 24)$~\cite{BrouwerMaldeghem2022} with adjacency spectrum $\{56^1, 8^{35}, (-4)^{84}\}$; the full $240$-vertex graph $\Gamma_{E_8}$ has spectrum $\{56^1, 28^8, 8^{35}, (-2)^{112}, (-4)^{84}\}$. Rather than invoking real spectral diagonalization, the Hoffman-type inequality we need follows from an exact integer matrix sum-of-squares identity.
+
+\begin{theorem}[Discrete $E_8$ Subset Reconstruction, Fault Tolerance, and $Q_8$ Ambiguity Window]
+\label{thm:e8-subset-recon}
+Let $X$ be a unit-sphere $E_8$ kissing configuration ($|X| = 240$) and let $m_x(U) := |\{y \in U : \langle x, y\rangle = 1/2\}|$ denote the contact degree of $x$ inside a subset $U \subseteq X$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item \emph{Exact overlap cutoff.} Two distinct $E_8$ kissing configurations share at most $112$ roots (attained precisely on a maximal $D_8$ subsystem~\cite{BorelDeSiebenthal49}); any clean subset $U \subseteq X$ of size $n \ge 113$ determines the ambient $E_8$ root system uniquely.
+  \item \emph{Contact-degree anchor bounds.} Every subset $U \subseteq X$ of size $n \ge 113$ obeys $4\sum_{x \in U} m_x(U) \ge 96n + n(n - 112)$. Consequently, $U$ contains at least
+  \[
+    N_{\ge 25}(U) \;\ge\; \Bigl\lceil \frac{n(n - 112)}{128}\Bigr\rceil
+  \]
+  vertices of contact degree $\ge 25$ (excluding $24$-regular $D_8$), and for $n \ge 116$ at least $N_{\ge 26}(U) \ge \lceil n(n - 116)/124\rceil$ vertices of contact degree $\ge 26$. Sharpness of the threshold at $n = 114$ is witnessed by an explicit $114$-point antipodal subset with contact-degree histogram $\{24: 50,\, 25: 64\}$, where $N_{\ge 26} = 0$ while $N_{\ge 25} = 64 \ge \lceil 114 \cdot 2 / 128\rceil = 2$.
+  \item \emph{Adversarial corruption radius and $Q_8$ ambiguity window.} Any finite set $S$ containing $n$ clean roots from $X$ and $e$ corrupted points uniquely identifies the ambient $E_8$ copy whenever $n \ge 113 + e$ (sharp at $n = 112 + e$). Within the $Q_8$ kissing-code family obtained by taking $D_8$ together with opposite-parity half-integer roots, the exact maximum ambiguity threshold satisfies $44 \le e_{\max} \le 54$ ($200 \le |S_{\mathrm{amb}}|_{\max} \le 220$): an explicit $200$-point $44$-vs-$44$ zero-Hamming-$1$ tie gives $156 = 156$ at $e = 44$, paired with the exact integer Walsh--Hadamard bound $64 e^2 \le 36(128 - e)^2 \implies e \le 54$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $A \in \{0, 1\}^{240 \times 240}$ be the adjacency matrix of $\Gamma_{E_8}$, let $P \in \{0, 1\}^{240 \times 240}$ be the antipodal involution matrix ($P_{x, -x} = 1$), and let $J$ be the all-ones matrix. Define the symmetric integer matrices
+\[
+  B_{\mathrm{even}} \;:=\; 2(I + P)(A + 4I) - J, \qquad
+  B_{\mathrm{odd}} \;:=\; (I - P)(A + 2I).
+\]
+Direct integer matrix arithmetic in the $E_8$ adjacency algebra verifies $B_{\mathrm{even}}^2 = 48 B_{\mathrm{even}}$, $B_{\mathrm{odd}}^2 = 60 B_{\mathrm{odd}}$, $(I - P)^2 = 2(I - P)$, and the exact sum-of-squares identity
+\begin{equation}\label{eq:e8_hoffman_sos}
+  240\bigl(4(A + 4I) - J\bigr) \;=\; 5 B_{\mathrm{even}}^2 \;+\; 8 B_{\mathrm{odd}}^2 \;+\; 480 (I - P)^2.
+\end{equation}
+(On antipodal indicator vectors $P v = v$, both $(I - P)v$ and $B_{\mathrm{odd}} v$ vanish, reducing~\eqref{eq:e8_hoffman_sos} directly to the $\srg(120, 56, 28, 24)$ idempotent identity on $\overline{\Gamma}_{E_8}$.)
+
+For any $n$-vertex subset $U \subseteq X$ with indicator vector $v = \mathbf{1}_U$ and contact-degree sum $D = \sum_{x \in U} m_x(U) = v^\top A v$, evaluating $v^\top (\cdot) v$ on~\eqref{eq:e8_hoffman_sos} gives
+\[
+  240\bigl(4D + 16n - n^2\bigr) \;=\; 5\|B_{\mathrm{even}} v\|^2 + 8\|B_{\mathrm{odd}} v\|^2 + 480\|(I - P)v\|^2 \;\ge\; 0,
+\]
+and cancelling $240$ yields
+\begin{equation}\label{eq:e8_degree_sum}
+  4D \;\ge\; n^2 - 16n \;=\; 96n + n(n - 112).
+\end{equation}
+If every vertex $x \in U$ satisfied $m_x(U) \le 24$---in particular inside any $24$-regular $D_8$ subsystem---then $4(24n) \ge 96n + n(n - 112)$ forces $n \le 112$. By the Borel--de~Siebenthal classification of maximal closed root subsystems of $E_8$~\cite{BorelDeSiebenthal49}, $D_8$ ($112$ roots) is the largest proper root subsystem of $E_8$, and any two distinct copies of $E_8$ intersect in a closed root subsystem, proving the exact overlap cutoff $112$ and part~(i).
+
+For~(ii), every vertex in $U$ has contact degree at most $56$. Splitting the degree sum at threshold $25$ gives $D \le 24(n - N_{\ge 25}) + 56 N_{\ge 25} = 24n + 32 N_{\ge 25}$; substituting into~\eqref{eq:e8_degree_sum} yields $128 N_{\ge 25} \ge n(n - 112)$. Likewise, splitting at threshold $26$ gives $D \le 25(n - N_{\ge 26}) + 56 N_{\ge 26} = 25n + 31 N_{\ge 26}$, whence $124 N_{\ge 26} \ge n(n - 116)$ for $n \ge 116$ (and $N_{\ge 26} \ge 2$ for $n \ge 118$).
+
+For~(iii), let $S$ contain $n$ clean roots from $X$ and $e$ corrupted points. Any rival $E_8$ copy $Y \neq X$ captures at most $112$ clean points of $X$ by~(i) and at most $e$ corrupted points, so $|S \cap Y| \le 112 + e < n \le |S \cap X|$ whenever $n \ge 113 + e$; conversely, combining $D_8$ ($112$ points) with $e$ points from $X \setminus D_8$ and $e$ points from $Y \setminus D_8$ gives $|S \cap X| = |S \cap Y| = 112 + e$.
+
+In the $Q_8$ kissing-code family, fix the shared $D_8$ subsystem of $112$ integer roots $(\pm 2^2, 0^6)/\sqrt{8}$. The remaining $128$ half-integer roots of $X$ form the even-parity half $V_{\mathrm{even}} \subset \{\pm 1\}^8$ of the $8$-cube $Q_8$, while the opposite-parity copy $Y$ uses the odd-parity half $V_{\mathrm{odd}}$. Two opposite-parity half-integer vectors $x \in V_{\mathrm{even}}$ and $y \in V_{\mathrm{odd}}$ satisfy $\langle x, y\rangle = (8 - 2 d_H(x, y))/8$, which exceeds $1/2$ if and only if $d_H(x, y) = 1$ (an edge of $Q_8$). Thus $S = D_8 \cup S_X \cup S_Y$ with $S_X \subseteq V_{\mathrm{even}}$, $S_Y \subseteq V_{\mathrm{odd}}$, and $|S_X| = |S_Y| = e \le 128$ is a valid kissing configuration tying $X$ and $Y$ at $112 + e$ points if and only if $\mathbf{1}_{S_X}^\top M_{Q_8} \mathbf{1}_{S_Y} = 0$, where $M_{Q_8} \in \{0, 1\}^{128 \times 128}$ is the $8$-regular biadjacency matrix of $Q_8$.
+
+Set $u := 128\,\mathbf{1}_{S_X} - e\mathbf{1}$ and $v := 128\,\mathbf{1}_{S_Y} - e\mathbf{1}$. Both are orthogonal to $\mathbf{1}$, with $\|u\|^2 = \|v\|^2 = 128\, e(128 - e)$, and $\mathbf{1}_{S_X}^\top M_{Q_8} \mathbf{1}_{S_Y} = 0$ implies $u^\top M_{Q_8} v = -8 \cdot 128\, e^2$. In the $128$-element integer Walsh--Hadamard basis $\{\chi_a : 0 \le a \le 127\}$ on $V_{\mathrm{even}}$ (with $\chi_a(x) = (-1)^{\langle a, x\rangle}$ and $\chi_a \cdot \chi_b = 128\delta_{a, b}$), the operator $M_{Q_8}^\top M_{Q_8}$ is diagonal with eigenvalues $(8 - 2\,\mathrm{wt}(a))^2 \in \{64^1, 36^8, 16^{28}, 4^{56}, 0^{35}\}$. Because $\widehat{v}(0) = 0$, every active eigenvalue is at most $36$, giving $\|M_{Q_8} v\|^2 \le 36\|v\|^2$. Exact integer Cauchy--Schwarz $(u^\top M_{Q_8} v)^2 \le \|u\|^2 \|M_{Q_8} v\|^2$ yields
+\[
+  (8 \cdot 128\, e^2)^2 \;\le\; 36\bigl(128\, e(128 - e)\bigr)^2 \;\implies\; 64 e^2 \;\le\; 36(128 - e)^2,
+\]
+so $8e \le 6(128 - e)$, i.e., $14e \le 768$ and hence $e \le 54$. The explicit $n = 114$ antipodal histogram $\{24: 50,\, 25: 64\}$ and an explicit $44$-vs-$44$ zero-edge $Q_8$ witness attaining $|S| = 200$ and tie $156 = 156$ are verified in the accompanying Lean~4 formalization (Section~\ref{sec:formalization}).
+\end{proof}
+
+\begin{remark}[Comparison with Higher-Dimensional Barnes--Wall Lattice Recovery]
+\label{rem:bw_bridge}
+Theorem~\ref{thm:e8-subset-recon} establishes fault-tolerant discrete subset reconstruction for the $8$-dimensional $E_8$ kissing shell ($n \ge 113 + e$ clean roots, $Q_8$ ambiguity threshold $44 \le e_{\max} \le 54$). In higher dyadic dimensions $m = 2^s$, an analogous exact integer lattice-shell rigidity phenomenon is studied in~\cite{VostrakPFRZ2026} for the Barnes--Wall tower $\mathrm{BW}_m \subset \ZZ^m$ ($\det(\mathrm{BW}_m) = (m/2)^{m/4}$), where the minimal shell $\mathrm{BW}_{16}^{(8)}$ satisfies $|\operatorname{conv}(\mathrm{BW}_{16}^{(8)}) \cap \ZZ^{16}| = 160{,}385$, unlabeled sublattice recovery from difference multiplicities via Hermite normal form reconstructs $\mathrm{BW}_{32}$ even under $75\%$ independent random deletion, and binary-transversal boxes exhibit super-polynomial ambient convex-cover overhead $K^{\Omega(\log\log K)}$ relative to the proper sublattice $\mathrm{BW}_m$.
+\end{remark}
+
+% ============================================================================
+% SECTION 5: EXACT RATIONAL SHARP SPHERICAL-DESIGN ENERGY PROOFS
+% ============================================================================
+\section{Exact Rational Sharp Spherical-Design Energy Proofs}
+\label{sec:sharp_energy}
+
+We turn next to Cohn and Kumar's universal optimality theorem for sharp spherical designs~\cite{CohnKumar2007}, providing self-contained exact rational optimality proofs for all six exceptional sharp designs across squared-distance Riesz potentials ($s = 1, \dots, 12$) and Gaussian potentials ($\alpha = 1, 2, 3, 4$).
+
+\subsection{Ordered-Ring Cohn--Kumar Duality and the Six Exceptional Sharp Designs}
+\label{subsec:ck_duality}
+
+\begin{proposition}[Ordered-Field Cohn--Kumar Energy Lower Bound]
+\label{prop:ck_lp}
+Let $K$ be any linearly ordered field, let $d \ge 2$, let $f : [-1, 1) \to K$ be any function (or $f : [-1, 1) \to \RR$ when $K = \RR$), and let $H(t) = \sum_{k=0}^{m} c_k P_k^{(d)}(t) \in K[t]$ satisfy $c_k \ge 0$ for all $k \ge 1$ and $H(t) \le f(t)$ for all $t \in [-1, 1) \cap K$. Then every $N$-point configuration $C \subset \Ssp^{d-1}(K)$ satisfies
+\begin{equation}\label{eq:ck_lp_bound}
+  E_f(C) \;=\; \sum_{x \neq y \in C} f(\langle x, y\rangle) \;\ge\; N^2 c_0 - N H(1).
+\end{equation}
+Equality holds for a configuration $C^*$ if and only if $H(\langle x, y\rangle) = f(\langle x, y\rangle)$ for every distinct pair $x \neq y \in C^*$ and $c_k \sum_{x, y \in C^*} P_k^{(d)}(\langle x, y\rangle) = 0$ for every $1 \le k \le m$.
+\end{proposition}
+
+\begin{proof}
+Since $P_k^{(d)}(t) = Q_k^{(d)}(t)/Q_k^{(d)}(1)$ with $Q_k^{(d)}(1) \in \ZZ_{>0}$, Theorem~\ref{thm:delsarte_oring}(1) yields the nonnegative double sum $\sum_{x, y \in C} P_k^{(d)}(\langle x, y\rangle) \ge 0$ for every $k \ge 1$. Therefore
+\[
+  E_f(C) \;\ge\; \sum_{x \neq y \in C} H(\langle x, y\rangle) \;=\; N^2 c_0 - N H(1) + \sum_{k=1}^{m} c_k \sum_{x, y \in C} P_k^{(d)}(\langle x, y\rangle) \;\ge\; N^2 c_0 - N H(1),
+\]
+with equality precisely under the stated complementary slackness conditions.
+\end{proof}
+
+A spherical $t$-design $C^* \subset \Ssp^{d-1}$ with $m = |I(C^*)|$ distinct off-diagonal inner products is \emph{sharp}~\cite{CohnKumar2007} if $t \ge 2m - 1$ (see also~\cite{BannaiMunemasaVenkov2005} for the classification of tight designs). When $f$ is differentiable on $(-1, 1)$, matching $H \le f$ with equality on $I(C^*)$ requires tangency $H'(t) = f'(t)$ at every interior point $t \in I(C^*) \cap (-1, 1)$ and simple interpolation at $-1$ when $-1 \in I(C^*)$, yielding a Hermite nodal polynomial $W(t) \ge 0$ on $[-1, 1]$.
+
+The six exceptional sharp spherical designs (Table~\ref{tab:sharp_designs}) admit explicit algebraic constructions over $\QQ$ or $\QQ(\sqrt{5})$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=1.5pt]
+  \item \emph{$E_8$ root shell} ($d = 8$, $N = 240$): the image of the $240$ minimal vectors of $2E_8$ under $M_8$ in $\Ssp^7(\QQ)$ (Theorem~\ref{thm:dim8_24}).
+  \item \emph{Gosset $3_{21}$} ($d = 7$, $N = 56$): fix $x_0 \in E_8$ and orthogonally project its $56$ neighbors ($\langle x_0, y\rangle = 1/2$) onto $x_0^\perp$, rescaling squared norm $3/4$ to $1$ with inner products in $\{-1, -1/3, 1/3\}$ (rational Gram matrix; coordinates over $\QQ(\sqrt{3})$).
+  \item \emph{Schl\"afli $2_{21}$} ($d = 6$, $N = 27$): fix $y_0 \in 3_{21}$ and project its $27$ neighbors ($\langle y_0, z\rangle = 1/3$) onto $y_0^\perp$, rescaling squared norm $8/9$ to $1$ with inner products in $\{-1/2, 1/4\}$ (rational Gram matrix).
+  \item \emph{$600$-cell $H_4$} ($d = 4$, $N = 120$): the $8$ coordinate vectors $(\pm 1, 0, 0, 0)$, the $16$ half-integer vectors $(\pm 1/2)^4$, and the $96$ even permutations of $(\pm \varphi/2, \pm 1/2, \pm \varphi^{-1}/2, 0)$ in $\Ssp^3(\QQ(\sqrt{5}))$, where $\varphi = (1 + \sqrt{5})/2$.
+  \item \emph{Leech cap} ($d = 23$, $N = 4{,}600$): fix $x_0 \in \Lam$ and project its $4{,}600$ neighbors ($\langle x_0, y\rangle = 1/2$) onto $x_0^\perp$, rescaling inner products to $\{-1, -1/3, 0, 1/3\}$ on $\Ssp^{22}$.
+  \item \emph{Leech minimal shell $\Lam$} ($d = 24$, $N = 196{,}560$): the image of the minimal shell of $\Lam^{\ZZ}$ under $M_{24}$ in $\Ssp^{23}(\QQ)$ (Theorem~\ref{thm:dim8_24}).
+\end{enumerate}
+(Although the $600$-cell $H_4$ is an $11$-design with $m = 7$ distinct off-diagonal inner products, so $t = 11 < 2m - 1 = 13$, its Coxeter invariant degrees $\{2, 12, 20, 30\}$ force all zonal moments of degrees $1, \dots, 19$ except $k = 12$ to vanish~\cite{CohnKumar2007}.)
+
+\begin{table}[htbp]
+\centering
+\caption{The six exceptional sharp spherical designs, their exact distance distributions, design strengths, Hermite nodal polynomials $W(t)$ (nonnegative on $[-1, 1]$), and auxiliary polynomial degrees $\deg H$. Here $\varphi = (1 + \sqrt{5})/2$ and $q_4(t) = t^4 - \frac{3}{4}t^2 + \frac{1}{16} \in \QQ[t]$.}
+\label{tab:sharp_designs}
+\scriptsize
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lcclcc@{}}
+\toprule
+\textbf{Configuration} & $(d, N)$ & \textbf{Str.} & \textbf{Off-diagonal inner products (mult.)} & \textbf{Nodal polynomial $W(t)$} & $\deg H$ \\
+\midrule
+Schl\"afli $2_{21}$ & $(6, 27)$ & $4$ & $-\frac{1}{2}\,(10),\; \frac{1}{4}\,(16)$ & $(t+\frac{1}{2})^2(t-\frac{1}{4})^2$ & $3$ \\
+Gosset $3_{21}$ & $(7, 56)$ & $5$ & $-1\,(1),\; \pm\frac{1}{3}\,(27)$ & $(t+1)(t^2-\frac{1}{9})^2$ & $4$ \\
+$E_8$ root shell & $(8, 240)$ & $7$ & $-1\,(1),\; \pm\frac{1}{2}\,(56),\; 0\,(126)$ & $(t+1)t^2(t^2-\frac{1}{4})^2$ & $6$ \\
+$600$-cell $H_4$ & $(4, 120)$ & $11$ & $-1\,(1),\; \pm\frac{\varphi}{2}\,(12),\; \pm\frac{1}{2}\,(20),\; \pm\frac{\varphi^{-1}}{2}\,(12),\; 0\,(30)$ & $(t+1)t^2(t^2-\frac{1}{4})^2 q_4(t)^2$ & $17$ \\
+Leech cap & $(23, 4600)$ & $7$ & $-1\,(1),\; \pm\frac{1}{3}\,(891),\; 0\,(2816)$ & $(t+1)t^2(t^2-\frac{1}{9})^2$ & $6$ \\
+Leech $\Lam$ & $(24, 196560)$ & $11$ & $-1\,(1),\; \pm\frac{1}{2}\,(4600),\; \pm\frac{1}{4}\,(47104),\; 0\,(93150)$ & $(t+1)t^2(t^2-\frac{1}{4})^2(t^2-\frac{1}{16})^2$ & $10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Direct Rational Riesz Proofs (\texorpdfstring{$s = 1, \dots, 12$}{s = 1...12}) and \texorpdfstring{$600$}{600}-Cell Galois Descent}
+\label{subsec:riesz_72}
+
+For the squared-distance Riesz potential $f_s(t) = (2 - 2t)^{-s} = \|x - y\|^{-2s}$ ($s \in \ZZ_{\ge 1}$), Hermite interpolation of $f_s$ at the roots of $W(t)$ is equivalent to the algebraic modular inverse congruence $(2 - 2t)^s H_s(t) \equiv 1 \pmod{W(t)}$ in $\QQ[t]$, producing the exact factorization
+\begin{equation}\label{eq:riesz_factor}
+  1 - (2 - 2t)^s H_s(t) \;=\; W(t)\, Q_s(t) \;\in\; \QQ[t].
+\end{equation}
+Because $2 - 2t > 0$ and $W(t) \ge 0$ on $[-1, 1)$, proving $H_s(t) \le f_s(t)$ on $[-1, 1)$ over every linearly ordered field $K$ reduces to proving $Q_s(t) \ge 0$ on $[-1, 1]$. We call a rational proof \emph{direct} (or \emph{unshifted}) when $Q_s(t)$ already has strictly positive Bernstein coefficients on $[-1, 1]$ at its natural degree $\deg Q_s$, without auxiliary Bernstein degree elevation.
+
+For the five pure sharp designs, $H_s$ is the unique minimal-degree Hermite interpolant ($\deg H_s = \deg W - 1$). For the $600$-cell $H_4$, the Coxeter invariant degrees $\{2, 12, 20, 30\}$ force all zonal moments of degrees $1, \dots, 19$ to vanish except $k = 12$, where $\sum_{y \in H_4} P_{12}^{(4)}(\langle x, y\rangle) = 120/13$. Because the four irrational inner products $\{\pm\varphi/2, \pm\varphi^{-1}/2\}$ form one $\Gal(\QQ(\sqrt{5})/\QQ)$-orbit with minimal polynomial $q_4(t) = t^4 - \frac{3}{4}t^2 + \frac{1}{16} \in \QQ[t]$, both $W_{H_4}(t)$ and the unique degree-$14$ Hermite interpolant $H_{s, 0}$ descend automatically into $\QQ[t]$. Augmenting to degree $17$ via
+\begin{equation}\label{eq:h4_ansatz}
+  H_s(t) \;=\; H_{s, 0}(t) + W_{H_4}(t)\,(u_0 + u_1 t + u_2 t^2)
+\end{equation}
+with explicit integer pairs $(u_1, u_2) \in \ZZ^2$ (Table~\ref{tab:h4_witnesses}) and fixing $u_0 \in \QQ$ uniquely by $c_{12}(H_s) = 0$ produces exact rational degree-$17$ witnesses in $\QQ[t]$ for every $s \in \{1, \dots, 12\}$ (Figure~\ref{fig:h4_600cell_riesz}(b)).
+
+Across all $6 \times 12 = 72$ pairs $(C^*, s)$, exact rational verification confirms: (a)~$c_k(H_s) > 0$ for all $k \ge 1$ ($c_{12} = 0$ for $H_4$); (b)~exact polynomial identity~\eqref{eq:riesz_factor}; (c)~strictly positive Bernstein coefficients of $Q_s(t)$ on $[-1, 1]$ at exact degree $\deg Q_s$ with no auxiliary degree elevation; and (d)~zero sharpness gap $N^2 c_0(H_s) - N H_s(1) = E_s(C^*)$ in $\QQ$ (Table~\ref{tab:riesz_72}). At $s = 1$, $Q_1(t)$ reduces to a positive rational constant for all five rational-spectrum designs, yielding explicit closed-form identities:
+\begin{itemize}[leftmargin=1.6em, itemsep=1.8pt]
+  \item \emph{Schl\"afli $2_{21}$ ($E_1 = 378$):} $81 - (2 - 2t)(40 + 42t + 48t^2 + 32t^3) = (2t + 1)^2 (4t - 1)^2$, with scaled positive Gegenbauer coefficients $(48, 54, 8, 4)$ (Figure~\ref{fig:h4_600cell_riesz}(a)).
+  \item \emph{Gosset $3_{21}$ ($E_1 = 1{,}715$):} $19{,}712 - (2 - 2t)(9{,}779 + 9{,}702t + 11{,}088t^2 + 12{,}474t^3 + 6{,}237t^4) = 154(1 + t)(3t + 1)^2(3t - 1)^2$, with scaled positive coefficients $(11{,}660,\, 13{,}860,\, 2{,}070,\, 4{,}158,\, 189)$.
+  \item \emph{$E_8$ shell ($E_1 = 33{,}100$):} $1 - (2 - 2t)(\frac{1}{2} + \frac{1}{2}t + \frac{17}{36}t^2 + \frac{4}{9}t^3 + \frac{2}{3}t^4 + \frac{8}{9}t^5 + \frac{4}{9}t^6) = \frac{8}{9}(1 + t)(t + \frac{1}{2})^2 t^2 (t - \frac{1}{2})^2$, with scaled positive integer coefficients $(5{,}957,\, 7{,}504,\, 1{,}165,\, 1{,}088,\, 273,\, 160,\, 5)$.
+  \item \emph{Leech cap ($E_1 = 11{,}088{,}875$):} $1 - (2 - 2t)(\frac{1}{2} + \frac{1}{2}t + \frac{127}{256}t^2 + \frac{63}{128}t^3 + \frac{9}{16}t^4 + \frac{81}{128}t^5 + \frac{81}{256}t^6) = \frac{81}{128}(1 + t)t^2(t^2 - \frac{1}{9})^2$, whose seven $P_k^{(23)}$ coefficients are strictly positive (cleared integer numerators $17{,}362{,}387$, $18{,}960{,}809$, $20{,}229{,}825$, $20{,}681{,}991$, $18{,}518{,}588$, $14{,}117{,}400$, $5{,}920{,}200$ over denominator $33{,}083{,}200$).
+  \item \emph{Leech shell $\Lam$ ($E_1 = 20{,}236{,}412{,}196$):}
+  \[
+    1 - (2 - 2t) H_{\Lam, 1}(t) \;=\; \frac{2048}{2025}(1 + t)\Bigl(t + \frac{1}{2}\Bigr)^2\Bigl(t + \frac{1}{4}\Bigr)^2 t^2 \Bigl(t - \frac{1}{4}\Bigr)^2\Bigl(t - \frac{1}{2}\Bigr)^2,
+  \]
+  with all $11$ cleared Gegenbauer coefficients strictly positive ($c_0 = 17{,}958{,}091{,}338$ through $c_{10} = 13{,}104$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Selected exact rational squared-distance Riesz energies $E_s(C^*) = \sum_{x \neq y \in C^*} \|x - y\|^{-2s}$ across all six sharp designs (all $72$ proofs for $s = 1, \dots, 12$ verified in exact rational arithmetic without auxiliary Bernstein degree elevation and with zero sharpness gap).}
+\label{tab:riesz_72}
+\scriptsize
+\renewcommand{\arraystretch}{1.40}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Design} & $E_1$ & $E_2$ & $E_3$ & $E_5$ & $E_6$ & $E_{12}$ (Dec.) \\
+\midrule
+Schl\"afli $2_{21}$ & $378$ & $222$ & $138$ & $58$ & $\frac{1034}{27}$ & $3.330082$ \\
+Gosset $3_{21}$ & $1{,}715$ & $\frac{8533}{8}$ & $\frac{45983}{64}$ & $\frac{1515815}{4096}$ & $\frac{8956213}{32768}$ & $47.906341$ \\
+$E_8$ shell & $33{,}100$ & $\frac{67525}{3}$ & $\frac{637975}{36}$ & $\frac{74859775}{5184}$ & $\frac{866619325}{62208}$ & $13{,}447.408$ \\
+$600$-cell $H_4$ & $10{,}790$ & $\frac{87109}{6}$ & $\frac{2119447}{72}$ & $\frac{1865519359}{10368}$ & $\frac{1450525495669}{3110400}$ & $1.4930{\times}10^8$ \\
+Leech cap & $11{,}088{,}875$ & $\frac{48964125}{8}$ & $\frac{228128375}{64}$ & $\frac{5766413375}{4096}$ & $\frac{30908800125}{32768}$ & $133{,}022.89$ \\
+Leech $\Lam$ & $20{,}236{,}412{,}196$ & $\frac{55892253417}{5}$ & $\frac{656226031461}{100}$ & $\frac{111765662091629}{40000}$ & $\frac{44112983457463739}{21600000}$ & $9.8016{\times}10^8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit pure-integer quadratic witnesses $(u_1, u_2) \in \ZZ^2$ for the $600$-cell $H_4$ degree-$17$ Riesz proofs ($s = 1, \dots, 12$), with $u_0 \in \QQ$ uniquely fixed by $c_{12}(H_s) = 0$.}
+\label{tab:h4_witnesses}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{7.2pt}
+\begin{tabular}{@{}rrrr@{\hspace{2.6em}}rrrr@{}}
+\toprule
+$s$ & $u_1$ & $u_2$ & $\deg Q_s$ & $s$ & $u_1$ & $u_2$ & $\deg Q_s$ \\
+\midrule
+$1$ & $-11$ & $52$ & $3$ & $7$ & $-193{,}600$ & $804{,}990$ & $9$ \\
+$2$ & $-123$ & $560$ & $4$ & $8$ & $-634{,}065$ & $2{,}609{,}404$ & $10$ \\
+$3$ & $-743$ & $3{,}365$ & $5$ & $9$ & $-2{,}000{,}134$ & $8{,}166{,}793$ & $11$ \\
+$4$ & $-3{,}645$ & $16{,}010$ & $6$ & $10$ & $-6{,}136{,}487$ & $24{,}904{,}530$ & $12$ \\
+$5$ & $-15{,}103$ & $64{,}807$ & $7$ & $11$ & $-18{,}434{,}444$ & $74{,}460{,}683$ & $13$ \\
+$6$ & $-56{,}115$ & $236{,}520$ & $8$ & $12$ & $-54{,}479{,}684$ & $219{,}225{,}416$ & $14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.90, transform shape]
+  % Left panel: PGFPlots exact s=1 Hermite contact for Schlafli 2_21
+  \begin{axis}[
+    width=7.25cm, height=5.20cm,
+    at={(0,0)},
+    title={\footnotesize\sffamily\bfseries\color{NavyDark}(a) Exact $s=1$ Hermite Envelope for Schl\"afli $2_{21}$},
+    title style={yshift=-2pt},
+    xlabel={\scriptsize Inner product $t = \langle x, y\rangle$},
+    ylabel={\scriptsize Potential / Interpolant},
+    xmin=-1.02, xmax=0.72,
+    ymin=0.15, ymax=1.75,
+    grid=major,
+    grid style={SlateRule, dotted},
+    axis line style={SlateText},
+    tick label style={font=\scriptsize, color=SlateText},
+    legend pos=north west,
+    legend style={font=\tiny\sffamily, draw=NavyBorder, fill=white, fill opacity=0.92, inner sep=2pt}
+  ]
+    \addplot[NavyDark, thick, domain=-1:0.68, samples=120] {1/(2 - 2*x)};
+    \addlegendentry{$f_1(t) = (2-2t)^{-1}$}
+    \addplot[NavyMid, very thick, dashed, domain=-1:0.68, samples=120] {(32*x^3 + 48*x^2 + 42*x + 40)/81};
+    \addlegendentry{$H_{2_{21}}(t)/81$}
+    \addplot[only marks, mark=*, mark size=2.3pt, MutedRust] coordinates {(-0.5, 0.333333) (0.25, 0.666667)};
+    \addlegendentry{Double contact $\{-1/2, 1/4\}$}
+  \end{axis}
+
+  % Right panel: 600-cell H_4 Harmonic Annihilation Spectrum
+  \begin{scope}[shift={(7.55cm, 0.05cm)}]
+    \node[anchor=west, font=\footnotesize\sffamily\bfseries, text=NavyDark] at (0.0, 4.28) {(b) $600$-Cell ($H_4$) Vanishing Zonal Moments ($k=1\dots 20$)};
+    \draw[SlateRule, fill=SlateTint, rounded corners=2pt] (0.0, 0.0) rectangle (8.30, 3.98);
+    \node[anchor=west, font=\scriptsize\sffamily, text=SlateText] at (0.22, 3.66) {Coxeter $H_4$ invariant degrees: \color{NavyDark}\textbf{$2, 12, 20, 30$}};
+    \node[anchor=west, font=\scriptsize\sffamily, text=SlateText] at (0.22, 3.28) {Degree-$17$ Galois-invariant choice enforces \color{NavyMid}\textbf{$c_{12} = 0$}};
+
+    \foreach \k in {1,...,10} {
+      \pgfmathsetmacro{\xx}{0.20 + (\k - 1) * 0.79}
+      \fill[white] (\xx, 2.14) rectangle (\xx+0.71, 2.86);
+      \draw[NavyBorder, line width=0.6pt] (\xx, 2.14) rectangle (\xx+0.71, 2.86);
+      \node[font=\scriptsize\sffamily, text=NavyDark] at (\xx+0.355, 2.63) {\k};
+      \node[font=\tiny\sffamily, text=SlateText] at (\xx+0.355, 2.33) {$0$};
+    }
+    \foreach \k in {11,...,20} {
+      \pgfmathsetmacro{\xx}{0.20 + (\k - 11) * 0.79}
+      \ifnum\k=12
+        \fill[NavyTint] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+        \draw[NavyMid, line width=1.1pt] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+        \node[font=\scriptsize\sffamily\bfseries, text=NavyMid] at (\xx+0.355, 1.63) {\k};
+        \node[font=\tiny\sffamily, text=NavyMid] at (\xx+0.355, 1.32) {$c_{12}{=}0$};
+      \else
+        \ifnum\k=20
+          \fill[MutedRustTint] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+          \draw[MutedRust, line width=0.9pt] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+          \node[font=\scriptsize\sffamily\bfseries, text=MutedRust] at (\xx+0.355, 1.63) {\k};
+          \node[font=\tiny\sffamily, text=MutedRust] at (\xx+0.355, 1.32) {$\neq 0$};
+        \else
+          \ifnum\k>17
+            \fill[NavyTint!65!white] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+            \draw[NavyBorder, dashed, line width=0.55pt] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+            \node[font=\scriptsize\sffamily, text=SlateMid] at (\xx+0.355, 1.63) {\k};
+            \node[font=\tiny\sffamily, text=SlateMid] at (\xx+0.355, 1.32) {$0$};
+          \else
+            \fill[white] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+            \draw[NavyBorder, line width=0.6pt] (\xx, 1.14) rectangle (\xx+0.71, 1.86);
+            \node[font=\scriptsize\sffamily, text=NavyDark] at (\xx+0.355, 1.63) {\k};
+            \node[font=\tiny\sffamily, text=SlateText] at (\xx+0.355, 1.32) {$0$};
+          \fi
+        \fi
+      \fi
+    }
+    \node[anchor=west, font=\tiny\sffamily, text=NavyDark] at (0.22, 0.72) {White ($1\dots 11, 13\dots 17$): $\sum P_k^{(4)}=0$ \quad \color{SlateMid}Dashed ($18,19$): $0$};
+    \node[anchor=west, font=\tiny\sffamily, text=NavyMid] at (0.22, 0.34) {Bold ($k=12$): eliminated by $c_{12}=0$ \quad \color{MutedRust}Shaded ($k=20$): first nonzero $H_4$ invariant};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact Cohn--Kumar Riesz duality and $600$-cell Galois descent. (a)~The $s = 1$ Riesz potential $f_1(t) = (2 - 2t)^{-1}$ and its cubic Hermite interpolant $H_{2_{21}}(t)/81$ on $[-1, 0.68]$, with double contact at $\{-1/2, 1/4\}$ proving $E_1(2_{21}) = 378$. (b)~Zonal moment spectrum of the $600$-cell $H_4$ across degrees $1 \dots 20$: setting $c_{12} = 0$ inside the degree-$17$ Galois-invariant family yields exact linear-programming equality.}
+\label{fig:h4_600cell_riesz}
+\end{figure}
+
+\subsection{Exact Rational Gaussian Proofs (\texorpdfstring{$\alpha = 1, 2, 3, 4$}{alpha = 1, 2, 3, 4}) and Hermite--Genocchi Monotonicity}
+\label{subsec:gaussian_24}
+
+For the transcendental Gaussian potentials $g_\alpha(t) = e^{-\alpha\|x - y\|^2} = e^{-2\alpha(1 - t)}$ ($\alpha \in \{1, 2, 3, 4\}$), the exponential function and the Hermite--Genocchi divided-difference integral belong to classical real analysis on $\Ssp^{d-1}(\RR)$ (an external real-analytic setting relative to the purely ordered-ring theorems of Sections~\ref{sec:harmonic_tensors}--\ref{subsec:riesz_72}). Every numerical enclosure, coefficient sign check, square-root bound, and endpoint comparison is nonetheless carried out strictly in exact rational interval arithmetic without floating-point rounding.
+
+\begin{lemma}[Exact Rational Enclosures for $e^{-x}$ and $\sqrt{5}$]
+\label{lem:taylor_enclosure}
+For every rational $x \ge 0$ and integer $M \ge 1$ with $2M + 1 > x$, the alternating Taylor partial sums $S_N(-x) := \sum_{j=0}^{N} (-x)^j/j! \in \QQ$ obey the unconditional enclosure $S_{2M+1}(-x) < e^{-x} < S_{2M}(-x)$ by Lagrange's remainder formula, while $s := \lfloor\sqrt{5 \cdot 10^{110}}\rfloor \in \ZZ$ yields the $55$-digit exact rational bracket $\sqrt{5} \in [s/10^{55},\, (s+1)/10^{55}]$, verified by $s^2 < 5 \cdot 10^{110} < (s+1)^2$.
+\end{lemma}
+
+\begin{proposition}[Hermite--Genocchi Monotonicity Reduction for the $600$-Cell]
+\label{prop:hg_h4}
+Let $g_\alpha(t) = e^{-2\alpha(1-t)}$ ($\alpha > 0$), let $H_{\alpha, 0} \in \RR[t]$ be the unique degree-$14$ Hermite interpolant of $g_\alpha$ on the $15$ roots of $W_{H_4}(t)$ counted with multiplicity, and define $D(t) := (g_\alpha(t) - H_{\alpha, 0}(t))/W_{H_4}(t)$ on $[-1, 1]$. Then $D(t)$ is strictly increasing on $[-1, 1]$, attaining its unique minimum at $t = -1$ with value
+\[
+  D(-1) \;=\; \frac{2\alpha e^{-4\alpha} - H_{\alpha, 0}'(-1)}{W_{H_4}'(-1)}.
+\]
+Consequently, for any quadratic $U(t) = u_0 + u_1 t + u_2 t^2$ with $u_2 > 0$, the degree-$17$ polynomial $H_\alpha(t) = H_{\alpha, 0}(t) + W_{H_4}(t) U(t)$ satisfies $H_\alpha(t) \le g_\alpha(t)$ everywhere on $[-1, 1]$ whenever $\max(U(-1), U(1)) < D(-1)$.
+\end{proposition}
+
+\begin{proof}
+Let $\tau_1, \dots, \tau_{15}$ be the $15$ roots of $W_{H_4}$ counted with multiplicity. By the Hermite--Genocchi integral representation of Newton divided differences on the $15$-simplex $\Delta_{15} = \{\mathbf{s} \in \RR_{\ge 0}^{16} : \sum_{r=0}^{15} s_r = 1\}$,
+\[
+  D(t) \;=\; \int_{\Delta_{15}} g_\alpha^{(15)}\!\Bigl(s_0 t + \sum_{r=1}^{15} s_r \tau_r\Bigr)\dd\mathbf{s},
+  \qquad
+  D'(t) \;=\; \int_{\Delta_{15}} s_0\, g_\alpha^{(16)}\!\Bigl(s_0 t + \sum_{r=1}^{15} s_r \tau_r\Bigr)\dd\mathbf{s} \;>\; 0,
+\]
+since $g_\alpha^{(16)}(x) = (2\alpha)^{16} e^{-2\alpha(1-x)} > 0$. Thus $D(t)$ is strictly increasing on $[-1, 1]$ with minimum at $t = -1$, evaluated by L'H\^opital's rule at the simple root $t = -1$ of $W_{H_4}$. Since $u_2 > 0$, $U$ is convex on $[-1, 1]$, so $\max(U(-1), U(1)) < D(-1)$ implies $U(t) < D(-1) \le D(t)$ and hence $g_\alpha(t) - H_\alpha(t) = W_{H_4}(t)(D(t) - U(t)) \ge 0$ on $[-1, 1]$.
+\end{proof}
+
+Expressing the Hermite interpolant in the exact $\QQ(\sqrt{5})[t]$ Hermite basis and enclosing every exponential evaluation at Taylor order $M \ge 45$ via Lemma~\ref{lem:taylor_enclosure} yields rigorous rational intervals $[c_k^-, c_k^+] \subset \QQ$ for all Gegenbauer coefficients across all $6 \times 4 = 24$ pairs $(C^*, \alpha)$. For the five pure sharp designs, the Hermite divided-difference remainder directly gives $g_\alpha - H_{\alpha, 0} \ge 0$ on $[-1, 1]$ and exact rational interval arithmetic verifies $c_k^- > 0$ for all $k \ge 1$. For $H_4$, Table~\ref{tab:h4_gauss_margins} lists explicit rational convex-quadratic witnesses $(u_1, u_2) \in \QQ \times \QQ_{>0}$ proving $c_{12}(H_\alpha) = 0$, $c_k^- > 0$ ($k \neq 12$), and $\max(U^+(-1), U^+(1)) < D^-(-1)$ across $\alpha \in \{1, 2, 3, 4\}$, while Table~\ref{tab:gaussian_24} summarizes all $24$ exact rational Gaussian optimality proofs.
+
+\begin{table}[htbp]
+\centering
+\caption{All $24$ exact rational transcendental Gaussian optimality proofs ($g_\alpha(t) = e^{-\alpha\|x - y\|^2}$, $\alpha \in \{1, 2, 3, 4\}$) across all six sharp designs. Each cell lists the proved rational lower bound $\min_k c_k^-$ ($k \ge 1$, $k \neq 12$ for $H_4$) followed by the minimal energy $E_{g_\alpha}(C^*)$.}
+\label{tab:gaussian_24}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+\textbf{Design} & $\deg H$ & $\alpha = 1$ ($\min c_k^-$, $E_{g_1}$) & $\alpha = 2$ ($\min c_k^-$, $E_{g_2}$) & $\alpha = 3$ ($\min c_k^-$, $E_{g_3}$) & $\alpha = 4$ ($\min c_k^-$, $E_{g_4}$) \\
+\midrule
+Schl\"afli $2_{21}$ & $3$ & $9.28{\times}10^{-2}$, $109.835$ & $9.21{\times}10^{-2}$, $22.1773$ & $4.23{\times}10^{-2}$, $4.83241$ & $1.32{\times}10^{-2}$, $1.07248$ \\
+Gosset $3_{21}$ & $4$ & $3.17{\times}10^{-2}$, $504.644$ & $5.78{\times}10^{-2}$, $112.378$ & $3.78{\times}10^{-2}$, $28.2008$ & $1.71{\times}10^{-2}$, $7.33511$ \\
+$E_8$ shell & $6$ & $2.48{\times}10^{-3}$, $9710.37$ & $1.95{\times}10^{-2}$, $2406.17$ & $3.08{\times}10^{-2}$, $745.756$ & $2.66{\times}10^{-2}$, $256.389$ \\
+$600$-cell $H_4$ & $17$ & $4.30{\times}10^{-9}$, $2979.88$ & $1.41{\times}10^{-6}$, $1167.01$ & $2.13{\times}10^{-5}$, $609.921$ & $7.93{\times}10^{-5}$, $363.423$ \\
+Leech cap & $6$ & $5.34{\times}10^{-3}$, $3.118{\times}10^6$ & $3.94{\times}10^{-2}$, $5.418{\times}10^5$ & $2.96{\times}10^{-2}$, $1.086{\times}10^5$ & $8.70{\times}10^{-3}$, $24228.8$ \\
+Leech $\Lam$ & $10$ & $7.70{\times}10^{-6}$, $5.681{\times}10^9$ & $9.78{\times}10^{-4}$, $9.833{\times}10^8$ & $7.41{\times}10^{-3}$, $1.985{\times}10^8$ & $8.74{\times}10^{-3}$, $4.608{\times}10^7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational convex-quadratic witnesses $(u_1, u_2)$ and proved Hermite--Genocchi endpoint inequalities $\max(U^+(-1), U^+(1)) < D^-(-1)$ for the $600$-cell $H_4$ under Gaussian potentials $g_\alpha(t) = e^{-2\alpha(1-t)}$.}
+\label{tab:h4_gauss_margins}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$\alpha$ & $u_1 \in \QQ$ & $u_2 \in \QQ_{>0}$ & $\max(U^+(-1), U^+(1))$ & $D^-(-1)$ \\
+\midrule
+$1$ & $-2983 / 902796967$ & $12653 / 403226974$ & $0.00000000275534$ & $0.00000000275537$ \\
+$2$ & $-234659 / 188737037$ & $10045226 / 974202285$ & $0.00001076901193$ & $0.00001080601057$ \\
+$3$ & $-21418597 / 983341924$ & $65948249 / 414256061$ & $0.00059044941002$ & $0.00061612197214$ \\
+$4$ & $-16062283 / 141453012$ & $398302798 / 536711385$ & $0.00551377208558$ & $0.00652334067033$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 6: LOWER-BOUND STRUCTURAL OBSTRUCTIONS IN DIMENSIONS 9 THROUGH 23
+% ============================================================================
+\section{Lower-Bound Structural Obstructions in Dimensions 9 through 23}
+\label{sec:obstructions}
+
+\subsection{The Kissing Number Landscape Across Dimensions 1 through 24}
+\label{subsec:frontier_24}
+
+To situate the exact ordered-ring dimensions and sharp-design proofs within the broader kissing number problem, Table~\ref{tab:frontier_24} summarizes the standing December~2026 lower and upper bounds across $1 \le d \le 24$, incorporating the lower bounds of Ganzhinov~\cite{Ganzhinov2022}, Cohn and Li~\cite{CohnLi2024}, Bianchi, Kwon, Pappu, and Zou~\cite{Bianchi2026}, Takhanov, Assylbekov, and Yun~\cite{Takhanov2026}, Kravatskiy~\cite{Kravatskiy2026}, and Li~\cite{Li2026}, together with the upper bounds of Machado and de~Oliveira~Filho~\cite{MachadoOliveira2018}, Leijenhorst and de~Laat~\cite{LeijenhorstDeLaat2024}, Tomar~\cite{Tomar2026}, Nyam-Osor~\cite{NyamOsor2026}, and Hashimoto~\cite{Hashimoto2026}. A systematic lower-bound investigation across dimensions $9, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23$---combining compiled integer local search, orbit maximum-weight independent set MILPs, exact $\Lam$ slice enumerations, and algebraic weight-reshaping families---did not surpass any standing record; recording the resulting obstructions clarifies where existing constructions encounter genuine combinatorial barriers.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimension-by-dimension kissing number summary ($1 \le d \le 24$) as of December~2026, contrasting standing literature bounds with the ordered-ring theorems, sharp-design proofs, and lower-bound structural obstructions proved in this paper. Shaded rows mark the six known exact dimensions. $^*$At $d = 12$, the classical Leech--Sloane lower bound is $840$; $841$ is reported in~\cite{Takhanov2026} (unconfirmed).}
+\label{tab:frontier_24}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}R{0.42cm}R{1.08cm}R{1.15cm}R{1.48cm}L{3.90cm}L{6.15cm}@{}}
+\toprule
+\rowcolor{NavyTint}
+$d$ & \textbf{Dec 2026 LB} & \textbf{Dec 2026 UB} & \textbf{L\&dL $d=20$} & \textbf{Standing Literature Status} & \textbf{Results and Obstructions in This Paper} \\
+\midrule
+\rowcolor{SlateTint}
+$1$ & $2$ & $2$ & Exact & Elementary & Exact $\tau_R(1) = 2$ (every ordered ring $R$) \\
+\rowcolor{SlateTint}
+$2$ & $6$ & $6$ & Exact & Regular hexagon & $\tau_K(2) = 6 \Leftrightarrow \sqrt{3} \in K$, $\tau_{\QQ}(2) = 5$, $(1, 2, 2)$ $5$-design \\
+\rowcolor{SlateTint}
+$3$ & $12$ & $12$ & $12.3540$ & Sch\"utte--v.d.\ Waerden~\cite{SchutteVanDerWaerden1953} & Classical exact benchmark \\
+\rowcolor{SlateTint}
+$4$ & $24$ & $24$ & $24.0472$ & Musin~\cite{Musin2008} & Exact $\tau_K(4) = 24$ ($9$-block SOS) + $H_4$ Riesz/Gaussian \\
+$5$ & $40$ & $43$ & $44.9703$ & Korkine--Zolotarev / Tomar~\cite{Tomar2026} & Open gap $[40, 43]$ \\
+$6$ & $72$ & $76$ & $78.1436$ & Korkine--Zolotarev / Tomar~\cite{Tomar2026} & Schl\"afli $2_{21}$ ($N = 27$) exact Riesz/Gaussian proofs \\
+$7$ & $126$ & $132$ & $134.1071$ & Korkine--Zolotarev / Tomar~\cite{Tomar2026} & Gosset $3_{21}$ ($N = 56$) exact Riesz/Gaussian proofs \\
+\rowcolor{SlateTint}
+$8$ & $240$ & $240$ & Exact & Odlyzko--Sloane / Levenshtein~\cite{OdlyzkoSloane1979,Levenshtein1979} & Exact $\tau_K(8) = 240$ ($M_8$) + $7$-design + $E_8$ recon.\ \& energy \\
+$9$ & $306$ & $363$ & $363.3457$ & Leech--Sloane / MO~\cite{MachadoOliveira2018} & Orbit-MWIS recovery of $P_{9a}$ ($306$, $m_{\min} = 1/\sqrt{3}$) \\
+$10$ & $510$ & $552$ & $553.0553$ & Ganzhinov~\cite{Ganzhinov2022} / Nyam-Osor~\cite{NyamOsor2026} & Open gap $[510, 552]$ \\
+$11$ & $604$ & $867$ & $868.0107$ & Bianchi et al.~\cite{Bianchi2026} / Nyam-Osor~\cite{NyamOsor2026} & Open gap $[604, 867]$ \\
+$12$ & $840^*$ & $1{,}355$ & $1355.2976$ & Leech--Sloane ($841$~\cite{Takhanov2026}) / L\&dL & Coxeter--Todd $K_{12}$ ($756$) deep-hole radius $m_{\min} = \sqrt{3/8}$ \\
+$13$ & $1{,}154$ & $2{,}063$ & $2064.0029$ & Zinoviev--Ericson / Hashimoto~\cite{Hashimoto2026} & Orbit-MWIS search ($C_{13}:C_6, D_{13}$; max $858$) \\
+$14$ & $1{,}932$ & $3{,}173$ & $3174.1890$ & Ganzhinov~\cite{Ganzhinov2022} / Hashimoto~\cite{Hashimoto2026} & Pure-integer $\ZZ^{14}$ realization of $1{,}932$ ($\|v\|^2 = 8$) \\
+$15$ & $2{,}564$ & $4{,}853$ & $4853.7561$ & Leech--Sloane / L\&dL & Deep-hole obstruction $m_{\min} = \sqrt{2/7}$ on $G_{14}$ and $P_{15a}$ \\
+$16$ & $4{,}320$ & $7{,}319$ & $7320.1068$ & Barnes--Wall / Nyam-Osor~\cite{NyamOsor2026} & Odd/even $\mathrm{BW}_{16}$ shell checks \\
+$17$ & $5{,}730$ & $10{,}974$ & $10978.622$ & Cohn--Li~\cite{CohnLi2024} / Hashimoto~\cite{Hashimoto2026} & Mixed norm-$6$ obstruction over odd $\mathrm{BW}_{16}$ \\
+$18$ & $8{,}358$ & $16{,}406$ & $16406.358$ & Kravatskiy~\cite{Kravatskiy2026} / L\&dL & Plotkin cap $\le 512$ on Type-$2$ mixed norm-$6$ tiers \\
+$19$ & $12{,}460$ & $24{,}417$ & $24417.472$ & K.~Li~\cite{Li2026} / L\&dL & Checked $512$ zero-tail heads against target \\
+$20$ & $19{,}448$ & $36{,}195$ & $36195.348$ & Cohn--Li~\cite{CohnLi2024} / L\&dL & Reshaping barrier ($\cos \ge 0.51105$) \& hyperplane cuts \\
+$21$ & $31{,}560$ & $53{,}524$ & $53524.085$ & K.~Li~\cite{Li2026} / L\&dL & IDS reduction + hyperoval ($3{,}373$) / Fano ($3{,}072$) barriers \\
+$22$ & $49{,}896$ & $80{,}810$ & $80810.158$ & Leech~\cite{ConwaySloane1999} / L\&dL & $27$-slice $\Lam$ search + deep hole $3/\sqrt{33}$ \\
+$23$ & $93{,}150$ & $122{,}351$ & $122351.67$ & Leech~\cite{ConwaySloane1999} / L\&dL & Leech cap ($4{,}600$) energy proofs + deep hole $2/\sqrt{15}$ \\
+\rowcolor{SlateTint}
+$24$ & $196{,}560$ & $196{,}560$ & Exact & Odlyzko--Sloane / Levenshtein~\cite{OdlyzkoSloane1979,Levenshtein1979} & Exact $\tau_K(24) = 196{,}560$ ($M_{24}$) + $11$-design + $\Lam$ energy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dimension 21: Cayley Dominating-Set Reduction and Code-Weight Obstructions}
+\label{subsec:d21_obstructions}
+
+Kevin~Li~\cite{Li2026} raised the $21$-dimensional kissing lower bound to $31{,}560 = 27{,}720 + 3{,}840$ by adjoining $3{,}840$ reshaped vectors (carrying entries $\pm 2$ on a $5$-point line $L \in \mathcal{L}$ of $PG(2, 4)$ and $\pm 3$ outside $L$) to Cohn and Li's $27{,}720$-point odd-sign $\Lambda_{21}$ base~\cite{CohnLi2024}. The sign patterns of the reshaped tier partition into four isomorphic $1{,}024$-vertex connected components modeled on the Cayley graph $\Gamma = \mathrm{Cay}(C_0, \mathcal{L})$, where $C_0 = \langle \mathcal{L}\rangle \cong \FF_2^{10}$ is the binary linear code spanned by the $21$ weight-$5$ line indicator vectors of $PG(2, 4)$. Li's construction selects $960$ vertices from each component ($4 \times 960 = 3{,}840$), leaving open whether each component can exceed $960$ vertices up to the packing bound $\lfloor 1024 \cdot 21/22\rfloor = 977$.
+
+Direct algebraic computation establishes the complete invariants of $\Gamma = \mathrm{Cay}(C_0, \mathcal{L})$: it is $21$-regular on $1{,}024$ vertices, bipartite, triangle- and $C_4$-free (girth $6$), with exact adjacency spectrum $\{\pm 21^1,\, \pm 11^{21},\, \pm 5^{210},\, \pm 3^{280}\}$, distance distribution $(1, 21, 210, 490, 301, 1)$ from $0$, and unique antipode $\mathbf{1}_{21}$ at distance $5$.
+
+\begin{proposition}[Independent Dominating Set Reduction and Non-Line Weight Obstructions in $d = 21$]
+\label{prop:d21_obstruction}
+Let $W_0 \subseteq C_0$ be a valid vertex subset for the line-weighted $D_{21}$ construction and set $S := C_0 \setminus W_0$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.0pt]
+  \item \emph{Independent dominating set (IDS) reduction.} If $S$ is an independent dominating set of $\Gamma = \mathrm{Cay}(C_0, \mathcal{L})$, then assigning to each $w \in W_0$ any neighbor $s(w) \in S$ via the line $L(w) = w + s(w) \in \mathcal{L}$ automatically satisfies the non-collision line rule; hence any IDS with $|S| < 64$ improves $\tau(21)$ by $4(64 - |S|)$.
+  \item \emph{Hyperoval obstruction.} Replacing $5$-point lines by $6$-point hyperovals of $PG(2, 4)$ ($s = 6$, entries $\pm 3$ on the hyperoval and $\pm 4$ outside, squared norm $6 \cdot 9 + 15 \cdot 16 = 294$) satisfies all base compatibility inequalities ($4 \cdot 24^2 = 2{,}304 \le 2{,}352 = 8 \cdot 294$), yet because every hyperoval admits only $6$ exterior lines, double-counting line-edges inside $W$ across all four components ($4{,}096$ vertices) forces $|W| \le \lfloor 21 \cdot 4{,}096 / 25.5\rfloor = 3{,}373 < 3{,}840$.
+  \item \emph{Fano-subplane obstruction.} Replacing lines by $7$-point Fano subplanes ($s = 7$, entries $\pm 4$ on the subplane and $\pm 5$ outside, squared norm $7 \cdot 16 + 14 \cdot 25 = 462$) allows compatibility on a line $P$ only when both subplanes are tangent to $P$ ($14$ of $21$ lines), forbidding all $7$ secant lines inside $W$ and capping $|W| \le 4{,}096 \cdot 21 / 28 = 3{,}072 < 3{,}840$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), if two adjacent vertices $w, w + P \in W_0$ ($P \in \mathcal{L}$) shared the assigned line $L(w) = L(w + P) = Q \in \mathcal{L}$, then $s_1 := w + Q \in S$ and $s_2 := w + P + Q \in S$ would satisfy $s_1 + s_2 = P \in \mathcal{L}$, contradicting the independence of $S$. Since each of the four isomorphic components contributes $|W_0| = 1{,}024 - |S|$ against Li's $960 = 1{,}024 - 64$, any IDS with $|S| < 64$ improves $\tau(21)$ by $4(64 - |S|)$.
+
+For~(2), let $H, H' \subset PG(2, 4)$ be two hyperovals ($|H| = |H'| = 6$, meeting every line in $0$ or $2$ points) assigned to adjacent sign vertices $w$ and $w + P$ ($P \in \mathcal{L}$). Pairwise compatibility on $(w, w + P)$ holds if and only if $|H \cap P| = 0$ or $|H' \cap P| = 0$. Every hyperoval has $\binom{6}{2} = 15$ secants and hence $21 - 15 = 6$ exterior lines. Orienting each edge of $\Gamma[W]$ toward an endpoint whose hyperoval is exterior to the edge's line gives out-degree at most $6$, so $e(\Gamma[W]) \le 6|W|$. Conversely, $21$-regularity of the $4{,}096$-vertex union gives $2 e(\Gamma[W]) = 21|W| - e(W, V \setminus W) \ge 21|W| - 21(4{,}096 - |W|)$, whence $\frac{51}{2}|W| \le 21 \cdot 4{,}096 = 86{,}016$ and $|W| \le \lfloor 172{,}032 / 51\rfloor = 3{,}373$.
+
+For~(3), every $7$-point Fano subplane $F \subset PG(2, 4)$ meets $7$ lines in $3$ points (secants) and $14$ lines in $1$ point (tangents). Forbidding all $7$ secant lines inside $W$ forces at least $7|W|$ boundary edges against at most $21(4{,}096 - |W|)$ edges incident to $V \setminus W$, giving $28|W| \le 21 \cdot 4{,}096$ and hence $|W| \le 3{,}072$.
+\end{proof}
+
+As an empirical complement to Proposition~\ref{prop:d21_obstruction}, floating-point MILP searches across $31$ subgroups of $P\Gamma L(3, 4) \times C_2$ (including non-linear dominating sets under $A_5$, $C_{15}$, $C_5 \times C_2$, $S_3 \times C_2$, and $C_4 \times C_2$) and $80$ unfolded large-neighborhood subproblems ($r \in \{12, 16, 20, 24\}$ removed vertices) returned a dominating-set floor of $|S| = 64$ on every subgroup reaching $\le 64$, while dynamic-weighting local search targeting $k = 63$ stalled at $6$ uncovered vertices out of $1{,}024$. Together with Proposition~\ref{prop:d21_obstruction}(2)--(3), this points to $5$-point projective lines as the optimal two-level code reshaping observed in $D_{21}$.
+
+\subsection{Quantitative Barriers Across Dimensions \texorpdfstring{$9, 12, 13, 14, 15, 17, 18, 20, 22, 23$}{9, 12, 13, 14, 15, 17, 18, 20, 22, 23}}
+\label{subsec:other_barriers}
+
+Five further groups of dimensions exhibit concrete algebraic and combinatorial barriers:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.0em, itemsep=2.2pt]
+  \item \emph{Dimension $20$ ($19{,}448$):} In Cohn and Li's $B_{20}$ ($17{,}400$) $+$ $E_{20}$ ($4{,}096$) architecture~\cite{CohnLi2024}, the five disjoint weight-$4$ tetrads sit at uniform cosine $12/20 = 0.600$ with only $5.1\%$ octad slack ($6/\sqrt{40} \approx 0.9487$). Exact two-value scans over tetrads, weight-$5/6$ words, and octads stall at minimum feasible pairwise cosine $0.52168 > 1/2$ (analytically attained at $a = (16 - 3\sqrt{2})/17$, $b = (2 + 6\sqrt{2})/17$), and unconstrained $40$-variable optimization never drops below $0.51105$. Non-coordinate hyperplane cuts of $B_{21}$ ($27{,}720$) yield at most $15{,}540$ (line normal), $14{,}130$ (weight-$6$ normal), $12{,}462$ (root normal), and $12{,}246$ (odd octad normal), all trailing the coordinate cut $17{,}400$ by at least $1{,}860$ vectors.
+  \item \emph{Dimensions $17$ ($5{,}730$) and $18$ ($8{,}358$):} Testing mixed norm-$6$ tiers over odd $\mathrm{BW}_{16}$ ($4{,}320$), the binary Plotkin bound on distance-$8$ codes of length $15$ caps pure Type-$2$ dual vectors $(\pm 3/2, (\pm 1/2)^{15})$ at $16 \times 32 = 512$. Against a fixed Type-$1$ bent-coset tier $B_0$ ($512$ vectors), each Type-$2$ vector conflicts with $16$ vectors of $B_0$ if $\langle c, B_0\rangle = 1$ and $30$ if $\langle c, B_0\rangle = 0$; every $\mathrm{RM}(1, 4)$ coset of $32$ Type-$2$ words hits all $512$ vectors of $B_0$, every codimension-$1$ hyperplane ($512$ words) hits at least $416$ vectors of $B_0$, and no mixed subset exceeds $512$.
+  \item \emph{Dimensions $14$ ($1{,}932$) and $15$ ($2{,}564$):} Scaling Ganzhinov's $\CC^7$ $U(3, 3)$ configuration~\cite{Ganzhinov2022} by $2\sqrt{2}$ yields a pure-integer realization of $1{,}932 = 1{,}512 + 252 + 168$ vectors in $\ZZ^{14}$ of uniform squared norm $8$. Deep-hole analysis of $G_{14}$ identifies exact algebraic holes $(\pm 1)^7/\sqrt{7}$ at covering cosine $m_{\min} = \sqrt{2/7} \approx 0.534522$, producing an exact $15$-dimensional lift to $2{,}190 = 1{,}932 + 256 + 2$ vectors in $\ZZ[\sqrt{2}]^{15}$ (below Leech--Sloane's $P_{15a}$ at $2{,}564$, whose deepest hole likewise satisfies $m_{\min} = \sqrt{2/7} > 1/2$).
+  \item \emph{Dimensions $22$ ($49{,}896$) and $23$ ($93{,}150$):} Examining $27$ rational slices of all $196{,}560$ integer minimal vectors of $\Lam^{\ZZ}$ ($17$ codimension-$1$ central and shifted affine normals plus $10$ codimension-$2$ pairs) confirms Leech's $\Lambda_{23}$ ($93{,}150$; runner-up $75{,}900$ for a type-$3$/dodecad normal, $65{,}780$ for a type-$4$/tetrad normal, and $48{,}600$ for the largest shifted affine slice) and $\Lambda_{22}$ ($49{,}896$ via an $A_2$ minimal pair; runner-up $43{,}164$ via an orthogonal pair) as maximal across all tested rational slices, with deep-hole cosines $m_{\min}(\Lambda_{22}) = 3/\sqrt{33} \approx 0.522233$ and $m_{\min}(\Lambda_{23}) = 2/\sqrt{15} \approx 0.516398$.
+  \item \emph{Dimensions $9$ ($306$), $12$ ($840$; $K_{12}$ shell $756$), and $13$ ($1{,}154$):} Orbit-MWIS MILP over $E_9:D_8$ and $E_9:C_4$ recovered Leech--Sloane's $P_{9a}$ ($306$, $m_{\min} = 1/\sqrt{3}$), while $C_{13}:C_6$ and $D_{13}$ searches reached $858$; the Coxeter--Todd $K_{12}$ shell ($756$ vectors) has deep-hole cosine $m_{\min} = \sqrt{3/8} \approx 0.612372$.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 7: FORMALIZATION AND REPRODUCIBILITY NOTE
+% ============================================================================
+\section{Formalization and Reproducibility Note}
+\label{sec:formalization}
+
+The ordered-ring harmonic tensor calculus (Proposition~\ref{prop:harm_tensor} and Theorem~\ref{thm:delsarte_oring}), the kissing-number theorems in dimensions $1, 2, 4, 8, 24$ (including $\tau_{\QQ}(2) = 5$, the nine-block Putinar cap lemma, the bordered Paley Golay code $\mathcal{G}_{24}$, and the rational similarities $M_4, M_8, M_{24}$), Bannai--Sloane rigidity (Theorem~\ref{thm:rigidity_master}), the ordered-ring Cohn--Kumar duality step (Proposition~\ref{prop:ck_lp}), and the discrete $E_8$ subset reconstruction bounds and witnesses (Theorem~\ref{thm:e8-subset-recon}) have accompanying machine-checked Lean~4 formalizations compiled without classical choice. The $72$ direct rational Riesz verifications, the $24$ rational Gaussian interval enclosures, the explicit integer Gram matrices for Lemma~\ref{lem:musin_cap_sos}, and the $PG(2,4)$ Cayley graph invariants were checked in exact integer and rational arithmetic; the standalone witness files and verification scripts are scheduled for archival release alongside the public formalization repository.
+
+\FloatBarrier
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize\raggedright
+\setlength{\itemsep}{0.9pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BannaiMunemasaVenkov2005}
+E.~Bannai, A.~Munemasa, and B.~Venkov,
+\emph{The nonexistence of certain tight spherical designs},
+Algebra i Analiz \textbf{16} (2004), no.~4, 1--23; English transl.\ in St.~Petersburg Math.~J.\ \textbf{16} (2005), no.~4, 609--625.
+
+\bibitem{BannaiSloane1981}
+E.~Bannai and N.~J.~A.~Sloane,
+\emph{Uniqueness of certain spherical codes},
+Canad.\ J.~Math.\ \textbf{33} (1981), no.~2, 437--449.
+
+\bibitem{Bianchi2026}
+F.~Bianchi, Y.~Kwon, A.~Pappu, and J.~Zou,
+\emph{Harnessing the collective intelligence of AI agents in the wild for new discoveries},
+preprint, arXiv:2606.10402 (2026).
+
+\bibitem{BorelDeSiebenthal49}
+A.~Borel and J.~de~Siebenthal,
+\emph{Les sous-groupes ferm\'es de rang maximum des groupes de Lie clos},
+Comment.\ Math.\ Helv.\ \textbf{23} (1949), 200--221.
+
+\bibitem{BrouwerMaldeghem2022}
+A.~E.~Brouwer and H.~Van~Maldeghem,
+\emph{Strongly Regular Graphs},
+Encyclopedia of Mathematics and its Applications \textbf{182}, Cambridge University Press, Cambridge, 2022.
+
+\bibitem{CohnJiaoKumarTorquato11}
+H.~Cohn, Y.~Jiao, A.~Kumar, and S.~Torquato,
+\emph{Rigidity of spherical codes},
+Geom.\ Topol.\ \textbf{15} (2011), no.~4, 2235--2273.
+
+\bibitem{CohnKumar2007}
+H.~Cohn and A.~Kumar,
+\emph{Universally optimal distribution of points on spheres},
+J.~Amer.\ Math.\ Soc.\ \textbf{20} (2007), no.~1, 99--148.
+
+\bibitem{CohnLi2024}
+H.~Cohn and A.~Li,
+\emph{Improved kissing numbers in seventeen through twenty-one dimensions},
+preprint, arXiv:2411.04916 (2024).
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups},
+3rd ed., Grundlehren der mathematischen Wissenschaften \textbf{290}, Springer-Verlag, New York, 1999.
+
+\bibitem{DelsarteGoethalsSeidel1977}
+P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel,
+\emph{Spherical codes and designs},
+Geom.\ Dedicata \textbf{6} (1977), no.~3, 363--388.
+
+\bibitem{Ganzhinov2022}
+M.~Ganzhinov,
+\emph{Highly symmetric lines},
+arXiv:2207.08266 (2022).
+
+\bibitem{Golay49}
+M.~J.~E.~Golay,
+\emph{Notes on digital coding},
+Proc.\ IRE \textbf{37} (1949), 657.
+
+\bibitem{Hashimoto2026}
+T.~Hashimoto,
+\emph{Exact rational kissing number upper bounds in dimensions $13$, $14$, and $17$},
+Zenodo (2026), \nolinkurl{https://doi.org/10.5281/zenodo.24815979}.
+
+\bibitem{Kravatskiy2026}
+A.~Kravatskiy,
+\emph{Bent-coset hexagon constructions for kissing numbers in dimension $18$},
+unpublished preprint (September 2026).
+
+\bibitem{LeijenhorstDeLaat2024}
+N.~Leijenhorst and D.~de~Laat,
+\emph{Solving clustered low-rank semidefinite programs},
+Math.\ Program.\ Comput.\ \textbf{16} (2024), 489--530.
+
+\bibitem{Levenshtein1979}
+V.~I.~Levenshtein,
+\emph{On bounds for packings in $n$-dimensional Euclidean space},
+Soviet Math.\ Dokl.\ \textbf{20} (1979), no.~2, 417--421.
+
+\bibitem{Li2026}
+K.~Li,
+\emph{New kissing number lower bounds in dimensions $20$ and $21$},
+unpublished preprint (2026).
+
+\bibitem{MachadoOliveira2018}
+F.~C.~Machado and F.~M.~de~Oliveira~Filho,
+\emph{Improving the semidefinite programming bound for the kissing number by exploiting polynomial symmetry},
+Experiment.\ Math.\ \textbf{27} (2018), no.~3, 362--369.
+
+\bibitem{Musin2008}
+O.~R.~Musin,
+\emph{The kissing number in four dimensions},
+Ann.\ of Math.\ (2) \textbf{168} (2008), no.~1, 1--32.
+
+\bibitem{NyamOsor2026}
+B.~Nyam-Osor,
+\emph{Improved semidefinite kissing number upper bounds in dimensions $10$, $11$, and $16$},
+Zenodo (2026), \nolinkurl{https://doi.org/10.5281/zenodo.24187437}.
+
+\bibitem{OdlyzkoSloane1979}
+A.~M.~Odlyzko and N.~J.~A.~Sloane,
+\emph{New bounds on the number of unit spheres that can touch a unit sphere in $n$ dimensions},
+J.~Combin.\ Theory Ser.~A \textbf{26} (1979), no.~2, 210--214.
+
+\bibitem{Putinar93}
+M.~Putinar,
+\emph{Positive polynomials on compact semi-algebraic sets},
+Indiana Univ.\ Math.\ J.\ \textbf{42} (1993), no.~3, 969--984.
+
+\bibitem{Schoenberg1942}
+I.~J.~Schoenberg,
+\emph{Positive definite functions on spheres},
+Duke Math.\ J.\ \textbf{9} (1942), 96--108.
+
+\bibitem{SchutteVanDerWaerden1953}
+K.~Sch\"utte and B.~L.~van~der~Waerden,
+\emph{Das Problem der dreizehn Kugeln},
+Math.\ Ann.\ \textbf{125} (1953), 325--334.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials},
+4th ed., Amer.\ Math.\ Soc.\ Colloq.\ Publ.\ \textbf{23}, Providence, RI, 1975.
+
+\bibitem{Takhanov2026}
+R.~Takhanov, Z.~Assylbekov, and S.~Yun,
+\emph{Structure of kissing arrangements in $\mathbb{R}^{12}$ and a place for the $841^{\mathrm{st}}$ sphere},
+preprint, arXiv:2606.18984 (2026).
+
+\bibitem{Tomar2026}
+R.~Tomar,
+\emph{Exact rational four-point semidefinite bounds for kissing numbers in dimensions $5$, $6$, and $7$},
+Zenodo (2026), \nolinkurl{https://doi.org/10.5281/zenodo.23638108}.
+
+\bibitem{VostrakPFRZ2026}
+D.~Vost\v{r}\'ak,
+\emph{Linear-Dimension Freiman--Ruzsa Structure over the Integers and Discrete Convex Geometry},
+Independent Mathematical Monograph, December~2026,
+\nolinkurl{https://doi.org/10.5281/zenodo.25204723}.
+
+\end{thebibliography}
+
+\end{document}

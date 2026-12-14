@@ -1,0 +1,1799 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\usepackage[a4paper, left=2.20cm, right=2.20cm, top=2.15cm, bottom=2.20cm, headheight=15pt]{geometry}
+
+\usepackage{amsmath, amsthm, mathtools}
+\ifXeTeX
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{texgyrepagella-regular.otf}[
+    BoldFont       = texgyrepagella-bold.otf,
+    ItalicFont     = texgyrepagella-italic.otf,
+    BoldItalicFont = texgyrepagella-bolditalic.otf
+  ]
+  \setsansfont{texgyreheros-regular.otf}[
+    Scale          = 0.88,
+    BoldFont       = texgyreheros-bold.otf,
+    ItalicFont     = texgyreheros-italic.otf,
+    BoldItalicFont = texgyreheros-bolditalic.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale          = 0.85,
+    BoldFont       = lmmono10-regular.otf,
+    ItalicFont     = lmmono10-regular.otf,
+    BoldItalicFont = lmmono10-regular.otf
+  ]
+  \setmathfont{texgyrepagella-math.otf}
+  \AtBeginDocument{%
+    \renewcommand{\Box}{\mathord{\mdlgwhtsquare}}%
+    \providecommand{\square}{\mathord{\mdlgwhtsquare}}%
+    \renewcommand{\setminus}{\mathbin{\backslash}}%
+  }
+\else
+  \usepackage{amssymb}
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[sc]{mathpazo}
+  \usepackage[scaled=0.88]{helvet}
+  \usepackage[scaled=0.85]{beramono}
+\fi
+
+\usepackage{microtype}
+\linespread{1.015}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.15em}
+\emergencystretch=2.0em
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.68}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+
+% Restrained monochrome / navy / slate academic palette
+\definecolor{NavyDark}{HTML}{0F253E}
+\definecolor{NavyMid}{HTML}{234B72}
+\definecolor{NavyTint}{HTML}{F0F4F8}
+\definecolor{NavyBorder}{HTML}{B8C7D8}
+\definecolor{SlateDark}{HTML}{26323F}
+\definecolor{SlateText}{HTML}{3F4D5A}
+\definecolor{SlateMid}{HTML}{607182}
+\definecolor{SlateTint}{HTML}{F7F9FB}
+\definecolor{SlateRule}{HTML}{D0D8E0}
+\definecolor{CharcoalAccent}{HTML}{334155}
+\definecolor{CharcoalTint}{HTML}{ECEFF3}
+
+\hypersetup{
+  pdftitle={Rational Cohn-Elkies Packing Bounds, E\_8 and Leech Modular Kernels, and 24-Cell Refutation},
+  pdfauthor={David Vostřák},
+  pdfsubject={Sphere Packing, Cohn-Elkies Linear Programming Bounds, Modular Forms, Universal Optimality, 24-Cell},
+  colorlinks=true,
+  linkcolor=NavyMid,
+  citecolor=NavyMid,
+  urlcolor=NavyMid,
+  bookmarksnumbered=true
+}
+
+\captionsetup{
+  font={small, color=SlateText},
+  labelfont={bf, color=NavyDark},
+  labelsep=period,
+  skip=7pt
+}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{NavyDark}}
+  {\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{1.5em plus 0.35em minus 0.2em}{0.55em}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{NavyMid}}
+  {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.15em plus 0.25em minus 0.15em}{0.35em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[L]{\footnotesize\scshape\color{SlateText}David Vost\v{r}\'ak}
+\fancyhead[R]{\footnotesize\itshape\color{SlateText}\rightmark}
+\fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% Column types for clean booktabs tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Standard AMS theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Local mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\Ssp}{\mathbb{S}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Lam}{\Lambda_{24}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Dnum}{\Delta_{\mathrm{num}}}
+\newcommand{\Wpoly}{W_{\mathrm{poly}}}
+\newcommand{\Wgauss}{W_{\mathrm{gauss}}}
+\newcommand{\Wboth}{W_{\mathrm{both}}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\prim}{\operatorname{prim}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK AND ABSTRACT
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyDark}
+    Rational Cohn--Elkies Sphere-Packing Bounds, Quasimodular Cores for $E_8$ and $\Lambda_{24}$, and Exact Refutation of Universal Optimality for the $24$-Cell\par}
+  \vspace{0.9em}
+  {\normalsize David Vost\v{r}\'ak\par}
+  \vspace{0.25em}
+  {\small\color{SlateText} Independent Researcher, Prague, Czech Republic \quad\textperiodcentered\quad December 2026\par}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+The Cohn--Elkies linear programming bound~\cite{CohnElkies2003} reduces upper bounds on Euclidean sphere-packing density $\Delta_d$ to the construction of radial Schwartz functions satisfying sign constraints in physical and Fourier space, a method brought to sharp completion in dimensions $8$ and $24$ by Viazovska~\cite{Viazovska2017} and Cohn, Kumar, Miller, Radchenko, and Viazovska (CKMRV)~\cite{CKMRV2017,CKMRV2022}, whereas the $24$-cell $D_4 \subset \Ssp^3$ was shown numerically by Cohn, Conway, Elkies, and Kumar~\cite{CCEK2007} to fail universal optimality. This paper develops exact integer and rational proof constructions for all three problems, separating algebraic and arithmetic steps from classical real-analytic inputs.
+
+First, expressing Cohn--Elkies test functions in the generalized Laguerre--Gaussian Fourier eigenbasis $L_k^{(d/2-1)}(2\pi\|x\|^2)e^{-\pi\|x\|^2}$ eliminates $\pi$ identically in even dimensions and reduces odd dimensions to exact $\pi$-free rational quadratic bounds $\pi\Delta_{2m+1}^2 \le R_{2m+1}$ paired with $71$-digit rational Machin brackets for $\pi$. Using curvature-scaled rational rounding and sign-preserving primitive integer Sturm chains, we establish $25$ exact rational Cohn--Elkies bounds across twelve dimensions $d \in \{2,3,4,5,6,7,8,9,10,12,16,24\}$ and degree-$M$ convergence sequences for $E_8$ and $\Lam$. Every polynomial satisfies a single-real-root topology $r_{\RR}(Q)=r_{\RR}(R)=1$, yielding $\Delta_2 < 0.906899682162$, $\Delta_8 < 0.253669556127$, and $\Delta_{24} < 0.001929972132$ at $M\le 55$ (within $4.49\times 10^{-11}$, $4.82\times 10^{-8}$, and $3.98\times 10^{-7}$ of $A_2$, $E_8$, and $\Lam$, and within $7.70\times 10^{-11}$ and $2.83\times 10^{-9}$ at $M=95,103$), as well as exact rational lower bounds $\chi_m(\RR^4)\ge 10$, $\chi_m(\RR^8)\ge 44$, and $\chi_m(\RR^{24})\ge 2{,}106$ for measurable chromatic numbers.
+
+Second, we isolate the constructive algebraic core of the Viazovska and CKMRV modular kernels over arbitrary commutative rings: the denominator-cleared Ramanujan differential system, Viazovska's $\Phi_0 = 9(DE_4)^2$ and $\Gamma(2)$ identities, symbolic power-series verification through $q^{40}$ ($x^{80}$), unconditional dual removable-pole cancellation and $S$-involution scaling for the two-variable $(+1)$-kernels $K_+^{(8)}$ and $K_+^{(24)}$, integral-free divisor-sum tail bounds without Deligne's theorem, and $50$ exact integer Bernstein positivity proofs ($21$ for $E_8$, $29$ for $\Lam$) on $\alpha\in[1/4,4]$ and $t\ge 1$. The real-analytic components of~\cite{CKMRV2022}---contour transforms, global $(-1)$-kernel domination, infinite Poisson summation, and Bernstein's theorem---are kept explicitly outside this algebraic core.
+
+Third, contrasting the $5$-design obstruction $S_6(D_4) = 576/7 > 0$ with the sharp $7$- and $11$-design thresholds of $E_8$ and $\Lam$, we construct explicit $24$-point rational configurations in $\Ssp^3(\QQ)$ via both a two-plane $(6+9+9)$ Pythagorean family and inverse stereographic projection, proving in exact rational arithmetic that $D_4$ is strictly outperformed across $(1+t)^k$ ($k\in\{8,\dots,13\}$), $(1 + \frac{11}{640}r^2)^{-160}$, and true Gaussian potentials $e^{-\alpha r^2}$ at $\alpha = 11/4$ (gap $\ge 8.679\times 10^{-4}$) and $\alpha = 3$ (gap $\ge 4.3259\times 10^{-4}$).
+\end{abstract}
+
+\vspace{0.4em}
+\noindent{\footnotesize\textbf{MSC 2020:} 52C17 (Primary); 11F11, 11H31, 33C45, 52C35, 68W30 (Secondary).}\\
+{\footnotesize\textbf{Keywords:} sphere packing, Cohn--Elkies linear programming bound, Laguerre polynomials, Sturm sequences, quasimodular forms, $E_8$ lattice, Leech lattice, universal optimality, $24$-cell $D_4$.}
+
+\vspace{0.4em}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{-0.2em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND MAIN RESULTS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+In Euclidean space $\RR^d$, the sphere packing problem asks for the supremum $\Delta_d$ of the upper densities of packings of congruent non-overlapping balls. Cohn and Elkies~\cite{CohnElkies2003} established a linear programming upper bound on $\Delta_d$: if a radial Schwartz function $f \in \cS_{\mathrm{rad}}(\RR^d)$ satisfies $f(0) > 0$, $\widehat{f}(0) > 0$, $f(x) \le 0$ for all $\|x\| \ge r_0$, and $\widehat{f}(t) \ge 0$ for all $t \in \RR^d$ (under the unitary Fourier transform $\widehat{f}(t) = \int_{\RR^d} f(x)e^{-2\pi i\langle x,t\rangle}\dd x$), then
+\begin{equation}
+\label{eq:ce-bound}
+  \Delta_d \;\le\; \Vol(B_1^d)\left(\frac{r_0}{2}\right)^{\!d} \frac{f(0)}{\widehat{f}(0)},
+\end{equation}
+where $\Vol(B_1^d) = \pi^{d/2}/\Gamma(d/2 + 1)$ denotes the volume of the Euclidean unit ball. Using quasimodular forms and Laplace-transform interpolation, Viazovska~\cite{Viazovska2017} constructed an optimal test function in dimension $8$ proving $\Delta_8 = \pi^4/384$ (attained by $E_8$), and Cohn, Kumar, Miller, Radchenko, and Viazovska~\cite{CKMRV2017,CKMRV2022} extended the method to prove $\Delta_{24} = \pi^{12}/12!$ (attained by the Leech lattice $\Lam$) as well as universal optimality of both $E_8$ and $\Lam$ among all periodic point configurations for completely monotonic functions of squared distance. By contrast, on the $3$-sphere $\Ssp^3$, Cohn, Conway, Elkies, and Kumar~\cite{CCEK2007} and Cohn, Kumar, and Sch\"urmann~\cite{CohnKumarSchurmann2009} discovered numerically that the regular $24$-cell $D_4$ fails to be universally optimal, despite realizing the optimal kissing configuration in $\RR^4$ and forming a spherical $5$-design.
+
+These three landmark developments share a common algebraic core---positive-definite radial kernels, orthogonal polynomial expansions, quasimodular identities, and spherical harmonic moments. Standard numerical implementations, however, rely on floating-point optimization whose rounding errors can perturb tangential double roots, mask tiny sign violations on $[0,\infty)$, or leave transcendental prefactors such as $\pi^{d/2}$ uncertified. Conversely, analytic treatments often interleave purely polynomial identities with real-analytic theorems such as Deligne's bound on the Ramanujan $\tau$-function, contour deformation, or infinite Poisson summation.
+
+The purpose of this paper is to carry out an exact integer and rational analysis across all three settings---finite-degree Cohn--Elkies sphere-packing bounds across dimensions $2 \le d \le 24$, the algebraic and Bernstein-positivity core of the Viazovska and CKMRV $(+1)$-kernels for $E_8$ and $\Lam$, and exact rational refutations of universal optimality for the $24$-cell $D_4$ on $\Ssp^3(\QQ)$---while maintaining an explicit boundary between constructive algebraic theorems over $(\ZZ,\QQ)$ and external real-analytic steps.
+
+\subsection{Statements of the Main Theorems}
+\label{subsec:main_theorems}
+
+Our first theorem converts finite-degree Cohn--Elkies bounds in dimensions $2$ through $24$ into exact rational upper bounds certified without floating-point arithmetic.
+
+\begin{theorem}[Exact Rational Cohn--Elkies Bounds and Single-Real-Root Topology]
+\label{thm:main_ce}
+Let $d \ge 2$ and let $L_k^{(\alpha)}(z)$ ($\alpha = d/2 - 1$) denote the generalized Laguerre polynomials.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Parity $\pi$-elimination.} Parameterizing radial test functions as $f(x) = P(\pi\|x\|^2)e^{-\pi\|x\|^2}$ and $\widehat{f}(t) = Q(\pi\|t\|^2)e^{-\pi\|t\|^2}$ with $(P, Q) \in \QQ[u]^2$ cancels $\pi$ identically in every even dimension $d = 2m$, giving an exact rational bound $\Delta_{2m} \le B_{2m} \in \QQ$ (Theorem~\ref{thm:parity_pi}\textup{(a)}). In every odd dimension $d = 2m+1$, it yields an exact $\pi$-free rational quadratic bound $\pi\Delta_{2m+1}^2 \le R_{2m+1} \in \QQ$ (Theorem~\ref{thm:parity_pi}\textup{(b)}), converted into outward-rounded decimal bounds via $71$-digit rational Machin brackets $\pi_{\mathrm{lo}} < \pi < \pi_{\mathrm{hi}}$ (Proposition~\ref{prop:machin}).
+  \item \emph{Twelve-dimension bounds and $E_8, \Lam$ convergence sequences.} Using curvature-scaled rational rounding (Proposition~\ref{prop:lifting}) and sign-preserving primitive integer Sturm chains (Theorem~\ref{thm:sturm_sound}), $25$ explicit rational witnesses ($12$ primary dimensions $d \in \{2,3,4,5,6,7,8,9,10,12,16,24\}$ and $13$ degree-$M$ convergence entries for $E_8$ and $\Lam$) satisfy the Cohn--Elkies hypotheses unconditionally and exhibit the universal single-real-root topology $r_{\RR}(Q) = r_{\RR}(R) = 1$ (Tables~\ref{tab:packing_bounds}--\ref{tab:leech_convergence}). At degree $M = 55$ ($M = 31$ in $d = 2$),
+  \[
+    \Delta_2 < 0.906899682162, \qquad
+    \Delta_8 < 0.253669556127, \qquad
+    \Delta_{24} < 0.001929972132,
+  \]
+  matching $A_2$, $E_8$, and $\Lam$ to absolute gaps at most $4.490\times 10^{-11}$, $4.823\times 10^{-8}$, and $3.979\times 10^{-7}$ respectively. Extending the same Sturm verification to $M = 95$ in $d = 8$ and $M = 103$ in $d = 24$ reduces the absolute gaps to at most $7.70\times 10^{-11}$ and $2.83\times 10^{-9}$.
+  \item \emph{Measurable chromatic numbers.} Applying the spectral independence bound of Bachoc, Decorte, de~Oliveira~Filho, and Vallentin~\cite{BachocDecorteOliveiraVallentin2014} to the same Laguerre--Gaussian basis proves in exact rational arithmetic that $\chi_m(\RR^4) \ge 10$, $\chi_m(\RR^8) \ge 44$, and $\chi_m(\RR^{24}) \ge 2{,}106$.
+\end{enumerate}
+\end{theorem}
+
+Our second theorem isolates the purely algebraic and exact-rational positivity core of the Viazovska~\cite{Viazovska2017} and CKMRV~\cite{CKMRV2017,CKMRV2022} modular kernels for $E_8$ and $\Lam$.
+
+\begin{theorem}[Constructive Ramanujan--Viazovska Algebra and CKMRV $(+1)$-Kernel Core]
+\label{thm:main_viazovska}
+Over arbitrary commutative rings and exact integer/rational polynomial arithmetic:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Ramanujan algebra and $\Gamma(2)$ identities.} In any Ramanujan differential ring $(R, D, E_2, E_4, E_6)$ (Definition~\ref{def:ramanujan_ring}), the cleared discriminant $\Dnum = E_4^3 - E_6^2$ satisfies $D\Dnum = E_2\Dnum$, the cleared Serre derivatives close algebraically, Viazovska's forms obey $\Phi_0 = 9(DE_4)^2$ and the exact weight-$0$ $S$-inversion law, and Jacobi's relation $V = U + W$ implies both $\Delta = \theta_2^8\theta_3^8\theta_4^8/256$ and $\psi_S - \psi_I - \psi_T = E_4 E_6/\Delta$ (Theorem~\ref{thm:viazovska_algebra}). Direct arithmetic in $\ZZ[q]/(q^{41})$ and $\ZZ[x]/(x^{81})$ ($x = q^{1/2}$) checks all identities in Table~\ref{tab:qseries_q40}, the lattice theta expansions of $D_4$, $E_8$, and $\Lam$, Ramanujan's congruence $\tau(n) \equiv \sigma_{11}(n)\pmod{691}$ for $1 \le n \le 40$, and strict positivity of the $80$ leading coefficients of $\psi_I$.
+  \item \emph{Dual removable-pole cancellation and $S$-involution.} In the free polynomial ring over the six Eisenstein indeterminates together with $\Delta$ and the modular shift $y$, both two-variable CKMRV $(+1)$-kernel numerators $\phi_+^{(8)}(\tau, z)$ and $\phi_+^{(24)}(\tau, z)$ vanish identically along $\tau = z$ and along the $S$-inverted locus $\tau = -1/z$. Consequently, $K_+^{(d)}(1, t) = 0$ and the kernels obey exact weight-$4$ and weight-$12$ $S$-involution scaling,
+  \[
+    K_+^{(8)}(1/\alpha, t) = -\alpha^4 K_+^{(8)}(\alpha, t), \qquad K_+^{(24)}(1/\alpha, t) = -\alpha^{12} K_+^{(24)}(\alpha, t)
+  \]
+  (Proposition~\ref{prop:ckmrv_dual_pole}).
+  \item \emph{Deligne-free tail enclosures and fifty integer Bernstein proofs.} Elementary telescoping divisor-sum bounds ($\sigma_3(n) < \frac{61}{50}n^3$ and $\sigma_5(n) < \frac{21}{20}n^5$, without integrals or Deligne's theorem) paired with $50$ exact integer Bernstein polynomials ($21$ in $E_8$, $29$ in $\Lam$; Lemma~\ref{lem:elem_tail_bernstein} and Table~\ref{tab:bernstein_50}) prove strict positivity of the $(+1)$-kernel lower envelopes on $\alpha \in [1/4, 4]$, uniform positivity of $\theta_4(it)^4 \ge (21/23)^4 > 6949/10000$ for $t \ge 1$, and uniform sphere-packing kernel gaps $\ge 5572/25$ ($d = 8$) and $\ge 5599.999$ ($d = 24$) on $t \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+Our third theorem explains the harmonic obstruction separating $D_4$ from $E_8$ and $\Lam$ and converts the numerical refutation of~\cite{CCEK2007,CohnKumarSchurmann2009} into explicit, unconditionally verified rational configurations on $\Ssp^3(\QQ)$.
+
+\begin{theorem}[Harmonic Obstruction and Exact Rational Refutation of $D_4$ Universal Optimality]
+\label{thm:main_d4}
+On the unit $3$-sphere $\Ssp^3(\QQ)$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item \emph{$5$-design obstruction.} The $24$-cell $D_4 \subset \Ssp^3(\QQ)$ has $m = 4$ off-diagonal inner products $\{-1,\allowbreak -1/2,\allowbreak 0,\allowbreak 1/2\}$, design strength $t = 5 < 2m - 1 = 7$, and exact zonal Gegenbauer moments $S_1 = \dots = S_5 = S_7 = 0$, $S_6(D_4) = 576/7 > 0$, and $S_8(D_4) = 64$ (Proposition~\ref{prop:d4_5design}).
+  \item \emph{Two-plane Pythagorean refutations.} Three explicit $24$-point rational configurations $\Wpoly$, $\Wgauss$, and $\Wboth$ in $\Ssp^3(\QQ)$ from the orthogonal $(6+9+9)$ Pythagorean family~\eqref{eq:699_def} strictly beat $D_4$ in exact rational arithmetic: on $(1+t)^8$ by more than $0.388986$ ($\Wpoly$), on the rational completely monotonic potential $(1 + \tfrac{11}{640}r^2)^{-160}$ by more than $2.288\times 10^{-4}$ ($\Wgauss$), on true Gaussians $e^{-\alpha r^2}$ at $\alpha = 11/4$ (by more than $8.679\times 10^{-4}$) and $\alpha = 3$ (by more than $2.438\times 10^{-4}$), and simultaneously on $(1+t)^8$ and $e^{-11r^2/4}$ via $\Wboth$ (Theorem~\ref{thm:d4_twoplane_refute}).
+  \item \emph{Inverse stereographic refutation.} The explicit $24$-point rational stereographic configuration $C_{\mathrm{rat}} \subset \Ssp^3(\QQ)$ (Table~\ref{tab:crat_stereo}) strictly beats $D_4$ across $(1+t)^k$ for all $k \in \{9,10,11,12,13\}$ and proves the strict Gaussian separation at $\alpha = 3$,
+  \[
+    E_{g_3}(C_{\mathrm{rat}}) \;\le\; 9.939466985332 \;<\; 9.939899583550 \;\le\; E_{g_3}(D_4),
+  \]
+  giving a proved margin $E_{g_3}(D_4) - E_{g_3}(C_{\mathrm{rat}}) \ge 4.3259\times 10^{-4}$ (Theorem~\ref{thm:d4_stereo_refute}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Methodological Scope and Notation}
+\label{subsec:scope_notation}
+
+\begin{remark}[Boundary Between Algebraic Core and External Real-Analytic Bridges]
+\label{rem:scope_boundary}
+To keep every logical dependency transparent, we explicitly separate our constructive $(\ZZ,\QQ)$ proofs from external classical real-analytic ingredients:
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.6em, itemsep=1.5pt]
+  \item \emph{Euclidean Fourier analysis in Cohn--Elkies:} The Cohn--Elkies linear programming inequality~\eqref{eq:ce-bound} \cite{CohnElkies2003}, the unitary Gaussian Fourier transform in Theorem~\ref{thm:laguerre_eigen}, and the spectral independence theorem of~\cite{BachocDecorteOliveiraVallentin2014} are classical real-analytic statements over $\RR^d$. Given these external theorems, every verification of polynomial nonnegativity on $[0,\infty)$, even-dimension $\pi$-cancellation, odd-dimension Machin bracketing, and strict upper-bound arithmetic is executed purely over $(\ZZ, \QQ)$ without floating-point operations.
+  \item \emph{Real-analytic universal-optimality bridge for $E_8$ and $\Lam$:} Theorem~\ref{thm:main_viazovska} establishes the constructive quasimodular algebra, unconditional dual removable-pole cancellation, $q^{40}$ symbolic expansions, Deligne-free divisor-sum tail enclosures, and $50$ exact integer Bernstein positivity proofs for the CKMRV $(+1)$-kernels. It does \emph{not} constitute a self-contained formal proof of universal optimality of $E_8$ or $\Lam$: real $q$-series convergence over $\RR$, the modular transformation laws justifying substitution at $\tau = -1/z$, contour deformation and radial Hankel transforms ($J_3, J_{11}$), global finite-$\alpha$ positivity $K_-(\alpha,t) > |K_+(\alpha,t)|$ of the non-holomorphic $(-1)$-kernel, infinite-series Poisson summation, and Bernstein's theorem on completely monotonic functions~\cite{Bernstein1929} belong to the external real-analytic framework of~\cite{CKMRV2022}.
+  \item \emph{Exact rational evaluation of $D_4$ witnesses:} All polynomial-potential and $(1+\gamma r^2)^{-p}$ inequalities in Theorem~\ref{thm:main_d4} are finite rational identities over $\QQ$; the Gaussian comparisons rely solely on the elementary alternating Taylor--Lagrange enclosure $S_{2M+1}(-x) < e^{-x} < S_{2M}(-x)$ (Lemma~\ref{lem:taylor_enclosure}). Every printed decimal upper bound in this paper is rounded upward, and every decimal lower bound downward.
+\end{enumerate}
+\end{remark}
+
+Table~\ref{tab:notation} summarizes the notation used throughout Sections~\ref{sec:laguerre_parity}--\ref{sec:open_problems}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of mathematical notation and normalization conventions.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}L{3.5cm}L{11.7cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition and Normalization} \\
+\midrule
+$\Delta_d,\; \delta_d$ & Supremum Euclidean sphere-packing density $\Delta_d$ and center density $\delta_d = \Delta_d / \Vol(B_1^d)$ in $\RR^d$. \\
+$\widehat{f}(t)$ & Unitary Fourier transform $\int_{\RR^d} f(x)e^{-2\pi i\langle x,t\rangle}\dd x$ for $f \in \cS_{\mathrm{rad}}(\RR^d)$. \\
+$L_k^{(\alpha)}(z)$ & Generalized Laguerre polynomial~\eqref{eq:laguerre-closed} of degree $k$ with parameter $\alpha = d/2 - 1$. \\
+$\prim(f),\; \lc(f)$ & Primitive integer polynomial in $\ZZ[x]$ with positive content removed; leading coefficient of $f$. \\
+$V(a),\; r_{\RR}(f)$ & Number of sign changes in a Sturm sequence at $a \in \RR \cup \{\pm\infty\}$; number of distinct real roots of $f$. \\
+$E_2, E_4, E_6,\; \Delta$ & Normalized Eisenstein series on $\SL_2(\ZZ)$ and Ramanujan cusp form $\Delta = (E_4^3 - E_6^2)/1728$; derivation $D = q\frac{\mathrm{d}}{\mathrm{d}q}$, cleared discriminant $\Dnum = 1728\Delta$. \\
+$\theta_2, \theta_3, \theta_4$ & Jacobi theta functions on the upper half-plane, with $U = \theta_2^4$, $V = \theta_3^4$, $W = \theta_4^4$, $q = e^{2\pi i\tau}$, $x = q^{1/2}$. \\
+$P_k^{(d)}(t),\; S_k(C)$ & Normalized Gegenbauer polynomial ($P_k^{(d)}(1) = 1$, with $P_k^{(4)}(t) = U_k(t)/(k+1)$) and zonal moment $S_k(C) = \sum_{x,y \in C} P_k^{(d)}(\langle x,y\rangle)$. \\
+$E_g(C),\; g_\alpha(t)$ & Pairwise potential energy $\sum_{x \neq y \in C} g(\langle x,y\rangle)$ on $\Ssp^{d-1}$; Gaussian potential $g_\alpha(t) = e^{-2\alpha(1-t)} = e^{-\alpha\|x-y\|^2}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECTION 2: LAGUERRE-GAUSSIAN EIGENFUNCTIONS AND PARITY PI-ELIMINATION
+% ============================================================================
+\section{Laguerre--Gaussian Eigenfunctions and Parity \texorpdfstring{$\pi$}{pi}-Elimination}
+\label{sec:laguerre_parity}
+
+A central obstacle to certifying Cohn--Elkies test functions over $\QQ$ is the appearance of $\pi$ both in the Fourier kernel $e^{-2\pi i\langle x,t\rangle}$ and in the ball volume $\Vol(B_1^d) = \pi^{d/2}/\Gamma(d/2+1)$. Working in the rescaled squared-radius variable $u = \pi\|x\|^2$ and expanding in generalized Laguerre--Gaussian Fourier eigenfunctions aligns both sources of $\pi$ and resolves the parity split between even and odd dimensions.
+
+\subsection{Generalized Laguerre Polynomials and Radial Fourier Eigenfunctions}
+\label{subsec:laguerre_eigen}
+
+For any parameter $\alpha \in \RR$ and integer $k \ge 0$, the generalized Laguerre polynomial of degree $k$ is defined by~\cite{Szego1975}
+\begin{equation}
+\label{eq:laguerre-closed}
+  L_k^{(\alpha)}(z) \;=\; \sum_{j=0}^{k} (-1)^j \binom{k + \alpha}{k - j} \frac{z^j}{j!},
+  \qquad
+  \binom{k + \alpha}{m} \;:=\; \frac{1}{m!}\prod_{t=0}^{m-1}(k + \alpha - t).
+\end{equation}
+When $\alpha = d/2 - 1 \in \frac{1}{2}\ZZ_{\ge 0}$, every coefficient in~\eqref{eq:laguerre-closed} lies in $\QQ$, so $L_k^{(\alpha)}(z) \in \QQ[z]$. More precisely, when $d = 2m$ is even, $\alpha = m - 1 \in \ZZ_{\ge 0}$ and the binomial coefficients $\binom{k+m-1}{k-j}$ are integers, so $k!\,L_k^{(m-1)}(z) \in \ZZ[z]$; when $d = 2m+1$ is odd, $\alpha = m - \frac{1}{2}$ introduces an additional denominator factor $2^{k-j}$ in $\binom{k+m-1/2}{k-j}$, so $2^k k!\,L_k^{(m-1/2)}(z) \in \ZZ[z]$.
+
+These polynomials satisfy the three-term recurrence
+\begin{equation}
+\label{eq:laguerre-rec}
+  (k + 1)L_{k+1}^{(\alpha)}(z) \;=\; (2k + 1 + \alpha - z)L_k^{(\alpha)}(z) - (k + \alpha)L_{k-1}^{(\alpha)}(z)
+  \qquad (k \ge 1),
+\end{equation}
+initialized by $L_0^{(\alpha)}(z) = 1$ and $L_1^{(\alpha)}(z) = 1 + \alpha - z$, together with the ordinary generating function
+\begin{equation}
+\label{eq:laguerre-gf}
+  \sum_{k=0}^{\infty} w^k L_k^{(\alpha)}(z) \;=\; (1 - w)^{-\alpha - 1}\exp\!\left(-\frac{w z}{1 - w}\right)
+  \qquad (|w| < 1).
+\end{equation}
+Evaluating~\eqref{eq:laguerre-closed} at $z = 0$ gives $L_k^{(\alpha)}(0) = \binom{k + \alpha}{k} \in \QQ_{>0}$.
+
+\begin{theorem}[Generalized Laguerre Radial Fourier Eigenfunctions]
+\label{thm:laguerre_eigen}
+Let $d \ge 1$ and $\alpha = d/2 - 1$. For every integer $k \ge 0$, the radial Schwartz function
+\[
+  h_k(x) \;:=\; L_k^{(\alpha)}\bigl(2\pi\|x\|^2\bigr)\,e^{-\pi\|x\|^2}
+\]
+satisfies $\widehat{h_k}(t) = (-1)^k h_k(t)$ for all $t \in \RR^d$. Consequently, for any coefficient vector $c = (c_0, \dots, c_M) \in \QQ^{M+1}$, the rational polynomials
+\begin{equation}
+\label{eq:pq-def}
+  P(u) \;:=\; \sum_{k=0}^{M} c_k L_k^{(\alpha)}(2u) \in \QQ[u],
+  \qquad
+  Q(u) \;:=\; \sum_{k=0}^{M} (-1)^k c_k L_k^{(\alpha)}(2u) \in \QQ[u],
+\end{equation}
+define a radial Schwartz Fourier pair $f(x) = P(\pi\|x\|^2)e^{-\pi\|x\|^2}$ and $\widehat{f}(t) = Q(\pi\|t\|^2)e^{-\pi\|t\|^2}$ with exact rational origin values
+\[
+  f(0) \;=\; P(0) \;=\; \sum_{k=0}^{M} c_k \binom{k+\alpha}{k} \in \QQ,
+  \qquad
+  \widehat{f}(0) \;=\; Q(0) \;=\; \sum_{k=0}^{M} (-1)^k c_k \binom{k+\alpha}{k} \in \QQ.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $w \in (-1, 1)$ and set $a := (1 + w)/(1 - w) > 0$. Substituting $z = 2\pi\|x\|^2$ into~\eqref{eq:laguerre-gf} and multiplying both sides by $e^{-\pi\|x\|^2}$ gives, since $\alpha + 1 = d/2$ and $1 + 2w/(1-w) = a$,
+\[
+  \sum_{k=0}^{\infty} w^k h_k(x) \;=\; (1 - w)^{-d/2}\exp\!\bigl(-\pi a \|x\|^2\bigr).
+\]
+For any fixed $\rho \in (0, 1)$, Cauchy's integral estimate on the circle $|\zeta| = (1+\rho)/2$ gives an integrable radial envelope $\sum_{k=0}^{\infty} |w|^k |h_k(x)| \le C_\rho e^{-\pi\eta\|x\|^2}$ for $|w| \le \rho$, where $\eta = (1 - \rho)/(1 + \rho) > 0$. Applying the unitary Gaussian Fourier transform $\mathcal{F}[e^{-\pi a\|x\|^2}](t) = a^{-d/2}e^{-\pi\|t\|^2/a}$ term by term via dominated convergence yields
+\begin{align*}
+  \sum_{k=0}^{\infty} w^k \widehat{h_k}(t)
+  &\;=\; (1 - w)^{-d/2}\left(\frac{1 + w}{1 - w}\right)^{\!-d/2}
+         \exp\!\left(-\pi\frac{1 - w}{1 + w}\|t\|^2\right) \\
+  &\;=\; (1 + w)^{-d/2}\exp\!\left(-\pi\|t\|^2\left(1 - \frac{2w}{1 + w}\right)\right).
+\end{align*}
+Comparing with~\eqref{eq:laguerre-gf} evaluated at $-w$ and $z = 2\pi\|t\|^2$, the right-hand side equals $\sum_{k=0}^{\infty} (-w)^k h_k(t)$. Equating coefficients of $w^k$ for every $k \ge 0$ establishes $\widehat{h_k}(t) = (-1)^k h_k(t)$, and linearity under the substitution $u = \pi\|x\|^2$ gives~\eqref{eq:pq-def} together with the origin evaluations.
+\end{proof}
+
+Notice that $P$ and $Q$ are decomposed into the $(+1)$-eigenspace ($k$ even) and the $(-1)$-eigenspace ($k$ odd) of the radial Fourier transform: writing $P_+ = \sum_{k\text{ even}} c_k L_k^{(\alpha)}(2u)$ and $P_- = \sum_{k\text{ odd}} c_k L_k^{(\alpha)}(2u)$, we have $P = P_+ + P_-$ and $Q = P_+ - P_-$.
+
+\subsection{Even-Dimension \texorpdfstring{$\pi$}{pi}-Cancellation and Odd-Dimension Rational Envelopes}
+\label{subsec:parity_pi}
+
+With $u = \pi\|x\|^2$, a cutoff radius $r_0 > 0$ corresponds to a single rational cutoff $u_0 = \pi r_0^2 \in \QQ_{>0}$. The behavior of $\pi^{d/2}$ in~\eqref{eq:ce-bound} then splits cleanly by parity of $d$.
+
+\begin{theorem}[Even-Dimension $\pi$-Cancellation and Odd-Dimension Bounds]
+\label{thm:parity_pi}
+Let $(P, Q) \in \QQ[u]^2$ be a rational Fourier pair~\eqref{eq:pq-def} in dimension $d \ge 2$, and let $u_0 \in \QQ_{>0}$. Assume that $P$ and $Q$ satisfy:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item $P(0) > 0$ and $Q(0) > 0$,
+  \item $Q(u) > 0$ for all $u \in [0, \infty)$, and
+  \item $R(v) := -P(u_0 + v) > 0$ for all $v \in [0, \infty)$.
+\end{enumerate}
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, itemsep=2pt]
+  \item If $d = 2m$ is even, then every sphere packing in $\RR^{2m}$ satisfies the exact $\pi$-free rational bound
+  \begin{equation}
+  \label{eq:even-bound}
+    \Delta_{2m} \;\le\; B_{2m} \;:=\; \frac{u_0^m}{2^{2m}\,m!} \cdot \frac{P(0)}{Q(0)} \;\in\; \QQ.
+  \end{equation}
+  \item If $d = 2m + 1$ is odd, then every sphere packing in $\RR^{2m+1}$ satisfies the exact $\pi$-free rational quadratic bound
+  \begin{equation}
+  \label{eq:odd-R}
+    \pi\,\Delta_{2m+1}^2 \;\le\; R_{2m+1} \;:=\; \frac{u_0^{2m+1}}{\bigl(2^m (2m+1)!!\bigr)^2}\left(\frac{P(0)}{Q(0)}\right)^{\!2} \;\in\; \QQ.
+  \end{equation}
+  Consequently, for any rational lower bound $\pi_{\mathrm{lo}} \in \QQ_{>0}$ satisfying $\pi_{\mathrm{lo}} < \pi$ and any $B_{2m+1} \in \QQ_{>0}$, the rational inequality $R_{2m+1} < B_{2m+1}^2\,\pi_{\mathrm{lo}}$ unconditionally implies $\Delta_{2m+1} < B_{2m+1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $r_0 := \sqrt{u_0/\pi} > 0$. By Theorem~\ref{thm:laguerre_eigen}, $f(x) = P(\pi\|x\|^2)e^{-\pi\|x\|^2}$ and $\widehat{f}(t) = Q(\pi\|t\|^2)e^{-\pi\|t\|^2}$ form a radial Schwartz Fourier pair with $f(0) = P(0) > 0$ and $\widehat{f}(0) = Q(0) > 0$. For $\|x\| \ge r_0$, we have $v := \pi\|x\|^2 - u_0 \ge 0$, so $f(x) = -R(v)e^{-\pi\|x\|^2} < 0$; for every $t \in \RR^d$, $\widehat{f}(t) = Q(\pi\|t\|^2)e^{-\pi\|t\|^2} > 0$. Hence $f$ satisfies all hypotheses of the Cohn--Elkies bound~\eqref{eq:ce-bound}.
+
+When $d = 2m$ is even, $\Vol(B_1^{2m}) = \pi^m/m!$ and $(r_0/2)^{2m} = u_0^m/(2^{2m}\pi^m)$. The factor $\pi^m$ cancels identically, yielding~\eqref{eq:even-bound}.
+
+When $d = 2m + 1$ is odd, $\Gamma(m + 3/2) = 2^{-(m+1)}(2m+1)!!\sqrt{\pi}$ gives $\Vol(B_1^{2m+1}) = 2^{m+1}\pi^m/(2m+1)!!$. Substituting $(r_0/2)^{2m+1} = u_0^{m+1/2}/(2^{2m+1}\pi^{m+1/2})$ into~\eqref{eq:ce-bound} produces
+\[
+  \Delta_{2m+1}
+  \;\le\; \frac{2^{m+1}\pi^m}{(2m+1)!!}\cdot\frac{u_0^{m+1/2}}{2^{2m+1}\pi^{m+1/2}}\cdot\frac{P(0)}{Q(0)}
+  \;=\; \frac{u_0^{m+1/2}}{2^m (2m+1)!!\sqrt{\pi}}\cdot\frac{P(0)}{Q(0)}.
+\]
+Squaring both sides and multiplying by $\pi$ yields~\eqref{eq:odd-R}. Finally, if $0 < \pi_{\mathrm{lo}} < \pi$ and $R_{2m+1} < B_{2m+1}^2\pi_{\mathrm{lo}}$, then $\pi\Delta_{2m+1}^2 \le R_{2m+1} < B_{2m+1}^2\pi_{\mathrm{lo}} < B_{2m+1}^2\pi$, so dividing by $\pi > 0$ and taking positive square roots yields $\Delta_{2m+1} < B_{2m+1}$.
+\end{proof}
+
+To evaluate odd-dimensional bounds purely over $\QQ$ without floating-point approximations to $\pi$, we use Machin's identity $\pi/4 = 4\arctan(1/5) - \arctan(1/239)$ together with alternating Gregory--Leibniz partial sums
+\[
+  S_L(q) \;:=\; \sum_{k=0}^{L-1} \frac{(-1)^k}{(2k+1)q^{2k+1}} \;\in\; \QQ.
+\]
+
+\begin{proposition}[Rational Machin Bracket]
+\label{prop:machin}
+For any integers $N, N' \ge 1$, the rational numbers
+\[
+  \pi_{\mathrm{lo}} \;:=\; 4\bigl(4 S_{2N}(5) - S_{2N'+1}(239)\bigr),
+  \qquad
+  \pi_{\mathrm{hi}} \;:=\; 4\bigl(4 S_{2N+1}(5) - S_{2N'}(239)\bigr)
+\]
+satisfy $\pi_{\mathrm{lo}} < \pi < \pi_{\mathrm{hi}}$ unconditionally. Taking $N = 25$ and $N' = 8$ yields a rational bracket of width
+\[
+  \pi_{\mathrm{hi}} - \pi_{\mathrm{lo}}
+  \;=\; \frac{16}{101\cdot 5^{101}} + \frac{4}{33\cdot 239^{33}}
+  \;<\; 4.1 \times 10^{-72} \;<\; 10^{-71}.
+\]
+\end{proposition}
+
+\begin{proof}
+For any integer $q \ge 5$, the terms $a_k(q) := ((2k+1)q^{2k+1})^{-1}$ are strictly positive and strictly decreasing to $0$, so the alternating-series remainder bound for $\arctan(1/q) = \sum_{k=0}^{\infty} (-1)^k a_k(q)$ yields $S_{2M}(q) < \arctan(1/q) < S_{2M+1}(q)$ for every $M \ge 1$. Applying this to $q = 5$ (with $M = N$) and $q = 239$ (with $M = N'$) gives
+\[
+  4 S_{2N}(5) - S_{2N'+1}(239) \;<\; 4\arctan(1/5) - \arctan(1/239) \;=\; \frac{\pi}{4} \;<\; 4 S_{2N+1}(5) - S_{2N'}(239).
+\]
+Multiplying by $4$ gives $\pi_{\mathrm{lo}} < \pi < \pi_{\mathrm{hi}}$, and subtracting the two bounds cancels all shared terms, leaving
+\[
+  \pi_{\mathrm{hi}} - \pi_{\mathrm{lo}}
+  \;=\; 16\,a_{2N}(5) + 4\,a_{2N'}(239)
+  \;=\; \frac{16}{(4N+1)\,5^{4N+1}} + \frac{4}{(4N'+1)\,239^{4N'+1}}.
+\]
+Specializing to $N = 25$ and $N' = 8$ gives $\frac{16}{101\cdot 5^{101}} + \frac{4}{33\cdot 239^{33}} \approx 4.016\times 10^{-72} < 4.1\times 10^{-72}$.
+\end{proof}
+
+We record here one further elementary rational enclosure that will be used in Section~\ref{sec:d4_refutation} to evaluate Gaussian energies on $\Ssp^3(\QQ)$ without floating-point arithmetic.
+
+\begin{lemma}[Alternating Taylor--Lagrange Enclosure for $e^{-x}$]
+\label{lem:taylor_enclosure}
+For every rational $x > 0$ and every integer $M \ge 1$ satisfying $2M + 1 > x$, the alternating Taylor partial sums $S_N(-x) := \sum_{j=0}^{N} (-x)^j/j! \in \QQ$ satisfy
+\[
+  S_{2M+1}(-x) \;<\; e^{-x} \;<\; S_{2M}(-x).
+\]
+\end{lemma}
+
+\begin{proof}
+By Taylor's theorem with Lagrange remainder at $0$, for every $N \ge 0$ there exists $\xi_N \in (0, x)$ such that
+\[
+  e^{-x} - S_N(-x) \;=\; \frac{(-1)^{N+1} x^{N+1}}{(N+1)!}\,e^{-\xi_N}.
+\]
+Because $x > 0$ and $e^{-\xi_N} > 0$, the remainder is strictly positive when $N = 2M + 1$ is odd and strictly negative when $N = 2M$ is even. The condition $2M + 1 > x$ ensures that the omitted terms decrease monotonically in magnitude, so the bracket width $x^{2M+1}/(2M+1)!$ contracts rapidly as $M$ increases.
+\end{proof}
+
+% ============================================================================
+% SECTION 3: SIGN-PRESERVING PRIMITIVE INTEGER STURM CHAINS AND ROUNDING
+% ============================================================================
+\section{Primitive Integer Sturm Chains and Curvature-Scaled Rounding}
+\label{sec:sturm_rounding}
+
+To verify conditions~(2) and~(3) of Theorem~\ref{thm:parity_pi} rigorously over $(\ZZ,\QQ)$, we must prove that two high-degree rational polynomials $Q(u) \in \QQ[u]$ and $R(v) = -P(u_0 + v) \in \QQ[v]$ have no real roots on $[0,\infty)$. Because near-optimal Cohn--Elkies test functions have double roots along the positive real axis~\cite{CohnElkies2003,CohnMiller2016}, certifying a rational approximation requires two synchronized mechanisms: an exact sign-preserving integer Sturm chain that avoids both rational denominator explosion and pseudo-division sign flips, and a curvature-scaled perturbation that lifts all tangential double roots off the positive real axis prior to dyadic rounding.
+
+\subsection{Sign-Preserving Primitive Integer Sturm Sequences}
+\label{subsec:sturm_chains}
+
+Given any nonzero polynomial $f(x) = \sum_{j=0}^{M} (p_j/q_j) x^j \in \QQ[x]$ with $q_j \in \ZZ_{>0}$, multiplying by the least common denominator $L = \operatorname{lcm}(q_0,\dots,q_M) > 0$ and dividing by the positive integer content $g = \gcd_j |L p_j/q_j| > 0$ produces the \emph{primitive integer polynomial} $\prim(f) \in \ZZ[x]$. Because $L/g > 0$, we have $\sgn(\prim(f)(x)) = \sgn(f(x))$ for every $x \in \RR$. The shifted polynomial $R(v) = -P(u_0 + v)$ is expanded in $\QQ[v]$ by exact Horner composition and converted to $\prim(R) \in \ZZ[v]$.
+
+Classical Euclidean division in $\QQ[x]$ causes rapid denominator growth at degrees $M \ge 31$, whereas naive integer pseudo-division multiplies the dividend by $\lc(B)^{\deg A - \deg B + 1}$, which flips the sign of the remainder whenever $\lc(B) < 0$ and $\deg A - \deg B$ is even~\cite{Collins1967,BasuPollackRoy2006}. Scaling each elimination step by the strictly positive reduced modulus $|\lc(B)|/\gcd(|\lc(R)|, |\lc(B)|)$ and removing integer content at every step prevents both sign inversions and unnecessary coefficient growth.
+
+\begin{definition}[Sign-Preserving Primitive Negated Pseudo-Remainder]
+\label{alg:neg_prem}
+Given nonzero primitive polynomials $A, B \in \ZZ[x]$ with $\deg A \ge \deg B \ge 1$, the sign-preserving primitive negated pseudo-remainder $\operatorname{negprem}(A, B) \in \ZZ[x]$ is defined by the following finite procedure:
+\begin{enumerate}[label=\textup{\arabic*.}, leftmargin=1.8em, itemsep=1.5pt]
+  \item Set $R \leftarrow A$, $b \leftarrow \lc(B)$, $s_b \leftarrow \sgn(b) \in \{\pm 1\}$.
+  \item While $R \neq 0$ and $\deg R \ge \deg B$:
+    set $r \leftarrow \lc(R)$, $d \leftarrow \deg R - \deg B$, $g_0 \leftarrow \gcd(|r|, |b|) > 0$, $\alpha \leftarrow |b|/g_0 > 0$, and $\beta \leftarrow s_b(r/g_0) \in \ZZ$;
+    replace $R(x) \leftarrow \alpha R(x) - \beta x^d B(x)$ (canceling the leading term since $\alpha r - \beta b = |b|r/g_0 - s_b b r/g_0 = 0$);
+    if $R \neq 0$, divide $R$ by its positive integer content $\gcd_j |R_j| > 0$.
+  \item Return $-R$ (or $0$ if $R = 0$).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Soundness and Universal Single-Real-Root Topology]
+\label{thm:sturm_sound}
+Let $f_0 \in \ZZ[x]$ be primitive of degree $M \ge 1$, set $f_1 := \prim(f_0')$, and generate $f_{i+1} := \operatorname{negprem}(f_{i-1}, f_i) \in \ZZ[x]$ inductively via Definition~\ref{alg:neg_prem} until $f_{k+1} = 0$ or $\deg f_k = 0$. Denote by $V(0)$ and $V(+\infty)$ the numbers of sign changes in the nonzero entries of $(f_j(0))_{j=0}^{k}$ and $(\lc(f_j))_{j=0}^{k}$, respectively.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, itemsep=2pt]
+  \item If $f_0(0) > 0$, $\lc(f_0) > 0$, $\deg f_k = 0$, and $V(0) - V(+\infty) = 0$, then $f_0$ is square-free and $f_0(x) > 0$ for all $x \in [0, \infty)$.
+  \item If moreover $M = 4m + 3$, the chain attains maximal length $k + 1 = M + 1$ (so $\deg f_j = M - j$ for all $0 \le j \le M$), and $V(0) = V(+\infty) = (M - 1)/2 = 2m + 1$, then $f_0$ has exact total real root count $r_{\RR}(f_0) = 1$ (a single simple real root in $(-\infty, 0)$) and $2m + 1$ pairs of non-real complex-conjugate roots.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At every iteration of Step~2 in Definition~\ref{alg:neg_prem}, the active remainder $R$ is multiplied by the strictly positive rational factor $\alpha/\gcd_j|R_j| > 0$ before subtracting an integer multiple of $B$. Inducting over the loop iterations produces an exact polynomial identity
+\[
+  C_i f_{i-1}(x) \;=\; Q_i(x) f_i(x) - D_i f_{i+1}(x) \qquad \text{in }\ZZ[x],
+\]
+with strictly positive integers $C_i, D_i > 0$ and $Q_i \in \ZZ[x]$ for each $1 \le i \le k - 1$. Over $\QQ[x]$, this shows that $\gcd(f_0, f_1) = \gcd(f_1, f_2) = \dots = f_k$ up to a nonzero rational scalar; since $\deg f_k = 0$ and $f_k \neq 0$, $f_0$ and $f_0'$ are coprime, so $f_0$ is square-free. Moreover, whenever $f_i(\xi) = 0$ for some $1 \le i \le k - 1$ and $\xi \in \RR$, the identity reduces to $C_i f_{i-1}(\xi) = -D_i f_{i+1}(\xi)$, forcing $f_{i-1}(\xi) f_{i+1}(\xi) < 0$ (as consecutive terms cannot vanish simultaneously without a common root in $f_k$). Because $f_1 = \prim(f_0')$ has the same sign as $f_0'$ everywhere, $(f_0, f_1, \dots, f_k)$ is a valid Sturm sequence~\cite{Sturm1835,BasuPollackRoy2006}. Since $f_0(0) > 0$ and $f_0(x) \to +\infty$ as $x \to +\infty$ ($\lc(f_0) > 0$), Sturm's theorem gives the exact number of real roots of $f_0$ in $(0, \infty)$ as $V(0) - V(+\infty) = 0$. By continuity and $f_0(0) > 0$, it follows that $f_0(x) > 0$ on $[0, \infty)$, proving~(a).
+
+For~(b), maximal chain length means $\deg f_j = M - j$ for every $0 \le j \le M$, so adjacent polynomials have opposite parity of degree. Consequently, the sign of $f_j(x)$ as $x \to -\infty$ is $(-1)^{M-j}\sgn(\lc(f_j))$, giving
+\[
+  \sgn(f_j(-\infty))\sgn(f_{j+1}(-\infty)) \;=\; -\,\sgn(\lc(f_j))\sgn(\lc(f_{j+1}))
+  \qquad (0 \le j \le M - 1).
+\]
+Since no $\lc(f_j)$ is zero, every adjacent pair $(j, j+1)$ contributes a sign change at $-\infty$ if and only if it does \emph{not} contribute a sign change at $+\infty$. Summing over $j = 0, \dots, M - 1$ yields the complementarity identity $V(-\infty) + V(+\infty) = M$. By Sturm's theorem on $(-\infty, +\infty)$, the total number of real roots of the square-free polynomial $f_0$ is
+\[
+  r_{\RR}(f_0) \;=\; V(-\infty) - V(+\infty) \;=\; M - 2V(+\infty) \;=\; (4m + 3) - 2(2m + 1) \;=\; 1.
+\]
+Since $f_0 > 0$ on $[0, \infty)$, this unique real root lies in $(-\infty, 0)$, and the remaining $4m + 2$ roots form $2m + 1$ complex-conjugate pairs.
+\end{proof}
+
+\subsection{Forced-Root Parameterization and Curvature-Scaled Rational Rounding}
+\label{subsec:forced_roots_lifting}
+
+To generate near-optimal rational candidate polynomials $(P, Q)$ of odd degree $M = 4m + 3$ whose double roots can be lifted safely into the complex plane before rational rounding, we follow the forced-root parameterization of~\cite{CohnElkies2003,CohnMiller2016}. Specify a root vector
+\[
+  x \;=\; (u_0;\, r_1, \dots, r_m;\, s_1, \dots, s_{m+1})
+  \qquad (0 < u_0 < r_1 < \dots < r_m,\quad 0 < s_1 < \dots < s_{m+1}),
+\]
+consisting of $2m + 2$ positive parameters, and impose the $M + 1 = 4m + 4$ linear equations on the coefficients $c = (c_0, \dots, c_M)$ of~\eqref{eq:pq-def}:
+\begin{equation}
+\label{eq:forced-roots}
+\begin{aligned}
+  Q(0) &= 1, \qquad & P(u_0) &= 0, \\
+  P(r_i) = P'(r_i) &= 0 \;\;(1 \le i \le m), \qquad & Q(s_j) = Q'(s_j) &= 0 \;\;(1 \le j \le m+1).
+\end{aligned}
+\end{equation}
+The degrees match the extremal root structure: $P$ has a simple cutoff zero at $u_0$, $m$ double zeros at $r_1, \dots, r_m$, and one remaining simple zero in $(-\infty, 0)$ (since $M = 4m + 3$ is odd and $P(0) > 0$ while $P(u) \to -\infty$ as $u \to +\infty$, forcing $\lc(P) < 0$ and $\lc(R) > 0$), while $Q$ has $m + 1$ double zeros at $s_1, \dots, s_{m+1}$ and one simple zero in $(-\infty, 0)$.
+
+For numerical conditioning during the heuristic search stage, scaling the Laguerre columns by $\sigma_k := \sqrt{k!/\Gamma(k + \alpha + 1)}$ transforms~\eqref{eq:forced-roots} into a well-scaled $(M+1)\times(M+1)$ linear system $A(x)\tilde{c} = e_0$. Since $Q(0) = 1$, minimizing the packing bound~\eqref{eq:ce-bound} is equivalent to minimizing the objective $\Phi(x) := u_0^{d/2} P(0) = u_0^{d/2} p_0^\top \tilde{c}(x)$, where $p_0$ encodes evaluation of $P$ at $0$. Solving the single adjoint system $A(x)^\top y(x) = p_0$ yields the exact $(2m+2)$-dimensional first-order stationarity conditions:
+\begin{equation}
+\label{eq:stationarity}
+  \frac{d}{2u_0}P(0) - y_{u_0} P'(u_0) \;=\; 0, \qquad
+  y_{\partial r_i} \;=\; 0 \;\;(1 \le i \le m), \qquad
+  y_{\partial s_j} \;=\; 0 \;\;(1 \le j \le m+1),
+\end{equation}
+where $y_{u_0}, y_{\partial r_i}, y_{\partial s_j}$ denote the adjoint multipliers attached to the equations $P(u_0) = 0$, $P'(r_i) = 0$, and $Q'(s_j) = 0$, respectively. The analytical Jacobian of~\eqref{eq:stationarity} is obtained directly from $A(x)^{-1}$, allowing high-precision Newton iteration to converge to residual norms $10^{-56}$--$10^{-107}$. Anchoring at the $E_8$ shell structure ($d = 8, M = 43$, where optimal roots lie near the squared norms $2\pi, 4\pi, 6\pi, \dots$) and continuing smoothly in real dimension $d$ via $\alpha = d/2 - 1$---using adaptive midpoint bisection whenever a direct step fails to converge---locates the optimal root geometry across all nine intermediate dimensions $d \in \{3, 4, 5, 6, 7, 9, 10, 12, 16\}$.
+
+Direct dyadic rounding of an extremal solution $x^*$ of~\eqref{eq:forced-roots} fails because every double root $r_i^*$ or $s_j^*$ splits unpredictably into either a complex-conjugate pair or two nearby real roots depending on the sign of rounding error. Lifting the tangential roots uniformly off the real axis prior to rounding resolves this sensitivity completely.
+
+\begin{proposition}[Curvature-Scaled Rational Rounding]
+\label{prop:lifting}
+Let $x^* = (u_0^*; r_1^*, \dots, r_m^*; s_1^*, \dots, s_{m+1}^*)$ be a strictly feasible solution of~\eqref{eq:forced-roots} for which $A(x^*)$ is nonsingular, $P'(u_0^*) < 0$, $P''(r_i^*) < 0$ ($1 \le i \le m$), and $Q''(s_j^*) > 0$ ($1 \le j \le m+1$). Fix a rational cutoff $u_0 \ge u_0^*$ with $u_0 - u_0^* = O(\varepsilon)$ and solve the perturbed linear system with inhomogeneous right-hand sides
+\[
+  Q^{(\varepsilon)}(0) = 1, \qquad
+  P^{(\varepsilon)}(u_0) = -\varepsilon|P'(u_0^*)|, \qquad
+  P^{(\varepsilon)}(r_i^*) = -\varepsilon|P''(r_i^*)|, \qquad
+  Q^{(\varepsilon)}(s_j^*) = +\varepsilon|Q''(s_j^*)|,
+\]
+while keeping all first-derivative equations $(P^{(\varepsilon)})'(r_i^*) = 0$ and $(Q^{(\varepsilon)})'(s_j^*) = 0$ homogeneous. Then as $\varepsilon \downarrow 0$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item every double root $r_i^*$ of $P$ and $s_j^*$ of $Q$ splits into a complex-conjugate pair $r_i^* \pm i\sqrt{2\varepsilon} + O(\varepsilon)$ (resp.\ $s_j^* \pm i\sqrt{2\varepsilon} + O(\varepsilon)$) with uniform imaginary separation $\sqrt{2\varepsilon}$ independent of local curvature;
+  \item the simple cutoff root shifts strictly to the left of $u_0$ to $u_0 - \varepsilon + O(\varepsilon^2)$, so $R^{(\varepsilon)}(0) = -P^{(\varepsilon)}(u_0) = \varepsilon|P'(u_0^*)| > 0$; and
+  \item the resulting upper bound increases by only $O(\varepsilon + (u_0 - u_0^*))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $A(x^*)$ is nonsingular and the right-hand side perturbation is $O(\varepsilon)$ (with the matrix row for $P(u_0)$ perturbed by $O(u_0 - u_0^*) = O(\varepsilon)$), the perturbed polynomials satisfy $P^{(\varepsilon)} = P^* + O(\varepsilon)$ and $Q^{(\varepsilon)} = Q^* + O(\varepsilon)$ in $C^\infty$ on compact subsets of $\RR$. Expanding $Q^{(\varepsilon)}$ around $s_j^*$ and using $(Q^{(\varepsilon)})'(s_j^*) = 0$ gives
+\[
+  Q^{(\varepsilon)}(s_j^* + \delta)
+  \;=\; \varepsilon |Q''(s_j^*)| + \frac{1}{2}\bigl(Q''(s_j^*) + O(\varepsilon)\bigr)\delta^2 + O(\delta^3).
+\]
+Dividing by $Q''(s_j^*) = |Q''(s_j^*)| > 0$ yields $\varepsilon + \frac{1}{2}(1 + O(\varepsilon))\delta^2 + O(\delta^3) = 0$, whose two solutions are $\delta = \pm i\sqrt{2\varepsilon} + O(\varepsilon)$. The exact same expansion applied to $-P^{(\varepsilon)}$ around each $r_i^*$ (using $-P''(r_i^*) = |P''(r_i^*)| > 0$) gives $\delta = \pm i\sqrt{2\varepsilon} + O(\varepsilon)$, proving~(i).
+
+Near the cutoff $u_0$, $P^{(\varepsilon)}(u_0 + \delta) = -\varepsilon|P'(u_0^*)| + (P'(u_0^*) + O(\varepsilon))\delta + O(\delta^2)$. Dividing by $P'(u_0^*) = -|P'(u_0^*)| < 0$ yields $\varepsilon + (1 + O(\varepsilon))\delta + O(\delta^2) = 0$, so the unique nearby root lies at $u_0 - \varepsilon + O(\varepsilon^2) < u_0$, proving~(ii). Finally, since $P^{(\varepsilon)}(0) = P^*(0) + O(\varepsilon)$ and $Q^{(\varepsilon)}(0) = 1$, the bound functional~\eqref{eq:even-bound} or~\eqref{eq:odd-R} varies smoothly with $(\varepsilon, u_0 - u_0^*)$, proving~(iii).
+\end{proof}
+
+Because the curvature factor $|P''(r_i^*)|$ or $|Q''(s_j^*)|$ varies by tens of orders of magnitude between the innermost and outermost double roots as $M$ grows, scaling the right-hand side by local curvature is essential: it equalizes the imaginary clearance $\sqrt{2\varepsilon}$ across all $2m + 1$ double roots simultaneously. Rounding the resulting coefficients $c_k^{(\varepsilon)}$ to dyadic rationals in $2^{-b}\ZZ$ ($b \in \{70, 85, 100, 120\}$) introduces a perturbation far smaller than $\varepsilon \in [10^{-15}, 10^{-13}]$, landing squarely inside the open positivity chamber where Theorem~\ref{thm:sturm_sound} certifies $(Q, R)$ with zero dependence on how the coefficients were discovered.
+
+% ============================================================================
+% SECTION 4: TWELVE-DIMENSION BOUNDS AND E8, LEECH CONVERGENCE SEQUENCES
+% ============================================================================
+\section{Twelve-Dimension Packing Bounds and \texorpdfstring{$E_8, \Lambda_{24}$}{E8, Lambda24} Convergence}
+\label{sec:ce_bounds}
+
+Applying Theorem~\ref{thm:parity_pi}, Proposition~\ref{prop:machin}, and Theorem~\ref{thm:sturm_sound} to $25$ dyadic rational witnesses---twelve primary bounds across $d \in \{2,3,4,5,6,7,8,9,10,12,16,24\}$ and thirteen additional degree-$M$ convergence entries for $E_8$ and $\Lam$---yields unconditional exact rational upper bounds on $\Delta_d$. Every single one of the $50$ polynomials ($Q$ and $R$ across all $25$ witnesses) exhibits the maximal-length single-real-root topology of Theorem~\ref{thm:sturm_sound}(b): zero degree drops, chain length $M + 1$, and $V(0) = V(+\infty) = (M - 1)/2$.
+
+\subsection{Twelve Primary Dimensions \texorpdfstring{($d = 2 \dots 24$)}{(d = 2...24)}}
+\label{subsec:twelve_dims}
+
+Tables~\ref{tab:packing_bounds}, \ref{tab:odd_R}, and~\ref{tab:packing_telemetry} present the twelve primary packing bounds, the exact odd-dimensional quadratic bounds $R_d \in \QQ$, and the complete Sturm arithmetic telemetry.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational Cohn--Elkies upper bounds $\Delta_d \le B_d$ across twelve dimensions $d \in \{2, \dots, 24\}$ compared against the best known sphere packings~\cite{ConwaySloane1999}. Even dimensions carry exact $\pi$-free rational bounds $B_d \in \QQ$; odd dimensions carry exact $R_d \in \QQ$ (Table~\ref{tab:odd_R}) and Machin-verified outward-rounded envelopes.}
+\label{tab:packing_bounds}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}rrclcccccc@{}}
+\toprule
+$d$ & $M$ & $u_0 \in \QQ$ & Packing & $\Delta_d^{\mathrm{ub}}$ & $\Delta_d^{\mathrm{best}}$ & $\delta_d^{\mathrm{ub}}$ & $\delta_d^{\mathrm{best}}$ & Abs.\ Gap & Rel.\ Gap \\
+\midrule
+$2$  & $31$ & $3.6275987286$  & $A_2$ (opt.)          & $0.906899682162$ & $0.906899682117$ & $0.2886751347$ & $0.2886751346$ & $4.490\times 10^{-11}$ & $4.95\times 10^{-9}\%$ \\
+$3$  & $43$ & $4.0968796968$  & $D_3$ (opt.)          & $0.779746852126$ & $0.740480489693$ & $0.1861508489$ & $0.1767766953$ & $0.039267$ & $5.303\%$ \\
+$4$  & $43$ & $4.5526434259$  & $D_4$                 & $0.647705067611$ & $0.616850275068$ & $0.1312524883$ & $0.1250000000$ & $0.030855$ & $5.002\%$ \\
+$5$  & $43$ & $4.9974405637$  & $D_5$                 & $0.524980179796$ & $0.465257613309$ & $0.0997342748$ & $0.0883883476$ & $0.059723$ & $12.837\%$ \\
+$6$  & $43$ & $5.4332052305$  & $E_6$                 & $0.417673677326$ & $0.372947545582$ & $0.0808237020$ & $0.0721687836$ & $0.044727$ & $11.993\%$ \\
+$7$  & $43$ & $5.8614094482$  & $E_7$                 & $0.327456026600$ & $0.295297873146$ & $0.0693062956$ & $0.0625000000$ & $0.032159$ & $10.891\%$ \\
+$8$  & $55$ & $6.2831856058$  & $E_8$ (opt.)          & $0.253669556127$ & $0.253669507901$ & $0.0625000119$ & $0.0625000000$ & $4.823\times 10^{-8}$  & $1.91\times 10^{-5}\%$ \\
+$9$  & $43$ & $6.6994352031$  & $\Lambda_9$           & $0.194556225401$ & $0.145774875808$ & $0.0589830834$ & $0.0441941738$ & $0.048782$ & $33.464\%$ \\
+$10$ & $43$ & $7.1108575201$  & $P_{10c}$             & $0.147954671226$ & $0.099615782808$ & $0.0580177075$ & $0.0390625000$ & $0.048339$ & $48.526\%$ \\
+$12$ & $43$ & $7.9214281584$  & $K_{12}$              & $0.083777709516$ & $0.049454176624$ & $0.0627424890$ & $0.0370370370$ & $0.034324$ & $69.405\%$ \\
+$16$ & $43$ & $9.5042753506$  & $\Lambda_{16}$        & $0.025197161807$ & $0.014708164397$ & $0.1070713225$ & $0.0625000000$ & $0.010489$ & $71.315\%$ \\
+$24$ & $55$ & $12.5665864958$ & $\Lam$ (opt.)         & $0.001929972132$ & $0.001929574309$ & $1.0002061712$ & $1.0000000000$ & $3.979\times 10^{-7}$  & $0.0207\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $\pi$-free rational quadratic bounds $\pi\Delta_d^2 \le R_d \in \QQ$ and Machin-verified outward-rounded envelopes $\Delta_d < B_d \in \QQ$ for the four odd dimensions ($M = 43$, $N = 25, N' = 8$).}
+\label{tab:odd_R}
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$d$ & $(2m+1)!!$ & Exact $R_d$ (12 dec.) & Bit-Length $(p, q)$ of $R_d$ & Proved $B_d$ (outward 12 dec.) & $R_d < B_d^2\pi_{\mathrm{lo}}$ \\
+\midrule
+$3$ & $3$   & $1.910104523267$ & $(474,\, 473)$ & $0.779746852126$ & Verified \\
+$5$ & $15$  & $0.865836096020$ & $(554,\, 554)$ & $0.524980179796$ & Verified \\
+$7$ & $105$ & $0.336864967162$ & $(627,\, 629)$ & $0.327456026600$ & Verified \\
+$9$ & $945$ & $0.118915957327$ & $(772,\, 775)$ & $0.194556225401$ & Verified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact arithmetic, lifting parameters, and primitive integer Sturm telemetry for the twelve primary Cohn--Elkies proofs. Every entry satisfies $r_{[0,\infty)}(Q) = r_{[0,\infty)}(R) = 0$, $\deg\gcd(f, f') = 0$, and $V(0) = V(+\infty) = (M-1)/2$.}
+\label{tab:packing_telemetry}
+\scriptsize
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}rrlcccccc@{}}
+\toprule
+$d$ & $M$ & Parity Mode & Newton Res. & $\varepsilon$ & Denom. & Bits $(B_d\text{ or }R_d)$ & $V(0), V(\infty)$ & Peak Sturm Bits $(Q, R)$ \\
+\midrule
+$2$  & $31$ & Even / $\pi$-free & $4.28\times 10^{-85}$  & $10^{-15}$ & $2^{85}$  & $(132, 132)$ & $15, 15$ & $(4475, 4556)$ \\
+$3$  & $43$ & Odd / Machin      & $1.12\times 10^{-66}$  & $10^{-13}$ & $2^{85}$  & $(474, 473)$ & $21, 21$ & $(8429, 8499)$ \\
+$4$  & $43$ & Even / $\pi$-free & $7.82\times 10^{-67}$  & $10^{-13}$ & $2^{85}$  & $(179, 180)$ & $21, 21$ & $(6819, 6886)$ \\
+$5$  & $43$ & Odd / Machin      & $2.23\times 10^{-92}$  & $10^{-13}$ & $2^{85}$  & $(554, 554)$ & $21, 21$ & $(8274, 8349)$ \\
+$6$  & $43$ & Even / $\pi$-free & $2.55\times 10^{-94}$  & $10^{-13}$ & $2^{85}$  & $(223, 225)$ & $21, 21$ & $(6654, 6725)$ \\
+$7$  & $43$ & Odd / Machin      & $2.34\times 10^{-63}$  & $10^{-13}$ & $2^{85}$  & $(627, 629)$ & $21, 21$ & $(7937, 7998)$ \\
+$8$  & $55$ & Even / $\pi$-free & $8.60\times 10^{-68}$  & $10^{-14}$ & $2^{100}$ & $(288, 290)$ & $27, 27$ & $(10124, 10182)$ \\
+$9$  & $43$ & Odd / Machin      & $7.08\times 10^{-107}$ & $10^{-13}$ & $2^{85}$  & $(772, 775)$ & $21, 21$ & $(8023, 8103)$ \\
+$10$ & $43$ & Even / $\pi$-free & $2.22\times 10^{-62}$  & $10^{-13}$ & $2^{85}$  & $(326, 329)$ & $21, 21$ & $(6448, 6540)$ \\
+$12$ & $43$ & Even / $\pi$-free & $6.09\times 10^{-99}$  & $10^{-13}$ & $2^{100}$ & $(384, 387)$ & $21, 21$ & $(7615, 7700)$ \\
+$16$ & $43$ & Even / $\pi$-free & $3.07\times 10^{-92}$  & $10^{-13}$ & $2^{100}$ & $(489, 494)$ & $21, 21$ & $(7419, 7484)$ \\
+$24$ & $55$ & Even / $\pi$-free & $6.94\times 10^{-56}$  & $10^{-14}$ & $2^{120}$ & $(693, 702)$ & $27, 27$ & $(11390, 11447)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two quantitative features stand out in Table~\ref{tab:packing_telemetry}. First, at fixed degree $M = 43$ and dyadic denominator $2^{85}$, odd dimensions ($\alpha \in \ZZ + \frac{1}{2}$) incur roughly $20\%$ larger peak Sturm bit-lengths ($7{,}937$--$8{,}499$ bits) than neighboring even dimensions ($6{,}448$--$6{,}886$ bits); this overhead reflects the extra factor of $2^M$ required to clear half-integer binomial denominators in~\eqref{eq:laguerre-closed}. Second, at $M = 43$, these exact rational proofs already saturate the infinite-degree two-point Cohn--Elkies linear programming limits to at least six significant digits across all intermediate dimensions: in $d = 3$, $\Delta_3 < 0.779746852126$ matches the two-point Cohn--Elkies limit~\cite{CohnElkies2003,CohnTriantafillou2022}; in $d = 4$, $\Delta_4 \le 0.647705067611$ exhibits the irreducible $5.002\%$ two-point LP gap above $D_4$ ($\pi^2/16 \approx 0.61685028$), which requires three-point semidefinite bounds to narrow further~\cite{CohnDeLaatSalmon2022}. Figure~\ref{fig:ce_dim_bounds} plots the proved densities and optimality ratios $\Delta_d^{\mathrm{ub}}/\Delta_d^{\mathrm{best}}$ across all twelve dimensions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftpanel,
+    width=0.45\textwidth,
+    height=5.8cm,
+    ymode=log,
+    xlabel={Dimension $d$},
+    ylabel={Packing density $\Delta_d$},
+    xmin=1, xmax=25.5,
+    ymin=1e-3, ymax=1.8,
+    xtick={2,4,6,8,10,12,16,20,24},
+    grid=both,
+    major grid style={SlateRule, line width=0.5pt},
+    minor grid style={SlateRule!50, line width=0.25pt},
+    legend pos=south west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=SlateRule},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (a) Proved CE Bound vs.\ Best Packing},
+    title style={yshift=-2pt, text=NavyDark}
+]
+\addplot[color=NavyDark, thick, mark=*, mark size=1.8pt] coordinates {
+    (2, 0.906899682162) (3, 0.779746852126) (4, 0.647705067611)
+    (5, 0.524980179796) (6, 0.417673677326) (7, 0.327456026600)
+    (8, 0.253669556127) (9, 0.194556225401) (10, 0.147954671226)
+    (12, 0.083777709516) (16, 0.025197161807) (24, 0.001929972132)
+};
+\addlegendentry{Exact rational CE bound}
+
+\addplot[color=SlateMid, thick, dashed, mark=square*, mark size=1.6pt, mark options={solid, fill=white, draw=SlateDark}] coordinates {
+    (2, 0.906899682117) (3, 0.740480489693) (4, 0.616850275068)
+    (5, 0.465257613309) (6, 0.372947545582) (7, 0.295297873146)
+    (8, 0.253669507901) (9, 0.145774875808) (10, 0.099615782808)
+    (12, 0.049454176624) (16, 0.014708164397) (24, 0.001929574309)
+};
+\addlegendentry{Best known $\Delta_d^{\mathrm{best}}$}
+
+\node[font=\scriptsize, NavyDark, anchor=south west] at (axis cs:2.4,0.96) {$A_2$};
+\node[font=\scriptsize, NavyDark, anchor=south west] at (axis cs:8.3,0.31) {$E_8$};
+\node[font=\scriptsize, NavyDark, anchor=south east] at (axis cs:24.4,0.0038) {$\Lam$};
+\end{axis}
+
+\begin{axis}[
+    at={(leftpanel.east)},
+    anchor=west,
+    xshift=1.65cm,
+    width=0.44\textwidth,
+    height=5.8cm,
+    xlabel={Dimension $d$},
+    ylabel={Ratio $\Delta_d^{\mathrm{ub}} / \Delta_d^{\mathrm{best}}$},
+    xmin=1, xmax=25.5,
+    ymin=0.88, ymax=1.84,
+    xtick={2,4,6,8,10,12,16,20,24},
+    ytick={1.0,1.2,1.4,1.6,1.8},
+    grid=major,
+    major grid style={SlateRule, line width=0.5pt},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (b) Two-Point LP Optimality Ratio},
+    title style={yshift=-2pt, text=NavyDark}
+]
+\addplot[color=SlateMid, densely dotted, thick, domain=1:25.5] {1.0};
+\addplot[color=NavyMid, thick, mark=diamond*, mark size=2.1pt] coordinates {
+    (2, 1.00000000005) (3, 1.053028) (4, 1.050020) (5, 1.128365)
+    (6, 1.119926) (7, 1.108901) (8, 1.000000190) (9, 1.334635)
+    (10, 1.485253) (12, 1.694047) (16, 1.713141) (24, 1.000206)
+};
+\node[font=\scriptsize, SlateDark, anchor=north west] at (axis cs:1.8,0.985) {$A_2$};
+\node[font=\scriptsize, SlateDark, anchor=north] at (axis cs:8,0.985) {$E_8$};
+\node[font=\scriptsize, SlateDark, anchor=north east] at (axis cs:24.8,0.985) {$\Lam$};
+\node[font=\scriptsize, NavyDark, anchor=south] at (axis cs:16,1.725) {$\Lambda_{16}$};
+\node[font=\scriptsize, NavyDark, anchor=south east] at (axis cs:11.9,1.705) {$K_{12}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Exact rational Cohn--Elkies upper bounds across $d \in \{2,3,4,5,6,7,8,9,10,12,16,24\}$. Panel~(a) compares proved $\Delta_d^{\mathrm{ub}}$ with best known densities on a logarithmic scale; panel~(b) shows $\Delta_d^{\mathrm{ub}}/\Delta_d^{\mathrm{best}}$, collapsing toward $1$ at $d = 2, 8, 24$ while retaining $5.0\%$--$71.3\%$ gaps in intermediate dimensions.}
+\label{fig:ce_dim_bounds}
+\end{figure}
+
+\subsection{Degree-\texorpdfstring{$M$}{M} Convergence Sequences for \texorpdfstring{$E_8$}{E8} and \texorpdfstring{$\Lam$}{Lambda24} and Chromatic Bounds}
+\label{subsec:convergence_sequences}
+
+To quantify polynomial convergence toward the modular-form magic functions of $E_8$ and $\Lam$, Tables~\ref{tab:e8_convergence} and~\ref{tab:leech_convergence} record sequences of exact rational upper bounds in $d = 8$ ($M \in \{7,\allowbreak 15,\allowbreak 23,\allowbreak 31,\allowbreak 39,\allowbreak 43,\allowbreak 51,\allowbreak 55\}$) and in $d = 24$ ($M \in \{15,\allowbreak 23,\allowbreak 31,\allowbreak 39,\allowbreak 47,\allowbreak 51,\allowbreak 55\}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Sequence of exact rational upper bounds in $d = 8$ toward $\Delta_8(E_8) = \pi^4/384 \approx 0.253669507901$ and $u_0^*/\pi = 2$. Every entry is an exact $\pi$-free rational $B_8 \in \QQ$.}
+\label{tab:e8_convergence}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}rrccccccc@{}}
+\toprule
+$M$ & $m$ & Proved $\Delta_8 \le B_8$ & $u_0 / \pi$ & Abs.\ Gap & Rel.\ Gap & Denom. & $B_8$ Bits & Sturm Bits $(Q, R)$ \\
+\midrule
+$7$  & $1$  & $0.269321019079$ & $2.0301610502$ & $1.566\times 10^{-2}$ & $6.171\%$               & $2^{70}$  & $(250, 252)$ & $(602, 680)$ \\
+$15$ & $3$  & $0.254644166532$ & $2.0019183572$ & $9.747\times 10^{-4}$ & $0.3843\%$              & $2^{70}$  & $(260, 262)$ & $(1531, 1607)$ \\
+$23$ & $5$  & $0.253759721192$ & $2.0001777929$ & $9.022\times 10^{-5}$ & $3.557\times 10^{-2}\%$ & $2^{70}$  & $(261, 263)$ & $(2549, 2614)$ \\
+$31$ & $7$  & $0.253680088935$ & $2.0000208556$ & $1.059\times 10^{-5}$ & $4.172\times 10^{-3}\%$ & $2^{85}$  & $(272, 274)$ & $(4471, 4515)$ \\
+$39$ & $9$  & $0.253671031452$ & $2.0000030030$ & $1.524\times 10^{-6}$ & $6.007\times 10^{-4}\%$ & $2^{85}$  & $(272, 274)$ & $(5744, 5840)$ \\
+$43$ & $10$ & $0.253670132523$ & $2.0000012312$ & $6.247\times 10^{-7}$ & $2.463\times 10^{-4}\%$ & $2^{85}$  & $(267, 269)$ & $(6563, 6623)$ \\
+$51$ & $12$ & $0.253669617722$ & $2.0000002165$ & $1.099\times 10^{-7}$ & $4.330\times 10^{-5}\%$ & $2^{100}$ & $(283, 285)$ & $(9365, 9433)$ \\
+$55$ & $13$ & $0.253669556127$ & $2.0000000951$ & $4.823\times 10^{-8}$ & $1.902\times 10^{-5}\%$ & $2^{100}$ & $(288, 290)$ & $(10124, 10182)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Sequence of exact rational upper bounds in $d = 24$ toward $\Delta_{24}(\Lam) = \pi^{12}/12! \approx 0.001929574309$ and $u_0^*/\pi = 4$. Every entry is an exact $\pi$-free rational $B_{24} \in \QQ$.}
+\label{tab:leech_convergence}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrccccccc@{}}
+\toprule
+$M$ & $m$ & Proved $\Delta_{24} \le B_{24}$ & $u_0 / \pi$ & Abs.\ Gap & Rel.\ Gap & Denom. & $B_{24}$ Bits & Sturm Bits $(Q, R)$ \\
+\midrule
+$15$ & $3$  & $0.002308991059$ & $4.0602868812$ & $3.795\times 10^{-4}$ & $19.67\%$   & $2^{70}$  & $(671, 680)$ & $(1421, 1504)$ \\
+$23$ & $5$  & $0.002009304867$ & $4.0135192654$ & $7.974\times 10^{-5}$ & $4.133\%$   & $2^{85}$  & $(658, 667)$ & $(2943, 3021)$ \\
+$31$ & $7$  & $0.001948635288$ & $4.0032779630$ & $1.907\times 10^{-5}$ & $0.9879\%$  & $2^{100}$ & $(699, 708)$ & $(4956, 5038)$ \\
+$39$ & $9$  & $0.001934513642$ & $4.0008522686$ & $4.940\times 10^{-6}$ & $0.2560\%$  & $2^{100}$ & $(672, 681)$ & $(6235, 6306)$ \\
+$47$ & $11$ & $0.001930938592$ & $4.0002356030$ & $1.365\times 10^{-6}$ & $0.07071\%$ & $2^{100}$ & $(693, 702)$ & $(7891, 7968)$ \\
+$51$ & $12$ & $0.001930306423$ & $4.0001264504$ & $7.322\times 10^{-7}$ & $0.03795\%$ & $2^{100}$ & $(698, 707)$ & $(8523, 8620)$ \\
+$55$ & $13$ & $0.001929972132$ & $4.0000687172$ & $3.979\times 10^{-7}$ & $0.02062\%$ & $2^{120}$ & $(693, 702)$ & $(11390, 11447)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Plotting $\log_{10}(\Delta_d^{\mathrm{ub}}(M) - \Delta_d^*)$ against $\sqrt{M}$ exhibits stretched-exponential decay
+\begin{equation}
+\label{eq:stretched-exp}
+  \Delta_d^{\mathrm{ub}}(M) - \Delta_d^* \;\approx\; C_d \exp\!\left(-c_d\sqrt{M}\right),
+\end{equation}
+consistent with the cusp singularity of the exact Laplace-transform magic function as $t \to 0^+$~\cite{Viazovska2017,CohnMiller2016}. In $d = 8$, the empirical local slope $\Delta\ln(\mathrm{gap})/\Delta\sqrt{M}$ steepens monotonically from $-2.262$ ($M = 7 \to 15$) to $-2.995$ ($M = 51 \to 55$), reaching $95.3\%$ of $-\pi$; in $d = 24$, it steepens from $-1.690$ ($M = 15 \to 23$) to $-2.220$ ($M = 51 \to 55$) (Figure~\ref{fig:convergence_sequences}). Already at the compact base degree $M = 7$ in dimension $8$, eight dyadic rationals in $2^{-70}\ZZ$ paired with $u_0 = 159448476026391/25000000000000$ ($u_0/\pi \approx 2.03016$) certify $\Delta_8 \le 0.269321019079$ via $680$-bit Sturm chains. Pushing the same verification to higher degrees reaches $M = 95$ in $d = 8$ ($\Delta_8 \le 0.253669507978$, gap $\le 7.70\times 10^{-11}$) and $M = 103$ in $d = 24$ ($\Delta_{24} \le 0.001929577130$, gap $\le 2.83\times 10^{-9}$).
+
+The same Laguerre--Gaussian Fourier eigenbasis and primitive integer Sturm verification apply directly to the spectral independence bound of Bachoc, Decorte, de~Oliveira~Filho, and Vallentin~\cite{BachocDecorteOliveiraVallentin2014} for the measurable chromatic number $\chi_m(\RR^d)$ of the unit-distance graph on $\RR^d$: if a radial Schwartz function $f$ satisfies $f(x) = 0$ on the unit sphere $\|x\| = 1$, $f(0) > 0$, and $\widehat{f}(t) \ge 0$ everywhere with $\widehat{f}(0) > 0$ (or equivalently, maximizing $f(0)/\min_{\|x\|=1}(-f(x))$ subject to $\widehat{f} \ge 0$), then $\chi_m(\RR^d) \ge 1 - f(0)/\min_{\|x\|=1} f(x)$. Certifying nonnegativity of $\widehat{f}$ on $[0,\infty)$ by Theorem~\ref{thm:sturm_sound} and evaluating $f$ at $\|x\| = 1$ via rational Machin brackets yields the exact rational lower bounds
+\[
+  \chi_m(\RR^4) \;\ge\; 10, \qquad \chi_m(\RR^8) \;\ge\; 44, \qquad \chi_m(\RR^{24}) \;\ge\; 2{,}106.
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=convleft,
+    width=0.46\textwidth,
+    height=5.8cm,
+    ymode=log,
+    xlabel={Polynomial degree $M = 4m + 3$},
+    ylabel={Absolute gap $\Delta_d^{\mathrm{ub}} - \Delta_d^*$},
+    xmin=4, xmax=58,
+    ymin=2e-8, ymax=5e-2,
+    xtick={7,15,23,31,39,47,55},
+    grid=both,
+    major grid style={SlateRule, line width=0.5pt},
+    minor grid style={SlateRule!50, line width=0.25pt},
+    legend pos=south west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=SlateRule},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (a) Convergence vs.\ Degree $M$},
+    title style={yshift=-2pt, text=NavyDark}
+]
+\addplot[color=NavyDark, thick, mark=*, mark size=1.8pt] coordinates {
+    (7, 1.56515e-2) (15, 9.74659e-4) (23, 9.02133e-5) (31, 1.05810e-5)
+    (39, 1.52355e-6) (43, 6.24622e-7) (51, 1.09821e-7) (55, 4.82261e-8)
+};
+\addlegendentry{$d = 8$ ($E_8$)}
+\addplot[color=SlateDark, thick, dash pattern=on 4pt off 2pt, mark=square*, mark size=1.7pt, mark options={solid, fill=white, draw=SlateDark}] coordinates {
+    (15, 3.79417e-4) (23, 7.97306e-5) (31, 1.90610e-5) (39, 4.93933e-6)
+    (47, 1.36428e-6) (51, 7.32114e-7) (55, 3.97823e-7)
+};
+\addlegendentry{$d = 24$ ($\Lam$)}
+\end{axis}
+
+\begin{axis}[
+    at={(convleft.east)},
+    anchor=west,
+    xshift=1.25cm,
+    width=0.45\textwidth,
+    height=5.8cm,
+    ymode=log,
+    xlabel={Square root of degree $\sqrt{M}$},
+    xmin=2.4, xmax=7.7,
+    ymin=2e-8, ymax=5e-2,
+    xtick={3,4,5,6,7},
+    grid=both,
+    major grid style={SlateRule, line width=0.5pt},
+    minor grid style={SlateRule!50, line width=0.25pt},
+    legend pos=south west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=SlateRule},
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (b) Stretched-Exponential Scaling in $\sqrt{M}$},
+    title style={yshift=-2pt, text=NavyDark}
+]
+\addplot[color=NavyDark, thick, mark=*, mark size=1.8pt] coordinates {
+    (2.6458, 1.56515e-2) (3.8730, 9.74659e-4) (4.7958, 9.02133e-5) (5.5678, 1.05810e-5)
+    (6.2450, 1.52355e-6) (6.5574, 6.24622e-7) (7.1414, 1.09821e-7) (7.4162, 4.82261e-8)
+};
+\addlegendentry{$d = 8$ ($E_8$)}
+\addplot[color=SlateDark, thick, dash pattern=on 4pt off 2pt, mark=square*, mark size=1.7pt, mark options={solid, fill=white, draw=SlateDark}] coordinates {
+    (3.8730, 3.79417e-4) (4.7958, 7.97306e-5) (5.5678, 1.90610e-5) (6.2450, 4.93933e-6)
+    (6.8557, 1.36428e-6) (7.1414, 7.32114e-7) (7.4162, 3.97823e-7)
+};
+\addlegendentry{$d = 24$ ($\Lam$)}
+\addplot[color=SlateMid, densely dotted, thick, domain=4.8:7.5] {4.82261e-8 * exp(-3.14159265*(x - 7.4162))};
+\addlegendentry{Slope $e^{-\pi\sqrt{M}}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Exact rational degree-$M$ convergence sequences for $E_8$ ($d = 8$, $M = 7\dots 55$) and $\Lam$ ($d = 24$, $M = 15\dots 55$). Panel~(a) plots $\Delta_d^{\mathrm{ub}} - \Delta_d^*$ against degree $M$; panel~(b) plots the same data against $\sqrt{M}$, showing stretched-exponential decay approaching $\exp(-\pi\sqrt{M})$ in dimension~$8$.}
+\label{fig:convergence_sequences}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: RAMANUJAN ALGEBRA, VIAZOVSKA IDENTITIES, AND CKMRV (+1)-KERNELS
+% ============================================================================
+\FloatBarrier
+\section{Constructive Ramanujan Algebra and CKMRV \texorpdfstring{$(+1)$}{(+1)}-Kernels}
+\label{sec:viazovska_ckmrv}
+
+Whereas finite-degree Laguerre polynomials approximate the optimal test functions of $E_8$ and $\Lam$ arbitrarily closely, the sharp packing and universal-optimality proofs of Viazovska~\cite{Viazovska2017} and CKMRV~\cite{CKMRV2017,CKMRV2022} construct exact radial interpolants as Laplace transforms of quasimodular and modular forms. A substantial core of this construction is purely algebraic: it holds over arbitrary commutative rings without convergence hypotheses, and its $(+1)$-kernel positivity envelopes reduce to finite integer Bernstein polynomials paired with elementary divisor-sum tail estimates.
+
+\subsection{Ramanujan Differential Algebra, Viazovska Identities, and \texorpdfstring{$q^{40}$}{q\textasciicircum 40} Expansions}
+\label{subsec:ramanujan_viazovska}
+
+\begin{definition}[Ramanujan Differential Ring]
+\label{def:ramanujan_ring}
+A \emph{Ramanujan differential ring} is a tuple $(R,\allowbreak D,\allowbreak E_2,\allowbreak E_4,\allowbreak E_6)$ consisting of a commutative ring $R$ with unity, a derivation $D : R \to R$ obeying $D(a + b) = Da + Db$ and $D(ab) = (Da)b + a(Db)$, and elements $E_2, E_4, E_6 \in R$ satisfying the denominator-cleared Ramanujan system \cite{Ramanujan1916}
+\begin{equation}
+\label{eq:ram_axioms}
+  12\,D E_2 \;=\; E_2^2 - E_4, \qquad
+  3\,D E_4 \;=\; E_2 E_4 - E_6, \qquad
+  2\,D E_6 \;=\; E_2 E_6 - E_4^2.
+\end{equation}
+We define the cleared discriminant $\Dnum := E_4^3 - E_6^2$ (corresponding to $1728\Delta$ over $\QQ$) and the cleared weight-$k$ Serre derivative $\cS_k(F) := 12\,DF - k E_2 F$.
+\end{definition}
+
+\begin{theorem}[Ramanujan--Serre Algebra, Viazovska Triple, and $\Gamma(2)$ Lift]
+\label{thm:viazovska_algebra}
+Let $(R, D, E_2, E_4, E_6)$ be any Ramanujan differential ring, and define
+\[
+  \Phi_0 \;:=\; (E_2 E_4 - E_6)^2, \qquad
+  \Phi_{-2} \;:=\; E_4(E_2 E_4 - E_6), \qquad
+  \Phi_{-4} \;:=\; E_4^2.
+\]
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item The derivation and Serre operators satisfy the universal ring identities
+  \[
+    D\Dnum \;=\; E_2 \Dnum, \qquad \cS_{12}(\Dnum) \;=\; 0, \qquad \cS_4(E_4) \;=\; -4 E_6, \qquad \cS_6(E_6) \;=\; -6 E_4^2,
+  \]
+  together with $\Phi_0 = 9(DE_4)^2$, $12\,D(E_2 E_4 - E_6) = 5(E_2^2 E_4 - 2E_2 E_6 + E_4^2)$, and the weight-$12$ Leech equivalence
+  \[
+    12 E_4^3 - 5\Dnum \;=\; 12 E_6^2 + 7\Dnum
+  \]
+  (which divides by $12$ over $\QQ$ to give $\Theta_{\Lam} = E_4^3 - 720\Delta = E_6^2 + 1008\Delta$).
+  \item For every shift element $\alpha \in R$,
+  \[
+    \bigl((E_2 + \alpha)E_4 - E_6\bigr)^2 \;=\; \Phi_0 + 2\alpha\Phi_{-2} + \alpha^2\Phi_{-4}.
+  \]
+  Specializing to $\alpha = 6/(i\pi z)$ and dividing by $\Delta(z)$ gives Viazovska's exact weight-$0$ $S$-inversion decomposition
+  \[
+    \varphi_0(-1/z) \;=\; \varphi_0(z) + \frac{12}{i\pi z}\varphi_{-2}(z) + \frac{36}{(i\pi z)^2}\varphi_{-4}(z),
+    \qquad \varphi_w \;:=\; \Phi_w/\Delta.
+  \]
+  \item Let $U, V, W \in R$ satisfy Jacobi's relation $V = U + W$ (modeling $U = \theta_2^4, V = \theta_3^4, W = \theta_4^4$). Then identically in $R$,
+  \begin{gather}
+    2(U^2 + UW + W^2) \;=\; U^2 + V^2 + W^2, \label{eq:jacobi_E4}\\
+    4(U^2 + UW + W^2)^3 - \bigl((U+V)(V+W)(W-U)\bigr)^2 \;=\; 27(UVW)^2, \label{eq:jacobi_disc}\\
+    \begin{split}
+      &(W+V)V^2 W^2 - (U+V)U^2 V^2 - (W-U)U^2 W^2 \\
+      &\qquad \;=\; (U^2+UW+W^2)(U+V)(V+W)(W-U).
+    \end{split} \label{eq:viazovska_psi_cleared}
+  \end{gather}
+  Whenever $UVW$ is invertible and $6912$ is invertible, dividing~\eqref{eq:jacobi_disc} by $6912$ yields Jacobi's discriminant formula $\Delta = \theta_2^8\theta_3^8\theta_4^8/256$ (identifying $E_4 = U^2 + UW + W^2$ and $E_6 = \frac{1}{2}(U+V)(V+W)(W-U)$), and dividing~\eqref{eq:viazovska_psi_cleared} by $(UVW)^2/128 = 2\Delta$ yields Viazovska's $\Gamma(2) \to \SL_2(\ZZ)$ identity
+  \[
+    \psi_S - \psi_I - \psi_T \;=\; \frac{E_4 E_6}{\Delta},
+    \qquad
+    \psi_I := \frac{128(U+V)}{W^2}, \quad
+    \psi_T := \frac{128(W-U)}{V^2}, \quad
+    \psi_S := \frac{128(W+V)}{U^2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), the Leibniz rule and~\eqref{eq:ram_axioms} give
+\[
+  D\Dnum \;=\; 3E_4^2(DE_4) - 2E_6(DE_6) \;=\; E_4^2(E_2 E_4 - E_6) - E_6(E_2 E_6 - E_4^2) \;=\; E_2(E_4^3 - E_6^2) \;=\; E_2\Dnum,
+\]
+whence $\cS_{12}(\Dnum) = 12 D\Dnum - 12 E_2\Dnum = 0$. Likewise,
+\[
+  \cS_4(E_4) \;=\; 4(3DE_4) - 4E_2 E_4 \;=\; -4E_6, \qquad
+  \cS_6(E_6) \;=\; 6(2DE_6) - 6E_2 E_6 \;=\; -6E_4^2,
+\]
+and $\Phi_0 = (E_2 E_4 - E_6)^2 = (3DE_4)^2 = 9(DE_4)^2$. Expanding $12 D(E_2 E_4 - E_6)$ via the product rule yields
+\begin{align*}
+  12 D(E_2 E_4 - E_6)
+  &\;=\; (12 D E_2)E_4 + 4 E_2(3 D E_4) - 6(2 D E_6) \\
+  &\;=\; (E_2^2 - E_4)E_4 + 4 E_2(E_2 E_4 - E_6) - 6(E_2 E_6 - E_4^2) \\
+  &\;=\; 5(E_2^2 E_4 - 2E_2 E_6 + E_4^2).
+\end{align*}
+The Leech equivalence follows immediately from $12E_4^3 - 5(E_4^3 - E_6^2) = 7E_4^3 + 5E_6^2 = 12E_6^2 + 7(E_4^3 - E_6^2)$.
+
+Part~(2) is the binomial identity $((E_2 E_4 - E_6) + \alpha E_4)^2 = \Phi_0 + 2\alpha\Phi_{-2} + \alpha^2\Phi_{-4}$. Under the modular transformation laws $E_4(-1/z) = z^4 E_4(z)$, $E_6(-1/z) = z^6 E_6(z)$, $\Delta(-1/z) = z^{12}\Delta(z)$, and $E_2(-1/z) = z^2(E_2(z) + 6/(i\pi z))$, the factor $z^{12}$ cancels in the quotient $\varphi_0 = \Phi_0/\Delta$, yielding Viazovska's $S$-inversion formula.
+
+For~(3), substituting $V = U + W$ into~\eqref{eq:jacobi_E4} gives $U^2 + (U+W)^2 + W^2 = 2(U^2 + UW + W^2)$. In~\eqref{eq:jacobi_disc}, note that $(U+V)(V+W)(W-U) = (2U+W)(U+2W)(W-U) = 2W^3 + 3UW^2 - 3U^2W - 2U^3$, so
+\begin{align*}
+  &4(U^2+UW+W^2)^3 - (2W^3 + 3UW^2 - 3U^2W - 2U^3)^2 \\
+  &\quad=\; 4\bigl(U^6 + 3U^5W + 6U^4W^2 + 7U^3W^3 + 6U^2W^4 + 3UW^5 + W^6\bigr) \\
+  &\qquad -\bigl(4U^6 + 12U^5W - 3U^4W^2 - 26U^3W^3 - 3U^2W^4 + 12UW^5 + 4W^6\bigr) \\
+  &\quad=\; 27U^4W^2 + 54U^3W^3 + 27U^2W^4 \;=\; 27 U^2 W^2 (U+W)^2 \;=\; 27(UVW)^2.
+\end{align*}
+Finally, substituting $V = U + W$ into the left-hand side of~\eqref{eq:viazovska_psi_cleared} yields
+\begin{align*}
+  &(U+2W)(U+W)^2 W^2 - (2U+W)U^2(U+W)^2 - (W-U)U^2 W^2 \\
+  &\quad=\; \bigl(2W^6 + 5UW^5 + 4U^2W^4 + U^3W^3\bigr)
+            - \bigl(2U^6 + 5U^5W + 4U^4W^2 + U^3W^3\bigr) \\
+  &\qquad\quad - \bigl(U^2W^4 - U^3W^3\bigr) \\
+  &\quad=\; -2U^6 - 3U^5W + 3U^4W^2 + 4U^3W^3 + 3U^2W^4 - 3UW^5 + 2W^6,
+\end{align*}
+which equals the direct expansion of $(U^2+UW+W^2)(2W^3 + 3UW^2 - 3U^2W - 2U^3)$ on the right-hand side of~\eqref{eq:viazovska_psi_cleared}. Dividing by $2\Delta = (UVW)^2/128$ yields $\psi_S - \psi_I - \psi_T = E_4 E_6/\Delta$.
+\end{proof}
+
+Direct exact integer and rational arithmetic in the truncated polynomial rings $\ZZ[q]/(q^{41})$ and $\ZZ[x]/(x^{81})$ ($x = q^{1/2}$) verifies every identity in Table~\ref{tab:qseries_q40} through $q^{40}$ ($x^{80}$), including the theta series of $D_4$, $E_8$, and $\Lam$, Ramanujan's congruence $\tau(n) \equiv \sigma_{11}(n)\pmod{691}$~\cite{Ramanujan1916} for every $1 \le n \le 40$ (reaching $\tau(40) = 408{,}038{,}400$), and strict positivity of all $80$ leading $x$-coefficients of $\psi_I$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer and rational power-series identities verified through $q^{40}$ ($x^{80}$, $x = q^{1/2}$) in exact arithmetic.}
+\label{tab:qseries_q40}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}L{4.0cm}L{8.8cm}C{1.4cm}@{}}
+\toprule
+Modular / Lattice Object & Exact Verified Expansion / Identity & Order \\
+\midrule
+$\Delta = (E_4^3 - E_6^2)/1728$ & $q - 24q^2 + 252q^3 - 1472q^4 + 4830q^5 - 6048q^6 + \dots + 408{,}038{,}400\,q^{40}$ & $q^{40}$ \\
+Ramanujan ODEs \& Serre & $12DE_2=E_2^2-E_4$, $3DE_4=E_2E_4-E_6$, $2DE_6=E_2E_6-E_4^2$, $D\Delta=E_2\Delta$ & $q^{40}$ \\
+Viazovska $\varphi_0 = \Phi_0/\Delta$ & $518{,}400\,q + 31{,}104{,}000\,q^2 + 870{,}912{,}000\,q^3 + 15{,}697{,}152{,}000\,q^4 + \dots$ & $q^{39}$ \\
+Viazovska $\varphi_{-2}, \varphi_{-4}$ & $\varphi_{-2} = 720 + 203{,}040\,q + \dots$; $\varphi_{-4} = q^{-1} + 504 + 73{,}764\,q + \dots$ & $q^{38}$ \\
+Jacobi \& Viazovska $\Gamma(2)$ & $\theta_3^4=\theta_2^4+\theta_4^4$, $\Delta=(UVW)^2/256$, $\psi_S - \psi_I - \psi_T = E_4 E_6/\Delta$, $\psi_I > 0$ & $x^{78}$ \\
+$\Theta_{D_4}(q) = (\theta_3^4+\theta_4^4)/2$ & $2E_2(q^2)-E_2(q) = 1 + 24\sum_{n\ge 1}\sigma_1^{\mathrm{odd}}(n)q^n = 1 + 24q + 24q^2 + 96q^3 + \dots$ & $q^{40}$ \\
+$\Theta_{E_8}(q) = E_4(q)$ & $1 + 240\sum_{n\ge 1}\sigma_3(n)q^n = 1 + 240q + 2160q^2 + 6720q^3 + 17{,}520q^4 + \dots$ & $q^{40}$ \\
+$\Theta_{\Lam}(q) = E_4^3 - 720\Delta$ & $E_6^2 + 1008\Delta = 1 + \frac{65{,}520}{691}\sum_{n\ge 1}(\sigma_{11}(n)-\tau(n))q^n = 1 + 196{,}560q^2 + \dots$ & $q^{40}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{CKMRV Two-Variable \texorpdfstring{$(+1)$}{(+1)}-Kernels and Fifty Bernstein Envelopes}
+\label{subsec:ckmrv_kernels}
+
+In~\cite{CKMRV2022}, universal optimality of $E_8$ and $\Lam$ is proved by constructing, for each Gaussian parameter $\alpha > 0$, a radial Schwartz interpolant $F_\alpha$ from two-variable $(+1)$ and $(-1)$ Laplace kernels. The $(+1)$-kernels take the form
+\begin{equation}
+\label{eq:ckmrv_kplus}
+  K_+^{(8)}(\alpha, t) \;=\; \frac{\pi^2\alpha}{9}(-t^2)\,\phi_+^{(8)}(i/t, i\alpha),
+  \qquad
+  K_+^{(24)}(\alpha, t) \;=\; \frac{\pi^2\alpha}{2592}(-t^{10})\,\phi_+^{(24)}(i/t, i\alpha),
+\end{equation}
+where $\phi_+^{(d)}(\tau, z)$ carries an apparent simple pole along the modular diagonal $j(\tau) = j(z)$, which on the imaginary axis occurs at $\tau = z$ and $\tau = -1/z$ (corresponding to $t = 1/\alpha$ and $t = \alpha$).
+
+In dimension $8$, setting $X := E_2 E_4 - E_6 = 3DE_4$, the $(-1)$-Laplace basis includes Viazovska's $n = 1$ eigenfunction
+\[
+  t^2 \psi_{-,1}(i/t) \;=\; \frac{32 W\bigl(5(U+V)^2 + 3W^2\bigr)}{U^2 V^2}
+  \;=\; q^{-1} + 144 - 5120x + 70524x^2 - 626688x^3 + \cdots,
+\]
+together with the $n = 2$ eigenfunction of degree $11$ over $\Delta^2$, having integer weight vector $[69, 1593, 2239, 195]$ (summing to $4096$) and complementary lift $[5, -7, -1, 3]$ canceling $q^{-2}$, $x^{-3}$, and $x^{-1}$. In dimension $24$, the numerator of $\phi_+^{(24)}$ lies in the three-dimensional space of weight-$16$, depth $\le 2$ quasimodular forms vanishing to order $O(q^2)$, spanned by
+\begin{equation}
+\label{eq:b1b2b3}
+  B_1 \;=\; E_4 X^2, \qquad B_2 \;=\; E_4(E_6 X - 720\Delta), \qquad B_3 \;=\; (E_2^2 - E_4)\Delta.
+\end{equation}
+Writing $Z := E_2 E_6 - E_4^2 = 2DE_6$, the algebraic identity
+\[
+  E_4 X^2 - Z^2 \;=\; E_4(E_2 E_4 - E_6)^2 - (E_2 E_6 - E_4^2)^2 \;=\; (E_2^2 - E_4)(E_4^3 - E_6^2) \;=\; 1728\,B_3
+\]
+decomposes the CKMRV sphere-packing numerator identically as
+\[
+  P_0^{(24)} \;=\; 49 E_4 X^2 - 25 Z^2 \;=\; 24 B_1 + 43200 B_3.
+\]
+
+\begin{proposition}[Unconditional Dual Removable-Pole Cancellation and $S$-Involution]
+\label{prop:ckmrv_dual_pole}
+Work over any commutative ring $R$ in the six free indeterminates $E_2(\tau), E_4(\tau), E_6(\tau)$ and $E_2(z), E_4(z), E_6(z)$, together with the modular shift indeterminate $y$ (representing $6/(i\pi z)$) and an independent indeterminate $\Delta$ (without invoking $1728\Delta = E_4^3 - E_6^2$).
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item The numerators of both $\phi_+^{(8)}(\tau, z)$ and $\phi_+^{(24)}(\tau, z)$ vanish identically upon substituting $\tau = z$ and upon substituting the weight-normalized $S$-inversion values $E_2(\tau) \mapsto E_2(z) + y$, $E_4(\tau) \mapsto E_4(z)$, $E_6(\tau) \mapsto E_6(z)$; consequently, both apparent simple poles at $t = 1/\alpha$ and $t = \alpha$ are algebraically removable.
+  \item Both kernels vanish identically at the self-dual point $\alpha = 1$: $K_+^{(8)}(1, t) = 0$ and $K_+^{(24)}(1, t) = 0$.
+  \item Under the $S$-involution $\alpha \mapsto 1/\alpha$, they obey the exact rational scaling laws
+  \begin{equation}
+  \label{eq:s_inv_laws}
+    K_+^{(8)}(1/\alpha, t) \;=\; -\alpha^4 K_+^{(8)}(\alpha, t), \qquad
+    K_+^{(24)}(1/\alpha, t) \;=\; -\alpha^{12} K_+^{(24)}(\alpha, t),
+  \end{equation}
+  with shifted-cusp residue constant $-288$ in dimension $24$ (matching the prefactor $2592 = 288 \times 9$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Expanding the two-variable numerators of $\phi_+^{(8)}(\tau, z)$ and $\phi_+^{(24)}(\tau, z)$ in the canonical monomial basis of $\ZZ[E_2(\tau), E_4(\tau), E_6(\tau), E_2(z), E_4(z), E_6(z), \Delta, y]$ and applying each of the two ring homomorphisms cancels every monomial coefficient identically. Weight-counting homogeneity under $(\tau, z) \mapsto (\tau, -1/z)$ accounts for the powers $\alpha^4$ and $\alpha^{12}$ together with the sign flip in~\eqref{eq:s_inv_laws}. Evaluating~\eqref{eq:s_inv_laws} at $\alpha = 1$ gives $K_+^{(d)}(1, t) = -K_+^{(d)}(1, t)$, forcing $K_+^{(d)}(1, t) = 0$ whenever $2$ is not a zero-divisor.
+\end{proof}
+
+To bound the truncated $q$-series tails of the CKMRV envelopes purely over $\QQ$ without invoking Deligne's theorem on $|\tau(n)|$ or real-variable integral tests, elementary telescoping divisor-sum estimates suffice.
+
+\begin{lemma}[Elementary Tail Enclosures and Constructive Bernstein Positivity]
+\label{lem:elem_tail_bernstein}
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, itemsep=2pt]
+  \item For every integer $n \ge 1$ and $k \ge 1$, the divisor sums $\sigma_k(n) = \sum_{d \mid n} d^k$ satisfy $\sigma_1(n) \le n^2$ and the integral-free uniform rational inequalities
+  \[
+    \sigma_3(n) \;<\; \frac{263}{216}\,n^3 \;<\; \frac{61}{50}\,n^3,
+    \qquad
+    \sigma_5(n) \;<\; \frac{8075}{7776}\,n^5 \;<\; \frac{21}{20}\,n^5,
+  \]
+  as well as the coarser polynomial bound $\sigma_k(n) \le n^{k+1}$ for all $k \ge 1$. Moreover, $|\tau(n)|$ is bounded from the finite $q$-expansion of $(E_4^3 - E_6^2)/1728$ via Cauchy-product convolution of these divisor bounds; hence for $q = e^{-2\pi t} \le 1/529$ ($t \ge 1$, $x = q^{1/2} \le 1/23$), every truncated modular $q$-series tail is enclosed by an explicit geometric series over $\QQ$.
+  \item Let $P(x) = \sum_{k=0}^{m} b_k \binom{m}{k} u^k (1 - u)^{m-k}$ on a rational interval $[a, b] \subset \QQ$ with $u = (x - a)/(b - a)$. If every integer Bernstein coefficient satisfies $b_k > 0$, then $P(x) > 0$ for all $x \in [a, b]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), reindexing $d \mapsto n/m$ over divisors $m \mid n$ gives $\sigma_k(n) = n^k \sum_{m \mid n} m^{-k} \le n^k \sum_{m=1}^{n} m^{-k}$ and also $\sigma_k(n) \le n \cdot n^k = n^{k+1}$ (since there are at most $n$ divisors, each $\le n$). To bound $\sum_{m=1}^{N} m^{-3}$ and $\sum_{m=1}^{N} m^{-5}$ purely algebraically without integrals, observe that for every integer $m \ge 2$,
+\begin{align*}
+  \frac{1}{2}\left(\frac{1}{(m-1)^2} - \frac{1}{m^2}\right) - \frac{1}{m^3}
+  &\;=\; \frac{3m - 2}{2m^3(m-1)^2} \;>\; 0, \\
+  \frac{1}{4}\left(\frac{1}{(m-1)^4} - \frac{1}{m^4}\right) - \frac{1}{m^5}
+  &\;=\; \frac{10m^2(m-2) + 15m - 4}{4m^5(m-1)^4} \;>\; 0.
+\end{align*}
+Telescoping from $m = 4$ to $N$ yields, uniformly in $N \ge 4$,
+\begin{align*}
+  \sum_{m=1}^{N} \frac{1}{m^3}
+  &\;<\; 1 + \frac{1}{8} + \frac{1}{27} + \frac{1}{2\cdot 3^2}
+   \;=\; \frac{263}{216} \;<\; \frac{61}{50}, \\
+  \sum_{m=1}^{N} \frac{1}{m^5}
+  &\;<\; 1 + \frac{1}{32} + \frac{1}{243} + \frac{1}{4\cdot 3^4}
+   \;=\; \frac{8075}{7776} \;<\; \frac{21}{20}.
+\end{align*}
+Since $\frac{263}{216} - \frac{61}{50} = -\frac{34}{5400} < 0$ and $\frac{8075}{7776} - \frac{21}{20} = -\frac{448}{38880} < 0$, the claimed bounds on $\sigma_3(n)$ and $\sigma_5(n)$ hold for every $n \ge 1$. Paired with $(n+1)/n \le 6/5$ for $n \ge 5$, the simpler bound $\sigma_k(n) \le n^{k+1}$ also gives the closed-form geometric majorant
+\[
+  \sum_{n \ge 5} n^r q^n \;\le\; \frac{5^r q^5}{1 - (6/5)^r q}
+  \qquad \bigl(r \in \{4, 5, 6\},\; 0 \le q \le 1/529\bigr),
+\]
+because $(6/5)^6/529 < 0.00565 < 1$. Convolution bounds on $E_4^3 - E_6^2$ then majorize $|\tau(n)|$ by an explicit polynomial in $n$, yielding rational geometric tail bounds for every truncated modular $q$-series on $t \ge 1$.
+
+For~(b), $x \in [a, b]$ implies $u \in [0, 1]$, so every basis polynomial $\binom{m}{k}u^k(1-u)^{m-k}$ is nonnegative and their sum equals $(u + (1 - u))^m = 1 > 0$. Hence $P(x) \ge \min_k b_k > 0$ on $[a, b]$.
+\end{proof}
+
+Applying Lemma~\ref{lem:elem_tail_bernstein} across a piecewise rational partition of $\alpha \in [1, 4]$---transferred onto $[1/4, 1]$ by the exact rational $S$-involution laws~\eqref{eq:s_inv_laws}---establishes $50$ exact integer Bernstein positivity proofs ($21$ for $E_8$ and $29$ for $\Lam$), summarized in Table~\ref{tab:bernstein_50} and Figure~\ref{fig:ckmrv_atlas}. Near the simple zero $\alpha = 1$ (where $S_+(1) = 0$), strict positivity of the derivative $S_+'(\alpha) > 0$ on $[1, 5/4]$ eliminates any neighborhood gap around $\alpha = 1$. In the sphere-packing regime $t \ge 1$ ($q \in [0, 1/529]$, $x = q^{1/2} \in [0, 1/23]$), alternating truncation of $\theta_4(it) = 1 + 2\sum_{n \ge 1}(-1)^n x^{n^2} \ge 1 - 2x$ produces the explicit quartic Bernstein bound
+\[
+  \theta_4(it)^4 \;\ge\; (1 - 2x)^4 \;\ge\; \left(\frac{21}{23}\right)^{\!4} \;=\; \frac{194{,}481}{279{,}841} \;>\; \frac{6949}{10000}
+  \qquad \bigl(x \in [0, 1/23]\bigr),
+\]
+and two further integer Bernstein envelopes paired with the elementary tail bounds yield the uniform kernel gaps
+\begin{equation}
+\label{eq:t_ge_1_gaps}
+  \left(t^2 \psi_{-,1}(i/t) - \frac{\pi^2}{36}t^2\varphi_0(i/t)\right)(1 - 25q) \;\ge\; \frac{5572}{25} \;>\; 0 \quad (d = 8),
+\end{equation}
+together with the corresponding $\Lam$ gap $\ge 5599.999 > 0$ for all $t \ge 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the $50$ exact integer Bernstein positivity proofs ($21$ for $E_8$, $29$ for $\Lam$) covering the CKMRV $(+1)$-kernel envelopes on $\alpha \in [1/4, 4]$ and the $t \ge 1$ sphere-packing limit. Every subinterval polynomial has strictly positive integer Bernstein coefficients after clearing a fixed positive rational denominator.}
+\label{tab:bernstein_50}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}L{3.7cm}L{3.5cm}C{1.85cm}C{2.10cm}L{4.25cm}@{}}
+\toprule
+Proved Inequality / Regime & Parameter Domain & $E_8$ Pieces & $\Lam$ Pieces & Structural Role \\
+\midrule
+Base envelopes $S_B(\alpha), S_A(\alpha) > 0$ & $\alpha \in [1, 4]$ (piecewise) & $5$ subint. & $8$ subint. & Piecewise positive lower envelopes \\
+$S$-involution transfer & $\alpha \in [1/4, 1]$ & $\alpha^{-4}$ & $\alpha^{-12}$ & Exact rational duality~\eqref{eq:s_inv_laws} \\
+Root-slope closure $S_+'(\alpha) > 0$ & $\alpha \in [1, 5/4]$ & Included & Included & Closes simple zero at $\alpha = 1$ \\
+Positive branch $S_+(\alpha) > 0$ + tail & $\alpha \in [5/4, 4]$, $\alpha \ge 2$ & \mbox{$> 39/10$} & \mbox{$> 3999/1000$} & Positive branch + $\alpha \to \infty$ tail \\
+$t$-uniform $K_+(\alpha, t) > 0$ & $[5/4,2]\times[5/2,\infty)$ (8D: also $[2,4]\times[9/2,\infty)$) & Included & Included & Uniform high-$t$ univariate envelope \\
+Sphere-packing $t \ge 1$ gap & $q \in [0, 1/529]$, $x \in [0, 1/23]$ & \mbox{$\ge 5572/25$} & \mbox{$\ge 5599.999$} & Viazovska / CKMRV-2017 limit \\
+Jacobi $\theta_4^4$ lower bound & $x \in [0, 1/23]$ ($t \ge 1$) & \mbox{$\ge 6949/10^4$} & \mbox{$\ge 6949/10^4$} & Uniform denominator positivity \\
+\midrule
+\textbf{Total Bernstein Polynomials} & \textbf{Exact integer proofs} & \textbf{21} & \textbf{29} & \textbf{50 positive envelopes} \\
+\midrule
+Discrete benchmark checks & $\alpha \in \{1/4, 1/2, 1, 2, 4\}$ & $18$ checks & $5$ scales & Direct rational evaluations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1.0cm, >=Stealth]
+  \draw[SlateRule, line width=0.5pt] (0,0) rectangle (15.40, 5.38);
+  \node[anchor=north west, font=\small\bfseries\color{NavyDark}] at (0.22, 5.22) {CKMRV $(+1)$-Kernel Bernstein Subinterval Partition on $\alpha \in [1/4, 4]$};
+
+  % Coordinate map: log2(alpha) in [-2, 2] mapped to x in [1.45, 11.45] (1 unit of log2 = 2.50 cm)
+  \draw[SlateText, line width=0.7pt, ->] (1.20, 1.12) -- (11.85, 1.12);
+  \foreach \lbl/\xx in {$\tfrac{1}{4}$/1.45, $\tfrac{1}{2}$/3.95, $1$/6.45, $\tfrac{5}{4}$/7.255, $2$/8.95, $4$/11.45} {
+    \draw[SlateText, line width=0.5pt] (\xx, 1.03) -- (\xx, 1.21);
+    \node[anchor=north, font=\scriptsize\color{SlateText}] at (\xx, 0.97) {\lbl};
+  }
+  \node[font=\scriptsize\color{SlateText}] at (6.45, 0.25) {Gaussian scale parameter $\alpha$ (logarithmic axis)};
+
+  % Self-dual line alpha=1
+  \draw[NavyDark, dashed, line width=0.9pt] (6.45, 1.12) -- (6.45, 4.12);
+  \node[anchor=south, font=\scriptsize\bfseries\color{NavyDark}] at (6.45, 4.15) {$\alpha = 1$ ($S_+=0$)};
+
+  % Row 1: E_8 (y = 3.12..3.66)
+  \node[anchor=east, font=\footnotesize\bfseries\color{NavyDark}] at (1.10, 3.39) {$E_8$};
+  \fill[SlateTint] (1.45, 3.12) rectangle (6.45, 3.66);
+  \draw[SlateMid, dashed, line width=0.6pt] (1.45, 3.12) rectangle (6.45, 3.66);
+  \node[font=\scriptsize\color{SlateDark}] at (3.95, 3.39) {$S$-duality $\alpha^{-4}$};
+  \fill[NavyTint] (6.45, 3.12) rectangle (7.255, 3.66);
+  \draw[NavyDark, line width=0.6pt] (6.45, 3.12) rectangle (7.255, 3.66);
+  \node[font=\tiny\color{NavyDark}] at (6.85, 3.39) {$S_+'$};
+  \fill[NavyBorder!50!white] (7.255, 3.12) rectangle (11.45, 3.66);
+  \draw[NavyDark, line width=0.6pt] (7.255, 3.12) rectangle (11.45, 3.66);
+  \foreach \xx in {8.10, 8.95, 9.78, 10.62} {
+    \draw[NavyDark, line width=0.45pt] (\xx, 3.12) -- (\xx, 3.66);
+  }
+  \node[font=\scriptsize\color{NavyDark}, fill=white, fill opacity=0.95, text opacity=1, inner sep=1.6pt, rounded corners=1pt] at (9.35, 3.39) {$5$ base + $S_+$ + high-$t$ ($21$ polys)};
+
+  % Row 2: Lambda_24 (y = 1.88..2.42)
+  \node[anchor=east, font=\footnotesize\bfseries\color{NavyDark}] at (1.10, 2.15) {$\Lam$};
+  \fill[SlateTint] (1.45, 1.88) rectangle (6.45, 2.42);
+  \draw[SlateMid, dashed, line width=0.6pt] (1.45, 1.88) rectangle (6.45, 2.42);
+  \node[font=\scriptsize\color{SlateDark}] at (3.95, 2.15) {$S$-duality $\alpha^{-12}$};
+  \fill[NavyTint] (6.45, 1.88) rectangle (7.255, 2.42);
+  \draw[NavyDark, line width=0.6pt] (6.45, 1.88) rectangle (7.255, 2.42);
+  \node[font=\tiny\color{NavyDark}] at (6.85, 2.15) {$S_+'$};
+  \fill[NavyBorder!50!white] (7.255, 1.88) rectangle (11.45, 2.42);
+  \draw[NavyDark, line width=0.6pt] (7.255, 1.88) rectangle (11.45, 2.42);
+  \foreach \xx in {7.78, 8.30, 8.95, 9.45, 9.95, 10.45, 10.95} {
+    \draw[NavyDark, line width=0.45pt] (\xx, 1.88) -- (\xx, 2.42);
+  }
+  \node[font=\scriptsize\color{NavyDark}, fill=white, fill opacity=0.95, text opacity=1, inner sep=1.6pt, rounded corners=1pt] at (9.35, 2.15) {$8$ base + $S_+$ + high-$t$ ($29$ polys)};
+
+  % Right summary panel
+  \draw[NavyBorder, fill=SlateTint, rounded corners=1.5pt] (12.10, 0.85) rectangle (15.18, 4.20);
+  \node[anchor=north, font=\scriptsize\bfseries\color{NavyDark}] at (13.64, 4.06) {Asymptotic \& $t \ge 1$};
+  \node[anchor=north, align=left, font=\scriptsize\color{SlateText}, text width=2.82cm] at (13.64, 3.58)
+    {$E_8$ tail ($\alpha \ge 2$):\\$\quad > 39/10$\\[2pt]
+     $\Lam$ tail ($\alpha \ge 2$):\\$\quad > 3999/1000$\\[2pt]
+     $t \ge 1$ ($q \le 1/529$):\\$\quad \theta_4^4 \ge 6949/10^4$};
+\end{tikzpicture}
+\caption{Partition of $\alpha \in [1/4, 4]$ for the $50$ exact integer Bernstein positivity proofs ($21$ in dimension~$8$, $29$ in dimension~$24$). The derivative bound $S_+'(\alpha) > 0$ on $[1, 5/4]$ closes the simple zero at $\alpha = 1$, while exact rational $S$-involution transfers $[1, 4]$ onto $[1/4, 1]$.}
+\label{fig:ckmrv_atlas}
+\end{figure}
+
+\begin{remark}[Separation from the External Real-Analytic Universal-Optimality Bridge]
+\label{rem:ckmrv_honesty}
+Theorem~\ref{thm:viazovska_algebra}, Proposition~\ref{prop:ckmrv_dual_pole}, Lemma~\ref{lem:elem_tail_bernstein}, and Tables~\ref{tab:qseries_q40}--\ref{tab:bernstein_50} complete the constructive algebraic, dual-pole, $q$-series, and rational Bernstein-positivity layer of the CKMRV $(+1)$-kernels entirely in exact integer and rational arithmetic. By contrast, real $q$-series convergence over $\RR$, the modular transformation laws justifying substitution at $\tau = -1/z$, contour deformation and radial Hankel transforms ($J_3, J_{11}$), global domination $K_-(\alpha, t) > |K_+(\alpha, t)|$ of the non-holomorphic $(-1)$-kernel at arbitrary finite $\alpha > 0$, infinite-series Poisson summation, and Bernstein's theorem on completely monotonic functions~\cite{Bernstein1929} remain external real-analytic steps of~\cite{CKMRV2022}.
+\end{remark}
+
+% ============================================================================
+% SECTION 6: SHARP-DESIGN DICHOTOMY AND RATIONAL REFUTATION OF D_4
+% ============================================================================
+\FloatBarrier
+\section{Sharp-Design Dichotomy and Exact Rational Refutation of \texorpdfstring{$D_4$}{D4}}
+\label{sec:d4_refutation}
+
+We now turn to the spherical counterpart of universal optimality on $\Ssp^{d-1}$~\cite{CohnKumar2007} and analyze why the $24$-cell $D_4 \subset \Ssp^3(\QQ)$ behaves fundamentally differently from the minimal shells of $E_8$ and $\Lam$.
+
+\subsection{Spherical Designs and the \texorpdfstring{$5$}{5}-Design Obstruction of \texorpdfstring{$D_4$}{D4}}
+\label{subsec:d4_5design}
+
+Recall~\cite{DelsarteGoethalsSeidel1977,CohnKumar2007} that the normalized Gegenbauer polynomials $P_k^{(d)}(t) \in \QQ[t]$ ($P_k^{(d)}(1) = 1$) are positive definite on $\Ssp^{d-1}$: for every finite configuration $C \subset \Ssp^{d-1}$ and every integer $k \ge 1$, the $k$-th zonal Gegenbauer moment satisfies
+\[
+  S_k(C) \;:=\; \sum_{x, y \in C} P_k^{(d)}(\langle x, y\rangle) \;\ge\; 0.
+\]
+A finite code $C \subset \Ssp^{d-1}$ is a \emph{spherical $t$-design} if $S_1(C) = \dots = S_t(C) = 0$. In the Cohn--Kumar linear programming lower bound~\cite[Proposition~2.1]{CohnKumar2007}, any polynomial $H(t) = \sum_{k=0}^{r} c_k P_k^{(d)}(t)$ satisfying $c_k \ge 0$ ($k \ge 1$) and $H(t) \le g(t)$ on $[-1, 1)$ bounds the pairwise energy $E_g(C) := \sum_{x \neq y \in C} g(\langle x, y\rangle)$ below by
+\[
+  E_g(C) \;\ge\; |C|^2 c_0 - |C| H(1) + \sum_{k=1}^{r} c_k S_k(C) \;\ge\; |C|^2 c_0 - |C| H(1).
+\]
+For an antipodal $m$-distance code $C \subset \Ssp^{d-1}$ with off-diagonal inner products $-1 = t_1 < t_2 < \dots < t_m < 1$, a Hermite interpolant matching $g$ to order $1$ at $-1$ and to order $2$ at $t_2, \dots, t_m$ has degree $2m - 2$. Complementary slackness $c_k S_k(C) = 0$ for all $1 \le k \le 2m - 2$ holds automatically when $S_1(C) = \dots = S_{2m-2}(C) = 0$; since antipodality forces all odd moments to vanish, the sharp-design condition is $t \ge 2m - 1$. Both the $E_8$ root shell ($d = 8, N = 240, m = 4, t = 7$, $S_8(E_8) = 172{,}800/143$) and the $\Lam$ minimal shell ($d = 24, N = 196{,}560, m = 6, t = 11$, $S_{12}(\Lam) = 882{,}308{,}700/899$) satisfy $t = 2m - 1$ exactly, closing the Cohn--Kumar linear programming duality gap for every completely monotonic potential~\cite{CohnKumar2007}.
+
+On $\Ssp^3$ ($d = 4$), the normalized Gegenbauer polynomials coincide with normalized Chebyshev polynomials of the second kind:
+\[
+  P_k^{(4)}(t) \;=\; \frac{U_k(t)}{k + 1},
+  \qquad U_0(t) = 1,\quad U_1(t) = 2t,\quad U_{k+1}(t) = 2t\,U_k(t) - U_{k-1}(t).
+\]
+The regular $24$-cell $D_4 \subset \Ssp^3(\QQ)$ is realized explicitly by the $24$ unit Hurwitz quaternions
+\[
+  D_4 \;=\; \bigl\{\pm e_1, \pm e_2, \pm e_3, \pm e_4\bigr\} \;\cup\;
+            \left\{\Bigl(\pm\frac{1}{2}, \pm\frac{1}{2}, \pm\frac{1}{2}, \pm\frac{1}{2}\Bigr)\right\} \;\subset\; \Ssp^3(\QQ).
+\]
+Because the symmetry group of $D_4$ acts transitively on its $24$ vertices, every vertex has the identical inner-product distribution $\{-1 : 1,\; -\frac{1}{2} : 8,\; 0 : 6,\; \frac{1}{2} : 8,\; 1 : 1\}$, giving $m = 4$ off-diagonal inner products just as in $E_8$. Direct rational evaluation reveals an early harmonic obstruction at degree $6$.
+
+\begin{proposition}[Exact $5$-Design Dichotomy for the $24$-Cell $D_4$]
+\label{prop:d4_5design}
+The $24$-cell $D_4 \subset \Ssp^3(\QQ)$ has $m = 4$ distinct off-diagonal inner products $\{-1, -1/2, 0, 1/2\}$ and exact zonal Gegenbauer moments
+\begin{equation}
+\label{eq:d4_moments}
+  S_1(D_4) = S_2(D_4) = S_3(D_4) = S_4(D_4) = S_5(D_4) = S_7(D_4) = 0,
+  \qquad
+  S_6(D_4) = \frac{576}{7},
+  \quad
+  S_8(D_4) = 64.
+\end{equation}
+In particular, $D_4$ has design strength $t = 5 < 2m - 1 = 7$; its first non-vanishing harmonic moment $S_6(D_4) = 576/7 > 0$ lands directly on the Hermite interpolation degree $2m - 2 = 6$.
+\end{proposition}
+
+\begin{proof}
+Because $D_4$ is antipodal ($-D_4 = D_4$) and $U_k(-t) = (-1)^k U_k(t)$, every odd moment $S_{2r+1}(D_4)$ vanishes identically. For even $k$, vertex transitivity gives
+\[
+  S_k(D_4) \;=\; \frac{24}{k+1}\Bigl(2 U_k(1) + 16 U_k(1/2) + 6 U_k(0)\Bigr).
+\]
+Computing $U_k(1) = k + 1$, $U_k(1/2) = \frac{\sin((k+1)\pi/3)}{\sin(\pi/3)}$, and $U_k(0) = (-1)^{k/2}$ directly from the three-term recurrence yields:
+\begin{itemize}[leftmargin=1.8em, itemsep=1pt]
+  \item $k = 2$: $U_2(1) = 3$, $U_2(1/2) = 0$, $U_2(0) = -1 \implies 2(3) + 16(0) + 6(-1) = 0 \implies S_2(D_4) = 0$;
+  \item $k = 4$: $U_4(1) = 5$, $U_4(1/2) = -1$, $U_4(0) = 1 \implies 2(5) + 16(-1) + 6(1) = 0 \implies S_4(D_4) = 0$;
+  \item $k = 6$: $U_6(1) = 7$, $U_6(1/2) = 1$, $U_6(0) = -1 \implies 2(7) + 16(1) + 6(-1) = 24 \implies S_6(D_4) = \frac{24\cdot 24}{7} = \frac{576}{7}$;
+  \item $k = 8$: $U_8(1) = 9$, $U_8(1/2) = 0$, $U_8(0) = 1 \implies 2(9) + 16(0) + 6(1) = 24 \implies S_8(D_4) = \frac{24\cdot 24}{9} = 64$. \qedhere
+\end{itemize}
+\end{proof}
+
+Consequently, although $D_4$ minimizes every positive-definite polynomial potential of degree $\le 5$, two-point Delsarte linear programming leaves a strictly positive duality gap for every squared-distance Riesz potential $f_s(t) = (2 - 2t)^{-s}$ ($s = 1, \dots, 12$), ranging from $E_{f_1}(D_4) = 334$ versus LP bound $332.9392$ (gap $1.0608$) up to $E_{f_{12}}(D_4) \approx 192.0355$ versus LP bound $130.4920$ (gap $61.5435$). Figure~\ref{fig:sharp_dichotomy} contrasts the harmonic moment spectra of $D_4$, $E_8$, and $\Lam$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.92,
+  every node/.style={font=\small},
+  zbox/.style={draw=NavyBorder, fill=white, minimum width=0.64cm, minimum height=0.54cm, inner sep=0pt, font=\scriptsize\bfseries, text=NavyDark},
+  pbox/.style={draw=SlateDark, fill=CharcoalTint, minimum width=0.64cm, minimum height=0.54cm, inner sep=0pt, font=\scriptsize\bfseries, text=SlateDark},
+  nbox/.style={draw=NavyMid, fill=NavyTint, minimum width=0.64cm, minimum height=0.54cm, inner sep=0pt, font=\scriptsize\bfseries, text=NavyDark},
+  obox/.style={draw=SlateRule, fill=SlateTint, minimum width=0.64cm, minimum height=0.54cm, inner sep=0pt, font=\scriptsize, text=SlateText}
+]
+  \node[anchor=east, font=\footnotesize\bfseries, text=NavyDark] at (-0.35, 3.65) {Harmonic degree $k$:};
+  \foreach \k in {1,...,12} {
+    \node[font=\footnotesize\bfseries, text=SlateText] at ({0.76*(\k-1)}, 3.65) {$\k$};
+  }
+  \node[anchor=west, font=\footnotesize\bfseries, text=NavyDark] at (9.20, 3.65) {Sharpness Verdict};
+
+  % Row 1: D4
+  \node[anchor=east, align=right, font=\footnotesize] at (-0.35, 2.65) {\textbf{\color{SlateDark}$D_4$ (24-cell)}\\{\scriptsize $\Ssp^3,\; N=24,\; m=4$}};
+  \foreach \k in {1,2,3,4,5} { \node[zbox] at ({0.76*(\k-1)}, 2.65) {$0$}; }
+  \node[pbox, line width=1.15pt] (d4s6) at ({0.76*5}, 2.65) {$>0$};
+  \node[zbox] at ({0.76*6}, 2.65) {$0$};
+  \node[pbox] at ({0.76*7}, 2.65) {$>0$};
+  \foreach \k in {9,10,11,12} { \node[obox] at ({0.76*(\k-1)}, 2.65) {$\cdot$}; }
+  \draw[SlateDark, thick, dashed] ({0.76*6.5}, 2.22) -- ({0.76*6.5}, 3.12);
+  \node[font=\tiny\bfseries, text=SlateDark, anchor=west] at ({0.76*6.5 + 0.06}, 3.06) {$2m-1=7$};
+  \node[anchor=west, align=left, font=\scriptsize, text=SlateDark] at (9.20, 2.65) {\textbf{FAILS} ($t=5 < 7$)\\$S_6 = 576/7 > 0$};
+
+  % Row 2: E8
+  \node[anchor=east, align=right, font=\footnotesize] at (-0.35, 1.45) {\textbf{\color{NavyDark}$E_8$ root shell}\\{\scriptsize $\Ssp^7,\; N=240,\; m=4$}};
+  \foreach \k in {1,2,3,4,5,6,7} { \node[zbox] at ({0.76*(\k-1)}, 1.45) {$0$}; }
+  \node[nbox, line width=1.0pt] at ({0.76*7}, 1.45) {$>0$};
+  \foreach \k in {9,10,11,12} { \node[obox] at ({0.76*(\k-1)}, 1.45) {$\cdot$}; }
+  \draw[NavyDark, thick, dashed] ({0.76*6.5}, 1.02) -- ({0.76*6.5}, 1.90);
+  \node[font=\tiny\bfseries, text=NavyDark, anchor=south] at ({0.76*6.5}, 1.90) {$2m-1=7$};
+  \node[anchor=west, align=left, font=\scriptsize, text=NavyDark] at (9.20, 1.45) {\textbf{SHARP} ($t=7 = 2m-1$)\\$S_8 = 172{,}800/143$};
+
+  % Row 3: Lambda24
+  \node[anchor=east, align=right, font=\footnotesize] at (-0.35, 0.25) {\textbf{\color{NavyDark}$\Lam$ minimal}\\{\scriptsize $\Ssp^{23},\; N=196{,}560,\; m=6$}};
+  \foreach \k in {1,2,3,4,5,6,7,8,9,10,11} { \node[zbox] at ({0.76*(\k-1)}, 0.25) {$0$}; }
+  \node[nbox, line width=1.0pt] at ({0.76*11}, 0.25) {$>0$};
+  \draw[NavyDark, thick, dashed] ({0.76*10.5}, -0.18) -- ({0.76*10.5}, 0.70);
+  \node[font=\tiny\bfseries, text=NavyDark, anchor=south] at ({0.76*10.5}, 0.70) {$2m-1=11$};
+  \node[anchor=west, align=left, font=\scriptsize, text=NavyDark] at (9.20, 0.25) {\textbf{SHARP} ($t=11 = 2m-1$)\\$S_{12} = 882{,}308{,}700/899$};
+
+  \draw[-{Stealth[length=2mm]}, SlateDark, semithick] ({0.76*5 - 0.12}, 3.16) -- (d4s6.north);
+  \node[font=\tiny\bfseries, text=SlateDark, anchor=east, fill=white, inner sep=1pt] at ({0.76*5 - 0.14}, 3.16) {Obstruction at $k=6$};
+
+  \node[zbox, minimum width=0.45cm, minimum height=0.35cm] at (-2.00, -0.78) {$0$};
+  \node[anchor=west, font=\scriptsize, text=SlateText] at (-1.66, -0.78) {$S_k(C) = 0$ (design mode)};
+  \node[pbox, minimum width=0.45cm, minimum height=0.35cm] at (2.85, -0.78) {$>0$};
+  \node[anchor=west, font=\scriptsize, text=SlateText] at (3.19, -0.78) {Obstruction below $2m-1$ ($D_4$)};
+  \node[nbox, minimum width=0.45cm, minimum height=0.35cm] at (8.55, -0.78) {$>0$};
+  \node[anchor=west, font=\scriptsize, text=SlateText] at (8.89, -0.78) {First nonzero mode at $2m$};
+\end{tikzpicture}
+\caption{The sharp-design dichotomy across $D_4$, $E_8$, and $\Lam$. Both $E_8$ and $\Lam$ attain $t = 2m - 1$, whereas $D_4$ exhibits an early non-vanishing harmonic moment $S_6(D_4) = 576/7 > 0$ at $k = 6 = 2m - 2$.}
+\label{fig:sharp_dichotomy}
+\end{figure}
+
+\subsection{The Two-Plane \texorpdfstring{$(6+9+9)$}{(6+9+9)} Pythagorean Family on \texorpdfstring{$\Ssp^3(\QQ)$}{S\textasciicircum 3(Q)}}
+\label{subsec:d4_twoplane}
+
+Cohn, Conway, Elkies, and Kumar~\cite{CCEK2007} and Cohn, Kumar, and Sch\"urmann~\cite{CohnKumarSchurmann2009} established numerically that $D_4$ is not universally optimal on $\Ssp^3$, both for potentials completely monotonic on $(0, 4]$ (such as $(4 - r^2)^k = 2^k(1 + t)^k$) and for potentials completely monotonic on $(0, \infty)$ (such as Gaussians $e^{-\alpha r^2}$ and inverse powers $(1 + \gamma r^2)^{-p}$). We give two independent, purely rational constructions in $\Ssp^3(\QQ)$ certifying strict refutations across both classes in exact arithmetic.
+
+Given two rational points $(u_1, u_2), (c, s) \in \Ssp^1(\QQ)$ with $u_2 c s \neq 0$ and $c \neq \pm s$, define the rational triangle
+\[
+  T(u_1, u_2) \;:=\; \bigl\{(1, 0),\; (u_1, u_2),\; (u_1, -u_2)\bigr\} \;\subset\; \Ssp^1(\QQ)
+\]
+and the $24$-point configuration $\cC(u_1, u_2; c, s) \subset \Ssp^3(\QQ)$ by
+\begin{equation}
+\label{eq:699_def}
+\begin{aligned}
+  \cC(u_1, u_2; c, s) \;:=\;&
+  \bigl\{(u, 0, 0) : u \in T\bigr\} \cup \bigl\{(0, 0, v) : v \in T\bigr\} \\
+  &\cup \bigl\{(cu, -sv) : u, v \in T\bigr\} \cup \bigl\{(-su, cv) : u, v \in T\bigr\}.
+\end{aligned}
+\end{equation}
+Because the two coordinate planes are orthogonal, $\|x\|^2 = 1$ holds identically in $\QQ$ for every $x \in \cC(u_1, u_2; c, s)$. Moreover, the four subsets contain $3, 3, 9, 9$ points respectively and carry distinct first-plane squared norms $\{1, 0, c^2, s^2\}$ (since $c^2, s^2 \in (0, 1)$ and $c^2 \neq s^2$), so all $24$ points are pairwise distinct.
+
+Approximating the equilateral triangle $(-1/2, \pm\sqrt{3}/2)$ via the Pell-type Pythagorean triples $120^2 + 209^2 = 241^2$ and $451^2 + 780^2 = 901^2$, paired with the rational Pythagorean rotations $228^2 + 325^2 = 397^2$, $160^2 + 231^2 = 281^2$, and $385^2 + 552^2 = 673^2$, yields three explicit rational witnesses:
+\begin{align*}
+  \Wpoly  &\;:=\; \cC\!\left(-\frac{120}{241}, \frac{209}{241};\, \frac{228}{397}, \frac{325}{397}\right),
+  & \Wgauss &\;:=\; \cC\!\left(-\frac{451}{901}, \frac{780}{901};\, \frac{160}{281}, \frac{231}{281}\right), \\
+  \Wboth  &\;:=\; \cC\!\left(-\frac{451}{901}, \frac{780}{901};\, \frac{385}{673}, \frac{552}{673}\right).
+\end{align*}
+Clearing denominators places $\Wpoly$, $\Wgauss$, and $\Wboth$ on integer spheres in $\ZZ^4$ of exact radii $R = 241 \cdot 397 = 95{,}677$, $901 \cdot 281 = 253{,}181$, and $901 \cdot 673 = 606{,}373$, respectively.
+
+\begin{theorem}[Pure-Rational Two-Plane Refutations of $D_4$ Universal Optimality]
+\label{thm:d4_twoplane_refute}
+For pairwise energy $E_g(C) := \sum_{x \neq y \in C} g(\langle x, y\rangle)$, exact rational arithmetic proves:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item For $g_8(t) = (1 + t)^8 = 2^{-8}(4 - r^2)^8$ (completely monotonic in $r^2$ on $(0, 4]$), $E_{g_8}(D_4) = 10{,}131/2 = 5065.5$, whereas $\Wpoly \subset \Ssp^3(\QQ)$ satisfies
+  \[
+    E_{g_8}(\Wpoly) - E_{g_8}(D_4) \;<\; -0.38898616 \;<\; 0.
+  \]
+  \item For true Gaussians $g_\alpha(t) = e^{-2\alpha(1-t)}$ (completely monotonic on $(0, \infty)$), $\Wgauss \subset \Ssp^3(\QQ)$ strictly beats $D_4$ at $\alpha = 11/4$ (Taylor order $M = 42$) and $\alpha = 3$ ($M = 45$):
+  \[
+    E_{g_{11/4}}(\Wgauss) - E_{g_{11/4}}(D_4) \;<\; -0.00086795,
+    \qquad
+    E_{g_3}(\Wgauss) - E_{g_3}(D_4) \;<\; -0.00024387.
+  \]
+  \item For the pure-rational completely monotonic potential $f(r^2) = (1 + \frac{11}{640}r^2)^{-160}$ on $(0, \infty)$ (involving no transcendental functions),
+  \[
+    E_f(\Wgauss) - E_f(D_4) \;<\; -0.00022882 \;<\; 0.
+  \]
+  \item The single rational configuration $\Wboth \subset \Ssp^3(\QQ)$ beats $D_4$ simultaneously on both $(1 + t)^8$ and $e^{-\frac{11}{4}r^2}$:
+  \[
+    E_{g_8}(\Wboth) - E_{g_8}(D_4) \;<\; -0.27304131,
+    \qquad
+    E_{g_{11/4}}(\Wboth) - E_{g_{11/4}}(D_4) \;<\; -0.00004611.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $D_4$, the vertex inner-product distribution $\{-1:1, -\frac{1}{2}:8, 0:6, \frac{1}{2}:8\}$ yields
+\[
+  E_{g_8}(D_4) \;=\; 24\left(0 + 8\left(\frac{1}{2}\right)^{\!8} + 6\cdot 1^8 + 8\left(\frac{3}{2}\right)^{\!8}\right) \;=\; \frac{10{,}131}{2}.
+\]
+Direct exact rational summation over all $24 \times 23 = 552$ ordered pairs establishes~(1), (3), and the polynomial inequality in~(4). For~(2) and the Gaussian inequality in~(4), every pairwise argument $x_{ij} = 2\alpha(1 - \langle x_i, x_j\rangle) \in \QQ_{>0}$ satisfies $x_{ij} \le 4\alpha \le 12 < 2M + 1$; bounding $e^{-x_{ij}}$ above by $S_{2M}(-x_{ij})$ on the witness and below by $S_{2M+1}(-x_{ij})$ on $D_4$ via Lemma~\ref{lem:taylor_enclosure} yields strict rational separation $\overline{E}_\alpha(W) < \underline{E}_\alpha(D_4)$.
+\end{proof}
+
+The spectral mechanism behind these strict beats is transparent from the exact Gegenbauer expansion on $\Ssp^3$:
+\begin{align*}
+  (1 + t)^8 \;=\;& \frac{2431}{128}P_0^{(4)}(t) + \frac{221}{4}P_1^{(4)}(t) + \frac{4641}{64}P_2^{(4)}(t)
+                  + \frac{119}{2}P_3^{(4)}(t) + \frac{2125}{64}P_4^{(4)}(t) \\
+                & + \frac{51}{4}P_5^{(4)}(t) + \frac{833}{256}P_6^{(4)}(t) + \frac{1}{2}P_7^{(4)}(t) + \frac{9}{256}P_8^{(4)}(t).
+\end{align*}
+As recorded in Table~\ref{tab:d4_witnesses}, every $(6+9+9)$ witness reduces $S_6$ by roughly $27\%$ (from $576/7 \approx 82.286$ down to $60.1$--$60.8$) and $S_8$ by roughly $89\%$ (from $64$ down to $6.9$--$7.6$). On $\Wpoly$, the combined savings from $k = 6$ ($-69.9903$) and $k = 8$ ($-1.9831$) outweigh the $+71.5845$ penalty incurred across broken lower modes $k \in \{1,\dots,5,7\}$. Refining the Pythagorean triangle denominator from $241$ to $901$ suppresses $S_1$ and $S_2$ by more than an order of magnitude, opening the negative Gaussian energy pocket on $\alpha \in (2.53, 3.04)$ (Figure~\ref{fig:d4_gaussian_landscape}). For $\alpha \le 2.5$, low-degree harmonics ($k \le 5$) dominate and the $5$-design $D_4$ remains optimal; for $\alpha \ge 3.1$, nearest-neighbor repulsion dominates and the larger minimum squared distance $d_{\min}^2(D_4) = 1 > 0.8612 = d_{\min}^2(\Wgauss)$ restores $D_4$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact harmonic moments $S_k$ ($k = 1\dots 8$) and energy margins $\Delta E = E(W) - E(D_4)$ for $D_4$ and the three pure-rational $(6+9+9)$ witnesses on $\Ssp^3(\QQ)$ (computed in $\QQ$, displayed to $6$ decimal places).}
+\label{tab:d4_witnesses}
+\footnotesize
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Invariant / Potential & $D_4$ (24-cell) & $\Wpoly$ & $\Wgauss$ & $\Wboth$ \\
+\midrule
+Pythagorean triangle $T$ & Hurwitz units & $(-120, \pm 209)/241$ & $(-451, \pm 780)/901$ & $(-451, \pm 780)/901$ \\
+Pythagorean rotation $(c, s)$ & -- & $(228, 325)/397$ & $(160, 231)/281$ & $(385, 552)/673$ \\
+Min.\ squared distance $d_{\min}^2$ & $1.000000$ & $0.851385$ & $0.861210$ & $0.855869$ \\
+\midrule
+$S_1, S_2$ & $0, 0$ & $0.000002, 0.001463$ & $0.000000, 0.000105$ & $0.000000, 0.000105$ \\
+$S_3, S_4, S_5$ & $0, 0, 0$ & $0.054, 0.005, 3.219$ & $0.115, 0.023, 3.089$ & $0.079, 0.010, 3.160$ \\
+\rowcolor{NavyTint}
+$S_6$ (primary saving) & $82.285714$ & $60.776080$ & $60.098628$ & $60.468905$ \\
+$S_7$ & $0$ & $54.069182$ & $55.522907$ & $54.745099$ \\
+\rowcolor{NavyTint}
+$S_8$ (secondary saving) & $64.000000$ & $7.590682$ & $6.927022$ & $7.282352$ \\
+\midrule
+$\Delta E_{(1+t)^8}$ & $0$ & $\mathbf{-0.388986}$ & $+0.534720$ & $\mathbf{-0.273041}$ \\
+$\Delta E_{e^{-11r^2/4}}$ & $0$ & $+0.002484$ & $\mathbf{-0.000868}$ & $\mathbf{-0.000046}$ \\
+$\Delta E_{e^{-3r^2}}$ & $0$ & $+0.004555$ & $\mathbf{-0.000244}$ & $+0.001414$ \\
+$\Delta E_{(1 + 11r^2/640)^{-160}}$ & $0$ & $+0.003007$ & $\mathbf{-0.000229}$ & $+0.000536$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    name=leftpanel,
+    width=0.47\textwidth,
+    height=5.8cm,
+    xlabel={Gaussian exponent $\alpha$},
+    ylabel={$\Delta E(\alpha) = E_{e^{-\alpha r^2}}(W) - E_{e^{-\alpha r^2}}(D_4)$},
+    xmin=0.45, xmax=5.05,
+    ymin=-0.0028, ymax=0.0265,
+    xtick={0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0},
+    ytick={0, 0.005, 0.010, 0.015, 0.020, 0.025},
+    scaled y ticks=false,
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3, font=\scriptsize},
+    xticklabel style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (a) Global Gaussian Energy Difference ($\alpha \in [0.5, 5.0]$)},
+    title style={yshift=-2pt, text=NavyDark},
+    grid=major,
+    grid style={SlateRule!60},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=SlateRule, inner sep=2pt},
+    clip=true
+  ]
+    \fill[NavyTint] (axis cs:2.53,-0.0028) rectangle (axis cs:3.04,0.0);
+    \addplot[black, densely dashed, line width=0.6pt, forget plot] coordinates {(0.45,0) (5.05,0)};
+    \addplot[NavyDark, thick, mark=*, mark size=1.1pt] coordinates {
+      (0.50, 0.00462364) (0.75, 0.01059863) (1.00, 0.01586536) (1.25, 0.01806659)
+      (1.50, 0.01665627) (1.75, 0.01263549) (2.00, 0.00764840) (2.25, 0.00319672)
+      (2.50, 0.00023952) (2.625, -0.00054694) (2.75, -0.00086796) (2.875, -0.00075174)
+      (3.00, -0.00024388) (3.25, 0.00171211) (3.50, 0.00449308) (3.75, 0.00760884)
+      (4.00, 0.01065644) (4.25, 0.01334777) (4.50, 0.01550850) (4.75, 0.01706124) (5.00, 0.01800237)
+    };
+    \addlegendentry{$\Wgauss$}
+    \addplot[NavyMid, thick, dash pattern=on 4pt off 2pt, mark=square*, mark size=1.0pt] coordinates {
+      (0.50, 0.00347594) (0.75, 0.00822042) (1.00, 0.01246805) (1.25, 0.01417107)
+      (1.50, 0.01285047) (1.75, 0.00941302) (2.00, 0.00533716) (2.25, 0.00195215)
+      (2.50, 0.00007336) (2.625, -0.00020309) (2.75, -0.00004612) (2.875, 0.00050969)
+      (3.00, 0.00141446) (3.25, 0.00402810) (3.50, 0.00728512) (3.75, 0.01070851)
+      (4.00, 0.01391737) (4.25, 0.01664936) (4.50, 0.01875618) (4.75, 0.02018454) (5.00, 0.02095194)
+    };
+    \addlegendentry{$\Wboth$}
+    \addplot[SlateMid, thick, dotted, mark=triangle*, mark size=1.2pt] coordinates {
+      (0.50, 0.00290150) (0.75, 0.00695817) (1.00, 0.01069641) (1.25, 0.01228496)
+      (1.50, 0.01127865) (1.75, 0.00849750) (2.00, 0.00528281) (2.25, 0.00282669)
+      (2.50, 0.00183411) (2.625, 0.00196004) (2.75, 0.00248353) (2.875, 0.00336595)
+      (3.00, 0.00455511) (3.25, 0.00760852) (3.50, 0.01113999) (3.75, 0.01469025)
+      (4.00, 0.01790220) (4.25, 0.02053909) (4.50, 0.02247722) (4.75, 0.02368547) (5.00, 0.02420017)
+    };
+    \addlegendentry{$\Wpoly$}
+    \draw[SlateDark, semithick] (axis cs:2.375,-0.0015) rectangle (axis cs:3.25,0.0055);
+    \node[font=\tiny\bfseries, text=SlateDark, anchor=south] at (axis cs:2.82, 0.0057) {Zoom (b)};
+  \end{axis}
+
+  \begin{axis}[
+    at={(leftpanel.east)},
+    anchor=west,
+    xshift=1.25cm,
+    width=0.45\textwidth,
+    height=5.8cm,
+    xlabel={Gaussian exponent $\alpha$},
+    ylabel={$\Delta E(\alpha) \times 10^{3}$},
+    xmin=2.36, xmax=3.26,
+    ymin=-1.65, ymax=5.2,
+    xtick={2.4, 2.5, 2.6, 2.75, 2.9, 3.0, 3.1, 3.2},
+    xticklabels={$2.4$, $2.5$, $2.6$, $\frac{11}{4}$, $2.9$, $3$, $3.1$, $3.2$},
+    ytick={-1.0, 0, 1.0, 2.0, 3.0, 4.0, 5.0},
+    yticklabel style={font=\scriptsize},
+    xticklabel style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title={\footnotesize\bfseries (b) Negative Refutation Pocket ($\Delta E < 0$)},
+    title style={yshift=-2pt, text=NavyDark},
+    grid=major,
+    grid style={SlateRule!60},
+    clip=true
+  ]
+    \fill[NavyTint] (axis cs:2.36,-1.65) rectangle (axis cs:3.26,0.0);
+    \addplot[black, densely dashed, line width=0.7pt] coordinates {(2.36,0) (3.26,0)};
+    \addplot[NavyDark, very thick, mark=*, mark size=1.3pt] coordinates {
+      (2.3750, 1.49592) (2.4375, 0.80980) (2.5000, 0.23952) (2.5625, -0.21280)
+      (2.6250, -0.54694) (2.6875, -0.76435) (2.7500, -0.86796) (2.8125, -0.86199)
+      (2.8750, -0.75174) (2.9375, -0.54340) (3.0000, -0.24388) (3.0625, 0.13937)
+      (3.1250, 0.59852) (3.1875, 1.12550) (3.2500, 1.71211)
+    };
+    \addplot[NavyMid, very thick, dash pattern=on 4pt off 2pt, mark=square*, mark size=1.2pt] coordinates {
+      (2.3750, 0.79648) (2.4375, 0.37926) (2.5000, 0.07336) (2.5625, -0.12045)
+      (2.6250, -0.20309) (2.6875, -0.17705) (2.7500, -0.04612) (2.8125, 0.18476)
+      (2.8750, 0.50969) (2.9375, 0.92201) (3.0000, 1.41446) (3.0625, 1.97935)
+      (3.1250, 2.60869) (3.1875, 3.29433) (3.2500, 4.02810)
+    };
+    \addplot[SlateMid, thick, dotted, mark=triangle*, mark size=1.3pt] coordinates {
+      (2.3750, 2.12498) (2.4375, 1.92716) (2.5000, 1.83411) (2.5625, 1.84565)
+      (2.6250, 1.96004) (2.6875, 2.17412) (2.7500, 2.48353) (2.8125, 2.88289)
+      (2.8750, 3.36595) (2.9375, 3.92583) (3.0000, 4.55511) (3.0625, 5.24603)
+    };
+    \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=1.7pt] at (axis cs:2.75, -0.86796) {};
+    \node[circle, draw=NavyDark, fill=white, line width=0.9pt, inner sep=1.7pt] at (axis cs:3.00, -0.24388) {};
+    \node[font=\tiny\bfseries, text=NavyDark, anchor=north] at (axis cs:2.66, -1.10) {$-0.868\times 10^{-3}$};
+    \draw[-{Stealth[length=1.4mm]}, NavyDark, thin] (axis cs:2.70, -1.07) -- (axis cs:2.74, -0.91);
+    \node[font=\tiny\bfseries, text=NavyDark, anchor=north west] at (axis cs:2.95, -0.70) {$-0.244\times 10^{-3}$};
+    \draw[-{Stealth[length=1.4mm]}, NavyDark, thin] (axis cs:3.02, -0.68) -- (axis cs:3.00, -0.29);
+  \end{axis}
+\end{tikzpicture}
+\caption{Gaussian energy difference $\Delta E(\alpha) = E_{e^{-\alpha r^2}}(W) - E_{e^{-\alpha r^2}}(D_4)$ across $\alpha \in [0.5, 5.0]$~(a) and zoomed into the negative pocket $\alpha \in (2.53, 3.04)$~(b). Both $\Wgauss$ and $\Wboth$ strictly outperform $D_4$ inside the pocket.}
+\label{fig:d4_gaussian_landscape}
+\end{figure}
+
+\subsection{Exact Rational Inverse Stereographic Witness \texorpdfstring{$C_{\mathrm{rat}} \subset \Ssp^3(\QQ)$}{C\_rat in S\textasciicircum 3(Q)}}
+\label{subsec:d4_stereo}
+
+A second, symmetry-free witness achieving a deeper $\alpha = 3$ Gaussian separation---and beating $D_4$ across the entire polynomial window $k \in \{9, 10, 11, 12, 13\}$---is constructed by mapping the $24$ explicit rational triples $(p_i, q_i, r_i) \in \QQ^3$ listed in Table~\ref{tab:crat_stereo} onto $\Ssp^3(\QQ)$ via inverse stereographic projection:
+\begin{equation}
+\label{eq:stereo}
+  \Phi(p, q, r) \;=\; \left(\frac{2p}{s^2 + 1},\; \frac{2q}{s^2 + 1},\; \frac{2r}{s^2 + 1},\; \frac{s^2 - 1}{s^2 + 1}\right) \;\in\; \Ssp^3(\QQ),
+  \qquad s^2 \;:=\; p^2 + q^2 + r^2.
+\end{equation}
+Because $(2p)^2 + (2q)^2 + (2r)^2 + (s^2 - 1)^2 = 4s^2 + s^4 - 2s^2 + 1 = (s^2 + 1)^2$, every image point satisfies $\|\Phi(p_i, q_i, r_i)\|^2 = 1$ identically in $\QQ$.
+
+\begin{theorem}[Stereographic Exact Rational Refutation of $D_4$ at $\alpha = 3$ and $k = 9 \dots 13$]
+\label{thm:d4_stereo_refute}
+Let $C_{\mathrm{rat}} := \{\Phi(p_i, q_i, r_i)\}_{i=1}^{24} \subset \Ssp^3(\QQ)$ be given by Table~\ref{tab:crat_stereo} and~\eqref{eq:stereo}.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item For the Gaussian potential $g_3(t) = e^{-3\|x-y\|^2} = e^{-6(1-t)}$, alternating Taylor--Lagrange enclosures (Lemma~\ref{lem:taylor_enclosure}, using order $M = 40$ on $D_4$ and $M_{\mathrm{eff}} = \max(22, \lfloor x_{ij}/2\rfloor + 25)$ on $C_{\mathrm{rat}}$) prove
+  \begin{equation}
+  \label{eq:d4_stereo_gap}
+    E_{g_3}(C_{\mathrm{rat}}) \;\le\; 9.939466985332 \;<\; 9.939899583550 \;\le\; E_{g_3}(D_4),
+  \end{equation}
+  establishing a strict rational separation $E_{g_3}(D_4) - E_{g_3}(C_{\mathrm{rat}}) \ge 4.3259\times 10^{-4} > 0$.
+  \item For polynomial potentials $(1 + t)^k$, exact rational summation yields $\Delta_k := E_{(1+t)^k}(C_{\mathrm{rat}}) - E_{(1+t)^k}(D_4) < 0$ across all $k \in \{9, 10, 11, 12, 13\}$, with $\Delta_9 \approx -6.65$, $\Delta_{10} \approx -21.19$, $\Delta_{11} \approx -41.36$, $\Delta_{12} \approx -58.68$, and $\Delta_{13} \approx -48.61$ (Figure~\ref{fig:d4_stereo_refute}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because the $24$ triples in Table~\ref{tab:crat_stereo} are pairwise distinct and $\Phi : \QQ^3 \to \Ssp^3(\QQ) \setminus \{(0,0,0,1)\}$ is injective, $C_{\mathrm{rat}}$ consists of $24$ distinct rational unit vectors. For $D_4$, the distance distribution gives $E_{g_3}(D_4) = 24(e^{-12} + 8e^{-9} + 6e^{-6} + 8e^{-3})$. Since $81 > 12$, Lemma~\ref{lem:taylor_enclosure} implies $S_{81}(-x) < e^{-x}$ for $x \in \{3, 6, 9, 12\}$, yielding the exact rational lower bound
+\[
+  E_{g_3}(D_4) \;>\; 24\bigl(S_{81}(-12) + 8S_{81}(-9) + 6S_{81}(-6) + 8S_{81}(-3)\bigr) \;>\; 9.93989958355095.
+\]
+For $C_{\mathrm{rat}}$, each of the $276$ unordered pairs $\{i, j\}$ ($1 \le i < j \le 24$) has rational argument $x_{ij} = 6(1 - \langle x_i, x_j\rangle) \in (0, 12]$, and $2M_{\mathrm{eff}} + 1 > x_{ij}$. Summing $2 S_{2M_{\mathrm{eff}}}(-x_{ij})$ over all $276$ pairs via Lemma~\ref{lem:taylor_enclosure} gives the exact rational upper bound $E_{g_3}(C_{\mathrm{rat}}) < 9.93946698533163$, proving~\eqref{eq:d4_stereo_gap} and the margin $E_{g_3}(D_4) - E_{g_3}(C_{\mathrm{rat}}) > 4.32598\times 10^{-4}$. Direct rational summation of $(1 + \langle x_i, x_j\rangle)^k$ over all $552$ ordered pairs establishes~(2).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit rational stereographic triples $(p_i, q_i, r_i) \in \QQ^3$ defining $C_{\mathrm{rat}} = \{\Phi(p_i, q_i, r_i)\}_{i=1}^{24} \subset \Ssp^3(\QQ)$ via~\eqref{eq:stereo}.}
+\label{tab:crat_stereo}
+\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}rlll@{\hspace{1.4em}}rlll@{}}
+\toprule
+$i$ & $p_i$ & $q_i$ & $r_i$ & $i$ & $p_i$ & $q_i$ & $r_i$ \\
+\midrule
+1  & $5277/5000$    & $517/5000$      & $7517/10000$    & 13 & $33/500$       & $-24623/10000$  & $-18299/10000$ \\
+2  & $3/10000$      & $-327/1000$     & $8483/10000$    & 14 & $2087/2500$    & $-2261/2000$    & $593/2000$     \\
+3  & $-2531/10000$  & $223/625$       & $-3589/2500$    & 15 & $1781/10000$   & $687/2000$      & $-1327/2500$   \\
+4  & $-3833/10000$  & $-361/2000$     & $1973/10000$    & 16 & $-12/625$      & $-899/10000$    & $-2157/10000$  \\
+5  & $179/2000$     & $-366/625$      & $52/625$        & 17 & $1677/1250$    & $323/2000$      & $-3971/5000$   \\
+6  & $1503/5000$    & $-5131/10000$   & $-7031/10000$   & 18 & $259/1250$     & $93/2500$       & $1609/5000$    \\
+7  & $-779/2000$    & $-264/625$      & $28593/10000$   & 19 & $-20749/10000$ & $162/625$       & $-4159/10000$  \\
+8  & $1467/2500$    & $-1201/10000$   & $-113/1250$     & 20 & $-1979/5000$   & $11101/10000$   & $-2041/10000$  \\
+9  & $-7463/10000$  & $-10331/10000$  & $1051/2500$     & 21 & $-209/250$     & $34/125$        & $5769/10000$   \\
+10 & $11643/10000$  & $7249/2500$     & $-817/10000$    & 22 & $-57/400$      & $3773/10000$    & $933/10000$    \\
+11 & $261/10000$    & $7051/10000$    & $1667/2000$     & 23 & $-1171/2000$   & $399/2000$      & $-1769/5000$   \\
+12 & $-1077/2000$   & $-5627/10000$   & $-5089/10000$   & 24 & $1057/2000$    & $6593/10000$    & $59/2500$      \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1.0cm, >=Stealth]
+  % Panel A
+  \begin{scope}[shift={(0,0)}]
+    \draw[SlateRule, line width=0.5pt] (0,0) rectangle (7.45, 5.85);
+    \node[anchor=north west, font=\footnotesize\bfseries\color{NavyDark}] at (0.20, 5.66) {(a) Exact Rational Gaussian Separation ($\alpha = 3$)};
+    \draw[SlateText, line width=0.7pt, ->] (0.55, 2.45) -- (7.05, 2.45);
+    \node[anchor=north, font=\scriptsize\color{SlateText}] at (3.725, 1.82) {Gaussian energy $E_{g_3}(C) = \sum_{x \neq y} e^{-3\|x-y\|^2}$};
+    \foreach \val/\xx in {9.9394/1.212, 9.9396/3.058, 9.9398/4.904, 9.9400/6.750} {
+      \draw[SlateText, line width=0.5pt] (\xx, 2.36) -- (\xx, 2.54);
+      \node[anchor=north, font=\scriptsize\color{SlateText}] at (\xx, 2.28) {\val};
+    }
+    \fill[NavyTint] (1.830, 2.58) rectangle (5.823, 3.92);
+    \draw[NavyDark, line width=1.1pt, <->] (1.92, 3.25) -- (5.73, 3.25);
+    \node[fill=NavyTint, inner sep=1.5pt, font=\scriptsize\bfseries\color{NavyDark}] at (3.826, 3.58) {Gap $\ge 4.3259\times 10^{-4}$};
+    \node[font=\tiny\color{SlateText}] at (3.826, 2.91) {(exact Taylor--Lagrange enclosures)};
+    \draw[NavyDark, line width=1.4pt] (1.830, 2.35) -- (1.830, 4.18);
+    \fill[NavyDark] (1.830, 2.45) circle (2.6pt);
+    \node[anchor=south, align=center, font=\scriptsize\bfseries\color{NavyDark}] at (1.830, 4.24) {$E_{g_3}(C_{\mathrm{rat}})$\\[-1pt]{\normalfont\tiny $\le 9.939466985332$}};
+    \draw[SlateDark, line width=1.4pt, dashed] (5.823, 2.35) -- (5.823, 4.18);
+    \fill[SlateDark] (5.823, 2.45) circle (2.6pt);
+    \node[anchor=south, align=center, font=\scriptsize\bfseries\color{SlateDark}] at (5.823, 4.24) {$E_{g_3}(D_4)$\\[-1pt]{\normalfont\tiny $\ge 9.939899583550$}};
+    \node[draw=NavyBorder, fill=SlateTint, rounded corners=1.5pt, text width=6.40cm, align=center, inner sep=4pt, font=\scriptsize\color{NavyDark}] at (3.725, 0.62) {All $24$ points of $C_{\mathrm{rat}} \subset \Ssp^3(\QQ)$\\satisfy $\|x_i\|^2 = 1$ identically in $\QQ$.};
+  \end{scope}
+
+  % Panel B
+  \begin{scope}[shift={(7.85,0)}]
+    \draw[SlateRule, line width=0.5pt] (0,0) rectangle (7.45, 5.85);
+    \node[anchor=north west, font=\footnotesize\bfseries\color{NavyDark}] at (0.20, 5.66) {(b) Polynomial Energy Gap $\Delta_k$ for $(1+t)^k$};
+    \draw[SlateText, line width=0.6pt] (1.28, 1.30) -- (1.28, 4.90);
+    \draw[NavyDark, line width=0.7pt] (1.28, 3.22) -- (7.10, 3.22);
+    \foreach \val/\lbl in {-60/{-60}, -40/{-40}, -20/{-20}, 0/0, 20/{+20}, 40/{+40}} {
+      \pgfmathsetmacro{\yy}{3.22 + \val*0.030}
+      \draw[SlateRule, dashed, line width=0.35pt] (1.28, \yy) -- (7.10, \yy);
+      \node[anchor=east, font=\scriptsize\color{SlateText}] at (1.20, \yy) {\lbl};
+    }
+    \node[rotate=90, font=\scriptsize\color{SlateText}] at (0.36, 3.10) {$E_{(1+t)^k}(C_{\mathrm{rat}}) - E_{(1+t)^k}(D_4)$};
+    \foreach \idx/\kk/\val/\isneg in {
+      0/6/2.86/0, 1/7/3.44/0, 2/8/1.03/0, 3/9/-6.65/1, 4/10/-21.19/1,
+      5/11/-41.36/1, 6/12/-58.68/1, 7/13/-48.61/1, 8/14/46.25/0%
+    } {
+      \pgfmathsetmacro{\xx}{1.48 + \idx*0.61}
+      \pgfmathsetmacro{\yy}{3.22 + \val*0.030}
+      \ifnum\isneg=1
+        \fill[NavyMid!82!white] (\xx, 3.22) rectangle (\xx+0.42, \yy);
+        \draw[NavyDark, line width=0.45pt] (\xx, 3.22) rectangle (\xx+0.42, \yy);
+      \else
+        \fill[SlateMid!40!white] (\xx, 3.22) rectangle (\xx+0.42, \yy);
+        \draw[SlateDark, line width=0.45pt] (\xx, 3.22) rectangle (\xx+0.42, \yy);
+      \fi
+      \node[anchor=north, font=\scriptsize\color{SlateText}] at (\xx+0.21, 1.18) {\kk};
+    }
+    \node[font=\scriptsize\color{SlateText}] at (4.19, 0.42) {Exponent $k$ in potential $(1+t)^k$};
+    \node[anchor=west, font=\scriptsize\bfseries\color{NavyDark}] at (1.45, 2.02) {$C_{\mathrm{rat}}$ beats $D_4$};
+    \node[anchor=west, font=\scriptsize\color{NavyDark}] at (1.45, 1.66) {for $k \in \{9,\dots,13\}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Stereographic pure-rational refutation of universal optimality for $D_4$ (Theorem~\ref{thm:d4_stereo_refute}). (a)~Strict Gaussian energy separation at $\alpha = 3$. (b)~Exact rational polynomial energy differences $\Delta_k$ across $k = 6\dots 14$.}
+\label{fig:d4_stereo_refute}
+\end{figure}
+
+% ============================================================================
+% SECTION 7: OPEN PROBLEMS AND FORMALIZATION REMARKS
+% ============================================================================
+\FloatBarrier
+\section{Open Problems and Formalization Remarks}
+\label{sec:open_problems}
+
+The results of Sections~\ref{sec:laguerre_parity}--\ref{sec:d4_refutation} leave two natural open directions:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Mechanizing the real-analytic universal-optimality bridge for $E_8$ and $\Lam$.} Section~\ref{sec:viazovska_ckmrv} formalizes the Ramanujan differential ring, Viazovska's $\Gamma(2)$ identities, unconditional dual removable-pole cancellation, $S$-involution laws, Deligne-free divisor-sum tail enclosures, and $50$ integer Bernstein envelopes for the CKMRV $(+1)$-kernels. Completing a fully mechanized proof of universal optimality requires formalizing real $q$-series convergence, Hankel contour transforms ($J_3, J_{11}$), global finite-$\alpha$ domination $K_-(\alpha, t) > |K_+(\alpha, t)|$ of the non-holomorphic $(-1)$-kernel~\cite[Section~6]{CKMRV2022}, infinite-series Poisson summation, and Bernstein's theorem on completely monotonic functions~\cite{Bernstein1929}.
+  \item \emph{Exact rational bounds beyond two-point Cohn--Elkies and asymptotic polynomial convergence.} In dimension $4$, the two-point Cohn--Elkies bound saturates near $\Delta_4 \approx 0.647705$ ($5.002\%$ above $D_4$), whereas three-point semidefinite programming~\cite{CohnDeLaatSalmon2022} narrows the gap substantially. Determining exact rational multi-point bounds matching the best numerical densities across $d \in \{3, 4, 5, 6, 7\}$ and proving the asymptotic stretched-exponential decay constant $c_d$ in~\eqref{eq:stretched-exp} for finite-degree Laguerre approximants in dimensions $8$ and $24$ remain open.
+\end{enumerate}
+
+\medskip\noindent\emph{Formalization and reproducibility.}
+The algebraic core of Section~\ref{sec:viazovska_ckmrv}---comprising the Ramanujan differential ring, Serre derivatives, Viazovska's $\Phi_0 = 9(DE_4)^2$ and $\Gamma(2)$ identities, CKMRV $(+1)$-kernel dual removable-pole cancellation, exact $S$-involution scaling, and integer Bernstein positivity envelopes---has been formally verified in Lean~4 without invoking the axiom of choice. All exact rational Sturm packing certificates (Tables~\ref{tab:packing_bounds}--\ref{tab:leech_convergence}), the $q^{40}$ ($x^{80}$) modular checks (Table~\ref{tab:qseries_q40}), and the rational $D_4$ energy refutations (Theorems~\ref{thm:d4_twoplane_refute} and~\ref{thm:d4_stereo_refute}, with all coordinates printed in Section~\ref{sec:d4_refutation} and Table~\ref{tab:crat_stereo}) can be independently replayed in arbitrary-precision integer and rational arithmetic.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BachocDecorteOliveiraVallentin2014}
+C.~Bachoc, E.~Decorte, F.~M.~de~Oliveira~Filho, and F.~Vallentin,
+\emph{Spectral bounds for the independence ratio and the chromatic number of an operator},
+Israel J.~Math.\ \textbf{202} (2014), 227--254.
+
+\bibitem{BasuPollackRoy2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy,
+\emph{Algorithms in Real Algebraic Geometry},
+2nd ed., Algorithms Comput.\ Math.\ \textbf{10}, Springer-Verlag, Berlin, 2006.
+
+\bibitem{Bernstein1929}
+S.~Bernstein,
+\emph{Sur les fonctions absolument monotones},
+Acta Math.\ \textbf{52} (1929), no.~1, 1--66.
+
+\bibitem{CCEK2007}
+H.~Cohn, J.~H.~Conway, N.~D.~Elkies, and A.~Kumar,
+\emph{The $D_4$ root system is not universally optimal},
+Experiment.\ Math.\ \textbf{16} (2007), no.~3, 313--320.
+
+\bibitem{CohnDeLaatSalmon2022}
+H.~Cohn, D.~de~Laat, and A.~Salmon,
+\emph{Three-point bounds for sphere packing},
+preprint, arXiv:2206.15373 (2022).
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies,
+\emph{New upper bounds on sphere packings~I},
+Ann.\ of Math.\ (2) \textbf{157} (2003), no.~2, 689--714.
+
+\bibitem{CohnKumar2007}
+H.~Cohn and A.~Kumar,
+\emph{Universally optimal distribution of points on spheres},
+J.~Amer.\ Math.\ Soc.\ \textbf{20} (2007), no.~1, 99--148.
+
+\bibitem{CKMRV2017}
+H.~Cohn, A.~Kumar, S.~D.~Miller, D.~Radchenko, and M.~Viazovska,
+\emph{The sphere packing problem in dimension~$24$},
+Ann.\ of Math.\ (2) \textbf{185} (2017), no.~3, 1017--1033.
+
+\bibitem{CKMRV2022}
+H.~Cohn, A.~Kumar, S.~D.~Miller, D.~Radchenko, and M.~Viazovska,
+\emph{Universal optimality of the $E_8$ and Leech lattices and interpolation formulas},
+Ann.\ of Math.\ (2) \textbf{196} (2022), no.~3, 983--1082.
+
+\bibitem{CohnKumarSchurmann2009}
+H.~Cohn, A.~Kumar, and A.~Sch\"urmann,
+\emph{Ground states and formal duality relations in the Gaussian core model},
+Phys.\ Rev.~E \textbf{80} (2009), 061116.
+
+\bibitem{CohnMiller2016}
+H.~Cohn and S.~D.~Miller,
+\emph{Some properties of optimal functions for sphere packing in dimensions $8$ and $24$},
+preprint, arXiv:1603.04759 (2016).
+
+\bibitem{CohnTriantafillou2022}
+H.~Cohn and N.~Triantafillou,
+\emph{Dual linear programming bounds for sphere packing via modular forms},
+Math.\ Comp.\ \textbf{91} (2022), no.~333, 491--508.
+
+\bibitem{Collins1967}
+G.~E.~Collins,
+\emph{Subresultants and reduced polynomial remainder sequences},
+J.~ACM \textbf{14} (1967), no.~1, 128--142.
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups},
+3rd ed., Grundlehren der mathematischen Wissenschaften \textbf{290}, Springer-Verlag, New York, 1999.
+
+\bibitem{DelsarteGoethalsSeidel1977}
+P.~Delsarte, J.~M.~Goethals, and J.~J.~Seidel,
+\emph{Spherical codes and designs},
+Geom.\ Dedicata \textbf{6} (1977), no.~3, 363--388.
+
+\bibitem{Ramanujan1916}
+S.~Ramanujan,
+\emph{On certain arithmetical functions},
+Trans.\ Cambridge Philos.\ Soc.\ \textbf{22} (1916), 159--184.
+
+\bibitem{Sturm1835}
+J.~C.~F.~Sturm,
+\emph{M\'emoire sur la r\'esolution des \'equations num\'eriques},
+M\'em.\ Pr\'es.\ Divers Savants Acad.\ Roy.\ Sci.\ Inst.\ France \textbf{6} (1835), 271--318.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials},
+4th ed., Amer.\ Math.\ Soc.\ Colloq.\ Publ.\ \textbf{23}, Providence, RI, 1975.
+
+\bibitem{Viazovska2017}
+M.~S.~Viazovska,
+\emph{The sphere packing problem in dimension~$8$},
+Ann.\ of Math.\ (2) \textbf{185} (2017), no.~3, 991--1015.
+
+\end{thebibliography}
+
+\end{document}
