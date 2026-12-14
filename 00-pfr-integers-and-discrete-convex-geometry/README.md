@@ -33,13 +33,13 @@ This directory contains the complete unified monograph (`91 pp.`), **eight self-
 
 ### 3. Complete Unified Monograph (`91 pp.`)
 
-- [**`Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf`**](Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`91 pp.`, Version 2.0 — revised throughout for standard mathematical terminology; all theorems, constants, and bounds unchanged, assembling Papers 1–8 with full proofs, dependency diagram, and Appendix A verification tables).
+- [**`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`**](00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) (`91 pp.`, Version 2.0 — the complete unified monograph assembling Papers 1–8 with full proofs, dependency diagram, and Appendix A verification tables; revised throughout for standard mathematical terminology with all theorems, constants, and bounds unchanged).
 
 ---
 
 ## Directory Layout
 
-- `01_...pdf` through `08_...pdf`, `Guide_*.pdf`, `Monograph_G1_...pdf` — All `11` compiled PDFs (`305 pp.` total) side by side.
+- `00_Complete_Monograph_...pdf`, `01_...pdf` through `08_...pdf`, `Guide_*.pdf` — All `11` compiled PDFs (`305 pp.` total) side by side.
 - `tex/` — Complete LaTeX sources: the `14`-file unified monograph (`tex/*.tex`), all `8` standalone papers (`tex/papers/`), and both guides (`tex/guides/field-guide/`, `tex/guides/shapes-on-a-grid/`).
 - `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` re-exports), and `lean-toolchain` (`leanprover/lean4:v4.34.1`).
 - `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (full SHA-256 digests and scope recorded in Appendix A of the monograph).

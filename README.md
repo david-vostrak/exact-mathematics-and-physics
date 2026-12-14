@@ -5,7 +5,7 @@
 
 **Author:** David Vostřák · **Release:** `v3.1.0` · **Zenodo Preprint (v2):** [`10.5281/zenodo.25204723`](https://doi.org/10.5281/zenodo.25204723) · **License:** [Apache-2.0](LICENSE) · **Quickstart:** [`verify_quickstart.py`](verify_quickstart.py) · **Checksums:** [`SHA256SUMS.txt`](SHA256SUMS.txt) ([Bitcoin `.ots`](OPENTIMESTAMPS/SHA256SUMS.txt.ots))
 
-This unified repository collects **34 research manuscripts (`1,559 pp.` total)** — the flagship **linear-dimension $`\mathrm{PFR}(\mathbb{Z})`$ & discrete convex geometry suite (`00-flagship-monograph-g1/`, `11` PDFs: `91 pp.` unified monograph v2, `8` self-contained `11–22 pp.` single-problem papers, a `59 pp.` illustrated visual storybook with `31` diagrams, and a `29 pp.` technical survey)**, **five additional standalone papers (`134 pp.`)**, and an **eighteen-volume 2026 monograph series (`1,120 pp.`)** — together with their accompanying **exact integer/rational Python 3 verifiers** and **standalone Lean `4.34.1` (`Init`-only) proof suites**.
+This unified repository collects **34 research manuscripts (`1,559 pp.` total)** — the flagship **linear-dimension $`\mathrm{PFR}(\mathbb{Z})`$ & discrete convex geometry suite (`00-pfr-integers-and-discrete-convex-geometry/`, `11` PDFs: `91 pp.` complete unified monograph v2, `8` self-contained `11–22 pp.` single-problem papers, a `59 pp.` illustrated visual storybook with `31` diagrams, and a `29 pp.` technical survey)**, **five additional standalone papers (`134 pp.`)**, and an **eighteen-volume 2026 monograph series (`1,120 pp.`)** — together with their accompanying **exact integer/rational Python 3 verifiers** and **standalone Lean `4.34.1` (`Init`-only) proof suites**.
 
 Every quantitative inequality is certified in exact integer or rational arithmetic with strict outward decimal rounding — eliminating floating-point drift and non-constructive choice — while explicitly separating finite algebraic theorems from external analytic or thermodynamic hypotheses and from remaining open problems.
 
@@ -19,8 +19,8 @@ All verifiers and Lean 4 modules run **completely offline** using only Python 3 
 # 1. Single-command quickstart (< 20 s): SHA-256 checks on flagship + fast exact verifiers
 python -I -B -u verify_quickstart.py
 
-# 2. Flagship PFR(Z) & Convex Rigidity Lean 4.34.1 reading-order check (666 theorems, Init-only)
-(cd 00-flagship-monograph-g1/lean4 && lean MonographReadingOrderIndex.lean)
+# 2. Flagship PFR(Z) & Convex Geometry Lean 4.34.1 reading-order check (666 theorems, Init-only)
+(cd 00-pfr-integers-and-discrete-convex-geometry/lean4 && lean MonographReadingOrderIndex.lean)
 
 # 3. Core atomic Lean 4.34.1 libraries (6 packages, 406/406 axiom-free theorems, ~14 s)
 python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only
@@ -33,25 +33,25 @@ ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots
 
 ---
 
-## Flagship Suite (`00-flagship-monograph-g1/`, `11` PDFs, `305 pp.`)
+## Flagship Suite (`00-pfr-integers-and-discrete-convex-geometry/`, `11` PDFs, `305 pp.`)
 
-**Reading Guide:** [`00-flagship-monograph-g1/README.md`](00-flagship-monograph-g1/README.md) · **Unified Monograph (v2):** [`Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf`](00-flagship-monograph-g1/Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`91 pp.`) · **Visual Storybook:** [`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`](00-flagship-monograph-g1/Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) (`59 pp.`, `20` miniatures, `31` diagrams) · **Technical Survey:** [`Guide_Field_Guide_Price_of_Discretization_2026.pdf`](00-flagship-monograph-g1/Guide_Field_Guide_Price_of_Discretization_2026.pdf) (`29 pp.`) · **Lean 4:** `10` modules + index (`666` theorems, `0` `Classical.choice`/`sorryAx`) · **Verifiers:** `8/8` exact Python scripts
+**Reading Guide:** [`00-pfr-integers-and-discrete-convex-geometry/README.md`](00-pfr-integers-and-discrete-convex-geometry/README.md) · **Complete Monograph (`91 pp.`):** [`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) · **Visual Storybook:** [`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) (`59 pp.`, `20` miniatures, `31` diagrams) · **Technical Survey:** [`Guide_Field_Guide_Price_of_Discretization_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_Field_Guide_Price_of_Discretization_2026.pdf) (`29 pp.`) · **Lean 4:** `10` modules + index (`666` theorems, `0` `Classical.choice`/`sorryAx`) · **Verifiers:** `8/8` exact Python scripts
 
-For fast reading, all results of the unified monograph are also available side by side inside [`00-flagship-monograph-g1/`](00-flagship-monograph-g1/) as **eight self-contained single-problem papers (`11–22 pp.` each)**:
+For fast reading, all results of the complete unified monograph are also available side by side inside [`00-pfr-integers-and-discrete-convex-geometry/`](00-pfr-integers-and-discrete-convex-geometry/) as **eight self-contained single-problem papers (`11–22 pp.` each)**:
 
-- **Paper 1 ([`16 pp.`](00-flagship-monograph-g1/01_Linear_Dimension_PFR_Integers_2026.pdf)) — Linear-Dimension $`\mathrm{PFR}(\mathbb{Z})`$ (Theorem A):** Improves ambient dimension in Raghavan's quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ theorem from $`O(\log K\log\log K)`$ to linear $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$, covering $`A`$ by $`2^{O(k\log(2k))}`$ translates of a proper centered convex progression of size $`2^{O(k\log(2k))}\lvert A \rvert`$.
-- **Paper 2 ([`16 pp.`](00-flagship-monograph-g1/02_Fourier_Free_Lattice_Embeddings_2026.pdf)) — Fourier-Free Linear-Rank Lattice Embeddings (Theorem B):** Constructs a universal Freiman $`O(k^2)`$ lattice embedding of rank $`d' < 1050k`$ without Fourier analysis or Bohr sets, covers bounded-quotient-diameter and dense-subset cases, and proves sharp $`2^{\Omega(r\log r)}`$ convex-hull lower bounds.
-- **Paper 3 ([`16 pp.`](00-flagship-monograph-g1/03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf)) & Paper 7 ([`11 pp.`](00-flagship-monograph-g1/07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf)) — Discrete Convex Geometry over $`\mathbb{Z}^r`$ (Theorem C(i)–(ii)):** Sharp $`(2m-1)^r`$ lattice dilation, sharp $`3^{-(r-1)}`$ failure of discrete slice log-concavity, rational Padé tilts and thin-polytope obstructions, sharp $`\mathbb{E}[x^4] \le 6\sigma^4+\sigma^2`$, $`64^r \lvert S \rvert`$ recursive coordinate decomposition, and unconditional $`(72r^2)^r`$ covariance-ellipsoid bounds for arbitrary 0-symmetric convex bodies.
-- **Paper 4 ([`22 pp.`](00-flagship-monograph-g1/04_Reverse_Minkowski_Barnes_Wall_2026.pdf)) & Paper 5 ([`14 pp.`](00-flagship-monograph-g1/05_Sublattice_Recovery_From_Differences_2026.pdf)) — Reverse Minkowski & Barnes–Wall (Theorem C(iii)–(iv), D(i)):** Reverse Minkowski bounds without Gaussian theta functions ($`256^r(\prod k_m!) D_{\mathrm{covol}}^2`$ and $`(35 B_\sharp)^r D_{\mathrm{covol}}`$), Barnes–Wall subsets equidistributed modulo 2 forcing $`K^{\Omega(\log\log K)}`$ overhead on every ambient 0-symmetric convex cover (vs. exact 1 in $`\mathrm{BW}_m`$), and sublattice recovery from differences up to $`\mathrm{BW}_{32}`$ under 75% deletion.
-- **Paper 6 ([`16 pp.`](00-flagship-monograph-g1/06_Rational_Multiplicative_Entropy_2026.pdf)) & Paper 8 ([`15 pp.`](00-flagship-monograph-g1/08_WrapFree_Compression_L2p_Bounds_2026.pdf)) — Rational Entropy & Non-Entropic $`L^{2p}`$ Bounds:** Logarithm-free multiplicative entropy $`\Psi_N = N^N/\prod c_x^{c_x}`$ with exact $`x \mapsto 2x`$ excess over $`\mathbb{Z}`$, plus wrap-free power-of-2 compression ($`Q=2^q`$) and $`\Omega(h^2 k^2)`$ lower bounds for $`L^{2p}`$ methods.
+- **Paper 1 ([`16 pp.`](00-pfr-integers-and-discrete-convex-geometry/01_Linear_Dimension_PFR_Integers_2026.pdf)) — Linear-Dimension $`\mathrm{PFR}(\mathbb{Z})`$ (Theorem A):** Improves ambient dimension in Raghavan's quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ theorem from $`O(\log K\log\log K)`$ to linear $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$, covering $`A`$ by $`2^{O(k\log(2k))}`$ translates of a proper centered convex progression of size $`2^{O(k\log(2k))}\lvert A \rvert`$.
+- **Paper 2 ([`16 pp.`](00-pfr-integers-and-discrete-convex-geometry/02_Fourier_Free_Lattice_Embeddings_2026.pdf)) — Fourier-Free Linear-Rank Lattice Embeddings (Theorem B):** Constructs a universal Freiman $`O(k^2)`$ lattice embedding of rank $`d' < 1050k`$ without Fourier analysis or Bohr sets, covers bounded-quotient-diameter and dense-subset cases, and proves sharp $`2^{\Omega(r\log r)}`$ convex-hull lower bounds.
+- **Paper 3 ([`16 pp.`](00-pfr-integers-and-discrete-convex-geometry/03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf)) & Paper 7 ([`11 pp.`](00-pfr-integers-and-discrete-convex-geometry/07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf)) — Discrete Convex Geometry over $`\mathbb{Z}^r`$ (Theorem C(i)–(ii)):** Sharp $`(2m-1)^r`$ lattice dilation, sharp $`3^{-(r-1)}`$ failure of discrete slice log-concavity, rational Padé tilts and thin-polytope obstructions, sharp $`\mathbb{E}[x^4] \le 6\sigma^4+\sigma^2`$, $`64^r \lvert S \rvert`$ recursive coordinate decomposition, and unconditional $`(72r^2)^r`$ covariance-ellipsoid bounds for arbitrary 0-symmetric convex bodies.
+- **Paper 4 ([`22 pp.`](00-pfr-integers-and-discrete-convex-geometry/04_Reverse_Minkowski_Barnes_Wall_2026.pdf)) & Paper 5 ([`14 pp.`](00-pfr-integers-and-discrete-convex-geometry/05_Sublattice_Recovery_From_Differences_2026.pdf)) — Reverse Minkowski & Barnes–Wall (Theorem C(iii)–(iv), D(i)):** Reverse Minkowski bounds without Gaussian theta functions ($`256^r(\prod k_m!) D_{\mathrm{covol}}^2`$ and $`(35 B_\sharp)^r D_{\mathrm{covol}}`$), Barnes–Wall subsets equidistributed modulo 2 forcing $`K^{\Omega(\log\log K)}`$ overhead on every ambient 0-symmetric convex cover (vs. exact 1 in $`\mathrm{BW}_m`$), and sublattice recovery from differences up to $`\mathrm{BW}_{32}`$ under 75% deletion.
+- **Paper 6 ([`16 pp.`](00-pfr-integers-and-discrete-convex-geometry/06_Rational_Multiplicative_Entropy_2026.pdf)) & Paper 8 ([`15 pp.`](00-pfr-integers-and-discrete-convex-geometry/08_WrapFree_Compression_L2p_Bounds_2026.pdf)) — Rational Entropy & Non-Entropic $`L^{2p}`$ Bounds:** Logarithm-free multiplicative entropy $`\Psi_N = N^N/\prod c_x^{c_x}`$ with exact $`x \mapsto 2x`$ excess over $`\mathbb{Z}`$, plus wrap-free power-of-2 compression ($`Q=2^q`$) and $`\Omega(h^2 k^2)`$ lower bounds for $`L^{2p}`$ methods.
 
 ---
 
-## Selected Main Results Across All 24 Documents
+## Selected Main Results Across All 34 Documents
 
 | Area | Headline Result | Paper / Volume | Verification |
 | :--- | :--- | :--- | :--- |
-| **PFR($`\mathbb{Z}`$) & Convex Rigidity** | **Unconditional** exact $`(\mathbb{Z},\mathbb{Q})`$ quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ at **linear dimension** $`d_{\mathbb{Z}} \le 2000k`$, Fourier-free Freiman $`O(k^2)`$ lattice lift ($`d' < 1050k`$), general 0-symmetric convex closure $`(72r^2)^r`$, Reverse Minkowski without theta functions, and $`K^{\Omega(\log\log K)}`$ Barnes–Wall ambient barrier *(polynomial $`K^{O(1)}`$ & large-diameter $`\Delta_{\mathrm{Cay}} \gg H`$ open)*. | [`Monograph G1`](00-flagship-monograph-g1/Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`85 pp.`) | `10` Lean 4 modules + index (`666` thms) + `8` Python verifiers |
+| **PFR($`\mathbb{Z}`$) & Discrete Convex Geometry** | **Unconditional** exact $`(\mathbb{Z},\mathbb{Q})`$ quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ at **linear dimension** $`d_{\mathbb{Z}} \le 2000k`$, Fourier-free Freiman $`O(k^2)`$ lattice embedding ($`d' < 1050k`$), general 0-symmetric convex closure $`(72r^2)^r`$, Reverse Minkowski without theta functions, and $`K^{\Omega(\log\log K)}`$ Barnes–Wall ambient barrier *(polynomial $`K^{O(1)}`$ & large-diameter $`\Delta_{\mathrm{Cay}} \gg H`$ open)*. | [`Complete Monograph`](00-pfr-integers-and-discrete-convex-geometry/00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) (`91 pp.`) + [8 Papers](00-pfr-integers-and-discrete-convex-geometry/) | `10` Lean 4 modules + index (`666` thms) + `8` Python verifiers |
 | **Coding Theory & Gowers Norms** | Complete codeword classification and exact weight enumerator of all $`q`$-ary Grassmann codes $`C(d,n;q)`$ ($`q \ge 3`$) across all symplectic Pfaffian levels below $`w_{\mathrm{sum}}(q) = 1 + q^{-2} + q^{-3} - q^{-5}`$, the sharp $`q=2`$ binary spectrum on $`[0, 357/256]`$, and uniqueness of $`p=2`$ for classical-cubic quartic $`U^4`$ correlation barriers via $`\mathbb{Z}[\zeta_9]`$. | [`08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G8_ALL_LEVELS_PAPER_MANUSCRIPT.pdf) (`38 pp.`) | `4` Lean 4 modules (`60` thms) in `07-` |
 | **Additive Combinatorics (PFR Barriers)** | Exact $`\mathbb{F}_2`$-linear $`\overline{\Gamma^*}`$ lower barrier $`L^* = \frac{7{,}368{,}615{,}726{,}427}{1{,}696{,}302{,}145{,}520} \approx 4.3439 > \frac{79}{20}`$ for four-input depth-1 Marton–PFR linear programs via the $`K_4`$ edge-star ray: no homogeneous linear information inequality of any finite arity (including Zhang–Yeung, DFZ, and Matúš families) can lower the unified optimum below $`L^*`$. | [`08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G4_G7_BARRIER_PAPER_MANUSCRIPT.pdf) (`25 pp.`) | Exact primal–dual rational proof + Lean 4 cores |
 | **Non-Abelian Entropic PFR** | Universal finite-index subgroup transfer without normality or solvability (yielding class-independent $`O(\ell(m))`$ PFR on wreath products $`(\mathbb{Z}/p\mathbb{Z}) \wr (\mathbb{Z}/p\mathbb{Z})`$ of class $`p`$), universal small-doubling stability ($`\sigma(X) \le 2^{-11} \implies d_G(X,U_H) \le 2\sigma(X)`$) in every finite group, sharp $`C=1`$ modular-lattice invariance, and $`C_{\mathrm{tel}} \in [5/2, 5]`$. | [`08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf`](08-new-standalone-papers/G3_METABELIAN_AND_TRANSFER_PAPER_MANUSCRIPT.pdf) (`25 pp.`) | Lean 4 modules in `07-` |
@@ -80,10 +80,10 @@ All verification scripts and Lean 4 proofs run offline using only Lean `4.34.1` 
 # 0. Quickstart (< 20 s): flagship SHA-256 + 5 flagship verifiers + 8-domain physics (8/8)
 python -I -B -u verify_quickstart.py
 
-# 1. Flagship Monograph G1 full Python suite (8/8 scripts) & Lean 4 index (666 theorems)
-(cd 00-flagship-monograph-g1/lean4 && lean MonographReadingOrderIndex.lean)
-python -I -B -u 00-flagship-monograph-g1/verifiers/sec08_blind_plateau_hnf_coset_verify.py
-python -I -B -u 00-flagship-monograph-g1/verifiers/sec08_adversarial_tie_deg2hop_audit.py
+# 1. Flagship PFR(Z) & Discrete Convex Geometry full Python suite (8/8 scripts) & Lean 4 index (666 theorems)
+(cd 00-pfr-integers-and-discrete-convex-geometry/lean4 && lean MonographReadingOrderIndex.lean)
+python -I -B -u 00-pfr-integers-and-discrete-convex-geometry/verifiers/sec08_blind_plateau_hnf_coset_verify.py
+python -I -B -u 00-pfr-integers-and-discrete-convex-geometry/verifiers/sec08_adversarial_tie_deg2hop_audit.py
 
 # 2. Core atomic Lean 4 libraries (6 packages, 406/406 axiom-free theorems, ~14 s)
 python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only
@@ -138,7 +138,7 @@ Every volume ships with a reviewer service card in [`01-monographs/COMPANION_SER
 
 ```text
 exact-mathematics-and-physics/
-├── 00-flagship-monograph-g1/                  Flagship PFR(Z) & Discrete Convex Geometry suite (11 PDFs / 305 pp., unified tex/, 11 .lean / 666 thms, 8 .py)
+├── 00-pfr-integers-and-discrete-convex-geometry/  Flagship PFR(Z) & Discrete Convex Geometry suite (11 PDFs / 305 pp., unified tex/, 11 .lean / 666 thms, 8 .py)
 ├── 01-monographs/                             18 research monographs (1,120 pp.) + service index + PDF checksums
 ├── 02-atomic-lean4/                           6 standalone Lean 4.34.1 libraries (406/406 axiom-free theorems)
 ├── 03-quantum-physics-certifiers/             10 exact-rational physics & chemistry certifiers (verify_all_physics.py)
@@ -156,8 +156,8 @@ exact-mathematics-and-physics/
 ├── OPENTIMESTAMPS/                            OpenTimestamps (.ots) cryptographic timestamp proofs for SHA256SUMS.txt
 ├── .github/workflows/verify.yml               Automated CI: checksums, quickstart, atomic Lean 4 audit, 10/10 physics suite
 ├── verify_quickstart.py                       Single-command (< 20 s) offline quickstart verifier (stdlib Python 3, zero floats)
-├── CITATION.cff                               Machine-readable citation metadata (v3.0.0)
-├── .zenodo.json                               Zenodo archive metadata (v3.0.0)
+├── CITATION.cff                               Machine-readable citation metadata (v3.1.0)
+├── .zenodo.json                               Zenodo archive metadata (v3.1.0)
 ├── LICENSE                                    Apache-2.0
 ├── extended-certificates-archive-v1.1.2.zip.sha256     SHA-256 sidecar for GitHub Release archive asset
 ├── extended-certificates-supplement-v1.1.2.zip.sha256  SHA-256 sidecar for GitHub Release supplement asset

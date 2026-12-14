@@ -4,7 +4,7 @@
 """Offline quickstart verifier (< 20 s, Python 3 stdlib only, zero floats).
 
 Checks:
-  1. SHA-256 integrity of 00-flagship-monograph-g1/ against SHA256SUMS.txt
+  1. SHA-256 integrity of 00-pfr-integers-and-discrete-convex-geometry/ against SHA256SUMS.txt
      (or every tracked file in SHA256SUMS.txt when --full-hash is passed).
   2. Five fast exact-arithmetic Python verifiers for the flagship PFR(Z)
      and discrete convex rigidity monograph (Sections 4-8).
@@ -81,7 +81,7 @@ def main() -> int:
     parser.add_argument(
         "--full-hash",
         action="store_true",
-        help="Verify every entry in SHA256SUMS.txt (default: 00-flagship-monograph-g1/).",
+        help="Verify every entry in SHA256SUMS.txt (default: 00-pfr-integers-and-discrete-convex-geometry/).",
     )
     args = parser.parse_args()
 
@@ -89,30 +89,30 @@ def main() -> int:
     py = [sys.executable, "-I", "-B", "-u"]
     results: list[tuple[str, bool, str]] = []
 
-    manifest_prefix = None if args.full_hash else "00-flagship-monograph-g1/"
+    manifest_prefix = None if args.full_hash else "00-pfr-integers-and-discrete-convex-geometry/"
     ok_hash, msg_hash = verify_manifest(ROOT.joinpath("SHA256SUMS.txt"), manifest_prefix)
     results.append(("SHA-256 manifest check", ok_hash, msg_hash))
 
     fast_verifiers = [
         (
-            "G1 Sec 4: M-ary universal lift",
-            "00-flagship-monograph-g1/verifiers/sec04_mary_universal_lift_klogk_verify.py",
+            "Flagship Sec 4: M-ary universal embedding",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec04_mary_universal_lift_klogk_verify.py",
         ),
         (
-            "G1 Sec 5: Rational DFT & Bohr closure",
-            "00-flagship-monograph-g1/verifiers/sec05_rational_dft_bohr_closure_verify.py",
+            "Flagship Sec 5: Rational DFT & Bohr closure",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec05_rational_dft_bohr_closure_verify.py",
         ),
         (
-            "G1 Sec 6: General symmetric Cov-LLL",
-            "00-flagship-monograph-g1/verifiers/sec06_general_symmetric_covlll_verify.py",
+            "Flagship Sec 6: General symmetric Cov-LLL",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec06_general_symmetric_covlll_verify.py",
         ),
         (
-            "G1 Sec 7: Zero-C2 Reverse Minkowski",
-            "00-flagship-monograph-g1/verifiers/sec07_zero_c2_reverse_minkowski_verify.py",
+            "Flagship Sec 7: Reverse Minkowski bounds",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec07_zero_c2_reverse_minkowski_verify.py",
         ),
         (
-            "G1 Sec 8: Barnes-Wall barrier & parity",
-            "00-flagship-monograph-g1/verifiers/sec08_bw_ambient_barrier_parity_verify.py",
+            "Flagship Sec 8: Barnes-Wall barrier & parity",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec08_bw_ambient_barrier_parity_verify.py",
         ),
         (
             "Eight-domain exact physics (8/8)",
@@ -142,7 +142,7 @@ def main() -> int:
         return 1
 
     print("\nAdditional full offline verification commands:")
-    print("  Flagship Lean 4 index:    (cd 00-flagship-monograph-g1/lean4 && lean MonographReadingOrderIndex.lean)")
+    print("  Flagship Lean 4 index:    (cd 00-pfr-integers-and-discrete-convex-geometry/lean4 && lean MonographReadingOrderIndex.lean)")
     print("  Atomic Lean 4 seed (406): python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only")
     print("  Quantum physics (10/10):  python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py")
     print("  Full SHA-256 manifest:    python -I -B -u verify_quickstart.py --full-hash")
