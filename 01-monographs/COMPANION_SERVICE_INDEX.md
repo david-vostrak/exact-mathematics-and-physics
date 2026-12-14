@@ -20,30 +20,30 @@ python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.p
 
 | Volume | Pages | Python verifiers | Lean packages | Cited artefacts outside the repository (release asset / supplement / not packaged) |
 | :---: | ---: | ---: | ---: | :---: |
-| [M0](#m0) | 39 | 10 | 6 | 4 / 4 / 0 |
-| [Vol I](#vol1) | 55 | 10 | 10 | 9 / 1 / 0 |
-| [M1a](#m1a) | 64 | 0 | 7 | 2 / 0 / 0 |
-| [M1b](#m1b) | 46 | 0 | 3 | 1 / 0 / 0 |
-| [M2](#m2) | 76 | 0 | 4 | 1 / 0 / 0 |
-| [M3](#m3) | 62 | 0 | 9 | 1 / 0 / 0 |
-| [M6a](#m6a) | 61 | 0 | 5 | 2 / 0 / 0 |
+| [M0](#m0) | 42 | 10 | 6 | 4 / 4 / 0 |
+| [Vol I](#vol1) | 52 | 10 | 10 | 9 / 1 / 0 |
+| [M1a](#m1a) | 63 | 0 | 7 | 2 / 0 / 0 |
+| [M1b](#m1b) | 43 | 0 | 3 | 1 / 0 / 0 |
+| [M2](#m2) | 74 | 0 | 4 | 1 / 0 / 0 |
+| [M3](#m3) | 61 | 0 | 9 | 1 / 0 / 0 |
+| [M6a](#m6a) | 60 | 0 | 5 | 2 / 0 / 0 |
 | [M6b](#m6b) | 65 | 0 | 5 | 0 / 1 / 0 |
-| [M7a](#m7a) | 59 | 0 | 8 | 2 / 0 / 0 |
-| [M7b](#m7b) | 66 | 0 | 7 | 0 / 2 / 0 |
-| [M8](#m8) | 100 | 0 | 17 | 0 / 2 / 1 |
-| [M10a](#m10a) | 61 | 0 | 3 | 15 / 4 / 3 |
-| [M10b](#m10b) | 75 | 0 | 3 | 0 / 4 / 0 |
-| [M12](#m12) | 70 | 4 | 3 | 1 / 0 / 0 |
-| [M13a](#m13a) | 50 | 3 | 2 | 7 / 2 / 1 |
-| [M13b](#m13b) | 70 | 2 | 7 | 7 / 5 / 0 |
-| [M14](#m14) | 69 | 2 | 6 | 15 / 4 / 1 |
-| [M15](#m15) | 32 | 0 | 3 | 12 / 0 / 0 |
+| [M7a](#m7a) | 56 | 0 | 8 | 2 / 0 / 0 |
+| [M7b](#m7b) | 63 | 0 | 7 | 0 / 2 / 0 |
+| [M8](#m8) | 96 | 0 | 17 | 0 / 2 / 1 |
+| [M10a](#m10a) | 57 | 0 | 3 | 15 / 4 / 3 |
+| [M10b](#m10b) | 69 | 0 | 3 | 0 / 4 / 0 |
+| [M12](#m12) | 67 | 4 | 3 | 1 / 0 / 0 |
+| [M13a](#m13a) | 48 | 3 | 2 | 7 / 2 / 1 |
+| [M13b](#m13b) | 65 | 2 | 7 | 7 / 5 / 0 |
+| [M14](#m14) | 67 | 2 | 6 | 15 / 4 / 1 |
+| [M15](#m15) | 30 | 0 | 3 | 12 / 0 / 0 |
 
 <a id="m0"></a>
 ## M0 — Master Index, Architectural Overview, and Cross-Volume Reference Atlas
 
-- **PDF:** [`Monograph_M0_Master_Index_and_Unified_Atlas_2026.pdf`](Monograph_M0_Master_Index_and_Unified_Atlas_2026.pdf) — 39 pp., 403,404 B
-- **SHA-256:** `0f20f414fdeba0b7b09fe1a6b31265187274e0d2a072b0f3676e8306bc469f0c`
+- **PDF:** [`00_Series_Index_and_Architectural_Guide_2026.pdf`](00_Series_Index_and_Architectural_Guide_2026.pdf) — 42 pp., 411,892 B
+- **SHA-256:** `44e8115fb5c605ecbaf9226146ff7180918e5b87a5f3e56a29255555cbcc770c`
 
 **Python verifiers**
 
@@ -100,8 +100,8 @@ cd 02-atomic-lean4/atomic-discrete && lake build
 <a id="vol1"></a>
 ## Vol I — Do Physical Laws Require Real or Complex Number Types? Foundations Without Choice
 
-- **PDF:** [`Monograph_Vol1_Physics_Without_Choice_2026.pdf`](Monograph_Vol1_Physics_Without_Choice_2026.pdf) — 55 pp., 553,289 B
-- **SHA-256:** `f2b9097e9db0698090ddb93dccc1b10717c9e31c04a5c615932a2b26c4bdb98f`
+- **PDF:** [`Choice_Free_Algebraic_Foundations_of_Mathematical_Physics_2026.pdf`](Choice_Free_Algebraic_Foundations_of_Mathematical_Physics_2026.pdf) — 52 pp., 517,839 B
+- **SHA-256:** `a11fe170d1b796a043abcb6fa2280239499a838c564db82a5af9b0755e0da512`
 
 **Python verifiers**
 
@@ -164,8 +164,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/91_integer_second_law_thermody
 <a id="m1a"></a>
 ## M1a — Extremal Hypergraphs, Flag Algebras, and Hypercube Turán Bounds
 
-- **PDF:** [`Monograph_M1a_Extremal_Hypergraphs_2026.pdf`](Monograph_M1a_Extremal_Hypergraphs_2026.pdf) — 64 pp., 643,874 B
-- **SHA-256:** `f5c81cf4ff551688357ca5e4c8d8d4b492c3882bba6235ee170d4f62f6d00078`
+- **PDF:** [`Extremal_Hypergraphs_Codegree_Turan_and_Hypercube_Bounds_2026.pdf`](Extremal_Hypergraphs_Codegree_Turan_and_Hypercube_Bounds_2026.pdf) — 63 pp., 618,627 B
+- **SHA-256:** `52746200be5693dd79c6f1ab7ff7059b50fa21b25d98f0ff94c8977780051ec3`
 
 **Python verifiers**
 
@@ -206,8 +206,8 @@ cd 04-discrete-math-lean4/extremal-combinatorics/vertex_q3_hypercube && lake bui
 <a id="m1b"></a>
 ## M1b — Sidorenko Reflection-Cut Obstructions and Exact Ramsey Multiplicity
 
-- **PDF:** [`Monograph_M1b_Sidorenko_Ramsey_2026.pdf`](Monograph_M1b_Sidorenko_Ramsey_2026.pdf) — 46 pp., 448,924 B
-- **SHA-256:** `39c781a85168a5e2b24ea2810c5390af87108da1e9be9488af2f5b2ea128774d`
+- **PDF:** [`Sidorenko_Reflection_Cut_Obstructions_and_Ramsey_Multiplicity_2026.pdf`](Sidorenko_Reflection_Cut_Obstructions_and_Ramsey_Multiplicity_2026.pdf) — 43 pp., 418,743 B
+- **SHA-256:** `142e840e620e2799c60f9b3fff6f597b2b59b459ce1f9fb741eb3eeb2d91d435`
 
 **Python verifiers**
 
@@ -242,8 +242,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/25_ramsey_barrier_certificates
 <a id="m2"></a>
 ## M2 — Extremal Posets, Chain-Reversal Flag Algebras, LYM/EKR, and Frankl's Union-Closed Ceiling
 
-- **PDF:** [`Monograph_M2_Extremal_Posets_2026.pdf`](Monograph_M2_Extremal_Posets_2026.pdf) — 76 pp., 763,929 B
-- **SHA-256:** `7324185da86c56ae8c0d38ffc763e820b48ca570885694f92e771194cd80ab36`
+- **PDF:** [`Extremal_Posets_Boolean_Lattices_and_Union_Closed_Entropy_2026.pdf`](Extremal_Posets_Boolean_Lattices_and_Union_Closed_Entropy_2026.pdf) — 74 pp., 742,573 B
+- **SHA-256:** `dad0da81f6b75ebd7924272c1a030bed99045fcdbde72aeb3cc3321c80ab00a1`
 
 **Python verifiers**
 
@@ -280,8 +280,8 @@ cd 04-discrete-math-lean4/extremal-combinatorics/alllayer_diamond && lake build
 <a id="m3"></a>
 ## M3 — Exact Algebraic Discrete Geometry: Kissing Numbers, Sphere Packing, Equiangular Lines, and Legendre Pairs
 
-- **PDF:** [`Monograph_M3_Discrete_Geometry_2026.pdf`](Monograph_M3_Discrete_Geometry_2026.pdf) — 62 pp., 634,142 B
-- **SHA-256:** `3dd2151363ba87549b74ec4a7ff9094c080ce38dd2f57b2b78ac14719605f66b`
+- **PDF:** [`Exact_Algebraic_Discrete_Geometry_2026.pdf`](Exact_Algebraic_Discrete_Geometry_2026.pdf) — 61 pp., 613,821 B
+- **SHA-256:** `6d06371889cebb3a2e9aae85f90091fddd470e60ea94dbddd7204565d845c79f`
 
 **Python verifiers**
 
@@ -323,8 +323,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/42_unified_clifford_legendre &
 <a id="m6a"></a>
 ## M6a — Entropic Additive Combinatorics, Non-Abelian PFR, and Matrix Spencer
 
-- **PDF:** [`Monograph_M6a_Additive_PFR_Spencer_2026.pdf`](Monograph_M6a_Additive_PFR_Spencer_2026.pdf) — 61 pp., 574,214 B
-- **SHA-256:** `beb37bddaaf31177b0a8045ed6ff320ec4b751824df22179c2c85258be89ed27`
+- **PDF:** [`Entropic_Additive_Combinatorics_and_Group_Matrix_Spencer_2026.pdf`](Entropic_Additive_Combinatorics_and_Group_Matrix_Spencer_2026.pdf) — 60 pp., 542,080 B
+- **SHA-256:** `90235e04eb0f5830444916ccfae0c0d27b9b870e8f718ea51c40e389e59f0966`
 
 **Python verifiers**
 
@@ -363,8 +363,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/40_cosh2_pythagorean_hypercont
 <a id="m6b"></a>
 ## M6b — Choice-Free Polynomial Method, Slice-Rank, Haemers Minrank, and Szemeredi Regularity
 
-- **PDF:** [`Monograph_M6b_Polynomial_Method_Minrank_Regularity_2026.pdf`](Monograph_M6b_Polynomial_Method_Minrank_Regularity_2026.pdf) — 65 pp., 675,332 B
-- **SHA-256:** `43848d373ed2d9137c8d49944ce717a9e14da35a303b4c6cd8442fbc4839ae5a`
+- **PDF:** [`Orthogonality_Graph_Spectra_Polynomial_Method_and_Graph_Regularity_2026.pdf`](Orthogonality_Graph_Spectra_Polynomial_Method_and_Graph_Regularity_2026.pdf) — 65 pp., 638,360 B
+- **SHA-256:** `20dc0c244899611b900d3d7a9b233aeb8c0bfc8e2f34458618f8c4d526edc705`
 
 **Python verifiers**
 
@@ -402,8 +402,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/12_szemeredi_removal_roth && l
 <a id="m7a"></a>
 ## M7a — Quantum Nonlocality, Galois Obstructions, and Non-Shannon Secret Sharing
 
-- **PDF:** [`Monograph_M7a_Quantum_Nonlocality_Galois_NonShannon_2026.pdf`](Monograph_M7a_Quantum_Nonlocality_Galois_NonShannon_2026.pdf) — 59 pp., 574,195 B
-- **SHA-256:** `a7c04c2a044d375b04504665b696e0ef054aea6955236ba9fdfaeccd4efa19ff`
+- **PDF:** [`Quantum_Nonlocality_Galois_Obstructions_and_NonShannon_Information_2026.pdf`](Quantum_Nonlocality_Galois_Obstructions_and_NonShannon_Information_2026.pdf) — 56 pp., 539,934 B
+- **SHA-256:** `3bfa723d0c9a7a925028825d16af127693c2a7b2cf4ff409cf11c9d42ac7abe7`
 
 **Python verifiers**
 
@@ -445,8 +445,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/91_integer_second_law_thermody
 <a id="m7b"></a>
 ## M7b — Grothendieck Constants, Hypermetric vs. Degree-4 Sum-of-Squares Barriers, Bivariate Bicycle qLDPC Codes, and Duursma's Riemann Hypothesis
 
-- **PDF:** [`Monograph_M7b_Grothendieck_SoS4_qLDPC_Duursma_2026.pdf`](Monograph_M7b_Grothendieck_SoS4_qLDPC_Duursma_2026.pdf) — 66 pp., 690,644 B
-- **SHA-256:** `01a3269fd38fa7e916457cabedc5759c6f24d43312b5393576254e787ea5d006`
+- **PDF:** [`Grothendieck_Relaxations_qLDPC_Codes_and_Duursma_Zeta_Polynomials_2026.pdf`](Grothendieck_Relaxations_qLDPC_Codes_and_Duursma_Zeta_Polynomials_2026.pdf) — 63 pp., 635,313 B
+- **SHA-256:** `99e93a1b3fa32c0a24661e759ebdd89377a2d134fc7f1dea5e42de19bd17634e`
 
 **Python verifiers**
 
@@ -486,8 +486,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/15_coding_theory_macwilliams &
 <a id="m8"></a>
 ## M8 — High-Dimensional Expanders, Boolean Analysis, Metric Geometry, and Circulant Synchronization
 
-- **PDF:** [`Monograph_M8_HDX_Boolean_Metric_Sync_2026.pdf`](Monograph_M8_HDX_Boolean_Metric_Sync_2026.pdf) — 100 pp., 832,800 B
-- **SHA-256:** `2e00ef3cc3096e82567cb116fb2a64d0798b0ad3958be5bd697de9172915f0b3`
+- **PDF:** [`Metric_Expanders_Boolean_Analysis_Synchronization_and_Ricci_Curvature_2026.pdf`](Metric_Expanders_Boolean_Analysis_Synchronization_and_Ricci_Curvature_2026.pdf) — 96 pp., 778,551 B
+- **SHA-256:** `24fcd1cd60e865e44c3c3f7763c9ed5ec317c6d95eacfa81a3711353c55e975c`
 
 **Python verifiers**
 
@@ -539,8 +539,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/26_equiangular_parity_certific
 <a id="m10a"></a>
 ## M10a — Exact Algebraic Control, Lyapunov and Barrier Positivity, and Zero-Axiom Post-Quantum Cryptography
 
-- **PDF:** [`Monograph_M10a_Algebraic_Control_and_PQC_2026.pdf`](Monograph_M10a_Algebraic_Control_and_PQC_2026.pdf) — 61 pp., 553,169 B
-- **SHA-256:** `386d426782dbdca77d847e7d66cbf00e88803aee24a6fb147464781d2735838c`
+- **PDF:** [`Exact_Algebraic_Control_Positivity_and_Post_Quantum_Arithmetic_2026.pdf`](Exact_Algebraic_Control_Positivity_and_Post_Quantum_Arithmetic_2026.pdf) — 57 pp., 509,581 B
+- **SHA-256:** `84538699e0e0723c3ac9b03d5e18b5f8406668d41ca557645a77600d302476e0`
 
 **Python verifiers**
 
@@ -594,8 +594,8 @@ cd 02-atomic-lean4/atomic-dynamics && lake build
 <a id="m10b"></a>
 ## M10b — Integral Exceptional Algebras, Knot Invariants, and Algebraic Graph Determinants
 
-- **PDF:** [`Monograph_M10b_Exceptional_Algebras_Knots_Determinants_2026.pdf`](Monograph_M10b_Exceptional_Algebras_Knots_Determinants_2026.pdf) — 75 pp., 698,746 B
-- **SHA-256:** `069fb6edf73ff56fc2cabc2217135727f7980d459075775821fdb6cd02a3d057`
+- **PDF:** [`Integral_Exceptional_Algebras_Knots_and_Graph_Determinants_2026.pdf`](Integral_Exceptional_Algebras_Knots_and_Graph_Determinants_2026.pdf) — 69 pp., 654,614 B
+- **SHA-256:** `e4b13d97fd826bcf6976f5b96ef34b9b79022049233614ec65ec4c603d7635e0`
 
 **Python verifiers**
 
@@ -632,8 +632,8 @@ cd 04-discrete-math-lean4/extremal-combinatorics/pretzel_p7772 && lake build
 <a id="m12"></a>
 ## M12 — Exact 2D and 3D Quantum Ising Phase Transitions and Classical Peierls Barriers
 
-- **PDF:** [`Monograph_M12_Quantum_Ising_Phase_Transitions_2026.pdf`](Monograph_M12_Quantum_Ising_Phase_Transitions_2026.pdf) — 70 pp., 690,444 B
-- **SHA-256:** `0cec1cf37d3bbbce8d983f09244defd7023c56468ea324f4958c6f20d142e5db`
+- **PDF:** [`Exact_Critical_Field_Bounds_for_Quantum_Ising_Phase_Transitions_2026.pdf`](Exact_Critical_Field_Bounds_for_Quantum_Ising_Phase_Transitions_2026.pdf) — 67 pp., 667,769 B
+- **SHA-256:** `f5756ea57ca7e446f63f823533d324e60508f670877e6ca820135e61c5a54bd2`
 
 **Python verifiers**
 
@@ -672,8 +672,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/91_integer_second_law_thermody
 <a id="m13a"></a>
 ## M13a — Exact Two-Electron Reduced Density Matrix Quantum Chemistry and Molecular Ground-State Lower Bounds
 
-- **PDF:** [`Monograph_M13a_Exact_2RDM_Quantum_Chemistry_2026.pdf`](Monograph_M13a_Exact_2RDM_Quantum_Chemistry_2026.pdf) — 50 pp., 488,686 B
-- **SHA-256:** `980e5618c2053a4a67d2c51a1345b89f3a8270f8e0ffd7b154e196deb5dd98bb`
+- **PDF:** [`Exact_Rational_2RDM_Bounds_for_Molecular_Quantum_Chemistry_2026.pdf`](Exact_Rational_2RDM_Bounds_for_Molecular_Quantum_Chemistry_2026.pdf) — 48 pp., 470,728 B
+- **SHA-256:** `e53af2705b716afda5c9610b041c56835a5d1b1638a6f83695289913b2182908`
 
 **Python verifiers**
 
@@ -719,8 +719,8 @@ cd 02-atomic-lean4/atomic-matrix && lake build
 <a id="m13b"></a>
 ## M13b — Infinite-Lattice Hubbard Models, Frustrated Antiferromagnets, and Exact Many-Body Thermodynamics
 
-- **PDF:** [`Monograph_M13b_Hubbard_Frustrated_Antiferromagnets_2026.pdf`](Monograph_M13b_Hubbard_Frustrated_Antiferromagnets_2026.pdf) — 70 pp., 656,607 B
-- **SHA-256:** `a0ddd0d7753e82e05fde407bcb01923d52027af1dab8441a8a27ccaee22c674e`
+- **PDF:** [`Exact_Bounds_for_Hubbard_Lattices_and_Frustrated_Antiferromagnets_2026.pdf`](Exact_Bounds_for_Hubbard_Lattices_and_Frustrated_Antiferromagnets_2026.pdf) — 65 pp., 628,735 B
+- **SHA-256:** `b499ae375d977e95ef60a7eaac5271c4de3e6cff1122a1024bc95971be0e4ed6`
 
 **Python verifiers**
 
@@ -771,8 +771,8 @@ cd 04-discrete-math-lean4/choice-free-foundations/91_integer_second_law_thermody
 <a id="m14"></a>
 ## M14 — Exact Spectral Bounds for Spatially-Reduced Yang-Mills Matrix Mechanics, Non-Borel Instantons, Planar Matrix Models, and Atomic Hamiltonians
 
-- **PDF:** [`Monograph_M14_Gauge_Mass_Gaps_Spectra_2026.pdf`](Monograph_M14_Gauge_Mass_Gaps_Spectra_2026.pdf) — 69 pp., 713,364 B
-- **SHA-256:** `a1ebeb2b49e9e134f4d7b97d58e7220c992e16d1f2349289d8e9a7eb5193bfa0`
+- **PDF:** [`Exact_Spectral_Bounds_for_Yang_Mills_Matrix_Mechanics_and_Schrodinger_Operators_2026.pdf`](Exact_Spectral_Bounds_for_Yang_Mills_Matrix_Mechanics_and_Schrodinger_Operators_2026.pdf) — 67 pp., 697,150 B
+- **SHA-256:** `8c7a64b79f0169ee8c61cf651fac04ac655eac76f37fdc322d36a952ee9965b3`
 
 **Python verifiers**
 
@@ -828,8 +828,8 @@ cd 02-atomic-lean4/atomic-discrete && lake build
 <a id="m15"></a>
 ## M15 — Exact Rational Conformal Bootstrap for 1D SL(2,R), 2D Ising, and 3D Ising Benchmarks
 
-- **PDF:** [`Monograph_M15_Exact_Conformal_Bootstrap_2026.pdf`](Monograph_M15_Exact_Conformal_Bootstrap_2026.pdf) — 32 pp., 311,085 B
-- **SHA-256:** `40b99b86c5c3be56aa1482c5d2d74f8d15735adae9e91a840c36ac246485e79e`
+- **PDF:** [`Exact_Rational_Conformal_Bootstrap_for_1D_2D_and_3D_CFT_2026.pdf`](Exact_Rational_Conformal_Bootstrap_for_1D_2D_and_3D_CFT_2026.pdf) — 30 pp., 293,579 B
+- **SHA-256:** `380c8c46ded0b557b4ece8b32d9950d9ce38e3f35853f7c977462c08e0509afe`
 
 **Python verifiers**
 
