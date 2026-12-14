@@ -1,0 +1,1339 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, left=1.75cm, right=1.75cm, top=1.68cm, bottom=1.58cm, headheight=22pt, headsep=8pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,bookmarks=true,bookmarksnumbered=true]{hyperref}
+
+% Restrained academic monochrome/navy/slate palette (zero pastel boxes)
+\definecolor{NavyDark}{HTML}{1B365D}
+\definecolor{NavyMid}{HTML}{2F5580}
+\definecolor{NavyTint}{HTML}{EDF2F7}
+\definecolor{SlateText}{HTML}{4A5568}
+\definecolor{SlateRule}{HTML}{CBD5E0}
+\definecolor{TealDark}{HTML}{0F6B6E}
+\definecolor{TealTint}{HTML}{E6F4F4}
+\definecolor{CrimsonDark}{HTML}{8B2635}
+\definecolor{GoldAccent}{HTML}{9A6B16}
+\definecolor{IvoryTint}{HTML}{F7F5EE}
+
+% Hyperref metadata
+\hypersetup{
+  pdftitle={Commutator-Shifted Lower Bounds and Infrared Obstructions for the 3D Quantum Ising Model},
+  pdfauthor={David Vostřák},
+  pdfsubject={3D Transverse-Field Ising Model, Dyson-Lieb-Simon Infrared Bounds, Eigenstate Commutator-Identity Reduction, Non-Stoquastic Hamiltonians, Causal Local-Unitary Upper Bounds, Signed-DLS, Minimal-Support Hitting-Set Duality, Neumann Path-Sum Certification}
+}
+\pdfstringdefDisableCommands{%
+  \def\times{x}%
+  \def\oplus{+}%
+  \def\ge{>=}%
+  \def\le{<=}%
+  \def\to{->}%
+  \def\langle{<}%
+  \def\rangle{>}%
+  \def\mathrm#1{#1}%
+  \def\mathbf#1{#1}%
+  \def\text#1{#1}%
+  \def\QQ{Q}%
+  \def\ZZ{Z}%
+  \def\RR{R}%
+  \def\CC{C}%
+  \def\TT{T}%
+  \def\NN{N}%
+}
+
+% Running headers (clean journal style)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateText}\textsc{Commutator-Shifted Bounds and Infrared Obstructions}}
+\fancyhead[R]{\footnotesize\color{SlateText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SlateRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\color{SlateText}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% Compact AMS theorem environments
+\newtheoremstyle{compactplain}{4.5pt}{4.5pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\newtheoremstyle{compactdef}{4.5pt}{4.5pt}{\normalfont}{}{\bfseries}{.}{.5em}{}
+\newtheoremstyle{compactrem}{4pt}{4pt}{\normalfont}{}{\itshape}{.}{.5em}{}
+\theoremstyle{compactplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{compactdef}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{compactrem}
+\newtheorem{remark}[theorem]{Remark}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont
+  \topsep3\p@\@plus1.5\p@\relax\trivlist
+  \item[\hskip\labelsep\itshape#1\@addpunct{.}]\ignorespaces
+}{\popQED\endtrivlist\@endpefalse}
+\makeatother
+
+% Clean table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\emergencystretch=1.8em
+\setlist{topsep=1.5pt, itemsep=1.0pt, parsep=0pt}
+\titlespacing*{\section}{0pt}{8.5pt plus 2pt minus 1.5pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6.5pt plus 1.5pt minus 1pt}{2.5pt plus 1pt}
+\titlespacing*{\paragraph}{0pt}{4pt plus 1pt minus 1pt}{0.55em}
+\setlength{\textfloatsep}{7.5pt plus 2pt minus 1.5pt}
+\setlength{\intextsep}{7pt plus 2pt minus 1.5pt}
+\setlength{\floatsep}{7pt plus 2pt minus 1.5pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.5pt plus 1pt minus 1pt}%
+}
+
+% Mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\mel}[3]{\langle #1 \vert #2 \vert #3 \rangle}
+\DeclareMathOperator{\tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rank}{rank}
+
+\title{\vspace{-1.35cm}\textbf{\Large Commutator-Shifted Lower Bounds and Infrared Obstructions\\ for the Three-Dimensional Quantum Ising Model}}
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+\vspace{-0.45cm}
+
+\begin{abstract}
+Quantitative lower bounds on the critical transverse field $h_c^{3\mathrm{D}}$ of the three-dimensional quantum Ising model traditionally combine Dyson--Lieb--Simon reflection positivity with Griffiths--Kelly--Sherman (GKS) monotonicity, a correlation inequality tied strictly to unfrustrated stoquastic interactions. Drawing on local operator-relaxation methods for quantum lattice Hamiltonians (Barthel--H\"ubener~2012; Han--Hartnoll--Kruthoff~2020; Kull et al., \emph{Phys.\ Rev.\ X}~2024), we develop stoquasticity-free algebraic lower bounds and analyze the obstructions capping single-site infrared bounds near $h \approx 5.05$ below the Monte Carlo critical field $h_c^{3\mathrm{D},\,\mathrm{QMC}} = 5.15813(6)$. Embedding $28$ exact eigenstate commutators $\frac{i}{2}[H_L(5), K_j]$ and $42$ cubic-symmetry gauges on the $12$-site double-star cluster $B_{12}$ into a concavity secant at $s = 34/5$, verified in exact integer shifted-Cholesky arithmetic across all $20$ irreducible representations of $G_{32}$ and closed by causal local-unitary variational upper bounds ($2\times 2\times 4$ glued CMFT, NN QAOA-$2$, and $12$-shell LR-QAOA-$2$ reaching $e_L(5) \le -5.169852671$), proves $h_c^{3\mathrm{D}} \ge 5$ without GKS monotonicity. We then prove two infrared no-go results (uniqueness of linear-$Z$ Gaussian domination with an exact $\QQ[i]$ $2\times 2\times 2$ block-spin singularity theorem, and a spectral moment-problem obstruction for $\chi(k)$), establish the Neyman--Pearson Signed-DLS $+$ Heisenberg--$Y_k$ inequality and Fej\'er asymptotic sharpness, prove choice-free rational hitting-set necessity with an $18$-shift reduction ($193 \to 18$) and $24$-shift weight-$4$ synthesis on the $11$-site cluster $C_{11}$, and demonstrate exact-rational non-stoquastic Neumann path-sum certification flips on an $8\times 8$ frustrated spin ladder and a $6$-site $J_1$--$J_2$ XXZ chain.
+\end{abstract}
+
+\noindent\textbf{Keywords:} quantum transverse-field Ising model; Dyson--Lieb--Simon infrared bounds; eigenstate commutator-identity reduction; causal local-unitary circuits; Gaussian domination; moment-problem obstruction; hitting-set duality; non-stoquastic spin operators.\quad\textbf{MSC 2020:} 82B10, 82B20, 82B26, 81P45, 90C22.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Establishing long-range order in quantum lattice spin models on $\ZZ^d$ requires translating short-range ground-state information into an infinite-volume lower bound on the zero-momentum condensate. In the ferromagnetic transverse-field Ising model (TFIM) on the simple cubic lattice $\ZZ^3$,
+\begin{equation}
+  H_G(h) \;=\; -\sum_{\{x,y\} \in E} Z_x Z_y \;-\; h \sum_{x \in V} X_x, \qquad h > 0,
+  \label{eq:intro_tfim}
+\end{equation}
+the classical analytic pathway combines reflection positivity and Gaussian domination~\cite{FrohlichSimonSpencer1976,DysonLiebSimon1978} with the Falk--Bruch fluctuation inequality~\cite{FalkBruch1969,Bjornberg2013}. In the ground state on an even periodic torus $\TT_L^3 = (\ZZ/L\ZZ)^3$, this yields the single-site long-range-order criterion
+\begin{equation}
+  h\, x_{\mathrm{ub}}(h)\, I_3^2 \;<\; 2 \quad \Longrightarrow \quad m_{\mathrm{LRO}}^2(h) \;>\; 0 \quad \Longrightarrow \quad h_c^{3\mathrm{D}} \;\ge\; h,
+  \label{eq:intro_dls}
+\end{equation}
+where $x_{\mathrm{ub}}(h)$ is a uniform upper bound on the bulk transverse magnetization $x_L(h) = \langle X_0 \rangle_{\TT_L^3,\infty}$ and $I_3 = \int_{[-\pi,\pi]^3} \varepsilon(k)^{-1/2}\,\frac{d^3k}{(2\pi)^3} \approx 0.643953733381$ is the three-dimensional inverse-square-root dispersion integral.
+
+While the qualitative sharpness of the transition at a unique critical field $h_c^{3\mathrm{D}} \in (0, 6]$ has been established by Bj\"ornberg and Grimmett~\cite{BjornbergGrimmett2009} (and in random-current form by Duminil-Copin and Tassion~\cite{DuminilCopinTassion2016}), quantitative rigorous lower bounds face two distinct structural barriers. First, the sharpest open-cluster upper bounds on $\langle X_0 \rangle_{\TT_L^3,\infty}$ rely on Griffiths--Kelly--Sherman (GKS) monotonicity~\cite{Griffiths1967,KellySherman1968}---deleting edges outside a finite cluster $B \subset \ZZ^3$ can only increase $\langle X_0 \rangle$. That monotonicity is strictly tied to unfrustrated ferromagnetic stoquastic Hamiltonians~\cite{BravyiDiVincenzoOliveiraTerhal2008}: it breaks immediately in frustrated antiferromagnets, $XY$ models, and sign-problematic spin lattices. Without GKS monotonicity, one can still bound $x_L(h) = -\partial_h e_L(h)$ via concavity of the ground-state energy density $e_L(h) = L^{-3} E_0(H_{\TT_L^3}(h))$ using a finite-difference secant $(e_L^{\mathrm{UB}}(h) - e_L^{\mathrm{LB}}(s))/(s-h)$ anchored at $s > h$. Yet even with exact bulk energies, plain secants anchored at $s \ge 6.5$ suffer a strict curvature obstruction below $h = 5.00$: $(e_0(5) - e_0(7))/2 \approx 0.972 > 2/(5 I_3^2) \approx 0.964606$.
+
+Second, even if $x_{\mathrm{ub}}(h)$ in~\eqref{eq:intro_dls} is replaced by the exact bulk magnetization $x_{\mathrm{true}}(h)$, single-site reflection positivity saturates near $h \approx 4.95$--$5.06$ in $3\mathrm{D}$ (and $\approx 2.88$ in $2\mathrm{D}$), below the cluster Monte Carlo estimates $h_c^{2\mathrm{D},\,\mathrm{QMC}} = 3.04438(2)$ and $h_c^{3\mathrm{D},\,\mathrm{QMC}} = 5.15813(6)$~\cite{BloteDeng2002}, which serve strictly as external calibration benchmarks.
+
+To overcome the first barrier without stoquasticity, we embed the eigenstate commutator-vanishing and local semidefinite relaxation framework of Barthel--H\"ubener~\cite{BarthelHubener2012}, Han--Hartnoll--Kruthoff~\cite{HanHartnollKruthoff2020}, and Kull--Schuch--Dive--Navascu\'es~\cite{KullSchuchDiveNavascues2024} into the $3\mathrm{D}$ TFIM secant: adding exact finite-range commutators $\cC_j^{(h)} = \frac{i}{2}[H_L(h), K_j]$ to the anchor operator $H_{\mathrm{loc}}(s)$ cancels secant curvature on a $12$-site cluster while intentionally breaking stoquasticity, necessitating exact certification across every symmetry irrep. To analyze the second barrier, we establish structural no-go theorems for Gaussian domination and spectral moments, construct a signed-weight infrared inequality bypassing both, and study minimal operator support and non-stoquastic resolvent bounds on frustrated spin operators.
+
+\subsection{Overview of Main Results}
+\label{subsec:summary_theorems}
+
+All finite-dimensional linear-algebraic bounds, symmetry reductions, causal circuit contractions, hitting-set necessity proofs, and Neumann path-sum inequalities below are proved strictly in exact arithmetic over $(\ZZ, \QQ, \QQ[i])$ without floating-point operations or the Axiom of Choice; infinite-volume conclusions passing through $\CC^{2^N}$, continuous imaginary time, or $L \to \infty$ are separated explicitly as external real-analytic bridges. Our five principal results are:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.7em, itemsep=1.2pt]
+  \item \emph{GKS-free bound $h_c^{3\mathrm{D}} \ge 5$ on $B_{12}$ and causal local-unitary upper bounds (Theorems~\ref{thm:b12_main} and~\ref{thm:lr_qaoa2_decouple}):} Adding $42$ $O_h$ gauges and $28$ eigenstate commutators $\frac{i}{2}[H_L(5), K_j]$ inside $B_{12}$ at anchor $s = 34/5$ gives $M_{\mathrm{full}} \succeq -3449169/500000\,I_{4096}$ across all $20$ irreps of $G_{32}$, closed by $2\times 2\times 4$ glued CMFT ($e_L(5)\le -5.163443595738$) or NN QAOA-$2$ ($e_L(5)\le -5.167211$) without GKS monotonicity; $12$-shell LR-QAOA-$2$ ($L \ge 10$) reaches $e_L(5) \le -5.169852671$ in integer-box arithmetic.
+  \item \emph{Infrared no-go theorems at the upper critical dimension (Proposition~\ref{prop:nogo_gd}, Theorems~\ref{thm:block_rp_nogo} and~\ref{thm:nogo_moment}):} Linear-$Z$ Gaussian domination is uniquely the nearest-neighbor Laplacian; inter-cube $2\times 2\times 2$ block-spin RP has constant singular spectrum $\{0,1,1,1,2,2,2,3\}$ with ferromagnetic null overlap $\prod_{\mu=1}^3\cos^2(K_\mu/2) > 0$ and rank-$6$ dominance by single-site RP over $\QQ[i]$; and finitely many spectral moments $(m_0(k),\dots,m_n(k))$ give no finite upper bound on $\chi(k)/2$ without a spectral gap $\omega_{\min}(k) > 0$.
+  \item \emph{Signed-DLS $+$ Heisenberg--$Y_k$ inequality and Fej\'er sharpness (Theorem~\ref{thm:signed_dls}, Proposition~\ref{prop:fejer_sharp}):} Combining the $Y_k$-channel lower bound $S_L(k) \ge m_0^{\mathrm{LB}}(k)$ with $w_\lambda(k) = 1 - \lambda\varepsilon(k)$ avoids both no-go obstructions (with unconditional bulk inputs past $5.0208$ remaining open and QMC inputs strictly conditional), while $L^d$-box Fej\'er filters obey $\cF_d(L) = O(L^{-(d-1)})$ and converge to $h_c^{d\mathrm{D}}$.
+  \item \emph{Minimal-support hitting-set duality ($193 \to 18$) and weight-$4$ synthesis on $C_{11}$ (Theorem~\ref{thm:k18_hitting}, Proposition~\ref{prop:feshbach_cone}):} Rational hitting-set necessity holds choice-free over $\QQ$ (Sion's minimax converse is quarantined to Remark~\ref{rem:k18_sion}); an explicit $18$-shift certificate $K_{18}$ verifies on all $2{,}048$ states (margin $3.03\times 10^{-5}$); and active-cone Feshbach--Schur screening selects $24/582$ purely non-diagonal weight-$4$ shifts with integer Harary frustrated $3$-cycles.
+  \item \emph{Non-stoquastic path-sum certification flips (Lemma~\ref{lem:subspace_neumann}, Propositions~\ref{prop:frustrated_ladder_8x8} and~\ref{prop:xxz_6site_flip}):} On an $8\times 8$ frustrated spin ladder and a $6$-site $J_1$--$J_2$ XXZ chain, $3$-step ($m=1$) Neumann walks inside gauge-stoquastic subspaces flip verdicts from $m=0$ failure to verified passage ($18.028141 < 18.03$ and $1.241923 < 1.242$), while unsigned $|C|$ negative controls fail soundly.
+\end{enumerate}
+
+Section~\ref{sec:preliminaries} sets up the lattice model, external infrared bridge, and exact rational verification primitives; Sections~\ref{sec:commutator_b12}--\ref{sec:nonstoq_flips} prove results~(1)--(5); Section~\ref{sec:open_problems} states three open problems and verification availability.
+
+% ============================================================================
+% SECTION 2: PRELIMINARIES
+% ============================================================================
+\section{Hamiltonians, External Infrared Bridge, and Rational Verification Primitives}
+\label{sec:preliminaries}
+
+\subsection{Lattice Model and Order Parameters}
+\label{subsec:lattice_model}
+
+Let $G = (V, E)$ be a finite simple graph---either an even periodic hypercubic torus $\TT_L^d = (\ZZ/L\ZZ)^d$ ($L \in 2\NN$, $N = L^d$) or an induced finite cluster $B \subset \ZZ^d$ with edge set $E_B$. On $\cH_V = (\CC^2)^{\otimes |V|}$, the ferromagnetic TFIM Hamiltonian~\eqref{eq:intro_tfim} acts through Pauli matrices $X_x, Y_x, Z_x$ ($X_x^2 = Y_x^2 = Z_x^2 = I$, $[X_x, Y_x] = 2i Z_x$, unit coupling $J = 1$)~\cite{Sachdev2011,Dutta2015} and commutes with global $\ZZ_2$ spin-flip parity $P := \prod_{x\in V} X_x$. For every connected graph $G$ and $h > 0$, $-H_G(h)$ is irreducible with nonnegative off-diagonal entries in the $Z$-basis, so its ground state $\ket{\Omega_G(h)}$ is unique and $P$-even by Perron--Frobenius.
+
+On the periodic torus $\TT_L^d$, let $e_L(h) := L^{-d} E_0(H_{\TT_L^d}(h))$ denote the ground-state energy per site, $M_L := \sum_{x\in\TT_L^d} Z_x$ the total longitudinal magnetization, $x_L(h) := \langle X_0 \rangle_{\TT_L^d,\infty}$ the ground-state transverse magnetization, and $c_1(h) := \langle Z_0 Z_{e_1} \rangle_{\TT_L^d,\infty}$ the nearest-neighbor longitudinal correlation. By translation and hypercubic ($O_h$ in $d=3$, $D_4$ in $d=2$) invariance,
+\begin{equation}
+  e_L(h) \;=\; -d\,\langle Z_0 Z_{e_1} \rangle_{\TT_L^d,\infty} \;-\; h\,\langle X_0 \rangle_{\TT_L^d,\infty}, \qquad \frac{d}{dh}\,e_L(h) \;=\; -x_L(h),
+  \label{eq:energy_density_id}
+\end{equation}
+and $e_L(h)$ is a concave function of $h > 0$ because it is the pointwise infimum of affine functions $h \mapsto L^{-d}\mel{\psi}{H_{\TT_L^d}(h)}{\psi}$.
+
+Denoting finite-volume Gibbs expectations at inverse temperature $\beta > 0$ by $\langle\,\cdot\,\rangle_{\Lambda,\beta}$ and ground-state expectations by $\langle\,\cdot\,\rangle_{\Lambda,\infty} = \lim_{\beta\to\infty}\langle\,\cdot\,\rangle_{\Lambda,\beta}$, the ground-state long-range order parameter and spontaneous magnetization are
+\begin{equation}
+  m_{\mathrm{LRO}}^2(h) \;:=\; \liminf_{\substack{L\to\infty \\ L\text{ even}}} \left\langle \left(\frac{M_L}{L^d}\right)^{\!2} \right\rangle_{\!\TT_L^d,\infty},
+  \qquad
+  m_*(h) \;:=\; \lim_{L\to\infty} \lim_{\beta\to\infty} \langle Z_0 \rangle_{\Lambda_L,\beta}^+,
+  \label{eq:order_params}
+\end{equation}
+where $\Lambda_L = [-L, L]^d \cap \ZZ^d$. By the sharpness theorem of Bj\"ornberg and Grimmett~\cite{BjornbergGrimmett2009} (and the random-current sharpness framework of Duminil-Copin and Tassion~\cite{DuminilCopinTassion2016}), there exists a unique critical field $h_c^{d\mathrm{D}} \in (0, 2d]$ such that $m_*(h) > 0$ and $m_{\mathrm{LRO}}(h) > 0$ for $0 < h < h_c^{d\mathrm{D}}$, whereas $m_*(h) = m_{\mathrm{LRO}}(h) = 0$ with exponentially decaying correlations for $h > h_c^{d\mathrm{D}}$.
+
+\subsection{External Real-Analytic Infrared Bridge and Filtered Sum Rule}
+\label{subsec:ir_bridge}
+
+On the dual Brillouin zone $\TT_L^{*d} = \frac{2\pi}{L}\TT_L^d$, define Fourier spin operators $Z_k := N^{-1/2}\sum_{x\in\TT_L^d} e^{-ik\cdot x} Z_x$ (and analogously $X_k, Y_k$) and dispersion $\varepsilon(k) := \sum_{\mu=1}^d (1 - \cos k_\mu) \in [0, 2d]$. At $\beta > 0$ and $k \in \TT_L^{*d}\setminus\{0\}$, set $g_\beta(k) := \langle Z_k Z_{-k} \rangle_{\TT_L^d,\beta}$, $b_\beta(k) := \beta^{-1}\int_0^\beta \langle Z_k(0) Z_{-k}(\tau) \rangle_{\TT_L^d,\beta}\,d\tau$, $\chi_{\beta,L}(k) := \beta b_\beta(k)$, and $c_\beta(k) := \langle [Z_k, [H_{\TT_L^d}(h), Z_{-k}]] \rangle_{\TT_L^d,\beta} = 4 h x_{\beta,L}(h)$.
+
+Because $L$ is even, $\TT_L^d$ is reflection-positive across every bond-bisecting coordinate hyperplane. By the Dyson--Lieb--Simon Gaussian-domination theorem~\cite{FrohlichSimonSpencer1976,DysonLiebSimon1978,Bjornberg2013} and the zero-temperature Falk--Bruch / Cauchy--Schwarz inequality $g_\infty(k)^2 \le \frac{1}{4}\chi_\infty(k) c_\infty(k)$~\cite{FalkBruch1969,DysonLiebSimon1978},
+\begin{equation}
+  \chi_{\beta,L}(k) \;\le\; \frac{1}{2\varepsilon(k)}, \qquad
+  0 \;\le\; S_L(k) \;:=\; \langle Z_k Z_{-k} \rangle_{\TT_L^d,\infty} \;\le\; S_{\mathrm{FB}}(k) \;:=\; \sqrt{\frac{h\,x_L(h)}{2\,\varepsilon(k)}}
+  \qquad \bigl(\forall k \in \TT_L^{*d}\setminus\{0\}\bigr).
+  \label{eq:sfb_bound}
+\end{equation}
+
+For any finite set of lattice shells $R \subset \ZZ^d$ with weights $\{w_r\}_{r\in R}$ normalized by $w_0 + \sum_{r\ne 0} w_r = 1$ and hypercubic orbit averages $\phi_r(k) := |O_r|^{-1}\sum_{v\in O_r}\cos(k\cdot v)$, let $f(k) := w_0 + \sum_{r\ne 0} w_r \phi_r(k)$ ($f(0) = 1$). Discrete Fourier inversion on $\TT_L^d$ separating the $k = 0$ condensate $f(0)N^{-1}S_L(0) = \langle(M_L/N)^2\rangle_{\TT_L^d,\infty}$ gives the exact finite-torus sum rule
+\begin{equation}
+  \left\langle \left(\frac{M_L}{N}\right)^{\!2} \right\rangle_{\!\TT_L^d,\infty}
+  \;=\; w_0 + \sum_{r\ne 0} w_r \langle Z_0 Z_r \rangle_{\TT_L^d,\infty} \;-\; \frac{1}{N}\sum_{k\ne 0} f(k)\, S_L(k).
+  \label{eq:filtered_sum_rule}
+\end{equation}
+Setting $f(k) \equiv 1$, inserting~\eqref{eq:sfb_bound}, and bounding the monotone Riemann sum $L^{-d}\sum_{k\ne 0}\varepsilon(k)^{-1/2} \le I_d + o(1)$ by $I_d := \int_{[-\pi,\pi]^d}\varepsilon(k)^{-1/2}\,(2\pi)^{-d}d^dk$ yields~\eqref{eq:intro_dls} as $L \to \infty$ (with error $O(L^{-1})$ in $d = 3$ and $O(L^{-1}\log L)$ in $d = 2$). Throughout this paper we use the exact rational upper bound
+\begin{equation}
+  I_3 \;\le\; \frac{160988433345500451}{250000000000000000} \;=\; 0.643953733382001804
+  \label{eq:i3_rational_ub}
+\end{equation}
+(within $6\times 10^{-13}$ of the Schwinger enclosure $I_3 \in [0.643953733381468086, 0.643953733381468185]$). At $x_L(h) \le 1$,~\eqref{eq:intro_dls} gives $h_c^{3\mathrm{D}} \ge 2/I_3^2 \approx 4.8230378$; proving $h_c^{3\mathrm{D}} \ge 5$ requires $x_{\mathrm{ub}}(5) < 2/(5 I_3^2) \approx 0.9646075$.
+
+\subsection{Choice-Free Rational Positivity, Bareiss Elimination, and Harary Sign Obstructions}
+\label{subsec:algebraic_primitives}
+
+Every operator lower bound, symmetry-block reduction, and frustrated resolvent inequality proved in Sections~\ref{sec:commutator_b12}, \ref{sec:causal_ubs}, \ref{sec:k18_weight4}, and~\ref{sec:nonstoq_flips} rests on three elementary finite-dimensional algebraic primitives that require neither floating-point arithmetic, nor real spectral decompositions, nor the Axiom of Choice.
+
+\begin{lemma}[Choice-Free Shifted Integer Cholesky--Diagonal-Dominance Positivity]
+\label{lem:sdd_cholesky}
+Let $A \in \ZZ^{d\times d}$ be a symmetric integer matrix, let $Q \in \NN_{>0}$ be an integer scale, and let $L \in \ZZ^{d\times d}$ be a lower-triangular integer matrix. Define the integer residual $E := Q^2 A - L L^\top \in \ZZ^{d\times d}$. If every row $i \in \{1, \dots, d\}$ satisfies the strict integer diagonal-dominance inequality
+\begin{equation}
+  m_i \;:=\; E_{ii} - \sum_{j \ne i} |E_{ij}| \;>\; 0,
+  \label{eq:int_sdd_margin}
+\end{equation}
+then $A$ is strictly positive definite as a quadratic form over $\QQ^d$ (and hence over the external Hermitian space $\CC^d$): for every nonzero vector $v \in \QQ^d$ (or $v \in \CC^d$),
+\begin{equation}
+  Q^2 v^\dagger A v \;=\; \norm{L^\top v}_2^2 \;+\; \sum_{i=1}^d m_i |v_i|^2 \;+\; \sum_{1 \le i < j \le d} |E_{ij}|\,\bigl|v_i + \sgn(E_{ij}) v_j\bigr|^2 \;>\; 0.
+  \label{eq:sdd_sos_identity}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding the right-hand side of~\eqref{eq:sdd_sos_identity} and collecting diagonal terms yields
+\[
+  \sum_{i=1}^d \Bigl(m_i + \sum_{j \ne i} |E_{ij}|\Bigr) |v_i|^2 \;+\; \sum_{1 \le i < j \le d} |E_{ij}|\,\sgn(E_{ij}) (v_i^* v_j + v_j^* v_i)
+  \;=\; \sum_{i=1}^d E_{ii} |v_i|^2 + \sum_{i \ne j} E_{ij} v_i^* v_j \;=\; v^\dagger E v.
+\]
+Adding $v^\dagger L L^\top v = \norm{L^\top v}_2^2$ reproduces $Q^2 v^\dagger A v$. Because $m_i > 0$ for all $i$ and every other term is a nonnegative squared modulus, $v^\dagger A v > 0$ whenever $v \ne 0$.
+\end{proof}
+
+Equation~\eqref{eq:sdd_sos_identity} establishes strict positivity directly as a finite rational sum of squares without invoking Gershgorin's complex-eigenvalue localization theorem~\cite{Gershgorin1931} (though~\eqref{eq:int_sdd_margin} coincides with the Gershgorin margin of $E$). When an operator $M \in \QQ^{D\times D}$ commutes with a finite symmetry group $G$, decomposing $\QQ^D$ via integer column matrices $W_b \in \{-1, 0, +1\}^{D\times d_b}$ with pairwise disjoint column supports ($W_b^\top W_b = \diag(n_{b,i}) \succ 0$, $W_a^\top W_b = 0$ for $a \ne b$, and $\sum_b \mathrm{mult}_b\, d_b = D$, where $\mathrm{mult}_b$ counts repeated copies of higher-dimensional irreps) reduces $D_{\mathrm{tot}}(M - \lambda I) \succ 0$ to checking Lemma~\ref{lem:sdd_cholesky} independently on each reduced integer block $A_b := W_b^\top D_{\mathrm{tot}}(M - \lambda I) W_b \in \ZZ^{d_b\times d_b}$.
+
+For smaller rational blocks ($d \le 16$, such as the $7\times 7$ projected ladder matrix of Section~\ref{sec:nonstoq_flips} or the $8\times 8$ Gaussian-integer block-spin Laplacian of Section~\ref{sec:ir_nogos}), fraction-free Bareiss $LDL^\top$ elimination~\cite{Bareiss1968} certifies positive definiteness or exact rank directly through exact integer/Gaussian-integer pivot sequences with zero denominator growth beyond Sylvester determinants.
+
+Finally, a real symmetric matrix $H$ is \emph{stoquastic} in the computational basis if all off-diagonal entries satisfy $H_{ab} \le 0$~\cite{BravyiDiVincenzoOliveiraTerhal2008}, and \emph{gauge-stoquastic} if there exists a diagonal sign matrix $D = \diag(d_a)$ ($d_a \in \{\pm 1\}$) such that $D H D$ has all off-diagonal entries $\le 0$. By Harary's signed-graph balance theorem~\cite{Harary1953}, if $H$ contains a $3$-cycle $(a, b, c)$ of distinct basis states whose off-diagonal entries obey
+\begin{equation}
+  H_{ab}\, H_{bc}\, H_{ca} \;>\; 0,
+  \label{eq:harary_3cycle}
+\end{equation}
+then $(D H D)_{ab}(D H D)_{bc}(D H D)_{ca} = d_a^2 d_b^2 d_c^2 H_{ab} H_{bc} H_{ca} > 0$ for every diagonal sign gauge $D$, because any three non-positive numbers have product $\le 0$. An explicit integer witness satisfying~\eqref{eq:harary_3cycle} therefore certifies strict non-stoquasticity over $\QQ$ in three multiplications.
+
+\begin{remark}[Scope Separation Between Choice-Free Algebra and External Real-Analytic Bridges]
+\label{rem:law38_scope}
+Throughout this paper we maintain a strict boundary between (i) choice-free finite algebraic certificates over $(\ZZ, \QQ, \QQ[i])$ (Lemma~\ref{lem:sdd_cholesky}, symmetry-block congruences, Bareiss elimination, integer-box unitary contractions, rational hitting-set necessity, Harary $3$-cycles, and finite Neumann path sums) and (ii) external real-analytic physics models ($\CC^{2^N}$, infinite-volume limits $L \to \infty$, Dyson--Lieb--Simon reflection positivity, Falk--Bruch, continuous spectral measures in Theorem~\ref{thm:nogo_moment}, and Sion's minimax theorem in Remark~\ref{rem:k18_sion}). Every positive algebraic certificate is self-contained over $(\ZZ, \QQ, \QQ[i])$, while infinite-volume phase-transition conclusions explicitly cite the external analytic bridges of Section~\ref{subsec:ir_bridge}.
+\end{remark}
+
+% ============================================================================
+% SECTION 3: GKS-FREE COMMUTATOR-SHIFTED LOWER BOUND ON B12
+% ============================================================================
+\section{GKS-Free Commutator-Shifted Lower Bound \texorpdfstring{$h_c^{3\mathrm{D}} \ge 5$}{hc(3D) >= 5} on \texorpdfstring{$B_{12}$}{B12}}
+\label{sec:commutator_b12}
+
+\subsection{The Secant-Curvature Obstruction and Eigenstate Commutator-Identity Reduction}
+\label{subsec:secant_obstruction}
+
+By the variational principle and concavity of the finite-torus ground-state energy density $e_L(h) = L^{-3} E_0(H_{\TT_L^3}(h))$, any anchor field $s > h > 0$ bounds the exact transverse magnetization $x_L(h) = -\partial_h e_L(h)$ without invoking GKS monotonicity:
+\begin{equation}
+  x_L(h) \;=\; \frac{e_L(h) - \bigl(e_L(h) + (s-h)\partial_h e_L(h)\bigr)}{s - h} \;\le\; \frac{e_L(h) - e_L(s)}{s - h} \;\le\; \frac{e_L^{\mathrm{UB}}(h) - e_L^{\mathrm{LB}}(s)}{s - h}.
+  \label{eq:plain_secant}
+\end{equation}
+Concavity of $e_L(h)$ also guarantees that $x_L(h) = -\partial_h e_L(h)$ is nondecreasing in $h$ without any stoquasticity assumption: once $x_L(h_0) \le x_{\mathrm{ub}}$ satisfies $h_0 x_{\mathrm{ub}} I_3^2 < 2$, every $0 < h \le h_0$ obeys $h x_L(h) I_3^2 \le h_0 x_L(h_0) I_3^2 < 2$.
+
+Plain secants~\eqref{eq:plain_secant}, however, hit a rigid curvature obstruction strictly below $h = 5.00$. At $h = 5.00$, the DLS criterion~\eqref{eq:intro_dls} requires $x_{\mathrm{ub}}(5) < 2/(5 I_3^2) \approx 0.9646075$. Bulk ground-state energies sit near $e_0(5) \approx -5.167$ and $e_0(7) \approx -7.111$, so even the exact infinite-volume secant violates the threshold:
+\[
+  \frac{e_0(5) - e_0(7)}{7 - 5} \;\approx\; 0.972 \;>\; 0.9646075 \quad \Longrightarrow \quad 5\,x_{\mathrm{secant}}\,I_3^2 \;\approx\; 2.015 \;>\; 2.
+\]
+No plain-secant lower bound anchored at $s \ge 6.5$ can establish $h_c^{3\mathrm{D}} \ge 5.00$, regardless of how accurately $e_L^{\mathrm{UB}}(5)$ and $e_L^{\mathrm{LB}}(s)$ are computed. Choosing $s$ closer to $h = 5$ reduces curvature $(s-h)^{-1}\int_h^s (x(u) - x(h))\,du$, but magnifies the denominator error $(e_L^{\mathrm{UB}}(h) - e_L^{\mathrm{LB}}(s))/(s-h)$ faster than ordinary local cluster lower bounds can shrink $e_L(s) - e_L^{\mathrm{LB}}(s)$.
+
+To remove the curvature obstruction directly on a $12$-site cluster, we embed the eigenstate commutator-vanishing identity of the quantum bootstrap and local-relaxation literature~\cite{BarthelHubener2012,HanHartnollKruthoff2020,KullSchuchDiveNavascues2024} into the evaluation of $H_L(s)$ in the \emph{target} ground state $\ket{\Omega_L(h)}$. Notice first the exact linear identity
+\begin{equation}
+  e_L(h) - (s - h)\,x_L(h) \;=\; \frac{1}{L^3}\mel{\Omega_L(h)}{H_L(h) - (s - h)\sum_{x\in\TT_L^3} X_x}{\Omega_L(h)} \;=\; \frac{1}{L^3}\mel{\Omega_L(h)}{H_L(s)}{\Omega_L(h)}.
+  \label{eq:tangent_expectation}
+\end{equation}
+Whereas the plain secant~\eqref{eq:plain_secant} replaces $\frac{1}{L^3}\mel{\Omega_L(h)}{H_L(s)}{\Omega_L(h)}$ by the unconditional ground-state energy $e_L(s)$ of $H_L(s)$---throwing away the fact that $\ket{\Omega_L(h)}$ is an eigenstate of $H_L(h)$ rather than of $H_L(s)$---we retain the exact eigenstate constraint at field $h$. For every finite-range Hermitian operator $K$ on $\TT_L^3$,
+\begin{equation}
+  \mel{\Omega_L(h)}{\,\tfrac{i}{2}\bigl[H_L(h), K\bigr]\,}{\Omega_L(h)} \;=\; \frac{i}{2}\bigl(E_0(h) - E_0(h)\bigr)\mel{\Omega_L(h)}{K}{\Omega_L(h)} \;=\; 0.
+  \label{eq:commutator_vanish}
+\end{equation}
+Notice that $\tfrac{i}{2}[H_L(h), K]$ is Hermitian whenever $K$ is Hermitian. Similarly, let $\{Z_k^{\mathrm{gauge}}\}_{k=1}^{m_g}$ be any collection of local Hermitian operators supported on a finite cluster $B \subset \TT_L^3$ whose expectation vanishes in every $(\TT_L^3 \rtimes O_h)$-invariant ground state (or in the ground-space average over $\Aut(\TT_L^3) = \TT_L^3 \rtimes O_h$), and let $H_{\mathrm{loc}}(s)$ be a local cluster Hamiltonian supported on $B$ satisfying $\frac{1}{L^3}\mel{\Omega_L(h)}{H_L(s)}{\Omega_L(h)} = \mel{\Omega_L(h)}{H_{\mathrm{loc}}(s)}{\Omega_L(h)}$.
+
+\begin{lemma}[Commutator-Shifted Secant Inequality]
+\label{lem:commutator_secant}
+Let $h > 0$ and $s > h$. Suppose $B \subset \TT_L^3$ embeds injectively in $\TT_L^3$, and suppose $H_{\mathrm{loc}}(s)$, $\{Z_k^{\mathrm{gauge}}\}_{k=1}^{m_g}$, and $\{\cC_j^{(h)}\}_{j=1}^{m_c}$ with $\cC_j^{(h)} = \frac{i}{2}[H_L(h), K_j]$ are all supported strictly inside $B$, with $\mel{\Omega_L(h)}{Z_k^{\mathrm{gauge}}}{\Omega_L(h)} = 0$ for all $k$. Then for every real vector of multipliers $c \in \QQ^{m_g + m_c}$,
+\begin{equation}
+  M(c) \;:=\; H_{\mathrm{loc}}(s) + \sum_{k=1}^{m_g} c_k Z_k^{\mathrm{gauge}} + \sum_{j=1}^{m_c} c_{m_g + j}\,\cC_j^{(h)} \;\succeq\; \lambda_{\mathrm{low}}\, I_{2^{|B|}}
+  \label{eq:mfull_psd}
+\end{equation}
+implies the uniform finite-torus transverse-magnetization bound
+\begin{equation}
+  x_L(h) \;\le\; \frac{e_L(h) - \lambda_{\mathrm{low}}}{s - h} \;\le\; \frac{e_L^{\mathrm{UB}}(h) - \lambda_{\mathrm{low}}}{s - h}.
+  \label{eq:commutator_secant_bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Taking the expectation of $M(c) - \lambda_{\mathrm{low}} I_{2^{|B|}} \succeq 0$ in the ground state $\ket{\Omega_L(h)}$ of $H_L(h)$ gives
+\[
+  \lambda_{\mathrm{low}} \;\le\; \mel{\Omega_L(h)}{M(c)}{\Omega_L(h)} \;=\; \mel{\Omega_L(h)}{H_{\mathrm{loc}}(s)}{\Omega_L(h)} \;=\; e_L(h) - (s - h)\,x_L(h),
+\]
+where each gauge term vanishes by $(\TT_L^3\rtimes O_h)$ invariance of $\ket{\Omega_L(h)}$ (or ground-space averaging) and each commutator term vanishes identically by~\eqref{eq:commutator_vanish}. Rearranging and dividing by $s - h > 0$ yields~\eqref{eq:commutator_secant_bound}.
+\end{proof}
+
+For soundness, the commutator $\cC_j^{(h)} = \frac{i}{2}[H_L(h), K_j]$ must be formed with the \emph{target} Hamiltonian $H_L(h)$ (here $h = 5$), while the local energy operator $H_{\mathrm{loc}}(s)$ is evaluated at the \emph{anchor} field $s$ (here $s = 34/5 = 6.8$). Substituting $H_L(s)$ in place of $H_L(h)$ inside the commutator violates~\eqref{eq:commutator_vanish} because $\ket{\Omega_L(h)}$ is not an eigenstate of $H_L(s)$. Intuitively, the commutator shifts $\cC_j^{(h)}$ penalize states in the $B$-local Hilbert space whose local reduced density matrix fails to satisfy the $H_L(h)$-stationarity equations, pushing $\lambda_{\min}(M(c))$ significantly above the unconstrained bulk energy $e_0(s)$ and thereby cancelling the secant curvature between $h$ and $s$.
+
+\subsection{Geometry of the \texorpdfstring{$12$}{12}-Site Double-Star Cluster \texorpdfstring{$B_{12}$}{B12} and Exact Commutator Containment}
+\label{subsec:b12_geometry}
+
+To obtain nontrivial commutators $\frac{i}{2}[H_L(h), K_j]$ whose support does not leak outside a small finite cluster $B \subset \ZZ^3$, every site on which $K_j$ acts by a non-$Z$ Pauli matrix ($X$ or $Y$) must have \emph{all six} of its $\ZZ^3$ nearest neighbors inside $B$. A single site plus its six neighbors forms a $7$-site star with no closed plaquettes; adding a second adjacent center site and its remaining five neighbors produces the smallest plaquette-bearing cluster in $\ZZ^3$ with two fully enclosed interior centers.
+
+\begin{definition}[$12$-Site Double-Star Cluster $B_{12}$]
+\label{def:b12}
+Define the $12$-site double-star cluster $B_{12} \subset \ZZ^3$ by taking two adjacent center sites $0 = (0,0,0)$ and $1 = (1,0,0)$ together with all ten of their remaining nearest neighbors in $\ZZ^3$:
+\begin{equation}
+  B_{12} \;=\; \bigl\{(0,0,0),\,(1,0,0),\,(-1,0,0),\,(2,0,0),\,(0,\pm 1,0),\,(0,0,\pm 1),\,(1,\pm 1,0),\,(1,0,\pm 1)\bigr\}.
+  \label{eq:b12_coords}
+\end{equation}
+\end{definition}
+
+Inspecting the induced edges of $B_{12}$ inside $\ZZ^3$ shows that $B_{12}$ is not tree-like (Figure~\ref{fig:b12_geometry}): its four pairs of parallel arms $\{(0, \pm 1, 0), (1, \pm 1, 0)\}$ and $\{(0, 0, \pm 1), (1, 0, \pm 1)\}$ are joined by four parallel $x$-bonds, giving $B_{12}$ exactly $15$ internal bonds ($7$ along $x$, $4$ along $y$, and $4$ along $z$) and $4$ closed $4$-site square plaquettes sharing the central bond $\{0, 1\}$. Its coordinate bounding box is $[-1, 2] \times [-1, 1] \times [-1, 1]$ (dimensions $4 \times 3 \times 3$), so $B_{12}$ embeds injectively into the periodic torus $\TT_L^3$ for every $L \ge 4$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[scale=0.88, x={(0.92cm, -0.28cm)}, y={(0.78cm, 0.36cm)}, z={(0cm, 0.94cm)}]
+  % Four shaded closed square plaquettes sharing the central bond {0,1}
+  \fill[TealTint, opacity=0.72] (0,0,0) -- (1,0,0) -- (1,1,0) -- (0,1,0) -- cycle;
+  \fill[TealTint, opacity=0.72] (0,0,0) -- (1,0,0) -- (1,-1,0) -- (0,-1,0) -- cycle;
+  \fill[IvoryTint, opacity=0.82] (0,0,0) -- (1,0,0) -- (1,0,1) -- (0,0,1) -- cycle;
+  \fill[IvoryTint, opacity=0.82] (0,0,0) -- (1,0,0) -- (1,0,-1) -- (0,0,-1) -- cycle;
+
+  % Parallel outer x-bonds closing the 4 plaquettes
+  \draw[TealDark, line width=1.05pt] (0,1,0) -- (1,1,0);
+  \draw[TealDark, line width=1.05pt] (0,-1,0) -- (1,-1,0);
+  \draw[GoldAccent, line width=1.05pt] (0,0,1) -- (1,0,1);
+  \draw[GoldAccent, line width=1.05pt] (0,0,-1) -- (1,0,-1);
+
+  % Central bond and remaining star arms
+  \draw[NavyDark, line width=1.7pt] (0,0,0) -- (1,0,0);
+  \draw[NavyMid, line width=1.0pt] (-1,0,0) -- (0,0,0);
+  \draw[NavyMid, line width=1.0pt] (1,0,0) -- (2,0,0);
+  \draw[NavyMid, line width=0.95pt] (0,-1,0) -- (0,1,0);
+  \draw[NavyMid, line width=0.95pt] (1,-1,0) -- (1,1,0);
+  \draw[NavyMid, line width=0.95pt] (0,0,-1) -- (0,0,1);
+  \draw[NavyMid, line width=0.95pt] (1,0,-1) -- (1,0,1);
+
+  % Perimeter sites
+  \foreach \pt in {(-1,0,0),(2,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1),(1,1,0),(1,-1,0),(1,0,1),(1,0,-1)}{
+    \fill[NavyMid] \pt circle (2.6pt);
+    \draw[white, line width=0.45pt] \pt circle (2.6pt);
+  }
+  % Two enclosed center sites 0 and 1
+  \fill[CrimsonDark] (0,0,0) circle (4.0pt);
+  \draw[white, line width=0.75pt] (0,0,0) circle (4.0pt);
+  \fill[CrimsonDark] (1,0,0) circle (4.0pt);
+  \draw[white, line width=0.75pt] (1,0,0) circle (4.0pt);
+  \node[font=\scriptsize\sffamily\bfseries, color=CrimsonDark, anchor=north east] at (-0.02,-0.10,-0.08) {$0$};
+  \node[font=\scriptsize\sffamily\bfseries, color=CrimsonDark, anchor=north west] at (1.06,-0.10,-0.08) {$1$};
+
+  \node[font=\scriptsize\sffamily, color=NavyDark, anchor=north, align=center] at (0.5, 0, -1.58)
+    {\textbf{Double-Star Cluster $B_{12}$ ($12$ sites, $15$ internal bonds, $4$ square plaquettes)}\\
+     $7$ $x$-bonds, $4$ $y$-bonds, $4$ $z$-bonds \textperiodcentered\ $\Aut(B_{12})\times\ZZ_2^{\mathrm{flip}} = G_{32}$ ($|G_{32}|=32$, $20$ irreps)};
+\end{tikzpicture}
+\caption{Three-dimensional lattice geometry of the $12$-site double-star cluster $B_{12} \subset \ZZ^3$. The two center sites $0 = (0,0,0)$ and $1 = (1,0,0)$ (crimson) each have all six $\ZZ^3$ nearest neighbors inside $B_{12}$, ensuring that every eigenstate commutator $\frac{i}{2}[H_L(h), K_j]$ whose non-$Z$ Pauli factors act solely on $\{0, 1\}$ remains strictly supported inside $B_{12}$ with zero escaping strings. The four shaded plaquettes share the central bond $\{0, 1\}$.}
+\label{fig:b12_geometry}
+\end{figure}
+
+The spatial automorphism group of $B_{12}$ is $D_4 \times \ZZ_2^{\mathrm{swap}}$ of order $16$, where $D_4$ acts on the transverse $(y, z)$ arm coordinates and $\ZZ_2^{\mathrm{swap}}$ reflects $x \mapsto 1 - x$. Adjoining global spin-flip parity $\ZZ_2^{\mathrm{flip}} = \langle P \rangle$ yields the full symmetry group $G_{32} := D_4 \times \ZZ_2^{\mathrm{swap}} \times \ZZ_2^{\mathrm{flip}}$ ($|G_{32}| = 32$), which has $20$ irreducible representations over $\QQ$: $16$ one-dimensional irreps and $4$ two-dimensional $E$-irreps ($16 \cdot 1^2 + 4 \cdot 2^2 = 32$).
+
+\begin{lemma}[Exact Support Containment of $B_{12}$ Eigenstate Commutators]
+\label{lem:b12_commutators}
+Let $N(u) \subset B_{12}$ denote the six $\ZZ^3$ nearest neighbors of center site $u \in \{0, 1\}$. Then for every odd-cardinality subset $A \subset B_{12}\setminus\{u\}$, every $(u, v) \in \{(0,1), (1,0)\}$, and every outer site $w \in B_{12}\setminus\{0, 1\}$, the torus commutators of $H_L(h)$ with $K_{u,A} := Y_u \prod_{a\in A} Z_a$ and $K_{u,v,w} := Y_u X_v Z_w$ are real symmetric, $P$-even, and supported strictly inside $B_{12}$:
+\begin{align}
+  \tfrac{i}{2}\bigl[H_L(h),\, Y_u \!\prod_{a\in A}\! Z_a\bigr]
+  &\;=\; h Z_u \!\prod_{a\in A}\! Z_a \;-\; X_u \Bigl(\sum_{m\in N(u)} Z_m\Bigr)\!\prod_{a\in A}\! Z_a \;-\; h \sum_{a\in A} Y_u Y_a \!\prod_{b\in A\setminus\{a\}}\! Z_b, \label{eq:b12_comm1} \\
+  \tfrac{i}{2}\bigl[H_L(h),\, Y_u X_v Z_w\bigr]
+  &\;=\; h Z_u X_v Z_w - h Y_u X_v Y_w - \!\!\sum_{m\in N(u)\setminus\{v\}}\!\! X_u X_v Z_m Z_w + \!\!\sum_{m\in N(v)\setminus\{u\}}\!\! Y_u Y_v Z_m Z_w. \label{eq:b12_comm2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Since $Z_a$ commutes with every Ising bond $-Z_p Z_q$, the only bonds of $H_L(h)$ failing to commute with $Y_u \prod_{a\in A} Z_a$ are the six bonds $\{u, m\}$ incident to $u$, all of which satisfy $m \in N(u) \subset B_{12}$. Using $\frac{i}{2}[-Z_u Z_m, Y_u] = -X_u Z_m$, $\frac{i}{2}[-h X_u, Y_u] = h Z_u$, and $\frac{i}{2}[-h X_a, Z_a] = -h Y_a$ gives~\eqref{eq:b12_comm1}. For~\eqref{eq:b12_comm2}, the central bond $Z_u Z_v$ commutes with $Y_u X_v$ because $(Z_u Z_v)(Y_u X_v) = (-i X_u)(i Y_v) = X_u Y_v = (Y_u X_v)(Z_u Z_v)$, leaving only the five non-central bonds incident to $u$ ($\frac{i}{2}[-Z_u Z_m, Y_u X_v] = -X_u X_v Z_m$) and the five non-central bonds incident to $v$ ($\frac{i}{2}[-Z_v Z_m, Y_u X_v] = +Y_u Y_v Z_m$), all inside $B_{12}$. Finally, $-h X_u$ gives $+h Z_u X_v Z_w$, $-h X_v$ commutes with $X_v$, and $-h X_w$ gives $-h Y_u X_v Y_w$. Because $K_{u,A}$ has an even number of $\{Y, Z\}$ factors (one $Y_u$ and $|A|$ odd $Z$'s) and $K_{u,v,w}$ has two $\{Y, Z\}$ factors ($Y_u$ and $Z_w$), both commute with $P = \prod_x X_x$; since each commutator contains an even number of $Y$ factors in every Pauli string, all matrix entries in the computational $Z$-basis are real.
+\end{proof}
+
+\subsection{\texorpdfstring{$O_h$}{Oh} Gauge Calibration and Full \texorpdfstring{$20$}{20}-Irrep Proof of \texorpdfstring{$h_c^{3\mathrm{D}} \ge 5$}{hc(3D) >= 5}}
+\label{subsec:b12_proof}
+
+The operator library entering Lemma~\ref{lem:commutator_secant} on $B_{12}$ at target field $h = 5$ and anchor $s = 34/5 = 6.8$ consists of exactly $70$ $G_{32}$-invariant real symmetric operators supported on $B_{12}$: $42$ cubic-symmetry zero-sum gauge operators $Z_k^{\mathrm{gauge}}$ (differences of $(\ZZ^3 \rtimes O_h)$-congruent local Pauli strings inside $B_{12}$) plus $28$ $G_{32}$-symmetrized eigenstate commutators $\cC_j^{(5)}$ drawn from Lemma~\ref{lem:b12_commutators}.
+
+\begin{remark}[Gauge Vanishing via $O_h$ Invariance and Scope of the GKS-Free Property]
+\label{rem:oh_gauge_scope}
+Two structural features govern the $B_{12}$ construction:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Expectation vanishing via $O_h$ symmetry:} Because $B_{12}$ contains $7$ bonds along the $x$-axis against $4$ along $y$ and $4$ along $z$, the $42$ local gauge operators $Z_k^{\mathrm{gauge}}$ do not sum to the zero operator over translations alone (under pure translations, the $x$-bond and $y/z$-bond sums evaluate to $-0.4506$ and $-1.2747$). Each $Z_k^{\mathrm{gauge}}$ vanishes strictly in expectation in $\ket{\Omega_L(5)}$ because $\ket{\Omega_L(5)}$ is $O_h$-invariant (by Perron--Frobenius uniqueness on finite $\TT_L^3$, or more generally for any $O_h$-invariant Hamiltonian without Perron--Frobenius by averaging over the ground-space orbit of $\Aut(\TT_L^3) = \TT_L^3 \rtimes O_h$).
+  \item \emph{Exact scope of the GKS-free property:} The eigenstate commutator-identity reduction of Lemma~\ref{lem:commutator_secant} uses neither stoquasticity nor GKS monotonicity, and therefore transfers directly to frustrated, $XY$, and fermionic local Hamiltonians. Concluding $h_c^{3\mathrm{D}} \ge 5$ for the $3\mathrm{D}$ TFIM still invokes ground-space $O_h$ symmetry averaging (for the gauge terms) and reflection positivity (for the external infrared long-range-order criterion~\eqref{eq:intro_dls}).
+\end{enumerate}
+\end{remark}
+
+Because~\eqref{eq:b12_comm1}--\eqref{eq:b12_comm2} introduce positive $Y_u Y_a$ couplings, the commutator-shifted operator
+\[
+  M_{\mathrm{full}} \;=\; H_{\mathrm{loc}}\!\left(\tfrac{34}{5}\right) + \sum_{k=1}^{42} c_k Z_k^{\mathrm{gauge}} + \sum_{j=1}^{28} c_{42+j} \cC_j^{(5)}
+\]
+is strictly non-stoquastic: Perron--Frobenius no longer restricts its lowest eigenvalue $\lambda_{\min}(M_{\mathrm{full}})$ to the trivial representation of $G_{32}$. Optimizing the multipliers $c_k$ solely within the trivial irrep depresses the excited irrep $B_2(x{=}+1, f{=}-1)$ downward by $-0.1063$, invalidating the lower bound on the full $4{,}096$-dimensional space.
+
+\begin{theorem}[GKS-Free Commutator-Shifted Lower Bound $h_c^{3\mathrm{D}} \ge 5$ on $B_{12}$]
+\label{thm:b12_main}
+At target field $h = 5$ and anchor $s = 34/5 = 6.8$ on the $12$-site double-star cluster $B_{12} \subset \ZZ^3$, there exist rational multipliers $c \in \QQ^{70}$ for the $42$ $O_h$ zero-sum gauge operators $Z_k^{\mathrm{gauge}}$ and $28$ exact eigenstate commutators $\cC_j^{(5)} = \frac{i}{2}[H_L(5), K_j]$ such that
+\[
+  M_{\mathrm{full}} \;=\; H_{\mathrm{loc}}\!\left(\tfrac{34}{5}\right) + \sum_{k=1}^{42} c_k Z_k^{\mathrm{gauge}} + \sum_{j=1}^{28} c_{42+j} \cC_j^{(5)} \;\succeq\; -\frac{3449169}{500000}\,I_{4096} \;=\; -6.898338\,I_{4096}
+\]
+over $\QQ$ across all $20$ irreducible representations of $G_{32}$. Combined with concavity of $e_L(h)$, the external Dyson--Lieb--Simon / Falk--Bruch infrared criterion~\eqref{eq:intro_dls}, and either the $2\times 2\times 4$ glued-CMFT bound $e_L(5) \le -5.163443595738$ ($L \in 4\NN, L \ge 12$) or the depth-$2$ nearest-neighbor QAOA bound $e_L(5) \le -5.167211$ (even $L \ge 6$), this proves $h_c^{3\mathrm{D}} \ge 5$ without invoking GKS monotonicity or stoquasticity in the operator lower-bound step.
+\end{theorem}
+
+\begin{proof}
+We decompose $\QQ^{4096}$ into all $20$ irreducible representations of $G_{32}$ ($16$ one-dimensional and $4$ two-dimensional $E$-irreps) using exact integer basis matrices $W_b \in \{-1, 0, +1\}^{4096 \times d_b}$ ($b = 0, \dots, 19$) with pairwise disjoint column supports, satisfying $W_b^\top W_b = \diag(n_{b,i}) \succ 0$, $W_a^\top W_b = 0$ for $a < b$, and the exact dimension partition $\sum_{b=0}^{19} \mathrm{mult}_b\, d_b = 4{,}096$ ($\mathrm{mult}_b = 1$ for the $16$ one-dimensional irreps and $\mathrm{mult}_b = 2$ for the $4$ two-dimensional irreps).
+
+Clearing denominators of $c \in \QQ^{70}$ and $\lambda_{\mathrm{low}} = -3449169/500000 = -6.898338$ by a common positive integer $D_{\mathrm{tot}}$, form the integer block matrices $A_b := W_b^\top D_{\mathrm{tot}}(M_{\mathrm{full}} - \lambda_{\mathrm{low}} I_{4096}) W_b \in \ZZ^{d_b \times d_b}$ for $b \in \{0, \dots, 19\}$. On each block $b$, an explicit integer lower-triangular factor $L_b \in \ZZ^{d_b \times d_b}$ at scale $Q = 1024$ yields the integer residual $E_b := Q^2 A_b - L_b L_b^\top$, which satisfies~\eqref{eq:int_sdd_margin} across every row of all $20$ blocks with minimum integer margin
+\[
+  \min_{0 \le b \le 19} \min_{1 \le i \le d_b} \left((E_b)_{ii} - \sum_{j \ne i} |(E_b)_{ij}|\right) \;=\; 7{,}672{,}988{,}979{,}113 \;>\; 0.
+\]
+By Lemma~\ref{lem:sdd_cholesky}, $A_b \succ 0$ on $\QQ^{d_b}$ (and $\CC^{d_b}$) for every irrep $b \in \{0, \dots, 19\}$, hence $M_{\mathrm{full}} \succeq -\frac{3449169}{500000}\,I_{4096}$ on the entire $4{,}096$-dimensional space (an independent full-$4096$ matrix rebuild confirms $\lambda_{\min}(M_{\mathrm{full}}) = -6.8981876 > -6.898338$, slack $1.5 \times 10^{-4}$).
+
+Applying Lemma~\ref{lem:commutator_secant} at $h = 5$ and $s = 34/5$ ($s - h = 9/5 = 1.8$) gives
+\[
+  x_L(5) \;\le\; \frac{e_L^{\mathrm{UB}}(5) + 3449169/500000}{9/5}.
+\]
+Substituting either of the two causal infinite-volume variational energy upper bounds proved in Section~\ref{sec:causal_ubs}:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item $2\times 2\times 4$ glued-CMFT ($L \in 4\NN, L \ge 12$): $e_L(5) \le -5.163443595738$ yields $x_L(5) \le 0.963830224590$, and multiplying by $5 I_3^2$ with~\eqref{eq:i3_rational_ub} gives $5 x_{\mathrm{ub}} I_3^2 \le 1.998391 < 2$, hence $m_{\mathrm{LRO}}^2(5) \ge 4.0235 \times 10^{-4} > 0$;
+  \item depth-$2$ nearest-neighbor QAOA (even $L \ge 6$): the bound $e_L(5) \le -5.167211$ yields $x_L(5) \le 0.961737222223$ and $5 x_{\mathrm{ub}} I_3^2 \le 1.99405 < 2$, nearly quadrupling the infrared margin below $2$.
+\end{enumerate}
+By the external infrared criterion~\eqref{eq:intro_dls} and Bj\"ornberg--Grimmett sharpness~\cite{BjornbergGrimmett2009}, $m_{\mathrm{LRO}}^2(5) > 0$ implies $h_c^{3\mathrm{D}} \ge 5$.
+\end{proof}
+
+% ============================================================================
+% SECTION 4: CAUSAL INFINITE-VOLUME VARIATIONAL UPPER BOUNDS
+% ============================================================================
+\section{Causal Infinite-Volume Variational Upper Bounds and Secant Progression}
+\label{sec:causal_ubs}
+
+Closing the commutator-shifted secant~\eqref{eq:commutator_secant_bound} at $h = 5$ (and constructing exact bulk energy bounds across the phase transition) requires infinite-volume variational upper bounds $e_L(h) \le e_L^{\mathrm{UB}}(h)$ that hold uniformly on arbitrarily large periodic tori $\TT_L^3$ and evaluate in exact rational arithmetic. Three trial-state architectures with finite causal light cones achieve this without forming $2^{L^3}$-dimensional statevectors.
+
+\subsection{Three Exact Rational Local-Unitary Trial Architectures}
+\label{subsec:three_causal}
+
+\paragraph{1. Three-layer $U_z U_y U_x$ $2\times 2\times 4$ Glued-CMFT ($L \in 4\NN$, $L \ge 12$).}
+Partition $\TT_L^3$ into $M_x \times M_y \times M_z = (L/2) \times (L/2) \times (L/4)$ disjoint $2\times 2\times 4$ blocks ($16$ sites per block) with product initialization $\ket{\Phi_0} = \bigotimes_{b} \ket{\psi_B}_b$, where $\ket{\psi_B}$ is an exact rational $16$-qubit block state on its $4{,}756$ symmetry orbits under $\ZZ_2^3 \times S_2(x, y)$. Apply three commuting layers of inter-block orthogonal gates $U_x, U_y, U_z$, each $u_a = (I_4 - K_a)(I_4 + K_a)^{-1} \in O(4, \QQ)$ ($K_a^\top = -K_a \in \QQ^{4\times 4}$) obeying $u_a^\top u_a = I_4$ identically over $\QQ$. Successively, $\ket{\Phi_1} = U_x\ket{\Phi_0}$ factorizes over $(b_y, b_z)$ tubes, $\ket{\Phi_2} = U_y\ket{\Phi_1}$ factorizes over $b_z$ slabs, and $U_z$ entangles adjacent slabs. Whenever $M_x, M_y, M_z \ge 3$ ($L \in 4\NN, L \ge 12$), every $1$-site and nearest-neighbor $2$-site reduced density matrix contracts through $4$-qubit factorized channels without forming a $2^{16}$ statevector, yielding $e_L(5) \le -5.163443595738$ and closing Theorem~\ref{thm:b12_main} with $5 x_{\mathrm{ub}} I_3^2 \le 1.998391 < 2$.
+
+\paragraph{2. Depth-$2$ nearest-neighbor $3\mathrm{D}$ QAOA (even $L \ge 6$).}
+Conjugating $X_0$ or $Z_0 Z_1$ by two alternating layers of single-site $SU(2)$ rotations and nearest-neighbor $e^{i\gamma Z_i Z_j}$ phase gates produces local observables whose causal cones embed without wrap-around on every even torus $L \ge 6$. Evaluating in exact rational arithmetic at $h = 5$ sharpens the bound to $e_L(5) \le -5.167211$, improving $x_{\mathrm{ub}}(5)$ to $0.9617372$ and $5 x_{\mathrm{ub}} I_3^2$ to $1.99405 < 2$.
+
+\paragraph{3. Long-range $2$-body $3\mathrm{D}$ QAOA-$2$ ($r^2 \le 12$, $\forall L \ge 10$).}
+Replacing the first nearest-neighbor phase layer by an arbitrary-range diagonal $2$-body Ising phase gate $D_1 = \prod_{0 < \norm{i-j}_2^2 \le R^2} e^{i J_{\norm{i-j}} Z_i Z_j}$ retains a strictly $12$-site light cone after layer $2$, because $D_1$ commutes with all $Z_i$ operators and traces out site-by-site across the exterior.
+
+\begin{theorem}[Causal-Horizon Decoupling for Long-Range $2$-Body $3\mathrm{D}$ QAOA-$2$]
+\label{thm:lr_qaoa2_decouple}
+Consider the translation- and $O_h$-invariant trial state on the periodic cubic torus $\TT_L^3$:
+\begin{equation}
+  \ket{\Psi_{\mathrm{LR}}(R)} \;=\; U_2^{\otimes N} \Bigl(\prod_{\langle i,j\rangle} e^{i\gamma_2 Z_i Z_j}\Bigr) U_1^{\otimes N} \Bigl(\prod_{0 < \norm{i-j}_2^2 \le R^2} e^{i J_{\norm{i-j}} Z_i Z_j}\Bigr) \ket{\psi_0}^{\otimes N},
+  \label{eq:lr_qaoa_state}
+\end{equation}
+with commensurate Gaussian-rational unit phases $e^{2i J_k} = \omega^{m_k} \in \QQ[i]$ ($\omega = \frac{1-t_0^2+2it_0}{1+t_0^2}$, $t_0 = 10^{-4}$, $m_k \in \ZZ$) across the $12$ cubic shells $r^2 \le 12$:
+\begin{align*}
+  \bigl\{&(0,0,1),\,(0,1,1),\,(1,1,1),\,(0,0,2),\,(0,1,2),\,(1,1,2),\\
+         &(0,2,2),\,(0,0,3),\,(1,2,2),\,(0,1,3),\,(1,1,3),\,(2,2,2)\bigr\},
+\end{align*}
+exact rational unitaries $U_k = N_k^{-1/2} V_k$ ($V_k = w_k I + i(a_{x,k} X + a_{y,k} Y + a_{z,k} Z)$, $V_k V_k^\dagger = N_k I_2$), and $\ket{\psi_0} = (c, s)^\top \in \QQ^2$ ($c^2 + s^2 = 1$, $p_0 = c^2$, $p_1 = s^2$). Then for every $L \ge 10$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item Conjugating $X_0$ or $Z_0 Z_1$ by $U_2^{\otimes N} D_2(\gamma_2) U_1^{\otimes N}$ produces an operator $\cO_S$ supported strictly on the $7$-site star $S_0$ or the $12$-site double-star cluster $S_{01} = B_{12}$, independent of the interaction radius $R$.
+  \item Splitting $D_1 = D_1^{\mathrm{int}}(S) D_1^{\mathrm{cross}}(S, \bar{S}) D_1^{\mathrm{ext}}(\bar{S})$ cancels $D_1^{\mathrm{ext}}$ identically, while tracing out every external neighbor $w \in \bar{S}$ factorizes site-by-site into contractive scalar weights ($|\Phi_w| \le p_0 + p_1 = 1$):
+  \begin{equation}
+    \Phi(d_S) \;=\; \prod_{w \in \bar{S}} \bigl(p_0 \omega^{M_w(d_S)} + p_1 \bar{\omega}^{M_w(d_S)}\bigr),
+    \qquad M_w(d_S) \;=\; \sum_{u\in S} m_{w-u} d_u \in \ZZ,
+    \label{eq:lr_qaoa_phi}
+  \end{equation}
+  with $d_u = (z'_u - z_u)/2 \in \{-1, 0, +1\}$. Because $S_{01} \cup \mathrm{ext}(S_{01})$ ($12 + 374 = 386$ sites) has coordinate span $(10, 9, 9)$, all $386$ sites are strictly distinct with zero wrap-around on every torus $\TT_L^3$ with $L \ge 10$.
+  \item Evaluating~\eqref{eq:lr_qaoa_phi} in sound integer-box arithmetic at scale $S = 10^{30}$ obeys the linear Euclidean error induction $\cE_{m+1} = \cE_m + \varepsilon + 2 + \lceil \cE_m \varepsilon / S \rceil$, enclosing every expectation value to box width $< 5\times 10^{-18}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $D_2(\gamma_2) = \prod_{\langle i,j\rangle} e^{i\gamma_2 Z_i Z_j}$ couples only nearest-neighbor pairs, conjugating $X_0$ or $Z_0 Z_1$ by $U_2^{\otimes N} D_2(\gamma_2) U_1^{\otimes N}$ expands its operator support by at most one nearest-neighbor hop in $\ZZ^3$, giving an operator $\cO_S$ supported on $S = S_0$ ($7$ sites) or $S = S_{01} = B_{12}$ ($12$ sites). Every factor of $D_1$ is diagonal in the $Z$-basis and commutes with all other factors of $D_1$, so $D_1^{\mathrm{ext}}(\bar{S})^\dagger \cO_S D_1^{\mathrm{ext}}(\bar{S}) = \cO_S$. Expanding $\mel{\psi_0^{\otimes N}}{D_1^\dagger \cO_S D_1}{\psi_0^{\otimes N}}$ in the computational $Z$-basis $(z_S, z'_S)$ on $S$, the cross-phase acting on an exterior site $w \in \bar{S}$ depends only on $Z_w$ through
+\[
+  \exp\!\Bigl(i Z_w \sum_{u\in S} J_{\norm{w-u}}(z'_u - z_u)\Bigr) \;=\; \omega^{M_w(d_S) Z_w},
+\]
+whose expectation in the product factor $\ket{\psi_0}_w = c\ket{0} + s\ket{1}$ equals $p_0 \omega^{M_w(d_S)} + p_1 \bar{\omega}^{M_w(d_S)}$. Since $|\omega| = 1$ and $p_0, p_1 \ge 0$ with $p_0 + p_1 = 1$, each factor satisfies $|p_0 \omega^{M_w} + p_1 \bar{\omega}^{M_w}| \le 1$. Multiplying over independent exterior sites $w \in \bar{S}$ yields~\eqref{eq:lr_qaoa_phi}. For $r^2 \le 12$, the maximum single-axis displacement is $3$ (attained on shells $(0,0,3)$, $(0,1,3)$, $(1,1,3)$), so $S_{01} \cup \mathrm{ext}(S_{01})$ spans $[-4, 5]$ ($10$ coordinates) along $x$ and $[-4, 4]$ ($9$ coordinates) along $y$ and $z$, guaranteeing strict injectivity on $\TT_L^3$ for all $L \ge 10$.
+
+For part~(3), represent each complex number $z$ by an integer box $(a, b; \cE)$ meaning $|S z - (a + ib)| \le \cE$ with $a, b \in \ZZ$ and $\cE \in \NN$. Multiplying two contractive factors $|z_1| \le 1$, $|z_2| \le 1$ with radii $\cE_m$ and $\varepsilon$ and rounding the product $(a_1 a_2 - b_1 b_2, a_1 b_2 + b_1 a_2)$ by integer division by $S$ incurs rounding error at most $\sqrt{2} < 2$ plus the triangle-inequality error $|z_1|\varepsilon + |z_2|\cE_m + \cE_m \varepsilon / S \le \cE_m + \varepsilon + \lceil \cE_m \varepsilon / S \rceil$, establishing the induction.
+\end{proof}
+
+\subsection{Benchmark Comparison and Plain-Secant versus Commutator-Shifted Progression}
+\label{subsec:secant_progression}
+
+Evaluated in contractive integer-box arithmetic ($S = 10^{30}$), LR-QAOA-$2$ ($r^2 \le 12$) certifies $14$ transverse fields across $h \in [4.90, 5.20]$ within $0.000$--$0.0029$ of $L = 10$ QMC energies, reaching $e_L(5) \le -5.169852671$ (Table~\ref{tab:lr_qaoa2}). Across five independently verified infinite-volume $3\mathrm{D}$ trial-state architectures (each cross-checked against $8$--$16$-qubit exact statevectors to $10^{-16}$--$10^{-18}$), LR-QAOA-$2$ (capturing $99.3\%$ of the infinite-range limit) achieves the lowest variational energy at both $h = 5.00$ and $h = 5.15$: Dual-Cube Checkerboard ($-5.164207$ / $-5.301899$), $2\times 2\times\infty$ Tube iMPS ($-5.138142$ / $-5.271947$), CQC-256 ($-5.165981$ / $-5.304314$), and CQC-Tube ($-5.123640$ / $-5.260827$), versus LR-QAOA-$2$ ($-5.169853$ / $-5.309945$).
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Selected exact-rational upper bounds from the $14$-field $12$-shell Long-Range QAOA-$2$ circuit ($r^2 \le 12$, $\forall L \ge 10$, box width $< 5\times 10^{-18}$, independently reproduced in float64 to $10^{-11}$) compared with Glued-CMFT and nearest-neighbor QAOA-$2$.}
+\label{tab:lr_qaoa2}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}C{1.30cm}C{1.55cm}R{2.05cm}R{2.00cm}R{2.35cm}R{1.65cm}R{1.85cm}@{}}
+\toprule
+Field $h$ & Exact $\QQ$ & Glued-CMFT & NN QAOA-$2$ & \textbf{LR-QAOA-$2$ ($r^2\le 12$)} & Var.\ $\langle X_0\rangle$ & Var.\ $\langle Z_0 Z_{e_1}\rangle$ \\
+\midrule
+$4.9420$ & $4942/1000$ & --- & --- & $-5.117207612$ & $0.901676$ & $0.220375$ \\
+$4.9500$ & $99/20$ & --- & --- & $-5.124420125$ & $0.901451$ & $0.220746$ \\
+\rowcolor{IvoryTint}
+$\mathbf{5.0000}$ & $\mathbf{5}$ & $-5.163443595$ & $-5.1672110$ & $\mathbf{-5.169852671}$ & $0.914533$ & $0.199063$ \\
+$5.0200$ & $251/50$ & $-5.180808$ & --- & $-5.188201885$ & $0.919840$ & $0.190201$ \\
+$5.0500$ & $101/20$ & --- & --- & $-5.215903972$ & $0.927107$ & $0.178005$ \\
+$5.1000$ & $51/10$ & --- & --- & $-5.262588182$ & $0.939669$ & $0.156758$ \\
+$5.1500$ & $103/20$ & --- & $-5.3034417$ & $-5.309945034$ & $0.954061$ & $0.132177$ \\
+$5.2000$ & $26/5$ & --- & --- & $-5.357922539$ & $0.961903$ & $0.118676$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:secant_progression} places the commutator-shifted proof of $h_c^{3\mathrm{D}} \ge 5$ alongside the full plain-secant hierarchy from $4.9100$ through $4.9420$ (where pairing LR-QAOA-$2$ at $h = 4942/1000$ with the $19$-site cluster lower bound $e_L(7) \ge -7.1254851131$ establishes the plain-secant benchmark $h_c^{3\mathrm{D}} \ge 4.9420$).
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Three-dimensional TFIM plain-secant versus commutator-shifted lower-bound progression ($h_c^{3\mathrm{D}} \ge h$, verified in exact rational arithmetic), showing how eigenstate commutator-identity reduction overcomes the plain-secant curvature obstruction below $h = 5.00$.}
+\label{tab:secant_progression}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}L{3.2cm}L{2.85cm}L{2.95cm}C{1.35cm}C{1.55cm}C{1.85cm}@{}}
+\toprule
+\textbf{Method / Milestone} & \textbf{Upper Bound $e_{\mathrm{ub}}(h)$} & \textbf{Lower Bound Anchor} & \textbf{Proved $h_c\ge$} & $x_{\mathrm{ub}}(h)$ & $h x_{\mathrm{ub}} I_3^2 < 2$ \\
+\midrule
+$11$-site $C_{11}$ & QAOA-$1$ ($-5.079600$) & $C_{11}$ ($s{=}8$, $-8.113462$) & $4.9100$ & $0.981833$ & $1.999074$ \\
+Glued-CMFT $+$ $C_{11}$ & Glued $2{\times}2{\times}4$ ($-5.087592$) & $C_{11}$ ($s{=}8$, $-8.113462$) & $4.9150$ & $0.980834$ & $1.999073$ \\
+$C_{19}$ Plain Secant & QAOA-$1$ ($-5.091903$) & $C_{19}$ ($s{=}7.5$, $-7.614715$) & $4.9240$ & $0.979353$ & $1.999709$ \\
+Glued-CMFT $+$ $C_{19}$ & Glued $2{\times}2{\times}4$ ($-5.100900$) & $C_{19}$ ($s{=}7$, $-7.125486$) & $4.9300$ & $0.978061$ & $1.999505$ \\
+QAOA-$2$ $+$ $C_{19}$ & NN QAOA-$2$ & $C_{19}$ ($s{=}7$, $-7.125486$) & $4.9375$ & $0.976550$ & $< 2$ \\
+LR-QAOA-$2$ $+$ $C_{19}$ & LR-QAOA-$2$ ($-5.117208$) & $C_{19}$ ($s{=}7$, $-7.125486$) & $4.9420$ & $0.975840$ & $1.999820$ \\
+\rowcolor{IvoryTint}
+\textbf{Commutator $+$ Glued-CMFT} & Glued $2{\times}2{\times}4$ ($-5.163443$) & \textbf{$B_{12}$ Comm.\ ($s{=}6.8$, $-6.898338$)} & $\mathbf{5.0000}$ & $\mathbf{0.963831}$ & $\mathbf{1.998391}$ \\
+\rowcolor{TealTint}
+\textbf{Commutator $+$ QAOA-$2$} & NN QAOA-$2$ ($-5.167211$) & \textbf{$B_{12}$ Comm.\ ($s{=}6.8$, $-6.898338$)} & $\mathbf{5.0000}$ & $\mathbf{0.961738}$ & $\mathbf{1.994050}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An exploratory floating-point scan with the $28$ base commutators places the ceiling of $B_{12}$ near $h \approx 5.012$; enlarging the operator basis to $89$ operators ($42$ gauge terms plus $47$ eigenstate commutators, including $19$ closed-plaquette $|A| = 3$ commutators) paired with LR-QAOA-$2$ raises $B_{12}$ to an exploratory floating-point ceiling near $h \approx 5.0191$. By contrast, GKS open-cluster monotonicity on the stoquastic $33$-site Euclidean ball $C_{33}$ bounds $\langle X_0 \rangle_{\TT_L^3} \le 0.9606073$ directly without a variational upper bound and reaches $h_c^{3\mathrm{D}} \ge 5.02081899$. The two methods are thus structurally complementary: GKS monotonicity exploits ferromagnetic stoquasticity on large clusters, whereas eigenstate commutator-identity reduction on $B_{12}$ attains $h_c^{3\mathrm{D}} \ge 5$ on $4{,}096$ states via an algebraic mechanism that generalizes directly to non-stoquastic frustrated Hamiltonians.
+
+% ============================================================================
+% SECTION 5: THE 4D INFRARED CEILING AND TWO STRUCTURAL NO-GO THEOREMS
+% ============================================================================
+\section{The Four-Dimensional Infrared Ceiling and Two Structural No-Go Theorems}
+\label{sec:ir_nogos}
+
+\subsection{Quantitative Anatomy of the Single-Site Infrared Ceiling}
+\label{subsec:anatomy_ceiling}
+
+Comparing classical isotropic nearest-neighbor Ising models across dimensions exposes why single-site reflection positivity stalls near $h \approx 5.05$ in the $(3+1)\mathrm{D}$ quantum TFIM. In three classical dimensions, the Fr\"ohlich--Simon--Spencer infrared bound $\beta_{\mathrm{IR}} = W_3/2 = 0.252731$ exceeds the critical inverse temperature $\beta_c^{3\mathrm{D}} \approx 0.221655$ by $14.0\%$ ($\beta_{\mathrm{IR}}/\beta_c = 1.140$). Moving to $d = 4$, the upper critical dimension of the $(3+1)\mathrm{D}$ quantum TFIM, reduces this excess without eliminating it: classically in $d = 4$, the isotropic Gaussian infrared bound remains $3.5\%$ loose ($\beta_{\mathrm{IR}}/\beta_c^{4\mathrm{D}} = 1.035$) because of logarithmic corrections and high-momentum non-Gaussian fluctuations.
+
+In the zero-temperature $3\mathrm{D}$ TFIM, exact diagonalizations on $(2,2,2)$ and $(2,2,4)$ periodic tori separate the two inequalities inside~\eqref{eq:sfb_bound}:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Near-exactness of Falk--Bruch:} At $T = 0$ on $(2,2,4)$ at $h = 5.05$, the ratio $S_{\mathrm{FB}}^{\mathrm{exact}\,\chi}(k)/S(k)$ (inserting the exact susceptibility $\chi(k)$ into Falk--Bruch) lies in $[1.0002, 1.0046]$ ($0.02\%$--$0.46\%$ slack). The $\approx 5.05$ ceiling is therefore not a Falk--Bruch artifact.
+  \item \emph{High-momentum looseness of Gaussian domination:} By contrast, the Gaussian-domination bound $\chi(k) \le (2\varepsilon(k))^{-1}$ exhibits true ratio $2\varepsilon(k)\chi(k) \in [0.77, 0.90]$ across high-momentum modes in $3\mathrm{D}$ (and $[0.57, 0.73]$ in $2\mathrm{D}$), with gradient sum rule $S_{\mathrm{grad}} := \frac{1}{N}\sum_{k\ne 0} 2\varepsilon(k)\chi(k) \approx 0.857$ on $(2,2,4)$ at $h = 5.05$.
+\end{enumerate}
+Because bulk transverse magnetization near the ceiling sits at $x_{\mathrm{true}}(5.06) \approx 0.953$--$0.965$, evaluating $h x < 2/I_3^2 = 4.8230378$ places the single-site DLS ceiling near $h_{\max}^{\mathrm{DLS}} \approx 4.95$--$5.06$ in $3\mathrm{D}$ (and $\approx 2.88$ in $2\mathrm{D}$). Once $h x_{\mathrm{true}}(h) I_3^2$ exceeds $2$, no further sharpening of $x_{\mathrm{ub}}(h)$ alone can reach $5.15813(6)$.
+
+We now prove two structural obstructions ruling out the two most natural attempts to tighten $\chi(k) \le (2\varepsilon(k))^{-1}$ directly: reweighting reflection positivity (including $2\times 2\times 2$ block-spin coarse-graining) and upper-bounding $m_{-1}(k) = \chi(k)/2$ from finitely many ground-state commutator moments without a spectral gap.
+
+\subsection{No-Go Proposition 1: Uniqueness of Linear-\texorpdfstring{$Z$}{Z} Gaussian Domination}
+\label{subsec:nogo_gd}
+
+\begin{proposition}[Uniqueness of the Linear-$Z$ Gaussian-Domination Form]
+\label{prop:nogo_gd}
+Within the external statistical-mechanics class of bond-bisecting reflection-positive linear-$Z$ perturbations
+\[
+  \mathcal{Z}_{\mathrm{GD}}(v) \;=\; \tr\exp\!\Bigl(-\beta H_0 - \beta\sum_{x\in\TT_L^d} h_x(v) Z_x - \frac{\beta}{2} Q(v)\Bigr)
+\]
+whose cross-plane interactions complete into reflection-invariant squares, consider any quadratic form $Q(v) = \sum_{x,y\in\TT_L^d} A_{xy} v_x v_y$ yielding a Gaussian-domination bound $\mathcal{Z}(v) \le \mathcal{Z}(0)\exp(\frac{1}{2}Q(v))$ for the ferromagnetic Ising model on $\TT_L^d$ across lattice hyperplanes. Then $A$ is uniquely the nearest-neighbor graph Laplacian ($A_{xx} = 2d J$, $A_{xy} = -J$ for nearest neighbors, $A_{xy} = 0$ otherwise), forbidding any strictly positive diagonal mass shift and precluding any improvement over $\chi_{ZZ}(k) \le (2\varepsilon(k))^{-1}$ within this class.
+\end{proposition}
+
+\begin{proof}
+Across any bond-bisecting reflection plane $\Pi$ partitioning $\TT_L^d$ into congruent halves $\Lambda_+$ and $\Lambda_-$ related by reflection $\theta$, reflection positivity in the linear $Z$-channel requires every cross-plane interaction term $\sum_{(x,\theta x)\in\Pi} J_{x,\theta x}(Z_x - v_x)(Z_{\theta x} - v_{\theta x})$ to complete into a reflection-invariant square $(Z_x - Z_{\theta x} - (v_x - v_{\theta x}))^2$ with zero linear cross-term between $\Lambda_+$ and $\Lambda_-$. Expanding the bilinear part in $v$ fixes every off-diagonal coefficient uniquely: $A_{x,\theta x} = -J_{x,\theta x}$ for nearest-neighbor pairs and $A_{xy} = 0$ for all non-adjacent pairs.
+
+Because the perturbed Hamiltonian depends on $v$ solely through edge differences $v_x - v_y$, shifting $v \mapsto v + c\mathbf{1}$ leaves the partition function unchanged ($\mathcal{Z}(v + c\mathbf{1}) = \mathcal{Z}(v)$) while transforming the quadratic form as $Q(v + c\mathbf{1}) = Q(v) + 2c\langle \mathbf{1}, A v\rangle + c^2 Q(\mathbf{1})$. Uniform validity of $\mathcal{Z}(v)/\mathcal{Z}(0) \le \exp(\frac{1}{2}Q(v))$ as $|c| \to \infty$ forces $Q(\mathbf{1}) \ge 0$, while sharpness at constant shifts $v = c\mathbf{1}$ (where $\mathcal{Z}(c\mathbf{1}) = \mathcal{Z}(0)$ identically) combined with translation invariance forces $A\mathbf{1} = 0$ and hence $A_{xx} = -\sum_{y\ne x} A_{xy} = 2d J$. Thus $A$ is uniquely the nearest-neighbor Laplacian, and adding any strictly positive diagonal mass term violates the constant-field identity.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$\QQ[i]$}{Q[i]} Block-Spin Reflection-Positivity No-Go and Unification}
+\label{subsec:block_rp_nogo}
+
+A natural geometric attempt to circumvent Proposition~\ref{prop:nogo_gd} is to coarse-grain $\ZZ^3$ into $2\times 2\times 2$ cubes $B \in (2\ZZ)^3$ and apply reflection positivity solely across inter-cube planes, treating the intra-cube Hamiltonian as an internal weight. The following theorem proves algebraically over $\QQ[i]$ that pure inter-cube reflection positivity fails catastrophically for the ferromagnetic block spin, whereas retaining all planes reduces identically to a nonnegative $4$-shell trigonometric filter.
+
+\begin{theorem}[{Exact $\QQ[i]$ Block-Spin Reflection Positivity No-Go and Unification}]
+\label{thm:block_rp_nogo}
+Partition $\ZZ^3$ into $2\times 2\times 2$ cubes $B \in (2\ZZ)^3$ with internal coordinates $a \in \{0,1\}^3$ and retain only inter-cube reflection planes, yielding the $8\times 8$ inter-cube Laplacian
+\begin{equation}
+  \cE_{\mathrm{inter}}(K) \;=\; \frac{1}{2}\Bigl(M(K_1)\otimes I_2\otimes I_2 + I_2\otimes M(K_2)\otimes I_2 + I_2\otimes I_2\otimes M(K_3)\Bigr), \quad
+  M(\theta) = \begin{pmatrix} 1 & -e^{-i\theta} \\ -e^{i\theta} & 1 \end{pmatrix}.
+  \label{eq:e_inter_8x8}
+\end{equation}
+Then for every coarse momentum $K \in [-\pi, \pi]^3$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Constant singular spectrum:} $\Spec(\cE_{\mathrm{inter}}(K)) = \{0, 1, 1, 1, 2, 2, 2, 3\}$ identically for all $K$, with exact one-dimensional kernel $\operatorname{span}\{v_0(K)\}$, $(v_0(K))_a = \prod_{\mu=1}^3 e^{i K_\mu a_\mu}$. Physically, setting $J_{\mathrm{intra}} = 0$ decouples $\ZZ^3$ into disjoint dual $2\times 2\times 2$ cubes, and $v_0(K)$ is the zero-energy uniform mode on dual cubes.
+  \item \emph{Ferromagnetic mode leakage:} The uniform block spin $v_{\mathrm{FM}} = (1, \dots, 1)^\top$ obeys $|\braket{v_{\mathrm{FM}}}{v_0(K)}|^2/64 = \prod_{\mu=1}^3 \cos^2(K_\mu/2) > 0$, evaluating over $\QQ[i]$ to $9/13$ at the Pythagorean point $t = (\frac{1}{2}, \frac{1}{3}, \frac{1}{5})$ ($e^{iK_\mu} = \frac{1-t_\mu^2+2it_\mu}{1+t_\mu^2} \in \QQ[i]$). Pure inter-cube Gaussian domination therefore yields the trivial bound $\chi_{S_B}(K) \le +\infty$.
+  \item \emph{Strict dominance by single-site RP:} Writing $\cE_{\mathrm{all}}(K) = \cE_{\mathrm{inter}}(K) + \cE_{\mathrm{intra}}$ with $\cE_{\mathrm{intra}} \succeq 0$ ($\ker\cE_{\mathrm{intra}} = \operatorname{span}\{v_{\mathrm{FM}}\}$), on the $7$-dimensional range $v_0(K)^\perp$ the Hermitian difference $D_7 := U_7^\dagger(\cE_{\mathrm{inter}}(K)^+ - \cE_{\mathrm{all}}(K)^{-1}) U_7$ is exact rank-$6$ positive semidefinite (verified over $\QQ[i]$ by exact $LDL^\dagger$ elimination at $t = (\frac{1}{2}, \frac{1}{3}, \frac{1}{5})$: $6$ strictly positive rational pivots with $\min = 0.105411$, and $1$ exact zero pivot on $\operatorname{span}\{\cE_{\mathrm{inter}}(K) v_{\mathrm{FM}}\}$).
+  \item \emph{Unification with filtered-kernel IR:} Retaining all bond-bisecting planes and summing over the block spin $S_B = \frac{1}{8}\sum_{a\in B} Z_{B,a}$ recovers identically the nonnegative $4$-shell filter $f_{\mathrm{cube}}(k) = \prod_{\mu=1}^3 \cos^2(k_\mu/2)$ ($w_0 = \frac{1}{8}, w_{100} = \frac{3}{8}, w_{110} = \frac{3}{8}, w_{111} = \frac{1}{8}$), and mode-by-mode Falk--Bruch ($I_{\mathrm{cube}}^{3\mathrm{D}} = 0.125924$) strictly beats block-level Falk--Bruch ($0.127942$) by Cauchy--Schwarz.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each $2\times 2$ matrix $M(\theta) = \bigl(\begin{smallmatrix} 1 & -e^{-i\theta} \\ -e^{i\theta} & 1 \end{smallmatrix}\bigr)$ has trace $2$ and determinant $0$, so it is rank-$1$ Hermitian positive semidefinite with eigenvalues $\{0, 2\}$ and kernel spanned by $(1, e^{i\theta})^\top$. Because the three Kronecker summands in~\eqref{eq:e_inter_8x8} commute pairwise and share the tensor-product eigenbasis, $\Spec(\cE_{\mathrm{inter}}(K)) = \frac{1}{2}(\{0,2\} + \{0,2\} + \{0,2\}) = \{0, 1, 1, 1, 2, 2, 2, 3\}$ identically for all $K \in [-\pi,\pi]^3$, with unique null eigenvector $v_0(K) = \bigotimes_{\mu=1}^3 (1, e^{i K_\mu})^\top$.
+
+For part~(2), the overlap with $v_{\mathrm{FM}} = \bigotimes_{\mu=1}^3 (1, 1)^\top$ factorizes as
+\[
+  \frac{|\braket{v_{\mathrm{FM}}}{v_0(K)}|^2}{64} \;=\; \prod_{\mu=1}^3 \frac{|1 + e^{i K_\mu}|^2}{4} \;=\; \prod_{\mu=1}^3 \cos^2\!\left(\frac{K_\mu}{2}\right) \;>\; 0.
+\]
+At the rational Pythagorean point $e^{i K_\mu} = \frac{1 - t_\mu^2 + 2it_\mu}{1 + t_\mu^2}$ with $t = (\frac{1}{2}, \frac{1}{3}, \frac{1}{5})$, one has $\cos^2(K_\mu/2) = \frac{1}{1+t_\mu^2}$, yielding $\frac{4}{5}\cdot\frac{9}{10}\cdot\frac{25}{26} = \frac{9}{13} > 0$. Because $v_{\mathrm{FM}}$ has strictly nonzero projection onto $\ker\cE_{\mathrm{inter}}(K)$, the quadratic form $\mel{v_{\mathrm{FM}}}{\cE_{\mathrm{inter}}(K)^{-1}}{v_{\mathrm{FM}}}$ diverges identically.
+
+For part~(3), decompose $\cE_{\mathrm{all}}(K) = \cE_{\mathrm{inter}}(K) + \cE_{\mathrm{intra}}$ where $\cE_{\mathrm{intra}} \succeq 0$ is the $8\times 8$ intra-cube graph Laplacian with one-dimensional kernel $\operatorname{span}\{v_{\mathrm{FM}}\}$. For $K \ne 0$, $\cE_{\mathrm{all}}(K) \succ 0$ on $\CC^8$ and $\cE_{\mathrm{all}}(K) \succeq \cE_{\mathrm{inter}}(K) \succ 0$ on $v_0(K)^\perp$. Writing the block decomposition with respect to $\operatorname{span}\{v_0(K)\} \oplus v_0(K)^\perp$ and taking the Schur complement implies that on $v_0(K)^\perp$ the restricted inverse obeys $\cE_{\mathrm{all}}(K)^{-1}|_{v_0^\perp} \preceq \cE_{\mathrm{inter}}(K)^+$, with equality on $u = \cE_{\mathrm{inter}}(K) v_{\mathrm{FM}} \in v_0(K)^\perp$ because $\cE_{\mathrm{all}}(K) v_{\mathrm{FM}} = \cE_{\mathrm{inter}}(K) v_{\mathrm{FM}}$. Exact $LDL^\dagger$ elimination over $\QQ[i]$ at $t = (\frac{1}{2}, \frac{1}{3}, \frac{1}{5})$ confirms $6$ strictly positive pivots ($\min = 0.105411$) and $1$ exact zero pivot.
+
+For part~(4), expanding the Fourier square of the $2\times 2\times 2$ block average gives
+\[
+  \frac{1}{64}\sum_{a, b \in \{0,1\}^3} e^{i k \cdot (a - b)} \;=\; \prod_{\mu=1}^3 \frac{|1 + e^{ik_\mu}|^2}{4} \;=\; \prod_{\mu=1}^3 \cos^2\!\left(\frac{k_\mu}{2}\right) \;=\; f_{\mathrm{cube}}(k),
+\]
+whose real-space shell weights are $w_0 = 1/8$, $w_{100} = 3/8$, $w_{110} = 3/8$, and $w_{111} = 1/8$. Summing the $8$ folded sub-zone momenta $k = \frac{K}{2} + \pi m$ ($m \in \{0,1\}^3$) for fixed coarse momentum $K$, Cauchy--Schwarz gives $\sum_m \sqrt{f_{\mathrm{cube}}(k)^2 / \varepsilon(k)} \le \sqrt{(\sum_m f_{\mathrm{cube}}(k))(\sum_m f_{\mathrm{cube}}(k)/\varepsilon(k))}$, proving that mode-by-mode Falk--Bruch ($I_{\mathrm{cube}}^{3\mathrm{D}} = 0.125924$, exact rational upper bound $\le 0.12592862$) strictly beats block-level Falk--Bruch ($0.127942$).
+\end{proof}
+
+\subsection{No-Go Theorem 2: Moment-Problem Obstruction and Gradient Sum-Rule Barriers}
+\label{subsec:nogo_moment}
+
+A second natural attempt to sharpen $\chi(k) \le (2\varepsilon(k))^{-1}$ is to compute higher-order ground-state commutator moments of $Z_k$ (such as $m_0(k), m_1(k), m_2(k), \dots$) via local cluster relaxations and solve the Stieltjes moment problem for an upper bound on $m_{-1}(k) = \chi(k)/2$. The following theorem shows that this approach fails unconditionally unless accompanied by a strictly positive momentum-resolved spectral-gap lower bound.
+
+\begin{theorem}[Moment-Problem Obstruction for $\chi(k)$ Bootstraps]
+\label{thm:nogo_moment}
+Fix any nonzero momentum $k \in \TT_L^{*d}\setminus\{0\}$, and in the external real spectral representation let $d\mu_k(\omega)$ be the nonnegative spectral measure of $Z_k$ on $(0, \infty)$ with power moments $m_j(k) := \int_0^\infty \omega^j\, d\mu_k(\omega)$ ($j \in \ZZ$), so that $m_0(k) = S(k)$ and $m_{-1}(k) = \chi(k)/2$. Given only finitely many nonnegative moments $m_0(k), m_1(k), \dots, m_n(k)$ (with strictly positive definite Hankel matrices and no strictly positive lower bound $\omega_{\min}(k) > 0$ on $\supp(\mu_k)$), the supremum of $m_{-1}(k)$ over all nonnegative measures matching $(m_0, \dots, m_n)$ is $+\infty$.
+\end{theorem}
+
+\begin{proof}
+Fix any feasible nonnegative measure $\mu$ on $(0, \infty)$ matching $(m_0, \dots, m_n)$ whose Hankel matrix $H_n(\mu) = (m_{i+j})_{0 \le i,j \le \lfloor n/2 \rfloor}$ is strictly positive definite; by classical moment theory, the vector $(m_0, \dots, m_n)$ lies in the interior of the moment cone generated by measures supported on a compact interval $[a, b] \subset (0, \infty)$. For any small $\varepsilon > 0$ and $\omega_* = \varepsilon^2 \in (0, a)$, consider the perturbed target moment vector $\tilde{m}_j := m_j - \varepsilon m_0 \omega_*^j$ for $0 \le j \le n$. Since $\tilde{m}_j = m_j + O(\varepsilon)$, for all sufficiently small $\varepsilon > 0$ the vector $(\tilde{m}_0, \dots, \tilde{m}_n)$ remains in the open interior of the moment cone on $[a, b]$, so there exists a nonnegative measure $\nu_\varepsilon$ supported on $[a, b]$ matching $(\tilde{m}_0, \dots, \tilde{m}_n)$. Setting $\tilde{\mu}_\varepsilon := \nu_\varepsilon + \varepsilon m_0 \delta_{\omega_*}$ produces a nonnegative measure on $(0, \infty)$ matching all $n+1$ moments $(m_0, \dots, m_n)$ identically, while its inverse moment satisfies
+\[
+  m_{-1}(\tilde{\mu}_\varepsilon) \;=\; \int_a^b \omega^{-1}\,d\nu_\varepsilon(\omega) \;+\; \frac{\varepsilon m_0}{\omega_*} \;\ge\; \frac{m_0}{\varepsilon} \;\longrightarrow\; +\infty \qquad (\varepsilon \to 0^+).
+\]
+Hence no finite set of ground-state commutator moments can upper-bound $\chi(k)$ without an explicit momentum-resolved gap input $\omega_{\min}(k) > 0$.
+\end{proof}
+
+Three additional exact identities explain why direct upper bounds on the gradient sum rule $S_{\mathrm{grad}} = 3(Z_0 - Z_{e_1}, Z_0 - Z_{e_1})_{\mathrm{Duh}} \le C < 1$ also stall (even though a $2.9\%$ reduction to $C = 0.971$ would raise $h_{\max}^{3\mathrm{D}}$ to $5.159$):
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Hubbard--Stratonovich scaling:} In the Gaussian auxiliary-field representation $2\varepsilon(k)\chi(k) = 1 - (2\beta\varepsilon(k))^{-1}\mathbb{E}_P[|\hat{Y}(k)|^2]$, characteristic-function lower bounds on $\mathbb{E}_P[|\hat{Y}(k)|^2]$ vanish as $O(1/(\beta N))$ in the thermodynamic limit.
+  \item \emph{Lebowitz fourth-cumulant sign:} Lebowitz's inequality ($u_4 \le 0$~\cite{Lebowitz1974}) yields a \emph{lower} bound on $\chi(k)$, not an upper bound.
+  \item \emph{Kubo--Mori--Bogoliubov remainder:} Expanding the susceptibility via the Kubo--Mori--Bogoliubov commutator identity leaves a nonnegative remainder $(\tilde{R}_k, \tilde{R}_k)_{\mathrm{KMB}} \ge 0$, which again bounds $\chi(k)$ from below rather than above.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 6: SIGNED-DLS + HEISENBERG-Yk AND FEJER SHARPNESS
+% ============================================================================
+\section{Neyman--Pearson Signed-DLS \texorpdfstring{$+$}{+} Heisenberg--\texorpdfstring{$Y_k$}{Yk} Inequality and Fej\'er Sharpness}
+\label{sec:signed_dls}
+
+\subsection{Exact \texorpdfstring{$Y_k$}{Yk}-Channel Moments and the Signed-DLS Master Inequality}
+\label{subsec:signed_dls_thm}
+
+Flipping the sign of the Fourier weight function on the high-momentum region of the Brillouin zone bypasses both Proposition~\ref{prop:nogo_gd} and Theorem~\ref{thm:nogo_moment}. Rather than trying to sharpen the upper bound on $S_L(k)$ where Gaussian domination is loose ($\varepsilon(k) > 1/\lambda$), we multiply $S_L(k)$ by a negative weight $w_\lambda(k) = 1 - \lambda\varepsilon(k) < 0$ and insert a \emph{lower} bound on $S_L(k)$. Lower bounds on $S_L(k)$ are immune to the inverse-moment blow-up of Theorem~\ref{thm:nogo_moment} and follow directly from Heisenberg--Robertson uncertainty applied to the conjugate operator $Y_k = (2ih)^{-1}[H, Z_k]$.
+
+\begin{theorem}[Neyman--Pearson Signed-DLS $+$ Heisenberg--$Y_k$ Inequality]
+\label{thm:signed_dls}
+On any finite even torus $\TT_L^d$ in the ground state of $H_{\TT_L^d}(h)$, let $x = \langle X_0\rangle$, $c_1 = \langle Z_0 Z_{e_1}\rangle$, and $g_{XX} = \langle X_0 X_{e_1}\rangle$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Exact $Y_k$-channel moments and high-$k$ structure-factor lower bound:} Since $Y_k = \frac{1}{2ih}[H_{\TT_L^d}(h), Z_k]$, its spectral measure satisfies
+  \begin{equation}
+    m_{-1}^{(Y)}(k) \;=\; \frac{x}{2h}, \qquad
+    m_1^{(Y)}(k) \;=\; 2hx + 4dc_1 - 4\bigl(d - \varepsilon(k)\bigr) g_{XX} \;\ge\; 0,
+    \label{eq:yk_moments}
+  \end{equation}
+  with $x^2 \le g_{XX} \le \min\bigl(1,\; \frac{hx}{2d} + c_1\bigr)$ (by GKS~II and $m_1^{(Y)}(0) \ge 0$). Combining Cauchy--Schwarz $m_0^{(Y)}(k) \le \sqrt{m_{-1}^{(Y)}(k)\,m_1^{(Y)}(k)}$ with Heisenberg--Robertson uncertainty $m_0^{(Z)}(k)\,m_0^{(Y)}(k) \ge \frac{1}{4}|\langle [Z_k, Y_{-k}] \rangle|^2 = x^2$ yields, for every $k \in \TT_L^{*d}$,
+  \begin{equation}
+    S_L(k) \;=\; m_0^{(Z)}(k) \;\ge\; m_0^{\mathrm{LB}}(k) \;:=\; \frac{x^{3/2}}{\sqrt{\,x + \dfrac{2}{h}\bigl(d\,c_1 - (d - \varepsilon(k))\,g_{XX}\bigr)\,}}.
+    \label{eq:heis_yk_lb}
+  \end{equation}
+  \item \emph{Signed-weight sum rule:} For every $\lambda \ge 0$, setting $w_\lambda(k) := 1 - \lambda\varepsilon(k)$ ($w_\lambda(0) = 1$) in~\eqref{eq:filtered_sum_rule}, upper-bounding $S_L(k) \le S_{\mathrm{FB}}(k)$ on $\{\varepsilon(k) \le 1/\lambda\}$, lower-bounding $S_L(k) \ge m_0^{\mathrm{LB}}(k)$ on $\{\varepsilon(k) > 1/\lambda\}$, and passing to $L \to \infty$ gives
+  \begin{equation}
+  \begin{aligned}
+    m_{\mathrm{LRO}}^2(h) \;\ge\; 1 - \lambda d(1 - c_1)
+    &- \int_{\varepsilon(k)\le 1/\lambda} \bigl(1 - \lambda\varepsilon(k)\bigr)\sqrt{\frac{hx}{2\varepsilon(k)}}\,\frac{d^d k}{(2\pi)^d} \\
+    &+ \int_{\varepsilon(k)>1/\lambda} \bigl(\lambda\varepsilon(k) - 1\bigr)\, m_0^{\mathrm{LB}}(k)\,\frac{d^d k}{(2\pi)^d}.
+  \end{aligned}
+    \label{eq:signed_dls_master}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $[H_{\TT_L^d}(h), Z_x] = -h[X_x, Z_x] = 2ih Y_x$, Fourier transformation gives $Y_k = \frac{1}{2ih}[H_{\TT_L^d}(h), Z_k]$. Denoting the ground-state spectral measure of $Z_k$ on $(0, \infty)$ by $d\mu_k(\omega)$ and that of $Y_k$ by $d\nu_k(\omega)$, every matrix element satisfies $|\mel{n}{Y_k}{0}|^2 = \bigl(\frac{E_n - E_0}{2h}\bigr)^2 |\mel{n}{Z_k}{0}|^2$, hence $d\nu_k(\omega) = (\frac{\omega}{2h})^2 d\mu_k(\omega)$. Integrating $\omega^{-1}$ against $d\nu_k(\omega)$ yields
+\[
+  m_{-1}^{(Y)}(k) \;=\; \frac{1}{4h^2} m_1^{(Z)}(k) \;=\; \frac{1}{4h^2}\cdot \frac{1}{2}\langle [Z_k, [H_{\TT_L^d}(h), Z_{-k}]] \rangle \;=\; \frac{1}{8h^2}\cdot 4hx \;=\; \frac{x}{2h}.
+\]
+To compute $m_1^{(Y)}(k) = \frac{1}{2}\langle [Y_k, [H_{\TT_L^d}(h), Y_{-k}]] \rangle$, evaluate the local double commutators:
+\begin{align*}
+  [Y_x, [-h X_x, Y_x]] &\;=\; 4h X_x, \\
+  [Y_x, [-Z_x Z_y, Y_x]] &\;=\; 4 Z_x Z_y, \qquad
+  [Y_x, [-Z_x Z_y, Y_y]] \;=\; -4 X_x X_y.
+\end{align*}
+Summing over sites and nearest-neighbor bonds with Fourier phases $e^{ik\cdot(y-x)}$ and using hypercubic symmetry gives
+\[
+  m_1^{(Y)}(k) \;=\; 2hx + 4\sum_{\mu=1}^d \langle Z_0 Z_{e_\mu}\rangle - 4\sum_{\mu=1}^d \cos(k_\mu)\langle X_0 X_{e_\mu}\rangle \;=\; 2hx + 4dc_1 - 4\bigl(d - \varepsilon(k)\bigr) g_{XX}.
+\]
+Because $H_{\TT_L^d}(h) - E_0 I \succeq 0$, $m_1^{(Y)}(k) \ge 0$ for all $k$; evaluating at $k = 0$ ($\varepsilon(0) = 0$) gives $g_{XX} \le \frac{hx}{2d} + c_1$, while $\norm{X_0 X_{e_1}}_{\mathrm{op}} = 1$ gives $g_{XX} \le 1$, and GKS~II in the $X$-basis (or Cauchy--Schwarz on classical Trotter spins) gives $g_{XX} \ge x^2$.
+
+By Cauchy--Schwarz on $d\nu_k(\omega)$,
+\[
+  m_0^{(Y)}(k)^2 \;\le\; m_{-1}^{(Y)}(k)\, m_1^{(Y)}(k) \;=\; x^2 + \frac{2x}{h}\bigl(dc_1 - (d - \varepsilon(k)) g_{XX}\bigr).
+\]
+On the other hand, $[Z_k, Y_{-k}] = \frac{1}{N}\sum_{x\in\TT_L^d} [Z_x, Y_x] = -\frac{2i}{N}\sum_{x\in\TT_L^d} X_x$, so $\frac{1}{2}|\langle [Z_k, Y_{-k}] \rangle| = x$. Applying the Heisenberg--Robertson uncertainty inequality $m_0^{(Z)}(k)\,m_0^{(Y)}(k) \ge \frac{1}{4}|\langle [Z_k, Y_{-k}] \rangle|^2 = x^2$ and dividing by the upper bound on $m_0^{(Y)}(k)$ yields~\eqref{eq:heis_yk_lb}. Note that on the high-momentum half $\varepsilon(k) \ge d$, the coefficient $-(d - \varepsilon(k)) = \varepsilon(k) - d \ge 0$, so substituting the trivial bound $g_{XX} \le 1$ inside the denominator of~\eqref{eq:heis_yk_lb} remains strictly conservative (no two-site $X$-correlator bound is required).
+
+Finally, for $w_\lambda(k) = 1 - \lambda\varepsilon(k) = (1 - \lambda d) + \lambda d\,\phi_{e_1}(k)$, the real-space term in~\eqref{eq:filtered_sum_rule} equals $(1 - \lambda d) + \lambda d c_1 = 1 - \lambda d(1 - c_1)$. Inserting $S_L(k) \le S_{\mathrm{FB}}(k)$ where $w_\lambda(k) \ge 0$ and $S_L(k) \ge m_0^{\mathrm{LB}}(k)$ where $w_\lambda(k) < 0$, and passing to the thermodynamic limit via monotone Riemann-sum convergence, proves~\eqref{eq:signed_dls_master}.
+\end{proof}
+
+\subsection{Proved Inequality versus Open Bulk Gap, High-\texorpdfstring{$k$}{k} Sensitivity, and Conditional QMC Benchmark}
+\label{subsec:signed_dls_bench}
+
+\begin{remark}[Strict Separation Between Proved Inequality and Conditional QMC Inputs]
+\label{rem:signed_dls_gap}
+Theorem~\ref{thm:signed_dls} is a proved inequality, tested with zero violations against exact diagonalizations on $(4,4)$, $(2,2,2)$, and $(2,2,4)$ periodic tori, where~\eqref{eq:heis_yk_lb} attains $98.8\%$--$99.85\%$ tightness on the high-momentum half $\varepsilon(k) \ge 3$. However, every entry in Table~\ref{tab:signed_dls_cond} and the right panel of Figure~\ref{fig:signed_dls_plot} evaluates~\eqref{eq:signed_dls_master} (and its multi-shell generalizations) at continuous-time QMC bulk point estimates $(x_{\mathrm{QMC}}, c_{1,\mathrm{QMC}})$ and therefore constitutes conditional numerical evidence rather than an unconditional proof of long-range order.
+
+Two quantitative obstacles currently separate Theorem~\ref{thm:signed_dls} from an unconditional proof beyond $h = 5.0208$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item Both $x$ and $c_1$ enter~\eqref{eq:signed_dls_master} two-sidedly: $x$ requires an upper bound inside $S_{\mathrm{FB}}(k)$ and a lower bound inside $m_0^{\mathrm{LB}}(k)$; $c_1$ requires a lower bound in $1 - \lambda d(1 - c_1)$ and an upper bound inside the denominator of $m_0^{\mathrm{LB}}(k)$.
+  \item Open-boundary cluster correlators in $3\mathrm{D}$ sit below the $1$-shell break-even threshold $c_{1,\mathrm{crit}} = J_3/I_3 \approx 0.12608$ (where $J_3 := \int_{[-\pi,\pi]^3} \frac{\cos k_1}{\sqrt{\varepsilon(k)}}\frac{d^3k}{(2\pi)^3} \approx 0.08119049$): open-boundary clusters give $c_1^{\mathrm{OBC}} = 0.1165$ ($C_{19}$), $0.1180$ ($C_{23}$), $0.1200$ ($C_{27}$), and even a $4\times 4\times 4$ open box in QMC yields $0.1229 < 0.1261$ due to $3\mathrm{D}$ surface suppression at $h > h_c^{2\mathrm{D}}$. Closing this gap requires bulk (periodic-torus) correlator bounds derived from energy bounds or stoquastic Hellmann--Feynman secants (Open Problem~1 in Section~\ref{sec:open_problems}).
+\end{enumerate}
+\end{remark}
+
+Table~\ref{tab:highk_sens} quantifies why flipping the sign on $\varepsilon(k) > 3$ has such strong leverage: high-momentum modes $\varepsilon(k) > 3$ account for $39.2\%$ of $I_3$, so even a $5\%$ effective reduction on $\varepsilon(k) > 3$ lifts the single-site ceiling at $x = 0.955$ from $\approx 5.05$ to $5.152$. Table~\ref{tab:signed_dls_cond} and Figure~\ref{fig:signed_dls_plot} show that at QMC bulk inputs, Signed-DLS $+$ Heisenberg--$Y_k$, $2^d$ block-spin filtering, and $7$-shell spectral linear programming all stay strictly positive at $3\mathrm{D}$ $h = 5.140$ and $2\mathrm{D}$ $h = 3.020$, well past the respective single-site DLS ceilings ($\approx 5.05$ and $\approx 2.88$).
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Sensitivity of the $3\mathrm{D}$ DLS ceiling $h_{\max}^{3\mathrm{D}}$ (at $x = 0.955$) to hypothetical high-$k$ susceptibility tightening $\chi(k) \le \eta/(2\varepsilon(k))$ on $\varepsilon(k) > \varepsilon_0$.}
+\label{tab:highk_sens}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{7.5pt}
+\begin{tabular}{@{}L{4.2cm}C{1.55cm}C{1.55cm}C{1.55cm}C{1.55cm}@{}}
+\toprule
+High-$k$ Cutoff $\varepsilon_0$ & $\eta = 0.95$ & $\eta = 0.90$ & $\eta = 0.85$ & $\eta = 0.80$ \\
+\midrule
+$\varepsilon_0 = 1.0$ ($87.1\%$ of $I_3$) & $5.281$ & $5.534$ & $5.814$ & $6.126$ \\
+$\varepsilon_0 = 2.0$ ($67.6\%$ of $I_3$) & $5.228$ & $5.420$ & $5.628$ & $5.856$ \\
+$\varepsilon_0 = 3.0$ ($39.2\%$ of $I_3$) & $5.152$ & $5.260$ & $5.374$ & $5.496$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Conditional numerical benchmark (evaluated at continuous-time Richardson QMC bulk point estimates $(x, c_1)$, \emph{not} unconditional proofs) showing how Signed-DLS $+$ Heisenberg--$Y_k$ (Theorem~\ref{thm:signed_dls}), $2^d$ Block-Spin Filtering, and Multi-Shell Spectral LP Duality cross both the $2\mathrm{D}$ ($\approx 2.88$) and $3\mathrm{D}$ ($\approx 5.05$) single-site DLS ceilings once rigorous bulk inputs are supplied.}
+\label{tab:signed_dls_cond}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}L{2.05cm}C{1.05cm}C{1.05cm}C{1.15cm}C{1.80cm}C{1.55cm}C{1.55cm}C{1.55cm}C{1.60cm}@{}}
+\toprule
+\textbf{Lattice \& $h$} & $x_{\mathrm{QMC}}$ & $c_{1,\mathrm{QMC}}$ & $m^2_{\mathrm{QMC}}$ & \textbf{Std.\ DLS} & \textbf{1-sh $+$ Heis.} & \textbf{$2^d$ Blk-Spin} & \textbf{LP ($S\ge 0$)} & \textbf{LP $+$ Heis.} \\
+\midrule
+$3\mathrm{D}$ $h=5.050$ & $0.9211$ & $0.1852$ & $0.0976$ & $+0.01802$ & $+0.05485$ & $+0.06174$ & $+0.07136$ & $+0.07619$ \\
+$3\mathrm{D}$ $h=5.100$ & $0.9439$ & $0.1499$ & $0.0456$ & $+0.00104$ & $+0.01928$ & $+0.02298$ & $+0.02701$ & $+0.02890$ \\
+\rowcolor{IvoryTint}
+\textbf{$3\mathrm{D}$ $h=5.140$} & $0.9540$ & $0.1353$ & $0.0282$ & $-0.00822$ ($<0$) & $+0.00459$ & $+0.00755$ & $+0.01002$ & $+0.01117$ \\
+$2\mathrm{D}$ $h=2.950$ & $0.8445$ & $0.3312$ & $0.2052$ & $-0.01047$ ($<0$) & $+0.06168$ & $+0.06082$ & $+0.09632$ & $+0.10746$ \\
+\rowcolor{IvoryTint}
+\textbf{$2\mathrm{D}$ $h=3.020$} & $0.8778$ & $0.2811$ & $0.1203$ & $-0.04237$ ($<0$) & $+0.00582$ & $+0.00685$ & $+0.02887$ & $+0.03448$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[c]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=7.8cm,
+    height=3.80cm,
+    xmin=0, xmax=6,
+    ymin=-1.32, ymax=1.42,
+    xlabel={Dispersion $\varepsilon(k) = \sum_{\mu=1}^3(1-\cos k_\mu)$},
+    ylabel={Signed weight $w_\lambda(k) = 1 - \lambda\varepsilon(k)$},
+    xtick={0,1,2,3,4,5,6},
+    grid=major,
+    grid style={SlateRule!65!white, dotted},
+    axis line style={NavyDark, line width=0.6pt},
+    tick label style={font=\scriptsize, color=SlateText},
+    xlabel style={font=\scriptsize\bfseries, color=NavyDark},
+    ylabel style={font=\scriptsize\bfseries, color=NavyDark}
+  ]
+    \fill[NavyTint, opacity=0.80] (axis cs:0, 0) -- (axis cs:3, 0) -- (axis cs:0, 1) -- cycle;
+    \fill[TealTint, opacity=0.85] (axis cs:3, 0) -- (axis cs:6, 0) -- (axis cs:6, -1) -- cycle;
+    \draw[SlateText, line width=0.6pt] (axis cs:0, 0) -- (axis cs:6, 0);
+    \draw[NavyDark, line width=1.6pt] (axis cs:0, 1) -- (axis cs:3, 0);
+    \draw[TealDark, line width=1.6pt] (axis cs:3, 0) -- (axis cs:6, -1);
+    \draw[GoldAccent, dashed, line width=0.9pt] (axis cs:3, -1.24) -- (axis cs:3, 1.32);
+
+    \node[font=\tiny\sffamily\bfseries, color=NavyDark, fill=white, draw=NavyMid, rounded corners=1.2pt, inner sep=2pt, align=center] (lblpos) at (axis cs:1.50, -0.68) {$w_\lambda > 0$ ($\varepsilon \le 3$)\\Use $S(k) \le S_{\mathrm{FB}}(k)$};
+    \draw[-{Stealth[length=3.5pt]}, thin, NavyDark] (lblpos.north) -- (axis cs:1.25, 0.25);
+
+    \node[font=\tiny\sffamily\bfseries, color=TealDark, fill=white, draw=TealDark, rounded corners=1.2pt, inner sep=2pt, align=center] (lblneg) at (axis cs:4.50, 0.56) {$w_\lambda < 0$ ($99.85\%$ tight)\\Use $S(k) \ge m_0^{\mathrm{LB}}(k)$};
+    \draw[-{Stealth[length=3.5pt]}, thin, TealDark] (lblneg.south) -- (axis cs:4.75, -0.24);
+
+    \node[font=\tiny\sffamily\bfseries, color=GoldAccent, fill=white, inner sep=1.5pt, anchor=south] at (axis cs:2.15, 0.96) {$\varepsilon = 1/\lambda = 3$};
+  \end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=8.0cm,
+    height=3.80cm,
+    xmin=5.04, xmax=5.165,
+    ymin=-0.016, ymax=0.084,
+    xlabel={$3\mathrm{D}$ transverse field $h$ (conditional QMC inputs)},
+    ylabel={Lower bound on $m_{\mathrm{LRO}}^2(h)$},
+    xtick={5.05, 5.08, 5.10, 5.12, 5.14, 5.16},
+    grid=major,
+    grid style={SlateRule!65!white, dotted},
+    axis line style={NavyDark, line width=0.6pt},
+    tick label style={font=\scriptsize, color=SlateText},
+    xlabel style={font=\scriptsize\bfseries, color=NavyDark},
+    ylabel style={font=\scriptsize\bfseries, color=NavyDark},
+    legend pos=north east,
+    legend style={font=\tiny\sffamily, fill=white, draw=SlateRule, inner sep=2pt}
+  ]
+    \draw[SlateText, line width=0.75pt] (axis cs:5.04, 0) -- (axis cs:5.165, 0);
+    \draw[CrimsonDark, dashed, line width=0.95pt] (axis cs:5.158, -0.016) -- (axis cs:5.158, 0.084);
+
+    \addplot[color=CrimsonDark, dashed, line width=1.2pt, mark=triangle*, mark size=2pt] coordinates {
+      (5.05, 0.01802) (5.10, 0.00104) (5.14, -0.00822)
+    };
+    \addlegendentry{Std.\ DLS (negative $> 5.10$)}
+
+    \addplot[color=GoldAccent, line width=1.4pt, mark=square*, mark size=2pt] coordinates {
+      (5.05, 0.05485) (5.10, 0.01928) (5.14, 0.00459)
+    };
+    \addlegendentry{Signed-DLS $+$ Heis.--$Y_k$}
+
+    \addplot[color=NavyMid, line width=1.4pt, mark=*, mark size=2pt] coordinates {
+      (5.05, 0.06174) (5.10, 0.02298) (5.14, 0.00755)
+    };
+    \addlegendentry{$2{\times}2{\times}2$ Block-Spin}
+
+    \addplot[color=TealDark, line width=1.6pt, mark=diamond*, mark size=2.3pt] coordinates {
+      (5.05, 0.07619) (5.10, 0.02890) (5.14, 0.01117)
+    };
+    \addlegendentry{$7$-shell LP $+$ Heis.--$Y_k$}
+  \end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\emph{Left:} Signed-DLS weight $w_\lambda(k) = 1 - \lambda\varepsilon(k)$ at $\lambda = 1/3$ splitting the $3\mathrm{D}$ Brillouin zone: Gaussian domination $S_{\mathrm{FB}}$ acts on low momentum ($\varepsilon \le 3$), while the $99.85\%$-tight Heisenberg--$Y_k$ lower bound $m_0^{\mathrm{LB}}(k)$ acts on the negative-weight high-momentum half ($\varepsilon > 3$). \emph{Right:} Conditional numerical demonstration (evaluated at QMC bulk point estimates, Table~\ref{tab:signed_dls_cond}) showing Signed-DLS $+$ Heisenberg--$Y_k$, $2^3$ block-spin filtering, and multi-shell spectral LP remaining positive at $h = 5.14$ where standard DLS turns negative.}
+\label{fig:signed_dls_plot}
+\end{figure}
+
+\subsection{Fej\'er-Weighted Asymptotic Sharpness}
+\label{subsec:fejer_sharp}
+
+While single-site reflection positivity suffers a finite gap below $h_c^{d\mathrm{D}}$, nonnegative multi-shell filters built from $L^d$-box averages recover the exact critical point asymptotically as the block scale $L$ grows, even without sharpening $x_{\mathrm{ub}} \le 1$.
+
+\begin{proposition}[Fej\'er-Weighted Asymptotic Sharpness]
+\label{prop:fejer_sharp}
+For any integer $L \ge 1$, define the normalized $L^d$-box Fej\'er kernel
+\begin{equation}
+  w_L(k) \;:=\; \prod_{\mu=1}^d \frac{\sin^2(L k_\mu / 2)}{L^2 \sin^2(k_\mu / 2)} \;\ge\; 0, \qquad w_L(0) = 1.
+  \label{eq:fejer_kernel}
+\end{equation}
+Then the filtered infrared integral
+\[
+  \cF_d(L) \;:=\; \int_{[-\pi,\pi]^d} w_L(k)\,\varepsilon(k)^{-1/2}\,\frac{d^d k}{(2\pi)^d}
+\]
+obeys $\cF_d(L) = O(L^{-(d-1)})$ as $L \to \infty$ (with $\cF_3(L) \sim 0.404 / L^2$: $\cF_3(1) = 0.644$, $\cF_3(2) = 0.126$, $\cF_3(3) = 0.051$, $\cF_3(4) = 0.0276$, $\cF_3(8) = 0.0065$, $\cF_3(20) = 0.0010$). In the external ferromagnetic TFIM, by GKS~II the real-space autocorrelation satisfies $\frac{1}{L^{2d}}\sum_{x,y \in [0,L-1]^d} \langle Z_x Z_y \rangle_{\TT_\infty^d} \ge \frac{1}{L^{2d}}\langle M_{\Lambda_L}^2 \rangle_{\Lambda_L,\mathrm{free}} \to m_*(h)^2 > 0$ for every $h < h_c^{d\mathrm{D}}$. Consequently, the Fej\'er-filtered threshold $h_c^{\mathrm{Fej\acute{e}r}}(L)$ converges to $h_c^{d\mathrm{D}}$ as $L \to \infty$ even with the trivial bound $x_{\mathrm{ub}} = 1$.
+\end{proposition}
+
+\begin{proof}
+Because $w_L(k) = L^{-2d} \bigl|\sum_{x \in [0,L-1]^d} e^{ik\cdot x}\bigr|^2$, its inverse Fourier transform is the nonnegative normalized triangular autocorrelation of the box $[0, L-1]^d$. Substituting $f(k) = w_L(k) \ge 0$ into~\eqref{eq:filtered_sum_rule} and bounding $S_L(k) \le S_{\mathrm{FB}}(k)$ gives
+\[
+  m_{\mathrm{LRO}}^2(h) \;\ge\; \frac{1}{L^{2d}}\sum_{x,y\in[0,L-1]^d} \langle Z_x Z_y \rangle_{\TT_\infty^d} \;-\; \sqrt{\frac{h x}{2}}\,\cF_d(L) \;\ge\; \frac{1}{L^{2d}}\langle M_{\Lambda_L}^2 \rangle_{\Lambda_L,\mathrm{free}} \;-\; \sqrt{\frac{h}{2}}\,\cF_d(L).
+\]
+To bound $\cF_d(L)$, note that $\varepsilon(k) = 2\sum_{\mu=1}^d \sin^2(k_\mu/2) \ge \frac{2}{\pi^2}|k|^2$ on $[-\pi, \pi]^d$, and rescaling $k = q/L$ yields
+\[
+  \cF_d(L) \;=\; L^{-(d-1)} \int_{[-\pi L, \pi L]^d} \left[\prod_{\mu=1}^d \frac{\sin^2(q_\mu/2)}{L^2 \sin^2(q_\mu/(2L))}\right] \frac{1}{L\sqrt{\varepsilon(q/L)}}\,\frac{d^d q}{(2\pi)^d}.
+\]
+On $[-\pi L, \pi L]^d$, one has $L \sin(q_\mu/(2L)) \ge |q_\mu|/\pi$, so the integrand is dominated uniformly in $L$ by $C_d |q|^{-1}\prod_{\mu=1}^d \min(1, q_\mu^{-2}) \in L^1(\RR^d)$ for every $d \ge 2$. Hence $\cF_d(L) = O(L^{-(d-1)}) \to 0$. For any $h < h_c^{d\mathrm{D}}$, $m_*(h)^2 > 0$ while $\sqrt{h/2}\,\cF_d(L) \to 0$, so the lower bound becomes strictly positive for all sufficiently large $L$.
+\end{proof}
+
+% ============================================================================
+% SECTION 7: MINIMAL-SUPPORT HITTING-SET DUALITY & WEIGHT-4 SYNTHESIS
+% ============================================================================
+\section{Minimal-Support Hitting-Set Duality (\texorpdfstring{$193 \to 18$}{193 -> 18}) and Weight-\texorpdfstring{$4$}{4} Shift Synthesis}
+\label{sec:k18_weight4}
+
+Cluster-dual operator lower bounds of the form $H(c) = H_0 + \sum_{i\in U} c_i S_i \succeq \lambda I$---both in Anderson cluster decompositions~\cite{Anderson1951} and in commutator-shifted relaxations like Theorem~\ref{thm:b12_main}---rapidly accumulate hundreds of candidate symmetry-zero shift operators. A basic structural question is how sparse the active operator support can be while preserving a target lower bound $\lambda$, and how non-diagonal higher-weight shifts reshape the ground-state symmetry structure across the phase transition.
+
+We investigate both questions on the $11$-site centered cubic cluster
+\begin{equation}
+  C_{11} \;:=\; \{0, 1\}^3 \cup \bigl\{(-1,0,0),\,(0,-1,0),\,(0,0,-1)\bigr\} \;\subset\; \ZZ^3,
+  \label{eq:c11_def}
+\end{equation}
+which has $11$ sites, $15$ internal nearest-neighbor bonds, spatial automorphism group $S_3$ (permuting the three coordinate axes), and stoichiometrically normalized cluster Hamiltonian $H_{C_{11}}(h) = -\frac{11}{5}\sum_{\{i,j\}\in E(C_{11})} Z_i Z_j - h\sum_{i\in C_{11}} X_i$ satisfying $\omega(H_{C_{11}}(h)) = 11\,e(\omega; h)$ in every $(\ZZ^3\rtimes O_h)$-invariant state. Under $S_3 \times \ZZ_2^{\mathrm{flip}}$, the $2^{11} = 2{,}048$-dimensional cluster space splits into six exact rational blocks: in each $\ZZ_2$ parity sector ($1{,}024$ states), the trivial irrep has dimension $240$, the sign irrep has dimension $112$, and the two-dimensional standard irrep has dimension $336$ ($240 + 112 + 2\cdot 336 = 1{,}024$). Enumerating all real $\ZZ_2$-even $(\ZZ^3\rtimes O_h)$-congruent Pauli difference shifts $O^+ - O^-$ of weight $\le 3$ supported inside $C_{11}$ yields a library $U$ of $|U| = 193$ shifts.
+
+\subsection{Choice-Free Hitting-Set Necessity and the \texorpdfstring{$K_{18}$}{K18} Certificate}
+\label{subsec:k18_hitting}
+
+\begin{theorem}[Choice-Free Hitting-Set Necessity and $K_{18}$ Support Compression]
+\label{thm:k18_hitting}
+Let $U$ be a finite library of real symmetric zero-expectation shifts $\{S_i\}_{i\in U}$ on $\QQ^D$ and let $\lambda \in \QQ$ be a target energy. Call a positive semidefinite rational density matrix $Z \in \QQ^{D\times D}$ ($Z \succeq 0$, $\tr Z = 1$) \emph{bad} if $\tr(H_0 Z) < \lambda$, and define its vanishing shift set $T(Z) := \{i \in U : \tr(S_i Z) = 0\}$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Choice-free hitting-set lower bound:} Whenever a subset $K \subseteq U$ admits rational multipliers $\{c_i\}_{i\in K} \subset \QQ$ satisfying $H_0 + \sum_{i\in K} c_i S_i \succeq \lambda I$, one necessarily has $K \not\subseteq T(Z)$ for every bad rational state $Z$. Equivalently, $K$ is a hitting set of the hypergraph $\{U \setminus T(Z) : Z \text{ bad}\}$, so
+  \begin{equation}
+    \bigl|K_{\min}(\lambda)\bigr| \;\ge\; \tau\bigl(\{U \setminus T(Z) : Z \in \QQ^{D\times D},\; Z \succeq 0,\; \tr Z = 1,\; \tr(H_0 Z) < \lambda\}\bigr).
+    \label{eq:hitting_set_duality}
+  \end{equation}
+  In particular, any finite family of exact rational bad-state witnesses yields a rigorous lower bound on $|K_{\min}(\lambda)|$ via finite rational linear-programming packing.
+  \item \emph{Exact $18$-shift certificate on $C_{11}$:} On the $11$-site centered cubic cluster $C_{11}$ at $h = 1$ with target $\lambda = -154176497/50000000 = -3.08352994$, full $2{,}048$-dimensional integer shifted-Cholesky verification (Lemma~\ref{lem:sdd_cholesky}) across all six $S_3\times\ZZ_2$ blocks (dimensions $240, 112, 336$ per parity sector) proves $|K_{\min}(\lambda)| \le 18$ ($193 \to 18$, a $90.7\%$ support reduction) on the explicit $18$-shift support $K_{18} = \{5, 7, 11, 12, 13, 14, 16, 18, 19, 23, 88, 108, 127, 128, 132, 134, 143, 147\}$ with strict full-$2048$ margin $3.03 \times 10^{-5}$. Dropping shift $127$ ($K_{17} = K_{18} \setminus \{127\}$) failed to verify from two independent re-optimization starts (best margin $-9.66 \times 10^{-6}$), consistent with infeasibility though not yet proved infeasible.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(a), let $H_0 + \sum_{i\in K} c_i S_i - \lambda I \succeq 0$ over $\QQ$ and let $Z \in \QQ^{D\times D}$ satisfy $Z \succeq 0$, $\tr Z = 1$, and $\tr(H_0 Z) < \lambda$. Any two symmetric positive semidefinite rational matrices $A, B \in \QQ^{D\times D}$ satisfy $\tr(AB) \ge 0$ purely algebraically over $\QQ$ (via rational congruence $A = \sum_r \alpha_r u_r u_r^\top$ with $\alpha_r > 0$, giving $\tr(AB) = \sum_r \alpha_r u_r^\top B u_r \ge 0$). Taking the trace product with $Z$ therefore yields
+\[
+  \sum_{i\in K} c_i \tr(S_i Z) \;=\; \tr\!\left(\Bigl(H_0 + \sum_{i\in K} c_i S_i - \lambda I\Bigr) Z\right) + \bigl(\lambda - \tr(H_0 Z)\bigr) \;\ge\; \lambda - \tr(H_0 Z) \;>\; 0.
+\]
+Hence at least one $i \in K$ obeys $\tr(S_i Z) \ne 0$, meaning $K \cap (U \setminus T(Z)) \ne \emptyset$. Minimizing $|K|$ over all feasible rational supports proves~\eqref{eq:hitting_set_duality} purely by finite linear algebra over $\QQ$, with zero compactness or minimax assumptions.
+
+For part~(b), restricting to the $18$-shift rational multiplier vector supported on $K_{18}$, exact integer shifted-Cholesky factorizations $Q^2 A_b = L_b L_b^\top + E_b$ across all six $S_3\times\ZZ_2$ blocks satisfy~\eqref{eq:int_sdd_margin} with strict minimum margin $3.03 \times 10^{-5}$. By Lemma~\ref{lem:sdd_cholesky}, $H_0 + \sum_{i\in K_{18}} c_i S_i \succeq \lambda I_{2048}$ over $\QQ$, proving $|K_{\min}(\lambda)| \le 18$.
+\end{proof}
+
+\begin{remark}[External Real-Convexity Converse and Barvinok--Pataki Rank Bound]
+\label{rem:k18_sion}
+Over the external compact convex complex spectraplex $\cD := \{Z \in \CC^{2048\times 2048} : Z \succeq 0,\, \tr Z = 1\}$, Sion's minimax theorem~\cite{Sion1958} yields the converse (tightness) identity
+\[
+  \sup_{c\in\RR^K} \lambda_{\min}\!\left(H_0 + \sum_{i\in K} c_i S_i\right)
+  \;=\; \sup_{c\in\RR^K} \inf_{Z\in\cD} \left(\tr(H_0 Z) + \sum_{i\in K} c_i \tr(S_i Z)\right)
+  \;=\; \inf_{\substack{Z\in\cD \\ \tr(S_i Z)=0\;\forall i\in K}} \tr(H_0 Z),
+\]
+so that~\eqref{eq:hitting_set_duality} becomes an equality over $\RR^K$ up to closure on the compact feasible set. Moreover, the Barvinok--Pataki rank bound~\cite{Barvinok1995,Pataki1998} for real semidefinite programs with $|K| + 1$ linear constraints ($\tr Z = 1$ and $\tr(S_i Z) = 0$ for $i \in K$) shows that an extreme optimal bad witness $Z \in \cD$ has rank $r$ obeying $\frac{r(r+1)}{2} \le |K| + 1$; for $|K| = 17$, $r(r+1)/2 \le 18$ forces $r \le 5$ pure states per witness. This external real-convexity converse motivates Open Problem~3 in Section~\ref{sec:open_problems}, whereas both the necessity principle~\eqref{eq:hitting_set_duality} and the certificate $|K_{\min}(\lambda)| \le 18$ in Theorem~\ref{thm:k18_hitting} are proved strictly over $\QQ$ without Sion's theorem.
+\end{remark}
+
+\begin{remark}[Fixed-$c$ Essentiality versus Re-Optimized Minimal Support]
+\label{rem:fixed_c_vs_k18}
+A second-order Feshbach--Schur drop-one predictor accurately predicts fixed-$c$ drop loss across all $193$ shifts on $C_{11}$ (exact classification of all $98$ shifts against the fixed-$c$ threshold). Fixed-$c$ essentiality, however, does not determine minimal support under re-optimization: $K_{18}$ omits most of those $98$ shifts and still verifies with a $4.6\times$ larger exact margin than the fixed-$c$ $K_{25}$ witness ($3.03 \times 10^{-5}$ versus $6.60 \times 10^{-6}$).
+\end{remark}
+
+\subsection{Active-Cone Feshbach--Schur Screening and Weight-\texorpdfstring{$4$}{4} Non-Diagonal Shift Synthesis}
+\label{subsec:weight4_synthesis}
+
+Extending the shift library on $C_{11}$ from weight $\le 3$ to all $582$ real $\ZZ_2$-even $(\ZZ^3\rtimes O_h)$-congruent weight-$4$ shifts makes blind simultaneous optimization costly and introduces non-stoquastic off-diagonal couplings. To screen candidate shifts rigorously even when the base operator $H(c^*)$ has a degenerate ground eigenspace of multiplicity $r \ge 1$, we establish the following non-asymptotic active-cone lift guarantee alongside Harary's sign-obstruction test.
+
+\begin{proposition}[Active-Cone Feshbach--Schur Bound and Harary Non-Stoquasticity]
+\label{prop:feshbach_cone}
+Consider a symmetric operator family $H(c) = H_0 + \sum_\alpha c_\alpha S_\alpha$ at base point $c^*$ with lowest eigenvalue $\lambda_0 = \lambda_{\min}(H(c^*))$, active eigenspace $\cE_0$ of multiplicity $r \ge 1$ (orthonormal basis $V_0$, spectral projections $P = V_0 V_0^\dagger$ and $Q = I - P$), complement spectral gap $\Delta > 0$, and reduced resolvent $R_0 = Q(H(c^*) - \lambda_0 I)^{-1} Q \succeq 0$.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item For any single-shift perturbation $t S_\alpha$, define the Clarke directional lift
+  \[
+    g_\alpha^{\mathrm{deg}} \;:=\; \max\bigl(\lambda_{\min}(V_0^\dagger S_\alpha V_0),\; -\lambda_{\max}(V_0^\dagger S_\alpha V_0),\; 0\bigr),
+  \]
+  the worst-case Feshbach curvature $K_{\alpha\alpha}^{\mathrm{deg}} := 2\lambda_{\max}(V_0^\dagger S_\alpha R_0 S_\alpha V_0)$, and the operator scale $M_\alpha := \norm{Q S_\alpha Q}_{\mathrm{op}} + g_\alpha^{\mathrm{deg}} > 0$. Setting $a_\alpha := \Delta g_\alpha^{\mathrm{deg}} / M_\alpha$ and $b_\alpha := \Delta^2 K_{\alpha\alpha}^{\mathrm{deg}} / (2 M_\alpha^2)$ yields the non-asymptotic lift guarantee
+  \begin{equation}
+    \max_{t \in \RR} \lambda_{\min}\bigl(H(c^*) + t S_\alpha\bigr) \;\ge\; \lambda_0 \;+\; \Bigl(\sqrt{a_\alpha + b_\alpha} - \sqrt{b_\alpha}\Bigr)^{\!2}.
+    \label{eq:feshbach_clarke}
+  \end{equation}
+  \item If $H_{\mathrm{eff}}$ contains a computational-basis $3$-cycle $(a, b, c)$ with $(H_{\mathrm{eff}})_{ab}(H_{\mathrm{eff}})_{bc}(H_{\mathrm{eff}})_{ca} > 0$, then this sign is invariant under every diagonal $\pm 1$ gauge $D H_{\mathrm{eff}} D$~\cite{Harary1953}, proving strict non-stoquasticity~\cite{BravyiDiVincenzoOliveiraTerhal2008} and forcing verification across all symmetry irreducible representations.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(1), if $g_\alpha^{\mathrm{deg}} = 0$ then~\eqref{eq:feshbach_clarke} is trivial ($\ge \lambda_0$). Otherwise, by reversing the sign of $S_\alpha$ if needed, assume without loss of generality that $\lambda_{\min}(V_0^\dagger S_\alpha V_0) = g_\alpha^{\mathrm{deg}} > 0$ and take $t > 0$. For any $\lambda < \lambda_0 + \Delta - \max(0, -\lambda_{\min}(t Q S_\alpha Q))$, the complement block $Q(H(c^*) - \lambda I + t S_\alpha)Q$ is strictly positive definite, so Schur complementation gives $H(c^*) + t S_\alpha \succeq \lambda I$ if and only if
+\[
+  \Phi(\lambda) \;:=\; (\lambda_0 - \lambda) I_r + t V_0^\dagger S_\alpha V_0 - t^2 V_0^\dagger S_\alpha Q\bigl[Q(H(c^*) - \lambda I + t S_\alpha)Q\bigr]^{-1} Q S_\alpha V_0 \;\succeq\; 0.
+\]
+For $0 \le t < \Delta / M_\alpha$, let $\lambda_{\mathrm{rhs}} := \lambda_0 + t g_\alpha^{\mathrm{deg}} - \frac{t^2 K_{\alpha\alpha}^{\mathrm{deg}}}{2(1 - t M_\alpha/\Delta)} \le \lambda_0 + t g_\alpha^{\mathrm{deg}}$. On $Q\cH$,
+\[
+  Q(H(c^*) - \lambda_{\mathrm{rhs}} I + t S_\alpha)Q \;\succeq\; Q(H(c^*) - \lambda_0 I)Q - t M_\alpha Q \;\succeq\; \left(1 - \frac{t M_\alpha}{\Delta}\right) Q(H(c^*) - \lambda_0 I)Q \;\succ\; 0,
+\]
+since $Q(H(c^*) - \lambda_0 I)Q \succeq \Delta Q$. By L\"owner inversion monotonicity,
+\[
+  t^2 V_0^\dagger S_\alpha Q\bigl[Q(H(c^*) - \lambda_{\mathrm{rhs}} I + t S_\alpha)Q\bigr]^{-1} Q S_\alpha V_0 \;\preceq\; \frac{t^2}{1 - t M_\alpha/\Delta}\, V_0^\dagger S_\alpha R_0 S_\alpha V_0 \;\preceq\; \frac{t^2 K_{\alpha\alpha}^{\mathrm{deg}}}{2(1 - t M_\alpha/\Delta)}\, I_r,
+\]
+so $\Phi(\lambda_{\mathrm{rhs}}) \succeq 0$ and therefore $\lambda_{\min}(H(c^*) + t S_\alpha) \ge \lambda_{\mathrm{rhs}}$. Substituting $u = t M_\alpha / \Delta \in [0, 1)$ gives $\lambda_{\mathrm{rhs}} - \lambda_0 = a_\alpha u - b_\alpha \frac{u^2}{1 - u} = (a_\alpha + b_\alpha) - \bigl[(a_\alpha + b_\alpha)(1 - u) + \frac{b_\alpha}{1 - u}\bigr] + 2 b_\alpha$. Applying AM--GM to the bracketed sum at $1 - u^* = \sqrt{b_\alpha / (a_\alpha + b_\alpha)} \in (0, 1]$ yields the maximum $(a_\alpha + 2b_\alpha) - 2\sqrt{b_\alpha(a_\alpha + b_\alpha)} = (\sqrt{a_\alpha + b_\alpha} - \sqrt{b_\alpha})^2$, proving~\eqref{eq:feshbach_clarke}. Part~(2) follows directly from~\eqref{eq:harary_3cycle}.
+\end{proof}
+
+Screening all $582$ weight-$4$ real $\ZZ_2$-even $(\ZZ^3\rtimes O_h)$-congruent shifts on $C_{11}$ via~\eqref{eq:feshbach_clarke} (zero violations across $15$ validation checks, $85.3\%$--$93.1\%$ tightness at $h = 5.15$) isolates a $24$-shift active core ($4.12\%$ of $582$) consisting entirely of non-diagonal Pauli operators ($XXXX$, $XXYY$, $XXZZ$, with zero diagonal $ZZZZ$ terms). Across $h \in \{5.00, 5.15, 6.00\}$, adding this $24$-shift core strictly improves upon the full $193$-shift weight-$\le 3$ bounds in exact integer shifted-Cholesky arithmetic across all six $S_3\times\ZZ_2$ irreps (Table~\ref{tab:weight4_nonstoq}), while exhibiting explicit integer Harary frustrated $3$-cycles. Moreover, tracking the non-diagonal share of total shift lift across the $3\mathrm{D}$ phase diagram reveals a sharp structural crossover from the ordered phase to the paramagnetic regime: $0.73\%$ at $h = 1.0$, rising to $81.89\%$ at $h = 5.0$, $83.63\%$ at $h = 5.15$, and $90.13\%$ at $h = 6.0$ (Figure~\ref{fig:k18_and_crossover}).
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Exact-rational weight-$4$ non-diagonal shift synthesis ($24/582$ screened via Proposition~\ref{prop:feshbach_cone}) on the $11$-site centered cubic cluster $C_{11}$ (all six $S_3\times\ZZ_2$ irreducible representations verified per field).}
+\label{tab:weight4_nonstoq}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}crrrll@{}}
+\toprule
+$h$ & \textbf{New $193{+}24$} & \textbf{Base $193$} & \textbf{Gain} & \textbf{Selected $24$ Wt-$4$ Types} & \textbf{Exact Int.\ Harary $3$-Cycle} \\
+\midrule
+$5.00$ & $-5.24275139$ & $-5.24309673$ & $+0.00034534$ & $12\,XXXX,\, 9\,XXYY,\, 3\,XXZZ$ & $[0,1,14]$: $(-2.26{\times}10^8,+1.82{\times}10^5,-5.89{\times}10^5)$ \\
+$5.15$ & $-5.37878909$ & $-5.37910455$ & $+0.00031546$ & $12\,XXXX,\, 9\,XXYY,\, 3\,XXZZ$ & $[0,1,14]$: $(-2.32{\times}10^8,+1.77{\times}10^5,-6.26{\times}10^5)$ \\
+$6.00$ & $-6.17346691$ & $-6.17372143$ & $+0.00025452$ & $14\,XXYY,\, 7\,XXXX,\, 3\,XXZZ$ & $[0,1,11]$: $(-2.72{\times}10^8,+4.24{\times}10^6,-1.51{\times}10^5)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[c]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=7.7cm,
+    height=3.85cm,
+    ybar,
+    bar width=16pt,
+    xmin=0.4, xmax=5.6,
+    ymin=0, ymax=228,
+    ylabel={Active shifts $|K|$ (full $2048$-dim SDD)},
+    xtick={1, 2, 3, 4, 5},
+    xticklabels={{Full $U$},{$K_{25}$},{$K_{24}$},{$K_{19}$},{$K_{18}$}},
+    x tick label style={font=\scriptsize, color=SlateText},
+    y tick label style={font=\scriptsize, color=SlateText},
+    ylabel style={font=\scriptsize\bfseries, color=NavyDark},
+    grid=major,
+    grid style={SlateRule!65!white, dotted},
+    axis line style={NavyDark, line width=0.6pt},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny\sffamily\bfseries, color=NavyDark, yshift=1pt}
+  ]
+    \addplot[fill=NavyMid!55!white, draw=NavyDark] coordinates {
+      (1, 193)
+      (2, 25)
+      (3, 24)
+      (4, 19)
+    };
+    \addplot[fill=TealDark, draw=NavyDark] coordinates {
+      (5, 18)
+    };
+    \node[font=\tiny\sffamily\bfseries, color=TealDark, fill=TealTint, draw=TealDark, rounded corners=1.5pt, inner sep=2.5pt, align=center] at (axis cs:3.6, 152) {$-90.7\%$ reduction\\Margin $3.03{\times}10^{-5}$};
+  \end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+    width=8.2cm,
+    height=3.85cm,
+    xmin=0.7, xmax=6.5,
+    ymin=0, ymax=118,
+    xlabel={$3\mathrm{D}$ transverse field $h$ ($11$-site cluster $C_{11}$)},
+    ylabel={Non-diagonal share of total shift lift (\%)},
+    xtick={1, 2, 3, 4, 5, 6},
+    grid=major,
+    grid style={SlateRule!65!white, dotted},
+    axis line style={NavyDark, line width=0.6pt},
+    tick label style={font=\scriptsize, color=SlateText},
+    xlabel style={font=\scriptsize\bfseries, color=NavyDark},
+    ylabel style={font=\scriptsize\bfseries, color=NavyDark}
+  ]
+    \draw[CrimsonDark, dashed, line width=0.95pt] (axis cs:5.158, 0) -- (axis cs:5.158, 118);
+    \node[font=\tiny\sffamily\bfseries, color=CrimsonDark, fill=white, inner sep=1.2pt, anchor=west, align=left] at (axis cs:5.22, 36) {QCP\\$h_c{\approx}5.158$};
+
+    \addplot[color=NavyDark, line width=1.8pt, mark=*, mark size=2.5pt] coordinates {
+      (1.0, 0.73) (5.0, 81.89) (5.15, 83.63) (6.0, 90.13)
+    };
+    \node[font=\tiny\sffamily\bfseries, color=NavyDark, fill=white, inner sep=1pt, anchor=west] at (axis cs:1.08, 22) {$0.73\%$ (FM)};
+    \node[font=\tiny\sffamily\bfseries, color=NavyDark, fill=white, inner sep=1pt, anchor=east] at (axis cs:4.72, 86) {$81.9\%$};
+    \node[font=\tiny\sffamily\bfseries, color=TealDark, fill=white, inner sep=1pt, anchor=south] at (axis cs:5.85, 96) {$90.1\%$ (PM)};
+  \end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\emph{Left:} Minimal-support shift compression on the $11$-site $3\mathrm{D}$ TFIM centered cubic cluster $C_{11}$ from $193$ shifts down to $K_{18}$ ($-90.7\%$, full $2{,}048$-dimensional exact integer SDD margin $3.03\times 10^{-5}$) governed by Theorem~\ref{thm:k18_hitting}. \emph{Right:} Phase crossover in the non-diagonal Pauli shift share across the $3\mathrm{D}$ TFIM phase diagram ($0.73\%$ at $h=1 \to 81.89\%$ at $h=5 \to 83.63\%$ at $h=5.15 \to 90.13\%$ at $h=6.0$), accompanied by explicit integer Harary frustrated $3$-cycles proving strict non-stoquasticity.}
+\label{fig:k18_and_crossover}
+\end{figure}
+
+% ============================================================================
+% SECTION 8: NON-STOQUASTIC PATH-SUM CERTIFICATION FLIPS
+% ============================================================================
+\section{Non-Stoquastic Path-Sum Certification Flips on Frustrated Spin Operators}
+\label{sec:nonstoq_flips}
+
+Beyond ferromagnetic Ising clusters, exact-rational resolvent bounds on globally non-stoquastic frustrated spin Hamiltonians~\cite{BravyiDiVincenzoOliveiraTerhal2008,MajumdarGhosh1969,AffleckKennedyLiebTasaki1987} cannot apply global entrywise-nonnegative Neumann expansions directly, because off-diagonal sign cancellations destroy termwise positivity. Instead, one isolates a sign-compatible subspace on which a local diagonal gauge renders the compressed operator stoquastic, and bounds off-diagonal resolvent bilinear forms via polarization.
+
+\subsection{Subspace-Stoquastic Neumann Lower Bounds and Polarization}
+\label{subsec:subspace_neumann}
+
+Let $H(\delta) = H_0 + \delta I_N$ ($\delta \in [a, b] \subset \QQ$) be a symmetric rational operator family and let $P \in \QQ^{N\times N}$ be an orthogonal projector such that $P H(\delta) P \succeq \gamma P$ uniformly for $\delta \in [a, b]$ with $\gamma > 0$. Define the projected resolvent $B(\delta) := (P H(\delta) P)^+$ on $\operatorname{ran}(P)$ and the quadratic resolvent form $F_\delta(y) := y^\top B(\delta) y$.
+
+\begin{lemma}[Choice-Free Subspace-Stoquastic Neumann Path-Sum Lower Bound]
+\label{lem:subspace_neumann}
+Let $V \in \QQ^{N\times r}$ satisfy $V^\top V = I_r$ and $P V = V$, and suppose that at the upper endpoint $\delta = b$, $V^\top H(b) V = L - C$, where $L \in \QQ^{r\times r}$ is strictly positive diagonal, $C \in \QQ^{r\times r}$ is symmetric with nonnegative entries ($C_{ij} \ge 0$), and $L - C \succ 0$ over $\QQ$ (equivalently $\rho(L^{-1} C) < 1$). Then for every vector $w \in \QQ^N$ with $z := V^\top w \ge 0$ entrywise, every $\delta \in [a, b]$, and every integer $m \ge 0$:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Subspace monotone path-sum lower bound:}
+  \begin{equation}
+    F_\delta(w) \;\ge\; F_b(w) \;\ge\; z^\top (V^\top H(b) V)^{-1} z \;\ge\; z^\top \sum_{j=0}^{2m+1} (L^{-1} C)^j L^{-1} z,
+    \label{eq:neumann_path_lb}
+  \end{equation}
+  where each truncated sum is strictly nondecreasing in $m$ and computable in exact rational matrix-vector arithmetic with zero matrix inversion.
+  \item \emph{Polarized bilinear upper bound:} For any $p, q \in \QQ^N$ with $w := p - q$ satisfying $V^\top w \ge 0$, any trial vector $d \in \operatorname{ran}(P)$, and any coercive upper quadratic form $Q(r)^2 := \gamma^{-1}\norm{P r}_2^2 \ge F_\delta(r)$,
+  \begin{equation}
+  \begin{aligned}
+    2 p^\top B(\delta) q
+    &\;=\; \frac{F_\delta(p+q) - F_\delta(p-q)}{2} \\
+    &\;\le\; \frac{1}{2}\Bigl(\max_{s\in\{a,b\}}\bigl[2(p+q)^\top d - d^\top H(s) d + Q(p+q - H(s) d)^2\bigr]
+      - z^\top \sum_{j=0}^{2m+1} (L^{-1} C)^j L^{-1} z\Bigr).
+  \end{aligned}
+    \label{eq:polarized_ub}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $P H(\delta) P \preceq P H(b) P$ on $\operatorname{ran}(P)$, L\"owner inversion monotonicity gives $B(\delta) \succeq B(b)$, hence $F_\delta(w) \ge F_b(w)$. Let $A_b := P H(b) P \succ 0$ on $\operatorname{ran}(P)$. By Schur complementation applied to the positive semidefinite block matrix
+\[
+  \begin{pmatrix} A_b & A_b V \\ V^\top A_b & V^\top A_b V \end{pmatrix} \;=\; \begin{pmatrix} I \\ V^\top \end{pmatrix} A_b \begin{pmatrix} I & V \end{pmatrix} \;\succeq\; 0,
+\]
+one has $A_b^{-1} \succeq V (V^\top A_b V)^{-1} V^\top = V (L - C)^{-1} V^\top$ over $\QQ$, giving $F_b(w) \ge z^\top (L - C)^{-1} z$. Next, for any $M := L^{-1/2} C L^{-1/2}$ with $I_r - M \succ 0$, the exact algebraic telescoping identity
+\[
+  (L - C)^{-1} - \sum_{j=0}^{2m+1} (L^{-1} C)^j L^{-1} \;=\; \bigl((L^{-1} C)^{m+1}\bigr) (L - C)^{-1} \bigl((C L^{-1})^{m+1}\bigr) \;\succeq\; 0
+\]
+holds over $\QQ$ without taking square roots, because $(L - C)^{-1} \succ 0$ and the right-hand side is a rational congruence $R^\top (L - C)^{-1} R \succeq 0$ with $R := (C L^{-1})^{m+1} = ((L^{-1} C)^{m+1})^\top$. Evaluating at $z = V^\top w$ yields~\eqref{eq:neumann_path_lb}, and since $L^{-1}, C, z \ge 0$ entrywise, every summand $z^\top (L^{-1} C)^j L^{-1} z$ is nonnegative.
+
+For part~(2), completing the square in $F_\delta(y) = y^\top B(\delta) y$ for $y = p + q$ and $d \in \operatorname{ran}(P)$ gives
+\[
+  F_\delta(y) \;=\; 2 y^\top d - d^\top H(\delta) d + (y - H(\delta) d)^\top B(\delta)(y - H(\delta) d)
+  \;\le\; 2 y^\top d - d^\top H(\delta) d + Q(y - H(\delta) d)^2.
+\]
+Since the right-hand side is convex in $\delta \in [a, b]$ (being a sum of an affine function of $\delta$ and $\gamma^{-1}\norm{P(y - H_0 d - \delta d)}_2^2$), its maximum on $[a, b]$ is attained at an endpoint $s \in \{a, b\}$. Combining this upper bound on $F_\delta(p+q)$ with the lower bound~\eqref{eq:neumann_path_lb} on $F_\delta(p-q)$ in the polarization identity $2 p^\top B(\delta) q = \frac{1}{2}(F_\delta(p+q) - F_\delta(p-q))$ proves~\eqref{eq:polarized_ub}.
+\end{proof}
+
+Notice that the proof of~\eqref{eq:neumann_path_lb} is strictly algebraic over $\QQ$ and uses the even-power congruence $((L^{-1} C)^{m+1})(L - C)^{-1}((C L^{-1})^{m+1}) \succeq 0$, which explains why odd upper truncation indices $2m+1$ guarantee exact rational dominance. We now apply Lemma~\ref{lem:subspace_neumann} to two globally non-stoquastic frustrated spin operators where multi-step walks ($m \ge 1$) flip certification verdicts from failure to verified passage.
+
+\subsection{Frustrated \texorpdfstring{$8\times 8$}{8x8} Two-Plaquette Spin Ladder and \texorpdfstring{$6$}{6}-Site \texorpdfstring{$J_1$--$J_2$}{J1-J2} XXZ Chain}
+\label{subsec:two_flips}
+
+\begin{proposition}[Non-Stoquastic $8\times 8$ Frustrated Spin-Ladder Certification Flip]
+\label{prop:frustrated_ladder_8x8}
+Consider the $8\times 8$ frustrated $2$-plaquette spin-ladder family $H(\delta) = H_0 + \delta I_8$ ($\delta \in [0, 1/2]$) with $\diag(H_0) = (5, 5, 4, 4, 4, 4, 4, 4)$, frustrated non-stoquastic triangle $H_{01} = +1$, $H_{02} = H_{12} = +1/2$, couplings $H_{03} = -1/4$, $H_{13} = +1/2$, and mixed-sign $6$-vertex ladder on $J = \{2, \dots, 7\}$ defined by $H_{ij} = -s_i s_j w_{ij}$ under the alternating sign gauge $s_J = (+1, -1, +1, -1, +1, -1)$ with chain weights $w_{23} = w_{34} = w_{45} = w_{56} = w_{67} = 1$ and rung/closure weights $w_{24} = w_{35} = w_{46} = w_{57} = w_{27} = 1/2$. Let $P = I_8 - \frac{1}{2} u u^\top$ ($u = e_0 + e_1$, $\rank(P) = 7$). Then:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Global non-stoquasticity and uniform coercivity:} The triangle $(0, 1, 2)$ carries gauge-invariant Harary product $H_{01} H_{12} H_{20} = (+1)(+1/2)(+1/2) = +1/4 > 0$, certifying strict non-stoquasticity over $\QQ$. Exact $7\times 7$ fraction-free Bareiss elimination~\cite{Bareiss1968} certifies $P H(\delta) P \succeq \frac{1}{2} P$ uniformly for $\delta \in [0, 1/2]$ ($Q(r)^2 := 2\norm{Pr}_2^2 \ge F_\delta(r)$). On the signed orthonormal subspace $V = [e_2, -e_3, e_4, -e_5, e_6, -e_7] \in \QQ^{8\times 6}$, one has $P V = V$ and $V^\top H(1/2) V = \frac{9}{2} I_6 - C$ with $C \ge 0$ entrywise (row-sum contraction ratio $c = 2/3 < 1$, hence $L - C \succ 0$ by Lemma~\ref{lem:sdd_cholesky}).
+  \item \emph{Multi-step certification flip at $\tau_{\mathrm{crit}} = 1803/100 = 18.03$:} For $p = (\frac{3}{4}, \frac{1}{4}, 2, -2, 2, -2, 2, -2)^\top$, $q = (\frac{1}{4}, \frac{1}{4}, \frac{3}{2}, -1, 1, -1, 1, -\frac{1}{2})^\top$, and $w = p - q$ ($z = V^\top w = (\frac{1}{2}, 1, 1, 1, 1, \frac{3}{2})^\top \ge 0$), the convex endpoint trial bound gives $F_\delta(p+q) \le 12447969/320000 \approx 38.899904$. Substituting~\eqref{eq:neumann_path_lb} into~\eqref{eq:polarized_ub} yields the strict certification flip of Table~\ref{tab:ladder_8x8_flip}: trivial ($19.449952$), diagonal ($18.727730$), and $1$-step ($m=0$, $18.363532$) bounds all fail $\tau_{\mathrm{crit}} = 18.03$, whereas the $3$-step ($m=1$, $j \le 3$) and $5$-step ($m=2$, $j \le 5$) walks strictly certify $18.028141 < 18.03$ and $17.919461 < 18.03$ (exact rational values of $2 p^\top B(\delta) q$ at $\delta \in \{0, 1/4, 1/2\}$ are $16.563116$, $14.091339$, $12.264544$).
+  \item \emph{Unsafe $|C|$ negative control:} Replacing signed off-diagonal entries by $|C|$ on the full non-stoquastic matrix $H(1/2)$ with $w = (1, \dots, 1)^\top$ yields the $m = 0$ sum $2.645241 > 1.063389 = F_{1/2}(\mathbf{1})$, proving that subspace stoquasticity is strictly load-bearing.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) checks directly: $H_{01} H_{12} H_{20} = 1/4 > 0$ violates~\eqref{eq:harary_3cycle}; for $V = [e_2, -e_3, e_4, -e_5, e_6, -e_7]$, $u^\top V = 0$ gives $P V = V$, and the off-diagonal entries of $V^\top H(1/2) V$ equal $s_{a+2} s_{b+2} H_{a+2,b+2} = -w_{a+2,b+2} \le 0$ ($a \ne b$) with diagonal $4 + \frac{1}{2} = \frac{9}{2}$. Every row of $C$ has weight sum at most $1 + 1 + \frac{1}{2} + \frac{1}{2} = 3 < \frac{9}{2}$ ($c = 2/3 < 1$), so $L - C$ is strictly diagonally dominant and positive definite over $\QQ$. Exact $7\times 7$ Bareiss elimination on an orthogonal basis of $u^\perp$ verifies $P(H_0 - \frac{1}{2} I_8)P \succeq 0$, extending to $\delta \in [0, 1/2]$ by monotonicity. Part~(2) applies Lemma~\ref{lem:subspace_neumann} with $z = (\frac{1}{2}, 1, 1, 1, 1, \frac{3}{2})^\top \ge 0$, computing each walk sum $z^\top \sum_{j=0}^{2m+1} (\frac{2}{9} C)^j \frac{2}{9} z$ over $\QQ$ (Table~\ref{tab:ladder_8x8_flip}). Part~(3) evaluates the full-space unsigned sum directly against the exact solve $F_{1/2}(\mathbf{1}) = 1.063389$.
+\end{proof}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\caption{Exact-rational certification flip on the $8\times 8$ non-stoquastic frustrated $2$-plaquette spin ladder of Proposition~\ref{prop:frustrated_ladder_8x8} against spectral threshold $\tau_{\mathrm{crit}} = 1803/100 = 18.03$.}
+\label{tab:ladder_8x8_flip}
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}L{5.6cm}R{2.4cm}R{2.8cm}L{3.2cm}@{}}
+\toprule
+\textbf{Lower-Bound Method for $F_\delta(p - q)$} & \textbf{LB on $F_\delta(w)$} & \textbf{Cert.\ UB on $2p^\top B(\delta)q$} & \textbf{Verdict vs.\ $18.03$} \\
+\midrule
+Trivial ($F_\delta(w) \ge 0$) & $0.000000$ & $19.449952$ & Fails ($> 18.03$) \\
+Diagonal only ($j = 0$, L\"owner) & $1.444444$ & $18.727730$ & Fails ($> 18.03$) \\
+$1$-step walk ($m = 0$, $j \le 1$) & $2.172840$ & $18.363532$ & Fails ($> 18.03$) \\
+\rowcolor{TealTint}
+\textbf{$3$-step walk ($m = 1$, $j \le 3$)} & $\mathbf{2.843622}$ & $\mathbf{18.028141}$ & \textbf{Verified ($< 18.03$)} \\
+\rowcolor{TealTint}
+\textbf{$5$-step walk ($m = 2$, $j \le 5$)} & $\mathbf{3.060983}$ & $\mathbf{17.919461}$ & \textbf{Verified ($< 18.03$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Non-Stoquastic $J_1$--$J_2$ XXZ Certification Flip via Marshall-Subspace Path Sums]
+\label{prop:xxz_6site_flip}
+Consider the periodic $6$-site frustrated $J_1$--$J_2$ spin-$\frac{1}{2}$ XXZ chain~\cite{MajumdarGhosh1969,AffleckKennedyLiebTasaki1987}
+\begin{equation}
+  H_{\mathrm{XXZ}}
+  \;=\; \sum_{i=0}^{5}\bigl(\tfrac{1}{2}(S_i^+ S_{i+1}^- + S_i^- S_{i+1}^+) + \Delta_z S_i^z S_{i+1}^z\bigr)
+  \;+\; J_2 \sum_{i=0}^{5}\bigl(\tfrac{1}{2}(S_i^+ S_{i+2}^- + S_i^- S_{i+2}^+) + \Delta_z S_i^z S_{i+2}^z\bigr)
+  \label{eq:xxz_ham}
+\end{equation}
+at $J_1 = 1$, $J_2 = 1/3$, $\Delta_z = 2$ in the $20$-dimensional $S_z = 0$ magnetization sector.
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em, itemsep=1.5pt]
+  \item \emph{Global non-stoquasticity:} Every nearest-neighbor $J_1$ spin flip carries off-diagonal amplitude $+1/2 > 0$ and every next-nearest-neighbor $J_2$ flip carries $+1/6 > 0$, producing an explicit gauge-invariant Harary frustrated $3$-cycle of product $(+1/2)(+1/2)(+1/6) = +1/24 > 0$~\cite{Harary1953,BravyiDiVincenzoOliveiraTerhal2008}.
+  \item \emph{Marshall-gauged $J_2$-free subspace certification flip:} Under the bipartite Marshall sign gauge~\cite{Marshall1955} defined by $\sigma(s) = (-1)^{|s \cap \{0, 2, 4\}|}$, every $J_1$ flip changes sublattice occupation parity and becomes $-1/2 < 0$, whereas $J_2$ flips preserve sublattice parity and remain $+1/6 > 0$. Restricting to the $7$-state subspace $J \subset \ket{u}^\perp$ eliminates all $J_2$ links inside $J$ and yields a strictly stoquastic comparison block $L - C$ ($L \succ 0$ diagonal, $C \ge 0$). Because bipartite parity forces the $j = 1$ walk term to vanish identically on the supported vector $z$, the $m = 0$ ($j \le 1$) truncation yields zero improvement over the diagonal bound and fails the threshold $1.242$, whereas the $3$-step ($m = 1$, $j \le 3$) truncation captures virtual two-flip loops ($j = 2$) and certifies the strict rational inequality $1.241923 < 1.242000$.
+  \item \emph{Negative control on full frustrated complement:} Replacing $C$ by its entrywise absolute value $|C|$ on the full $19$-state non-stoquastic complement produces a $2.79\times$ overshoot ($9.620859 \gg 3.451134$), confirming again that subspace stoquasticity is indispensable for soundness.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In the $S_z = 0$ basis of $3$-element subsets of $\ZZ/6\ZZ$, the states $s_a = \{0, 1, 3\}$, $s_b = \{0, 2, 3\}$, and $s_c = \{1, 2, 3\}$ are connected by two $J_1$ hops ($1 \leftrightarrow 2$ and $0 \leftrightarrow 1$, amplitude $+1/2$ each) and one $J_2$ hop ($0 \leftrightarrow 2$, amplitude $+1/6$), yielding the Harary $3$-cycle product $+1/24 > 0$. Applying the diagonal Marshall gauge $\sigma(s) = (-1)^{|s \cap \{0, 2, 4\}|}$ flips the sign of every $J_1$ link to $-1/2$ while leaving $J_2$ links at $+1/6$; restricting to the $7$-state subspace $J \subset \ket{u}^\perp$ containing no $J_2$-adjacent pairs produces a strictly stoquastic block $V^\top H(b) V = L - C \succ 0$ with $C \ge 0$. Applying Lemma~\ref{lem:subspace_neumann} at $m = 1$ captures the strictly positive $j = 2$ loop contribution $z^\top (L^{-1} C)^2 L^{-1} z > 0$ missed by $j \le 1$, certifying $1.241923 < 1.242000$ in exact rational arithmetic. Direct evaluation of the unsigned $|C|$ sum on the $19$-state complement gives $9.620859 > 3.451134$.
+\end{proof}
+
+% ============================================================================
+% SECTION 9: OPEN PROBLEMS AND VERIFICATION AVAILABILITY
+% ============================================================================
+\section{Open Problems and Verification Availability}
+\label{sec:open_problems}
+
+\subsection{Three Quantitative Open Problems}
+\label{subsec:open_problems}
+
+\begin{enumerate}[label=\textbf{Problem~\arabic*:}, leftmargin=5.6em, itemsep=2.5pt]
+  \item \emph{Rigorous bulk correlator bounds activating Signed-DLS past $h = 5.05$.} Theorem~\ref{thm:signed_dls} is proved unconditionally and stays positive up to $h = 5.14$ in $3\mathrm{D}$ and $h = 3.02$ in $2\mathrm{D}$ at QMC bulk inputs (Table~\ref{tab:signed_dls_cond}), whereas open-boundary $3\mathrm{D}$ cluster correlators fall below $c_{1,\mathrm{crit}} = J_3/I_3 \approx 0.12608$ due to surface suppression (Remark~\ref{rem:signed_dls_gap}). Activating~\eqref{eq:signed_dls_master} unconditionally beyond $h = 5.05$ requires two-sided bulk bounds on $(x, c_1)$ on $\TT_L^3$, either by combining $x_{\mathrm{ub}} < 0.955$ with a $\ZZ_2$-broken $3\mathrm{D}$ plaquette- or cube-dressed causal variational bound within $5\times 10^{-4}$ of $e_0(h)$ (yielding $c_1^{\mathrm{en}} = (-e_L - hx)/3 > 0.1261$), or via direct stoquastic Hellmann--Feynman secants on $H(\mu) = H + \mu\sum_x Z_x Z_{x+r}$.
+  \item \emph{Higher-order commutator-shifted bounds on plaquette-closed clusters and frustrated lattices.} Because Lemma~\ref{lem:commutator_secant} uses neither stoquasticity nor GKS monotonicity, two extensions follow directly: (i) scaling beyond $B_{12}$ (exploratory float ceiling $\approx 5.012$ with $28$ commutators and $\approx 5.0191$ with $89$ operators) to a $16$-site plaquette-closed cluster or $19$-site ball with higher-order commutators ($K_{YZZX}, K_{YYY}$) verified by sparse block shifted-Cholesky congruence, targeting $h_c^{3\mathrm{D}} \ge 5.03$--$5.05$ GKS-free; and (ii) applying integer eigenstate commutators $\frac{i}{2}[H, K]$ to frustrated $2\mathrm{D}$ kagome, $3\mathrm{D}$ pyrochlore, and $J_1$--$J_2$ Heisenberg spin models.
+  \item \emph{Exact optimality of $|K_{\min}| = 18$ via low-rank rational bad-state packing.} Theorem~\ref{thm:k18_hitting} proves $|K_{\min}(\lambda)| \le 18$ on $C_{11}$ ($193 \to 18$), while $K_{17} = K_{18}\setminus\{127\}$ failed from two re-optimization starts at $-9.66\times 10^{-6}$. Turning~\eqref{eq:hitting_set_duality} into an exact rational lower bound $|K_{\min}(\lambda)| \ge 18$ (or constructing a $17$-shift witness) reduces to rational linear-programming packing over explicit bad density matrices $Z_1, \dots, Z_m \in \QQ^{2048\times 2048}$ with $\tr(H_0 Z_j) < \lambda$, guided by the external Barvinok--Pataki rank bound $r \le 5$ for $|K| = 17$ (Remark~\ref{rem:k18_sion}).
+\end{enumerate}
+
+\subsection{Data, Code, and Verification Availability}
+\label{subsec:code_avail}
+
+All finite-dimensional integer shifted-Cholesky certificates (the $20$-irrep $G_{32}$ proof of $h_c^{3\mathrm{D}} \ge 5$ on $B_{12}$ with glued-CMFT and QAOA-$2$ upper bounds, the $14$-field $12$-shell LR-QAOA-$2$ integer-box contractions, the $\QQ[i]$ $8\times 8$ block-spin $LDL^\dagger$ pivot check, the $6$-block $S_3\times\ZZ_2$ verification of $K_{18}$ and the $24$ weight-$4$ shifts on $C_{11}$, and the frustrated $8\times 8$ ladder and $6$-site XXZ path-sum flips) were independently checked by standalone Python standard-library exact-arithmetic programs rejecting floating-point operations and exercising built-in adversarial witness mutations. The finite-dimensional rational algebra underlying the Anderson cluster decomposition and the path-sum flips of Propositions~\ref{prop:frustrated_ladder_8x8} and~\ref{prop:xxz_6site_flip} is also machine-checked in companion Lean~4 modules in the public archive. Infinite-volume phase-transition conclusions remain explicitly separated through the external real-analytic bridges of Section~\ref{subsec:ir_bridge}.
+
+% ============================================================================
+% BIBLIOGRAPHY
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0.3pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AffleckKennedyLiebTasaki1987}
+I.~Affleck, T.~Kennedy, E.~H.~Lieb, and H.~Tasaki, \textit{Rigorous results on valence-bond ground states in antiferromagnets}, Phys.\ Rev.\ Lett.\ \textbf{59}(7) (1987), 799--802; \textit{Valence bond ground states in isotropic quantum antiferromagnets}, Commun.\ Math.\ Phys.\ \textbf{115}(3) (1988), 477--528.
+
+\bibitem{Anderson1951}
+P.~W.~Anderson, \textit{Limits on the energy of the antiferromagnetic ground state}, Phys.\ Rev.\ \textbf{83} (1951), 1260.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss, \textit{Sylvester's identity and multistep integer-preserving Gaussian elimination}, Math.\ Comp.\ \textbf{22} (1968), 565--578.
+
+\bibitem{BarthelHubener2012}
+T.~Barthel and R.~H\"ubener, \textit{Solving condensed-matter ground-state problems by semidefinite relaxations}, Phys.\ Rev.\ Lett.\ \textbf{108} (2012), 200404.
+
+\bibitem{Barvinok1995}
+A.~I.~Barvinok, \textit{Problems of distance geometry and convex properties of quadratic maps}, Discrete Comput.\ Geom.\ \textbf{13} (1995), 189--202.
+
+\bibitem{Bjornberg2013}
+J.~E.~Bj\"ornberg, \textit{Infrared bound and mean-field behaviour in the quantum Ising model}, Commun.\ Math.\ Phys.\ \textbf{323} (2013), 329--366.
+
+\bibitem{BjornbergGrimmett2009}
+J.~E.~Bj\"ornberg and G.~R.~Grimmett, \textit{The phase transition of the quantum Ising model is sharp}, J.\ Stat.\ Phys.\ \textbf{136} (2009), 231--273.
+
+\bibitem{BloteDeng2002}
+H.~W.~J.~Bl\"ote and Y.~Deng, \textit{Cluster Monte Carlo simulation of the transverse Ising model}, Phys.\ Rev.\ E \textbf{66} (2002), 066110.
+
+\bibitem{BravyiDiVincenzoOliveiraTerhal2008}
+S.~Bravyi, D.~P.~DiVincenzo, R.~I.~Oliveira, and B.~M.~Terhal, \textit{The complexity of stoquastic local Hamiltonian problems}, Quantum Inf.\ Comput.\ \textbf{8}(5) (2008), 361--382.
+
+\bibitem{DuminilCopinTassion2016}
+H.~Duminil-Copin and V.~Tassion, \textit{A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model}, Commun.\ Math.\ Phys.\ \textbf{343} (2016), 725--745.
+
+\bibitem{Dutta2015}
+A.~Dutta, G.~Aeppli, B.~K.~Chakrabarti, U.~Divakaran, T.~F.~Rosenbaum, and D.~Sen, \textit{Quantum Phase Transitions in Transverse Field Spin Models}, Cambridge University Press (2015).
+
+\bibitem{DysonLiebSimon1978}
+F.~J.~Dyson, E.~H.~Lieb, and B.~Simon, \textit{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J.\ Stat.\ Phys.\ \textbf{18} (1978), 335--383.
+
+\bibitem{FalkBruch1969}
+H.~Falk and L.~W.~Bruch, \textit{Susceptibility and fluctuation}, Phys.\ Rev.\ \textbf{180} (1969), 442--444.
+
+\bibitem{FrohlichSimonSpencer1976}
+J.~Fr\"ohlich, B.~Simon, and T.~Spencer, \textit{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun.\ Math.\ Phys.\ \textbf{50} (1976), 79--95.
+
+\bibitem{Gershgorin1931}
+S.~Gershgorin, \textit{\"Uber die Abgrenzung der Eigenwerte einer Matrix}, Izv.\ Akad.\ Nauk SSSR Otd.\ Mat.\ Estestv.\ Nauk \textbf{6} (1931), 749--754.
+
+\bibitem{Griffiths1967}
+R.~B.~Griffiths, \textit{Correlations in Ising ferromagnets. I--III}, J.\ Math.\ Phys.\ \textbf{8} (1967), 478--489; Commun.\ Math.\ Phys.\ \textbf{6} (1967), 121--127.
+
+\bibitem{HanHartnollKruthoff2020}
+X.~Han, S.~A.~Hartnoll, and J.~Kruthoff, \textit{Bootstrapping matrix quantum mechanics}, Phys.\ Rev.\ Lett.\ \textbf{125} (2020), 041601.
+
+\bibitem{Harary1953}
+F.~Harary, \textit{On the notion of balance of a signed graph}, Michigan Math.\ J.\ \textbf{2} (1953), 143--146.
+
+\bibitem{KellySherman1968}
+D.~G.~Kelly and S.~Sherman, \textit{General Griffiths' inequalities on correlations in Ising ferromagnets}, J.\ Math.\ Phys.\ \textbf{9} (1968), 466--484.
+
+\bibitem{KullSchuchDiveNavascues2024}
+I.~Kull, N.~Schuch, B.~Dive, and M.~Navascu\'es, \textit{Lower bounding ground-state energies of local Hamiltonians through the renormalization group}, Phys.\ Rev.\ X \textbf{14} (2024), 021008.
+
+\bibitem{Lebowitz1974}
+J.~L.~Lebowitz, \textit{GHS and other inequalities}, Commun.\ Math.\ Phys.\ \textbf{35} (1974), 87--92.
+
+\bibitem{MajumdarGhosh1969}
+C.~K.~Majumdar and D.~K.~Ghosh, \textit{On next-nearest-neighbor interaction in linear chain.\ I \& II}, J.\ Math.\ Phys.\ \textbf{10}(8) (1969), 1388--1398 and 1399--1402.
+
+\bibitem{Marshall1955}
+W.~Marshall, \textit{Antiferromagnetism}, Proc.\ R.\ Soc.\ Lond.\ A \textbf{232}(1188) (1955), 48--68.
+
+\bibitem{Pataki1998}
+G.~Pataki, \textit{On the rank of extreme matrices in semidefinite programs and the multiplicity of optimal eigenvalues}, Math.\ Oper.\ Res.\ \textbf{23}(2) (1998), 339--358.
+
+\bibitem{Sachdev2011}
+S.~Sachdev, \textit{Quantum Phase Transitions}, 2nd ed., Cambridge University Press (2011).
+
+\bibitem{Sion1958}
+M.~Sion, \textit{On general minimax theorems}, Pacific J.\ Math.\ \textbf{8} (1958), 171--176.
+
+\end{thebibliography}
+
+\end{document}

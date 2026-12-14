@@ -1,0 +1,1554 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[a4paper, left=1.85cm, right=1.85cm, top=1.80cm, bottom=1.85cm, headheight=15pt]{geometry}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,bookmarks=true,bookmarksnumbered=true]{hyperref}
+
+% Restrained monochrome/navy/slate journal palette
+\definecolor{NavyDark}{HTML}{1B365D}
+\definecolor{NavyMid}{HTML}{335C85}
+\definecolor{NavySoft}{HTML}{6B8CAE}
+\definecolor{NavyTint}{HTML}{EDF2F7}
+\definecolor{SlateDark}{HTML}{2D3748}
+\definecolor{SlateText}{HTML}{4A5568}
+\definecolor{SlateMid}{HTML}{718096}
+\definecolor{SlateRule}{HTML}{CBD5E0}
+
+% Hyperref metadata
+\hypersetup{
+  pdftitle={Exact Rational Ground-State and Charge-Gap Bounds for Infinite 2D and 3D Fermi-Hubbard Lattices},
+  pdfauthor={David Vostřák},
+  pdfsubject={Infinite-Lattice 2D and 3D Fermi-Hubbard Model, Variational 2-RDM N-Representability, T2' Condition, Exact Rational Semidefinite Programming, Pivoted Rump Congruence, Brauer Ovals of Cassini, Shifted Integer Cholesky Factorization, Mott Double Occupancy, Charge-Gap Secants, Slater-to-Mott Dual Sparsity}
+}
+\pdfstringdefDisableCommands{%
+  \def\times{x}%
+  \def\oplus{+}%
+  \def\ge{>=}%
+  \def\le{<=}%
+  \def\to{->}%
+  \def\langle{<}%
+  \def\rangle{>}%
+  \def\mathrm#1{#1}%
+  \def\mathbf#1{#1}%
+  \def\text#1{#1}%
+  \def\DQG{DQG}%
+  \def\DQGTone{DQGT1}%
+  \def\DQGT{DQGT1T2}%
+  \def\DQGTp{DQGT1T2'}%
+  \def\SDD{SDD}%
+  \def\PSD{PSD}%
+  \def\QQ{Q}%
+  \def\ZZ{Z}%
+  \def\RR{R}%
+  \def\CC{C}%
+}
+
+% Running headers (clean journal style)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{SlateText}{\textsc{Exact Rational Bounds for Infinite 2D and 3D Fermi--Hubbard Lattices}}}
+\fancyhead[R]{\footnotesize\textcolor{SlateText}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{SlateRule}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\textcolor{SlateText}{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% Standard AMS theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Clean table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\linespread{0.965}
+\emergencystretch=1.6em
+\setlist{topsep=2pt, itemsep=1.2pt, parsep=0pt}
+
+% Mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\DQG}{\mathrm{DQG}}
+\newcommand{\DQGTone}{\mathrm{DQGT}_1}
+\newcommand{\DQGT}{\mathrm{DQGT}_1\mathrm{T}_2}
+\newcommand{\DQGTp}{\mathrm{DQGT}_1\mathrm{T}_2'}
+\newcommand{\SDD}{\mathrm{SDD}}
+\newcommand{\PSD}{\mathrm{PSD}}
+\newcommand{\AFQMC}{\mathrm{AFQMC}}
+\newcommand{\DMRG}{\mathrm{DMRG}}
+\newcommand{\QMC}{\mathrm{QMC}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\mel}[3]{\langle#1|#2|#3\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+
+\title{\Large\bfseries\color{NavyDark} Exact Rational Ground-State and Charge-Gap Bounds for\\Infinite Two- and Three-Dimensional Fermi--Hubbard Lattices}
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent
+Determining rigorous two-sided bounds on the thermodynamic-limit ground-state energy density $e_\infty(U,n)$, Mott double occupancy $D(U)$, and charge-transfer gap $\Delta_c(U)$ of the repulsive Fermi--Hubbard model on $\ZZ^2$ and $\ZZ^3$ (Hubbard, 1963; LeBlanc et al., \emph{Phys.\ Rev.\ X} 2015; Qin et al., \emph{Phys.\ Rev.\ X} 2020) remains open away from one dimension, where hole doping introduces an exponential fermionic sign problem in quantum Monte Carlo while floating-point semidefinite relaxations suffer dual feasibility drift, irrational symmetry bases, and subtle outer-relaxation pitfalls. We construct a sign-problem-free, exact-rational verification framework over $(\ZZ, \QQ)$ for translation-invariant two-electron reduced density matrix ($2$-RDM) lower bounds and correlated or quasifree variational upper bounds, with every decimal endpoint strictly outward-rounded (lower bounds floored, upper bounds and interval widths ceiled). Four algebraic tools eliminate floating-point ambiguity: pure-integer canonical anticommutation relation (CAR) Wick normal-ordering, an integer-orthogonal $SU(2)$ quartet--doublet basis of $T_{2,\mathrm{mhalf}}$ with Gram weights $(3,6,2)$, pure-integer point-group operator lifting verified via finite integer sum-of-squares factorizations (without real spectral decomposition), and shifted integer Cholesky factorization paired with pivoted Rump congruence and Brauer ovals of Cassini. After establishing $20$-digit rational enclosures of the $1\mathrm{D}$ Lieb--Wu benchmark and analyzing three relaxation-soundness pitfalls ($2\times 2$ reflection-translation degeneracy, unshifted $\mu = 0$ excitation linear-matrix-inequality failure on the $2$-site dimer, and finite midpoint Brillouin-zone overshoot), we certify two-sided thermodynamic brackets across $25$ two-dimensional $(U,n)$ cuprate points (plus half-filling anchors $U \in \{0,1,16,20,24\}$ and eight $T'_{2,12}$ refinements reaching $e_\infty^{2\mathrm{D}}(8,1) \ge -0.707915$, $(12,1) \ge -0.498557$, and $(8,7/8) \ge -1.030381$) and $11$ three-dimensional simple-cubic points ($21$-block $Q_8 \cup C_7$ coupled to $32^3$ Brillouin-zone cells, plus four $T'_{2,12}$ refinements reaching $e_\infty^{3\mathrm{D}}(8,1) \ge -1.162152$ and $(8,7/8) \ge -1.534152$). Derivative-free finite-difference Hellmann--Feynman secants establish unconditional Mott suppression $D(U) < 1/4$ in both $2\mathrm{D}$ ($>62.05\%$ at $U=12$) and $3\mathrm{D}$ ($>31.72\%$ at $U=8$), alongside tightened $2\mathrm{D}$ brackets conditional on an archived even-parity checkerboard witness, ten $2\mathrm{D}$ charge-gap upper bounds and finite-doping secants ($\Delta_c(8) \le 9.144\,t$, $\Delta_c^{(1/4)}(8) \ge +1.383169\,t$), an exact rational crossover $U_* = 377\,358\,653\,481 / 33\,049\,453\,984$ for the cut Slater-dimer family, and a $2\times 3$ Slater-to-Mott dual sparsity collapse in which the spin-flip multiplier $W(G_{\uparrow\downarrow})$ drops from $5/36$ active modes at $U=4$ to $0/36$ at $U=8, 12$.
+\end{abstract}
+
+\noindent\textbf{\small Keywords:}\; {\small Fermi--Hubbard model, two-electron reduced density matrix, $N$-representability, $T_2'$ condition, exact rational semidefinite programming, Mott double occupancy, charge-transfer gap, pivoted Rump congruence, Brauer ovals of Cassini, shifted integer Cholesky factorization.}
+
+\medskip
+\noindent\textbf{\small MSC 2020:}\; {\small 82B20, 81V70 (Primary); 82B10, 90C22, 65G20, 15B48 (Secondary).}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION AND SUMMARY OF MAIN RESULTS
+% ============================================================================
+\section{Introduction and Summary of Main Results}
+\label{sec:intro}
+
+The single-band repulsive Fermi--Hubbard model~\cite{Hubbard1963} on the $d$-dimensional hypercubic lattice $\ZZ^d$ with nearest-neighbor hopping $t = 1$ and on-site repulsion $U \ge 0$,
+\begin{equation}\label{eq:hubbard_ham}
+  H(U) \;=\; -\sum_{\langle i,j\rangle} \sum_{\sigma \in \{\uparrow,\downarrow\}} \bigl(c_{i\sigma}^\dagger c_{j\sigma} + c_{j\sigma}^\dagger c_{i\sigma}\bigr) \;+\; U \sum_{i \in \ZZ^d} n_{i\uparrow} n_{i\downarrow},
+\end{equation}
+is a central model of strongly correlated electrons, capturing the Mott metal--insulator crossover, antiferromagnetic ordering, and doped cuprate phenomenology~\cite{LeBlanc2015,Zheng2017,Qin2020,Arovas2022}. In one dimension at half-filling ($n = N_e/|\Lambda| = 1$), Lieb and Wu~\cite{LiebWu1968} obtained an exact Bethe-ansatz integral representation for the ground-state energy density $e_\infty^{1\mathrm{D}}(U, 1)$. In two and three dimensions, however, no exact solution is known. At half-filling, auxiliary-field and determinantal quantum Monte Carlo (AFQMC/DQMC) are free of the fermionic sign problem and yield high-precision numerical benchmarks on $\ZZ^2$~\cite{LeBlanc2015,Qin2016} and $\ZZ^3$~\cite{Staudt2000,Fuchs2011,Kozik2013}; under hole doping (such as $n = 7/8$ or $n = 3/4$), QMC encounters an exponential sign barrier as $L \to \infty$ and $T \to 0$, while variational methods---including density-matrix renormalization group (DMRG), projected entangled-pair states (iPEPS), variational Monte Carlo, and Gutzwiller projections~\cite{Gutzwiller1963,TaharaImada2008,BeccaSorella2017,Qin2020}---provide upper bounds or extrapolated energies without certifying their distance to the true thermodynamic ground state.
+
+Rigorous lower bounds on infinite-lattice ground-state energies originate in Anderson's cluster decomposition~\cite{Anderson1951} and were substantially sharpened by translation-invariant reduced density matrix (RDM) semidefinite relaxations~\cite{BarthelHubener2012,BaumgratzPlenio2012}, building on the fermionic $2$-RDM $N$-representability hierarchy ($D, Q, G, T_1, T_2, T_2'$) of Coleman~\cite{Coleman1963}, Erdahl~\cite{Erdahl1978}, Zhao et al.~\cite{Zhao2004}, and Mazziotti~\cite{Mazziotti2005,Mazziotti2012}, as well as later local-operator and spin-adapted refinements~\cite{Verstichel2012,Kull2024,Wang2024}. Turning floating-point semidefinite relaxations into mathematically sound thermodynamic theorems faces three concrete obstacles:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Dual feasibility drift in floating-point arithmetic:} Interior-point solvers execute in IEEE-754 double precision and terminate with primal--dual residuals of $10^{-7}$--$10^{-10}$ and tiny negative dual eigenvalues. On $2$-RDM blocks of dimension $200$--$520$, multiplying a $10^{-9}$ feasibility defect by dual traces $\tr W \sim 30$--$100$ can push the reported lower bound above the true ground-state energy unless the dual certificate is verified rigorously~\cite{JanssonChaykinKeil2007,Rump2010}.
+  \item \emph{Irrational symmetry bases and pivot bit-width growth:} Conventional Clebsch--Gordan rotations introduce square roots ($\sqrt{2}, \sqrt{3}, \sqrt{6}$), while fraction-free integer Bareiss $LDL^\top$ elimination~\cite{Bareiss1968} suffers $\cO(n \log_2 \norm{Q}_\infty)$ pivot bit-width growth that stalls exact integer verification above matrix dimension $n \approx 150$.
+  \item \emph{Structural relaxation-soundness pitfalls:} Isolated $2\times 2$ plaquettes exhibit exact reflection-translation degeneracy under $D_4$; omitting the grand-canonical shift $-\mu\Delta N$ in ground-state excitation linear matrix inequalities (LMIs) invalidates positivity even on a two-site Hubbard dimer; and finite midpoint Brillouin-zone grids approximate the continuum Fermi surface from the inner side, overshooting the exact $U = 0$ energy $-16/\pi^2$.
+\end{enumerate}
+
+In this paper we resolve all three obstacles for infinite $2\mathrm{D}$ square and $3\mathrm{D}$ simple-cubic Fermi--Hubbard lattices within a self-contained exact-rational framework over $(\ZZ, \QQ)$. Floating-point interior-point solvers and variational optimizers serve exclusively as untrusted proposal generators. Every exact-rational lower and upper bound is verified strictly in arbitrary-precision integer and rational arithmetic, and every printed decimal endpoint is strictly outward-rounded: lower bounds and minimum suppression percentages are floored toward $-\infty$, while upper bounds and interval widths are ceiled toward $+\infty$.
+
+\subsection{Prior-Art Attribution and Methodological Classification}
+\label{sec:intro_scope}
+
+The convex $N$-representability relaxations ($D, Q, G, T_1, T_2, T_2'$) and translation-invariant lattice formulations employed here are established in the literature~\cite{Coleman1963,Erdahl1978,Zhao2004,Mazziotti2005,Mazziotti2012,BarthelHubener2012,BaumgratzPlenio2012,Verstichel2012}, and verified floating-point SDP bounds trace to Jansson, Chaykin, and Keil~\cite{JanssonChaykinKeil2007} and Rump~\cite{Rump2010}. Our contribution is exact-integer and rational proof construction for the infinite $2\mathrm{D}$ and $3\mathrm{D}$ Fermi--Hubbard lattices: eliminating square roots and floating-point feasibility ambiguity on both sides of the energy bracket, isolating and proving the three relaxation-soundness pitfalls, deriving derivative-free Mott double-occupancy and charge-gap secant enclosures, and analyzing the Slater-to-Mott dual sparsity collapse on the $2\times 3$ cluster.
+
+To keep the logical status of every inequality unambiguous, we separate three methodological layers throughout the paper:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Choice-free finite algebraic core over $(\ZZ, \QQ)$:} All positive algebraic identities, CAR Wick contractions, integer-orthogonal $SU(2)$ decompositions, integer matrix positivity tests, finite-torus shift cancellations, and finite-difference convexity/concavity inequalities hold over linearly ordered commutative domains $(\ZZ, \QQ)$ without the Axiom of Choice, real-number completeness, or continuity. Standard continuum physics structures---the thermodynamic limit $L \to \infty$, complex Fock Hilbert spaces, and continuous Brillouin-zone integrals---enter strictly as external analytic models onto which the finite exact-rational bounds map.
+  \item \emph{Unconditional exact-rational bounds over $\QQ$:} All $1\mathrm{D}$ Lieb--Wu enclosures, all infinite-$2\mathrm{D}$ and infinite-$3\mathrm{D}$ lower bounds ($25$-point $2\mathrm{D}$ grid, $11$-point $3\mathrm{D}$ grid, $12$ infinite-lattice and $3$ cluster $T'_{2,12}$ duals), all continuum antiferromagnetic Hartree--Fock (AF-HF) interval-quadrature upper bounds, all attractive-$U$ Majorana HFB bounds, the cut Slater-dimer crossover $U_*$, all $10$ charge-gap secant intervals, the $5$ AF-HF $2\mathrm{D}$ Mott double-occupancy brackets, and all $4$ $3\mathrm{D}$ Mott brackets are checked strictly in arbitrary-precision integer and rational arithmetic.
+  \item \emph{Conditional exact-rational brackets marked $(\dagger)$:} Seven correlated $2\mathrm{D}$ even-parity fermionic checkerboard upper bounds (at $(U,n) \in \{(4,1), (6,1), (8,1), (12,1), (8,1/2), (8,7/8), (8,3/4)\}$) and the four tightened $2\mathrm{D}$ Mott double-occupancy brackets built from them rely on an archived checkerboard variational upper-bound witness (Section~\ref{sec:formalization}) whose cryptographic digest is recorded in the companion release manifest, pending independent first-principles re-derivation of the witness. Unconditional continuum AF-HF upper bounds and unconditional AF-HF Mott brackets are reported alongside every conditional entry.
+\end{enumerate}
+
+\subsection{Statement of Principal Theorems}
+\label{sec:intro_theorems}
+
+Every nearest-neighbor sum $\sum_{\langle i,j\rangle}$ in~\eqref{eq:hubbard_ham} counts each undirected bond once; energies are expressed per lattice site in units of $t = 1$, with electron filling $n = N_e / |\Lambda| \in [0, 2]$ and double occupancy $D(U) = \langle n_{i\uparrow} n_{i\downarrow}\rangle$.
+
+\begin{theorem}[Infinite $1\mathrm{D}$ and $2\mathrm{D}$ Fermi--Hubbard Enclosures, Mott $D(U)$, and Charge-Gap Secants]
+\label{thm:main_2d}
+In the external thermodynamic limit ($t = 1$, $L \to \infty$) of~\eqref{eq:hubbard_ham}:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{$1\mathrm{D}$ Lieb--Wu benchmark:} Exact-rational order-$20$ interval Taylor integration encloses the half-filled $1\mathrm{D}$ Lieb--Wu energy $e_\infty^{1\mathrm{D}}(U,1)$ to $19.7$--$20.0$ decimal digits at $U \in \{2, 4, 8, 12\}$ (Section~\ref{sec:hubbard_1d}, Table~\ref{tab:lieb_wu_1d}).
+  \item \emph{$2\mathrm{D}$ energy grid and $T'_{2,12}$ refinements:} On $\ZZ^2$, coupling overlapping $5$-site cross and $2\times 2$ plaquette full-Fock duals, real-space Toeplitz positivity ($0 \le T_G \le I$), $3\times 3$ $2$-RDM ($D, Q, G, T_1, T_2, T_2'$), $SU(2)$-deduplicated $T'_{2,12}$ refinements, and continuum AF-HF interval quadrature ($192^2$ and $96^2$ Brillouin-zone cells) encloses $e_\infty^{2\mathrm{D}}(U, n)$ across all $25$ points of the $5\times 5$ cuprate grid $U \in \{2,4,6,8,12\} \times n \in \{1, 15/16, 7/8, 4/5, 3/4\}$ plus half-filling anchors $U \in \{0, 1, 16, 20, 24\}$ (Section~\ref{sec:hubbard_2d_hierarchy}--\ref{sec:hubbard_2d_grid}). Outward-rounded $T'_{2,12}$ lower bounds establish
+  \begin{align*}
+    e_\infty^{2\mathrm{D}}(2,1) &\ge -1.309780, & e_\infty^{2\mathrm{D}}(4,1) &\ge -1.067406, & e_\infty^{2\mathrm{D}}(8,1) &\ge -0.707915, \\
+    e_\infty^{2\mathrm{D}}(12,1) &\ge -0.498557, & e_\infty^{2\mathrm{D}}(16,1) &\ge -0.373530, & e_\infty^{2\mathrm{D}}(20,1) &\ge -0.293813,
+  \end{align*}
+  and at sign-problem doped fillings, $e_\infty^{2\mathrm{D}}(8, 7/8) \ge -1.030381$ and $e_\infty^{2\mathrm{D}}(8, 3/4) \ge -1.210393$.
+  \item \emph{$2\mathrm{D}$ Mott double-occupancy suppression:} Finite-difference concavity in $U$ yields unconditional AF-HF brackets at $U \in \{2, 4, 6, 8, 12\}$, including $D(8) \in [0.012625, 0.144913]$ ($>42.03\%$ suppression below the uncorrelated value $D(0) = 1/4$) and $D(12) \in [0.005292, 0.094859]$ ($>62.05\%$ suppression). Pairing with the archived checkerboard witness ($\dagger$) tightens these conditionally to $D(4) \in [0.037093, 0.206458]$ ($>17.41\%$), $D(6) \in [0.025168, 0.165988]$ (exact $[503374011/20000000000,\allowbreak 99592243/600000000]$, $>33.60\%$), $D(8) \in [0.017682, 0.133964]$ ($>46.41\%$), and $D(12) \in [0.008212, 0.087101]$ ($>65.15\%$; Section~\ref{sec:hubbard_2d_docc}).
+  \item \emph{$2\mathrm{D}$ charge-gap upper bounds and finite-doping secants:} Convexity in $n$ and exact bipartite particle--hole symmetry establish $10$ exact-rational intervals across $U \in \{2, 4, 6, 8, 12\}$ and $\delta \in \{1/8, 1/4\}$, yielding $\Delta_c(2) \le 2.574\,t$, $\Delta_c(4) \le 4.831\,t$, $\Delta_c(6) \le 7.559\,t$, $\Delta_c(8) \le 9.144\,t$, $\Delta_c(12) \le 12.966\,t$, and strictly positive finite-doping secants $\Delta_c^{(1/4)}(8) \ge +1.383169\,t$, $\Delta_c^{(1/8)}(12) \ge +2.568433\,t$, and $\Delta_c^{(1/4)}(12) \ge +5.174995\,t$ (no lower bound on the infinitesimal gap $\Delta_c(U)$ is claimed; Section~\ref{sec:hubbard_2d_gap}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Infinite $3\mathrm{D}$ Simple-Cubic Fermi--Hubbard Grid and $3\mathrm{D}$ Mott Suppression]
+\label{thm:main_3d}
+On the three-dimensional simple-cubic lattice $\ZZ^3$ ($t = 1$, coordination number $z = 6$, external limit $L \to \infty$), coupling $21$ CAR $2$-RDM positivity blocks on the $11$-site patch uniting the $8$-site unit cube $Q_8$ and $7$-site nearest-neighbor star $C_7$ with continuous $3\mathrm{D}$ Brillouin-zone Pauli positivity on $32^3$ octant cells, $3\mathrm{D}$ AF-HF interval-quadrature upper bounds, and $SU(2)\times O_h$ $T'_{2,12}$ refinements establishes exact two-sided energy brackets at all $11$ half-filled and doped points ($U \in \{0,2,4,6,8,12\}$ at $n=1$; $U \in \{4,8,12\}$ at $n=7/8$; $U \in \{4,8\}$ at $n=3/4$; Section~\ref{sec:hubbard_3d}). In particular, outward-rounded $T'_{2,12}$ lower bounds prove
+\begin{align*}
+  e_\infty^{3\mathrm{D}}(8,1) &\ge -1.162152, & e_\infty^{3\mathrm{D}}(12,1) &\ge -0.849541, \\
+  e_\infty^{3\mathrm{D}}(8,7/8) &\ge -1.534152, & e_\infty^{3\mathrm{D}}(12,7/8) &\ge -1.369980.
+\end{align*}
+Finite-difference concavity yields four unconditional $3\mathrm{D}$ Mott double-occupancy intervals: $D(2) \in [0.062075, 0.250000]$, $D(4) \in [0.025314, 0.240177]$, $D(6) \in [0, 0.201308]$, and $D(8) \in [0, 0.170678]$ ($>31.72\%$ suppression below $D(0) = 1/4$).
+\end{theorem}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:foundations} establishes the choice-free algebraic primitives over $(\ZZ, \QQ)$: positive-state $*$-algebras, CAR Wick normal-ordering, integer-orthogonal $SU(2)$ quartet--doublet splitting, pivoted Rump--Brauer congruence, shifted integer Cholesky factorization, pure-integer operator lifting without real spectral decomposition, derivative-free Hellmann--Feynman secants, and outward decimal rounding. Section~\ref{sec:traps_1d} proves the $20$-digit $1\mathrm{D}$ Lieb--Wu enclosures and the three $2\mathrm{D}$ relaxation-soundness pitfalls. Section~\ref{sec:hubbard_2d} develops the full infinite-$2\mathrm{D}$ hierarchy, the $25$-point cuprate grid, correlated checkerboard and cut Slater-dimer upper bounds, Mott double-occupancy brackets, charge-gap secants, and the $2\times 3$ Slater-to-Mott dual sparsity collapse. Section~\ref{sec:hubbard_3d} treats the infinite-$3\mathrm{D}$ simple-cubic lattice and $3\mathrm{D}$ Mott suppression. Section~\ref{sec:verification} records the exact-integer verification algorithms, adversarial mutation coverage, outward-rounding audit, remaining open problems, and formalization and data availability remarks.
+
+% ============================================================================
+% SECTION 2: CHOICE-FREE ALGEBRAIC FOUNDATIONS OVER (Z, Q)
+% ============================================================================
+\section{Choice-Free Algebraic Foundations over \texorpdfstring{$(\ZZ, \QQ)$}{(Z, Q)}}
+\label{sec:foundations}
+
+Every exact-rational bound proved in Sections~\ref{sec:traps_1d}--\ref{sec:hubbard_3d} reduces to finite algebraic identities over linearly ordered commutative domains $(\ZZ, \QQ)$, separated cleanly from the external continuum physics models ($L \to \infty$ thermodynamic limits, complex Fock Hilbert spaces, and Brillouin-zone integrals) onto which those finite bounds map.
+
+\subsection{Ordered Commutative Domains and Positive-State \texorpdfstring{$*$}{*}-Algebras}
+\label{sec:foundations_star}
+
+Fix a non-degenerate linearly ordered commutative domain $(R, +, \cdot, 0, 1, \le)$ (in our applications $R = \ZZ$ or $R = \QQ$) and a unital associative $*$-algebra $\cA$ over $R$. A linear functional $\omega : \cA \to R$ is a \emph{positive state} if $\omega(1) = 1$, $\omega(a^*) = \omega(a)$, and $\omega(a^* a) \ge 0$ for every $a \in \cA$. No traciality ($\omega(ab) = \omega(ba)$) is assumed.
+
+\begin{lemma}[Weighted Sum-of-Squares Lower Bound]
+\label{lem:star_sos}
+Let $\omega : \cA \to R$ be a positive state, let $H \in \cA$, and let $D \in R_{>0}$, $\lambda \in R$. Suppose there exist elements $B_1, \dots, B_r \in \cA$, nonnegative weights $w_1, \dots, w_r \in R_{\ge 0}$, and a coboundary $C \in \cA$ with $\omega(C) = 0$ such that
+\begin{equation}\label{eq:star_sos_id}
+  D(H - \lambda \cdot 1) \;=\; \sum_{k=1}^r w_k\, B_k^* B_k \;+\; C.
+\end{equation}
+Then $D\,\omega(H) \ge D\,\lambda$, and hence $\omega(H) \ge \lambda$ in the fraction field of $R$.
+\end{lemma}
+
+\begin{proof}
+Applying $\omega$ to~\eqref{eq:star_sos_id} and using linearity, $\omega(1) = 1$, $\omega(C) = 0$, $w_k \ge 0$, and $\omega(B_k^* B_k) \ge 0$ yields $D(\omega(H) - \lambda) = \sum_{k=1}^r w_k\,\omega(B_k^* B_k) \ge 0$. Since $D > 0$, $\omega(H) \ge \lambda$.
+\end{proof}
+
+\subsection{Fermionic CAR \texorpdfstring{$2$}{2}-RDM Positivity, Integer \texorpdfstring{$SU(2)$}{SU(2)} Adaptation, and Torus Averaging}
+\label{sec:foundations_car}
+
+Let $c_{i\sigma}^\dagger, c_{i\sigma}$ ($i \in \Lambda$, $\sigma \in \{\uparrow, \downarrow\}$) generate the canonical anticommutation relation (CAR) $*$-algebra $\cA(\Lambda)$:
+\[
+  \{c_{i\sigma}, c_{j\tau}^\dagger\} = \delta_{ij}\delta_{\sigma\tau}\mathbf{1}, \qquad
+  \{c_{i\sigma}, c_{j\tau}\} = 0, \qquad
+  n_{i\sigma} = c_{i\sigma}^\dagger c_{i\sigma}.
+\]
+On a finite cluster $C$ of $K$ spatial sites ($2K$ spin-orbitals), the $1$- and $2$-electron reduced density matrix elements $x_v = \omega(m_v)$ are expectations of normal-ordered $1$-body ($c_{p\sigma}^\dagger c_{q\sigma}$) and $2$-body ($c_{p\sigma}^\dagger c_{q\tau}^\dagger c_{s\tau} c_{r\sigma}$) monomials. Every positive state satisfies affine matrix positivity $G_b(x) = A_{b,0} + \sum_v x_v A_{b,v} \succeq 0$ for the $2$-body blocks $D$ ($c^\dagger c^\dagger$), $Q$ ($c c$), and $G$ ($c^\dagger c$)~\cite{Coleman1963}, together with the three-index Erdahl $T_1$ and $T_2$ conditions~\cite{Erdahl1978,Zhao2004,Mazziotti2005} and Mazziotti's generalized $T_2'$ condition (which augments the $2$-particle--$1$-hole basis of $T_2$ by $1$-body creation operators $c_{p\uparrow}^\dagger$).
+
+\begin{lemma}[Exact Integer Normal-Ordering of $T_1$ and $T_2$ Anticommutators]
+\label{lem:car_wick}
+For any two $3$-index fermionic monomials $O_1 = c_a^\dagger c_b^\dagger c_c^\dagger$ and $O_2 = c_p^\dagger c_q^\dagger c_r^\dagger$ (with spin-orbital indices $a,b,c,p,q,r$), the anticommutator $\{O_1^\dagger, O_2\} = c_c c_b c_a c_p^\dagger c_q^\dagger c_r^\dagger + c_p^\dagger c_q^\dagger c_r^\dagger c_c c_b c_a$ reduces identically over $\ZZ$ to a signed linear combination of $0$-, $1$-, and $2$-body normal-ordered monomials:
+\begin{align}
+  \{c_c c_b c_a,\, c_p^\dagger c_q^\dagger c_r^\dagger\}
+  &\;=\; \det\!\bigl[\delta_{u,v}\bigr]_{\substack{u\in\{a,b,c\}\\v\in\{p,q,r\}}} \mathbf{1}
+  \;-\; \sum_{\substack{u\in\{a,b,c\}\\v\in\{p,q,r\}}} \sigma(u,v)\, M_{u,v}\, c_v^\dagger c_u \nonumber\\
+  &\quad +\; \sum_{\substack{u_1<u_2 \in\{a,b,c\}\\v_1<v_2 \in\{p,q,r\}}} \tau(u_1,u_2;v_1,v_2)\, \delta_{u_3, v_3}\, c_{v_1}^\dagger c_{v_2}^\dagger c_{u_2} c_{u_1},
+  \label{eq:t1_wick}
+\end{align}
+where $M_{u,v}$ is the $2\times 2$ Kronecker minor complementary to $(u,v)$, $u_3, v_3$ are the complementary indices, and $\sigma, \tau \in \{\pm 1\}$ are exact permutation parities. Analogously, for $T_2$ operators $O_1 = c_a^\dagger c_b^\dagger c_c$ and $O_2 = c_p^\dagger c_q^\dagger c_r$, the normal-ordered $3$-body term $-c_p^\dagger c_q^\dagger c_c^\dagger c_r c_b c_a$ from $O_1^\dagger O_2$ cancels $+c_p^\dagger c_q^\dagger c_c^\dagger c_r c_b c_a$ from $O_2 O_1^\dagger$ identically over $\ZZ$, leaving strictly integer linear combinations of $\mathbf{1}$, ${}^1D$, and ${}^2D$.
+\end{lemma}
+
+\begin{proof}
+Moving each lowering operator $c_a, c_b, c_c$ rightward through $c_p^\dagger c_q^\dagger c_r^\dagger$ via Wick contractions yields the $3$-body normal-ordered term $(-1)^9 c_p^\dagger c_q^\dagger c_r^\dagger c_c c_b c_a = -c_p^\dagger c_q^\dagger c_r^\dagger c_c c_b c_a$ plus all single, double, and triple Kronecker contractions. Adding $O_2 O_1^\dagger = +c_p^\dagger c_q^\dagger c_r^\dagger c_c c_b c_a$ cancels the $3$-body operator identically; the remaining contractions carry pure integer coefficients determined by the $3\times 3$ determinant (triple contraction), $2\times 2$ signed minors (double contraction, $1$-body), and single Kronecker deltas (single contraction, $2$-body). In the $T_2$ channel, moving $c_c^\dagger$ past two creation operators gives $(-1)^2 = +1$ and moving $c_b, c_a$ past two creation operators and one lowering operator gives $(-1)^5 = -1$, so the $3$-body term carries opposite sign to $O_2 O_1^\dagger$ and cancels identically. For $T_2'$, augmenting $\{c_a^\dagger c_b^\dagger c_c\}$ by $1$-body operators $c_s^\dagger$ introduces cross-anticommutators $\{c_c^\dagger c_b c_a, c_s^\dagger\}$ and $\{c_s, c_p^\dagger c_q^\dagger c_r\}$ whose highest normal-ordered degree is $2$ without cancellation, so every block entry $A_{b,v}$ lies in $\ZZ$.
+\end{proof}
+
+Because every coefficient in~\eqref{eq:t1_wick} lies in $\{-1,0,+1\}$ (or $\{-2,-1,0,1,2\}$ after real symmetrization), the verifier assembles the affine maps $G_b(x) = A_{b,0} + \sum_v x_v A_{b,v}$ directly from the CAR algebra over $\ZZ$, independent of the floating-point solver. To exploit spin symmetry without introducing Clebsch--Gordan square roots, we use an unnormalized integer-orthogonal basis.
+
+\begin{proposition}[Exact Integer-Orthogonal $SU(2)$ Quartet--Doublet Decomposition of $T_{2,\mathrm{mhalf}}$]
+\label{prop:su2_split}
+For every $K \ge 2$, the mixed-spin $2$-particle--$1$-hole operator space of $T_{2,\mathrm{mhalf}}$ decomposes orthogonally under global $SU(2)$ spin rotations into a quartet ($S = 3/2$) subspace $\cV_{3/2}$ of dimension $K\binom{K}{2}$ and a doublet ($S = 1/2$) subspace $\cV_{1/2}$ of dimension $K^3$:
+\[
+  \operatorname{span}\bigl\{c_{p\uparrow}^\dagger c_{q\uparrow}^\dagger c_{r\uparrow}\;(p < q),\; c_{p\uparrow}^\dagger c_{q\downarrow}^\dagger c_{r\downarrow}\bigr\}
+  \;=\; \cV_{3/2} \;\oplus_\perp\; \cV_{1/2}.
+\]
+For each unordered pair $p < q$ and site $r$, the three operators $e_1 = c_{p\uparrow}^\dagger c_{q\uparrow}^\dagger c_{r\uparrow}$, $e_2 = c_{p\uparrow}^\dagger c_{q\downarrow}^\dagger c_{r\downarrow}$, and $e_3 = c_{q\uparrow}^\dagger c_{p\downarrow}^\dagger c_{r\downarrow}$ transform via the purely integer orthogonal basis (with diagonal Gram weights $(3, 6, 2)$, eliminating square roots)
+\begin{equation}\label{eq:su2_int_basis}
+  \begin{pmatrix} \tilde{u}_{3/2} \\ \tilde{u}_{1/2}^{(a)} \\ \tilde{u}_{1/2}^{(b)} \end{pmatrix}
+  \;=\;
+  \begin{pmatrix}
+    1 & 1 & -1 \\
+    2 & -1 & 1 \\
+    0 & 1 & 1
+  \end{pmatrix}
+  \begin{pmatrix} e_1 \\ e_2 \\ e_3 \end{pmatrix},
+  \qquad \widetilde{U}\widetilde{U}^\top = \diag(3, 6, 2),
+\end{equation}
+while diagonal operators $c_{p\uparrow}^\dagger c_{p\downarrow}^\dagger c_{r\downarrow}$ ($K^2$ operators) lie purely in $\cV_{1/2}$. For any $SU(2)$-invariant state, the cross-block between $\cV_{3/2}$ and $\cV_{1/2}$ vanishes by Schur's lemma; furthermore, for any $W_q \succeq 0$ on $\cV_{3/2}$ and $W_d \succeq 0$ on $\cV_{1/2}$, the lifted matrix $W = \widetilde{U}_q^\top W_q \widetilde{U}_q + \widetilde{U}_d^\top W_d \widetilde{U}_d \succeq 0$ is unconditionally positive semidefinite on the full space for arbitrary states.
+\end{proposition}
+
+\begin{proof}
+Direct integer multiplication verifies $\widetilde{U}\widetilde{U}^\top = \diag(3, 6, 2)$. Applying $\hat{S}_+ = \sum_p c_{p\uparrow}^\dagger c_{p\downarrow}$ gives $\hat{S}_+ \tilde{u}_{3/2} = 3\, c_{p\uparrow}^\dagger c_{q\uparrow}^\dagger c_{r\downarrow} \neq 0$, whereas $\hat{S}_+ \tilde{u}_{1/2}^{(a)} = \hat{S}_+ \tilde{u}_{1/2}^{(b)} = 0$ and $\hat{S}_+(c_{p\uparrow}^\dagger c_{p\downarrow}^\dagger c_{r\downarrow}) = 0$. Counting dimensions gives $\dim \cV_{3/2} = K\binom{K}{2}$ and $\dim \cV_{1/2} = 2K\binom{K}{2} + K^2 = K^3$. Finally, $\widetilde{U}_q^\top W_q \widetilde{U}_q$ and $\widetilde{U}_d^\top W_d \widetilde{U}_d$ are positive semidefinite on the canonical basis regardless of state symmetry (dividing the three rows of $\widetilde{U}$ by $\sqrt{3}, \sqrt{6}, \sqrt{2}$ recovers the standard orthonormal Clebsch--Gordan rotation in the external complex Fock-space model).
+\end{proof}
+
+Under global $SU(2)$ spin symmetry, several $2$-RDM blocks are algebraically redundant: $D_{\uparrow\downarrow} = D_{\mathrm{sym}} \oplus D_{\mathrm{anti}}$ with $D_{\mathrm{anti}} \equiv D_{\uparrow\uparrow}$, $Q_{\mathrm{anti}} \equiv Q_{\uparrow\uparrow}$, $G_{\mathrm{sp}} \equiv 2 G_{\uparrow\downarrow}$, and the $S = 3/2$ quartet of $T'_{2,12}$ coincides with $T_{2,3/2}$. Deduplicating these blocks removes interior-point Slater degeneracy during dual proposal generation.
+
+\begin{proposition}[Finite-Torus Group Averaging and Infinite-Lattice CAR Duality]
+\label{prop:torus_avg}
+Let $H_L(U) - \mu \hat{N}$ be the grand-canonical repulsive Hubbard Hamiltonian on the periodic torus $\Lambda_L = (\ZZ/L\ZZ)^d$ ($d \in \{2,3\}$) with $L$ large enough to embed a finite family of clusters $\{C_\alpha\}$ injectively. Let $\cG_L = (\ZZ/L\ZZ)^d \rtimes G_{\mathrm{pt}} \times SU(2) \times \ZZ_2^{\mathrm{real}}$ (with $G_{\mathrm{pt}} = D_4$ for $d=2$ and $O_h$ for $d=3$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item In the external complex Fock-space model on $\Lambda_L$, every grand-canonical ground state $\rho_0$ of $H_L - \mu \hat{N}$ averages to a $\cG_L$-invariant density operator $\bar{\rho}_L = |\cG_L|^{-1}\sum_{g \in \cG_L} U_g \rho_0 U_g^\dagger$ with identical grand potential density $\omega_L(U,\mu) = |\Lambda_L|^{-1}\tr(\bar{\rho}_L(H_L - \mu\hat{N}))$. All isomorphic $1$- and $2$-body reduced moments across embedded clusters $\{C_\alpha\}$ and real-space Toeplitz matrices coincide identically in $\bar{\rho}_L$.
+  \item Suppose exact integer symmetric matrices $Y_{\mathrm{int},b}$ certified positive definite over $\ZZ$ by Theorem~\ref{thm:rump_brauer} or Proposition~\ref{prop:half_delta_chol}, integer scale $D_{\mathrm{scale}} > 0$, and rational chemical potential $\mu^* \in \QQ$ satisfy the orbit dual residuals $r_v = D_{\mathrm{scale}}\, c_v(\mu^*) - \sum_b \tr(Y_{\mathrm{int},b} F_{b,v})$ with $r_{v_0} = 0$ on the particle-density coordinate $v_0$. Because every normalized $1$- or $2$-body CAR monomial $m_v$ obeys $\norm{m_v} \le 1$ and hence $|x_v| \le 1$, every finite torus $\Lambda_L$ (and hence the external thermodynamic limit $L \to \infty$) satisfies
+  \begin{equation}\label{eq:car_legendre_lb}
+    \omega_{\mathrm{LB}}(U, \mu^*) \;:=\; -\frac{\sum_b \tr(Y_{\mathrm{int},b} F_{b,-1})}{D_{\mathrm{scale}}} - \frac{\sum_v |r_v|}{D_{\mathrm{scale}}}, \qquad
+    e_\infty(U, n) \;\ge\; \omega_{\mathrm{LB}}(U, \mu^*) + \mu^* n.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $H_L - \mu\hat{N}$ commutes with every $U_g$ ($g \in \cG_L$), cyclicity of trace preserves the expectation value under averaging, and $\bar{\rho}_L$ inherits all symmetries of $\cG_L$, proving (a). For (b), expanding $c(\mu^*)^\top x(\bar{\rho}_L)$ via the definition of $r_v$ yields
+\[
+  \omega_L(U, \mu^*) = D_{\mathrm{scale}}^{-1}\Bigl(\sum_b \tr\bigl(Y_{\mathrm{int},b} G_b(x)\bigr) - \sum_b \tr\bigl(Y_{\mathrm{int},b} F_{b,-1}\bigr) + \sum_v r_v x_v\Bigr) \ge \omega_{\mathrm{LB}}(U, \mu^*).
+\]
+Here $\tr(Y_{\mathrm{int},b} G_b(x)) = \bar{\rho}_L(\cP(V_{\mathrm{int},b}, Y_{\mathrm{int},b})) \ge 0$ follows directly from the finite integer sum-of-squares identity of Proposition~\ref{prop:vint_lift} and Lemma~\ref{lem:star_sos} (without real spectral decomposition), while $r_v x_v \ge -|r_v|$ holds from $|x_v| \le 1$. Because $\omega_{\mathrm{LB}}(U, \mu^*)$ is an explicit rational constant independent of $L$, passing to the external $L \to \infty$ thermodynamic limit gives $\omega_\infty(U, \mu^*) \ge \omega_{\mathrm{LB}}(U, \mu^*)$, and Legendre duality yields $e_\infty(U, n) \ge \omega_\infty(U, \mu^*) + \mu^* n \ge \omega_{\mathrm{LB}}(U, \mu^*) + \mu^* n$.
+\end{proof}
+
+\subsection{Exact Integer Matrix Positivity and Pure-Integer Operator Lifting}
+\label{sec:foundations_positivity}
+
+Checking $Q \succ 0$ for a symmetric integer matrix $Q \in \ZZ^{n\times n}$ without floating-point rounding requires criteria whose integer bit-width stays bounded as $n$ scales up to $520$. For compact blocks ($n \le 35$), \emph{fraction-free Bareiss $LDL^\top$ elimination}~\cite{Bareiss1968} evaluates the leading principal minors $p_k = M^{(k)}_{kk}$ through the exact recurrence
+\[
+  M^{(k)}_{ij} \;=\; \frac{M^{(k-1)}_{kk} M^{(k-1)}_{ij} - M^{(k-1)}_{ik} M^{(k-1)}_{kj}}{M^{(k-2)}_{k-1,k-1}} \qquad (M^{(-1)}_{0,0} := 1),
+\]
+with exact zero remainder at every division; $Q \succ 0$ holds if and only if $p_k > 0$ for all $k = 1, \dots, n$. Because $p_k$ grows at $\cO(k \log_2 \norm{Q}_\infty)$ bits, larger Hubbard dual cones require division-free congruence or shifted-Cholesky tests~\cite{Rump2010}.
+
+\begin{theorem}[Pivoted Rump Congruence with SDD and Brauer Ovals of Cassini]
+\label{thm:rump_brauer}
+Let $Q \in \ZZ^{n\times n}$ be symmetric, let $P$ be a permutation matrix, let $R \in \ZZ^{n\times n}$ be lower-triangular with constant positive diagonal $R_{ii} = s \in \ZZ_{>0}$ for all $i = 1, \dots, n$, and set $M := R(P Q P^\top)R^\top \in \ZZ^{n\times n}$ with off-diagonal row sums $r_i := \sum_{j \neq i} \abs{M_{ij}}$. If $M$ satisfies either:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Strict Diagonal Dominance ($\SDD$~\cite{Gershgorin1931}):} $M_{ii} > r_i$ for every $i = 1, \dots, n$; or
+  \item \emph{Brauer Ovals of Cassini~\cite{Brauer1947}:} $M_{ii} > 0$ for all $i$, and $M_{ii} M_{jj} > r_i r_j$ for all $1 \le i < j \le n$,
+\end{enumerate}
+then $x^\top Q x > 0$ for every nonzero vector $x$ over any linearly ordered commutative domain (in particular, $Q \succ 0$ over $\QQ$ and $\RR$).
+\end{theorem}
+
+\begin{proof}
+Since $R$ is lower-triangular with constant diagonal $s > 0$, backward substitution solves $R^\top y = s^n (P x)$ without division inside the ordered domain, giving $y \neq 0$ whenever $x \neq 0$ and satisfying $y^\top M y = s^{2n} x^\top Q x$. It therefore suffices to prove $y^\top M y > 0$ for every nonzero $y$.
+
+In Case~(1), the exact sum-of-squares identity
+\begin{equation}\label{eq:sdd_double_sum}
+  y^\top M y \;=\; \sum_{i=1}^n (M_{ii} - r_i)\, y_i^2 \;+\; \sum_{1 \le i < j \le n} \abs{M_{ij}}\,\bigl(y_i + \sgn(M_{ij})\, y_j\bigr)^2
+\end{equation}
+is strictly positive for every $y \neq 0$ because $M_{ii} - r_i > 0$ for all $i$.
+
+In Case~(2), at most one index $p$ can satisfy $M_{pp} \le r_p$: if two distinct indices $p, q$ obeyed $M_{pp} \le r_p$ and $M_{qq} \le r_q$, multiplying would yield $M_{pp} M_{qq} \le r_p r_q$, contradicting hypothesis~(2). If no such index exists, Case~(1) applies directly. Otherwise, let $p$ be the unique index with $M_{pp} \le r_p$, set $K := 1 + \sum_{k=1}^n r_k > 0$, and define the positive integer diagonal matrix $D = \diag(d_1, \dots, d_n)$ by
+\[
+  d_p \;:=\; K r_p + 1, \qquad d_j \;:=\; K M_{pp} \quad (j \neq p).
+\]
+Consider $\widetilde{M} := D M D$. In row $p$,
+\[
+  \widetilde{M}_{pp} - \sum_{j \neq p} \abs{\widetilde{M}_{pj}}
+  \;=\; d_p^2 M_{pp} - d_p (K M_{pp}) r_p
+  \;=\; d_p M_{pp}\bigl((K r_p + 1) - K r_p\bigr)
+  \;=\; d_p M_{pp} \;>\; 0.
+\]
+In any row $j \neq p$, write $r_j' := r_j - \abs{M_{jp}} = \sum_{k \neq j, p} \abs{M_{jk}}$. Since $M_{pp} \le r_p$ and $\abs{M_{jp}} \le r_j$, we have $(M_{pp} - r_p)\abs{M_{jp}} \ge (M_{pp} - r_p) r_j$. Substituting $r_j' = r_j - \abs{M_{jp}}$ gives
+\begin{align*}
+  \widetilde{M}_{jj} - \sum_{k \neq j} \abs{\widetilde{M}_{jk}}
+  &\;=\; d_j\Bigl[ K M_{pp}(M_{jj} - r_j') - (K r_p + 1)\abs{M_{jp}} \Bigr] \\
+  &\;=\; d_j\Bigl[ K\bigl(M_{pp} M_{jj} - M_{pp} r_j + (M_{pp} - r_p)\abs{M_{jp}}\bigr) - \abs{M_{jp}} \Bigr] \\
+  &\;\ge\; d_j\Bigl[ K\bigl(M_{pp} M_{jj} - r_p r_j\bigr) - r_j \Bigr]
+  \;\ge\; d_j(K - r_j) \;>\; 0,
+\end{align*}
+using the integer gap $M_{pp} M_{jj} - r_p r_j \ge 1$ and $K = 1 + \sum_k r_k > r_j$. Hence $\widetilde{M} = D M D$ is strictly diagonally dominant. Setting $z = (\prod_k d_k) D^{-1} y$ inside the ordered domain gives $(\prod_k d_k)^2 y^\top M y = z^\top \widetilde{M} z > 0$ via~\eqref{eq:sdd_double_sum}, yielding an explicit positive integer sum-of-squares decomposition of $M$ without division or square roots.
+\end{proof}
+
+As a concrete illustration over $\ZZ$, the $3\times 3$ symmetric matrix
+\[
+  M \;=\; \begin{pmatrix} 10 & 6 & 5 \\ 6 & 25 & 1 \\ 5 & 1 & 25 \end{pmatrix},
+  \qquad (r_1, r_2, r_3) = (11, 7, 6),
+\]
+violates SDD in row~$1$ ($10 < 11$), yet satisfies $M_{11} M_{22} = 250 > 77$, $M_{11} M_{33} = 250 > 66$, and $M_{22} M_{33} = 625 > 42$; setting $K = 25$, $d_1 = 276$, and $d_2 = d_3 = 250$ renders $D M D$ strictly diagonally dominant without division.
+
+For dense medium-to-large lattice blocks ($d \in [17, 520]$), \emph{shifted integer Cholesky factorization with strict diagonal dominance} avoids matrix inversion entirely while keeping integer bit-widths uniform across dimension.
+
+\begin{proposition}[Shifted Integer Cholesky Criterion with Strict Diagonal Dominance]
+\label{prop:half_delta_chol}
+Let $Y_{\mathrm{int}} \in \ZZ^{d\times d}$ be symmetric, let $L_{\mathrm{int}} \in \ZZ^{d\times d}$ be any integer matrix, let $S_{\mathrm{chol}} \in \ZZ_{>0}$, and define the exact integer residual
+\begin{equation}\label{eq:half_delta_res}
+  R_{\mathrm{int}} \;:=\; S_{\mathrm{chol}}^2\, Y_{\mathrm{int}} - L_{\mathrm{int}} L_{\mathrm{int}}^\top \;\in\; \ZZ^{d\times d}.
+\end{equation}
+If $R_{\mathrm{int}}$ satisfies the SDD or Brauer Ovals condition of Theorem~\ref{thm:rump_brauer}, then $x^\top Y_{\mathrm{int}} x > 0$ for every nonzero vector $x$ over any linearly ordered commutative domain, and $S_{\mathrm{chol}}^2 D_{\mathrm{prod}}^2 Y_{\mathrm{int}}$ admits an explicit integer sum-of-squares factorization over $\ZZ$. More generally, if the worst Gershgorin row deficit $\Delta_{\mathrm{int}} := \max_i\bigl(\sum_{j\neq i}\abs{(R_{\mathrm{int}})_{ij}} - (R_{\mathrm{int}})_{ii}\bigr)$ is positive, then $S_{\mathrm{chol}}^2 Y_{\mathrm{int}} + \Delta_{\mathrm{int}} I_d$ is a nonnegative integer sum of squares.
+\end{proposition}
+
+\begin{proof}
+For every nonzero vector $x$ over a linearly ordered commutative domain,
+\[
+  S_{\mathrm{chol}}^2\, x^\top Y_{\mathrm{int}} x \;=\; (L_{\mathrm{int}}^\top x)^\top (L_{\mathrm{int}}^\top x) + x^\top R_{\mathrm{int}} x.
+\]
+The first term is a sum of squares in the domain, and the second is strictly positive by Theorem~\ref{thm:rump_brauer} (admitting an explicit integer sum-of-squares expansion after positive integer diagonal scaling $D$ via~\eqref{eq:sdd_double_sum}), or bounded below by $-\Delta_{\mathrm{int}}\, x^\top x$ directly from~\eqref{eq:sdd_double_sum}.
+\end{proof}
+
+In practice, given $Y_{\mathrm{int}}$ with minimum eigenvalue $\lambda_{\min} \ge \delta > 0$, an untrusted floating-point preprocessing step computes a Cholesky factor $L_{\mathrm{fl}}$ of the shifted matrix $Y_{\mathrm{int}} - \frac{\delta}{2} I_d$, rounds $L_{\mathrm{int}} = \lfloor S_{\mathrm{chol}} L_{\mathrm{fl}} \rceil$, and passes $L_{\mathrm{int}}$ to the verifier, which checks~\eqref{eq:half_delta_res} strictly over $\ZZ$. The shift $\frac{\delta}{2} I_d$ leaves a diagonal buffer $\approx \frac{\delta}{2} S_{\mathrm{chol}}^2 I_d$ inside $R_{\mathrm{int}}$ that absorbs off-diagonal rounding errors. To make the contrast with Bareiss concrete, on the $3\times 3$ non-SDD matrix
+\[
+  Y_{\mathrm{int}} \;=\; \begin{pmatrix} 100 & 70 & 40 \\ 70 & 100 & 70 \\ 40 & 70 & 100 \end{pmatrix}
+\]
+(row~$2$ has $100 < 140$), Bareiss elimination produces pivots $(100, 5{,}100, 252{,}000)$, growing from $7$ to $18$ bits in three steps, whereas shifted integer Cholesky at $S_{\mathrm{chol}} = 10$ ($\delta/2 = 7$) yields
+\[
+  L_{\mathrm{int}} \;=\; \begin{pmatrix} 96 & 0 & 0 \\ 73 & 63 & 0 \\ 42 & 62 & 61 \end{pmatrix}, \qquad
+  R_{\mathrm{int}} \;=\; 100\, Y_{\mathrm{int}} - L_{\mathrm{int}} L_{\mathrm{int}}^\top \;=\; \begin{pmatrix} 784 & -8 & -32 \\ -8 & 702 & 28 \\ -32 & 28 & 671 \end{pmatrix},
+\]
+which is strictly diagonally dominant ($784 > 40$, $702 > 36$, $671 > 60$) with entries bounded by $10^4$ ($14$ bits).
+
+\begin{proposition}[Pure-Integer Operator Lifting ($V_{\mathrm{int}}$) Without Symmetry Trust]
+\label{prop:vint_lift}
+Let a point group $G \in \{D_2, D_4, O_h\}$ act by signed permutations $\{R(g)\}_{g\in G}$ on a canonical CAR operator basis $\{O_1, \dots, O_n\}$, and let $\rho_{\mathrm{ir}} : G \to \mathrm{GL}(d_{\mathrm{ir}}, \QQ)$ be a rational irreducible representation whose $(0,0)$ projector $P_{\mathrm{ir},00} = (d_{\mathrm{ir}}/|G|)\sum_{g\in G} \rho_{\mathrm{ir}}(g)_{00} R(g)$ has denominator dividing $M_{\mathrm{proj}}$ ($M_{\mathrm{proj}} = 4$ for $D_2$, $8$ for $D_4$, $96$ for $O_h$). Let $V_{\mathrm{int}} \in \ZZ^{n\times d}$ consist of $d$ linearly independent integer columns of $M_{\mathrm{proj}} P_{\mathrm{ir},00}$. For any exact integer matrix $Y_{\mathrm{int}}$ verified positive definite by Proposition~\ref{prop:half_delta_chol} (or Theorem~\ref{thm:rump_brauer}), the lifted CAR operator
+\begin{equation}\label{eq:vint_op}
+  \cP(V_{\mathrm{int}}, Y_{\mathrm{int}}) \;:=\; \sum_{k,\ell=1}^d (Y_{\mathrm{int}})_{k\ell}\, \{\widetilde{O}_k^\dagger, \widetilde{O}_\ell\},
+  \qquad \widetilde{O}_k := \sum_{j=1}^n (V_{\mathrm{int}})_{jk}\, O_j,
+\end{equation}
+satisfies $\omega(\cP(V_{\mathrm{int}}, Y_{\mathrm{int}})) \ge 0$ in every positive state $\omega$ on the CAR $*$-algebra over any linearly ordered commutative ring, for \emph{any} integer matrix $V_{\mathrm{int}}$, independent of how $V_{\mathrm{int}}$ was constructed.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:half_delta_chol} and~\eqref{eq:sdd_double_sum}, there exist a positive integer $M_{\mathrm{scale}} = S_{\mathrm{chol}}^2 D_{\mathrm{prod}}^2 \in \ZZ_{>0}$ (with $D_{\mathrm{prod}} = 1$ when $R_{\mathrm{int}}$ is already SDD, or $D_{\mathrm{prod}} = \prod_k d_k$ from Theorem~\ref{thm:rump_brauer} under Brauer ovals), explicit integer vectors $v_1, \dots, v_m \in \ZZ^d$, and positive integer weights $w_1, \dots, w_m \in \ZZ_{>0}$ such that $M_{\mathrm{scale}}\, Y_{\mathrm{int}} = \sum_{a=1}^m w_a\, v_a v_a^\top$ entrywise over $\ZZ$ (combining the columns of $D_{\mathrm{prod}} L_{\mathrm{int}}$ and the SDD edge and diagonal vectors of $D R_{\mathrm{int}} D$). Setting $B_a := \sum_{k=1}^d (v_a)_k \widetilde{O}_k \in \cA(\Lambda)$ yields the exact integer $*$-algebra sum-of-squares identity
+\[
+  M_{\mathrm{scale}}\, \cP(V_{\mathrm{int}}, Y_{\mathrm{int}})
+  \;=\; \sum_{a=1}^m w_a\, \bigl(B_a^\dagger B_a + B_a B_a^\dagger\bigr).
+\]
+Applying any positive state $\omega$ gives $M_{\mathrm{scale}}\,\omega(\cP(V_{\mathrm{int}}, Y_{\mathrm{int}})) \ge 0$ without real spectral decomposition or square roots. Orthogonality of $V_{\mathrm{int}}$ and correctness of $\rho_{\mathrm{ir}}$ never enter the soundness of~\eqref{eq:vint_op}: the verifier forms the exact integer congruence $F_{b,v}^{\mathrm{lift}} = V_{\mathrm{int}}^\top A_{b,v} V_{\mathrm{int}}$ directly from raw canonical CAR structure constants.
+\end{proof}
+
+On single-cluster problems (such as the $2\times 3$ Hubbard cluster in Section~\ref{sec:hubbard_2d_2x3}), Proposition~\ref{prop:vint_lift} trusts zero symmetry reductions anywhere; on infinite-lattice Hubbard problems, block positivity trusts zero symmetry, while shared moment-variable identification rests strictly on Proposition~\ref{prop:torus_avg}(a).
+
+\subsection{Derivative-Free Hellmann--Feynman Enclosures, Particle--Hole Duality, and Outward Rounding}
+\label{sec:foundations_hf}
+
+Extracting physical observables such as the Mott double occupancy $D(U) = \langle n_{i\uparrow} n_{i\downarrow}\rangle$ and charge-gap secants $\Delta_c^{(\delta)}(U)$ directly from energy brackets requires purely algebraic formulations of the Hellmann--Feynman theorem and bipartite particle--hole duality that never invoke limits, differentiability, or completeness of $\RR$.
+
+\begin{theorem}[Derivative-Free Finite-Difference Hellmann--Feynman and Secant Optimization]
+\label{thm:algebraic_hf}
+Let $\cS$ be any nonempty set of normalized states and let $T, V : \cS \to F$ take values in a linearly ordered field $F$ (for the external thermodynamic model, $F = \RR$ with $T, V$ representing kinetic and interaction energy per site). Suppose $e(U_1), e(U), e(U_2) \in F$ satisfy $e(U') \le T(\rho) + U'\,V(\rho)$ for all $\rho \in \cS$ and $U' \in \{U_1, U, U_2\}$, with exact rational brackets $e(U_1) \in [L_1, E_1^{\mathrm{ub}}]$, $e(U) \in [L, E^{\mathrm{ub}}]$, and $e(U_2) \in [L_2, E_2^{\mathrm{ub}}]$ at rational couplings $0 \le U_1 < U < U_2$. Then for every state $\rho_* \in \cS$ achieving $T(\rho_*) + U\,V(\rho_*) = e(U)$ (or, in the external $L \to \infty$ model, every thermodynamic-limit ground state $\rho_*$ with $\lim_{L\to\infty} \langle H_{\Lambda_L}\rangle/|\Lambda_L| = e(U)$),
+\begin{equation}\label{eq:alg_hf}
+  \frac{L_2 - E^{\mathrm{ub}}}{U_2 - U} \;\le\; \frac{e(U_2) - e(U)}{U_2 - U} \;\le\; V(\rho_*) \;\le\; \frac{e(U) - e(U_1)}{U - U_1} \;\le\; \frac{E^{\mathrm{ub}} - L_1}{U - U_1}.
+\end{equation}
+More generally, if ground-state brackets $\{[L_k, E_k^{\mathrm{ub}}]\}$ are available on a finite rational grid $\{U_k\}$, the tightest provable enclosure of $V(\rho_*)$ at $U$ is
+\begin{equation}\label{eq:alg_hf_opt}
+  \max_{U_k > U} \frac{L_k - E^{\mathrm{ub}}}{U_k - U} \;\le\; V(\rho_*) \;\le\; \min_{U_j < U} \frac{E^{\mathrm{ub}} - L_j}{U - U_j}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $e(U') \le T(\rho_*) + U'\,V(\rho_*) = e(U) + (U' - U)V(\rho_*)$ for $U' \in \{U_1, U_2\}$, setting $U' = U_2 > U$ and dividing by $U_2 - U > 0$ yields
+\[
+  V(\rho_*) \;\ge\; \frac{e(U_2) - e(U)}{U_2 - U} \;\ge\; \frac{L_2 - E^{\mathrm{ub}}}{U_2 - U}.
+\]
+Setting $U' = U_1 < U$ and dividing by $U - U_1 > 0$ reverses the inequality to give
+\[
+  V(\rho_*) \;\le\; \frac{e(U) - e(U_1)}{U - U_1} \;\le\; \frac{E^{\mathrm{ub}} - L_1}{U - U_1}.
+\]
+In the external thermodynamic-limit model, applying the finite-volume inequality on each torus $\Lambda_L$ and passing to $L \to \infty$ preserves both bounds without assuming differentiability of $e(U)$ (any first-order transition merely widens the subdifferential $[e'_+(U), e'_-(U)]$, which remains strictly enclosed by~\eqref{eq:alg_hf}). Optimizing over all grid anchors $U_k > U$ and $U_j < U$ gives~\eqref{eq:alg_hf_opt}.
+\end{proof}
+
+Equation~\eqref{eq:alg_hf_opt} explains why optimal secant steps $\Delta U = U - U_j$ in Tables~\ref{tab:docc_2d} and~\ref{tab:docc_3d} are wide ($\Delta U = 4$ or $8$) rather than infinitesimal: for bracket width $\delta_e = E^{\mathrm{ub}} - L$ and curvature $e''(U) \approx -\kappa < 0$, the excess error of the upper secant scales as $\delta_e/\Delta U + \tfrac{1}{2}\kappa\,\Delta U$, minimized near $\Delta U_{\mathrm{opt}} \approx \sqrt{2\delta_e / \kappa}$. When $e(U)$ flattens at strong coupling, wide anchors such as $U_1 = 0$ or $U_1 = 2$ suppress the $\delta_e/\Delta U$ term sharply.
+
+\begin{proposition}[Exact Bipartite Particle--Hole Duality and Charge-Gap Secants]
+\label{prop:ph_duality}
+Let $\Lambda = A \sqcup B$ be any finite bipartite lattice (in particular a periodic even torus in $\ZZ^d$, $d \in \{1,2,3\}$) with nearest-neighbor hopping Hamiltonian~\eqref{eq:hubbard_ham}. Define the unitary particle--hole involution $\cP$ on $\cA(\Lambda)$ by
+\[
+  \cP\, c_{i\sigma}\, \cP^{-1} \;=\; \varepsilon_i\, c_{i\sigma}^\dagger, \qquad
+  \cP\, c_{i\sigma}^\dagger\, \cP^{-1} \;=\; \varepsilon_i\, c_{i\sigma}, \qquad
+  \varepsilon_i := \begin{cases} +1 & i \in A, \\ -1 & i \in B. \end{cases}
+\]
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every nearest-neighbor bond $\langle i,j\rangle$, $\cP(c_{i\sigma}^\dagger c_{j\sigma} + c_{j\sigma}^\dagger c_{i\sigma})\cP^{-1} = c_{i\sigma}^\dagger c_{j\sigma} + c_{j\sigma}^\dagger c_{i\sigma}$, while $\cP n_{i\sigma} \cP^{-1} = 1 - n_{i\sigma}$ and $\cP (n_{i\uparrow} n_{i\downarrow}) \cP^{-1} = 1 - n_{i\uparrow} - n_{i\downarrow} + n_{i\uparrow} n_{i\downarrow}$.
+  \item In the external thermodynamic-limit model, the canonical energy density $e_\infty(U,n)$ and grand-canonical potential density $\omega_\infty(U,\mu) := \inf_n [e_\infty(U,n) - \mu n]$ obey exact reflection identities for all $n \in [0,2]$ and all $\delta \in \RR$:
+  \begin{equation}\label{eq:ph_exact_ids}
+    e_\infty(U, 2-n) \;=\; e_\infty(U,n) + U(1-n),
+    \qquad
+    \omega_\infty\bigl(U, \tfrac{U}{2} + \delta\bigr) \;=\; \omega_\infty\bigl(U, \tfrac{U}{2} - \delta\bigr) - 2\delta.
+  \end{equation}
+  \item For fixed $n \in [0,2]$ and $\mu \in \QQ$, any grand-canonical bound $\omega_\infty(U,\mu) \ge \omega_{\mathrm{LB}}(U,\mu)$ yields $e_\infty(U,n) \ge \omega_{\mathrm{LB}}(U,\mu) + \mu n$. Moreover, the infinitesimal charge gap $\Delta_c(U) := \mu_+(U) - \mu_-(U)$ at half-filling satisfies
+  \begin{equation}\label{eq:gap_from_ph}
+    \Delta_c(U) \;=\; U - 2\mu_-(U) \;\le\; U - \frac{2\bigl(e_\infty(U, 1) - e_\infty(U, 1-\delta)\bigr)}{\delta} \;=:\; \Delta_c^{(\delta)}(U) \qquad (\forall\, \delta \in (0,1]).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), if $i \in A$ and $j \in B$, then $\varepsilon_i \varepsilon_j = -1$, so $\cP c_{i\sigma}^\dagger c_{j\sigma} \cP^{-1} = - c_{i\sigma} c_{j\sigma}^\dagger = + c_{j\sigma}^\dagger c_{i\sigma}$ by $\{c_{i\sigma}, c_{j\sigma}^\dagger\} = 0$ ($i \neq j$). Summing with the Hermitian conjugate preserves hopping identically. On each site, $\cP n_{i\sigma}\cP^{-1} = c_{i\sigma} c_{i\sigma}^\dagger = 1 - n_{i\sigma}$, giving $\cP(n_{i\uparrow} n_{i\downarrow})\cP^{-1} = 1 - (n_{i\uparrow}+n_{i\downarrow}) + n_{i\uparrow} n_{i\downarrow}$.
+
+For (b), conjugating $H(U)$ by $\cP$ gives $\cP H(U)\cP^{-1} = H(U) + U(|\Lambda| - \hat{N})$ while mapping the $N$-particle sector unitarily onto the $(2|\Lambda|-N)$-particle sector. Dividing by $|\Lambda|$ and taking $L \to \infty$ gives the first identity in~\eqref{eq:ph_exact_ids}; substituting $n \mapsto 2-n$ in $\omega_\infty(U, U/2+\delta)$ gives the second.
+
+For (c), $\omega_\infty(U,\mu) \le e_\infty(U,n) - \mu n$ follows directly from the infimum. By convexity of $n \mapsto e_\infty(U,n)$ (proved via spatial separation in Proposition~\ref{prop:checkerboard_2d}), the left and right derivatives $\mu_-(U)$ and $\mu_+(U)$ at $n = 1$ satisfy $\mu_+(U) = U - \mu_-(U)$ by~\eqref{eq:ph_exact_ids}. Hence $\Delta_c(U) = U - 2\mu_-(U)$, and convexity gives $\mu_-(U) \ge (e_\infty(U,1) - e_\infty(U,1-\delta))/\delta$ for every $\delta \in (0,1]$.
+\end{proof}
+
+Finally, to prevent rounding errors in printed tables from breaking inequalities (for example, round-to-nearest turns a negative lower bound $-0.8495404532$ into $-0.849540$, which lies strictly \emph{above} the proved rational fraction), every decimal endpoint in this paper is computed directly from its reduced fraction $p/q \in \QQ$ ($q > 0$) by Euclidean integer division at decimal precision $k$:
+\begin{equation}\label{eq:outward_formula}
+  \operatorname{floor}_k\!\left(\frac{p}{q}\right) \;=\; \frac{\lfloor 10^k p / q \rfloor}{10^k} \;\le\; \frac{p}{q},
+  \qquad
+  \operatorname{ceil}_k\!\left(\frac{p}{q}\right) \;=\; \frac{-\lfloor -10^k p / q \rfloor}{10^k} \;\ge\; \frac{p}{q},
+\end{equation}
+where $\lfloor a/b \rfloor$ denotes Euclidean floor division toward $-\infty$ over $\ZZ$. Lower bounds and minimum suppression percentages always apply $\operatorname{floor}_k$; upper bounds and widths always apply $\operatorname{ceil}_k$. All intermediate interval combinations obey closed exact rational interval arithmetic over $\QQ$:
+\begin{align*}
+  [a,b] + [c,d] &= [a+c,\, b+d], &
+  [a,b] - [c,d] &= [a-d,\, b-c], \\
+  [a,b] \cdot [c,d] &= [\min S,\, \max S] \quad (S = \{ac, ad, bc, bd\}), &
+  [a,b] / [c,d] &= [a,b] \cdot [1/d,\, 1/c] \quad (0 \notin [c,d]).
+\end{align*}
+
+% ============================================================================
+% SECTION 3: 1D LIEB-WU BENCHMARK AND THREE RELAXATION-SOUNDNESS PITFALLS
+% ============================================================================
+\section{The \texorpdfstring{$1\mathrm{D}$}{1D} Lieb--Wu Benchmark and Three Relaxation-Soundness Pitfalls}
+\label{sec:traps_1d}
+
+Before constructing the infinite-$2\mathrm{D}$ and infinite-$3\mathrm{D}$ Hubbard brackets, we verify the exact-rational quadrature machinery against the $1\mathrm{D}$ Lieb--Wu exact solution and isolate three structural pitfalls that invalidate naive outer relaxations in $d \ge 2$.
+
+\subsection{Exact \texorpdfstring{$20$}{20}-Digit Rational Enclosures of the \texorpdfstring{$1\mathrm{D}$}{1D} Lieb--Wu Energy}
+\label{sec:hubbard_1d}
+
+At half-filling ($n = 1$) in one dimension, Lieb and Wu~\cite{LiebWu1968} proved the exact integral representation
+\begin{equation}\label{eq:lieb_wu}
+  e_\infty^{\mathrm{1D}}(U, 1) \;=\; -4 \int_0^\infty \frac{J_0(\omega)\, J_1(\omega)}{\omega\,(1 + e^{\omega U/2})}\, d\omega.
+\end{equation}
+To enclose~\eqref{eq:lieb_wu} without floating-point quadrature, we work in fixed-point big-integer arithmetic at scale $S = 10^{70}$ over $[0, W]$ partitioned into $N_{\mathrm{sub}}$ subintervals ($W = 54, 27, 14, 9$ and $N_{\mathrm{sub}} = 216, 216, 224, 216$ for $U = 2, 4, 8, 12$). On each subinterval $[\omega_j - h, \omega_j + h]$, the integrand $f(\omega) = \phi(\omega)\, g(\omega U/2)$ is enclosed by an order-$20$ interval Taylor model, where $\phi(\omega) = J_0(\omega)J_1(\omega)/\omega$ and $g(u) = (1 + e^u)^{-1}$. Writing $\phi(\omega)$ via Poisson's integral representation
+\[
+  \phi(\omega) \;=\; \frac{J_0(\omega)J_1(\omega)}{\omega}
+  \;=\; \frac{1}{\pi^2}\int_0^\pi\!\!\int_0^\pi \cos(\omega\cos\theta)\,\frac{\sin(\omega\cos\psi)}{\omega}\cos\psi\,d\theta\,d\psi
+\]
+and applying $\frac{d^k}{d\omega^k}[\cos(\omega a)\operatorname{sinc}(\omega b)] = \frac{1}{2}\frac{d^k}{d\omega^k}\int_{-1}^1 \cos(\omega(a + b s))\,ds$ bounds every derivative uniformly by
+\[
+  \|\phi^{(k)}\|_\infty \;\le\; \frac{2^{k+1}}{k+1} \qquad (\forall\, k \ge 0).
+\]
+Meanwhile, the derivatives of $g(u) = (1 + e^u)^{-1}$ satisfy $g^{(k)}(u) = (-1)^k \sum_{m=1}^k A(k,m)\allowbreak g(u)^m (1-g(u))^{k+1-m}$, where $A(k,m) \in \ZZ_{>0}$ are the exact integer Eulerian numbers obeying $A(k,m) = m\,A(k-1,m) + (k-m+1)\,A(k-1,m-1)$. Evaluating $J_0(\omega_j)$ and $J_1(\omega_j)$ via alternating rational power series truncated once the next term drops below $10^{-68}$, propagating the Leibniz product of Taylor coefficients up to order $20$, and integrating each polynomial exactly over $[-h, h]$ with Lagrange remainder bound $\frac{h^{21}}{21!}\sup |f^{(20)}|$ yields an exact rational enclosure of $\int_0^W f(\omega)\,d\omega$. Using $|J_0(\omega)J_1(\omega)| \le 1$, the infinite tail satisfies
+\begin{equation}\label{eq:lw_tail}
+  4\left|\int_W^\infty \frac{J_0(\omega)\, J_1(\omega)}{\omega\,(1 + e^{\omega U/2})}\, d\omega\right|
+  \;\le\; \frac{4}{W}\int_W^\infty e^{-\omega U/2}\, d\omega
+  \;=\; \frac{8}{U W}\, e^{-W U/2} \;<\; 10^{-22}.
+\end{equation}
+Table~\ref{tab:lieb_wu_1d} lists the resulting $19.7$- to $20.0$-digit exact rational enclosures.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational enclosures of the $1\mathrm{D}$ half-filled Fermi--Hubbard Lieb--Wu ground-state energy density~\eqref{eq:lieb_wu} ($t = 1$, $L \to \infty$). Every decimal endpoint is strictly outward-rounded.}
+\label{tab:lieb_wu_1d}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$U/t$ & Exact-Rational Lower Bound & Exact-Rational Upper Bound & Width \\
+\midrule
+$2$  & $-0.84437434112564898254$ & $-0.84437434112564898252$ & $2 \times 10^{-20}$ \\
+$4$  & $-0.57372936789844927035$ & $-0.57372936789844927034$ & $1 \times 10^{-20}$ \\
+$8$  & $-0.32753053437955573261$ & $-0.32753053437955573260$ & $1 \times 10^{-20}$ \\
+$12$ & $-0.22508276291625182325$ & $-0.22508276291625182324$ & $1 \times 10^{-20}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three Relaxation-Soundness Pitfalls in Infinite-\texorpdfstring{$2\mathrm{D}$}{2D} Outer Relaxations}
+\label{sec:hubbard_2d_traps}
+
+In two dimensions, let $\omega : \cA(\ZZ^2) \to \CC$ be any normalized positive state invariant under lattice translations $\tau_{\mathbf{r}}$ ($\mathbf{r} \in \ZZ^2$) and $D_4$, with bond-symmetric local Hamiltonian density
+\begin{equation}\label{eq:hloc_2d}
+  h_{2\mathrm{D}}(1, U) \;=\; -\sum_{\sigma \in \{\uparrow,\downarrow\}} \bigl(c_{(0,0),\sigma}^\dagger c_{(1,0),\sigma} + c_{(0,0),\sigma}^\dagger c_{(0,1),\sigma} + \mathrm{h.c.}\bigr) \;+\; U\, n_{(0,0),\uparrow} n_{(0,0),\downarrow}.
+\end{equation}
+Any finite family of cluster PSD operators $P_\alpha \in \cA(\Lambda_\alpha)_+$, real-space Toeplitz $1$-RDM and $1$-hole matrices $Y_1, Y_2 \succeq 0$ ($\cT_1(Y_1) = \sum_{\mathbf{r},\mathbf{r}'} (Y_1)_{\mathbf{r}\mathbf{r}'} c_{\mathbf{r}\sigma}^\dagger c_{\mathbf{r}'\sigma} \ge 0$, $\cT_2(Y_2) = \sum_{\mathbf{r},\mathbf{r}'} (Y_2)_{\mathbf{r}\mathbf{r}'} c_{\mathbf{r}\sigma} c_{\mathbf{r}'\sigma}^\dagger \ge 0$), and translation coboundary $B = \sum_k (\tau_{\mathbf{r}_k}(O_k) - O_k)$ yields an outer relaxation $h_{2\mathrm{D}} - \mu(n_{0\uparrow} + n_{0\downarrow}) - \omega_{\mathrm{LB}}\mathbf{1} = \sum_\alpha P_\alpha + \cT_1(Y_1) + \cT_2(Y_2) + B$. Three structural pitfalls arise when formulating such relaxations.
+
+\begin{proposition}[Three Relaxation-Soundness Pitfalls in $2\mathrm{D}$ Hubbard Duals]
+\label{prop:hubbard_traps}
+The following three pitfalls occur in $2\mathrm{D}$ outer relaxations:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{$2\times 2$ Plaquette Reflection-Translation Degeneracy:} On an isolated $2\times 2$ plaquette $\Lambda_{2\times 2} = \{0,1\}^2$, every $D_4$-invariant state already obeys $\rho_{\mathrm{left}} = \rho_{\mathrm{right}}$ and $\rho_{\mathrm{bot}} = \rho_{\mathrm{top}}$ by horizontal and vertical reflections. Imposing $2$-site edge translation invariance on $\Lambda_{2\times 2}$ alone therefore gives zero improvement over the isolated $2\times 2$ Anderson bound ($-1.414214$ at $U=4, n=1$; $-1.051374$ at $U=8, n=1$). Coupling $\Lambda_{2\times 2}$ with the non-congruent $5$-site cross $\Lambda_{\mathrm{cross}} = \{(0,0), (\pm 1,0), (0,\pm 1)\}$ along their $3$-site $L$-shaped intersections breaks this degeneracy and lifts the bound by $+0.2265\,t$ ($U=4$) and $+0.2931\,t$ ($U=8$).
+  \item \emph{Grand-Canonical Chemical-Potential Shift in Excitation LMIs:} For a ground state $\ket{\psi_0}$ of $K(\mu) = H - \mu N$, every local operator $O$ obeys $\mel{\psi_0}{O^\dagger [K(\mu), O]}{\psi_0} \ge 0$. Omitting $-\mu \Delta N \cdot O$ on particle-number-changing operators violates positivity: on the exact $2$-site Hubbard dimer ($U = 8$, $t = 1$, $N = 2$, exact ground energy $E_0 = 4 - 2\sqrt{5} \approx -0.47213595$), the unshifted excitation LMI matrix $M(0)$ has strictly negative determinant on both the $1$-site Hubbard basis $\{c_{1\uparrow}, n_{1\downarrow} c_{1\uparrow}\}$ ($\det M(0) = \frac{7}{16} - \frac{\sqrt{5}}{5} \approx -0.00971360 < 0$, versus $\det M(4) = \frac{19}{80} = +0.2375 > 0$; at the rational convergent $E_0 \approx -144/305$, $-0.00950282 < 0$ versus $+0.23757054 > 0$) and the $2$-site hopping basis $\{c_{1\uparrow}, c_{2\uparrow}\}$ ($\det M(0) = 7 - \frac{16\sqrt{5}}{5} \approx -0.15541753 < 0$, versus $\det M(4) = \frac{19}{5} = +3.8 > 0$). Even with exact $[K(\mu), O]$, $1$-site ground-state LMIs add only $+0.00025\,t$ at $(U=8, n=1)$ on the coupled $5$-site cross, $2\times 2$ plaquette, and $8\times 8$ Toeplitz relaxation. Every lower bound in this paper is therefore proved as an unconditional all-states inequality with zero ground-state excitation LMIs.
+  \item \emph{Finite Midpoint Brillouin-Zone Discretization Overshoot:} Replacing the continuum Fermi-surface Pauli condition $0 \le n_\sigma(\mathbf{k}) \le 1$ on $[0, 2\pi)^2$ by a finite midpoint grid yields an \emph{inner} approximation that can overshoot the exact energy: at $(U=0, n=1)$, a midpoint grid produces $-1.6185 > -16/\pi^2 = -1.621139$. Valid outer bounds require either finite real-space Toeplitz positivity $0 \le T_G \le I$ or exact rational interval integration over $[0,\pi]^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), reflection across the vertical midline of $\{0,1\}^2$ maps the left edge $\{(0,0),(0,1)\}$ onto the right edge $\{(1,0),(1,1)\}$ in the same vertex order as the unit translation $(1,0)$; hence the translation difference vanishes identically on every $D_4$-invariant state on $\Lambda_{2\times 2}$, and symmetrically for top and bottom edges.
+
+For~(2), consider the $2$-site Hubbard dimer $H = -\sum_\sigma (c_{1\sigma}^\dagger c_{2\sigma} + c_{2\sigma}^\dagger c_{1\sigma}) + U(n_{1\uparrow}n_{1\downarrow} + n_{2\uparrow}n_{2\downarrow})$ at $U=8$, $N=2$. The $S=0$ ground state lies in the two-dimensional symmetric subspace spanned by the ionic state $\ket{I} = \frac{1}{\sqrt{2}}(\ket{\uparrow\downarrow, 0} + \ket{0, \uparrow\downarrow})$ and the covalent singlet $\ket{C} = \frac{1}{\sqrt{2}}(\ket{\uparrow,\downarrow} - \ket{\downarrow,\uparrow})$, where
+\[
+  H_{\mathrm{sing}} \;=\; \begin{pmatrix} 8 & -2 \\ -2 & 0 \end{pmatrix},
+  \qquad E_0 \;=\; 4 - 2\sqrt{5} \;\approx\; -0.47213595.
+\]
+The ground eigenvector $\ket{\psi_0} = \alpha\ket{I} + \beta\ket{C}$ satisfies $\alpha^2 = \frac{1}{2}(1 - 2/\sqrt{5})$, $\beta^2 = \frac{1}{2}(1 + 2/\sqrt{5})$, and $\alpha\beta = \frac{1}{2\sqrt{5}}$. On any $\Delta N = -1$ basis, $[N, O_b] = -O_b$, so $M_{ab}(\mu) = \mel{\psi_0}{O_a^\dagger [H - \mu N, O_b]}{\psi_0}$ adds $+\mu\,\mel{\psi_0}{O_a^\dagger O_b}{\psi_0}$ relative to $\mu = 0$. Direct evaluation on $\{c_{1\uparrow}, c_{2\uparrow}\}$ yields $M_{11}(0) = M_{22}(0) = -2 + \frac{9\sqrt{5}}{10}$ and $M_{12}(0) = \frac{1}{2} - \frac{2\sqrt{5}}{5}$, giving $\det M(0) = 7 - \frac{16\sqrt{5}}{5} < 0$, whereas restoring $\mu = U/2 = 4$ gives $M_{11}(4) = \frac{9\sqrt{5}}{10}$, $M_{12}(4) = \frac{1}{2}$, and $\det M(4) = \frac{19}{5} > 0$. On $\{c_{1\uparrow}, n_{1\downarrow} c_{1\uparrow}\}$, exact algebra yields $\det M(0) = \frac{7}{16} - \frac{\sqrt{5}}{5} < 0$ and $\det M(4) = \frac{19}{80} > 0$, because $\ket{\psi_0}$ minimizes $H - 4N$ rather than $H$.
+
+For~(3), on the $U = 0$ square lattice at half-filling, the dispersion $\varepsilon(\mathbf{k}) = -2(\cos k_x + \cos k_y)$ is nonpositive on the rotated square $\cos k_x + \cos k_y \ge 0$. Discretizing $[-\pi,\pi)^2$ into an $M\times M$ midpoint grid $(k_x, k_y) = (-\pi + \frac{2\pi(i+1/2)}{M}, -\pi + \frac{2\pi(j+1/2)}{M})$ evaluates $\varepsilon(\mathbf{k})$ only at cell centers; because the Fermi-surface boundary $\cos k_x + \cos k_y = 0$ is diagonal with cusps at the van Hove points $(\pm\pi, 0)$ and $(0, \pm\pi)$, the midpoint sum systematically underestimates the magnitude of $\frac{2}{(2\pi)^2}\int_{\varepsilon(\mathbf{k})<0}\varepsilon(\mathbf{k})\,d^2k = -16/\pi^2 \approx -1.62113894$, yielding $-1.6185$ on a coarse grid and violating lower-bound soundness by $+0.0026\,t$. Conversely, for every translation-invariant state $\omega$, the real-space $1$-RDM Toeplitz matrix $(T_G)_{\mathbf{r}\mathbf{r}'} = \omega(c_{\mathbf{r}\sigma}^\dagger c_{\mathbf{r}'\sigma})$ satisfies $0 \le T_G \le I$ on every finite $L\times L$ patch (enforcing positivity over all degree $\le L-1$ trigonometric polynomials simultaneously across $[-\pi,\pi)^2$), and cellwise interval quadrature bounds $\varepsilon(\mathbf{k})$ rigorously on every cell.
+\end{proof}
+
+Figure~\ref{fig:hubbard_traps} illustrates the geometric mechanisms of Pitfalls~1 and~3: the $3$-site $L$-shaped overlap $\Lambda_{\mathrm{cross}} \cap \Lambda_{2\times 2}$ that breaks $2\times 2$ reflection-translation degeneracy on $\ZZ^2$, and the $U = 0$ diamond Fermi surface in $[-\pi,\pi]^2$ where midpoint cells straddle the diagonal boundary.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  site/.style={circle, draw=NavyDark, fill=white, inner sep=2.2pt, line width=0.9pt},
+  csite/.style={circle, draw=NavyDark, fill=NavyDark, inner sep=2.2pt, line width=0.9pt},
+  osite/.style={circle, draw=NavyDark, fill=NavySoft, inner sep=2.5pt, line width=1.0pt}
+]
+  % Left panel: 5-site cross + 2x2 plaquette L-overlap on Z^2
+  \begin{scope}[scale=0.95, shift={(0, 0)}]
+    \draw[SlateRule, dashed] (-1.45,-1.45) grid (2.45,2.45);
+    \fill[NavyTint, opacity=0.85] (0,0) rectangle (1,1);
+    \draw[NavyMid, very thick] (0,0) rectangle (1,1);
+    \draw[NavyDark, line width=1.8pt] (-1,0) -- (1,0);
+    \draw[NavyDark, line width=1.8pt] (0,-1) -- (0,1);
+    % Non-overlap cross sites
+    \node[csite] at (-1,0) {};
+    \node[csite] at (0,-1) {};
+    % 3-site L-overlap sites
+    \node[osite] at (0,0) {};
+    \node[osite] at (1,0) {};
+    \node[osite] at (0,1) {};
+    % Non-overlap plaquette corner
+    \node[site]  at (1,1) {};
+    \node[font=\scriptsize, SlateDark, anchor=north east] at (-0.08,-0.08) {$(0,0)$};
+    \node[font=\scriptsize, SlateDark, anchor=west] at (1.10,1.05) {$(1,1)$};
+    \node[font=\scriptsize, NavyDark, align=center] at (0.50,-2.05) {(a) $\Lambda_{\mathrm{cross}}$ (solid) $\cup\,\Lambda_{2\times 2}$ (shaded)\\$3$-site $L$-overlap breaks $D_4$ degeneracy};
+  \end{scope}
+
+  % Right panel: U=0 diamond Fermi surface & midpoint grid straddling boundary
+  \begin{scope}[scale=0.92, shift={(7.8, 0.52)}]
+    % Grid over [-2, 2]^2 representing [-pi, pi]^2
+    \draw[SlateRule, thin] (-2,-2) grid[step=0.5] (2,2);
+    % Highlight boundary cells whose midpoints fall near/outside diamond
+    \fill[NavyTint] (1.0,0.5) rectangle (1.5,1.0);
+    \fill[NavyTint] (0.5,1.0) rectangle (1.0,1.5);
+    \fill[NavyTint] (1.5,0.0) rectangle (2.0,0.5);
+    \fill[NavyTint] (0.0,1.5) rectangle (0.5,2.0);
+    % Exact diamond Fermi surface |kx| + |ky| <= pi
+    \fill[NavyMid, opacity=0.18] (2,0) -- (0,2) -- (-2,0) -- (0,-2) -- cycle;
+    \draw[NavyDark, very thick] (2,0) -- (0,2) -- (-2,0) -- (0,-2) -- cycle;
+    % Axes
+    \draw[SlateMid, -{Stealth[length=2mm]}] (-2.25,0) -- (2.35,0) node[right, font=\scriptsize, SlateDark] {$k_x$};
+    \draw[SlateMid, -{Stealth[length=2mm]}] (0,-2.25) -- (0,2.35) node[above, font=\scriptsize, SlateDark] {$k_y$};
+    % Midpoint dots in first quadrant
+    \foreach \x in {0.25, 0.75, 1.25, 1.75} {
+      \foreach \y in {0.25, 0.75, 1.25, 1.75} {
+        \fill[SlateDark] (\x,\y) circle (1.1pt);
+      }
+    }
+    \node[font=\scriptsize, SlateDark, anchor=north west] at (2.02,-0.02) {$\pi$};
+    \node[font=\scriptsize, SlateDark, anchor=south west] at (0.04,2.02) {$\pi$};
+    \node[font=\scriptsize, NavyDark, fill=white, fill opacity=0.85, text opacity=1, inner sep=1.2pt] at (-0.82,-0.58) {$\varepsilon(\mathbf{k}) \le 0$};
+    \node[font=\scriptsize, NavyDark, align=center] at (0,-2.65) {(b) $U=0$ diamond Fermi surface in $[-\pi,\pi]^2$\\Boundary midpoint cells straddle $\cos k_x + \cos k_y = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric mechanisms of Pitfalls~1 and~3 in Proposition~\ref{prop:hubbard_traps}. (a)~Overlapping $5$-site cross $\Lambda_{\mathrm{cross}}$ and $2\times 2$ plaquette $\Lambda_{2\times 2}$ sharing a $3$-site $L$-shape (highlighted vertices) that breaks $D_4$ reflection-translation degeneracy. (b)~The $U=0$ square-lattice diamond Fermi surface $\{\cos k_x + \cos k_y \ge 0\}$ in $[-\pi,\pi]^2$; coarse midpoint cells straddling the diagonal boundary produce an inner approximation that overshoots $-16/\pi^2$.}
+\label{fig:hubbard_traps}
+\end{figure}
+
+% ============================================================================
+% SECTION 4: INFINITE TWO-DIMENSIONAL FERMI-HUBBARD BOUNDS
+% ============================================================================
+\section{Infinite Two-Dimensional Fermi--Hubbard Bounds, Mott Suppression, and Charge-Gap Secants}
+\label{sec:hubbard_2d}
+
+\subsection{Lower-Bound Hierarchy and \texorpdfstring{$T'_{2,12}$}{T'2,12} Refinements}
+\label{sec:hubbard_2d_hierarchy}
+
+On a $2\times 3$ ($6$-site) full-Fock cluster, even after $D_2 \times \ZZ_2$ reduction to $103$ blocks (maximum dimension $104$, $71{,}244$ symmetric-vector entries), interior-point KKT factorization approaches memory limits. Passing to the polynomial-size translation-invariant $2$-RDM hierarchy ($D, Q, G_{\mathrm{ext}}, T_1, T_2, T_2'$) reaches the full $9$-site $3\times 3$ patch ($T_{1,\uparrow\uparrow\uparrow}$: $84^2$; $T_{1,\uparrow\uparrow\downarrow}$ and $T_{2,3/2}$: $324^2$; $16\times 16$ real-space Toeplitz block: $256^2$) coupled to real-space Toeplitz blocks. Adding $SU(2)$-deduplicated $T'_{2,12}$ doublets (local $d^2 \le 2$ $3\times 3$, full $2\times 3$, and full $5$-site cross) lifted via Proposition~\ref{prop:vint_lift} tightens eight infinite-$2\mathrm{D}$ points further.
+
+Table~\ref{tab:hubbard_2d_hierarchy} tracks the progression across all five Simons Collaboration benchmarks~\cite{LeBlanc2015,Qin2016,Qin2020} plus $U \in \{2, 6, 12, 16, 20\}$ at $n=1$ and doped $(8, 3/4)$. Table~\ref{tab:hubbard_2d_exact} lists the exact reduced rational fractions for all eight $T'_{2,12}$ infinite-$2\mathrm{D}$ lower bounds together with their strictly outward-rounded $6$-decimal and $4$-decimal values.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational infinite-$2\mathrm{D}$ Fermi--Hubbard lower-bound hierarchy ($t = 1$, $L \to \infty$; every decimal lower bound rounded strictly downward) compared against Simons Collaboration AFQMC/DMRG/iPEPS benchmarks~\cite{LeBlanc2015,Qin2016,Qin2020}. Here $C_5$ denotes the $5$-site cross, $P_{2\times 2}$ the $2\times 2$ plaquette, and $L^2$ Toep.\ the $L\times L$ real-space Toeplitz block.}
+\label{tab:hubbard_2d_hierarchy}
+\footnotesize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}C{1.15cm}R{1.85cm}R{1.80cm}R{1.75cm}R{1.85cm}R{1.80cm}R{1.80cm}@{}}
+\toprule
+$(U, n)$ & $2{\times}2$ Plaq. & $C_5{+}P_{2\times 2}$ & $2$-RDM $C_5$ & $2$-RDM $3{\times}3$ & $T'_{2,12}$ Dual & Simons Ref. \\
+         & (Exact Fock) & $+8^2$ Toep. & $+12^2$ Toep. & $+16^2$ Toep. & (Exact LB) & ($L \to \infty$) \\
+\midrule
+$(0, 1)$     & $-2.000000$ & $-1.644418$ & $-1.630925$ & $-1.626562$ & \text{--}   & $-1.621139$ \\
+$(2, 1)$     & \text{--}   & $-1.410254^\dagger$ & $-1.316765$ & \text{--} & $-1.309780$ & $-1.176(1)$ \\
+$(4, 1)$     & $-1.414500$ & $-1.187749$ & $-1.094285$ & $-1.067645$ & $-1.067406$ & $-0.8603(2)$ \\
+$(6, 1)$     & \text{--}   & $-0.959745^\dagger$ & $-0.913144$ & \text{--} & \text{--}   & $-0.657(1)$ \\
+$(8, 1)$     & $-1.051600$ & $-0.758276$ & $-0.755423$ & $-0.707922$ & $-0.707915$ & $-0.5243(2)$ \\
+$(12, 1)$    & \text{--}   & $-0.511420^\dagger$ & $-0.528114$ & \text{--} & $-0.498557$ & $-0.3693(2)$ \\
+$(16, 1)$    & \text{--}   & $-0.378493^\dagger$ & \text{--}   & \text{--} & $-0.373530$ & \text{--} \\
+$(20, 1)$    & \text{--}   & $-0.297383^\dagger$ & \text{--}   & \text{--} & $-0.293813$ & \text{--} \\
+\midrule
+$(4, 7/8)$   & $-1.514500$ & $-1.328973$ & $-1.278894$ & $-1.244857$ & \text{--}   & $-1.028(3)^*$ \\
+$(8, 7/8)$   & $-1.220350$ & $-1.060593$ & $-1.092838$ & $-1.032684$ & $-1.030381$ & $-0.766(1)^*$ \\
+$(8, 3/4)$   & \text{--}   & $-1.274393^\dagger$ & \text{--}   & \text{--} & $-1.210393$ & \text{--} \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\scriptsize $^*$Away from half-filling, QMC encounters the fermionic sign problem~\cite{LeBlanc2015,Qin2020}. $^\dagger$Continuous-BZ Pauli plus $C_5\cup P_{2\times 2}$ bound from Table~\ref{tab:phase_lb}. At $(8,3/4)$, the earlier $2\mathrm{D}$ baseline had not executed $3\times 3$ $2$-RDM, accounting for the $+0.0640$ gain. At $(12,1)$ and $(16,1)$, the active $T'_{2,12}$ dual uses zero Toeplitz blocks. The $2{\times}2$ Plaq.\ column lists conservative exact-rational SDD-padded lower bounds ($-1.414500$ at $(4,1)$ and $-1.051600$ at $(8,1)$, slightly below the unpadded exact $2\times 2$ ED energies $-1.414214$ and $-1.051374$ of Table~\ref{tab:hub_2x3_ladder}).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact reduced rational fractions and strictly outward-rounded decimals for all eight $SU(2)$-deduplicated $T'_{2,12}$ infinite-$2\mathrm{D}$ Fermi--Hubbard lower bounds ($L \to \infty$, $t = 1$), paired with optimal Legendre chemical potentials $\mu^*$ and exact-rational upper bounds (rounded strictly upward).}
+\label{tab:hubbard_2d_exact}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}clrrrc@{}}
+\toprule
+$(U, n)$ & Exact Rational $e_{\mathrm{LB}}$ & $6$-Dec.\ LB & $4$-Dec.\ LB & $\mu^*$ & Upper Bound ($6$-Dec.) \\
+\midrule
+$(2, 1)$     & $-2619559383 / 2000000000$   & $-1.309780$ & $-1.3098$ & $1.0000$ & $-1.114268^{\mathrm{a}}$ \\
+$(4, 1)$     & $-1067405607 / 1000000000$   & $-1.067406$ & $-1.0675$ & $2.0000$ & $-0.795308^\dagger$ \\
+$(8, 1)$     & $-14158293541 / 20000000000$ & $-0.707915$ & $-0.7080$ & $4.0000$ & $-0.506001^\dagger$ \\
+$(12, 1)$    & $-249278319 / 500000000$     & $-0.498557$ & $-0.4986$ & $6.0000$ & $-0.359513^\dagger$ \\
+$(16, 1)$    & $-747059009 / 2000000000$    & $-0.373530$ & $-0.3736$ & $8.0000$ & \text{--} \\
+$(20, 1)$    & $-7345307 / 25000000$        & $-0.293813$ & $-0.2939$ & $9.9998$ & \text{--} \\
+$(8, 7/8)$   & $-3297217269 / 3200000000$   & $-1.030381$ & $-1.0304$ & $1.8832$ & $-0.583854^\dagger$ \\
+$(8, 3/4)$   & $-9683141141 / 8000000000$   & $-1.210393$ & $-1.2104$ & $0.9459$ & $-0.661706^\dagger$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\scriptsize $^{\mathrm{a}}$Unconditional continuum AF-HF upper bound from Table~\ref{tab:phase_ub}. $^\dagger$Two-layer even-parity checkerboard states (Proposition~\ref{prop:checkerboard_2d}), conditional on the archived checkerboard witness (Section~\ref{sec:formalization}); unconditional AF-HF upper bounds at these five points appear in Table~\ref{tab:phase_ub}.}
+\end{table}
+
+Two quantitative features in Tables~\ref{tab:hubbard_2d_hierarchy} and~\ref{tab:hubbard_2d_exact} clarify the behavior of $2$-RDM relaxations on $\ZZ^2$. First, at $U = 0, n = 1$, the $3\times 3$ $2$-RDM relaxation coupled to the $16\times 16$ real-space Toeplitz block reaches $-1.62656131$ (outward $-1.626562$), within $0.00543\,t$ ($0.34\%$) of $-16/\pi^2 = -1.62113894$, confirming real-space Toeplitz convergence without momentum-grid overshoot. Second, at $(U=8, n=1)$, adding full $2\times 3$ and local $3\times 3$ $T'_{2,12}$ moves the lower bound by only $+7\times 10^{-6}$ (from $-0.707922$ to $-0.707915$), still $0.1836\,t$ below Qin--Shi--Zhang AFQMC ($-0.5243(2)$)~\cite{Qin2016}. Thus $3\times 3$ $2$-RDM positivity is nearly saturated at $(8,1)$; breaking past $-0.70$ requires coupling $4$-, $5$-, and $6$-body full-Fock superexchange constraints into the dual (Section~\ref{sec:open_problems}). Conversely, at $(12,1)$ ($-0.511420 \to -0.498557$, crossing above $-1/2$), $T'_{2,12}$ produces a $+0.01286\,t$ gain with zero active Toeplitz blocks.
+
+\subsection{Complete \texorpdfstring{$25$}{25}-Point Sign-Problem-Free Cuprate Energy-Bracket Grid}
+\label{sec:hubbard_2d_grid}
+
+To map the infinite-$2\mathrm{D}$ energy across the $5\times 5$ grid $U/t \in \{2,4,6,8,12\} \times n \in \{1, 15/16, 7/8, 4/5, 3/4\}$, we pair $29$ exact-arithmetic full-Fock overlapping-cluster ($5$-site cross coupled to $2\times 2$ plaquette) and continuous-BZ Pauli duals (via Legendre transforms~\eqref{eq:car_legendre_lb}) with $25$ exact-rational continuum infinite-$2\mathrm{D}$ antiferromagnetic Hartree--Fock (AF-HF) variational upper bounds.
+
+On the bipartite N\'eel sublattice with rational staggered gap $\Delta \in \QQ_{\ge 0}$, the AF-HF quasifree state has exact thermodynamic energy density
+\[
+  e_{\mathrm{AF\text{-}HF}}(\Delta) \;=\; e_{\mathrm{kin}}(\Delta) + U\Bigl(\frac{n^2}{4} - m(\Delta)^2\Bigr),
+\]
+determined by continuum integrals over $[0,\pi]^2$. Because both $e_{\mathrm{kin}}(\Delta) < 0$ and $-U m(\Delta)^2 \le 0$ are negative, computing exact pure-rational \emph{lower} bounds on $|e_{\mathrm{kin}}(\Delta)|$ and $m(\Delta)$ via cell-by-cell interval quadrature over $192\times 192$ cells ($n = 1$) and $96\times 96$ cells ($n < 1$) proves an unconditional upper bound on the continuum infinite-$2\mathrm{D}$ energy. Tables~\ref{tab:phase_lb} and~\ref{tab:phase_ub} record all $25$ lower and upper bounds, together with $2\times 3$ open-boundary exact-diagonalization product-state checks at $n=1$. These brackets bound the ground-state energy density only and make no claim about phase boundaries.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational infinite-$2\mathrm{D}$ ground-state energy lower bounds $e_{\mathrm{LB}}(U, n)$ across the $5\times 5$ cuprate grid (coupled $5$-site cross and $2\times 2$ plaquette $+$ continuous-BZ Pauli dual $+$ exact Legendre transform; all decimals rounded strictly downward). At points covered in Table~\ref{tab:hubbard_2d_hierarchy}, $2$-RDM $3\times 3$ and $T'_{2,12}$ tighten these further.}
+\label{tab:phase_lb}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}R{1.0cm}R{2.25cm}R{2.25cm}R{2.25cm}R{2.25cm}R{2.25cm}@{}}
+\toprule
+$U/t$ & $n = 1$ & $n = 15/16$ & $n = 7/8$ & $n = 4/5$ & $n = 3/4$ \\
+\midrule
+$2$  & $-1.410254$ & $-1.451238$ & $-1.476537$ & $-1.487376$ & $-1.480996$ \\
+$4$  & $-1.184967$ & $-1.277692$ & $-1.338147$ & $-1.383426$ & $-1.408426$ \\
+$6$  & $-0.959745$ & $-1.101351$ & $-1.203569$ & $-1.290403$ & $-1.340403$ \\
+$8$  & $-0.758640$ & $-0.933313$ & $-1.080659$ & $-1.211893$ & $-1.274393$ \\
+$12$ & $-0.511420$ & $-0.735856$ & $-0.898253$ & $-1.078215$ & $-1.161906$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\scriptsize Additional half-filling ($n=1$) lower bounds (rounded downward) anchoring concavity differentiation: $U = 0$: $-16/\pi^2 \in [-1.62113894, -1.62113893]$; $U = 1$: $-1.522911$; $U = 16$: $-0.378493$; $U = 20$: $-0.297383$; $U = 24$: $-0.245273$.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Unconditional exact-rational continuum infinite-$2\mathrm{D}$ AF-HF variational upper bounds $e_{\mathrm{UB}}(U, n)$ ($192^2$ BZ interval quadrature at $n=1$, $96^2$ at $n<1$; all decimals rounded strictly upward, to $6$ decimals for $n=1$ and OBC and $5$ decimals for $n<1$), alongside $2\times 3$ OBC tiled product-state checks at $n=1$.}
+\label{tab:phase_ub}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}R{0.85cm}R{2.75cm}R{1.65cm}R{1.65cm}R{1.65cm}R{1.65cm}R{2.10cm}@{}}
+\toprule
+$U/t$ & $n = 1$ ($192^2$ AF-HF) & $n = 15/16$ & $n = 7/8$ & $n = 4/5$ & $n = 3/4$ & $2\times 3$ OBC ($n=1$) \\
+\midrule
+$2$  & $-1.114268$ ($\Delta{=}\tfrac{1}{2}$)  & $-1.13697$ & $-1.18753$ & $-1.22887$ & $-1.24507$ & $-0.859860$ \\
+$4$  & $-0.773399$ ($\Delta{=}\tfrac{3}{2}$)  & $-0.79156$ & $-0.83885$ & $-0.90856$ & $-0.96382$ & $-0.603219$ \\
+$6$  & $-0.571771$ ($\Delta{=}\tfrac{5}{2}$)  & $-0.58426$ & $-0.62260$ & $-0.67565$ & $-0.71833$ & $-0.455138$ \\
+$8$  & $-0.447288$ ($\Delta{=}\tfrac{7}{2}$)  & $-0.45646$ & $-0.48800$ & $-0.53098$ & $-0.56495$ & $-0.362964$ \\
+$12$ & $-0.308779$ ($\Delta{=}\tfrac{23}{4}$) & $-0.31397$ & $-0.33546$ & $-0.36639$ & $-0.39071$ & $-0.255924$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Even-Parity Checkerboard States, Filling Convexity, and Cut Slater-Dimer Bounds}
+\label{sec:hubbard_2d_checker}
+
+For repulsive $U > 0$, Bach, Lieb, and Solovej~\cite{BachLiebSolovej1994} proved that anomalous Gaussian BCS pairing raises the on-site interaction energy by $+U|\Delta|^2 > 0$, so pure Gaussian trial states cannot improve on AF-HF. Breaking past AF-HF in exact rational arithmetic requires a non-Gaussian correlated state whose fermionic anticommutation signs stay local.
+
+\begin{proposition}[Even-Parity Fermionic Checkerboard Contraction and Filling Convexity]
+\label{prop:checkerboard_2d}
+Let $\cA$ and $\cB$ be the disjoint partitions of $\ZZ^2$ into even and odd $2\times 2$ plaquettes.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Suppose each even plaquette $P \in \cA$ carries a pure state $\ket{\phi}_P = \hat{\Phi}_P^\dagger\ket{0}$ of strictly even fermion number ($(N_\uparrow, N_\downarrow) = (2,2)$ for $n=1$ or $(1,1)$ for $n=1/2$), and each odd plaquette $Q \in \cB$ receives a factored $2$-site orthogonal unitary $U_Q = (V_{\mathrm{vert}}\otimes V_{\mathrm{vert}})(V_{\mathrm{horiz}}\otimes V_{\mathrm{horiz}}) \in SO(256,\QQ)$ conserving $(N_\uparrow, N_\downarrow)$ on every $2$-site gate $V \in SO(16,\QQ)$. Then $[\hat{\Phi}_P^\dagger, \hat{\Phi}_{P'}^\dagger] = 0$ for $P \neq P'$ and $[U_Q, U_{Q'}] = 0$ for $Q \neq Q'$ identically in $\cA(\ZZ^2)$. The energy density of $\ket{\Psi} = (\prod_{Q\in\cB} U_Q)(\prod_{P\in\cA}\hat{\Phi}_P^\dagger)\ket{0}$ reduces to a finite $2$-plaquette causal light-cone contraction over $\QQ$ with internal sign $(-1)^{n(b)n(o_a) + n(b')n(o_a')}$.
+  \item For fixed $U \ge 0$, rational fillings $n_1, n_2 \in [0, 2]$, and rational $\lambda \in (0,1)$, the external thermodynamic-limit energy density satisfies
+  \begin{equation}\label{eq:filling_convexity}
+    e_\infty\bigl(U,\, \lambda n_1 + (1-\lambda) n_2\bigr) \;\le\; \lambda\, e_\infty(U, n_1) \;+\; (1-\lambda)\, e_\infty(U, n_2).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), any product of an even number of fermionic creation and lowering operators on a finite site set $S$ commutes with every operator on any disjoint set $S'$ because moving each operator past an even number of anticommuting generators multiplies by $(-1)^{2k} = +1$. Thus $\prod_{P\in\cA}\hat{\Phi}_P^\dagger$ and $\prod_{Q\in\cB} U_Q$ are order-independent, and conjugating any local term $h_e$ cancels every gate $U_Q$ disjoint from $\supp(h_e)$. Indexing each $2\times 2$ even plaquette $P \in \cA$ in counter-clockwise order $(0,1,2,3)$ and writing $U_Q = (V_{\mathrm{vert}}^{(0,3)}\otimes V_{\mathrm{vert}}^{(1,2)})(V_{\mathrm{horiz}}^{(0,1)}\otimes V_{\mathrm{horiz}}^{(3,2)})$, each $2$-site gate $V \in SO(16,\QQ)$ acts block-diagonally inside the nine $(N_\uparrow, N_\downarrow)$ sectors (dimensions $1,2,2,1,4,1,2,2,1$) and preserves total fermion parity $(-1)^{N_\uparrow + N_\downarrow}$. Every on-site Hubbard term $n_{i\uparrow}n_{i\downarrow}$ and every intra-$Q$ hopping bond intersects only a single odd plaquette $Q$ and contracts over the $4$-site product density matrix $\bigotimes_{m=0}^3 \rho_P^{(3-m)}$. Every intra-$P$ (inter-$Q$) hopping bond $(a,b)\subset P$ intersects exactly two adjacent odd plaquettes $Q_L, Q_R$ sharing the $2$-site reduced density matrix $\rho_{ab}$ of $\ket{\phi}_P$; arranging the two overlapping $4$-site $Q$-plaquettes in interleaved order $(a, o_a, \text{other}_L;\, b, o_b, \text{other}_R)$ moves the occupation of site $b$ past $o_a$, producing the exact sign factor $(-1)^{n(b)n(o_a) + n(b')n(o_a')}$ with no uncontrolled external Jordan--Wigner strings.
+
+For~(2), partition an $L\times L$ box into sub-boxes $R_1$ ($\lfloor\lambda L\rfloor\times L$) and $R_2$ ($(L - \lfloor\lambda L\rfloor)\times L$) separated by an empty $1$-site-wide insulating strip. Placing ground states of fillings $n_1$ on $R_1$ and $n_2$ on $R_2$ with zero particles on the strip gives zero hopping across the separator; dividing by $L^2$ and sending $L \to \infty$ gives~\eqref{eq:filling_convexity} because the separator contributes $\cO(1/L) \to 0$.
+\end{proof}
+
+Evaluating Proposition~\ref{prop:checkerboard_2d}(1) over $\QQ$ yields five half- and quarter-filled upper bounds, conditional on the archived checkerboard variational upper-bound witness ($\dagger$, Section~\ref{sec:formalization}; cross-checked to $10^{-15}$ against full $8$-site $65{,}536$-dimensional Jordan--Wigner statevectors and $C_4$ bond isotropy to $4.39\times 10^{-15}$, pending independent first-principles re-derivation):
+\begin{align*}
+  e_\infty^{2\mathrm{D}}(4, 1) &\le -\tfrac{1553336}{1953125} \le -0.79530803, &
+  e_\infty^{2\mathrm{D}}(6, 1) &\le -\tfrac{62521651}{100000000} = -0.62521651, \\
+  e_\infty^{2\mathrm{D}}(8, 1) &\le -\tfrac{506001641}{1000000000} \le -0.50600164, &
+  e_\infty^{2\mathrm{D}}(12, 1) &\le -\tfrac{359513831}{1000000000} \le -0.35951383, \\
+  e_\infty^{2\mathrm{D}}(8, \tfrac{1}{2}) &\le -\tfrac{817411731}{1000000000} \le -0.81741173,
+\end{align*}
+closing $76.23\%$ of the AF-HF gap to AFQMC ($-0.5243(2)$) at $(8,1)$. Applying~\eqref{eq:filling_convexity} to $(8,1)$ and $(8,1/2)$ gives two doped upper bounds (likewise conditional on the archived checkerboard witness, $\dagger$):
+\begin{align*}
+  e_\infty^{2\mathrm{D}}(8, \tfrac{7}{8}) &\le \tfrac{3}{4}\bigl(-\tfrac{506001641}{10^9}\bigr) + \tfrac{1}{4}\bigl(-\tfrac{817411731}{10^9}\bigr) = -\tfrac{1167708327}{2000000000} \le -0.58385416, \\
+  e_\infty^{2\mathrm{D}}(8, \tfrac{3}{4}) &\le \tfrac{1}{2}\bigl(-\tfrac{506001641}{10^9}\bigr) + \tfrac{1}{2}\bigl(-\tfrac{817411731}{10^9}\bigr) = -\tfrac{330853343}{500000000} \le -0.66170668,
+\end{align*}
+improving on AF-HF by $-0.0958$ and $-0.0967$, respectively.
+
+On the \emph{attractive} $2\mathrm{D}$ Hubbard model ($U < 0$), exact Pythagorean Bogoliubov angles $u = 2t_\phi/(1+t_\phi^2)$ and $v = (1-t_\phi^2)/(1+t_\phi^2)$ on $\Omega_+ = \{\varepsilon_{\mathbf{k}} < 0\}$ define an exact skew-symmetric orthogonal Majorana covariance matrix $\Gamma \in \mathfrak{so}(4,\QQ) \cap O(4,\QQ)$. By Wick's theorem and $\pi_{\mathrm{hi}} = 3141592654/10^9 > \pi$,
+\[
+  e_{\mathrm{BCS}}(U) \;\le\; -\frac{16}{\pi_{\mathrm{hi}}^2}(v^2 - u^2) + U\Bigl(\frac{1}{4} + u^2 v^2\Bigr),
+\]
+proving unconditionally that $e_\infty^{2\mathrm{D}}(-4, 1) \le -2656995057/10^9 \le -2.65699505$ ($t_\phi = 4/25$) and $e_\infty^{2\mathrm{D}}(-8, 1) \le -4328256307/10^9 \le -4.32825630$ ($t_\phi = 3/10$, gaining $-0.7071\,t$ of BCS pairing energy over unpaired Hartree--Fock).
+
+Returning to repulsive $U > 0$, independent exact $4$-site determinant and Cayley $V \otimes V$ re-contraction of the $n_{\mathrm{cut}}=5120$ cut Slater-dimer square at half-filling (per-spin filling $f = 1/2$, total filling $n = 1$, coupling parameter $g/z = -96/1000$, with cut-seam allowance $-(h+v/2)/5120$ and $+10^{-18}$ exact covariance budget) establishes a single common-normalization affine upper-bound family $S(U)$ that strictly beats all seven fixed half-filled checkerboard trial states on $[0, U_*)$, with exact rational crossover
+\begin{equation}\label{eq:slater_dimer_ustar}
+  U_* \;=\; \frac{377\,358\,653\,481}{33\,049\,453\,984}
+  \;\in\; (11.41799963,\; 11.41799964).
+\end{equation}
+Table~\ref{tab:hubbard_2d_simons_comp} compares our exact-rational $2\mathrm{D}$ brackets against the Simons Collaboration multi-method benchmarks~\cite{LeBlanc2015,Zheng2017,Qin2020} and variational Monte Carlo / Gutzwiller baselines~\cite{Gutzwiller1963,TaharaImada2008,BeccaSorella2017}.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of exact-rational $2\mathrm{D}$ square-lattice Hubbard brackets ($t=1$, total filling $n$) against Simons Collaboration multi-method benchmarks~\cite{LeBlanc2015,Zheng2017,Qin2020} and VMC, mVMC, and Gutzwiller baselines~\cite{Gutzwiller1963,TaharaImada2008,BeccaSorella2017}. All lower bounds are floored and all upper bounds are ceiled (entries marked $^\dagger$ are conditional on the archived checkerboard witness, Section~\ref{sec:formalization}; gap-closure percentages are floored).}
+\label{tab:hubbard_2d_simons_comp}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}C{1.30cm}R{1.60cm}R{1.60cm}L{3.55cm}C{1.70cm}L{3.75cm}@{}}
+\toprule
+$(U/t, n)$ & Exact LB & AF-HF UB & Best Exact UB (Family) & Simons Ref.\ (num.) & Gap Closed (AF-HF$\to$Ref.) \\
+\midrule
+$(2, 1)$ & $-1.309780$ & $-1.114268$ & $-1.146517$ (stag.\ $1024$) & $-1.176(1)$ & $52.24\%$ ($0.0295$ above) \\
+$(4, 1)$ & $-1.067406$ & $-0.773399$ & $-0.804914$ (stag.\ $1024$) & $-0.8603(2)$ & $36.26\%$ ($0.0554$ above) \\
+$(6, 1)$ & $-0.913144$ & $-0.571771$ & $-0.625216^\dagger$ (2-layer ck.) & $-0.657(1)$ & $62.70\%$ ($0.0318$ above) \\
+$(8, 1)$ & $-0.707915$ & $-0.447288$ & $-0.506001^\dagger$ (2-layer ck.) & $-0.5243(2)$ & $76.23\%$ ($0.0183$ above) \\
+$(12, 1)$ & $-0.498557$ & $-0.308779$ & $-0.359513^\dagger$ (2-layer ck.) & $-0.3693(2)$ & $83.82\%$ ($0.0098$ above) \\
+\midrule
+$(4, 7/8)$ & $-1.244857$ & $-0.838850$ & $-0.924603$ (2-cut mix) & $-1.028(3)$ & $45.33\%$ ($0.1034$ above) \\
+$(8, 7/8)$ & $-1.030381$ & $-0.488000$ & $-0.616495$ (strip mix) & $-0.766(1)$ & $46.22\%$ ($0.1496$ above) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two-Sided \texorpdfstring{$2\mathrm{D}$}{2D} Mott Double-Occupancy Enclosures}
+\label{sec:hubbard_2d_docc}
+
+By Theorem~\ref{thm:algebraic_hf}, because $H(U) = T + U\sum_i n_{i\uparrow} n_{i\downarrow}$ is affine in $U$, every half-filled ground-state double occupancy $D(U_0) = \langle n_{i\uparrow} n_{i\downarrow}\rangle \in \partial e_\infty(U_0, 1)$ satisfies, for any $0 \le U_1 < U_0 < U_2$ and any valid energy brackets,
+\begin{equation}\label{eq:docc_secant}
+  \frac{e_{\mathrm{LB}}(U_2) - e_{\mathrm{UB}}(U_0)}{U_2 - U_0}
+  \;\le\; D(U_0) \;\le\;
+  \frac{e_{\mathrm{UB}}(U_0) - e_{\mathrm{LB}}(U_1)}{U_0 - U_1}.
+\end{equation}
+To anchor $U_1 = 0$ purely over $\QQ$, we enclose $e_\infty^{2\mathrm{D}}(0,1) = -16/\pi^2$ directly via Machin's identity.
+
+\begin{proposition}[Exact-Rational Machin Enclosure of $e_\infty^{2\mathrm{D}}(0,1)$]
+\label{prop:machin_2d}
+At $U = 0$ and half-filling ($n = 1$) on $\ZZ^2$ ($t = 1$), $e_\infty^{2\mathrm{D}}(0,1) = -16/\pi^2$. Truncating Machin's alternating series $\frac{\pi}{4} = 4\arctan(1/5) - \arctan(1/239)$ after $10$ terms yields an exact rational lower bound $\pi_{\mathrm{lo}} < \pi$ with $\pi_{\mathrm{lo}} > 3.14159265358$, proving
+\[
+  e_\infty^{2\mathrm{D}}(0,1) \;=\; -\frac{16}{\pi^2} \;>\; -\frac{16}{\pi_{\mathrm{lo}}^2} \;>\; -\frac{162113894}{10^8} \;=\; -1.62113894.
+\]
+\end{proposition}
+
+\begin{proof}
+The change of variables $u = (k_x+k_y)/2$, $v = (k_x-k_y)/2$ maps the diamond Fermi surface $\{\cos k_x + \cos k_y \ge 0\}$ onto $[-\pi/2, \pi/2]^2$ with Jacobian $2$ and dispersion $-4\cos u\cos v$, giving $e_\infty^{2\mathrm{D}}(0,1) = -\frac{4}{\pi^2}(\int_{-\pi/2}^{\pi/2}\cos u\,du)^2 = -16/\pi^2$. Truncating $4\arctan(1/5)$ at an even partial sum (lower bound) and $\arctan(1/239)$ at an odd partial sum (upper bound) yields exact $\pi_{\mathrm{lo}} < \pi$, whence $-16/\pi^2 > -16/\pi_{\mathrm{lo}}^2 > -162113894/10^8$.
+\end{proof}
+
+Table~\ref{tab:docc_2d} separates the five \emph{unconditional} AF-HF double-occupancy brackets ($U_0 \in \{2,4,6,8,12\}$, proving $>62.05\%$ suppression at $U = 12$) from the four tightened \emph{checkerboard-conditional} brackets ($U_0 \in \{4,6,8,12\}$, including the $U_0 = 6$ interval $503374011/20000000000 \le D(6) \le 99592243/600000000$, outward $[0.0251687005, 0.1659870717]$ at $10$ decimals and $[0.025168, 0.165988]$ at $6$ decimals from $(U_1,U_2)=(0,16)$, proving $>17.41\%$, $>33.60\%$, $>46.41\%$, and $>65.15\%$ suppression conditional on the archived checkerboard witness, $\dagger$). Figure~\ref{fig:hubbard_2d_curves} displays the $2\mathrm{D}$ energy curve and double-occupancy envelope side by side.
+
+\begin{table}[htbp]
+\centering
+\caption{Two-sided infinite-$2\mathrm{D}$ half-filled Mott double-occupancy enclosures $D(U_0) = \langle n_{i\uparrow}n_{i\downarrow}\rangle$ ($L \to \infty$, compared against $D(0) = 1/4$). Top block: unconditional brackets using continuum AF-HF upper bounds. Bottom block: tightened brackets conditional on the archived checkerboard witness ($\dagger$, Section~\ref{sec:formalization}). Every lower bound and suppression percentage is floored; every upper bound is ceiled.}
+\label{tab:docc_2d}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}C{0.60cm}C{1.15cm}L{3.55cm}L{3.75cm}C{2.70cm}L{3.10cm}@{}}
+\toprule
+$U_0$ & $(U_1, U_2)$ & Exact $D_{\mathrm{LB}}$ & Exact $D_{\mathrm{UB}}$ & Decimal $[D_{\mathrm{LB}}, D_{\mathrm{UB}}]$ & Mott Suppression \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Unconditional continuum AF-HF upper-bound brackets:}} \\
+$2$  & $(0, 8)$  & $8126933657 / 120000000000$ & $50687059 / 200000000$       & $[0.067724, 0.253436]$ & $D(2) > 0.0677$ \\
+$4$  & $(0, 16)$ & $19745377 / 600000000$      & $8477391 / 40000000$         & $[0.032908, 0.211935]$ & $> 15.22\%$ below $1/4$ \\
+$6$  & $(0, 20)$ & $27438897 / 1400000000$     & $104936791 / 600000000$      & $[0.019599, 0.174895]$ & $> 30.04\%$ below $1/4$ \\
+$8$  & $(2, 24)$ & $4040307 / 320000000$       & $8694766369 / 60000000000$   & $[0.012625, 0.144913]$ & $> 42.03\%$ below $1/4$ \\
+$12$ & $(4, 24)$ & $2116899 / 400000000$       & $15177284513 / 160000000000$ & $[0.005292, 0.094859]$ & $> 62.05\%$ below $1/4$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Tightened brackets conditional on the archived checkerboard witness ($\dagger$, Section~\ref{sec:formalization}):}} \\
+$4$  & $(0, 12)$ & $148375697 / 4000000000$    & $206457727 / 1000000000$     & $[0.037093, 0.206458]$ & $> 17.41\%$ ($D_{\mathrm{LB}} +12.7\%$) \\
+$6$  & $(0, 16)$ & $503374011 / 20000000000$   & $99592243 / 600000000$       & $[0.025168, 0.165988]$ & $> 33.60\%$ ($D_{\mathrm{LB}} +28.4\%$) \\
+$8$  & $(2, 20)$ & $70729787 / 4000000000$     & $1607556101 / 12000000000$   & $[0.017682, 0.133964]$ & $> 46.41\%$ ($D_{\mathrm{LB}} +40.1\%$) \\
+$12$ & $(8, 20)$ & $65701551 / 8000000000$     & $6968016921 / 80000000000$   & $[0.008212, 0.087101]$ & $> 65.15\%$ ($D_{\mathrm{LB}} +55.2\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=hub2dleft,
+  width=7.3cm, height=4.9cm,
+  xlabel={On-site Repulsion $U/t$ ($2\mathrm{D}$, $n=1$)},
+  ylabel={Energy per Site $e_\infty^{2\mathrm{D}}(U,1)$},
+  xmin=1, xmax=21,
+  ymin=-1.42, ymax=-0.20,
+  xtick={2, 4, 8, 12, 16, 20},
+  grid=major,
+  grid style={dashed, SlateRule},
+  xlabel style={font=\scriptsize, color=NavyDark},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.98,0.04)}, anchor=south east, font=\tiny, draw=SlateRule, fill=white}
+]
+  \addplot[color=NavyMid, very thick, densely dashed, mark=triangle*, mark size=2.1pt] coordinates {
+    (2, -1.309780) (4, -1.067406) (8, -0.707915) (12, -0.498557) (16, -0.373530) (20, -0.293813)
+  };
+  \addplot[color=NavyDark, very thick, mark=square*, mark size=1.9pt] coordinates {
+    (2, -1.114268) (4, -0.795308) (6, -0.625216) (8, -0.506001) (12, -0.359513)
+  };
+  \addplot[only marks, color=SlateDark, mark=o, mark size=2.4pt, line width=0.9pt] coordinates {
+    (2, -1.176) (4, -0.8603) (6, -0.657) (8, -0.5243) (12, -0.3693)
+  };
+  \legend{Exact $e_{\mathrm{LB}}$, Checker.$^\dagger$/AF-HF $e_{\mathrm{UB}}$, Simons/AFQMC}
+\end{axis}
+
+\begin{axis}[
+  at={(hub2dleft.east)}, anchor=west, xshift=1.50cm,
+  width=6.8cm, height=4.9cm,
+  xlabel={On-site Repulsion $U/t$ ($2\mathrm{D}$, $n=1$)},
+  ylabel={Double Occupancy $D(U)$},
+  xmin=-0.4, xmax=13.0,
+  ymin=0, ymax=0.285,
+  xtick={0, 4, 8, 12},
+  ytick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
+  yticklabel style={/pgf/number format/fixed, font=\scriptsize},
+  xticklabel style={font=\scriptsize},
+  xlabel style={font=\scriptsize, color=NavyDark},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  grid=major,
+  grid style={dashed, SlateRule},
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\tiny, draw=SlateRule, fill=white}
+]
+  \addplot[dashed, color=SlateMid, line width=0.6pt, forget plot] coordinates {(-0.4,0.25) (13.0,0.25)};
+  \node[font=\tiny, color=SlateText, anchor=west] at (axis cs:0.2, 0.262) {$D(0) = 1/4$};
+  \addplot[fill=NavyMid!16!white, draw=none, forget plot] coordinates {
+    (0, 0.25) (4, 0.206458) (6, 0.165988) (8, 0.133964) (12, 0.087101)
+    (12, 0.008212) (8, 0.017682) (6, 0.025168) (4, 0.037093) (0, 0.25)
+  } -- cycle;
+  \addplot[color=SlateMid, dashed, thick, mark=o, mark size=1.8pt] coordinates {
+    (0, 0.25) (4, 0.211935) (6, 0.174895) (8, 0.144913) (12, 0.094859)
+  };
+  \addplot[color=SlateMid, dotted, thick, mark=o, mark size=1.8pt] coordinates {
+    (4, 0.032908) (6, 0.019599) (8, 0.012625) (12, 0.005292)
+  };
+  \addplot[color=NavyDark, very thick, mark=square*, mark size=2.0pt] coordinates {
+    (0, 0.25) (4, 0.206458) (6, 0.165988) (8, 0.133964) (12, 0.087101)
+  };
+  \addplot[color=NavyMid, very thick, mark=triangle*, mark size=2.1pt] coordinates {
+    (4, 0.037093) (6, 0.025168) (8, 0.017682) (12, 0.008212)
+  };
+  \legend{AF-HF $D_{\mathrm{UB}}$, AF-HF $D_{\mathrm{LB}}$, Cond.$^\dagger$ $D_{\mathrm{UB}}$, Cond.$^\dagger$ $D_{\mathrm{LB}}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Infinite-$2\mathrm{D}$ half-filled Fermi--Hubbard enclosures ($L \to \infty$). Left: Exact-rational lower bounds, checkerboard ($^\dagger$) or AF-HF upper bounds, and Simons/AFQMC benchmarks~\cite{LeBlanc2015,Qin2016}. Right: Unconditional AF-HF and checkerboard-conditional ($^\dagger$, Section~\ref{sec:formalization}) Mott double-occupancy intervals $D(U) \in [D_{\mathrm{LB}}, D_{\mathrm{UB}}]$ relative to $D(0) = 1/4$.}
+\label{fig:hubbard_2d_curves}
+\end{figure}
+
+\subsection{Charge-Gap Upper Bounds and Finite-Doping Secants}
+\label{sec:hubbard_2d_gap}
+
+By Proposition~\ref{prop:ph_duality}(c) and filling convexity~\eqref{eq:filling_convexity}, the infinitesimal Mott charge gap $\Delta_c(U) := \mu_+(U) - \mu_-(U) = U - 2\mu_-(U)$ and the finite-doping charge-transfer secant
+\[
+  \Delta_c^{(\delta)}(U) \;:=\; \frac{e_\infty(U, 1+\delta) + e_\infty(U, 1-\delta) - 2 e_\infty(U, 1)}{\delta}
+  \;=\; U - 2\,\frac{e_\infty(U, 1) - e_\infty(U, 1-\delta)}{\delta}
+\]
+obey $\Delta_c(U) \le \Delta_c^{(\delta)}(U)$ for every $\delta \in (0, 1]$, with exact two-sided enclosure
+\begin{equation}\label{eq:mott_secant_2d}
+  U - 2\,\frac{e_{\mathrm{UB}}(U, 1) - e_{\mathrm{LB}}(U, 1-\delta)}{\delta}
+  \;\le\; \Delta_c^{(\delta)}(U) \;\le\;
+  U - 2\,\frac{e_{\mathrm{LB}}(U, 1) - e_{\mathrm{UB}}(U, 1-\delta)}{\delta}.
+\end{equation}
+
+\begin{theorem}[Infinite-$2\mathrm{D}$ Charge-Gap Upper Bounds and Finite-Doping Secants]
+\label{thm:mott_secants_2d}
+Evaluating~\eqref{eq:mott_secant_2d} on the conservative lower-bound values of Tables~\ref{tab:hubbard_2d_hierarchy} and~\ref{tab:phase_lb} (retaining the conservative grid/$3\times 3$ values $-1.032684$ at $(8,7/8)$ and $-1.274393$ at $(8,3/4)$ rather than the later $T'_{2,12}$ refinements) together with the unconditional continuum AF-HF upper bounds of Table~\ref{tab:phase_ub} establishes all $10$ exact-rational intervals of Table~\ref{tab:mott_secants_2d}. In particular,
+\[
+  \Delta_c(2) \le 2.574\,t, \quad \Delta_c(4) \le 4.831\,t, \quad \Delta_c(6) \le 7.559\,t, \quad \Delta_c(8) \le 9.144\,t, \quad \Delta_c(12) \le 12.966\,t,
+\]
+while at strong coupling the finite-doping charge-transfer secant is strictly positive:
+\[
+  \Delta_c^{(1/4)}(8) \ge +1.383169\,t, \qquad
+  \Delta_c^{(1/8)}(12) \ge +2.568433\,t, \qquad
+  \Delta_c^{(1/4)}(12) \ge +5.174995\,t.
+\]
+Because $\Delta_c(U) \le \Delta_c^{(\delta)}(U)$, a strictly positive finite-doping secant $\Delta_c^{(\delta)}(U) > 0$ does \emph{not} imply $\Delta_c(U) > 0$; no lower bound on the infinitesimal Mott charge gap $\Delta_c(U)$ is claimed.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{All $10$ unconditional exact-rational infinite-$2\mathrm{D}$ charge-gap upper bounds ($\Delta_c(U) \le \Delta_c^{(\delta)}(U) \le \text{UB}$) and finite-doping secant intervals across $U \in \{2,4,6,8,12\}$ and $\delta \in \{1/8, 1/4\}$ (every decimal endpoint rounded strictly outward).}
+\label{tab:mott_secants_2d}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}R{0.60cm}C{0.75cm}L{3.50cm}L{3.45cm}C{3.25cm}L{3.25cm}@{}}
+\toprule
+$U/t$ & $\delta$ & Exact Secant LB & Exact $\Delta_c$ / Secant UB & Decimal Interval & Bound Summary \\
+\midrule
+$2$  & $1/8$ & $-23726807 / 6250000$     & $2542281869 / 625000000$   & $[-3.796290, +4.067651]$  & $\Delta_c(2) \le 4.068\,t$ \\
+$2$  & $1/4$ & $-2918173 / 3125000$      & $3216929369 / 1250000000$  & $[-0.933816, +2.573544]$  & $\Delta_c(2) \le 2.574\,t$ \\
+$4$  & $1/8$ & $-35433141577 / 10^{10}$  & $9575787513 / 1250000000$  & $[-3.543315, +7.660631]$  & $\Delta_c(4) \le 7.661\,t$ \\
+$4$  & $1/4$ & $-3375649 / 3125000$      & $12076442913 / 2500000000$ & $[-1.080208, +4.830578]$  & $\Delta_c(4) \le 4.831\,t$ \\
+$6$  & $1/8$ & $-25679733 / 6250000$     & $13310695813 / 1250000000$ & $[-4.108758, +10.648557]$ & $\Delta_c(6) \le 10.649\,t$ \\
+$6$  & $1/4$ & $-372629 / 2500000$       & $18896234213 / 2500000000$ & $[-0.149052, +7.558494]$  & $\Delta_c(6) \le 7.559\,t$ \\
+$8$  & $1/8$ & $-6831602099 / 5000000000$ & $14398311743 / 1250000000$ & $[-1.366321, +11.518650]$ & $\Delta_c(8) \le 11.519\,t$ \\
+$8$  & $1/4$ & $17289613 / 12500000$     & $22859416543 / 2500000000$ & $[+1.383169, +9.143767]$  & $\Delta_c(8) \le 9.144\,t$; secant $> +1.383\,t$ \\
+$12$ & $1/8$ & $16052711 / 6250000$      & $18519147 / 1250000$       & $[+2.568433, +14.815318]$ & Secant $> +2.568\,t$ \\
+$12$ & $1/4$ & $64687441 / 12500000$     & $81035207 / 6250000$       & $[+5.174995, +12.965634]$ & $\Delta_c(12) \le 12.966\,t$; secant $> +5.174\,t$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The \texorpdfstring{$2\times 3$}{2x3} Cluster Relaxation Ladder and Slater-to-Mott Dual Sparsity Collapse}
+\label{sec:hubbard_2d_2x3}
+
+To isolate how the $2$-RDM positivity cones act across the Slater-to-Mott crossover, we analyze the $6$-site open $2\times 3$ cluster with Anderson $\ZZ^2$-tiling bond weights ($4$ horizontal bonds weighted by $3/2$ and $3$ vertical bonds weighted by $2$, summing to $6$ in each direction so that tiled copies cover $\ZZ^2$ uniformly). On this cluster, $T_{2,\mathrm{mhalf}}$ augmented by $1$-body $T_2'$ forms a $312$-dimensional ($90$ quartet $\oplus\, 222$ doublet) space. Table~\ref{tab:hub_2x3_ladder} records the exact-rational lower bounds across $U \in \{4, 8, 12\}$, closing $85.2\%$, $86.5\%$, and $91.4\%$ of the $\DQG$ gap to exact $2\times 3$ diagonalization.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-cluster $2\times 3$ Anderson-weighted $\ZZ^2$ relaxation ladder at $n=1$ versus exact $2\times 3$ diagonalization. Exact reduced rational fractions for $\DQGT$: $-63828521/46875000$ ($U=4$), $-2905473527/3000000000$ ($U=8$), and $-2200662823/3000000000$ ($U=12$), strictly floored at $6$ decimals.}
+\label{tab:hub_2x3_ladder}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}crrrrrrc@{}}
+\toprule
+$U$ & $2{\times}2$ ED & $2{\times}3$ $\DQG$ & $2{\times}3$ $\DQGTone$ & $2{\times}3$ $\DQGT$ (LB) & Exact ED & Gap to ED & Gap Closed \\
+\midrule
+$4$  & $-1.414214$ & $-1.389013$ & $-1.369983$ & $-1.361676$ & $-1.356931$ & $4.745\times 10^{-3}$ & $85.2\%$ \\
+$8$  & $-1.051374$ & $-1.017454$ & $-0.981987$ & $-0.968492$ & $-0.960855$ & $7.637\times 10^{-3}$ & $86.5\%$ \\
+$12$ & $-0.817302$ & $-0.793823$ & $-0.749655$ & $-0.733555$ & $-0.727890$ & $5.665\times 10^{-3}$ & $91.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inspecting the unpadded dual multiplier spectrum across all $9$ block families ($547$ total dimensions, Table~\ref{tab:hub_2x3_sparsity} and Figure~\ref{fig:slater_mott}) reveals three structural features of the Slater-to-Mott crossover. First, only $35$--$39$ of the $547$ eigenvalues ($6.40\%$--$7.13\%$) exceed $10^{-3}\lambda_{\max}$; over $92.8\%$ of the dual spectrum lies below this threshold, and the triplet-pair channels $D_{\mathrm{anti}}$ and $Q_{\mathrm{anti}}$ ($30$ modes) remain inactive at every tested $U$. Second, at $U = 4$ (Slater regime) the spin-flip particle--hole multiplier $W(G_{\uparrow\downarrow})$ carries $5/36$ active modes ($\tr W = 0.886$), whereas at $U = 8$ and $U = 12$ (Mott regime) $W(G_{\uparrow\downarrow})$ collapses to zero ($0/36$ active modes, $\tr W = 0.000$). Third, dual trace weight concentrates into local singlet pairing ($D_{\mathrm{sym}}, Q_{\mathrm{sym}}$) and the $222$-dimensional $S = 1/2$ doublet $T'_{2,12}$, where $12$--$13$ modes ($5.4\%$--$5.9\%$) carry $42\%$--$45\%$ of the total dual trace.
+
+\begin{table}[htbp]
+\centering
+\caption{Active-support dual eigenvalue rank ($\tau = 10^{-3}\lambda_{\max}$) and trace weight $\tr(W_b)$ across all $9$ block families of the $2\times 3$ Hubbard $\DQGT$ cluster ($547$ total dimensions, $n=1$).}
+\label{tab:hub_2x3_sparsity}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}L{2.35cm}C{0.72cm}C{2.45cm}C{2.45cm}C{2.45cm}L{3.25cm}@{}}
+\toprule
+Dual Block & Dim & $U=4$ Rk / $\tr W$ & $U=8$ Rk / $\tr W$ & $U=12$ Rk / $\tr W$ & Physical Channel Role \\
+\midrule
+$D_{\mathrm{anti}}$ ($S{=}1$) & $15$ & $0$ ($0.0\%$) / $0.000$ & $0$ ($0.0\%$) / $0.000$ & $0$ ($0.0\%$) / $0.000$ & Triplet pair (inactive) \\
+$Q_{\mathrm{anti}}$ ($S{=}1$) & $15$ & $0$ ($0.0\%$) / $0.000$ & $0$ ($0.0\%$) / $0.000$ & $0$ ($0.0\%$) / $0.000$ & Triplet hole-pair (inactive) \\
+$G_{\uparrow\downarrow}$ (spin-flip) & $36$ & $5$ ($13.9\%$) / $0.886$ & $0$ ($0.0\%$) / $0.000$ & $0$ ($0.0\%$) / $0.000$ & Slater-to-Mott collapse \\
+$D_{\mathrm{sym}}$ ($S{=}0$) & $21$ & $4$ ($19.0\%$) / $0.877$ & $7$ ($33.3\%$) / $1.783$ & $5$ ($23.8\%$) / $2.695$ & Local doublon / singlet pair \\
+$Q_{\mathrm{sym}}$ ($S{=}0$) & $21$ & $4$ ($19.0\%$) / $0.877$ & $7$ ($33.3\%$) / $1.783$ & $5$ ($23.8\%$) / $2.695$ & Particle--hole mirror of $D_{\mathrm{sym}}$ \\
+$G_{\mathrm{ch}}$ (charge p--h) & $37$ & $4$ ($10.8\%$) / $0.536$ & $4$ ($10.8\%$) / $0.989$ & $5$ ($13.5\%$) / $1.419$ & Charge-density fluctuations \\
+$T_{1,uud}$ ($3$-body) & $90$ & $4$ ($4.4\%$) / $0.659$ & $6$ ($6.7\%$) / $0.718$ & $6$ ($6.7\%$) / $0.938$ & $3$-particle / $3$-hole exclusion \\
+$T_{2,3/2}$ ($S{=}3/2$) & $90$ & $2$ ($2.2\%$) / $0.794$ & $2$ ($2.2\%$) / $0.732$ & $2$ ($2.2\%$) / $0.501$ & Quartet particle--hole--particle \\
+$T'_{2,12}$ ($S{=}1/2$) & $222$ & $12$ ($5.4\%$) / $3.770$ & $13$ ($5.9\%$) / $4.960$ & $12$ ($5.4\%$) / $6.089$ & Dominant Mott carrier ($42$--$45\%$) \\
+\midrule
+Total & $547$ & $35/547$ ($6.40\%$) & $39/547$ ($7.13\%$) & $35/547$ ($6.40\%$) & $92.9\%$--$93.6\%$ below $10^{-3}\lambda_{\max}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=smleft,
+  ybar,
+  width=7.6cm, height=4.8cm,
+  bar width=7.0pt,
+  ylabel={Dual Trace Weight $\tr(W_b)$},
+  ymin=0, ymax=6.8,
+  symbolic x coords={Gud, Dsym, Gch, T1, T2q, T2d},
+  xtick=data,
+  xticklabels={{$G_{\uparrow\downarrow}$\\(36)}, {$D_{\mathrm{sym}}$\\(21)}, {$G_{\mathrm{ch}}$\\(37)}, {$T_{1,uud}$\\(90)}, {$T_{2,3/2}$\\(90)}, {$T'_{2,1/2}$\\(222)}},
+  xticklabel style={align=center, font=\tiny},
+  yticklabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  ymajorgrids=true,
+  grid style={dashed, SlateRule},
+  legend style={at={(0.03,0.97)}, anchor=north west, font=\tiny, draw=SlateRule, fill=white}
+]
+  \addplot[fill=NavyTint, draw=NavyDark] coordinates {
+    (Gud, 0.886) (Dsym, 0.877) (Gch, 0.536) (T1, 0.659) (T2q, 0.794) (T2d, 3.770)
+  };
+  \addplot[fill=NavySoft, draw=NavyDark] coordinates {
+    (Gud, 0.000) (Dsym, 1.783) (Gch, 0.989) (T1, 0.718) (T2q, 0.732) (T2d, 4.960)
+  };
+  \addplot[fill=NavyDark, draw=NavyDark] coordinates {
+    (Gud, 0.000) (Dsym, 2.695) (Gch, 1.419) (T1, 0.938) (T2q, 0.501) (T2d, 6.089)
+  };
+  \draw[SlateDark, thick, -{Stealth[length=3.5pt]}] (axis cs:T1, 3.85) -- (axis cs:Gud, 0.35);
+  \node[font=\tiny, color=SlateDark, fill=white, draw=SlateRule, inner sep=2pt, align=center] at (axis cs:T1, 4.70) {Slater $\to$ Mott\\$0/36$ at $U{=}8,12$};
+  \legend{$U=4$, $U=8$, $U=12$}
+\end{axis}
+
+\begin{axis}[
+  at={(smleft.east)}, anchor=west, xshift=1.45cm,
+  ybar,
+  width=6.3cm, height=4.8cm,
+  bar width=8.2pt,
+  ylabel={Active Eigenvalue Fraction ($\%$)},
+  ymin=0, ymax=39,
+  symbolic x coords={Gud, Dsym, T1, T2d, TOT},
+  xtick=data,
+  xticklabels={{$G_{\uparrow\downarrow}$\\(36)}, {$D_{\mathrm{sym}}$\\(21)}, {$T_{1,uud}$\\(90)}, {$T'_{2,1/2}$\\(222)}, {Total\\(547)}},
+  xticklabel style={align=center, font=\tiny},
+  yticklabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  ymajorgrids=true,
+  grid style={dashed, SlateRule},
+  legend style={at={(0.97,0.97)}, anchor=north east, font=\tiny, draw=SlateRule, fill=white}
+]
+  \addplot[fill=NavyTint, draw=NavyDark] coordinates {
+    (Gud, 13.9) (Dsym, 19.0) (T1, 4.4) (T2d, 5.4) (TOT, 6.4)
+  };
+  \addplot[fill=NavySoft, draw=NavyDark] coordinates {
+    (Gud, 0.0) (Dsym, 33.3) (T1, 6.7) (T2d, 5.9) (TOT, 7.1)
+  };
+  \addplot[fill=NavyDark, draw=NavyDark] coordinates {
+    (Gud, 0.0) (Dsym, 23.8) (T1, 6.7) (T2d, 5.4) (TOT, 6.4)
+  };
+  \legend{$U=4$, $U=8$, $U=12$}
+\end{axis}
+\end{tikzpicture}
+\caption{Active-support dual spectrum on the $2\times 3$ Fermi--Hubbard $\DQGT$ cluster ($547$ total dimensions, $n=1$). Left: Dual trace weight $\tr(W_b)$ by channel, showing the drop of $W(G_{\uparrow\downarrow})$ from $0.886$ ($5/36$ modes) at $U=4$ to $0.000$ ($0/36$) at $U=8,12$ while $T'_{2,1/2}$ carries $42\%$--$45\%$ of total dual trace. Right: Active eigenvalue fraction ($\tau = 10^{-3}\lambda_{\max}$).}
+\label{fig:slater_mott}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: INFINITE THREE-DIMENSIONAL SIMPLE-CUBIC FERMI-HUBBARD MODEL
+% ============================================================================
+\section{Infinite Three-Dimensional Simple-Cubic Fermi--Hubbard Model}
+\label{sec:hubbard_3d}
+
+On the three-dimensional simple-cubic lattice $\ZZ^3$ (coordination number $z = 6$, three undirected nearest-neighbor bonds per site, hopping $t = 1$), the repulsive Fermi--Hubbard model governs the three-dimensional Mott metal--insulator crossover and antiferromagnetic N\'eel ordering~\cite{Staudt2000,Fuchs2011,Kozik2013}. Determinantal quantum Monte Carlo is sign-problem-free at half-filling ($n = 1$), yet hole doping to $n = 7/8$ or $n = 3/4$ reintroduces an exponential sign barrier as $L \to \infty$ and $T \to 0$. Applying the exact CAR $2$-RDM machinery of Section~\ref{sec:foundations} to $\ZZ^3$ yields an $11$-point exact-rational energy grid (six half-filled and five doped regimes), four $T'_{2,12}$ refinements, and four unconditional $3\mathrm{D}$ Mott double-occupancy intervals.
+
+\subsection{Coupled \texorpdfstring{$11$-Site $3\mathrm{D}$}{11-Site 3D} CAR Hierarchy and Continuous \texorpdfstring{$32^3$}{32\textasciicircum 3} Brillouin-Zone Positivity}
+\label{sec:hubbard_3d_arch}
+
+For any translation-, $O_h$-, real-, and spin-$SU(2)$-invariant state on $\ZZ^3$ at electron density $n = \langle n_{\mathbf{0}\uparrow} + n_{\mathbf{0}\downarrow}\rangle = 2\gamma_{\mathbf{0}}$, let $\gamma_{\mathbf{r}} = \langle c_{\mathbf{0}\uparrow}^\dagger c_{\mathbf{r}\uparrow}\rangle$ and $D = \langle n_{\mathbf{0}\uparrow} n_{\mathbf{0}\downarrow}\rangle$. Each site participates in $3$ undirected bonds $\times 2$ orientations $\times 2$ spin species $= 12$ hopping terms of weight $-1$, so the energy per site is
+\begin{equation}\label{eq:hubbard3d_energy}
+  e_\infty^{3\mathrm{D}}(U, n) \;=\; -12\,\gamma_{(1,0,0)} \;+\; U D.
+\end{equation}
+On $\ZZ^3$, the bipartite sublattice parity $\pi(x, y, z) := (-1)^{x+y+z}$ reverses sign on every nearest-neighbor bond, so Proposition~\ref{prop:ph_duality} yields the exact $3\mathrm{D}$ particle--hole identities
+\begin{equation}\label{eq:hubbard3d_ph}
+  \omega_\infty^{3\mathrm{D}}\!\bigl(U,\, \tfrac{U}{2} + \delta\bigr)
+  \;=\; \omega_\infty^{3\mathrm{D}}\!\bigl(U,\, \tfrac{U}{2} - \delta\bigr) - 2\delta,
+  \qquad
+  e_\infty^{3\mathrm{D}}(U, 1+\delta) \;=\; e_\infty^{3\mathrm{D}}(U, 1-\delta) + U\delta.
+\end{equation}
+
+To bound~\eqref{eq:hubbard3d_energy} from below in the thermodynamic limit, we construct a coupled $11$-site three-dimensional patch uniting the $8$-site unit cube $Q_8 = \{0,1\}^3$ and the $7$-site nearest-neighbor star $C_7 = \{\mathbf{0}\} \cup \{\pm\hat{e}_x, \pm\hat{e}_y, \pm\hat{e}_z\}$. Under $\ZZ^3 \rtimes O_h \times SU(2)$ ($|O_h| = 48$), all $1$- and $2$-RDM elements on this $11$-site patch collapse to $5$ independent $1$-RDM orbits ($(0,0,0)$, $(0,0,1)$, $(0,1,1)$, $(1,1,1)$, and $(0,0,2)$) and $76$ independent $2$-RDM orbits ($81$ variables in total, with $2\gamma_{\mathbf{0}} = n$). Across these $81$ variables, the symbolic CAR algebra enforces $21$ coupled positive-semidefinite blocks summarized in Table~\ref{tab:3d_21blocks}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $21$-block $3\mathrm{D}$ CAR $2$-RDM operator decomposition on the $11$-site patch $Q_8 \cup C_7$ ($8$-site unit cube and $7$-site nearest-neighbor star; $81$ symmetry-reduced variables under $\ZZ^3 \rtimes O_h \times SU(2)$), plus the extended $3\mathrm{D}$ $T_2'$ blocks.}
+\label{tab:3d_21blocks}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}L{2.8cm}L{3.1cm}C{1.6cm}C{1.6cm}L{5.1cm}@{}}
+\toprule
+Cluster / Subpatch & Operator Channel & Dim ($Q_8$) & Dim ($C_7$) & Physical Constraint Role \\
+\midrule
+Paired $2$-body & $D_{\uparrow\downarrow}$, $Q_{\uparrow\downarrow}$ & $64\times 64$ & $49\times 49$ & Opposite-spin particle and hole positivity \\
+Parallel $2$-body & $D_{\uparrow\uparrow}$, $Q_{\uparrow\uparrow}$ & $28\times 28$ & $21\times 21$ & Same-spin Pauli antisymmetric $2$-body positivity \\
+Particle--hole & $G_{\mathrm{ext}}$, $G_{\uparrow\downarrow}$ & $129^2, 64^2$ & $99^2, 49^2$ & Charge-density and spin-flip response positivity \\
+$3$-index Erdahl & $T_{1,\uparrow\uparrow\uparrow}$ & $56\times 56$ & $35\times 35$ & Three-particle/three-hole parallel-spin channel \\
+$3$-index Erdahl & $T_{1,\uparrow\uparrow\downarrow}$, $T_{2,3/2}$ & $224\times 224$ & $147\times 147$ & Mixed-spin $3$-body and quartet particle--hole--particle \\
+\midrule
+Extended $3\mathrm{D}$ $T_2'$ & $2{\times}2$ plaquette, $4$-site corner & \multicolumn{2}{c}{$92\times 92$ each ($2$ blocks)} & Planar plaquette and non-planar $3\mathrm{D}$ tetrahedral corner \\
+Extended $3\mathrm{D}$ $T_2'$ & $5$-site planar cross & \multicolumn{2}{c}{$180\times 180$ ($1$ block)} & Planar $5$-site cross coupled across $x,y,z$ planes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Simultaneously, the five $1$-RDM orbits are coupled to continuous $3\mathrm{D}$ Brillouin-zone Pauli positivity $0 \le \hat{\gamma}(\mathbf{k}) \le 1$ on $[-\pi,\pi]^3$, where
+\[
+  \hat{\gamma}(\mathbf{k}) \;=\; \gamma_{(0,0,0)} + 2\gamma_{(0,0,1)} S_1(\mathbf{k}) + 4\gamma_{(0,1,1)} S_2(\mathbf{k}) + 8\gamma_{(1,1,1)} S_3(\mathbf{k}) + 2\gamma_{(0,0,2)} S_4(\mathbf{k}),
+\]
+with $S_1(\mathbf{k}) = \sum_\mu \cos k_\mu$, $S_2(\mathbf{k}) = \sum_{\mu<\nu} \cos k_\mu \cos k_\nu$, $S_3(\mathbf{k}) = \cos k_x \cos k_y \cos k_z$, and $S_4(\mathbf{k}) = \sum_\mu \cos(2k_\mu)$. Partitioning the irreducible octant $[0,\pi]^3$ into $32^3 = 32{,}768$ cells $B_\alpha = [a_x,b_x]\times[a_y,b_y]\times[a_z,b_z]$, each trigonometric monomial is enclosed rigorously on $B_\alpha$ from rational cosine endpoints, verifying pointwise nonpositivity of the dual Pauli polynomial $P_{\mathrm{hi}}(\mathbf{k}) \le 0$ on every active cell and integrating exactly via rational sinc weights $\int_a^b \cos(m k)\,dk = \frac{\sin(mb) - \sin(ma)}{m}$.
+
+For four strong-coupling and doped points ($(8,1)$, $(12,1)$, $(8,7/8)$, and $(12,7/8)$), we additionally solve the full $SU(2) \times O_h$ $T'_{2,12}$ extension on the $8$-site cube $Q_8$ ($520$-dimensional $T'_{2,12}$) and $7$-site star $C_7$ ($350$-dimensional $T'_{2,12}$, maximum irrep cone $41\times 41$) coupled with $8\times 8\times 8$ real-space $3\mathrm{D}$ Toeplitz positivity, lifted to pure-integer operator bases $V_{\mathrm{int}}$ via Proposition~\ref{prop:vint_lift}.
+
+To obtain exact-rational infinite-$3\mathrm{D}$ upper bounds, we evaluate two-sublattice antiferromagnetic Hartree--Fock ($3\mathrm{D}$ AF-HF) Slater determinants with nesting wavevector $\mathbf{Q} = (\pi,\pi,\pi)$ and rational gap parameter $\Delta \in \QQ_{\ge 0}$. The quasiparticle dispersion $E_\pm(\mathbf{k}) = \pm\sqrt{\varepsilon(\mathbf{k})^2 + \Delta^2}$, where $\varepsilon(\mathbf{k}) = -2(\cos k_x + \cos k_y + \cos k_z)$, is integrated over the octant $[0,\pi]^3$ on a $32^3$ mesh using exact rational Jensen and secant-chord cell bounds: since $s \mapsto \sqrt{s^2 + \Delta^2}$ is convex and $s \mapsto s^2/\sqrt{s^2 + \Delta^2}$ is monotone on $[0, 6]$, cellwise rational brackets on $|\varepsilon(\mathbf{k})|$ yield unconditional lower bounds on $|e_{\mathrm{kin}}(\Delta)|$ and $m(\Delta)$, giving an exact rational upper bound on $e_\infty^{3\mathrm{D}}(U, n)$.
+
+\subsection{Complete \texorpdfstring{$11$}{11}-Point \texorpdfstring{$3\mathrm{D}$}{3D} Grid and \texorpdfstring{$T'_{2,12}$}{T'2,12} Refinements}
+\label{sec:hubbard_3d_grid}
+
+Table~\ref{tab:hubbard_3d_11pt} presents all $11$ exact-rational two-sided brackets on $\ZZ^3$ (six half-filled and five sign-problem doped regimes), paired with the four $T'_{2,12}$ refinements in Table~\ref{tab:hubbard_3d_t2p}. Every lower bound is strictly floored and every upper bound and gap is strictly ceiled from exact rational fractions.
+
+\begin{table}[htbp]
+\centering
+\caption{All $11$ unconditional exact-rational infinite-$3\mathrm{D}$ simple-cubic Fermi--Hubbard energy brackets on $\ZZ^3$ ($t = 1$, $L \to \infty$, $Q_8\cup C_7$ $+$ $32^3$ continuous BZ Pauli dual versus $3\mathrm{D}$ AF-HF interval quadrature). Every decimal lower bound is floored; every upper bound and gap is ceiled.}
+\label{tab:hubbard_3d_11pt}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}clrrrrl@{}}
+\toprule
+$(U, n)$ & Physical Regime & Exact $e_{\mathrm{LB}}$ & Exact $e_{\mathrm{UB}}$ & Gap $\Delta e$ & PSD Blks & AF-HF $\Delta$ \\
+\midrule
+$(0, 1)^*$   & Half-filled (exact $-2.004810$) & $-2.023819^*$ & $-1.996902$ & $0.026917$ & $0$  & $0$ \\
+$(2, 1)$     & Half-filled weak coupling       & $-1.805582$ & $-1.481348$ & $0.324234$ & $16$ & $39/200$ \\
+$(4, 1)$     & Half-filled intermediate        & $-1.587360$ & $-1.063113$ & $0.524247$ & $21$ & $59/50$ \\
+$(6, 1)$     & Half-filled crossover           & $-1.369138$ & $-0.815975$ & $0.553163$ & $21$ & $23/10$ \\
+$(8, 1)$     & Half-filled Mott / N\'eel       & $-1.162281$ & $-0.658395$ & $0.503886$ & $17$ & $681/200$ \\
+$(12, 1)$    & Half-filled strong Mott         & $-0.860597$ & $-0.467585$ & $0.393012$ & $18$ & $139/25$ \\
+\midrule
+$(4, 7/8)$   & Doped (sign-problem)            & $-1.742572$ & $-1.187581$ & $0.554991$ & $10$ & $111/200$ \\
+$(8, 7/8)$   & Doped (sign-problem)            & $-1.549499$ & $-0.737198$ & $0.812301$ & $17$ & $109/40$ \\
+$(12, 7/8)$  & Doped (sign-problem)            & $-1.382940$ & $-0.529411$ & $0.853529$ & $20$ & $187/40$ \\
+$(4, 3/4)$   & Doped (sign-problem)            & $-1.762135$ & $-1.332061$ & $0.430074$ & $18$ & $0$ \\
+$(8, 3/4)$   & Doped (sign-problem)            & $-1.676402$ & $-0.831687$ & $0.844715$ & $21$ & $383/200$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\scriptsize $^*$The conservative $U=0$ cell-quadrature lower bound $-2.023819$ is archived separately from the primary Hubbard witness bundle (the analytic free-fermion integral $e_\infty^{3\mathrm{D}}(0,1) = -2.004810$ sits strictly above $-2.023819$).}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refined $SU(2)\times O_h$ $T'_{2,12}$ + $8\times 8\times 8$ $3\mathrm{D}$ Toeplitz exact-rational lower bounds on $\ZZ^3$ ($L \to \infty$, $t = 1$). Every decimal lower bound is strictly floored from its exact reduced rational fraction.}
+\label{tab:hubbard_3d_t2p}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}crrlrrr@{}}
+\toprule
+$(U, n)$ & $2^3$ Cube ED & Table~\ref{tab:hubbard_3d_11pt} LB & Exact Rational $e_{\mathrm{LB}}$ & $6$-Dec.\ LB & $4$-Dec.\ LB & Gain \\
+\midrule
+$(8, 1)$     & $-1.488559$ & $-1.162281$ & $-181586123 / 156250000$    & $-1.162152$ & $-1.1622$ & $+0.000129$ \\
+$(12, 1)$    & $-1.098426$ & $-0.860597$ & $-2123851133 / 2500000000$  & $-0.849541$ & $-0.8496$ & $+0.011056$ \\
+$(8, 7/8)$   & \text{--}   & $-1.549499$ & $-30683025791 / 20000000000$ & $-1.534152$ & $-1.5342$ & $+0.015347$ \\
+$(12, 7/8)$  & \text{--}   & $-1.382940$ & $-219196758209 / 160000000000$ & $-1.369980$ & $-1.3700$ & $+0.012960$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four Unconditional \texorpdfstring{$3\mathrm{D}$}{3D} Mott Double-Occupancy Brackets}
+\label{sec:hubbard_3d_docc}
+
+Applying the exact secant Hellmann--Feynman inequality~\eqref{eq:docc_secant} directly to the six half-filled brackets of Table~\ref{tab:hubbard_3d_11pt} (combined with the elementary physical range $D(U) \in [0, 1/4]$ at half-filling) establishes four unconditional infinite-$3\mathrm{D}$ double-occupancy brackets without differentiability assumptions or external variational inputs.
+
+\begin{theorem}[Unconditional Infinite-$3\mathrm{D}$ Mott Double-Occupancy Suppression on $\ZZ^3$]
+\label{thm:docc_3d}
+At half-filling ($n = 1$) in the external infinite-$3\mathrm{D}$ thermodynamic limit ($t = 1$), the ground-state on-site double occupancy $D(U) = \langle n_{\mathbf{0}\uparrow} n_{\mathbf{0}\downarrow}\rangle$ satisfies the four exact-rational intervals of Table~\ref{tab:docc_3d}. In particular,
+\[
+  D(2) \ge 0.062075, \qquad
+  D(4) \in [0.025314,\, 0.240177], \qquad
+  D(6) \le 0.201308, \qquad
+  D(8) \le 0.170678,
+\]
+proving a strict $> 31.72\%$ suppression of double occupancy below the uncorrelated value $D(0) = 1/4$ at $U = 8$ directly in three spatial dimensions.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{All four unconditional exact-rational one- and two-sided double-occupancy brackets $D(U) = \langle n_{\mathbf{0}\uparrow} n_{\mathbf{0}\downarrow}\rangle$ at half-filling ($n = 1$) in the infinite $3\mathrm{D}$ simple-cubic Hubbard model ($\ZZ^3$, $L \to \infty$), derived from Table~\ref{tab:hubbard_3d_11pt} via exact concavity~\eqref{eq:docc_secant}.}
+\label{tab:docc_3d}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}C{0.9cm}C{1.8cm}R{2.0cm}R{2.0cm}L{6.4cm}@{}}
+\toprule
+$U/t$ & Anchors $(U_1, U_2)$ & $D_{\mathrm{lo}}$ (floored) & $D_{\mathrm{hi}}$ (ceiled) & Physical Bound \\
+\midrule
+$2$ & $(-, 12)$ & $0.062075$ & $0.250000$ & Non-vanishing itinerant double occupancy \\
+$4$ & $(0, 12)$ & $0.025314$ & $0.240177$ & Two-sided nontrivial $3\mathrm{D}$ Mott window \\
+$6$ & $(0, -)$  & $0.000000$ & $0.201308$ & $> 19.47\%$ suppression below $D(0) = 1/4$ \\
+$8$ & $(0, -)$  & $0.000000$ & $0.170678$ & $> 31.72\%$ suppression below $D(0) = 1/4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Explicitly, evaluating~\eqref{eq:alg_hf} on Table~\ref{tab:hubbard_3d_11pt} verifies each endpoint directly over $\QQ$:
+\begin{align*}
+  D(2) &\;\ge\; \frac{e_{\mathrm{LB}}(12) - e_{\mathrm{UB}}(2)}{12 - 2} \;=\; \frac{-0.860597 - (-1.481348)}{10} \;=\; 0.0620751 \;\ge\; 0.062075, \\
+  D(4) &\;\ge\; \frac{e_{\mathrm{LB}}(12) - e_{\mathrm{UB}}(4)}{12 - 4} \;=\; \frac{-0.860597 - (-1.063113)}{8} \;=\; 0.0253145 \;\ge\; 0.025314, \\
+  D(4) &\;\le\; \frac{e_{\mathrm{UB}}(4) - e_{\mathrm{LB}}(0)}{4 - 0} \;=\; \frac{-1.063113 - (-2.023819)}{4} \;=\; 0.2401765 \;\le\; 0.240177, \\
+  D(6) &\;\le\; \frac{e_{\mathrm{UB}}(6) - e_{\mathrm{LB}}(0)}{6 - 0} \;=\; \frac{-0.815975 - (-2.023819)}{6} \;=\; 0.2013073 \;\le\; 0.201308, \\
+  D(8) &\;\le\; \frac{e_{\mathrm{UB}}(8) - e_{\mathrm{LB}}(0)}{8 - 0} \;=\; \frac{-0.658395 - (-2.023819)}{8} \;=\; 0.1706780 \;\le\; 0.170678.
+\end{align*}
+The three upper-bound rows $D(4), D(6), D(8)$ rely on the conservative $U = 0$ lower bound $e_{\mathrm{LB}}(0,1) = -2.023819$; replacing it with an analytic enclosure of the exact free-fermion integral $e_\infty^{3\mathrm{D}}(0,1) = -2.004810$ tightens all three upper bounds strictly. Replacing the Table~\ref{tab:hubbard_3d_11pt} lower bound at $(12,1)$ ($-0.860597$) with the $T'_{2,12}$ refinement ($-0.849541$) raises $D_{\mathrm{lo}}(2)$ to $0.063180$ and $D_{\mathrm{lo}}(4)$ to $0.026696$; tightening $D_{\mathrm{hi}}(8)$ below $0.14$ requires a correlated $3\mathrm{D}$ fermionic upper bound beating $3\mathrm{D}$ AF-HF (Section~\ref{sec:open_problems}). Figure~\ref{fig:hubbard_3d} plots the $11$-point $3\mathrm{D}$ energy grid alongside the four $3\mathrm{D}$ Mott double-occupancy intervals.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=h3dleft,
+  width=7.6cm, height=4.9cm,
+  xlabel={On-site Repulsion $U/t$ ($\ZZ^3$, $L \to \infty$)},
+  ylabel={Energy per Site $e_\infty^{3\mathrm{D}}(U, n)$},
+  xmin=-0.6, xmax=12.8,
+  ymin=-2.15, ymax=-0.38,
+  xtick={0, 2, 4, 6, 8, 10, 12},
+  grid=major,
+  grid style={dashed, SlateRule},
+  xlabel style={font=\scriptsize, color=NavyDark},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.98,0.04)}, anchor=south east, font=\tiny, draw=SlateRule, fill=white}
+]
+  % Half-filled n=1 shaded exact band
+  \addplot[fill=NavyMid!16!white, draw=none, forget plot] coordinates {
+    (0, -1.996902) (2, -1.481348) (4, -1.063113) (6, -0.815975) (8, -0.658395) (12, -0.467585)
+    (12, -0.849541) (8, -1.162152) (6, -1.369138) (4, -1.587360) (2, -1.805582) (0, -2.023819)
+  } -- cycle;
+  \addplot[color=NavyDark, very thick, mark=square*, mark size=1.8pt] coordinates {
+    (0, -1.996902) (2, -1.481348) (4, -1.063113) (6, -0.815975) (8, -0.658395) (12, -0.467585)
+  };
+  \addplot[color=NavyMid, very thick, densely dashed, mark=triangle*, mark size=2.0pt] coordinates {
+    (0, -2.023819) (2, -1.805582) (4, -1.587360) (6, -1.369138) (8, -1.162152) (12, -0.849541)
+  };
+  % Doped n=7/8 vertical bracket bars (offset +0.22)
+  \addplot[color=SlateDark, very thick, mark=*, mark size=1.6pt] coordinates {(4.22, -1.742572) (4.22, -1.187581)};
+  \addplot[color=SlateDark, very thick, mark=*, mark size=1.6pt, forget plot] coordinates {(8.22, -1.534152) (8.22, -0.737198)};
+  \addplot[color=SlateDark, very thick, mark=*, mark size=1.6pt, forget plot] coordinates {(12.22, -1.369980) (12.22, -0.529411)};
+  % Doped n=3/4 vertical bracket bars (offset -0.22)
+  \addplot[color=SlateMid, very thick, densely dotted, mark=diamond*, mark size=1.9pt] coordinates {(3.78, -1.762135) (3.78, -1.332061)};
+  \addplot[color=SlateMid, very thick, densely dotted, mark=diamond*, mark size=1.9pt, forget plot] coordinates {(7.78, -1.676402) (7.78, -0.831687)};
+  \legend{$n=1$ AF-HF UB, $n=1$ Exact LB, $n=7/8$ bracket, $n=3/4$ bracket}
+\end{axis}
+
+\begin{axis}[
+  at={(h3dleft.east)}, anchor=west, xshift=1.45cm,
+  width=6.5cm, height=4.9cm,
+  xlabel={Coupling $U/t$ ($\ZZ^3$, $n=1$)},
+  ylabel={Double Occupancy $D(U)$},
+  xmin=0.8, xmax=9.2,
+  ymin=0, ymax=0.285,
+  xtick={2, 4, 6, 8},
+  ytick={0, 0.05, 0.10, 0.15, 0.20, 0.25},
+  yticklabel style={/pgf/number format/fixed, font=\scriptsize},
+  xticklabel style={font=\scriptsize},
+  xlabel style={font=\scriptsize, color=NavyDark},
+  ylabel style={font=\scriptsize, color=NavyDark},
+  grid=major,
+  grid style={dashed, SlateRule}
+]
+  \addplot[dashed, color=SlateMid, line width=0.6pt] coordinates {(0.8, 0.25) (9.2, 0.25)};
+  \node[font=\tiny, color=SlateText, anchor=west] at (axis cs:1.0, 0.264) {Uncorrelated $D(0) = 1/4$};
+  % Interval bars for D(2), D(4), D(6), D(8)
+  \draw[NavyMid, line width=5pt, opacity=0.35] (axis cs:2, 0.062075) -- (axis cs:2, 0.250000);
+  \draw[NavyMid, line width=5pt, opacity=0.35] (axis cs:4, 0.025314) -- (axis cs:4, 0.240177);
+  \draw[NavyMid, line width=5pt, opacity=0.35] (axis cs:6, 0.000000) -- (axis cs:6, 0.201308);
+  \draw[NavyMid, line width=5pt, opacity=0.35] (axis cs:8, 0.000000) -- (axis cs:8, 0.170678);
+  \addplot[only marks, color=NavyDark, mark=square*, mark size=2.3pt] coordinates {
+    (2, 0.250000) (4, 0.240177) (6, 0.201308) (8, 0.170678)
+  };
+  \addplot[only marks, color=SlateDark, mark=triangle*, mark size=2.5pt] coordinates {
+    (2, 0.062075) (4, 0.025314) (6, 0.000000) (8, 0.000000)
+  };
+  \node[font=\tiny, color=NavyDark, fill=white, draw=SlateRule, inner sep=1.5pt, align=center] at (axis cs:7.45, 0.222) {$D(8) \le 0.1707$\\($> 31.7\%$ drop)};
+  \draw[NavyDark, thin, -{Stealth[length=3pt]}] (axis cs:7.72, 0.197) -- (axis cs:7.96, 0.176);
+\end{axis}
+\end{tikzpicture}
+\caption{Infinite-$3\mathrm{D}$ simple-cubic Fermi--Hubbard model ($\ZZ^3$, $L \to \infty$). Left: Exact-rational $11$-point energy brackets across half-filling $n = 1$ (shaded band, incorporating Table~\ref{tab:hubbard_3d_t2p} $T'_{2,12}$ lower bounds at $U=8,12$) and the sign-problem doped regimes $n = 7/8$ and $n = 3/4$. Right: Unconditional concavity-derived Mott double-occupancy intervals $D(U) \in [D_{\mathrm{lo}}, D_{\mathrm{hi}}]$ at $n = 1$ (Table~\ref{tab:docc_3d}).}
+\label{fig:hubbard_3d}
+\end{figure}
+
+% ============================================================================
+% SECTION 6: VERIFICATION ALGORITHMS, ROUNDING AUDIT, AND OPEN PROBLEMS
+% ============================================================================
+\section{Verification Algorithms, Outward-Rounding Audit, and Open Problems}
+\label{sec:verification}
+
+\subsection{Self-Contained Exact-Integer Positivity Algorithms and Mutation Audits}
+\label{sec:verif_algos}
+
+To make every check independently re-implementable in any language with arbitrary-precision integer arithmetic, we state the two exact-integer positivity routines used across all Hubbard blocks. Both execute strictly over $\ZZ$ with zero floating-point operations.
+
+\begin{algorithm}[Fraction-Free Bareiss $LDL^\top$ Positivity Check over $\ZZ$]
+\label{alg:bareiss}
+\emph{Input:} Symmetric integer matrix $A \in \ZZ^{n\times n}$.\\
+\emph{Output:} \emph{Accept} if and only if $A \succ 0$; \emph{Reject} otherwise.
+\begin{enumerate}[label=\textup{\arabic*.}]
+  \item Copy $B \gets A$ and initialize the previous pivot $p_0 \gets 1$.
+  \item For $k = 1, \dots, n$:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item Verify symmetry on row/column $k$ and test $p_k := B_{kk} > 0$. If $p_k \le 0$, return \emph{Reject}.
+    \item For all $i, j$ with $k < i \le j \le n$, compute $d_{ij} \gets p_k B_{ij} - B_{ik} B_{kj}$. Verify $d_{ij} \equiv 0 \pmod{p_{k-1}}$ and set $B_{ij} \gets d_{ij} / p_{k-1}$, $B_{ji} \gets B_{ij}$.
+  \end{enumerate}
+  \item Return \emph{Accept}.
+\end{enumerate}
+\end{algorithm}
+
+\begin{algorithm}[Pivoted Rump Congruence and Shifted Integer Cholesky Checker over $\ZZ$]
+\label{alg:rump_chol}
+\emph{Input:} Symmetric integer matrix $Q \in \ZZ^{d\times d}$; either a shifted integer Cholesky factor $(S_{\mathrm{chol}} \in \ZZ_{>0}, L_{\mathrm{int}} \in \ZZ^{d\times d})$ or a lower-triangular congruence factor $R \in \ZZ^{d\times d}$ with constant positive diagonal.\\
+\emph{Output:} \emph{Accept} proving $Q \succ 0$ via Theorem~\ref{thm:rump_brauer} or Proposition~\ref{prop:half_delta_chol}; \emph{Reject} otherwise.
+\begin{enumerate}[label=\textup{\arabic*.}]
+  \item If $(S_{\mathrm{chol}}, L_{\mathrm{int}})$ is supplied, verify $S_{\mathrm{chol}} > 0$ and form $M \gets S_{\mathrm{chol}}^2 Q - L_{\mathrm{int}} L_{\mathrm{int}}^\top \in \ZZ^{d\times d}$; otherwise form $M \gets R Q R^\top \in \ZZ^{d\times d}$.
+  \item Check symmetry $M = M^\top$ and $M_{ii} > 0$ for all $i = 1, \dots, d$.
+  \item Compute exact off-diagonal row sums $r_i \gets \sum_{j \neq i} |M_{ij}|$ for $i = 1, \dots, d$.
+  \item If $M_{ii} > r_i$ for all $i$, return \emph{Accept}. Otherwise verify $M_{ii} M_{jj} > r_i r_j$ for every unordered pair $1 \le i < j \le d$ by exact integer multiplication; if every pair holds, return \emph{Accept}, else return \emph{Reject}.
+\end{enumerate}
+\end{algorithm}
+
+To guard against silent implementation defects (such as dropped stationarity rows, unchecked sign flips, or invalid symmetry lifts), the exact-rational Hubbard verifiers include deterministic in-memory adversarial mutation suites that perturb verified witnesses and assert immediate rejection on every mutation. Across the $2\mathrm{D}$/$3\mathrm{D}$ $T'_{2,12}$ $+$ $V_{\mathrm{int}}$ suite, all $14$ mutation classes are rejected (covering $+1$ ULP bound shifts, off-diagonal $Y_{\mathrm{int}}$ flips, $L_{\mathrm{int}}$ perturbations, $V_{\mathrm{int}}$ sign flips, stationarity row tampering, Toeplitz diagonal shifts, and double-occupancy anchor or case-identifier tampering). Across the $3\mathrm{D}$ $11$-point $21$-block $+$ $32^3$ BZ suite, all $10$ mutation classes are rejected (covering dual Pauli polynomial cell overshoot, AF-HF $\Delta$ shifts, $32^3$ octant sinc weight tampering, PSD minor sign flips, and $D(U)$ anchor swaps).
+
+\subsection{Outward-Rounding Audit}
+\label{sec:verif_rounding}
+
+Table~\ref{tab:rounding_audit} records representative outward-rounding corrections enforced across our Hubbard bounds via~\eqref{eq:outward_formula}, showing concrete instances where standard nearest-decimal formatting would violate the claimed inequality.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected outward-rounding verification entries computed via~\eqref{eq:outward_formula} over $\QQ$, contrasting invalid nearest-decimal formatting against valid outward-rounded endpoints.}
+\label{tab:rounding_audit}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}L{4.55cm}C{1.05cm}L{3.65cm}R{2.05cm}R{2.15cm}@{}}
+\toprule
+Quantity & Role & Exact Decimal Prefix & Nearest (Invalid) & Outward (Valid) \\
+\midrule
+$3\mathrm{D}$ Hubbard $(12, 1)$ $T'_{2,12}$ & LB & $-0.8495404532\dots$ & $-0.849540$ & $-0.849541$ \\
+$3\mathrm{D}$ Hubbard $(8, 7/8)$ $T'_{2,12}$ & LB & $-1.5341512895\dots$ & $-1.534151$ & $-1.534152$ \\
+$3\mathrm{D}$ Hubbard $(8, 1)$ $T'_{2,12}$ & LB & $-1.1621511872\dots$ & $-1.162151$ & $-1.162152$ \\
+$2\mathrm{D}$ Hubbard $(8, 7/8)$ $T'_{2,12}$ & LB & $-1.0303803965\dots$ & $-1.030380$ & $-1.030381$ \\
+$2\mathrm{D}$ Hubbard $(4, 1)$ $T'_{2,12}$ ($4$dp) & LB & $-1.0674056070\dots$ & $-1.0674$ & $-1.0675$ \\
+$2\mathrm{D}$ Hubbard $(8, 1)$ $T'_{2,12}$ ($4$dp) & LB & $-0.7079146770\dots$ & $-0.7079$ & $-0.7080$ \\
+$2\mathrm{D}$ Checkerboard $(8, 1)^\dagger$ & UB & $-0.5060016410\dots$ & $-0.506002$ & $-0.506001$ \\
+$2\mathrm{D}$ Checkerboard $(12, 1)^\dagger$ & UB & $-0.3595138310\dots$ & $-0.359514$ & $-0.359513$ \\
+$2\mathrm{D}$ Mott Suppression $U = 12^\dagger$ & Min $\%$ & $65.159915\dots\%$ & $65.16\%$ & $65.15\%$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}{\scriptsize $^\dagger$Conditional on the archived checkerboard witness (Section~\ref{sec:formalization}).}
+\end{table}
+
+\subsection{Three Concrete Open Problems}
+\label{sec:open_problems}
+
+The exact-rational bounds of Sections~\ref{sec:hubbard_2d}--\ref{sec:hubbard_3d} isolate three concrete next steps for infinite-lattice Hubbard models:
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.45em]
+  \item \emph{Hybrid full-Fock plus $3\times 3$ $2$-RDM lower bounds past $-0.70$ at $2\mathrm{D}$ $(U,n)=(8,1)$.}
+  At $(8,1)$, the $T'_{2,12}$ $2$-RDM dual reaches $-0.707915$, still $0.1836\,t$ below AFQMC ($-0.5243(2)$) because $2\times 2$ full-Fock consistency is not coupled simultaneously with $3\times 3$ $T_2'$ constraints. Coupling an exact $2\times 2$ full-Fock marginal ($256\times 256$, block-diagonalized into $36\times 36$ $(N_\uparrow,N_\downarrow)$ sectors) directly onto the shared variables of a $3\times 3$ $\DQGTp$ SDP via sparse $V_{\mathrm{int}}$ lifting should push the exact-rational lower bound past $-0.70$ at $(8,1)$ and past $-0.99$ at the doped cuprate benchmark $(8,7/8)$.
+  \item \emph{Active-support column generation for $3\times 3$/$2\times 4$ $T'_{2,12}$ blocks and first-principles $2\mathrm{D}/3\mathrm{D}$ fermionic checkerboard upper bounds.}
+  The Slater-to-Mott dual sparsity collapse on the $2\times 3$ cluster (Section~\ref{sec:hubbard_2d_2x3}) shows that $92.9\%$--$93.6\%$ of the $547$-dimensional dual spectrum lies below $10^{-3}\lambda_{\max}$, with only $12$--$13$ of $222$ modes active in $T'_{2,12}$. Replacing dense interior-point cones by low-rank exact integer congruences $S_W W = B_{\mathrm{int}}^\top S_{\mathrm{red}} B_{\mathrm{int}}$ with $\rk(S_{\mathrm{red}}) \approx 20\text{--}40$ removes both the memory bottleneck and the uniform-padding energy tax, enabling exact $3\times 3$ and $2\times 4$ $T'_{2,12}$ duals. On the upper-bound side, independently re-deriving the $2\mathrm{D}$ even-parity checkerboard witnesses from first principles over $\QQ$ and generalizing Proposition~\ref{prop:checkerboard_2d} to $2\times 2\times 2$ cubes on $\ZZ^3$ will promote the tightened $2\mathrm{D}$ Mott brackets to unconditional status and sharpen the $3\mathrm{D}$ Mott brackets of Table~\ref{tab:docc_3d} well below AF-HF.
+  \item \emph{Grand-canonical lower bounds proving a strictly positive infinitesimal Mott charge gap $\Delta_c(U) > 0$ in $d \ge 2$.}
+  Theorem~\ref{thm:mott_secants_2d} establishes exact upper bounds on $\Delta_c(U)$ and strictly positive lower bounds on finite-doping secants $\Delta_c^{(\delta)}(U)$ at $\delta \in \{1/8, 1/4\}$, while leaving $\Delta_c(U) > 0$ open as $\delta \to 0^+$ in $d \ge 2$. Closing this gap requires an exact-rational variational upper bound at half-filling paired with a lower bound at infinitesimal doping $n = 1 - \delta$ whose slope exceeds the half-filled ground-state energy density strictly as $\delta \to 0^+$.
+\end{enumerate}
+
+\subsection{Formalization Remark and Data Availability}
+\label{sec:formalization}
+
+The finite algebraic lemmas underlying Sections~\ref{sec:foundations}--\ref{sec:hubbard_3d}---including exact rational arithmetic over ordered rings, Bareiss and shifted integer SDD-Cholesky positivity, finite-lattice $2\mathrm{D}$ and $3\mathrm{D}$ CAR algebra identities, bipartite particle--hole duality, derivative-free Hellmann--Feynman secants, and the $n_{\mathrm{cut}}=5120$ Slater-dimer crossover $U_*$---have been independently machine-checked in Lean~4.34.1 over finite types, whereas the infinite-volume limit $L \to \infty$, complex Fock-space representations, and continuum Brillouin-zone integrals remain analytic arguments within the external physics model.
+
+The exact-rational Python verifiers (executing strictly with the Python standard library and zero floating-point operations), serialized rational witness datasets, and Lean~4 formalization files are archived in the public repository \texttt{exact-mathematics-and-physics} under the Apache-2.0 licence, with cryptographic checksums maintained in the repository's top-level manifest. As disclosed in Section~\ref{sec:intro_scope}, the seven $2\mathrm{D}$ even-parity checkerboard upper bounds and the four tightened $2\mathrm{D}$ Mott double-occupancy brackets marked $(\dagger)$ rely on an archived checkerboard witness recorded in that manifest pending independent first-principles re-derivation; unconditional continuum AF-HF upper bounds and AF-HF Mott brackets are provided at every coupling.
+
+% ============================================================================
+% REFERENCES (Uniform APS / Physical Review style; 100% cited in prose)
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0.9pt}
+
+\bibitem{Anderson1951}
+P.~W. Anderson, \emph{Phys. Rev.} \textbf{83}, 1260 (1951).
+
+\bibitem{Arovas2022}
+D.~P. Arovas, E.~Berg, S.~A. Kivelson, and S.~Raghu, \emph{Annu. Rev. Condens. Matter Phys.} \textbf{13}, 239 (2022).
+
+\bibitem{BachLiebSolovej1994}
+V.~Bach, E.~H. Lieb, and J.~P. Solovej, \emph{J. Stat. Phys.} \textbf{76}, 3 (1994).
+
+\bibitem{Bareiss1968}
+E.~H. Bareiss, \emph{Math. Comp.} \textbf{22}, 565 (1968).
+
+\bibitem{BarthelHubener2012}
+T.~Barthel and R.~H\"ubener, \emph{Phys. Rev. Lett.} \textbf{108}, 200404 (2012).
+
+\bibitem{BaumgratzPlenio2012}
+T.~Baumgratz and M.~B. Plenio, \emph{New J. Phys.} \textbf{14}, 023027 (2012).
+
+\bibitem{BeccaSorella2017}
+F.~Becca and S.~Sorella, \emph{Quantum Monte Carlo Approaches for Correlated Systems}, Cambridge University Press (2017).
+
+\bibitem{Brauer1947}
+A.~Brauer, \emph{Duke Math. J.} \textbf{14}, 21 (1947).
+
+\bibitem{Coleman1963}
+A.~J. Coleman, \emph{Rev. Mod. Phys.} \textbf{35}, 668 (1963).
+
+\bibitem{Erdahl1978}
+R.~M. Erdahl, \emph{Int. J. Quantum Chem.} \textbf{13}, 697 (1978).
+
+\bibitem{Fuchs2011}
+S.~Fuchs, E.~Gull, L.~Pollet, E.~Burovski, E.~Kozik, T.~Pruschke, and M.~Troyer, \emph{Phys. Rev. Lett.} \textbf{106}, 030401 (2011).
+
+\bibitem{Gershgorin1931}
+S.~Gershgorin, \emph{Izv. Akad. Nauk SSSR Otd. Mat. Estestv. Nauk} \textbf{6}, 749 (1931).
+
+\bibitem{Gutzwiller1963}
+M.~C. Gutzwiller, \emph{Phys. Rev. Lett.} \textbf{10}, 159 (1963).
+
+\bibitem{Hubbard1963}
+J.~Hubbard, \emph{Proc. Roy. Soc. Lond. A} \textbf{276}, 238 (1963).
+
+\bibitem{JanssonChaykinKeil2007}
+C.~Jansson, D.~Chaykin, and C.~Keil, \emph{SIAM J. Numer. Anal.} \textbf{46}, 180 (2007).
+
+\bibitem{Kozik2013}
+E.~Kozik, E.~Burovski, V.~W. Scarola, and M.~Troyer, \emph{Phys. Rev. B} \textbf{87}, 205102 (2013).
+
+\bibitem{Kull2024}
+I.~Kull, N.~Schuch, B.~Dive, and M.~Navascu\'es, \emph{Phys. Rev. X} \textbf{14}, 021008 (2024).
+
+\bibitem{LeBlanc2015}
+J.~P.~F. LeBlanc et al.\ (Simons Collaboration on the Many-Electron Problem), \emph{Phys. Rev. X} \textbf{5}, 041041 (2015).
+
+\bibitem{LiebWu1968}
+E.~H. Lieb and F.~Y. Wu, \emph{Phys. Rev. Lett.} \textbf{20}, 1445 (1968).
+
+\bibitem{Mazziotti2005}
+D.~A. Mazziotti, \emph{Phys. Rev. A} \textbf{72}, 032510 (2005).
+
+\bibitem{Mazziotti2012}
+D.~A. Mazziotti, \emph{Phys. Rev. Lett.} \textbf{108}, 263002 (2012).
+
+\bibitem{Qin2016}
+M.~Qin, H.~Shi, and S.~Zhang, \emph{Phys. Rev. B} \textbf{94}, 085103 (2016).
+
+\bibitem{Qin2020}
+M.~Qin, C.-M. Chung, H.~Shi, E.~Vitali, C.~Hubig, U.~Schollw\"ock, S.~R. White, and S.~Zhang, \emph{Phys. Rev. X} \textbf{10}, 031016 (2020).
+
+\bibitem{Rump2010}
+S.~M. Rump, \emph{Acta Numer.} \textbf{19}, 287 (2010).
+
+\bibitem{Staudt2000}
+R.~Staudt, M.~Dzierzawa, and A.~Muramatsu, \emph{Eur. Phys. J. B} \textbf{17}, 411 (2000).
+
+\bibitem{TaharaImada2008}
+D.~Tahara and M.~Imada, \emph{J. Phys. Soc. Jpn.} \textbf{77}, 114701 (2008).
+
+\bibitem{Verstichel2012}
+B.~Verstichel, H.~van Aggelen, W.~Poelmans, and D.~Van Neck, \emph{Phys. Rev. Lett.} \textbf{108}, 213001 (2012).
+
+\bibitem{Wang2024}
+J.~Wang, J.~Surace, I.~Fr\'erot, B.~Legat, M.-O.~Renou, V.~Magron, and A.~Ac\'{\i}n, \emph{Phys. Rev. X} \textbf{14}, 031006 (2024).
+
+\bibitem{Zhao2004}
+Z.~Zhao, B.~J. Braams, M.~Fukuda, M.~L. Overton, and J.~K. Percus, \emph{J. Chem. Phys.} \textbf{120}, 2095 (2004).
+
+\bibitem{Zheng2017}
+B.-X. Zheng et al., \emph{Science} \textbf{358}, 1155 (2017).
+
+\end{thebibliography}
+
+\end{document}

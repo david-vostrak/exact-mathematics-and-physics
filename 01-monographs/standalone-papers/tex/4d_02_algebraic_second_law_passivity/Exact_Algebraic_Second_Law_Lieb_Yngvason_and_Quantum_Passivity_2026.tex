@@ -1,0 +1,1151 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostrak. All rights reserved.
+
+\documentclass[11pt,a4paper]{article}
+
+\ifdefined\XeTeXversion\else\usepackage[utf8]{inputenc}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[left=1.75cm,right=1.75cm,top=1.55cm,bottom=1.55cm,headheight=14pt,headsep=7pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[pdfencoding=unicode]{hyperref}
+
+\emergencystretch=1.8em
+\raggedbottom
+\linespread{0.955}
+\setlist{itemsep=0.5pt,topsep=1.5pt,parsep=0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\belowcaptionskip}{4pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 1.2pt minus 1.2pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 1.2pt minus 1.2pt}%
+  \setlength{\abovedisplayshortskip}{2.5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{2.5pt plus 1pt minus 1pt}%
+}
+
+% Restrained monochrome / navy / slate academic palette (no pastel boxes)
+\definecolor{NavyInk}{RGB}{22,46,82}
+\definecolor{SlateInk}{RGB}{72,86,104}
+\definecolor{RuleGray}{RGB}{152,164,178}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyInk,
+  citecolor=NavyInk,
+  urlcolor=NavyInk,
+  pdftitle={An Algebraic Second Law of Thermodynamics: Lieb-Yngvason Axiomatics and Quantum Passivity over Finite Grids},
+  pdfauthor={David Vostřák}
+}
+
+% Clean AMS / JMP running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateInk} D.~Vost\v{r}\'ak}
+\fancyhead[R]{\footnotesize\color{SlateInk} An Algebraic Second Law: Lieb--Yngvason and Quantum Passivity}
+\fancyfoot[C]{\footnotesize\color{SlateInk}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{RuleGray}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateInk}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Standard AMS theorem environments (compact journal spacing)
+\newtheoremstyle{jmpplain}{4.5pt plus 1.5pt minus 1pt}{4.5pt plus 1.5pt minus 1pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
+\newtheoremstyle{jmpdef}{4.5pt plus 1.5pt minus 1pt}{4.5pt plus 1.5pt minus 1pt}{\normalfont}{}{\bfseries}{.}{0.5em}{}
+
+\theoremstyle{jmpplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{jmpdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% Table column helper
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Standard mathematical macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\KL}{\mathrm{KL}}
+
+% Section heading typography
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{NavyInk}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyInk}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1ex plus 0.25ex minus 0.15ex}{0.55ex plus 0.12ex}
+\titlespacing*{\subsection}{0pt}{0.85ex plus 0.2ex minus 0.1ex}{0.35ex plus 0.08ex}
+
+\begin{document}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\Large\bfseries\color{NavyInk} An Algebraic Second Law of Thermodynamics:\\[0.25em]
+  Lieb--Yngvason Axiomatics and Quantum Passivity over Finite Grids}\\[1.1em]
+  {\normalsize David Vost\v{r}\'ak}\\[0.25em]
+  {\small\color{SlateInk} Independent Researcher, Prague, Czech Republic}\\[0.2em]
+  {\small\color{SlateInk} December 2026}
+\end{center}
+
+\vspace{0.25em}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\small
+\noindent\textbf{Abstract.}\;
+In the axiomatic thermodynamics of Lieb and Yngvason~(1999) and the quantum passivity theory of Pusz and Woronowicz~(1978), entropy and work extraction are constructed over the real continuum using Dedekind suprema, spectral logarithms, and Birkhoff's polytope theorem. We isolate the exact finite-arithmetic core of both frameworks over the countable domains $\N$, $\Z$, $\Q$, and $\Q[i]$, without invoking real numbers, logarithms, continuity, or the Axiom of Choice, while pinpointing where continuum completeness or infinite limits first enter. On the classical side, an exact integer AM--GM lemma proved by Muirhead pair replacement yields cleared polynomial versions of Gibbs' inequality, maximum entropy, the Helmholtz free-energy minimum, Jaynes' principle, the log-sum and data processing inequalities, doubly stochastic monotonicity, and the finite Markov-chain $H$-theorem, all with explicit equality criteria. Over the ordered field $\Q$, we prove the four-way logical equivalence of the Kelvin--Planck, Clausius, Carnot, and multi-reservoir Clausius statements for Carnot-closed cycle theories (together with independence models and explicit super-Carnot witnesses), establish cancellation, lever-witness entropy representation, and affine uniqueness in finite-grid Lieb--Yngvason axiomatics alongside a multiplicative multiplicity variant, and give finite-arithmetic proofs of the method-of-types upper bound, Crooks--Jarzynski work relations, and injective microstate counting for Landauer erasure and Szilard's cycle. On the quantum side, over $M_d(\Q[i])$ in arbitrary finite dimension $d \ge 1$, constructive Abel summation proves diagonal Pusz--Woronowicz passivity without Birkhoff's theorem or diagonalization, and an exact operator sum-of-squares identity proves unital Kraus R\'enyi-$2$ purity monotonicity and Hilbert--Schmidt contractivity, refining to a closed-form coherence-damping sum-of-squares decomposition illustrated explicitly on $2\times 2$ qubit and $3\times 3$ qutrit dephasing channels.
+
+\smallskip
+\noindent\textbf{MSC 2020:} Primary 80A05, 81P45, 82B03; Secondary 15B51, 82C03, 94A17.\\
+\noindent\textbf{Keywords:} Lieb--Yngvason axiomatic thermodynamics, Pusz--Woronowicz passivity, Second Law of thermodynamics, Muirhead inequality, Carnot--Clausius equivalence, R\'enyi-$2$ entropy, unital quantum channels, Gaussian rationals.
+\end{minipage}
+\end{center}
+\vspace{0.15em}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{Introduction and Summary of Results}
+\label{sec:intro}
+
+Two landmark formulations anchor modern mathematical foundations of the Second Law of thermodynamics. In macroscopic equilibrium thermodynamics, Lieb and Yngvason~\cite{Lieb1999} derived an additive, homogeneous entropy function $S$ solely from an adiabatic accessibility preorder $\preceq$ on equilibrium states subject to six structural axioms (A1--A6) and the Comparison Hypothesis, defining $S(X)$ via a Dedekind supremum over rational mixtures of two reference states. In finite-dimensional quantum statistical mechanics, Pusz and Woronowicz~\cite{PuszWoronowicz1978} (see also Lenard~\cite{Lenard78}) characterized \emph{passive states}---density matrices $\rho$ from which no positive work can be extracted by any unitary cycle, $\Tr(H U\rho U^\dagger) \ge \Tr(H\rho)$---using spectral diagonalization, doubly stochastic majorization, and Birkhoff's theorem~\cite{Birkhoff46}, while open-system irreversibility is usually expressed through von Neumann entropy $-\Tr(\rho\ln\rho)$, Umegaki relative entropy~\cite{Umegaki62}, and the Petz--Lindblad data processing inequality~\cite{Lindblad75,Petz86}.
+
+Both traditions rely freely on transcendental functions ($\ln$, $e^{-\beta E}$), real completeness ($\sup$ in $\R$), infinite limits ($N \to \infty$), and classical convexity tools over $\R$ and $\C$. This paper performs a sharp algebraic-boundary analysis of thermodynamics: we strip away real numbers, logarithms, continuity, and the Axiom of Choice simultaneously, work strictly over countable discrete structures ($\N, \Z, \Q$, and the Gaussian rationals $\Q[i]$), and determine to the exact mathematical step which laws of classical and quantum thermodynamics survive as completely elementary, self-contained algebraic theorems and where $\R$ or $N \to \infty$ first becomes unavoidable. Throughout, continuum objects such as Dedekind suprema, asymptotic thermodynamic limits, caloric conversion $Q = T\,\Delta S$, and spectral matrix logarithms are kept strictly outside our positive proofs and are labeled explicitly as external real-analytic reference models.
+
+\subsection{Exponentiation, Denominator Clearing, and Main Results}
+\label{sec:intro-summary}
+
+A single algebraic mechanism drives the finite-state statistical core in Sections~\ref{sec:second-core} and~\ref{sec:types-fluct}: \emph{exponentiation and denominator clearing}. For nonnegative integer weights $p_i, q_i \in \N$ ($i = 1, \dots, k$) with totals $N = \sum_{i=1}^k p_i$ and $Z = \sum_{i=1}^k q_i > 0$, multiplying the classical Kullback--Leibler divergence~\cite{KL51}
+\[
+  D_{\KL}\!\Bigl(\frac{p}{N} \,\Big\|\, \frac{q}{Z}\Bigr) = \sum_{i=1}^k \frac{p_i}{N}\ln\frac{p_i/N}{q_i/Z} \;\ge\; 0
+\]
+by $N$ and exponentiating both sides produces the cleared integer polynomial inequality
+\begin{equation}
+  N^N \prod_{i=1}^k q_i^{p_i} \;\le\; Z^N \prod_{i=1}^k p_i^{p_i},
+  \label{eq:gibbs-int}
+\end{equation}
+with the standard convention $0^0 = 1$. Inequality~\eqref{eq:gibbs-int} contains no logarithms, no real powers, and no division; its verification requires only finite integer multiplication. The central structural question is how far this discrete algebraic viewpoint extends across equilibrium axiomatics, macroscopic cycles, nonequilibrium fluctuation identities, and finite-dimensional quantum thermodynamics.
+
+Our main results are organized into five self-contained parts:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Zeroth, First, and Third Laws (Section~\ref{sec:laws-013}).} Rational thermal equilibrium reduces to cancellation in $\N$; discrete cochain telescoping (Proposition~\ref{prop:cycle-telescoping}) yields $\oint dU = 0$ and $\oint \delta Q = \oint \delta W$ with path-dependent heat; and rational Boltzmann baths enforce qualitative Nernst unattainability $r_k > 0$ along every finite cooling protocol (Proposition~\ref{prop:third-law}).
+  \item \emph{Exponentiated integer Second Law (Section~\ref{sec:second-core}).} A single integer AM--GM lemma proved by Muirhead pair replacement~\cite{Muirhead03,HLP34} (Lemma~\ref{lem:int-amgm}) yields cleared polynomial forms of Gibbs' inequality, MaxEnt, Helmholtz free energy, Jaynes' principle~\cite{Jaynes1957}, log-sum and data processing~\cite{Cover2006}, doubly stochastic and Robin Hood monotonicity~\cite{MarshallOlkin1979}, and the finite Markov-chain $H$-theorem~\cite{Schnakenberg76,Spohn78} (Theorem~\ref{thm:second-core}).
+  \item \emph{Four-way macroscopic equivalence and finite-grid Lieb--Yngvason (Section~\ref{sec:carnot-ly}).} Over $\Q$, Theorem~\ref{thm:four-way} proves the four-way equivalence of Kelvin--Planck, Clausius, Carnot, and multi-reservoir Clausius statements for Carnot-closed cycle theories, with independence models and $15:14$ / $5:6$ super-Carnot witnesses. In Lieb--Yngvason axiomatics over $\Q_{>0}$, Proposition~\ref{prop:ly-cancel} and Theorem~\ref{thm:ly-lever} prove cancellation, lever-witness entropy representation, additivity, homogeneity, and affine uniqueness, paired with a multiplicative $\Omega$-variant (Proposition~\ref{prop:ly-omega}).
+  \item \emph{Types, Crooks--Jarzynski, and Landauer--Szilard (Section~\ref{sec:types-fluct}).} Multinomial counting proves the finite method-of-types bound and uniform optimality (Proposition~\ref{prop:types}); rational microscopic reversibility implies finite Crooks, Jarzynski, and $\langle W \rangle \ge \Delta F$ via cleared weighted AM--GM (Theorem~\ref{thm:crooks-jarzynski}); and constructive pigeonhole cardinality yields Landauer erasure and Szilard cycle bounds under injectivity (Proposition~\ref{prop:landauer-szilard}).
+  \item \emph{Choice-free $\Q[i]$ quantum passivity and R\'enyi-$2$ SOS bounds (Section~\ref{sec:qthermo}).} Over $M_d(\Q[i])$ in all dimensions $d \ge 1$, Theorem~\ref{thm:qthermo-qi} proves unitary energy balance~\cite{Alicki1979}, diagonal Pusz--Woronowicz passivity by Abel summation without Birkhoff's theorem, unital Kraus R\'enyi-$2$ purity monotonicity via an exact operator sum of squares, and Hilbert--Schmidt contractivity with quadratic Klein positivity~\cite{Klein1931,PerezGarcia2006}. Proposition~\ref{prop:dephasing-sos} refines this to a closed-form coherence-damping decomposition, worked out explicitly on $2\times 2$ qubit and $3\times 3$ qutrit dephasing channels (Examples~\ref{ex:qthermo-qubit}--\ref{ex:qthermo-qutrit}).
+\end{enumerate}
+
+Figure~\ref{fig:thermo-boundary} displays the resulting structural boundary: six finite-arithmetic cores sit cleanly over $\N, \Z, \Q, \Q[i]$, whereas Dedekind completeness, the thermodynamic limit $N \to \infty$, caloric conversion $Q = T\,\Delta S$, and noncommutative spectral logarithms $-\Tr(\rho\ln\rho)$ sit cleanly on the external analytic side.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize\sffamily,
+  core/.style={draw=NavyInk, fill=white, rounded corners=1.2pt, text width=4.35cm, minimum height=0.92cm, align=center, inner sep=4pt, line width=0.55pt},
+  obs/.style={draw=SlateInk, fill=white, rounded corners=1.2pt, text width=5.35cm, minimum height=0.86cm, align=left, inner sep=4pt, line width=0.65pt},
+  arr/.style={-{Stealth[length=4.5pt]}, semithick, color=NavyInk}
+]
+  \node[core] (C1) {\textbf{0th, 1st, and 3rd Laws (\S\ref{sec:laws-013})}\newline Rational cancellation; $\oint dU=0$; $r_k > 0$};
+  \node[core, right=0.35cm of C1] (C2) {\textbf{Gibbs, MaxEnt, and $H$-Thm (\S\ref{sec:second-core})}\newline Integer poly.~\eqref{eq:gibbs-int}; DPI; Markov $H$-thm};
+  \node[core, below=0.22cm of C1] (C3) {\textbf{Carnot--Clausius (\S\ref{sec:carnot-4way})}\newline 4-way equivalence over $\Q$ (Carnot-closed)};
+  \node[core, below=0.22cm of C2] (C4) {\textbf{Lieb--Yngvason (\S\ref{sec:ly-finite})}\newline Rational lever witnesses; $\Omega$-order};
+  \node[core, below=0.22cm of C3] (C5) {\textbf{Types, Crooks, Landauer (\S\ref{sec:types-fluct})}\newline Multinomial bounds; Crooks$\Rightarrow$Jarzynski};
+  \node[core, below=0.22cm of C4] (C6) {\textbf{Quantum Passivity \& SOS (\S\ref{sec:qthermo})}\newline All-$d$ $\Q[i]$ Abel passivity; R\'enyi-$2$ SOS};
+
+  \begin{scope}[on background layer]
+    \node[draw=NavyInk, dashed, rounded corners=1.8pt, fit=(C1)(C2)(C5)(C6), inner sep=6.5pt, line width=0.7pt, label={[font=\scriptsize\sffamily\bfseries, color=NavyInk]above:FINITE ALGEBRAIC CORE ($\N,\,\Z,\,\Q,\,\Q[i]$)}] (BOX) {};
+  \end{scope}
+
+  \node[obs, anchor=north west] (B1) at ([xshift=0.95cm, yshift=0.35cm]BOX.north east) {\textbf{Obstruction~(i): Dedekind Supremum}\newline Lieb--Yngvason $S(X)=\sup\{\lambda:\dots\}$; irrational $\Omega^t$};
+  \node[obs, below=0.18cm of B1] (B2) {\textbf{Obstruction~(ii): Limit $N\!\to\!\infty$}\newline Free-energy density, phase transitions, Lee--Yang, Sanov};
+  \node[obs, below=0.18cm of B2] (B3) {\textbf{Obstruction~(iii): Caloric Conversion}\newline Differentiable $S$ and $Q = T\,\Delta S$ ($k_{\mathrm{B}}T\ln 2$ in joules)};
+  \node[obs, below=0.18cm of B3] (B4) {\textbf{Obstruction~(iv): Spectral Logarithms}\newline Von Neumann $-\Tr(\rho\ln\rho)$, Gibbs $e^{-\beta H}/Z$, Lindblad};
+
+  \draw[arr] ([yshift=1.15cm]BOX.east) -- ++(0.35,0) |- (B1.west);
+  \draw[arr] ([yshift=0.38cm]BOX.east) -- ++(0.35,0) |- (B2.west);
+  \draw[arr] ([yshift=-0.38cm]BOX.east) -- ++(0.35,0) |- (B3.west);
+  \draw[arr] ([yshift=-1.15cm]BOX.east) -- ++(0.35,0) |- (B4.west);
+\end{tikzpicture}}
+\caption{Algebraic-boundary decomposition of classical and finite-dimensional quantum thermodynamics. Left: self-contained choice-free proofs over $\N$, $\Z$, $\Q$, and $\Q[i]$ (Sections~\ref{sec:laws-013}--\ref{sec:qthermo}). Right: the four sharp external analytic obstructions where Dedekind completeness, $N \to \infty$, caloric conversion, or transcendental matrix functions first enter.}
+\label{fig:thermo-boundary}
+\end{figure}
+
+% ============================================================================
+% SECTION 2: ZEROTH, FIRST, AND THIRD LAWS
+% ============================================================================
+\section{Finite Algebraic Preliminaries: Zeroth, First, and Third Laws}
+\label{sec:laws-013}
+
+Before turning to the Second Law, we record the minimal discrete-arithmetic content of the Zeroth, First, and Third Laws. Each isolates cleanly what holds in elementary algebra over $\N$, $\Z$, and $\Q$ and what requires additional physical or analytic hypotheses.
+
+\subsection{The Zeroth Law and Rational Equivalence}
+\label{sec:zeroth}
+
+Represent an empirical temperature by a positive integer pair $\theta = (n, d) \in \N_{>0}^2$ (encoding the positive rational ratio $n/d$), and define thermal equilibrium by cross-multiplication:
+\[
+  (n_1, d_1) \sim (n_2, d_2) \;\Longleftrightarrow\; n_1 d_2 = n_2 d_1.
+\]
+Reflexivity and symmetry hold identically in $\N$. Transitivity requires only natural-number cancellation: if $n_1 d_2 = n_2 d_1$ and $n_2 d_3 = n_3 d_2$, then
+\[
+  (n_1 d_3) d_2 = (n_1 d_2) d_3 = d_1 (n_2 d_3) = d_1 (n_3 d_2) = (n_3 d_1) d_2,
+\]
+and cancelling $d_2 > 0$ yields $n_1 d_3 = n_3 d_1$. Neither order nor completeness is used. As a scope boundary, this argument does not construct an empirical temperature scale from an abstract physical relation of thermal contact; it records only that once temperatures are encoded rationally, equivalence-relation transitivity is purely algebraic.
+
+\subsection{The First Law via Universal Discrete Cochain Telescoping}
+\label{sec:first}
+
+The conservative balance of internal energy, heat, and work on finite state-transition networks rests on a one-paragraph discrete telescoping lemma valid over any abelian group.
+
+\begin{proposition}[Universal Cycle Telescoping for Discrete Cochains]
+\label{prop:cycle-telescoping}
+Let $G = (V, E)$ be a directed graph and let $(R, +, 0)$ be an abelian group (in particular $R = \Z$ or $\Q$). Given a vertex potential $U : V \to R$, define its exact $1$-cochain $dU(u, v) := U(v) - U(u)$, and let $\delta W : V \times V \to R$ be any directed-edge work map. Define edge heat by $\delta Q(u, v) := dU(u, v) + \delta W(u, v)$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item Along any directed walk $\gamma = (v_0, v_1, \dots, v_m)$, the internal-energy increments telescope to $U(v_m) - U(v_0)$, i.e., $\sum_{j=0}^{m-1} dU(v_j, v_{j+1}) = U(v_m) - U(v_0)$.
+  \item Along every closed cycle ($v_m = v_0$), one has $\oint_\gamma dU = 0$ and hence the discrete First Law $\oint_\gamma \delta Q = \oint_\gamma \delta W$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows by structural induction on $m \in \N$. For $m = 0$, the empty sum equals $0 = U(v_0) - U(v_0)$. Assuming the identity for $m$, appending the step $(v_m, v_{m+1})$ adds $U(v_{m+1}) - U(v_m)$ to $U(v_m) - U(v_0)$; associativity and commutativity in $R$ cancel $U(v_m)$ to leave $U(v_{m+1}) - U(v_0)$. Setting $v_m = v_0$ gives $\oint_\gamma dU = U(v_0) - U(v_0) = 0$, and summing $\delta Q(v_j, v_{j+1}) = dU(v_j, v_{j+1}) + \delta W(v_j, v_{j+1})$ over $j = 0, \dots, m-1$ yields Part~(b).
+\end{proof}
+
+\begin{example}[Path-Dependent Heat on a Four-Vertex Integer Cycle]
+\label{ex:first-law-4v}
+Take $V = \{0, 1, 2, 3\}$ with integer potential $U = (0, 0, -2, -2)$ and directed-edge work $\delta W(0{\to}1) = 6$, $\delta W(1{\to}2) = 2$, $\delta W(2{\to}3) = -3$, $\delta W(3{\to}0) = -2$, and $\delta W(u{\to}v) = 0$ on all remaining directed edges. Around the cycle $\gamma = (0, 1, 2, 3, 0)$, the increments $dU = (0, -2, 0, 2)$ sum to $\oint_\gamma dU = 0$, while
+\[
+  \oint_\gamma \delta Q = (0+6) + (-2+2) + (0-3) + (2-2) = 3 = 6 + 2 - 3 - 2 = \oint_\gamma \delta W.
+\]
+Comparing the two paths $0 \to 1 \to 2$ and $0 \to 3 \to 2$ between vertices $0$ and $2$, both share $\Delta U = U(2) - U(0) = -2$, yet the first absorbs heat $-2 + (6 + 2) = 6$ while the second absorbs heat $-2 + (0 + 0) = -2$. Path dependence of heat is already an exact phenomenon of finite discrete cochain algebra. (Note that $\delta W$ is specified as a directed-edge map rather than an antisymmetric $1$-cochain satisfying $\delta W(u{\to}v) = -\delta W(v{\to}u)$.)
+\end{example}
+
+\subsection{The Third Law: Qualitative Nernst Unattainability over \texorpdfstring{$\Q$}{Q}}
+\label{sec:third}
+
+Consider a two-level system characterized by its excited-to-ground population ratio $r \in \Q_{\ge 0}$, where $r = 0$ represents zero temperature (unit ground-state share $1/(1+r) = 1$). A positive-temperature heat bath is specified by a rational Boltzmann base $u/v$ ($u, v \in \N_{>0}$, standing in for $e^{-\varepsilon/k_{\mathrm{B}}T}$) and an integer energy gap $0 \le E \le E_{\max}$, giving the strictly positive equilibrium ratio
+\[
+  r_{\mathrm{bath}} := \frac{u^E v^{E_{\max} - E}}{v^{E_{\max}}} \;\in\; \Q_{>0}.
+\]
+Define three admissible single-step operations mapping $r \mapsto r'$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Adiabatic hold:} leaves the population ratio unchanged ($r' = r$).
+  \item \emph{Isothermal contact:} resets $r$ to $r_{\mathrm{bath}} > 0$ for any available positive-temperature bath.
+  \item \emph{Partial thermalization:} mixes $r$ with $r_{\mathrm{bath}}$ in integer weights $p : q$ ($p \in \N$, $q \in \N_{>0}$), yielding $r' = (p\,r + q\,r_{\mathrm{bath}})/(p+q)$.
+\end{itemize}
+
+\begin{proposition}[Qualitative Nernst Unattainability and Zero Residual Multiplicity]
+\label{prop:third-law}
+For the rational two-level cooling model and independent ground-state multiplicities:
+\begin{enumerate}[label=(\alph*)]
+  \item Every partial thermalization satisfies $r' \ge \frac{q}{p+q}\,r_{\mathrm{bath}} > 0$ independently of $r \ge 0$. By induction on protocol length, starting from any $r_0 > 0$, every state $r_k$ reached by a finite sequence of adiabatic, isothermal, and partial-thermalization operations satisfies $r_k > 0$, so the ground-state share $1/(1+r_k)$ stays strictly below $1$ and $r = 0$ is unattainable in finitely many steps.
+  \item For independent subsystems with positive integer ground-state degeneracies $g_1, \dots, g_m \in \N_{>0}$, the joint ground multiplicity satisfies $\prod_{i=1}^m g_i = 1$ if and only if $g_i = 1$ for every $i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), since $r \ge 0$ and $p \ge 0$, we have $p\,r + q\,r_{\mathrm{bath}} \ge q\,r_{\mathrm{bath}} > 0$, and dividing by $p + q > 0$ gives $r' \ge \frac{q}{p+q} r_{\mathrm{bath}} > 0$. Adiabatic holds preserve $r > 0$, and isothermal resets set $r' = r_{\mathrm{bath}} > 0$. Induction on $k \in \N$ therefore keeps $r_k > 0$ at every step, forcing $1 + r_k > 1$ and $1/(1+r_k) < 1$. For~(b), if some $g_j \ge 2$, then $\prod_{i=1}^m g_i \ge g_j \cdot 1^{m-1} \ge 2 > 1$; the converse is immediate.
+\end{proof}
+
+\begin{example}[Eight-Step Rational Cooling Protocol]
+\label{ex:cooling-8}
+Starting from $r_0 = 1$ with five progressively colder rational baths $r_{\mathrm{bath}} \in \{1/2, 1/4, 1/8, 1/16, 1/1024\}$, execute isothermal contacts at $1/2$, $1/4$, and $1/8$ interleaved with adiabatic holds (steps $1$--$6$), followed at step~$7$ by a $3:1$ partial thermalization with $r_{\mathrm{bath}} = 1/16$,
+\[
+  r_7 = \frac{3 \cdot (1/8) + 1 \cdot (1/16)}{4} = \frac{7}{64} > 0,
+\]
+and at step~$8$ by isothermal contact with $r_{\mathrm{bath}} = 1/1024$, reaching $r_8 = 1/1024$ (ground-state share $1024/1025$) while remaining strictly positive throughout.
+\end{example}
+
+Proposition~\ref{prop:third-law} captures qualitative unattainability and multiplicative zero-residual-entropy equivalence without logarithms. It does \emph{not} capture the quantitative resource-scaling third law of Masanes and Oppenheim~\cite{Masanes2017}, which bounds achievable cooling rates against diverging time, control complexity, or bath dimension in an external continuous-spectrum model.
+
+% ============================================================================
+% SECTION 3: EXPONENTIATED SECOND LAW VIA MUIRHEAD AM-GM
+% ============================================================================
+\section{Exponentiated Second Law over \texorpdfstring{$\N$}{N} and \texorpdfstring{$\Q$}{Q} via Muirhead Pair Replacement}
+\label{sec:second-core}
+
+Every finite-state inequality of classical equilibrium statistical mechanics and discrete information theory in Theorem~\ref{thm:second-core} descends from one elementary lemma over $\N$, proved without logarithms, real roots, or differentiation.
+
+\begin{lemma}[Exact Integer AM--GM via Muirhead Pair Replacement]
+\label{lem:int-amgm}
+Let $x_1, \dots, x_n \in \N$ ($n \ge 0$) and $M \in \N$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Weak equal-mean and sub-mean form.} If $\sum_{i=1}^n x_i \le n M$, then $\prod_{i=1}^n x_i \le M^n$.
+  \item \emph{Strict form.} Assume $x_i > 0$ for every $i \in \{1, \dots, n\}$. If either (i)~$\sum_{i=1}^n x_i < n M$, or (ii)~$\sum_{i=1}^n x_i = n M$ and $x_j \neq M$ for some $j$, then strictly $\prod_{i=1}^n x_i < M^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First consider the equal-mean case $\sum_{i=1}^n x_i = n M$, by induction on $n$. For $n = 0$, the empty product equals $1 = M^0$. Suppose $n \ge 1$ and the statement holds for $n - 1$. If $x_i = M$ for all $i$, then $\prod_{i=1}^n x_i = M^n$. Otherwise, not all entries equal $M$: there must exist an index $a$ with $u := x_a < M$ (for if every $x_i \ge M$ with at least one strict inequality, then $\sum x_i > nM$), and among the remaining $n - 1$ indices there must exist $b \neq a$ with $v := x_b > M$ (for if every remaining entry were $\le M$, then $\sum x_i < M + (n-1)M = nM$). Thus $n \ge 2$ and $u + v - M \in \N_{>0}$ because $v > M$. Muirhead's pair-replacement identity~\cite{Muirhead03,HLP34} in $\N$ gives
+\[
+  M(u + v - M) - uv = (M - u)(v - M) > 0,
+\]
+so $uv < M(u + v - M)$. Form the $(n-1)$-element multiset $y_1, \dots, y_{n-1}$ consisting of $u + v - M$ together with $\{x_i : i \notin \{a, b\}\}$. Its sum is
+\[
+  \sum_{r=1}^{n-1} y_r = (u + v - M) + \sum_{i \neq a,b} x_i = (n - 1) M.
+\]
+By the induction hypothesis, $\prod_{r=1}^{n-1} y_r \le M^{n-1}$. Therefore
+\[
+  \prod_{i=1}^n x_i = uv \prod_{i \neq a,b} x_i \;\le\; M(u + v - M) \prod_{i \neq a,b} x_i = M \prod_{r=1}^{n-1} y_r \;\le\; M^n.
+\]
+When every $x_i > 0$, we have $\prod_{i \neq a,b} x_i > 0$, so $uv < M(u + v - M)$ multiplies through strictly to yield $\prod_{i=1}^n x_i < M^n$, establishing~(b)(ii).
+
+For the sub-mean case $\sum_{i=1}^n x_i < n M$, put $\Delta := n M - \sum_{i=1}^n x_i > 0$ (which forces $n \ge 1$). Replacing $x_1$ by $x'_1 := x_1 + \Delta > x_1$ brings the sum to $n M$, so the equal-mean case gives
+\[
+  \prod_{i=1}^n x_i = x_1 \prod_{i=2}^n x_i \;\le\; (x_1 + \Delta) \prod_{i=2}^n x_i \;\le\; M^n.
+\]
+If every $x_i > 0$, then $\prod_{i=2}^n x_i > 0$, making the first inequality strict and establishing~(b)(i).
+\end{proof}
+
+\begin{theorem}[Exponentiated Second-Law Core over $\N$ and $\Q$]
+\label{thm:second-core}
+On a finite state space $\{1, \dots, k\}$ with nonnegative integer weights $p_i, q_i \in \N$, totals $N = \sum_{i=1}^k p_i$ and $Z = \sum_{i=1}^k q_i > 0$, and rational Boltzmann bases $r = u/v$ ($u, v \in \N_{>0}$), the following four principles hold in exact cleared polynomial form over $\N$ without logarithms (with $0^0 = 1$):
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Gibbs' inequality.} One has
+  \[
+    N^N \prod_{i=1}^k q_i^{p_i} \;\le\; Z^N \prod_{i=1}^k p_i^{p_i}.
+  \]
+  Under absolute continuity ($p_i > 0 \Rightarrow q_i > 0$), equality holds if and only if $p_i Z = q_i N$ for all $i \in \{1, \dots, k\}$; otherwise the inequality is strict.
+  \item \emph{Maximum entropy, Helmholtz free energy, and Jaynes' principle.} Every weight vector $p : \{1, \dots, k\} \to \N$ of total $N$ satisfies $N^N \le k^N \prod_{i=1}^k p_i^{p_i}$, with equality if and only if $k p_i = N$ for all $i$. For integer energies $0 \le E_i \le E_{\max}$ and Boltzmann weights $q_i := u^{E_i} v^{E_{\max} - E_i}$ ($Z = \sum_{i=1}^k q_i$), the canonical law minimizes the cleared Helmholtz free energy,
+  \[
+    N^N u^{\sum_{i=1}^k p_i E_i} v^{N E_{\max} - \sum_{i=1}^k p_i E_i} \;\le\; Z^N \prod_{i=1}^k p_i^{p_i},
+  \]
+  with equality if and only if $p_i Z = q_i N$ for all $i$. Consequently, among all $p$ of total $N$ sharing the cleared mean energy $Z \sum_i p_i E_i = N \sum_i q_i E_i$, the canonical law strictly maximizes multiplicative entropy $\prod_i p_i^{-p_i}$ (Jaynes' principle~\cite{Jaynes1957}).
+  \item \emph{Log-sum inequality, data processing inequality, and doubly stochastic maps.} For any $a_1, \dots, a_m \in \N$ and $b_1, \dots, b_m \in \N$ with $A = \sum_{r=1}^m a_r$ and $B = \sum_{r=1}^m b_r > 0$, one has $A^A \prod_{r=1}^m b_r^{a_r} \le B^A \prod_{r=1}^m a_r^{a_r}$. For every column-stochastic integer Markov kernel $T \in \N^{m \times n}$ with uniform column sum $D = \sum_{j=1}^m T_{ji} > 0$ and output vector $(Tp)_j := \sum_{i=1}^n T_{ji} p_i$, the cleared Data Processing Inequality~\cite{Cover2006} reads
+  \begin{equation}
+    \Bigl(\prod_{j=1}^m (Tp)_j^{(Tp)_j}\Bigr)\Bigl(\prod_{i=1}^n q_i^{p_i}\Bigr)^D
+    \;\le\;
+    \Bigl(\prod_{j=1}^m (Tq)_j^{(Tp)_j}\Bigr)\Bigl(\prod_{i=1}^n p_i^{p_i}\Bigr)^D.
+    \label{eq:dpi-int}
+  \end{equation}
+  When $p_i, q_i > 0$ for all $i$, inequality~\eqref{eq:dpi-int} is strict whenever there exist an output $j_0$ and inputs $i_1, i_2$ with $T_{j_0 i_1} > 0$, $T_{j_0 i_2} > 0$, and $p_{i_1} q_{i_2} \neq p_{i_2} q_{i_1}$. In particular, deterministic coarse-graining ($D = 1$) never increases relative entropy, and doubly stochastic kernels ($\sum_i T_{ji} = \sum_j T_{ji} = D$) never decrease Shannon entropy---strictly increasing it under any Robin Hood transfer~\cite{MarshallOlkin1979} $(a, b) \mapsto (a - \delta, b + \delta)$ with $a > b$ and $0 < \delta < a - b$.
+  \item \emph{Finite Markov-chain $H$-theorem.} Let $T \in \N^{n \times n}$ be column-stochastic ($\sum_j T_{ji} = D > 0$) with stationary distribution $\pi : \{1, \dots, n\} \to \N_{>0}$ obeying $(T\pi)_j = D \pi_j$ (in particular, any kernel satisfying detailed balance $T_{ji}\pi_i = T_{ij}\pi_j$). Then for every $p$ of total $N = \sum_i p_i$,
+  \begin{equation}
+    \Bigl(\prod_{j=1}^n (Tp)_j^{(Tp)_j}\Bigr)\Bigl(\prod_{i=1}^n \pi_i^{p_i}\Bigr)^D
+    \;\le\;
+    D^{DN}\Bigl(\prod_{j=1}^n \pi_j^{(Tp)_j}\Bigr)\Bigl(\prod_{i=1}^n p_i^{p_i}\Bigr)^D,
+    \label{eq:markov-h-int}
+  \end{equation}
+  which iterates over all integer horizons $t \ge 1$, contracts strictly in one step whenever $p_i > 0$ and two states with $p_{i_1}\pi_{i_2} \neq p_{i_2}\pi_{i_1}$ have positive transitions into a common state $j_0$, and remains strictly above equilibrium whenever $p^{(t)}$ is not proportional to $\pi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} Treat first the equal-sum case $N = Z$. Set $P := \prod_{p_i > 0} p_i \in \N_{>0}$, so that $p_i \mid P$ whenever $p_i > 0$, and define positive cofactors $c_i := P / p_i \in \N_{>0}$ ($p_i c_i = P$). Construct the multiset $X$ of size $\sum_{p_i > 0} p_i = N$ containing $p_i$ copies of $q_i c_i$ for each $i$ with $p_i > 0$. Its sum obeys
+\[
+  \sum_{x \in X} x = \sum_{p_i > 0} p_i (q_i c_i) = \sum_{p_i > 0} q_i P \;\le\; \Bigl(\sum_{i=1}^k q_i\Bigr) P = N P,
+\]
+with strict inequality if and only if some index satisfies $p_i = 0 < q_i$. Applying Lemma~\ref{lem:int-amgm}(a) gives $\prod_{x \in X} x \le P^N$. Setting $C := \prod_{p_i > 0} c_i^{p_i} > 0$, we compute
+\[
+  \prod_{x \in X} x = \prod_{p_i > 0} (q_i c_i)^{p_i} = \Bigl(\prod_{i=1}^k q_i^{p_i}\Bigr) C, \qquad
+  P^N = \prod_{p_i > 0} (p_i c_i)^{p_i} = \Bigl(\prod_{i=1}^k p_i^{p_i}\Bigr) C.
+\]
+Cancelling $C > 0$ gives $\prod_{i=1}^k q_i^{p_i} \le \prod_{i=1}^k p_i^{p_i}$. Under absolute continuity ($p_i > 0 \Rightarrow q_i > 0$), every entry $q_i c_i \in X$ is strictly positive. If $p_j \neq q_j$ for some $j$, then either some index has $p_i = 0 < q_i$ (forcing $\sum_{x\in X} x < N P$ and strict inequality by Lemma~\ref{lem:int-amgm}(b)(i)), or else $p_i = 0 \Rightarrow q_i = 0$ for every $i$ (forcing $\sum_{x\in X} x = N P$, $p_j > 0$, and $q_j c_j \neq p_j c_j = P$, whence Lemma~\ref{lem:int-amgm}(b)(ii) gives strict inequality). Cancelling $C > 0$ yields $\prod q_i^{p_i} < \prod p_i^{p_i}$.
+
+For general totals $N = \sum_i p_i$ and $Z = \sum_i q_i > 0$, rescale to $p'_i := Z p_i$ and $q'_i := N q_i$, which share total $ZN$. The equal-sum case applied to $(p', q')$ gives
+\[
+  \Bigl(N^N \prod_{i=1}^k q_i^{p_i}\Bigr)^Z = \prod_{i=1}^k (N q_i)^{Z p_i} \;\le\; \prod_{i=1}^k (Z p_i)^{Z p_i} = \Bigl(Z^N \prod_{i=1}^k p_i^{p_i}\Bigr)^Z.
+\]
+Because $x \mapsto x^Z$ is strictly increasing on $\N$ for $Z > 0$, cancelling the $Z$-th power gives $N^N \prod q_i^{p_i} \le Z^N \prod p_i^{p_i}$. Under $p_i > 0 \Rightarrow q_i > 0$, if $p_j Z \neq q_j N$ for some $j$ (forcing $N > 0$), then $p'_j \neq q'_j$ and $p'_i > 0 \Rightarrow q'_i > 0$, giving strict inequality before and after cancelling the $Z$-th power. Conversely, $p_i Z = q_i N$ for all $i$ gives exact equality by direct substitution.
+
+\emph{Part~(2).} Setting $q_i = 1$ ($Z = k$) in Part~(1) yields $N^N \le k^N \prod_{i=1}^k p_i^{p_i}$ with equality if and only if $k p_i = N$ for all $i$. Setting $q_i = u^{E_i} v^{E_{\max} - E_i} > 0$ gives $\prod_{i=1}^k q_i^{p_i} = u^{\sum p_i E_i} v^{N E_{\max} - \sum p_i E_i}$, so Part~(1) directly yields the cleared Helmholtz minimum principle. When $Z \sum_i p_i E_i = N \sum_i q_i E_i$, raising the Helmholtz inequality to the $Z$-th power and noting that $Z^Z u^{\sum q_i E_i} v^{Z E_{\max} - \sum q_i E_i} = Z^Z \prod_i q_i^{q_i}$ cancels the energy factors identically, leaving
+\[
+  N^{NZ}\Bigl(\prod_{i=1}^k q_i^{q_i}\Bigr)^N \;\le\; Z^{NZ}\Bigl(\prod_{i=1}^k p_i^{p_i}\Bigr)^Z,
+\]
+with strict inequality whenever $p_i Z \neq q_i N$ for some $i$.
+
+\emph{Part~(3).} The exponentiated log-sum inequality $A^A \prod_r b_r^{a_r} \le B^A \prod_r a_r^{a_r}$ is Part~(1) applied to $(a_r, b_r)$. Let $T \in \N^{m \times n}$ satisfy $\sum_{j=1}^m T_{ji} = D > 0$. Fix $j \in \{1, \dots, m\}$ and set $a_i := T_{ji} p_i$, $b_i := T_{ji} q_i$, so $A = (Tp)_j$ and $B = (Tq)_j$. If $(Tq)_j = 0$, either $(Tp)_j = 0$ and both sides of~\eqref{eq:dpi-per-state} below equal $1$, or some $T_{ji} p_i > 0$ forces $q_i = 0$ and the left-hand side vanishes. When $(Tq)_j > 0$, log-sum gives
+\[
+  (Tp)_j^{(Tp)_j} \prod_{i=1}^n (T_{ji} q_i)^{T_{ji} p_i} \;\le\; (Tq)_j^{(Tp)_j} \prod_{i=1}^n (T_{ji} p_i)^{T_{ji} p_i}.
+\]
+Cancelling the positive integer $\prod_{i=1}^n T_{ji}^{T_{ji} p_i} > 0$ (using $0^0 = 1$) leaves
+\begin{equation}
+  (Tp)_j^{(Tp)_j} \prod_{i=1}^n q_i^{T_{ji} p_i} \;\le\; (Tq)_j^{(Tp)_j} \prod_{i=1}^n p_i^{T_{ji} p_i}.
+  \label{eq:dpi-per-state}
+\end{equation}
+Multiplying~\eqref{eq:dpi-per-state} over $j = 1, \dots, m$ and applying $\sum_{j=1}^m T_{ji} = D$ establishes~\eqref{eq:dpi-int}. If $p_i, q_i > 0$ for all $i$ and $T_{j_0 i_1} > 0$, $T_{j_0 i_2} > 0$, and $p_{i_1} q_{i_2} \neq p_{i_2} q_{i_1}$, then $(a_i)$ and $(b_i)$ at $j_0$ are not proportional, making~\eqref{eq:dpi-per-state} strict at $j_0$ and hence making~\eqref{eq:dpi-int} strict. Setting $T_{ji} = \mathbf{1}_{f(i) = j}$ ($D = 1$) yields coarse-graining monotonicity. Setting $q_i = 1$ on a doubly stochastic kernel ($\sum_i T_{ji} = D$) gives $(Tq)_j = D$ and $\sum_j (Tp)_j = DN$, reducing~\eqref{eq:dpi-int} to $\prod_j (Tp)_j^{(Tp)_j} \le D^{DN} (\prod_i p_i^{p_i})^D$. For a Robin Hood transfer $(a, b) \mapsto (a - \delta, b + \delta)$ ($a > b$, $0 < \delta < a - b$), apply the strict doubly stochastic case with $D = a - b$ and $T = \begin{psmallmatrix} a-b-\delta & \delta \\ \delta & a-b-\delta \end{psmallmatrix}$ on $p = (a, b)$, yielding $(a-\delta)^{a-\delta}(b+\delta)^{b+\delta} < a^a b^b$.
+
+\emph{Part~(4).} Detailed balance $T_{ji}\pi_i = T_{ij}\pi_j$ implies $(T\pi)_j = \sum_i T_{ij}\pi_j = D\pi_j$. Substituting $q = \pi$ into~\eqref{eq:dpi-int} and using $\prod_{j=1}^n (T\pi)_j^{(Tp)_j} = D^{\sum_j (Tp)_j}\prod_{j=1}^n \pi_j^{(Tp)_j} = D^{DN}\prod_{j=1}^n \pi_j^{(Tp)_j}$ yields~\eqref{eq:markov-h-int}. Iterating $t$ times establishes multistep monotonicity, while Part~(1) ensures the relative entropy stays strictly above equilibrium whenever $p^{(t)}$ is not proportional to $\pi$.
+\end{proof}
+
+\begin{example}[Integer Gibbs ($54 < 108$), Muirhead Moves, and One-Step Markov Contraction]
+\label{ex:gibbs-markov}
+Take $k = 2$, $p = (2, 1)$, and $q = (1, 2)$, so $N = Z = 3$. Evaluating~\eqref{eq:gibbs-int} in $\N$ gives
+\[
+  N^N \prod_{i=1}^2 q_i^{p_i} = 3^3 \cdot 1^2 \cdot 2^1 = 54 \;<\; 108 = 3^3 \cdot 2^2 \cdot 1^1 = Z^N \prod_{i=1}^2 p_i^{p_i}.
+\]
+In the proof of Theorem~\ref{thm:second-core}(1), $P = p_1 p_2 = 2$, the cofactors are $c_1 = 1, c_2 = 2$ ($C = 2$), and $X = \{1, 1, 4\}$ has sum $6 = 3 \cdot 2$ and product $4$. Two Muirhead moves raise the product strictly to $P^N = 8$:
+\[
+  \{1, 1, 4\}\ (\text{prod }4)
+  \;\xrightarrow{(1,4)\mapsto(2,3)}\; \{1, 2, 3\}\ (\text{prod }6)
+  \;\xrightarrow{(1,3)\mapsto(2,2)}\; \{2, 2, 2\}\ (\text{prod }8).
+\]
+Evolving $p = (2, 1)$ under one step of the doubly stochastic kernel $T = \begin{psmallmatrix} 2 & 1 \\ 1 & 2 \end{psmallmatrix}$ ($D = 3$, stationary law $\pi = (1, 1)$) gives $Tp = (5, 4)$ ($DN = 9$), and~\eqref{eq:markov-h-int} evaluates to
+\[
+  5^5 \cdot 4^4 \cdot (1^2 \cdot 1^1)^3 = 800{,}000 \;<\; 1{,}259{,}712 = 3^9 \cdot 1 \cdot (2^2 \cdot 1^1)^3,
+\]
+contracting the exponentiated relative entropy by the exact rational factor $12{,}500 / 19{,}683$ without evaluating a single logarithm.
+\end{example}
+
+\begin{remark}[Scope Distinction and Multivariate Rational Entropy Calculus]
+\label{rem:boltzmann-and-psi}
+Item~(4) of Theorem~\ref{thm:second-core} is the finite Markov-chain $H$-theorem~\cite{Schnakenberg76,Spohn78} for rational stationary distributions, rather than Boltzmann's collisional $H$-theorem: there is no binary collision kernel, no Stosszahlansatz, and no continuous Maxwellian velocity distribution. We also note that writing the cleared MaxEnt ratio of Theorem~\ref{thm:second-core}(2) as the rational type-likelihood potential $\Psi_N(p) := N^N / \prod_{i=1}^k p_i^{p_i} \in \Q_{\ge 1}$ extends from single-variable monotonicity to the full multivariate classical Shannon calculus (exact chain rule, subadditivity, strong subadditivity, harmonic-sum Fannes continuity, and algebraic Pinsker bounds over $\Q$), as developed in companion additive-combinatorics work~\cite{VostrakPFRZ2026}. Even with that multivariate extension, the Lieb--Yngvason Dedekind supremum, the thermodynamic limit $N \to \infty$, caloric conversion, and noncommutative von Neumann logarithms remain strictly on the continuum side of Figure~\ref{fig:thermo-boundary}.
+\end{remark}
+
+% ============================================================================
+% SECTION 4: FOUR-WAY EQUIVALENCE AND FINITE-GRID LIEB-YNGVASON
+% ============================================================================
+\section{Four-Way Carnot--Clausius Equivalence and Finite-Grid Lieb--Yngvason Axiomatics}
+\label{sec:carnot-ly}
+
+We now turn to macroscopic thermodynamics: first establishing the classical four-way equivalence of the Second Law strictly over the ordered field $\Q$, and then executing the Lieb--Yngvason axiomatic derivation over rational grids together with its multiplicative multiplicity counterpart.
+
+\subsection{Four-Way Equivalence of the Second Law over \texorpdfstring{$\Q$}{Q}}
+\label{sec:carnot-4way}
+
+A \emph{two-reservoir cycle} between rational reservoir temperatures $0 < T_C < T_H$ is an ordered pair $c = (Q_H, Q_C) \in \Q^2$, where $Q_H$ is heat absorbed from the hot reservoir and $Q_C$ is heat rejected to the cold reservoir; its net work output is $W(c) := Q_H - Q_C$. Parallel composition adds heat flows componentwise, $(Q_H, Q_C) \oplus (Q'_H, Q'_C) := (Q_H + Q'_H, Q_C + Q'_C)$, and rational scaling sets $\alpha c := (\alpha Q_H, \alpha Q_C)$ for $\alpha \in \Q$. The \emph{unit Carnot engine} is $c_{\mathrm{Car}}(T_H, T_C) := (T_H, T_C)$, with positive net work $T_H - T_C > 0$; its reverse is $-c_{\mathrm{Car}} = (-T_H, -T_C)$.
+
+A two-reservoir cycle $c = (Q_H, Q_C)$ satisfies the \emph{cleared Carnot ceiling} if $Q_H T_C \le Q_C T_H$; is a \emph{strict Clausius violator} if $W(c) = 0$ and $Q_H < 0$; and is a \emph{strict hot Kelvin--Planck violator} if $Q_C = 0$ and $W(c) = Q_H > 0$. Ordered-field algebra over $\Q$ equates $Q_H T_C \le Q_C T_H$ identically with the work-efficiency ceiling $W(c)\, T_H \le Q_H (T_H - T_C)$, the Clausius inequality $Q_H / T_H - Q_C / T_C \le 0$, and the refrigerator coefficient bound $(-Q_C)(T_H - T_C) \le (-W(c))\, T_C$.
+
+A \emph{multi-reservoir cycle} is a finite list $m = [(Q_1, T_1), \dots, (Q_r, T_r)]$ with $Q_k \in \Q$ and $T_k \in \Q_{>0}$, total work $W(m) := \sum_{k=1}^r Q_k$, and Clausius sum $\Sigma(m) := \sum_{k=1}^r Q_k / T_k \in \Q$. Embed two-reservoir cycles via $\iota(T_H, T_C; c) := [(Q_H, T_H), (-Q_C, T_C)]$ and single-reservoir cycles as $[(Q_0, T_0)]$. Given a reference temperature $t_0 \in \Q_{>0}$ and $m = [(Q_k, T_k)]_{k=1}^r$, define the \emph{auxiliary Carnot bank} $\mathrm{Bank}_{t_0}(m)$ as the composite of $r$ scaled Carnot cycles, where the $k$-th exchanges $-Q_k$ with reservoir $T_k$ and $+t_0 Q_k / T_k$ with $t_0$. In $m \oplus \mathrm{Bank}_{t_0}(m)$, heat exchange at every $T_k$ cancels identically, leaving a single-reservoir cycle at $t_0$ with net absorbed heat and work
+\begin{equation}
+  W\bigl(m \oplus \mathrm{Bank}_{t_0}(m)\bigr)
+  = \sum_{k=1}^r \Bigl(Q_k + \bigl(-Q_k + t_0\frac{Q_k}{T_k}\bigr)\Bigr)
+  = t_0\,\Sigma(m).
+  \label{eq:aux-bank-work}
+\end{equation}
+
+\begin{definition}[Carnot-Closed Cycle Theory]
+\label{def:carnot-closed}
+A predicate $\mathrm{Adm}$ on finite rational multi-reservoir cycles is a \emph{Carnot-closed theory} if it satisfies five closure axioms:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Composition:} $\mathrm{Adm}(m_1) \wedge \mathrm{Adm}(m_2) \implies \mathrm{Adm}(m_1 \oplus m_2)$.
+  \item \emph{Scaled Carnot cycles:} for all $T_H, T_C \in \Q_{>0}$ and $\alpha \in \Q$, $\mathrm{Adm}\bigl(\iota(T_H, T_C; \alpha\,c_{\mathrm{Car}}(T_H, T_C))\bigr)$.
+  \item \emph{Auxiliary bank collapse:} for all $t_0 \in \Q_{>0}$ and admissible $m$, the collapsed single-reservoir cycle $[(W(m \oplus \mathrm{Bank}_{t_0}(m)),\, t_0)]$ is admissible.
+  \item \emph{Two-reservoir composition:} admissibility of $\iota(T_H, T_C; c_1)$ and $\iota(T_H, T_C; c_2)$ implies admissibility of $\iota(T_H, T_C; c_1 \oplus c_2)$.
+  \item \emph{Zero-exchange embedding:} $\mathrm{Adm}([(Q_0, T_H)]) \implies \mathrm{Adm}(\iota(T_H, T_C; (Q_0, 0)))$ for all $T_C \in \Q_{>0}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Four-Way Equivalence of the Second Law over $\Q$]
+\label{thm:four-way}
+For every Carnot-closed theory $\mathrm{Adm}$ of finite rational-temperature cycles, the following four statements are logically equivalent over $\Q$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Kelvin--Planck ($\mathrm{KP}$):} no admissible single-reservoir cycle $[(Q_0, T_0)]$ has $Q_0 > 0$;
+  \item \emph{Clausius ($\mathrm{Cl}$):} no admissible two-reservoir cycle on $0 < T_C < T_H$ is a strict Clausius violator ($W = 0$ and $Q_H < 0$);
+  \item \emph{Carnot ceiling ($\mathrm{Car}$):} every admissible two-reservoir cycle $(Q_H, Q_C)$ on $0 < T_C < T_H$ satisfies $Q_H T_C \le Q_C T_H$;
+  \item \emph{Multi-reservoir Clausius inequality ($\mathrm{MC}$):} every admissible multi-reservoir cycle $m$ satisfies $\Sigma(m) = \sum_{k=1}^r Q_k / T_k \le 0$.
+\end{enumerate}
+Moreover, the five closure axioms of Definition~\ref{def:carnot-closed} are independent of the Second Law: there exist explicit Carnot-closed models in which all four statements hold and models in which all four fail.
+\end{theorem}
+
+\begin{proof}
+We close the implication graph $\mathrm{KP} \Rightarrow \mathrm{MC} \Rightarrow \mathrm{Car} \Leftrightarrow \mathrm{Cl}$ together with $\mathrm{Car} \Rightarrow \mathrm{KP}$ (Figure~\ref{fig:carnot-ly}).
+
+\emph{$\mathrm{KP} \Rightarrow \mathrm{MC}$.} Assume $\mathrm{KP}$ and let $m$ be admissible. If $\Sigma(m) > 0$, closure axiom~(3) at $t_0 = 1$ makes the single-reservoir cycle $[(W(m \oplus \mathrm{Bank}_1(m)), 1)]$ admissible, and by~\eqref{eq:aux-bank-work} its absorbed heat equals $\Sigma(m) > 0$, contradicting $\mathrm{KP}$. Thus $\Sigma(m) \le 0$.
+
+\emph{$\mathrm{MC} \Rightarrow \mathrm{Car}$.} For an admissible two-reservoir cycle $\iota(T_H, T_C; (Q_H, Q_C))$ with $0 < T_C < T_H$, $\mathrm{MC}$ states $Q_H/T_H - Q_C/T_C \le 0$; multiplying by $T_H T_C > 0$ gives $Q_H T_C \le Q_C T_H$.
+
+\emph{$\mathrm{Car} \Rightarrow \mathrm{Cl}$.} Suppose an admissible cycle $(Q_H, Q_C)$ on $0 < T_C < T_H$ satisfies $W = Q_H - Q_C = 0$ and $Q_H < 0$. Then $Q_H T_C - Q_C T_H = (-Q_H)(T_H - T_C) > 0$, contradicting $\mathrm{Car}$.
+
+\emph{$\mathrm{Cl} \Rightarrow \mathrm{Car}$.} Suppose an admissible cycle $c = (Q_H, Q_C)$ on $0 < T_C < T_H$ violates $\mathrm{Car}$, so $Q_H T_C > Q_C T_H$. Set $\alpha := -(Q_H - Q_C)/(T_H - T_C) \in \Q$. By closure axioms~(2) and~(4), the composite $c' := c \oplus \alpha\,c_{\mathrm{Car}}(T_H, T_C)$ is admissible and obeys
+\[
+  W(c') = W(c) + \alpha(T_H - T_C) = 0, \qquad
+  Q'_H = Q_H + \alpha T_H = \frac{Q_C T_H - Q_H T_C}{T_H - T_C} < 0,
+\]
+contradicting $\mathrm{Cl}$.
+
+\emph{$\mathrm{Car} \Rightarrow \mathrm{KP}$.} Suppose $[(Q_0, T_0)]$ is admissible with $Q_0 > 0$. Choose $T_C := \frac{1}{2} T_0 \in (0, T_0)$. Closure axiom~(5) makes $\iota(T_0, T_C; (Q_0, 0))$ admissible, and $\mathrm{Car}$ forces $Q_0 T_C \le 0$, contradicting $Q_0 T_C > 0$.
+
+\emph{Independence.} The predicate $\mathrm{Adm}_{\mathrm{Cl}}(m) :\Longleftrightarrow \Sigma(m) \le 0$ satisfies closure axioms~(1)--(5) (since $\Sigma$ is additive and vanishes on every scaled Carnot cycle) as well as $\mathrm{MC}$, hence all four Second-Law axioms. Conversely, the universal predicate $\mathrm{Adm}_{\mathrm{all}}(m) :\Longleftrightarrow \top$ satisfies closure axioms~(1)--(5) vacuously, yet $[(1, 1)]$ violates $\mathrm{KP}$ and hence falsifies all four axioms.
+\end{proof}
+
+\begin{example}[Super-Carnot Witnesses ($15:14$ and $5:6$) and Three-Reservoir Bank Collapse]
+\label{ex:carnot-15-14}
+Fix $T_H = 400$ and $T_C = 300$, with unit Carnot engine $c_{\mathrm{Car}} = (400, 300)$ ($\eta = 1/4$). The super-Carnot engine $c = (400, 280)$ ($\eta = 3/10$) violates the cleared Carnot ceiling because $400 \cdot 300 = 120{,}000 > 112{,}000 = 280 \cdot 400$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Ratio $15:14$ (Kelvin--Planck violator):} $15\cdot(400, 280) \oplus 14\cdot(-400, -300) = (400, 0)$, cancelling heat exchange at $T_C = 300$ and converting $+400$ units of hot heat directly into net work.
+  \item \emph{Ratio $5:6$ (Clausius violator):} $5\cdot(400, 280) \oplus 6\cdot(-400, -300) = (-400, -400)$, producing zero net work while pumping $+400$ units of heat from $T_C = 300$ to $T_H = 400$.
+  \item \emph{Three-reservoir bank collapse:} $m = [(600, 600),\, (0, 300),\, (-100, 200)]$ has Clausius sum $\Sigma(m) = 1 + 0 - \frac{1}{2} = \frac{1}{2} > 0$. Coupled to $\mathrm{Bank}_{400}(m)$, equation~\eqref{eq:aux-bank-work} yields a single-reservoir cycle at $T = 400$ delivering net work $400 \cdot \frac{1}{2} = 200 > 0$.
+\end{itemize}
+\end{example}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize\sffamily,
+  stmt/.style={draw=NavyInk, fill=white, rounded corners=1.2pt, text width=3.45cm, minimum height=0.86cm, align=center, inner sep=4pt, line width=0.6pt},
+  lybox/.style={draw=SlateInk, fill=white, rounded corners=1.2pt, text width=5.45cm, minimum height=0.80cm, align=center, inner sep=4pt, line width=0.55pt},
+  arr/.style={-{Stealth[length=4.5pt]}, semithick, color=NavyInk}
+]
+  % Left panel: Four-way Carnot-Clausius equivalence
+  \node[stmt] (KP) {\textbf{Kelvin--Planck ($\mathrm{KP}$)}\newline No $[(Q_0, T_0)]$ with $Q_0 > 0$};
+  \node[stmt, right=2.45cm of KP] (MC) {\textbf{Multi-Reservoir ($\mathrm{MC}$)}\newline $\Sigma(m) = \sum_k Q_k/T_k \le 0$};
+  \node[stmt, below=1.25cm of KP] (CL) {\textbf{Clausius ($\mathrm{Cl}$)}\newline No $(Q_H, Q_C)$: $W=0,\, Q_H<0$};
+  \node[stmt, below=1.25cm of MC] (CAR) {\textbf{Carnot Ceiling ($\mathrm{Car}$)}\newline $Q_H T_C \le Q_C T_H$};
+
+  \draw[arr] (KP) -- node[above=2pt, font=\tiny\sffamily, text=SlateInk] {$\mathrm{Bank}_1(m)$, Ax.~(3)} (MC);
+  \draw[arr] (MC) -- node[right=2pt, font=\tiny\sffamily, text=SlateInk] {2-res.\ embed} (CAR);
+  \draw[arr] ([yshift=3.5pt]CAR.west) -- node[above=1pt, font=\tiny\sffamily, text=SlateInk] {$W=0 \Rightarrow Q_H \ge 0$} ([yshift=3.5pt]CL.east);
+  \draw[arr] ([yshift=-3.5pt]CL.east) -- node[below=1pt, font=\tiny\sffamily, text=SlateInk] {scale $\alpha c_{\mathrm{Car}}$, Ax.~(2,4)} ([yshift=-3.5pt]CAR.west);
+  \draw[arr] (CAR.north west) -- node[midway, fill=white, inner sep=1.5pt, font=\tiny\sffamily, text=SlateInk] {$T_C = \frac{1}{2}T_0$, Ax.~(5)} (KP.south east);
+
+  \begin{scope}[on background layer]
+    \node[draw=RuleGray, dashed, rounded corners=1.6pt, fit=(KP)(MC)(CAR)(CL), inner sep=8pt, label={[font=\scriptsize\sffamily\bfseries, color=NavyInk]above:Four-Way Equivalence over $\Q$ (Theorem~\ref{thm:four-way})}] (LEFT) {};
+  \end{scope}
+
+  % Right panel: Lieb-Yngvason rational lever derivation
+  \node[lybox, anchor=north west] (LY1) at ([xshift=0.85cm, yshift=-0.05cm]LEFT.north east) {\textbf{Axioms A1--A6 over $\Q_{>0}$}\newline Cancellation: $X \oplus Z \preceq Y \oplus Z \Rightarrow X \preceq Y$};
+  \node[lybox, below=0.34cm of LY1] (LY2) {\textbf{Reference Ordering (Prop.~\ref{prop:ly-cancel})}\newline $a_1 X_1 \oplus b_1 X_0 \preceq a_2 X_1 \oplus b_2 X_0 \iff a_1 \le a_2$};
+  \node[lybox, below=0.34cm of LY2] (LY3) {\textbf{Rational Lever Witnesses (Thm.~\ref{thm:ly-lever})}\newline $X \oplus a X_1 \oplus b X_0 \sim c X_1 \oplus d X_0 \implies S(X) = c - a$};
+
+  \draw[arr] (LY1) -- (LY2);
+  \draw[arr] (LY2) -- (LY3);
+
+  \begin{scope}[on background layer]
+    \node[draw=RuleGray, dashed, rounded corners=1.6pt, fit=(LY1)(LY2)(LY3), inner sep=7pt, label={[font=\scriptsize\sffamily\bfseries, color=NavyInk]above:Finite-Grid Lieb--Yngvason (Thm.~\ref{thm:ly-lever})}] (RIGHT) {};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Left: exact ordered-field implication cycle proving the four-way equivalence of the macroscopic Second Law over $\Q$ (Theorem~\ref{thm:four-way}). Right: algebraic deduction chain from Lieb--Yngvason axioms A1--A6 over $\Q_{>0}$ to witness-independent rational lever entropy (Proposition~\ref{prop:ly-cancel} and Theorem~\ref{thm:ly-lever}).}
+\label{fig:carnot-ly}
+\end{figure}
+
+\subsection{Finite-Grid Lieb--Yngvason Axiomatics}
+\label{sec:ly-finite}
+
+In Lieb and Yngvason's axiomatic formulation~\cite{Lieb1999}, equilibrium states carry an adiabatic accessibility preorder $\preceq$, a commutative and associative composition $\oplus$, positive rational scaling $(t, X) \mapsto t X$ ($t \in \Q_{>0}$), and an additive, positively homogeneous scale function $\mathrm{sc}(X) \in \Q_{>0}$ satisfying $\mathrm{sc}(X \oplus Y) = \mathrm{sc}(X) + \mathrm{sc}(Y)$ and $\mathrm{sc}(t X) = t\,\mathrm{sc}(X)$. Write $X \sim Y$ for $X \preceq Y \wedge Y \preceq X$ and $X \prec Y$ for $X \preceq Y \wedge \neg(Y \preceq X)$. Assume the six axioms:
+\begin{description}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+  \item[\textup{(A1)} Reflexivity:] $X \preceq X$.
+  \item[\textup{(A2)} Transitivity:] $X \preceq Y$ and $Y \preceq Z$ imply $X \preceq Z$.
+  \item[\textup{(A3)} Consistency with composition:] $X \preceq X'$ and $Y \preceq Y'$ imply $X \oplus Y \preceq X' \oplus Y'$.
+  \item[\textup{(A4)} Scaling invariance:] $X \preceq Y$ implies $t X \preceq t Y$ for every $t \in \Q_{>0}$.
+  \item[\textup{(A5)} Splitting and recombination:] $(t + s)X \sim t X \oplus s X$ for all $t, s \in \Q_{>0}$.
+  \item[\textup{(A6)} Stability:] if $X \oplus \frac{1}{n} Z_0 \preceq Y \oplus \frac{1}{n} Z_1$ for all $n \in \N_{>0}$, then $X \preceq Y$.
+\end{description}
+Together with the \emph{Comparison Hypothesis} (equal-scale states are comparable under $\preceq$), axioms A1--A6 govern the finite-grid entropy calculus cleanly over $\Q$.
+
+\begin{proposition}[Cancellation Law and Reference-Pair Ordering]
+\label{prop:ly-cancel}
+Under axioms \textup{A1--A6} over $\Q_{>0}$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Additive and scaling cancellation:} $X \oplus Z \preceq Y \oplus Z$ implies $X \preceq Y$, and $t X \preceq t Y$ ($t \in \Q_{>0}$) implies $X \preceq Y$.
+  \item \emph{Reference-pair comparison:} Fix reference states $X_0 \prec X_1$ of unit scale ($\mathrm{sc}(X_0) = \mathrm{sc}(X_1) = 1$). For all $a_1, b_1, a_2, b_2 \in \Q_{>0}$ with $a_1 + b_1 = a_2 + b_2$,
+  \begin{equation}
+    a_1 X_1 \oplus b_1 X_0 \;\preceq\; a_2 X_1 \oplus b_2 X_0 \;\Longleftrightarrow\; a_1 \le a_2.
+    \label{eq:ly-ref-comp}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a).} Assuming $X \oplus Z \preceq Y \oplus Z$, we first prove by induction on $k \in \N_{>0}$ that $k X \oplus Z \preceq k Y \oplus Z$. The base $k = 1$ is the hypothesis. Assuming the claim for $k$, axioms A5, A3, commutativity, and the base step yield
+\[
+  (k+1)X \oplus Z \;\sim\; k X \oplus (X \oplus Z) \;\preceq\; k X \oplus (Y \oplus Z) \;\sim\; (k X \oplus Z) \oplus Y \;\preceq\; (k Y \oplus Z) \oplus Y \;\sim\; (k+1)Y \oplus Z.
+\]
+For every $n \in \N_{>0}$, applying A4 with scalar $1/n$ to $n X \oplus Z \preceq n Y \oplus Z$ yields $X \oplus \frac{1}{n} Z \preceq Y \oplus \frac{1}{n} Z$ (using A5 for $\frac{1}{n}(n X) \sim X$). Stability A6 then forces $X \preceq Y$. Scaling cancellation follows immediately from A4 with scalar $t^{-1} \in \Q_{>0}$.
+
+\emph{Part~(b).} If $a_1 = a_2$, then $b_1 = b_2$ and both sides are equivalent by A1. If $a_1 < a_2$, set $d := a_2 - a_1 = b_1 - b_2 \in \Q_{>0}$. Using A5 to decompose $b_1 X_0 \sim b_2 X_0 \oplus d X_0$ and $a_2 X_1 \sim a_1 X_1 \oplus d X_1$, axiom A4 gives $d X_0 \preceq d X_1$, and adding the common core $a_1 X_1 \oplus b_2 X_0$ via A3 yields $a_1 X_1 \oplus b_1 X_0 \preceq a_2 X_1 \oplus b_2 X_0$. Conversely, suppose $a_1 > a_2$ while $a_1 X_1 \oplus b_1 X_0 \preceq a_2 X_1 \oplus b_2 X_0$. Putting $d' := a_1 - a_2 = b_2 - b_1 \in \Q_{>0}$, splitting off the common core $a_2 X_1 \oplus b_1 X_0$, and applying additive cancellation followed by scaling by $1/d'$ gives $X_1 \preceq X_0$, contradicting $X_0 \prec X_1$.
+\end{proof}
+
+\begin{definition}[Rational Lever Witness]
+\label{def:lever-witness}
+Relative to unit-scale reference states $X_0 \prec X_1$, a state $X$ admits a \emph{rational lever witness} $(a, b, c, d) \in \Q_{>0}^4$ with entropy value $s := c - a \in \Q$ if $\mathrm{sc}(X) + a + b = c + d$ and
+\[
+  X \oplus a X_1 \oplus b X_0 \;\sim\; c X_1 \oplus d X_0.
+\]
+\end{definition}
+
+\begin{theorem}[Finite-Grid Lieb--Yngvason Representation and Affine Uniqueness]
+\label{thm:ly-lever}
+Let $\mathcal{L}(X_0, X_1)$ denote the class of states admitting a rational lever witness relative to unit-scale reference states $X_0 \prec X_1$ under axioms \textup{A1--A6}.
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Well-definedness and order representation.} If $X, Y \in \mathcal{L}(X_0, X_1)$ satisfy $\mathrm{sc}(X) = \mathrm{sc}(Y)$ with lever witnesses $(a_1, b_1, c_1, d_1)$ ($s_X = c_1 - a_1$) and $(a_2, b_2, c_2, d_2)$ ($s_Y = c_2 - a_2$), then
+  \[
+    X \preceq Y \;\Longleftrightarrow\; s_X \le s_Y, \qquad\text{and}\qquad X \prec Y \;\Longleftrightarrow\; s_X < s_Y.
+  \]
+  In particular, $S(X) := c - a \in \Q$ is independent of the choice of lever witness.
+  \item \emph{Additivity and $\Q_{>0}$-homogeneity.} The class $\mathcal{L}(X_0, X_1)$ is closed under $\oplus$ and $\Q_{>0}$-scaling, with $S(X \oplus Y) = S(X) + S(Y)$ and $S(t X) = t\,S(X)$ for all $t \in \Q_{>0}$.
+  \item \emph{Affine uniqueness.} Let $X'_0 \prec X'_1$ be another unit-scale reference pair such that $X'_0, X'_1 \in \mathcal{L}(X_0, X_1)$ and $X_0, X_1 \in \mathcal{L}(X'_0, X'_1)$, with associated entropy $S'$. Then $\mathcal{L}(X'_0, X'_1) = \mathcal{L}(X_0, X_1)$, and there exist $\alpha \in \Q_{>0}$ and $\beta \in \Q$ (namely $\alpha = 1/(S(X'_1) - S(X'_0))$ and $\beta = -S(X'_0)/(S(X'_1) - S(X'_0))$) such that
+  \[
+    S'(X) = \alpha\, S(X) + \beta\,\mathrm{sc}(X) \qquad \text{for every } X \in \mathcal{L}(X_0, X_1).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} Set $Z := (a_1 + a_2) X_1 \oplus (b_1 + b_2) X_0$. Using A5, A3, and the lever witnesses,
+\[
+  X \oplus Z \;\sim\; (X \oplus a_1 X_1 \oplus b_1 X_0) \oplus (a_2 X_1 \oplus b_2 X_0) \;\sim\; (c_1 + a_2) X_1 \oplus (d_1 + b_2) X_0,
+\]
+and symmetrically
+\[
+  Y \oplus Z \;\sim\; (c_2 + a_1) X_1 \oplus (d_2 + b_1) X_0.
+\]
+The scale totals match: $(c_1 + a_2) + (d_1 + b_2) = \mathrm{sc}(X) + a_1 + b_1 + a_2 + b_2 = \mathrm{sc}(Y) + a_2 + b_2 + a_1 + b_1 = (c_2 + a_1) + (d_2 + b_1)$. By Proposition~\ref{prop:ly-cancel}(a)--(b),
+\[
+  X \preceq Y \;\Longleftrightarrow\; X \oplus Z \preceq Y \oplus Z \;\Longleftrightarrow\; c_1 + a_2 \le c_2 + a_1 \;\Longleftrightarrow\; c_1 - a_1 \le c_2 - a_2.
+\]
+Taking $Y = X$ proves witness independence of $S(X) := c - a$, and contraposition gives $X \prec Y \iff S(X) < S(Y)$.
+
+\emph{Part~(2).} If $X$ has witness $(a_1, b_1, c_1, d_1)$ and $Y$ has witness $(a_2, b_2, c_2, d_2)$, then A3 and A5 yield $(X \oplus Y) \oplus (a_1 + a_2) X_1 \oplus (b_1 + b_2) X_0 \sim (c_1 + c_2) X_1 \oplus (d_1 + d_2) X_0$ with matching total scale, so $S(X \oplus Y) = (c_1 + c_2) - (a_1 + a_2) = S(X) + S(Y)$. For $t \in \Q_{>0}$, scaling by $t$ via A4 gives $t X \oplus (t a_1) X_1 \oplus (t b_1) X_0 \sim (t c_1) X_1 \oplus (t d_1) X_0$, so $S(t X) = t c_1 - t a_1 = t S(X)$.
+
+\emph{Part~(3).} Since $X'_0 \prec X'_1$ have unit scale and lie in $\mathcal{L}(X_0, X_1)$, Part~(1) gives $s_0 := S(X'_0) < S(X'_1) =: s_1$, so $\Delta := s_1 - s_0 \in \Q_{>0}$. If $X \in \mathcal{L}(X'_0, X'_1)$ has $(X'_0, X'_1)$-witness $(a', b', c', d')$, then substituting $(X_0, X_1)$-lever witnesses for $X'_0$ and $X'_1$ produces an explicit $(X_0, X_1)$-lever witness for $X$ (so $\mathcal{L}(X'_0, X'_1) \subseteq \mathcal{L}(X_0, X_1)$, and by symmetry equality holds). Applying the additive, homogeneous functional $S$ to $X \oplus a' X'_1 \oplus b' X'_0 \sim c' X'_1 \oplus d' X'_0$ gives
+\[
+  S(X) + a' s_1 + b' s_0 = c' s_1 + d' s_0.
+\]
+Using the scale identity $\mathrm{sc}(X) + a' + b' = c' + d'$, substitute $d' - b' = \mathrm{sc}(X) - (c' - a') = \mathrm{sc}(X) - S'(X)$ to obtain
+\[
+  S(X) = (c' - a') s_1 + (d' - b') s_0 = S'(X)(s_1 - s_0) + s_0\,\mathrm{sc}(X),
+\]
+whence $S'(X) = \Delta^{-1} S(X) - s_0 \Delta^{-1} \mathrm{sc}(X)$, as claimed.
+\end{proof}
+
+\begin{example}[Explicit Two-Dimensional Rational Grid Model]
+\label{ex:ly-grid}
+Consider the state space $\mathcal{S} = \Q_{>0} \times \Q^2$ of triples $X = (t, U, V)$ with scale $\mathrm{sc}(X) = t$, componentwise addition $\oplus$, rational scaling $s(t, U, V) = (st, sU, sV)$, and adiabatic order $(t_1, U_1, V_1) \preceq (t_2, U_2, V_2) :\Longleftrightarrow U_1 + V_1 \le U_2 + V_2$. Axioms A1--A6 and the Comparison Hypothesis hold identically. Fix unit-scale references $X_0 = (1, 1, 1)$ and $X_1 = (1, 2, 1)$ ($U + V = 2 < 3$, so $X_0 \prec X_1$). For the intermediate state $X_{\mathrm{mid}} = (1, 1, 3/2)$, direct addition verifies
+\[
+  X_{\mathrm{mid}} \oplus 1\cdot X_1 \oplus 1\cdot X_0 = (3, 4, 7/2), \qquad
+  \frac{3}{2} X_1 \oplus \frac{3}{2} X_0 = (3, 9/2, 3),
+\]
+both of scale $3$ and identical sum $U + V = 15/2$. Thus $(1, 1, 3/2, 3/2)$ is a rational lever witness establishing $S(X_{\mathrm{mid}}) = \frac{3}{2} - 1 = \frac{1}{2}$.
+\end{example}
+
+Theorem~\ref{thm:ly-lever} isolates Analytic Obstruction~(i) in Figure~\ref{fig:thermo-boundary} with surgical precision: \emph{existence} of $S(X) = \sup\{\lambda \in \Q : ((1 - \lambda) X_0 \oplus \lambda X_1) \preceq X\}$ for arbitrary states in Lieb--Yngvason's theorem~\cite{Lieb1999} may produce an irrational number and therefore relies on Dedekind completeness of the external continuum $\R$. Everything downstream of a rational lever witness---cancellation, order representation, additivity, homogeneity, and affine uniqueness---is purely algebraic over $\Q$.
+
+\subsection{The Multiplicative \texorpdfstring{$\Omega$}{Omega}-Variant}
+\label{sec:ly-omega}
+
+An alternative logarithm-free formulation replaces additive entropy $S$ with a positive rational multiplicity $\Omega : \mathcal{S} \to \Q_{>0}$ multiplicative under composition, $\Omega(X \circ Y) = \Omega(X)\,\Omega(Y)$, ordering states by $X \preceq Y :\Longleftrightarrow \Omega(X) \le \Omega(Y)$.
+
+\begin{proposition}[Logarithm-Free Multiplicative $\Omega$-Calculus]
+\label{prop:ly-omega}
+Under the multiplicative multiplicity model $(\mathcal{S}, \circ, \Omega)$ with $\Omega : \mathcal{S} \to \Q_{>0}$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Composite monotonicity:} $A \circ B \preceq C \circ D \iff \Omega(A)\Omega(B) \le \Omega(C)\Omega(D)$, and $A \preceq C \wedge B \preceq D \implies A \circ B \preceq C \circ D$.
+  \item \emph{Integer-power invariance:} for every $k \in \N_{>0}$ and $x, y \in \Q_{>0}$, $x \le y \iff x^k \le y^k$. In particular, for a one-particle monatomic ideal gas whose continuum multiplicity scales as $U^{3/2} V$, the squared quantity $\Omega^2 = U^3 V^2$ compares states with integer exponents.
+  \item \emph{Parity comparability of $2^p$ and $3^q$ without $\log_2 3$:} for all $p, q \in \N$ with $p + q > 0$, one has $2^p \neq 3^q$, so trichotomy in $\N$ orders all pairs $(2^p, 3^q)$ strictly without evaluating $\log_2 3$.
+  \item \emph{Multiplicative Carnot inequality:} if $\Omega_{\mathrm{hot}}\Omega_{\mathrm{cold}} \le \Omega'_{\mathrm{hot}}\Omega'_{\mathrm{cold}}$ and $\Omega'_{\mathrm{hot}} < \Omega_{\mathrm{hot}}$, then $\Omega_{\mathrm{cold}} < \Omega'_{\mathrm{cold}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Items~(i) and~(ii) follow from positivity and strict monotonicity of multiplication and integer powers on $\Q_{>0}$. For~(iii), if $p = 0$ then $q \ge 1$ gives $2^0 = 1 < 3 \le 3^q$; if $p \ge 1$ then $2^p \equiv 0 \pmod 2$ whereas $3^q \equiv 1 \pmod 2$, so $2^p \neq 3^q$. For~(iv), if $\Omega'_{\mathrm{cold}} \le \Omega_{\mathrm{cold}}$, then $\Omega'_{\mathrm{hot}} < \Omega_{\mathrm{hot}}$ yields $\Omega'_{\mathrm{hot}}\Omega'_{\mathrm{cold}} < \Omega_{\mathrm{hot}}\Omega_{\mathrm{cold}}$, contradicting the hypothesis.
+\end{proof}
+
+Four explicit limitations delimit Proposition~\ref{prop:ly-omega}: (1)~$\Omega$ is assumed rather than derived from axioms on $\preceq$; (2)~scaling holds only for positive integer copies $k \in \N_{>0}$ because the multiplicative group $(\Q_{>0}, \cdot)$ is not divisible ($\sqrt{2} \notin \Q$); (3)~uniqueness up to $c\,\Omega^a$ for rational $a$ is not established; and (4)~$U^3 V^2$ is multiplicative under componentwise products of $(U, V)$, not under physical addition of extensive energies and volumes.
+
+% ============================================================================
+% SECTION 5: METHOD OF TYPES, CROOKS-JARZYNSKI, LANDAUER-SZILARD
+% ============================================================================
+\section{Finite Method of Types, Fluctuation Relations, and Information Counting}
+\label{sec:types-fluct}
+
+Three further pillars of statistical mechanics and information thermodynamics admit direct finite-arithmetic proofs over $\N$ and $\Q$: Boltzmann's multinomial method of types, the Crooks--Jarzynski nonequilibrium work relations, and Landauer--Szilard microstate counting.
+
+\subsection{Boltzmann Multinomial Counting and the Finite Method of Types}
+\label{sec:types}
+
+Let $q = (q_1, \dots, q_k) \in \N^k$ have total $Z = \sum_{i=1}^k q_i > 0$. For any type (empirical histogram) $n = (n_1, \dots, n_k) \in \N^k$ of total $|n| := \sum_{i=1}^k n_i = N$, let $W(n) := \binom{N}{n_1, \dots, n_k} = N! / \prod_{i=1}^k n_i!$ be the multinomial microstate count, and denote by $Q^N(n) := W(n) \prod_{i=1}^k (q_i / Z)^{n_i} \in \Q_{\ge 0}$ the exact rational type probability under $N$ independent draws from $q/Z$.
+
+\begin{proposition}[Finite Method-of-Types Upper Bound and Uniform Optimality]
+\label{prop:types}
+For any $k \ge 1$ and $N \ge 1$ with rational reference distribution $q/Z$ ($q \in \N^k$, $Z = \sum_{i=1}^k q_i > 0$):
+\begin{enumerate}[label=(\alph*)]
+  \item Every type $n \in \N^k$ with $|n| = N$ obeys $W(n)\prod_{i=1}^k n_i^{n_i} \le N^N$.
+  \item Let $E$ be any finite set of $k$-outcome types of total $N$ such that every $n \in E$ obeys the cleared divergence threshold $B \cdot N^N \prod_{i=1}^k q_i^{n_i} \le A \cdot Z^N \prod_{i=1}^k n_i^{n_i}$ for positive integers $A, B$ (the cleared form of $e^{-N D_{\KL}(n/N \,\|\, q/Z)} \le A/B$). Then the finite method-of-types upper bound~\cite{Csiszar1981} holds:
+  \begin{equation}
+    B \sum_{n \in E} W(n) \prod_{i=1}^k q_i^{n_i} \;\le\; (N + 1)^k\, A\, Z^N,
+    \qquad\text{equivalently}\qquad Q^N(E) \;\le\; (N + 1)^k \frac{A}{B}.
+    \label{eq:types-upper}
+  \end{equation}
+  \item When $N = k m$ ($m \in \N$), the uniform type $(m, \dots, m)$ strictly maximizes $W(n)$ among all types of total $N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a).} By the multinomial theorem over $\N$, $\sum_{|n|=N} W(n)\prod_{i=1}^k x_i^{n_i} = (\sum_{i=1}^k x_i)^N$ for all $x \in \N^k$. Dropping all other nonnegative terms gives $W(n)\prod_i x_i^{n_i} \le (\sum_i x_i)^N$; specializing to $x_i = n_i$ gives $W(n)\prod_i n_i^{n_i} \le N^N$.
+
+\emph{Part~(b).} Multiplying Part~(a) by $B \prod_i q_i^{n_i}$ and applying the threshold hypothesis on $E$ gives
+\[
+  B\, W(n)\Bigl(\prod_{i=1}^k q_i^{n_i}\Bigr)\Bigl(\prod_{i=1}^k n_i^{n_i}\Bigr)
+  \;\le\; B\, N^N \prod_{i=1}^k q_i^{n_i}
+  \;\le\; A\, Z^N \prod_{i=1}^k n_i^{n_i}.
+\]
+Cancelling $\prod_{i=1}^k n_i^{n_i} > 0$ (as $0^0 = 1$) leaves $B\, W(n)\prod_i q_i^{n_i} \le A\, Z^N$ for each $n \in E$. Since every coordinate obeys $0 \le n_i \le N$, the set $E$ has at most $(N+1)^k$ elements; summing over $n \in E$ yields~\eqref{eq:types-upper}.
+
+\emph{Part~(c).} For any non-uniform type $n$ of total $km$, there exist indices $a, b$ with $n_a \ge m + 1$ and $n_b \le m - 1$. Replacing $(n_a, n_b)$ by $(n_a - 1, n_b + 1)$ strictly decreases $\sum_i |n_i - m|$ and multiplies $W(n)$ by $n_a / (n_b + 1) \ge (m+1)/m > 1$. Finite descent reaches $(m, \dots, m)$ with a strict increase at every step.
+\end{proof}
+
+As indicated in Figure~\ref{fig:thermo-boundary} (Obstruction~(ii)), the asymptotic rate limit $\lim_{N\to\infty}\frac{1}{N}\ln Q^N(E)$ and matching lower bound of Sanov's large-deviation theorem~\cite{Sanov1957} belong to the external $N \to \infty$ analytic model.
+
+\subsection{Finite Crooks \texorpdfstring{$\Rightarrow$}{=>} Jarzynski and \texorpdfstring{$\langle W \rangle \ge \Delta F$}{<W> >= Delta F}}
+\label{sec:crooks-jarzynski}
+
+Consider a finite trajectory space $\{1, \dots, n\}$ equipped with a time-reversal involution $\mathrm{rev} : \{1, \dots, n\} \to \{1, \dots, n\}$ ($\mathrm{rev}^2 = \mathrm{id}$), rational forward and reverse path probabilities $p_F(\gamma), p_R(\gamma) \in \Q_{\ge 0}$ summing to $1$, integer trajectory works satisfying $W_R(\mathrm{rev}(\gamma)) = -W_F(\gamma)$, an integer free-energy change $\Delta F \in \Z$, and a rational positive-temperature Boltzmann base $r = u/v$ with $0 < u < v$ (standing in for $e^{-\beta}$).
+
+\begin{theorem}[Finite Crooks, Jarzynski, and Nonequilibrium Second Law over $\Q$]
+\label{thm:crooks-jarzynski}
+Assume exact pathwise microscopic reversibility on $\{1, \dots, n\}$:
+\begin{equation}
+  p_F(\gamma)\, r^{W_F(\gamma)} = p_R(\mathrm{rev}(\gamma))\, r^{\Delta F} \qquad (\forall \gamma \in \{1, \dots, n\}).
+  \label{eq:micro-rev}
+\end{equation}
+Then the following three relations hold strictly over $\Q$ without logarithms or Jensen's inequality on $\R$:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Finite Crooks fluctuation relation~\cite{Crooks1999}:} for every $w \in \Z$, letting $P_F(w) := \sum_{W_F(\gamma)=w} p_F(\gamma)$ and $P_R(-w) := \sum_{W_R(\gamma')=-w} p_R(\gamma')$, one has $P_F(w)\, r^w = P_R(-w)\, r^{\Delta F}$.
+  \item \emph{Finite Jarzynski equality~\cite{Jarzynski1997}:} $\sum_{\gamma=1}^n p_F(\gamma)\, r^{W_F(\gamma)} = r^{\Delta F}$.
+  \item \emph{Nonequilibrium Second Law:} $\langle W_F \rangle := \sum_{\gamma=1}^n p_F(\gamma)\, W_F(\gamma) \ge \Delta F$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(i)} Since $\mathrm{rev}$ is an involution and $W_R(\mathrm{rev}(\gamma)) = -W_F(\gamma)$, $\mathrm{rev}$ bijects $\{\gamma : W_F(\gamma) = w\}$ onto $\{\gamma' : W_R(\gamma') = -w\}$. Summing~\eqref{eq:micro-rev} over $\{\gamma : W_F(\gamma) = w\}$ yields $P_F(w)\,r^w = P_R(-w)\,r^{\Delta F}$.
+
+\emph{(ii)} Summing~\eqref{eq:micro-rev} over all $\gamma \in \{1, \dots, n\}$ and using bijectivity of $\mathrm{rev}$ gives $\sum_{\gamma=1}^n p_F(\gamma)\, r^{W_F(\gamma)} = r^{\Delta F}\sum_{\gamma'=1}^n p_R(\gamma') = r^{\Delta F}$.
+
+\emph{(iii)} Put $p_F(\gamma) = w_\gamma / D$ with $w_\gamma \in \N$ and $\sum_{\gamma=1}^n w_\gamma = D > 0$, and express $r^{W_F(\gamma)} = y_\gamma / M$ with common denominator $M \in \N_{>0}$ and numerators $y_\gamma \in \N_{>0}$. Set $S := \sum_{\gamma=1}^n w_\gamma y_\gamma \in \N_{>0}$. Form the $D$-element multiset containing $w_\gamma$ copies of $D y_\gamma$ for each $\gamma$; its sum equals $D S$, so Lemma~\ref{lem:int-amgm}(a) gives
+\[
+  D^D \prod_{\gamma=1}^n y_\gamma^{w_\gamma} \;\le\; S^D.
+\]
+Dividing both sides by $M^D > 0$ and applying Part~(ii) gives
+\[
+  D^D r^{\sum_{\gamma=1}^n w_\gamma W_F(\gamma)}
+  \;\le\; \Bigl(\sum_{\gamma=1}^n w_\gamma r^{W_F(\gamma)}\Bigr)^D
+  = (D\, r^{\Delta F})^D
+  = D^D r^{D\,\Delta F}.
+\]
+Cancelling $D^D > 0$ yields $r^{\sum_\gamma w_\gamma W_F(\gamma)} \le r^{D\,\Delta F}$. Because $0 < r < 1$, integer exponentiation $z \mapsto r^z$ is strictly order-reversing on $\Z$, forcing $\sum_\gamma w_\gamma W_F(\gamma) \ge D\,\Delta F$, i.e., $\langle W_F \rangle \ge \Delta F$.
+\end{proof}
+
+\begin{example}[Exact Three-Path Rational Crooks--Jarzynski Witness]
+\label{ex:crooks-3path}
+Take $n = 3$ paths with involution $\mathrm{rev}(1) = 1$, $\mathrm{rev}(2) = 3$, $\mathrm{rev}(3) = 2$, Boltzmann base $r = 1/2$, $\Delta F = 0$, forward works $W_F = (0, 1, -1)$, and probabilities $p_F = (1/2, 1/3, 1/6)$ and $p_R = (1/2, 1/3, 1/6)$ (note $p_R(\mathrm{rev}(2)) = p_R(3) = 1/6 = (1/3)\cdot(1/2)$ and $p_R(\mathrm{rev}(3)) = p_R(2) = 1/3 = (1/6)\cdot 2$). Equation~\eqref{eq:micro-rev} holds on all three paths, the Jarzynski sum evaluates to $\frac{1}{2}\cdot 1 + \frac{1}{3}\cdot\frac{1}{2} + \frac{1}{6}\cdot 2 = 1 = r^0$, and the mean work is $\langle W_F \rangle = \frac{1}{3} - \frac{1}{6} = \frac{1}{6} > 0 = \Delta F$. Inside the proof of~(iii), $D = 6$, $w = (3, 2, 1)$, $M = 2$, $y = (2, 1, 4)$, and $S = 12$, so the cleared integer AM--GM step reads
+\[
+  6^6 \cdot 2^3 \cdot 1^2 \cdot 4^1 = 1{,}492{,}992 \;<\; 2{,}985{,}984 = 12^6,
+\]
+with exact ratio $1/2 = r^{6\langle W_F\rangle} = r^1$.
+\end{example}
+
+Here~\eqref{eq:micro-rev} is taken as an input hypothesis; deriving pathwise reversibility dynamically from a rational discrete-time Markov jump process with local detailed balance remains a concrete open extension on the finite side (Section~\ref{sec:boundary-map}).
+
+\subsection{Landauer Erasure and Szilard's Engine as Counting Under Injectivity}
+\label{sec:landauer}
+
+Let $M$ be a finite memory alphabet of cardinality $m = |M| \ge 1$, and let $B_{\mathrm{in}}, B_{\mathrm{out}}$ be finite bath microstate sets. A deterministic reversible reset sending every pair $(x, b) \in M \times B_{\mathrm{in}}$ to a fixed reset memory state $x_0$ paired with $f(x, b) \in B_{\mathrm{out}}$ induces an injection $f : M \times B_{\mathrm{in}} \hookrightarrow B_{\mathrm{out}}$.
+
+\begin{proposition}[Injective Microstate Counting for Landauer Erasure and Szilard's Cycle]
+\label{prop:landauer-szilard}
+For finite memory alphabets and bath microstate sets under injective reversible maps:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Landauer factor bound:} Any injection $M \times B_{\mathrm{in}} \hookrightarrow B_{\mathrm{out}}$ enforces $m\,|B_{\mathrm{in}}| \le |B_{\mathrm{out}}|$. More generally, an injection $M_{\mathrm{in}} \times B_{\mathrm{in}} \hookrightarrow M_{\mathrm{out}} \times B_{\mathrm{out}}$ enforces $|M_{\mathrm{in}}|\,|B_{\mathrm{in}}| \le |M_{\mathrm{out}}|\,|B_{\mathrm{out}}|$, and an injection from a correlated subset $S \subseteq M \times B_{\mathrm{in}}$ into $B_{\mathrm{out}}$ enforces $|S| \le |B_{\mathrm{out}}|$.
+  \item \emph{Discrete four-step Szilard cycle~\cite{Szilard1929,Bennett1982}:} Let $B_0, B_1, B_2, B_3$ be finite nonempty bath microstate sets linked by: (1)~measurement preserving bath cardinality ($|B_1| = |B_0|$); (2)~controlled expansion via an injection $B_1 \hookrightarrow M \times B_2$ with multiplicative work-accounting hypothesis $w_{\mathrm{ext}}\,|B_2| \le |B_1|$ ($w_{\mathrm{ext}} \in \Q_{>0}$); and (3)~injective reset $M \times B_2 \hookrightarrow B_3$. Then $|B_0| \le |B_3|$ (the bath never shrinks over a closed cycle) and $w_{\mathrm{ext}} \le m$ (the extracted work factor never exceeds the erasure factor $m$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Constructive finite pigeonhole cardinality (proved by induction on duplicate-free lists representing finite sets) ensures that an injection $A \hookrightarrow B$ implies $|A| \le |B|$, and $|A \times B| = |A|\,|B|$. This immediately yields~(a). For~(b), step~(2) forces $|B_1| \le m\,|B_2|$, whence $w_{\mathrm{ext}}\,|B_2| \le |B_1| \le m\,|B_2|$; cancelling $|B_2| > 0$ gives $w_{\mathrm{ext}} \le m$. Step~(3) forces $m\,|B_2| \le |B_3|$, chaining $|B_0| = |B_1| \le m\,|B_2| \le |B_3|$.
+\end{proof}
+
+Erasing $k$ binary bits ($m = 2^k$) multiplies the bath microstate count by at least $2^k$. For $m = 2$ with $|B_0| = |B_1| = 2$, $|B_2| = 1$, $|B_3| = 2$, the explicit bijection $(0, 0) \mapsto 0$, $(1, 0) \mapsto 1$ saturates every inequality in Proposition~\ref{prop:landauer-szilard}(b) with equality. Converting the dimensionless microstate-count factor $m$ into Landauer's caloric heat bound $Q \ge k_{\mathrm{B}} T \ln 2$ in joules~\cite{Landauer1961} requires temperature and the differential identity $Q = T\,\Delta S$---precisely Analytic Obstruction~(iii) in Figure~\ref{fig:thermo-boundary}.
+
+\paragraph{Prior-art attribution.}
+The classical Second Law, Kullback--Leibler divergence~\cite{KL51}, Markov-chain entropy production~\cite{Schnakenberg76,Spohn78}, fluctuation relations~\cite{Jarzynski1997,Crooks1999}, coarse-graining dissipation identities~\cite{KPV07,Esposito12}, and absolute-irreversibility loss factors ($R \le 1$) for unmatched reverse trajectory mass~\cite{MFU14} are classical results of statistical physics. Neither those physical laws nor the $R \le 1$ factor are claimed as new physics here; our contribution in Sections~\ref{sec:laws-013}--\ref{sec:types-fluct} is the strictly choice-free, real-free, logarithm-free algebraic reduction over $(\N, \Z, \Q)$ together with the exact isolation of Obstructions~(i)--(iii).
+
+% ============================================================================
+% SECTION 6: CHOICE-FREE QUANTUM PASSIVITY AND RENYI-2 SOS OVER Q[i]
+% ============================================================================
+\section{Choice-Free Quantum Passivity and Dephasing R\'enyi-2 Sum-of-Squares Bounds over \texorpdfstring{$\Q[i]$}{Q[i]}}
+\label{sec:qthermo}
+
+In finite-dimensional quantum thermodynamics, von Neumann entropy $S_{\mathrm{vN}}(\rho) = -\Tr(\rho \ln \rho)$ encounters two immediate obstructions over the Gaussian rationals $\Q[i]$: eigenvalues of rational Hermitian matrices are algebraic rather than rational in general, and $\ln$ is transcendental. Nevertheless, a substantial algebraic core---unitary energy balance, all-dimension diagonal Pusz--Woronowicz passivity, unital Kraus R\'enyi-$2$ purity monotonicity, Hilbert--Schmidt contractivity, and exact coherence-damping bounds for rational dephasing channels---holds constructively over $M_d(\Q[i])$ for every finite dimension $d \ge 1$ without diagonalization, Birkhoff's theorem, or the Axiom of Choice.
+
+\subsection{All-Dimension \texorpdfstring{$\Q[i]$}{Q[i]} Passivity and Unital Kraus R\'enyi-2 Monotonicity}
+\label{sec:qthermo-core}
+
+Let $M_d(\Q[i])$ denote the $*$-algebra of $d \times d$ matrices over $\Q[i]$ with conjugate transpose $(A^\dagger)_{jk} := \overline{A_{kj}}$, trace $\Tr(A) := \sum_{j=0}^{d-1} A_{jj}$, and Hilbert--Schmidt inner product $\langle A, B \rangle_{\HS} := \Tr(A^\dagger B)$. Note that for every $Z \in M_d(\Q[i])$, $\Tr(Z^\dagger Z) = \sum_{j,k=0}^{d-1} |Z_{jk}|^2 \in \Q_{\ge 0}$ (where $|a + bi|^2 := a^2 + b^2 \in \Q_{\ge 0}$), vanishing if and only if $Z = 0$. Write $U(d, \Q[i]) := \{U \in M_d(\Q[i]) : U^\dagger U = U U^\dagger = I_d\}$.
+
+\begin{theorem}[{Algebraic Quantum Thermodynamics Core over $M_d(\Q[i])$}]
+\label{thm:qthermo-qi}
+For every finite dimension $d \ge 1$, the following four principles hold constructively over $M_d(\Q[i])$ without real numbers, eigenvalues, or Choice:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Unitary First Law and energy balance~\cite{Alicki1979}.} For all $\rho_0, \rho_1, H_0, H_1 \in M_d(\Q[i])$, defining work $W := \Tr(\rho_0(H_1 - H_0))$ and heat $Q := \Tr((\rho_1 - \rho_0)H_1)$ yields $\Tr(\rho_1 H_1) - \Tr(\rho_0 H_0) = W + Q$. For every $U \in U(d, \Q[i])$, $\Tr(U \rho U^\dagger) = \Tr(\rho)$ and $\Tr(H U \rho U^\dagger) = \Tr(U^\dagger H U \rho)$; if $UH = HU$, energy is conserved identically.
+  \item \emph{All-dimension diagonal Pusz--Woronowicz passivity~\cite{PuszWoronowicz1978}.} Let $H = \diag(E_0, \dots, E_{d-1})$ with rational energies $E_0 \le E_1 \le \dots \le E_{d-1}$ and let $\rho = \diag(p_0, \dots, p_{d-1})$ be a passive diagonal state with rational populations $p_0 \ge p_1 \ge \dots \ge p_{d-1} \ge 0$. Then every unitary $U \in U(d, \Q[i])$ induces a rational doubly stochastic matrix $P_{jk} := |U_{jk}|^2 \in \Q_{\ge 0}$ and obeys
+  \begin{equation}
+    \Tr\bigl(H\, U \rho U^\dagger\bigr) - \Tr(H \rho)
+    \;=\; \sum_{j,k=0}^{d-1} E_j P_{jk} p_k - \sum_{j=0}^{d-1} E_j p_j
+    \;=\; \sum_{r=0}^{d-2} (E_{r+1} - E_r)(t_r - s_r)
+    \;\ge\; 0,
+    \label{eq:passivity-qi}
+  \end{equation}
+  where $t_r := \sum_{k=0}^r p_k$ and $s_r := \sum_{j=0}^r \sum_{k=0}^{d-1} P_{jk} p_k$ satisfy $t_r - s_r \ge 0$ for every $r \in \{0, \dots, d-1\}$. Thus no positive work can be extracted by any $U \in U(d, \Q[i])$.
+  \item \emph{Unital Kraus purity monotonicity (R\'enyi-$2$ $H$-theorem)~\cite{Kadison1952,Uhlmann1971,Wehrl1978,PerezGarcia2006}.} Let $\Phi(\rho) := \sum_{a=0}^{m-1} K_a \rho K_a^\dagger$ be any trace-preserving ($\sum_a K_a^\dagger K_a = I_d$) and unital ($\sum_a K_a K_a^\dagger = I_d$) quantum channel with Kraus operators $K_a \in M_d(\Q[i])$. For every Hermitian $\rho \in M_d(\Q[i])$, defining the commutator-like defects $Z_a := K_a \rho - \Phi(\rho) K_a \in M_d(\Q[i])$ gives the exact operator sum-of-squares identity
+  \begin{equation}
+    \Tr(\rho^2) - \Tr\bigl(\Phi(\rho)^2\bigr)
+    \;=\; \sum_{a=0}^{m-1} \Tr\bigl(Z_a^\dagger Z_a\bigr)
+    \;\ge\; 0.
+    \label{eq:unital-purity-sos}
+  \end{equation}
+  In particular, equality holds if and only if $K_a \rho = \Phi(\rho) K_a$ for every $a \in \{0, \dots, m-1\}$.
+  \item \emph{Hilbert--Schmidt contractivity~\cite{PerezGarcia2006} and quadratic Klein inequality~\cite{Klein1931}.} For all Hermitian $\rho, \sigma \in M_d(\Q[i])$,
+  \begin{equation}
+    \Tr(\rho^2) - \Tr(\sigma^2) - 2\Tr\bigl(\sigma(\rho - \sigma)\bigr)
+    \;=\; \Tr\bigl((\rho - \sigma)^2\bigr)
+    \;\ge\; 0,
+    \label{eq:hs-klein}
+  \end{equation}
+  strictly positive whenever $\rho \neq \sigma$, and every trace-preserving unital channel $\Phi$ over $M_d(\Q[i])$ contracts Hilbert--Schmidt distance: $\Tr((\Phi(\rho) - \Phi(\sigma))^2) \le \Tr((\rho - \sigma)^2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} Trace linearity and cyclicity over $\Q[i]$ give $W + Q = \Tr(\rho_0 H_1 - \rho_0 H_0 + \rho_1 H_1 - \rho_0 H_1) = \Tr(\rho_1 H_1) - \Tr(\rho_0 H_0)$, $\Tr(U \rho U^\dagger) = \Tr(U^\dagger U \rho) = \Tr(\rho)$, and $\Tr(H U \rho U^\dagger) = \Tr(U^\dagger H U \rho)$.
+
+\emph{Part~(2).} Set $P_{jk} := |U_{jk}|^2 = U_{jk}\overline{U_{jk}} \in \Q_{\ge 0}$. From $U U^\dagger = U^\dagger U = I_d$, every row sum $\sum_{k=0}^{d-1} P_{jk} = (U U^\dagger)_{jj} = 1$ and every column sum $\sum_{j=0}^{d-1} P_{jk} = (U^\dagger U)_{kk} = 1$, so $P$ is doubly stochastic. Direct expansion gives $(U \rho U^\dagger)_{jj} = \sum_{k=0}^{d-1} U_{jk} p_k \overline{U_{jk}} = \sum_{k=0}^{d-1} P_{jk} p_k =: p'_j$, so $\Tr(H U \rho U^\dagger) = \sum_{j=0}^{d-1} E_j p'_j$.
+
+For each $r \in \{0, \dots, d-1\}$, define the partial column sums $c_{r,k} := \sum_{j=0}^r P_{jk}$. Because $P_{jk} \ge 0$ and $\sum_{j=0}^{d-1} P_{jk} = 1$, every $c_{r,k}$ lies in $[0, 1] \cap \Q$, and summing over $k$ yields
+\[
+  \sum_{k=0}^{d-1} c_{r,k} = \sum_{j=0}^r \sum_{k=0}^{d-1} P_{jk} = r + 1.
+\]
+Splitting the sum at $r$ gives $\sum_{k=0}^r (1 - c_{r,k}) = (r + 1) - \sum_{k=0}^r c_{r,k} = \sum_{k=r+1}^{d-1} c_{r,k}$. Subtracting $p_r$ times this identity from $t_r - s_r = \sum_{k=0}^r (1 - c_{r,k}) p_k - \sum_{k=r+1}^{d-1} c_{r,k} p_k$ produces the manifestly nonnegative sum
+\begin{equation}
+  t_r - s_r
+  \;=\; \sum_{k=0}^r (1 - c_{r,k})(p_k - p_r) + \sum_{k=r+1}^{d-1} c_{r,k}(p_r - p_k)
+  \;\ge\; 0,
+  \label{eq:abel-partial}
+\end{equation}
+because $1 - c_{r,k} \ge 0$, $c_{r,k} \ge 0$, $p_k - p_r \ge 0$ for $k \le r$, and $p_r - p_k \ge 0$ for $k > r$. At $r = d - 1$, $c_{d-1, k} = 1$ for all $k$, so $t_{d-1} = s_{d-1}$. Setting $t_{-1} := s_{-1} := 0$, Abel summation by parts yields
+\begin{align*}
+  \sum_{j=0}^{d-1} E_j (p'_j - p_j)
+  &= \sum_{j=0}^{d-1} E_j \bigl((s_j - t_j) - (s_{j-1} - t_{j-1})\bigr) \\
+  &= \sum_{r=0}^{d-2} (E_{r+1} - E_r)(t_r - s_r) + E_{d-1}(s_{d-1} - t_{d-1})
+   = \sum_{r=0}^{d-2} (E_{r+1} - E_r)(t_r - s_r) \;\ge\; 0,
+\end{align*}
+since $E_{r+1} - E_r \ge 0$ and $t_r - s_r \ge 0$ for all $r$. This proves~\eqref{eq:passivity-qi} directly over $\Q[i]$ without Birkhoff's decomposition into permutations.
+
+\emph{Part~(3).} Since $\rho^\dagger = \rho$, $\Phi(\rho)^\dagger = \sum_a K_a \rho^\dagger K_a^\dagger = \Phi(\rho)$, so $Z_a^\dagger = \rho K_a^\dagger - K_a^\dagger \Phi(\rho)$. Expanding $\sum_{a=0}^{m-1} \Tr(Z_a^\dagger Z_a)$ using trace cyclicity, $\sum_a K_a^\dagger K_a = I_d$, and $\sum_a K_a K_a^\dagger = I_d$ yields
+\begin{align*}
+  \sum_{a=0}^{m-1} \Tr(Z_a^\dagger Z_a)
+  &= \sum_{a=0}^{m-1} \Tr\bigl(\rho K_a^\dagger K_a \rho - \rho K_a^\dagger \Phi(\rho) K_a - K_a^\dagger \Phi(\rho) K_a \rho + K_a^\dagger \Phi(\rho)^2 K_a\bigr) \\
+  &= \Tr\Bigl(\rho\Bigl(\sum_{a=0}^{m-1} K_a^\dagger K_a\Bigr)\rho\Bigr)
+     - 2\Tr\Bigl(\Phi(\rho)\sum_{a=0}^{m-1} K_a \rho K_a^\dagger\Bigr)
+     + \Tr\Bigl(\Phi(\rho)^2 \sum_{a=0}^{m-1} K_a K_a^\dagger\Bigr) \\
+  &= \Tr(\rho^2) - 2\Tr\bigl(\Phi(\rho)^2\bigr) + \Tr\bigl(\Phi(\rho)^2\bigr)
+   = \Tr(\rho^2) - \Tr\bigl(\Phi(\rho)^2\bigr).
+\end{align*}
+Each summand $\Tr(Z_a^\dagger Z_a) = \sum_{j,k} |(Z_a)_{jk}|^2$ lies in $\Q_{\ge 0}$ and vanishes if and only if $Z_a = 0$.
+
+\emph{Part~(4).} Expanding $\Tr((\rho - \sigma)^2) = \Tr(\rho^2) - 2\Tr(\sigma\rho) + \Tr(\sigma^2) = \Tr(\rho^2) - \Tr(\sigma^2) - 2\Tr(\sigma(\rho - \sigma))$ gives~\eqref{eq:hs-klein} identically; since $\rho - \sigma$ is Hermitian, $\Tr((\rho-\sigma)^2) = \sum_{j,k} |(\rho-\sigma)_{jk}|^2 > 0$ whenever $\rho \neq \sigma$. Applying Part~(3) to the Hermitian difference $\rho - \sigma$ and using linearity of $\Phi$ yields $\Tr((\Phi(\rho) - \Phi(\sigma))^2) \le \Tr((\rho - \sigma)^2)$.
+\end{proof}
+
+Notice that Theorem~\ref{thm:qthermo-qi}(2) establishes the \emph{passive $\Rightarrow$ no extractable work} direction constructively in all dimensions; Lenard's converse~\cite{Lenard78} (that no extractable work over all unitaries forces passivity and spectral commutation) is not proved here.
+
+\subsection{Coherence-Damping Sum-of-Squares Decomposition for Dephasing Channels}
+\label{sec:dephasing-sos}
+
+When a unital channel over $M_d(\Q[i])$ acts by random rational diagonal phases or projective dephasing, the operator sum of squares~\eqref{eq:unital-purity-sos} refines entrywise into a closed-form quadratic damping identity separating diagonal populations from off-diagonal coherences.
+
+\begin{proposition}[Coherence-Damping R\'enyi-$2$ Sum-of-Squares Decomposition]
+\label{prop:dephasing-sos}
+Let $\rho \in M_d(\Q[i])$ be Hermitian ($d \ge 2$).
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Rational diagonal-unitary dephasing.} Let $K_a = c_a \diag(\omega_{a,0}, \dots, \omega_{a,d-1}) \in M_d(\Q[i])$ ($a = 0, \dots, m-1$) where $c_a \in \Q$, $\sum_{a=0}^{m-1} c_a^2 = 1$, and every phase satisfies $|\omega_{a,j}|^2 = 1$ (e.g., $\omega_{a,j} \in \{\pm 1, \pm i\}$ or Pythagorean phases $\frac{p \pm q i}{r}$). Then $\Phi(\rho) = \sum_{a=0}^{m-1} K_a \rho K_a^\dagger$ is trace-preserving and unital, preserves all diagonal populations ($\Phi(\rho)_{jj} = \rho_{jj}$), damps each off-diagonal entry by the rational-Gaussian multiplier $\gamma_{jk} := \sum_{a=0}^{m-1} c_a^2 \omega_{a,j}\overline{\omega_{a,k}} \in \Q[i]$, and obeys the exact sum-of-squares identity
+  \begin{equation}
+    \Tr(\rho^2) - \Tr\bigl(\Phi(\rho)^2\bigr)
+    \;=\; \sum_{a=0}^{m-1} \Tr\bigl(Z_a^\dagger Z_a\bigr)
+    \;=\; 2 \sum_{0 \le j < k < d} \bigl(1 - |\gamma_{jk}|^2\bigr)\,|\rho_{jk}|^2 \;\ge\; 0,
+    \label{eq:dephasing-sos}
+  \end{equation}
+  where each damping coefficient is itself an explicit rational sum of squares:
+  \begin{equation}
+    1 - |\gamma_{jk}|^2 \;=\; \sum_{a=0}^{m-1} c_a^2 \bigl|\omega_{a,j}\overline{\omega_{a,k}} - \gamma_{jk}\bigr|^2 \;\in\; \Q_{\ge 0}.
+    \label{eq:gamma-sos}
+  \end{equation}
+  \item \emph{Complete projective dephasing.} For $K_a = |a\rangle\langle a|$ ($a = 0, \dots, d-1$), one obtains $\Phi(\rho) = \diag(\rho_{00}, \dots, \rho_{d-1,d-1})$ and $\Tr(Z_a^\dagger Z_a) = \sum_{k \neq a} |\rho_{ak}|^2$, yielding
+  \begin{equation}
+    \Tr(\rho^2) - \Tr\bigl(\Phi(\rho)^2\bigr) \;=\; 2 \sum_{0 \le j < k < d} |\rho_{jk}|^2 \;\ge\; 0,
+    \label{eq:proj-dephasing-sos}
+  \end{equation}
+  giving an exact upper bound on the purity loss of every partial dephasing channel in~(a).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a).} Since $K_a^\dagger K_a = K_a K_a^\dagger = c_a^2 I_d$ and $\sum_a c_a^2 = 1$, $\Phi$ is trace-preserving and unital. Entrywise, $\Phi(\rho)_{jk} = \sum_a c_a^2 \omega_{a,j}\overline{\omega_{a,k}} \rho_{jk} = \gamma_{jk} \rho_{jk}$, with $\gamma_{jj} = \sum_a c_a^2 |\omega_{a,j}|^2 = 1$. For each $a$ and $(j, k)$, put $u_{a,jk} := \omega_{a,j}\overline{\omega_{a,k}}$ (so $|u_{a,jk}|^2 = 1$). Then
+\[
+  (Z_a)_{jk} = (K_a \rho - \Phi(\rho) K_a)_{jk}
+  = c_a (\omega_{a,j} - \gamma_{jk} \omega_{a,k}) \rho_{jk}
+  = c_a \omega_{a,k} \bigl(u_{a,jk} - \gamma_{jk}\bigr) \rho_{jk}.
+\]
+Taking squared moduli and using $|\omega_{a,k}|^2 = 1$ gives $|(Z_a)_{jk}|^2 = c_a^2 |u_{a,jk} - \gamma_{jk}|^2 |\rho_{jk}|^2$. Summing over $a = 0, \dots, m-1$ expands directly as
+\[
+  \sum_{a=0}^{m-1} c_a^2 |u_{a,jk} - \gamma_{jk}|^2
+  = \sum_{a=0}^{m-1} c_a^2 \bigl(|u_{a,jk}|^2 - u_{a,jk}\overline{\gamma_{jk}} - \overline{u_{a,jk}}\gamma_{jk} + |\gamma_{jk}|^2\bigr)
+  = 1 - |\gamma_{jk}|^2,
+\]
+proving~\eqref{eq:gamma-sos}. Summing over all $(j, k)$ (noting that diagonal terms $j = k$ vanish and Hermitian symmetry pairs $(j, k)$ with $(k, j)$ via $|\gamma_{kj}|^2 = |\gamma_{jk}|^2$ and $|\rho_{kj}|^2 = |\rho_{jk}|^2$) yields~\eqref{eq:dephasing-sos}.
+
+\emph{Part~(b).} For $K_a = |a\rangle\langle a|$, $\sum_a K_a^\dagger K_a = \sum_a K_a K_a^\dagger = I_d$, $\Phi(\rho) = \diag(\rho_{00}, \dots, \rho_{d-1,d-1})$, and $(Z_a)_{rs} = \delta_{ra}(1 - \delta_{as})\rho_{as}$. Hence $\Tr(Z_a^\dagger Z_a) = \sum_{s \neq a} |\rho_{as}|^2$, and summing over $a = 0, \dots, d-1$ yields~\eqref{eq:proj-dephasing-sos}, which dominates~\eqref{eq:dephasing-sos} termwise because $1 - |\gamma_{jk}|^2 \le 1$.
+\end{proof}
+
+\subsection{Exact Qubit (\texorpdfstring{$2\times 2$}{2x2}) and Qutrit (\texorpdfstring{$3\times 3$}{3x3}) Witnesses over \texorpdfstring{$\Q[i]$}{Q[i]}}
+\label{sec:qthermo-examples}
+
+We illustrate Theorems~\ref{thm:qthermo-qi} and Proposition~\ref{prop:dephasing-sos} with completely explicit rational witnesses in dimensions $d = 2$ and $d = 3$ (summarized in Table~\ref{tab:quantum-witnesses}).
+
+\begin{example}[Qubit ($2\times 2$) Passivity and Pythagorean Unital Purity Decay]
+\label{ex:qthermo-qubit}
+\emph{(a) Passivity under a $(3,4,5)$ unitary.} Take $H = \diag(0, 1)$, passive state $\rho = \diag(3/4, 1/4)$, and $U = \frac{1}{5}\begin{psmallmatrix} 3 & 4i \\ 4i & 3 \end{psmallmatrix} \in U(2, \Q[i])$. The induced doubly stochastic matrix is $P = \frac{1}{25}\begin{psmallmatrix} 9 & 16 \\ 16 & 9 \end{psmallmatrix}$. Initial energy is $\Tr(H\rho) = \frac{1}{4}$, final energy is $\frac{16}{25}\cdot\frac{3}{4} + \frac{9}{25}\cdot\frac{1}{4} = \frac{57}{100}$, and the work cost is $\Delta E = \frac{57}{100} - \frac{1}{4} = \frac{8}{25} > 0$, matching Abel's formula~\eqref{eq:passivity-qi} via $(E_1 - E_0)(t_0 - s_0) = 1 \cdot (\frac{3}{4} - \frac{43}{100}) = \frac{8}{25}$.
+
+\emph{(b) Unital Kraus purity SOS.} From the Pythagorean quadruple $(12, 3, 4, 13)$ ($12^2 + 3^2 + 4^2 = 169$), define the Pauli channel $K_0 = \frac{12}{13} I_2$, $K_1 = \frac{3}{13} X$, $K_2 = \frac{4}{13} Y$ over $M_2(\Q[i])$. On $\rho = |0\rangle\langle 0|$, $\Phi(\rho) = \diag(\frac{144}{169}, \frac{25}{169})$, lowering purity from $1$ to $\frac{21{,}361}{28{,}561}$ by $\frac{7{,}200}{28{,}561}$. Computing $Z_a = K_a \rho - \Phi(\rho) K_a$ gives
+\[
+  \Tr(Z_0^\dagger Z_0) = \frac{180{,}000}{169^3}, \qquad
+  \Tr(Z_1^\dagger Z_1) = \frac{373{,}248}{169^3}, \qquad
+  \Tr(Z_2^\dagger Z_2) = \frac{663{,}552}{169^3},
+\]
+whose exact sum is $\frac{1{,}216{,}800}{4{,}826{,}809} = \frac{7{,}200}{28{,}561}$.
+\end{example}
+
+\begin{example}[Qutrit ($3\times 3$) Passivity and Dephasing R\'enyi-$2$ Sum-of-Squares Bounds]
+\label{ex:qthermo-qutrit}
+\emph{(a) Qutrit passivity under a composed $(3,4,5)$ unitary.} Let $H = \diag(0, 1, 3)$ and $\rho = \diag(1/2, 1/3, 1/6)$ ($\Tr(H\rho) = 5/6$). Multiplying two embedded $(3,4,5)$ Givens unitaries in $U(3, \Q[i])$ gives
+\[
+  U = \frac{1}{5}\begin{pmatrix} 5 & 0 & 0 \\ 0 & 3 & 4 \\ 0 & -4 & 3 \end{pmatrix}
+      \frac{1}{5}\begin{pmatrix} 3 & 4i & 0 \\ 4i & 3 & 0 \\ 0 & 0 & 5 \end{pmatrix}
+    = \frac{1}{25}\begin{pmatrix} 15 & 20i & 0 \\ 12i & 9 & 20 \\ -16i & -12 & 15 \end{pmatrix} \in U(3, \Q[i]),
+\]
+with entrywise doubly stochastic matrix
+\[
+  P = \frac{1}{625}\begin{pmatrix} 225 & 400 & 0 \\ 144 & 81 & 400 \\ 256 & 144 & 225 \end{pmatrix}.
+\]
+The transformed populations are $p' = (\frac{59}{150}, \frac{497}{1875}, \frac{427}{1250})$, giving final energy $\Tr(H U\rho U^\dagger) = \frac{4837}{3750}$ and exact work cost $\Delta E = \frac{856}{1875} > 0$. In Abel's identity~\eqref{eq:passivity-qi}, $t_0 - s_0 = \frac{1}{2} - \frac{59}{150} = \frac{8}{75} > 0$ and $t_1 - s_1 = \frac{5}{6} - (\frac{59}{150} + \frac{497}{1875}) = \frac{328}{1875} > 0$, verifying
+\[
+  (E_1 - E_0)(t_0 - s_0) + (E_2 - E_1)(t_1 - s_1)
+  = 1 \cdot \frac{8}{75} + 2 \cdot \frac{328}{1875}
+  = \frac{200 + 656}{1875}
+  = \frac{856}{1875}.
+\]
+
+\emph{(b) $3\times 3$ partial and projective dephasing R\'enyi-$2$ SOS.} Consider the non-diagonal Hermitian qutrit density matrix
+\[
+  \rho = \frac{1}{12}\begin{pmatrix} 6 & 1 + i & 1 \\ 1 - i & 4 & -i \\ 1 & i & 2 \end{pmatrix} \in M_3(\Q[i]),
+\]
+which satisfies $\Tr(\rho) = 1$, strictly positive rational leading principal minors $m_1 = \frac{1}{2}$, $m_2 = \frac{11}{72}$, and $m_3 = \det(\rho) = \frac{1}{48}$ (certifying $\rho \succ 0$ without computing eigenvalues), and purity $\Tr(\rho^2) = \frac{4}{9}$. Define the three-Kraus rational partial dephasing channel over $M_3(\Q[i])$ via $c = (2/3, 2/3, 1/3)$ ($4 + 4 + 1 = 9$):
+\[
+  K_0 = \frac{2}{3} I_3, \qquad
+  K_1 = \frac{2}{3}\diag(1, -1, 1), \qquad
+  K_2 = \frac{1}{3}\diag(1, i, -i).
+\]
+Direct computation yields the coherence-damping multipliers $\gamma_{01} = -\frac{i}{9}$, $\gamma_{02} = \frac{8 + i}{9}$, and $\gamma_{12} = -\frac{1}{9}$, with rational damping coefficients
+\[
+  1 - |\gamma_{01}|^2 = \frac{80}{81}, \qquad
+  1 - |\gamma_{02}|^2 = \frac{16}{81}, \qquad
+  1 - |\gamma_{12}|^2 = \frac{80}{81}.
+\]
+The output state
+\[
+  \Phi(\rho) = \frac{1}{108}\begin{pmatrix} 54 & 1 - i & 8 + i \\ 1 + i & 36 & i \\ 8 - i & -i & 18 \end{pmatrix}
+\]
+has purity $\Tr(\Phi(\rho)^2) = \frac{292}{729}$, giving an exact R\'enyi-$2$ purity drop of $\frac{4}{9} - \frac{292}{729} = \frac{32}{729}$. Both sides of Proposition~\ref{prop:dephasing-sos}(a) match identically:
+\begin{align*}
+  \sum_{a=0}^2 \Tr(Z_a^\dagger Z_a)
+  &= \frac{133}{6561} + \frac{115}{6561} + \frac{40}{6561} = \frac{288}{6561} = \frac{32}{729}, \\
+  2\sum_{0 \le j < k < 3} (1 - |\gamma_{jk}|^2)|\rho_{jk}|^2
+  &= 2\cdot\frac{80}{81}\cdot\frac{1}{72} + 2\cdot\frac{16}{81}\cdot\frac{1}{144} + 2\cdot\frac{80}{81}\cdot\frac{1}{144}
+   = \frac{20 + 2 + 10}{729} = \frac{32}{729}.
+\end{align*}
+Under complete projective dephasing $K_a = |a\rangle\langle a|$ ($a = 0, 1, 2$), Proposition~\ref{prop:dephasing-sos}(b) yields $\Phi_{\mathrm{full}}(\rho) = \diag(1/2, 1/3, 1/6)$ of purity $\frac{7}{18}$, with total coherence loss $\frac{4}{9} - \frac{7}{18} = \frac{1}{18} = \frac{1}{48} + \frac{1}{48} + \frac{1}{72} > \frac{32}{729}$.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational witnesses for $\Q[i]$ quantum passivity and unital R\'enyi-$2$ sum-of-squares monotonicity in dimensions $d = 2$ and $d = 3$ (Examples~\ref{ex:qthermo-qubit} and~\ref{ex:qthermo-qutrit}).}
+\label{tab:quantum-witnesses}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabular}{@{}L{3.30cm}L{4.20cm}L{4.85cm}L{3.60cm}@{}}
+\toprule
+\textbf{Witness / Channel} & \textbf{Initial State \& Parameters} & \textbf{Exact Algebraic Decomposition} & \textbf{Certified Gap} \\
+\midrule
+$2\times 2$ passivity (Ex.~\ref{ex:qthermo-qubit}a) & $H=\diag(0,1)$, $\rho=\diag(\frac{3}{4},\frac{1}{4})$, $(3,4,5)$ $U \in U(2,\Q[i])$ & Abel term $(E_1-E_0)(t_0-s_0) = 1 \cdot \frac{8}{25}$ & $\Delta E = \frac{8}{25} > 0$ \\
+\addlinespace[2pt]
+$2\times 2$ Pauli channel (Ex.~\ref{ex:qthermo-qubit}b) & $\rho=|0\rangle\langle 0|$, $(12,3,4,13)$ Kraus $(I_2, X, Y)$ & $\sum_{a=0}^2 \Tr(Z_a^\dagger Z_a) = \frac{180{,}000 + 373{,}248 + 663{,}552}{169^3}$ & $\Delta\Tr(\rho^2) = \frac{7{,}200}{28{,}561}$ \\
+\addlinespace[2pt]
+$3\times 3$ passivity (Ex.~\ref{ex:qthermo-qutrit}a) & $H=\diag(0,1,3)$, $\rho=\diag(\frac{1}{2},\frac{1}{3},\frac{1}{6})$, Givens $U \in U(3,\Q[i])$ & Abel terms $1\cdot\frac{8}{75} + 2\cdot\frac{328}{1875}$ & $\Delta E = \frac{856}{1875} > 0$ \\
+\addlinespace[2pt]
+$3\times 3$ partial dephasing (Ex.~\ref{ex:qthermo-qutrit}b) & Non-diagonal $\rho \succ 0$ ($\Tr(\rho^2)=\frac{4}{9}$), $c=(\frac{2}{3},\frac{2}{3},\frac{1}{3})$ phases & $\sum_a \Tr(Z_a^\dagger Z_a) = \frac{133+115+40}{6561}$; pairwise $\frac{20+2+10}{729}$ & $\Delta\Tr(\rho^2) = \frac{32}{729}$ \\
+\addlinespace[2pt]
+$3\times 3$ projective dephasing (Ex.~\ref{ex:qthermo-qutrit}b) & Same $\rho \succ 0$, projectors $K_a = |a\rangle\langle a|$ ($a=0,1,2$) & $\sum_{a=0}^2 \Tr(Z_a^\dagger Z_a) = \frac{1}{48} + \frac{1}{48} + \frac{1}{72}$ & $\Delta\Tr(\rho^2) = \frac{1}{18}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Necessity of Unitality and the Quantum Continuum Boundary]
+\label{rem:qthermo-scope}
+Unitality is essential in Theorem~\ref{thm:qthermo-qi}(3). Consider the trace-preserving rational qubit amplitude-damping channel $K_0 = \diag(1, 3/5)$, $K_1 = \begin{psmallmatrix} 0 & 4/5 \\ 0 & 0 \end{psmallmatrix} \in M_2(\Q)$: one has $K_0^\dagger K_0 + K_1^\dagger K_1 = I_2$, yet $K_0 K_0^\dagger + K_1 K_1^\dagger = \diag(41/25, 9/25) \neq I_2$. Acting on the maximally mixed state $\rho = \frac{1}{2} I_2$ (purity $1/2$) produces $\Phi(\rho) = \diag(41/50, 9/50)$ of strictly higher purity $\frac{881}{1250} > \frac{1}{2}$.
+
+Beyond unital R\'enyi-$2$ monotonicity and diagonal passivity, Analytic Obstruction~(iv) in Figure~\ref{fig:thermo-boundary} remains intact: all-state von Neumann entropy $-\Tr(\rho\ln\rho)$, strong subadditivity~\cite{LiebRuskai1973}, general all-state Umegaki relative entropy $\Tr(\rho(\ln\rho - \ln\sigma))$~\cite{Umegaki62}, non-integer Petz--R\'enyi divergences~\cite{Petz86,Petz88}, generic Gibbs states $e^{-\beta H}/Z$, and continuous-time Lindblad semigroups~\cite{Lindblad75,Lindblad76} belong to the external real- and complex-analytic model. Companion work pushes the diagonalization-free rational boundary further on two specific fronts: commuting non-diagonal passivity via the Kronecker bimodule matrix $-(\rho\otimes I_d - I_d\otimes\rho^\top)(H\otimes I_d - I_d\otimes H^\top) \succeq 0$~\cite{VostrakQuantumNonlocality2026}, and fixed-state rational Umegaki data-processing and Petz recovery enclosures to $10^{-30}$ via an intrinsic superoperator integral~\cite{VostrakPaper06}.
+\end{remark}
+
+% ============================================================================
+% SECTION 7: COMPLETE BOUNDARY MAP AND CONCLUDING REMARKS
+% ============================================================================
+\section{Complete Thermodynamic Boundary Map and Open Problems}
+\label{sec:boundary-map}
+
+To avoid overstating the reach of finite algebra, Table~\ref{tab:bridges} first sets aside three elementary integer identities that capture only a combinatorial skeleton of continuum thermodynamic results and are explicitly delimited as analogies. Table~\ref{tab:thermo-boundary} then collects the complete algebraic-versus-continuum boundary across every classical and quantum thermodynamic law analyzed in Sections~\ref{sec:laws-013}--\ref{sec:qthermo}.
+
+\begin{table}[htbp]
+\centering
+\caption{Three finite combinatorial identities explicitly delimited as analogies rather than continuum theorems.}
+\label{tab:bridges}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\begin{tabular}{@{}L{3.00cm}L{3.55cm}L{3.30cm}L{6.10cm}@{}}
+\toprule
+\textbf{Finite Skeleton} & \textbf{Exact Identity Proved} & \textbf{Physical Analogy} & \textbf{Where $\R$ or $N\to\infty$ Enters} \\
+\midrule
+Exponential bit capacity & $2^{a+b} = 2^a 2^b$ and $n < 2^n$ over $\N$ & Bekenstein / holographic bit counting & Bekenstein's bound~\cite{Bekenstein1981} is heuristic; the area law~\cite{Bekenstein1973} belongs to continuum GR and QFT. \\
+\addlinespace[2pt]
+1D Ising ring transfer trace & $2(T^n)_{11} = (a+b)^n + (a-b)^n$ over $\Z$ & Closed 1D Ising partition function & Phase transitions require $N\to\infty$; Lee--Yang zeros~\cite{LeeYang1952,YangLee1952} pinch the real axis only in that limit. \\
+\addlinespace[2pt]
+3-cycle detailed balance & Equal rate products around a 3-cycle & Kolmogorov's criterion~\cite{Kolmogorov1936} / Onsager~\cite{Onsager1931a,Onsager1931b} & Onsager reciprocity for linear-response coefficients requires near-equilibrium expansions; cycle symmetry alone restates detailed balance. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Complete algebraic-boundary map of classical and finite-dimensional quantum thermodynamics across Sections~\ref{sec:laws-013}--\ref{sec:qthermo}. Every positive core in the second column is proved constructively over $\N, \Z, \Q$, or $\Q[i]$; the third and fourth columns locate the exact step at which the external continuum $\R$, $N \to \infty$, or transcendental matrix calculus first becomes unavoidable.}
+\label{tab:thermo-boundary}
+\renewcommand{\arraystretch}{1.02}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}L{2.65cm}L{5.75cm}L{4.05cm}L{3.75cm}@{}}
+\toprule
+\textbf{Law or Statement} & \textbf{Finite $\N/\Z/\Q/\Q[i]$ Core Established} & \textbf{First Step Still Needing $\R$ or Analytic Limit} & \textbf{Mathematical Reason} \\
+\midrule
+Zeroth law (\S\ref{sec:zeroth}) & Rational temperature equality is an equivalence relation via cancellation & Irrational temperature ratios; derivation from abstract contact & $\Q$ is order-dense, not Dedekind-complete \\
+\addlinespace[1pt]
+First law (\S\ref{sec:first}) & $\oint dU = 0$, $\oint \delta Q = \oint \delta W$, path-dependent heat over $\Z$ (Prop.~\ref{prop:cycle-telescoping}) & None in the finite graph setting & Finite discrete cochain algebra \\
+\addlinespace[1pt]
+Third law (\S\ref{sec:third}) & Two-level system with positive baths: positive step floor, no finite protocol reaches $r = 0$; $\prod g_i = 1 \iff \forall i,\, g_i = 1$ (Prop.~\ref{prop:third-law}) & Quantitative cooling-rate bounds vs.\ time and bath resources~\cite{Masanes2017} & Resource bounds need bath-size scaling; continuous spectra need $\R$ \\
+\addlinespace[1pt]
+Gibbs, MaxEnt, Helmholtz, Jaynes (\S\ref{sec:second-core}) & Cleared integer inequalities via Muirhead AM--GM (Lemma~\ref{lem:int-amgm}, Thm.~\ref{thm:second-core}(1)--(2)); multivariate $\Psi_N$ extension~\cite{VostrakPFRZ2026} & Boltzmann weights $e^{-\beta E}$ at generic $\beta$; irrational probabilities & Extending from $\Q$ to $\R$ requires analytic completion of $x \ln x$ \\
+\addlinespace[1pt]
+Log-sum, DPI, Markov $H$-theorem (\S\ref{sec:second-core}) & Finite chains, integer kernels, rational stationary law, Robin Hood strictness (Thm.~\ref{thm:second-core}(3)--(4)) & Spectral-gap convergence rates; collisional Boltzmann $H$-theorem & Transition eigenvalues are generally irrational; Boltzmann equation is a PDE \\
+\addlinespace[1pt]
+Kelvin--Planck, Clausius, Carnot, $\sum Q_k/T_k \le 0$ (\S\ref{sec:carnot-4way}) & Four-way equivalence over $\Q$ for Carnot-closed classes; two independence models; $15:14$ and $5:6$ witnesses (Thm.~\ref{thm:four-way}) & None for the logical equivalence & Pure ordered-field algebra over $\Q$ \\
+\addlinespace[1pt]
+Finite-grid Lieb--Yngvason (\S\ref{sec:ly-finite}) & Cancellation, reference comparison, witness-independent $S(X)$, additivity, homogeneity, affine uniqueness (Prop.~\ref{prop:ly-cancel}, Thm.~\ref{thm:ly-lever}) & Existence of $S(X)$ for arbitrary states & Supremum over $\lambda$ may be irrational (Dedekind completeness) \\
+\addlinespace[1pt]
+Multiplicative $\Omega$-variant (\S\ref{sec:ly-omega}) & Given $\Omega$: composite comparisons, integer powers $\Omega^k$, $2^p \neq 3^q$ by parity, $\Omega$-Carnot (Prop.~\ref{prop:ly-omega}) & Representation theorem; fractional scaling $\Omega^t$; $c\,\Omega^a$ uniqueness; stability & $(\Q_{>0}, \cdot)$ is not divisible ($\sqrt{2} \notin \Q$); stability uses completeness \\
+\addlinespace[1pt]
+Boltzmann counting & Multinomial identities; finite method-of-types upper bound $Q^N(E) \le (N+1)^k A/B$; uniform maximum (Prop.~\ref{prop:types}) & Rate function $\lim \frac{1}{N}\ln$; matching lower bound and Sanov theorem~\cite{Sanov1957} & Requires asymptotic limit $N \to \infty$ \\
+\addlinespace[1pt]
+Crooks $\Rightarrow$ Jarzynski (\S\ref{sec:crooks-jarzynski}) & Finite Crooks, Jarzynski, and $\langle W\rangle \ge \Delta F$ via cleared weighted AM--GM under pathwise reversibility (Thm.~\ref{thm:crooks-jarzynski}) & Continuous-time path measures; dynamical derivation from jump processes & Path integrals and Radon--Nikodym derivatives \\
+\addlinespace[1pt]
+Landauer and Szilard (\S\ref{sec:landauer}) & Microstate counting under injectivity ($m|B_{\mathrm{in}}| \le |B_{\mathrm{out}}|$) and 4-step Szilard cycle ($w_{\mathrm{ext}} \le m$; Prop.~\ref{prop:landauer-szilard}) & Caloric bound $Q \ge k_{\mathrm{B}} T \ln 2$ in joules~\cite{Landauer1961} & Needs $T$ and $Q = T\,\Delta S$ (differentiable $S$ or limiting density of states) \\
+\addlinespace[1pt]
+Thermodynamic limit & Finite-volume partition polynomials and exact transfer traces (Table~\ref{tab:bridges}) & Free-energy density, weak infinite-volume limits, sharp $\beta_c$, critical exponents & Infinite-volume limits and non-analytic singularities require $N \to \infty$ and $\R$ \\
+\addlinespace[1pt]
+Quantum passivity \& R\'enyi-$2$ SOS (\S\ref{sec:qthermo}) & All-$d$ $\Q[i]$ unitary balance, Abel-sum diagonal passivity, unital Kraus purity SOS, HS Klein, coherence-damping SOS (Thm.~\ref{thm:qthermo-qi}, Prop.~\ref{prop:dephasing-sos}) & Von Neumann $-\Tr(\rho\ln\rho)$, generic Gibbs $e^{-\beta H}/Z$, continuous Lindblad semigroups, Lenard converse & Eigenvalues of rational Hermitian matrices are algebraic, and $\ln, \exp$ are transcendental \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems at the Finite--Continuum Boundary}
+\label{sec:open-problems}
+
+Three concrete mathematical problems sit directly on the boundary mapped in Table~\ref{tab:thermo-boundary}:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Dynamical derivation of finite Crooks from rational Markov jump chains.} Theorem~\ref{thm:crooks-jarzynski} takes pathwise microscopic reversibility~\eqref{eq:micro-rev} as a hypothesis. Formulate and prove an exact finite-horizon discrete-time Markov jump protocol over $\Q$ with time-dependent integer energies and rational local detailed balance that derives~\eqref{eq:micro-rev} and the associated coarse-graining dissipation inequality~\cite{KPV07,Esposito12} purely over $\N$ and $\Q$.
+  \item \emph{Constructive Cauchy moduli for Lieb--Yngvason completeness.} In Section~\ref{sec:ly-finite}, lever witnesses furnish exact rational entropies whenever they exist, leaving irrational states to Dedekind completeness. Determine minimal quantitative stability hypotheses on the adiabatic preorder $\preceq$ that yield an explicit rational-bracket Cauchy modulus $|S_{\mathrm{hi}}^{(n)}(X) - S_{\mathrm{lo}}^{(n)}(X)| \le 2^{-n}$ for every state $X$ without invoking the Axiom of Choice or Dependent Choice.
+  \item \emph{Lenard's converse and all-state rational quantum data processing over $\Q[i]$.} While Theorem~\ref{thm:qthermo-qi}(2) proves diagonal passivity $\Rightarrow$ no extractable work in all dimensions $d \ge 1$ and~\cite{VostrakPaper06} certifies fixed-state Umegaki DPI gaps to $10^{-30}$, two general questions remain open over $M_d(\Q[i])$: can Lenard's converse~\cite{Lenard78} (that no unitary work extraction over $U(d, \Q[i])$ forces commutation and passive spectral ordering) be proved constructively using only rational unitaries, and can rational Pad\'e or Gauss--Legendre operator quadratures yield a choice-free \emph{all-state} proof of finite-dimensional Petz--R\'enyi~\cite{Petz86,Petz88} or Umegaki~\cite{Umegaki62} data processing?
+\end{enumerate}
+
+\paragraph{Formalization and code availability.}
+All proofs in this paper are mathematically self-contained and require no computational assistance to verify. For independent reproducibility, the finite-state classical thermodynamics theorems of Sections~\ref{sec:laws-013}--\ref{sec:types-fluct} and the $M_d(\Q[i])$ quantum passivity and unital Kraus sum-of-squares theorems of Section~\ref{sec:qthermo} have also been formally machine-checked in Lean~4 without external analysis libraries or the Axiom of Choice; the formalization and companion verification scripts are publicly available under an Apache-2.0 licence in the \texttt{exact-mathematics-and-physics} repository.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\clearpage
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{0.92}\selectfont
+
+\bibitem{Alicki1979} R.~Alicki, \emph{The quantum open system as a model of the heat engine}, J.\ Phys.\ A: Math.\ Gen.\ \textbf{12} (1979), no.~5, L103--L107.
+\bibitem{Bekenstein1973} J.~D. Bekenstein, \emph{Black holes and entropy}, Phys.\ Rev.\ D \textbf{7} (1973), 2333--2346.
+\bibitem{Bekenstein1981} J.~D. Bekenstein, \emph{Universal upper bound on the entropy-to-energy ratio for bounded systems}, Phys.\ Rev.\ D \textbf{23} (1981), no.~2, 287--298.
+\bibitem{Bennett1982} C.~H. Bennett, \emph{The thermodynamics of computation---a review}, Int.\ J.\ Theor.\ Phys.\ \textbf{21} (1982), no.~12, 905--940.
+\bibitem{Birkhoff46} G.~Birkhoff, \emph{Three observations on linear algebra}, Univ.\ Nac.\ Tucum\'an Rev.\ Ser.\ A \textbf{5} (1946), 147--151.
+\bibitem{Cover2006} T.~M. Cover and J.~A. Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley-Interscience, Hoboken, NJ, 2006.
+\bibitem{Crooks1999} G.~E. Crooks, \emph{Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences}, Phys.\ Rev.\ E \textbf{60} (1999), 2721--2726.
+\bibitem{Csiszar1981} I.~Csisz\'ar and J.~K\"orner, \emph{Information Theory: Coding Theorems for Discrete Memoryless Systems}, Academic Press, New York, 1981.
+\bibitem{Esposito12} M.~Esposito, \emph{Stochastic thermodynamics under coarse graining}, Phys.\ Rev.\ E \textbf{85} (2012), 041125.
+\bibitem{HLP34} G.~H. Hardy, J.~E. Littlewood, and G.~P\'olya, \emph{Inequalities}, Cambridge University Press, 1934.
+\bibitem{Jarzynski1997} C.~Jarzynski, \emph{Nonequilibrium equality for free energy differences}, Phys.\ Rev.\ Lett.\ \textbf{78} (1997), 2690--2693.
+\bibitem{Jaynes1957} E.~T. Jaynes, \emph{Information theory and statistical mechanics}, Phys.\ Rev.\ \textbf{106} (1957), no.~4, 620--630.
+\bibitem{Kadison1952} R.~V. Kadison, \emph{A generalized Schwarz inequality and algebraic invariants for operator algebras}, Ann.\ of Math.\ (2) \textbf{56} (1952), no.~3, 494--503.
+\bibitem{KPV07} R.~Kawai, J.~M.~R. Parrondo, and C.~Van den Broeck, \emph{Dissipation: The phase-space perspective}, Phys.\ Rev.\ Lett.\ \textbf{98} (2007), 080602.
+\bibitem{Klein1931} O.~Klein, \emph{Zur quantenmechanischen Begr\"undung des zweiten Hauptsatzes der W\"armelehre}, Z.\ Phys.\ \textbf{72} (1931), 767--775.
+\bibitem{Kolmogorov1936} A.~Kolmogoroff, \emph{Zur Theorie der Markoffschen Ketten}, Math.\ Ann.\ \textbf{112} (1936), 155--160.
+\bibitem{KL51} S.~Kullback and R.~A. Leibler, \emph{On information and sufficiency}, Ann.\ Math.\ Statist.\ \textbf{22} (1951), no.~1, 79--86.
+\bibitem{Landauer1961} R.~Landauer, \emph{Irreversibility and heat generation in the computing process}, IBM J.\ Res.\ Dev.\ \textbf{5} (1961), no.~3, 183--191.
+\bibitem{LeeYang1952} T.~D. Lee and C.~N. Yang, \emph{Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model}, Phys.\ Rev.\ \textbf{87} (1952), 410--419.
+\bibitem{Lenard78} A.~Lenard, \emph{Thermodynamical proof of the Gibbs formula for elementary quantum systems}, J.\ Stat.\ Phys.\ \textbf{19} (1978), 575--586.
+\bibitem{LiebRuskai1973} E.~H. Lieb and M.~B. Ruskai, \emph{Proof of the strong subadditivity of quantum-mechanical entropy}, J.\ Math.\ Phys.\ \textbf{14} (1973), no.~12, 1938--1941.
+\bibitem{Lieb1999} E.~H. Lieb and J.~Yngvason, \emph{The physics and mathematics of the second law of thermodynamics}, Phys.\ Rep.\ \textbf{310} (1999), 1--96; Erratum, \textbf{314} (1999), 669.
+\bibitem{Lindblad75} G.~Lindblad, \emph{Completely positive maps and entropy inequalities}, Comm.\ Math.\ Phys.\ \textbf{40} (1975), 147--151.
+\bibitem{Lindblad76} G.~Lindblad, \emph{On the generators of quantum dynamical semigroups}, Comm.\ Math.\ Phys.\ \textbf{48} (1976), 119--130.
+\bibitem{MarshallOlkin1979} A.~W. Marshall and I.~Olkin, \emph{Inequalities: Theory of Majorization and Its Applications}, Mathematics in Science and Engineering, vol.~143, Academic Press, New York, 1979.
+\bibitem{Masanes2017} Ll.~Masanes and J.~Oppenheim, \emph{A general derivation and quantification of the third law of thermodynamics}, Nat.\ Commun.\ \textbf{8} (2017), 14538.
+\bibitem{Muirhead03} R.~F. Muirhead, \emph{Some methods applicable to identities and inequalities of symmetric algebraic functions of $n$ letters}, Proc.\ Edinburgh Math.\ Soc.\ \textbf{21} (1903), 144--157.
+\bibitem{MFU14} Y.~Murashita, K.~Funo, and M.~Ueda, \emph{Nonequilibrium equalities in absolutely irreversible processes}, Phys.\ Rev.\ E \textbf{90} (2014), 042110.
+\bibitem{Onsager1931a} L.~Onsager, \emph{Reciprocal relations in irreversible processes. I}, Phys.\ Rev.\ \textbf{37} (1931), 405--426.
+\bibitem{Onsager1931b} L.~Onsager, \emph{Reciprocal relations in irreversible processes. II}, Phys.\ Rev.\ \textbf{38} (1931), 2265--2279.
+\bibitem{PerezGarcia2006} D.~P\'erez-Garc\'{\i}a, M.~M. Wolf, D.~Petz, and M.~B. Ruskai, \emph{Contractivity of positive and trace-preserving maps under $L_p$ norms}, J.\ Math.\ Phys.\ \textbf{47} (2006), no.~8, 083506.
+\bibitem{Petz86} D.~Petz, \emph{Quasi-entropies for finite quantum systems}, Rep.\ Math.\ Phys.\ \textbf{23} (1986), 57--65.
+\bibitem{Petz88} D.~Petz, \emph{Sufficiency of channels over von Neumann algebras}, Quart.\ J.\ Math.\ Oxford Ser.\ (2) \textbf{39} (1988), 97--108.
+\bibitem{PuszWoronowicz1978} W.~Pusz and S.~L. Woronowicz, \emph{Passive states and KMS states for general quantum systems}, Comm.\ Math.\ Phys.\ \textbf{58} (1978), 273--290.
+\bibitem{Sanov1957} I.~N. Sanov, \emph{On the probability of large deviations of random variables}, Mat.\ Sb.\ \textbf{42}(84) (1957), no.~1, 11--44.
+\bibitem{Schnakenberg76} J.~Schnakenberg, \emph{Network theory of microscopic and macroscopic behavior of master equation systems}, Rev.\ Mod.\ Phys.\ \textbf{48} (1976), 571--585.
+\bibitem{Spohn78} H.~Spohn, \emph{Entropy production for quantum dynamical semigroups}, J.\ Math.\ Phys.\ \textbf{19} (1978), 1227--1230.
+\bibitem{Szilard1929} L.~Szilard, \emph{\"Uber die Entropieverminderung in einem thermodynamischen System bei Eingriffen intelligenter Wesen}, Z.\ Phys.\ \textbf{53} (1929), 840--856.
+\bibitem{Uhlmann1971} A.~Uhlmann, \emph{S\"atze \"uber Dichtematrizen}, Wiss.\ Z.\ Karl-Marx-Univ.\ Leipzig Math.-Natur.\ Reihe \textbf{20} (1971), 633--637.
+\bibitem{Umegaki62} H.~Umegaki, \emph{Conditional expectation in an operator algebra. IV (Entropy and information)}, K\=odai Math.\ Sem.\ Rep.\ \textbf{14} (1962), 59--85.
+\bibitem{VostrakQuantumNonlocality2026} D.~Vost\v{r}\'ak, \emph{Quantum Nonlocality, Galois Obstructions, and Non-Shannon Secret Sharing}, Independent Mathematical Research Study, 2026.
+\bibitem{VostrakPaper06} D.~Vost\v{r}\'ak, \emph{Exact Rational Certification Across Eight Problems in Mathematical Physics and Physical Chemistry}, Independent Research Paper, December~2026.
+\bibitem{VostrakPFRZ2026} D.~Vost\v{r}\'ak, \emph{Choice-Free Quasipolynomial Freiman--Ruzsa Structure over the Integers: Rational Type-Likelihood Descent, Fourier-Free Linear-Rank Lifting, and Discrete Convex Geometry}, Independent Research Paper, December~2026, doi:\nolinkurl{10.5281/zenodo.25204723}.
+\bibitem{Wehrl1978} A.~Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ \textbf{50} (1978), 221--260.
+\bibitem{YangLee1952} C.~N. Yang and T.~D. Lee, \emph{Statistical theory of equations of state and phase transitions. I. Theory of condensation}, Phys.\ Rev.\ \textbf{87} (1952), 404--409.
+
+\end{thebibliography}
+
+\end{document}

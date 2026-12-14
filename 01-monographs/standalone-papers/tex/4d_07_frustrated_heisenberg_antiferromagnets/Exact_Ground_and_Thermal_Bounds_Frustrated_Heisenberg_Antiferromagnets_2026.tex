@@ -1,0 +1,1855 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostrak. All rights reserved.
+
+\documentclass[11pt,a4paper]{article}
+
+\ifdefined\XeTeXversion\else\usepackage[utf8]{inputenc}\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage[a4paper,left=1.65cm,right=1.65cm,top=1.55cm,bottom=1.58cm,headheight=14pt,headsep=7pt]{geometry}
+\usepackage{placeins}
+\usepackage[pdfencoding=unicode]{hyperref}
+
+\linespread{0.945}
+\emergencystretch=1.8em
+\allowdisplaybreaks[2]
+\raggedbottom
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.72}
+\setlength{\floatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\textfloatsep}{7.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{6pt plus 1.5pt minus 1.5pt}
+\setlist{itemsep=1.0pt,topsep=2.0pt,parsep=0pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5.0pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5.0pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3.2pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3.2pt plus 1pt minus 1pt}%
+}
+
+% Restrained monochrome / navy / slate academic palette (zero pastel boxes)
+\definecolor{NavyInk}{RGB}{20,42,76}
+\definecolor{NavyMid}{RGB}{48,78,120}
+\definecolor{NavyWash}{RGB}{228,235,245}
+\definecolor{SlateInk}{RGB}{70,84,102}
+\definecolor{SlateLight}{RGB}{120,134,150}
+\definecolor{SlateWash}{RGB}{238,241,245}
+\definecolor{RuleGray}{RGB}{152,164,178}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=NavyInk,
+  citecolor=NavyInk,
+  urlcolor=NavyInk,
+  pdftitle={Exact Rational Ground-State and Finite-Temperature Bounds for Frustrated Heisenberg Antiferromagnets},
+  pdfauthor={David Vostřák}
+}
+
+% Clean AMS / PRB / JSP running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateInk} D.~Vost\v{r}\'ak}
+\fancyhead[R]{\footnotesize\color{SlateInk} Exact Bounds for Frustrated Heisenberg Antiferromagnets}
+\fancyfoot[C]{\footnotesize\color{SlateInk}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{RuleGray}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{SlateInk}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Standard AMS theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% Table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Standard mathematical macros
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\SDD}{\mathrm{SDD}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\mel}[3]{\langle#1|#2|#3\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\abs}[1]{|#1|}
+
+% Section heading typography
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{NavyInk}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyInk}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.10ex plus 0.25ex minus 0.10ex}{0.50ex plus 0.12ex}
+\titlespacing*{\subsection}{0pt}{0.85ex plus 0.20ex minus 0.10ex}{0.32ex plus 0.08ex}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ============================================================================
+% TITLE BLOCK
+% ============================================================================
+\begin{center}
+  {\Large\bfseries\color{NavyInk} Exact Rational Ground-State and Finite-Temperature Bounds\\[4pt]
+  for Frustrated Heisenberg Antiferromagnets}\\[10pt]
+  {\large David Vost\v{r}\'ak}\\[3pt]
+  {\small\color{SlateInk} Independent Researcher, Czech Republic \quad $\cdot$ \quad December 2026}
+\end{center}
+\vspace{4pt}
+
+\begin{abstract}
+\noindent
+Determining rigorous two-sided enclosures on the thermodynamic-limit ground-state energy density $e_0^\infty$ and Helmholtz free energy $f_\infty(\beta)$ of frustrated two- and three-dimensional spin-$1/2$ Heisenberg antiferromagnets remains a benchmark open problem in quantum magnetism, tracing back to Anderson's cluster decomposition (1951) and Lieb--Mattis spin-ordering theory (1962) and highlighted by modern tensor-network and variational studies of the $2\mathrm{D}$ kagome (Yan--Huse--White 2011; Raikos--Capponi--Alet 2026) and $3\mathrm{D}$ pyrochlore (Iqbal et al.\ 2019) lattices. Because geometric frustration induces a quantum Monte Carlo sign problem while floating-point semidefinite relaxations suffer feasibility drift and near-degenerate dual spectra, we construct an exact-integer and exact-rational verification framework over $(\ZZ, \QQ)$ that separates untrusted numerical search from exact algebraic proof checking. Combining multi-cluster locally translation-invariant reduced-density-matrix (LTI-RDM) duality, exact $\{-1,0,+1\}$ non-crossing Ballot $SU(2)$ bases, two-stage Weyl-deflated sparse Lehmann--Temple--Kato bounds, exact periodic tilings, and $2$-layer causal orthogonal circuits over $\QQ$, we obtain unconditional thermodynamic-limit enclosures across infinite $2\mathrm{D}$ kagome ($e_0^\infty > -11432543/25000000 = -0.45730172$, upper bound $-0.415878$), $2\mathrm{D}$ square ($[-0.694596, -0.658999]$), the seven-point frustrated $J_1$--$J_2$ square curve (including $J_2/J_1 = 1/2$: $[-0.531210, -0.475097]$, and the collinear-stripe regime $J_2 = J_1$), $2\mathrm{D}$ triangular ($[-0.592102, -0.490570]$), $3\mathrm{D}$ simple cubic ($[-0.978666, -0.897488]$, overcoming a proved Lieb--Mattis bipartite ceiling via an unbalanced $(4,7)$ $11$-site cluster), and $3\mathrm{D}$ pyrochlore (unconditional $4$-, $7$-, and $10$-site sequence reaching $[-0.561842, -0.460722]$, alongside an explicitly scoped conditional $18$-site pair-spin Casimir crown bound $-10923/20000 = -0.546150$). At finite inverse temperature $\beta > 0$, exact periodic disjoint partitions on $2\mathrm{D}$ kagome ($K_9$, $K=6$ tilings) and $3\mathrm{D}$ pyrochlore ($P_7 \sqcup I_1$, $K=8$ tilings) paired with zero-logarithm unitarily-entangled Gibbs--Bogoliubov bounds controlled by a trace-norm reduced-density-matrix perturbation lemma yield exact-rational enclosures for free energy, internal energy, and entropy across $\beta \in \{1/2, 1, 2, 4, 8\}$.
+\end{abstract}
+
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{2pt}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION, NORMALIZATIONS, AND MAIN THEOREMS
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+The spin-$1/2$ antiferromagnetic Heisenberg model
+\begin{equation}\label{eq:heis_intro}
+  H_\Lambda \;=\; J_1 \sum_{\langle i,j\rangle} \mathbf{S}_i \cdot \mathbf{S}_j \;+\; J_2 \sum_{\langle\!\langle i,j\rangle\!\rangle} \mathbf{S}_i \cdot \mathbf{S}_j,
+  \qquad \mathbf{S}_i = \tfrac{1}{2}\boldsymbol{\sigma}_i, \qquad J_1 = 1,
+\end{equation}
+on frustrated two- and three-dimensional lattices poses a longstanding quantitative challenge in condensed-matter and mathematical physics. On bipartite lattices such as the $2\mathrm{D}$ square and $3\mathrm{D}$ simple-cubic lattices ($J_2 = 0$), Marshall's sign rule renders quantum Monte Carlo (QMC) sign-problem-free, yielding high-precision estimates $e_0^\infty(\mathrm{Square}) \approx -0.669437(5)$~\cite{Sandvik1997} and $e_0^\infty(\ZZ^3) \approx -0.902325(11)$~\cite{Sandvik1998}, while Lieb and Mattis's theorem~\cite{LiebMattis1962} fixes finite-cluster spin ordering. Once odd cycles enter---on the $2\mathrm{D}$ triangular lattice~\cite{WhiteChernyshev2007,Huang2024}, the frustrated $2\mathrm{D}$ $J_1$--$J_2$ square lattice~\cite{Gong2014,WangSandvik2018,NomuraImada2021}, the corner-sharing $2\mathrm{D}$ kagome lattice~\cite{YanHuseWhite2011,Depenbrock2012,Lauchli2019,RaikosCapponiAlet2026}, and the $3\mathrm{D}$ pyrochlore lattice ($Fd\bar{3}m$)~\cite{CanalsLacroix1998,Iqbal2019,Schafer2020,Hagymasi2021,Astrakhantsev2021}---stochastic worldline sampling encounters the negative sign problem, and variational ansatzes (DMRG, iPEPS, neural-network variational Monte Carlo) supply upper bounds or cylinder extrapolations without certifying their own gap to the true thermodynamic-limit ground-state energy density $e_0^\infty = \lim_{L\to\infty} E_0(H_{\Lambda_L})/|\Lambda_L|$ or Helmholtz free energy $f_\infty(\beta) = \lim_{L\to\infty} (-\beta |\Lambda_L|)^{-1} \log \tr(e^{-\beta H_{\Lambda_L}})$.
+
+Rigorous thermodynamic-limit lower bounds originate with Anderson's 1951 cluster decomposition~\cite{Anderson1951} (producing $-1/2$ on kagome, $-3/4$ on square and triangular, $-1$ on $3\mathrm{D}$ simple cubic, and $-3/4$ on $3\mathrm{D}$ pyrochlore) and were lifted to finite temperature via Klein's inequality~\cite{Klein1931} by Wittmann and Stolze~\cite{WittmannStolze1993}. Modern semidefinite relaxations of locally translation-invariant reduced density matrices (LTI-RDM)~\cite{BarthelHubener2012,BaumgratzPlenio2012,Kull2024,Wang2024} and finite-temperature KMS hierarchies~\cite{FawziFawziScalet2024} substantially improve Anderson's bounds, and Raikos, Capponi, and Alet~\cite{RaikosCapponiAlet2026} recently derived a $29$-site Anderson cluster lower bound $-0.47519361$ on the $2\mathrm{D}$ kagome antiferromagnet. However, turning numerical semidefinite relaxations and variational calculations into exact mathematical proofs across $12$- to $18$-site frustrated clusters encounters four concrete obstacles:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Floating-point dual drift and near-degenerate dual spectra:} Interior-point and spectral-bundle solvers operate in IEEE-754 double precision and terminate with small negative dual eigenvalues. Near the dual optimum of $13$- and $14$-site frustrated LTI-RDM problems, $5$--$15$ low-lying eigenvalues cluster within $10^{-4}$ of $\lambda_{\min}$, causing rank-$1$ Temple--Kato bounds~\cite{Temple1928,Kato1949} to collapse and forcing dense Cholesky verification into large integer scaling factors.
+  \item \emph{Irrational symmetry reductions and Bareiss pivot growth:} Standard Clebsch--Gordan bases and complex point-group characters introduce radicals, while fraction-free integer Bareiss $LDL^\top$ elimination~\cite{Bareiss1968} exhibits $\cO(n \log_2 \norm{Q}_\infty)$ bit-width growth that becomes prohibitive beyond matrix dimension $n \approx 100$.
+  \item \emph{Geometric obstructions on finite clusters:} Tree-like kagome clusters suffer an exact dimer-singlet obstruction stalling single-cluster relaxations at $-1/2$; $C_4$-symmetric square clusters lose sharpness at the collinear-stripe point $J_2/J_1 = 1$; and balanced bipartite $3\mathrm{D}$ cubic clusters up to $12$ sites are capped by a Lieb--Mattis ceiling at or below Anderson's $-1$.
+  \item \emph{Matrix logarithms and bond-uniform frustrated tilings at finite temperature:} Evaluating Gibbs--Bogoliubov upper bounds for entangled thermal states generally requires $\tr(\rho\log\rho)$ for non-diagonal density operators, while finite-$T$ cluster-convexity lower bounds on corner-sharing frustrated lattices require exact pairwise-disjoint periodic tilings whose space-group averages weight every bond uniformly.
+\end{enumerate}
+
+This paper addresses all four obstacles within an exact-integer and exact-rational framework over $(\ZZ, \QQ)$. Floating-point semidefinite solvers and variational optimizers serve exclusively to propose rational witnesses---integer dual shift vectors, shifted integer Cholesky factors, non-crossing Ballot subspace matrices, periodic tiling amplitudes, and exact orthogonal gates $U \in O(d,\QQ)$---which are verified independently strictly over $\ZZ$ and $\QQ$ with outward decimal rounding (lower bounds floored toward $-\infty$, upper bounds and widths ceiled toward $+\infty$).
+
+\subsection{Methodological Scope and Normalization Conventions}
+
+To keep the logical status of every inequality unambiguous, we separate four methodological categories throughout this paper:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Choice-free finite algebraic core over $(\ZZ,\QQ)$:} Every algebraic positivity proof, integer congruence, Schur--Weyl permutation shift cancellation, Ballot $\{-1,0,+1\}$ highest-weight identity, periodic torus partition covering, and rational interval inequality is proved constructively over discrete ordered domains $(\ZZ,\QQ)$ without the Axiom of Choice, real completeness, or metric continuity. Standard continuum structures---the infinite-volume thermodynamic limit $L \to \infty$, complex Hilbert spaces $(\CC^2)^{\otimes N}$, and real-analytic matrix exponentials---enter strictly as the external mathematical-physics models onto which these finite algebraic bounds map.
+  \item \emph{Unconditional exact-rational bounds:} Every $1\mathrm{D}$, $2\mathrm{D}$, and $3\mathrm{D}$ ground-state lower bound in Sections~\ref{sec:spins_2d} and~\ref{sec:spins_3d} (except the $18$-site pyrochlore crown below), every periodic-tiling and causal local-unitary upper bound, and every finite-temperature enclosure in Section~\ref{sec:thermo} is certified strictly in arbitrary-precision integer and rational arithmetic with zero floating-point operations.
+  \item \emph{Explicitly scoped conditional bound:} The $3\mathrm{D}$ pyrochlore $18$-site crown lower bound $-10923/20000 = -0.546150$ (Theorem~\ref{thm:pyro_crown18}) is verified strictly over $\ZZ$ across all $72$ pair-spin symmetry blocks, but its generator-commutation and reduced-versus-full Hamiltonian consistency checks currently inspect $2{,}166$ orbit representatives and $29{,}241$ sampled basis states out of $2^{18} = 262{,}144$ (witness-verified and not yet independently reproduced, with independent floating-point re-optimizations reaching $-0.5469$ to $-0.5498$). It is reported explicitly as conditional alongside the fully exhaustive unconditional $10$-site pyrochlore trimer bound $-280921/500000$ ($-0.561842$).
+  \item \emph{Exploratory floating-point calibrations:} Three double-precision Lanczos spectral-bundle calibrations ($L=14$ $1\mathrm{D}$ XXX in Table~\ref{tab:1d_xxx_ladder} and $N = 16, 18$ $2\mathrm{D}$ clusters in Remark~\ref{rem:n16_n18}) are marked explicitly as non-rigorous numerical references and excluded from all theorems.
+\end{enumerate}
+
+Table~\ref{tab:norm_dict} fixes the Hamiltonian normalizations, bond counts, and numerical literature benchmarks across all lattices studied. Every nearest-neighbor sum $\sum_{\langle i,j\rangle}$ and next-nearest-neighbor sum $\sum_{\langle\!\langle i,j\rangle\!\rangle}$ counts each undirected bond once, with $\mathbf{S}_i = \frac{1}{2}\boldsymbol{\sigma}_i$ and $J_1 = 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Spin-$1/2$ antiferromagnetic Heisenberg lattices ($J_1 = 1$, $\mathbf{S}_i = \frac{1}{2}\boldsymbol{\sigma}_i$, $k_B = 1$), bonds per site, Anderson cluster baselines, and numerical literature benchmarks.}
+\label{tab:norm_dict}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}L{3.25cm}C{1.55cm}C{1.85cm}L{3.95cm}L{5.60cm}@{}}
+\toprule
+Lattice & Bonds/site & Anderson LB & Space Group & Literature Reference ($e_0^\infty$) \\
+\midrule
+$1\mathrm{D}$ XXX chain & $1$ & $-3/4$ & $\ZZ \rtimes \ZZ_2$ & Exact Bethe $\frac{1}{4}-\ln 2 \approx -0.443147$~\cite{Hulthen1938} \\
+$2\mathrm{D}$ Kagome & $2$ & $-1/2$ & $(2\ZZ)^2 \rtimes D_6$ & DMRG $-0.4386(5)$~\cite{YanHuseWhite2011,Depenbrock2012,Lauchli2019}; LB $-0.475194$~\cite{RaikosCapponiAlet2026} \\
+$2\mathrm{D}$ Square ($J_2{=}0$) & $2$ & $-3/4$ & $\ZZ^2 \rtimes D_4$ & QMC $-0.669437(5)$~\cite{Sandvik1997}; LB $\approx -0.70$~\cite{Kull2024} \\
+$2\mathrm{D}$ $J_1$--$J_2$ ($J_2{=}\tfrac{1}{2}$) & $2{+}2$ & $-3/4$ & $\ZZ^2 \rtimes D_4$ & DMRG $-0.4968$~\cite{Gong2014,WangSandvik2018,NomuraImada2021} \\
+$2\mathrm{D}$ Triangular & $3$ & $-3/4$ & $\ZZ^2 \rtimes D_6$ & DMRG $-0.5503(8)$~\cite{WhiteChernyshev2007,Huang2024} \\
+$3\mathrm{D}$ Simple cubic & $3$ & $-1$ & $\ZZ^3 \rtimes O_h$ & QMC $-0.902325(11)$~\cite{Sandvik1998} \\
+$3\mathrm{D}$ Pyrochlore & $3$ & $-3/4$ & $Fd\bar{3}m$ (No.~227) & DMRG/VMC/NLCE $\approx -0.490(6)$~\cite{Iqbal2019,Schafer2020,Hagymasi2021,Astrakhantsev2021} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Principal Theorems}
+
+Three main theorems summarize our exact-rational results across two-dimensional ground states, three-dimensional ground states, and finite-temperature frustrated thermodynamics. Detailed proofs, cluster tables, and exact reduced fractions appear in Sections~\ref{sec:foundations}--\ref{sec:ledger}.
+
+\begin{theorem}[Infinite $2\mathrm{D}$ Frustrated and Unfrustrated Spin-$1/2$ Antiferromagnets]
+\label{thm:main_2d}
+For the spin-$1/2$ Heisenberg antiferromagnet~\eqref{eq:heis_intro} ($J_1 = 1$) in the thermodynamic limit $L \to \infty$ (Section~\ref{sec:spins_2d}):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{$2\mathrm{D}$ Kagome:} Any connected kagome subcluster whose triangle-incidence graph is a tree without a fully interior triangle obeys $e_{\mathrm{LTI}}(C) \le -1/2$ (Proposition~\ref{prop:kagome_obstruction}). Coupling the $12$-site hexagram, $11$-site double hexagon, and $9$-site pinwheel breaks this obstruction ($e_0^\infty \ge -0.460816034901$); two-stage Weyl-deflated sparse Lehmann--Temple--Kato verification on the $13$-site kagome ball and $14$-site kagome star sharpens the unconditional lower bound to $e_0^\infty > -45785767/10^8 = -0.45785767$ and $e_0^\infty > -11432543/25000000 = -0.45730172$ (outward $6$-decimal $-0.457302$), paired with the $21$-site periodic tiling upper bound $e_0^\infty \le -0.415878320846$ (outward $-0.415878$).
+  \item \emph{$2\mathrm{D}$ Square ($J_2 = 0$):} Deflated Temple--Kato verification on the coupled $12{+}13$-site square dual paired with a $2$-layer $O(16,\QQ)$ checkerboard circuit proves $-34729753/50000000 = -0.69459506 < e_0^\infty(\mathrm{Square}) \le -0.65899971$ (outward $6$-decimal $[-0.694596, -0.658999]$, width $0.035596$).
+  \item \emph{Seven-point frustrated $J_1$--$J_2$ square curve:} Across $J_2/J_1 \in \{0, 1/4, 9/20, 1/2, 11/20, 3/5, 1\}$, exact $12$-site cross lower bounds paired with periodic tilings and $2$-layer checkerboard circuits establish two-sided brackets at every point (Table~\ref{tab:j1j2_curve}), giving $e_0^\infty(\mathrm{Sq}, \tfrac{1}{2}) \in [-0.531210, -0.475097]$ ($4\times 5$ singlet tiling upper bound $-121309613/257372736 \le -0.471338$) and diagnosing the width jump $\Delta e = 0.217305$ in the collinear-stripe frustration regime $J_2/J_1 = 1$.
+  \item \emph{$2\mathrm{D}$ Triangular:} The $13$-site $D_6$-symmetric triangular cluster paired with a $15$-site coplanar $120^\circ$ periodic tiling proves $-0.592101125871 \le e_0^\infty(\mathrm{Triangular}) \le -0.490570913946$ (exact reduced fractions in~\eqref{eq:tri_exact}, outward $6$-decimal $[-0.592102, -0.490570]$, closing $79.07\%$ of the gap from $-3/4$ to DMRG $-0.5503(8)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Infinite $3\mathrm{D}$ Simple-Cubic and Pyrochlore Spin-$1/2$ Antiferromagnets]
+\label{thm:main_3d}
+For the spin-$1/2$ Heisenberg antiferromagnet ($J_1 = 1$, $J_2 = 0$, $L \to \infty$) in three spatial dimensions (Section~\ref{sec:spins_3d}):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{$3\mathrm{D}$ Simple-Cubic ($\ZZ^3$):} Every balanced bipartite cluster $(n_A, n_B) = (m,m)$ obeys the Lieb--Mattis LTI-RDM ceiling $e_{\mathrm{LTI}}(C) \le -\frac{3}{4} - \frac{3}{2m}$ (Proposition~\ref{prop:lm_ceiling}), stalling all balanced $12$-site clusters at Anderson's $-1$. Breaking this ceiling with the unbalanced $(4,7)$ $11$-site centered cubic cluster and a $2$-layer $2^3$ Givens $SO(256,\QQ)$ circuit proves $-489332947367/500000000000 = -0.978665894734 \le e_0(\ZZ^3) \le -0.89748828$ (outward $6$-decimal $[-0.978666, -0.897488]$, within $0.00484$ of QMC on the upper side).
+  \item \emph{$3\mathrm{D}$ Pyrochlore ($Fd\bar{3}m$):} Single-tetrahedron and disjoint up-tetrahedron singlet bounds prove $-3/4 \le e_0^{\mathrm{pyro}} \le -3/8 < -1/4 = e_0^{\mathrm{cl}}$ (Theorem~\ref{thm:pyro_analytic}). The unconditional $4$-, $7$-, and $10$-site sequence ($-3/4$, $-9/16 = -0.5625$, and $-280921/500000 = -0.561842$) paired with the $2$-layer Up/Down-tetrahedron $O(16,\QQ)$ circuit proves the unconditional enclosure $-280921/500000 \le e_0^{\mathrm{pyro}} \le -0.46072238$ (outward $[-0.561842, -0.460722]$). Conditional on representative-level reduction checks over $2{,}166$ orbit representatives and $29{,}241$ of $2^{18} = 262{,}144$ states (Theorem~\ref{thm:pyro_crown18}), exact pair-spin Casimir reduction on the $18$-site pyrochlore crown ($64$ sectors in $13$ $D_6$-orbits, $72$ blocks, $12$ $Fd\bar{3}m$ $2$- and $4$-body shifts) sharpens the conditional lower bound to $-10923/20000 = -0.546150$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact-Rational Finite-Temperature Thermodynamics of Frustrated Antiferromagnets]
+\label{thm:main_thermo}
+For every inverse temperature $\beta > 0$ in the thermodynamic limit ($J_1 = 1$, Section~\ref{sec:thermo}):
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Exact periodic disjoint cluster partitions yield unconditional Helmholtz free-energy lower bounds via Klein's inequality, together with temperature-scaled concavity enclosures for internal energy $u_\infty(\beta)$ and entropy $s_\infty(\beta)$ (Theorem~\ref{thm:cluster_convexity}). On $\ZZ^3$, the $7$-site Lee-sphere star tiling $C_7$ (Proposition~\ref{prop:lee_sphere}) overtakes the $2^3$ cube at $\beta = 2, 4$, lifting $f^{\mathrm{LB}}(4)$ from $-1.2052$ to $-1.064100$.
+  \item Conjugating thermal product states by vertex-disjoint exact-rational orthogonal gates $U_{\mathrm{ent}} \in O(d,\QQ)$ preserves von Neumann entropy identically and establishes zero-matrix-logarithm Gibbs--Bogoliubov upper bounds controlled by a trace-norm reduced-density-matrix perturbation bound ($\delta_G \le 1/2$, Theorem~\ref{thm:entangled_gb} and Proposition~\ref{lem:trace_rdm}).
+  \item On $2\mathrm{D}$ kagome, the exact $K=6$ Super-Triangle partition $K_9$ (orbit multiplicity $(1,2,1)$, $\alpha_c + 2\alpha_s + \alpha_r = 6$, $T\to 0$ limit $-0.473334$, Theorem~\ref{thm:kagome_k9}) and on $3\mathrm{D}$ pyrochlore, the exact $K=8$ bitetrahedron-vacancy partition $P_7 \sqcup I_1$ (orbit multiplicity $(2,2)$, $\alpha_{\mathrm{spoke}} + \alpha_{\mathrm{rim}} = 4$, $T\to 0$ limit $-9/16$, Theorem~\ref{thm:pyrochlore_p7}) establish unconditional exact-rational enclosures for $(f_\infty, u_\infty, s_\infty)$ across $\beta \in \{1/2, 1, 2, 4, 8\}$ (Table~\ref{tab:frustrated_us}).
+\end{enumerate}
+\end{theorem}
+
+% ============================================================================
+% SECTION 2: EXACT ALGEBRAIC FOUNDATIONS
+% ============================================================================
+\section{Exact Algebraic Framework: Positivity, LTI-RDM Duality, and Deflated Temple--Kato}
+\label{sec:foundations}
+
+Every exact-rational bound in Sections~\ref{sec:spins_2d}--\ref{sec:thermo} reduces to a compact set of finite algebraic identities over ordered commutative domains $(\ZZ, \QQ)$. We present these primitives in self-contained form: weighted sum-of-squares positivity over ordered rings, exact integer matrix positivity criteria, multi-cluster LTI-RDM duality in Schur--Weyl and non-crossing Ballot bases, two-stage Weyl-deflated sparse Lehmann--Temple--Kato eigenvalue bounds, and outward rational rounding.
+
+\subsection{Ordered Rings, Positive-State \texorpdfstring{$*$}{*}-Algebras, and Exact Integer Positivity}
+
+Fix a non-degenerate linearly ordered commutative domain $(R, +, \cdot, 0, 1, \le)$ (in applications $R = \ZZ$ or $R = \QQ$) and a unital associative $*$-algebra $\cA$ over $R$. A linear functional $\omega : \cA \to R$ is a \emph{positive state} if $\omega(1) = 1$, $\omega(a^*) = \omega(a)$, and $\omega(a^* a) \ge 0$ for every $a \in \cA$.
+
+\begin{lemma}[Weighted Sum-of-Squares Lower Bound]
+\label{lem:star_sos}
+Let $\omega : \cA \to R$ be a positive state, let $H \in \cA$, and let $D \in R_{>0}$, $\lambda \in R$. Suppose there exist elements $B_1, \dots, B_r \in \cA$, nonnegative weights $w_1, \dots, w_r \in R_{\ge 0}$, and a coboundary $C \in \cA$ with $\omega(C) = 0$ such that
+\begin{equation}\label{eq:star_sos_id}
+  D(H - \lambda \cdot 1) \;=\; \sum_{k=1}^r w_k\, B_k^* B_k \;+\; C.
+\end{equation}
+Then $D\,\omega(H) \ge D\,\lambda$, and hence $\omega(H) \ge \lambda$ in the fraction field of $R$.
+\end{lemma}
+
+\begin{proof}
+Applying $\omega$ to~\eqref{eq:star_sos_id} gives $D(\omega(H) - \lambda) = \sum_{k=1}^r w_k\, \omega(B_k^* B_k) + \omega(C) \ge 0$ by linearity, $\omega(1) = 1$, $\omega(C) = 0$, $w_k \ge 0$, and $\omega(B_k^* B_k) \ge 0$. Since $D > 0$, $\omega(H) \ge \lambda$.
+\end{proof}
+
+Certifying $Q \succ 0$ for a symmetric integer matrix $Q \in \ZZ^{n\times n}$ without floating-point rounding relies on four complementary exact integer criteria matching the block dimensions encountered from $n = 4$ to $n = 1{,}716$.
+
+For compact blocks ($n \le 70$, including $r\times r$ Lehmann--Temple--Kato matrices, $4\times 4$ iMPS fixed points, and $16\times 16$ tetrahedral Hamiltonians), \emph{fraction-free Bareiss $LDL^\top$ elimination}~\cite{Bareiss1968} computes the leading principal minors $p_k = M^{(k)}_{kk}$ through the exact integer recurrence
+\begin{equation}\label{eq:bareiss_rec}
+  M^{(k)}_{ij} \;=\; \frac{M^{(k-1)}_{kk} M^{(k-1)}_{ij} - M^{(k-1)}_{ik} M^{(k-1)}_{kj}}{M^{(k-2)}_{k-1,k-1}} \qquad (M^{(-1)}_{0,0} := 1),
+\end{equation}
+with exact zero remainder at every division; by Sylvester's criterion, $Q \succ 0$ if and only if $p_k > 0$ for all $k = 1, \dots, n$.
+
+\begin{algorithm}[Fraction-Free Bareiss $LDL^\top$ Positivity Check over $\ZZ$]
+\label{alg:bareiss}
+{\small Given symmetric $A \in \ZZ^{n\times n}$, set $B \gets A$ and $p_0 \gets 1$. For $k = 1, \dots, n$: verify symmetry on row/column $k$, check $p_k := B_{kk} > 0$ (otherwise \emph{Reject}), and for all $k < i \le j \le n$ compute $d_{ij} \gets p_k B_{ij} - B_{ik} B_{kj}$, verify exact divisibility $d_{ij} \equiv 0 \pmod{p_{k-1}}$, and set $B_{ij} = B_{ji} \gets d_{ij}/p_{k-1}$. Return \emph{Accept} (which holds if and only if $A \succ 0$).}
+\end{algorithm}
+
+Because Bareiss pivot bit-widths grow as $\cO(n \log_2 \norm{Q}_\infty)$, larger blocks use Rump's congruence principle~\cite{Rump2010,JanssonChaykinKeil2007} paired with Gershgorin strict diagonal dominance ($\SDD$)~\cite{Gershgorin1931} and Brauer's ovals of Cassini~\cite{Brauer1947}, capping integer bit-widths independently of $n$.
+
+\begin{theorem}[Pivoted Rump Congruence with SDD and Brauer Ovals of Cassini]
+\label{thm:rump_brauer}
+Let $Q \in \ZZ^{n\times n}$ be symmetric, let $P$ be a permutation matrix, let $R \in \ZZ^{n\times n}$ be lower-triangular with constant positive diagonal $R_{ii} = s \in \ZZ_{>0}$ for all $i = 1, \dots, n$, and set $M := R(P Q P^\top) R^\top \in \ZZ^{n\times n}$ with off-diagonal row sums $r_i := \sum_{j \neq i} \abs{M_{ij}}$. If $M$ satisfies either:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Strict Diagonal Dominance ($\SDD$~\cite{Gershgorin1931}):} $M_{ii} > r_i$ for every $i = 1, \dots, n$; or
+  \item \emph{Brauer Ovals of Cassini~\cite{Brauer1947}:} $M_{ii} > 0$ for all $i$, and $M_{ii} M_{jj} > r_i r_j$ for all $1 \le i < j \le n$,
+\end{enumerate}
+then $x^\top Q x > 0$ for every nonzero vector $x$ over any linearly ordered commutative domain (in particular, $Q \succ 0$ over $\QQ$ and $\RR$).
+\end{theorem}
+
+\begin{proof}
+Since $R$ is lower-triangular with constant diagonal $s > 0$, backward substitution solves $R^\top y = s^n(Px)$ without division inside the ordered domain, giving $y \neq 0$ whenever $x \neq 0$ and $y^\top M y = s^{2n} x^\top Q x$. It therefore suffices to show $y^\top M y > 0$ for all $y \neq 0$.
+
+In Case~(1), the exact sum-of-squares identity
+\begin{equation}\label{eq:sdd_double_sum}
+  y^\top M y \;=\; \sum_{i=1}^n (M_{ii} - r_i)\, y_i^2 \;+\; \sum_{1 \le i < j \le n} \abs{M_{ij}}\,\bigl(y_i + \sgn(M_{ij})\, y_j\bigr)^2
+\end{equation}
+is strictly positive for every $y \neq 0$ because $M_{ii} - r_i > 0$ for every $i$.
+
+In Case~(2), at most one index $p$ can obey $M_{pp} \le r_p$: if two distinct indices $p, q$ obeyed $M_{pp} \le r_p$ and $M_{qq} \le r_q$, multiplying would yield $M_{pp} M_{qq} \le r_p r_q$, contradicting~(2). If no such index exists, Case~(1) applies directly. Otherwise, fix the unique index $p$ with $M_{pp} \le r_p$, set $K := 1 + \sum_{k=1}^n r_k > 0$, and define the positive integer diagonal matrix $D = \diag(d_1, \dots, d_n)$ by
+\[
+  d_p \;:=\; K r_p + 1, \qquad d_j \;:=\; K M_{pp} \quad (j \neq p).
+\]
+Set $\widetilde{M} := D M D$. In row~$p$,
+\[
+  \widetilde{M}_{pp} - \sum_{j \neq p} \abs{\widetilde{M}_{pj}}
+  \;=\; d_p^2 M_{pp} - d_p (K M_{pp}) r_p
+  \;=\; d_p M_{pp}\bigl((K r_p + 1) - K r_p\bigr)
+  \;=\; d_p M_{pp} \;>\; 0.
+\]
+For any row $j \neq p$, let $r_j' := r_j - \abs{M_{jp}} = \sum_{k \neq j,p} \abs{M_{jk}}$. Because $M_{pp} \le r_p$ and $\abs{M_{jp}} \le r_j$, we have $(M_{pp} - r_p)\abs{M_{jp}} \ge (M_{pp} - r_p)r_j$, and hence
+\begin{align*}
+  \widetilde{M}_{jj} - \sum_{k \neq j} \abs{\widetilde{M}_{jk}}
+  &\;=\; d_j\Bigl[K M_{pp}(M_{jj} - r_j') - (K r_p + 1)\abs{M_{jp}}\Bigr] \\
+  &\;=\; d_j\Bigl[K\bigl(M_{pp} M_{jj} - M_{pp} r_j + (M_{pp} - r_p)\abs{M_{jp}}\bigr) - \abs{M_{jp}}\Bigr] \\
+  &\;\ge\; d_j\Bigl[K\bigl(M_{pp} M_{jj} - r_p r_j\bigr) - r_j\Bigr]
+  \;\ge\; d_j(K - r_j) \;>\; 0,
+\end{align*}
+using the integer gap $M_{pp} M_{jj} - r_p r_j \ge 1$ and $K > r_j$. Thus $\widetilde{M} = DMD$ is strictly diagonally dominant. Setting $z = (\prod_k d_k) D^{-1} y$ inside the ordered domain yields $(\prod_k d_k)^2 y^\top M y = z^\top \widetilde{M} z > 0$ via~\eqref{eq:sdd_double_sum}, providing an explicit integer sum-of-squares representation with zero divisions or square roots.
+\end{proof}
+
+To illustrate that Brauer ovals strictly extend Gershgorin $\SDD$ over $\ZZ$, consider
+\[
+  M \;=\; \begin{pmatrix} 10 & 6 & 5 \\ 6 & 25 & 1 \\ 5 & 1 & 25 \end{pmatrix},
+  \qquad (r_1, r_2, r_3) = (11, 7, 6).
+\]
+Row~$1$ violates $\SDD$ ($10 < 11$), yet $M_{11} M_{22} = 250 > 77$, $M_{11} M_{33} = 250 > 66$, and $M_{22} M_{33} = 625 > 42$; setting $K = 25$, $d_1 = 276$, and $d_2 = d_3 = 250$ converts $DMD$ into a strictly diagonally dominant integer matrix directly.
+
+\begin{proposition}[Hyperbolic Lorentz-Cone Trace Test and Chordal Clique-Tree Positivity]
+\label{prop:lorentz_chordal}
+The following exact-integer positivity criteria hold over any linearly ordered commutative domain:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item If $W \in \ZZ^{n\times n}$ ($n \ge 2$) is symmetric with $\tr(W) > 0$ and $(\tr W)^2 > (n-1)\tr(W^2)$, then $y^\top W y > 0$ for every nonzero $y$.
+  \item If $Q \in \ZZ^{n\times n}$ is symmetric and $C_1, \dots, C_t \subseteq \{1,\dots,n\}$ cover $\{1,\dots,n\}$ with coordinate injections $P_{C_k} \in \{0,1\}^{|C_k|\times n}$ and exact symmetric integer matrices $S_k \succ 0$ satisfying $Q = \sum_{k=1}^t P_{C_k}^\top S_k P_{C_k}$ entrywise, then $Q \succ 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), fix $y \neq 0$ and set $B := \norm{y}^2 I_n - y y^\top$. Then $B^2 = \norm{y}^2 B$, $\tr(B^2) = (n-1)\norm{y}^4$, and $\tr(WB) = \norm{y}^2\tr(W) - y^\top W y$. By Frobenius Cauchy--Schwarz,
+\[
+  \bigl(\norm{y}^2 \tr(W) - y^\top W y\bigr)^2 \;\le\; \tr(W^2)\tr(B^2) \;=\; (n-1)\norm{y}^4\tr(W^2) \;<\; \norm{y}^4 (\tr W)^2,
+\]
+and since $\norm{y}^2 \tr(W) > 0$, it follows that $y^\top W y > 0$. For~(2), every nonzero $x$ satisfies $P_{C_k} x \neq 0$ for at least one clique $k$, whence $x^\top Q x = \sum_{k=1}^t (P_{C_k} x)^\top S_k (P_{C_k} x) > 0$.
+\end{proof}
+
+For dense spin-cluster blocks ($d \in [17, 1{,}716]$), \emph{shifted integer Cholesky factorization with strict diagonal dominance} avoids matrix inversion entirely while keeping integer arithmetic inside $64$- to $256$-bit precision.
+
+\begin{proposition}[Shifted Integer Cholesky Criterion with Strict Diagonal Dominance]
+\label{prop:half_delta_chol}
+Let $Y_{\mathrm{int}} \in \ZZ^{d\times d}$ be symmetric, let $L_{\mathrm{int}} \in \ZZ^{d\times d}$ be any integer matrix, let $S_{\mathrm{chol}} \in \ZZ_{>0}$, and define the exact integer residual
+\begin{equation}\label{eq:half_delta_res}
+  R_{\mathrm{int}} \;:=\; S_{\mathrm{chol}}^2\, Y_{\mathrm{int}} - L_{\mathrm{int}} L_{\mathrm{int}}^\top \;\in\; \ZZ^{d\times d}.
+\end{equation}
+If $R_{\mathrm{int}}$ satisfies the $\SDD$ or Brauer Ovals condition of Theorem~\ref{thm:rump_brauer}, then $x^\top Y_{\mathrm{int}} x > 0$ for every nonzero $x$ over any linearly ordered commutative domain. More generally, if the worst Gershgorin row deficit $\Delta_{\mathrm{int}} := \max_i\bigl(\sum_{j\neq i}\abs{(R_{\mathrm{int}})_{ij}} - (R_{\mathrm{int}})_{ii}\bigr)$ is positive, then $S_{\mathrm{chol}}^2 Y_{\mathrm{int}} + \Delta_{\mathrm{int}} I_d$ is a nonnegative integer sum of squares.
+\end{proposition}
+
+\begin{proof}
+For every nonzero vector $x$ over a linearly ordered commutative domain,
+\[
+  S_{\mathrm{chol}}^2\, x^\top Y_{\mathrm{int}} x \;=\; (L_{\mathrm{int}}^\top x)^\top (L_{\mathrm{int}}^\top x) + x^\top R_{\mathrm{int}} x.
+\]
+The first term is a sum of squares, and the second is strictly positive by Theorem~\ref{thm:rump_brauer}, or bounded below by $-\Delta_{\mathrm{int}}\, x^\top x$ directly from~\eqref{eq:sdd_double_sum}.
+\end{proof}
+
+In practice, given $Y_{\mathrm{int}}$ with $\lambda_{\min} \ge \delta > 0$, an untrusted floating-point preprocessing step computes a Cholesky factor $L_{\mathrm{fl}}$ of $Y_{\mathrm{int}} - \frac{\delta}{2} I_d$ and rounds $L_{\mathrm{int}} = \lfloor S_{\mathrm{chol}} L_{\mathrm{fl}} \rceil$; the shift leaves a diagonal buffer $\approx \frac{\delta}{2} S_{\mathrm{chol}}^2 I_d$ in $R_{\mathrm{int}}$ that absorbs off-diagonal rounding errors cleanly when checked strictly over $\ZZ$ via Algorithm~\ref{alg:rump_brauer}.
+
+\begin{algorithm}[Shifted Integer Cholesky and Pivoted Rump--Brauer Positivity Checker]
+\label{alg:rump_brauer}
+{\small Given symmetric $Q \in \ZZ^{n\times n}$, optional chordal blocks $\{(C_\alpha, S_\alpha)\}_{\alpha=1}^m$, and per-block factor $R_\alpha$ or shifted Cholesky pair $(S_{\mathrm{chol}}, L_\alpha)$:
+\begin{enumerate}[label=\textup{\arabic*.},itemsep=0.6pt,topsep=1.5pt]
+  \item If $m > 1$, verify $Q = \sum_{\alpha=1}^m P_{C_\alpha}^\top S_\alpha P_{C_\alpha}$ entrywise over $\ZZ$ (otherwise \emph{Reject}).
+  \item For each block $S_\alpha$ ($d = |C_\alpha|$), form $M \gets S_{\mathrm{chol}}^2 S_\alpha - L_\alpha L_\alpha^\top$ (checking $S_{\mathrm{chol}} > 0$ and lower-triangularity of $L_\alpha$) or $M \gets R_\alpha^\top S_\alpha R_\alpha$ over $\ZZ$, check $M = M^\top$ and $M_{ii} > 0$, and compute $r_i = \sum_{j\neq i}\abs{M_{ij}}$. Accept block $\alpha$ if $M_{ii} > r_i$ for all $i$ ($\SDD$) or $M_{ii} M_{jj} > r_i r_j$ for all $i < j$ (Brauer ovals); else \emph{Reject}.
+\end{enumerate}
+Returning \emph{Accept} proves $Q \succeq 0$ (and $Q \succ 0$ when $m=1$, $C_1 = \{1,\dots,n\}$).}
+\end{algorithm}
+
+\subsection{Multi-Cluster LTI-RDM Duality, Schur--Weyl Shifts, and Non-Crossing Ballot Bases}
+
+For spin-$1/2$ antiferromagnetic Heisenberg Hamiltonians~\eqref{eq:heis_intro}, write $\mathbf{S}_i \cdot \mathbf{S}_j = \frac{1}{4}(2\,\SWAP_{ij} - I)$ (eigenvalues $-3/4$ on singlets, $+1/4$ on triplets), and fix a finite family of clusters $C_0, \dots, C_{K-1} \subset \Lambda$ inside a periodic lattice $\Lambda$ with space group $\cG$ and cluster automorphism groups $\Aut(C_a) = \{g \in \cG : g(C_a) = C_a\}$. On $C_0$, define the normalized per-site base Hamiltonian
+\begin{equation}\label{eq:base_spin_ham}
+  H_0^{(0)} \;:=\; \frac{z_1}{2|E_0^{(1)}|} \sum_{\{u,v\} \in E_0^{(1)}} \mathbf{S}_u \cdot \mathbf{S}_v
+                 \;+\; \frac{J_2 z_2}{2|E_0^{(2)}|} \sum_{\{u,v\} \in E_0^{(2)}} \mathbf{S}_u \cdot \mathbf{S}_v,
+\end{equation}
+where $z_1/2$ and $z_2/2$ are the numbers of nearest- and next-nearest-neighbor bonds per site. Let $\{(c_0^{(r)}, e_0^{(r)}),\allowbreak (c_1^{(r)}, e_1^{(r)})\}_{r=1}^m$ be ordered $k_r$-site subcluster pairs that are strictly $\cG$-aligned: there exists $g_r \in \cG$ mapping the $j$-th site of $e_0^{(r)}$ onto the $j$-th site of $e_1^{(r)}$ for every $j$. On every commensurate periodic torus $\Lambda_L$, averaging any ground state $\rho_0$ over the finite torus space group $\cG_L$ yields a $\cG_L$-invariant ground state $\bar{\rho}_L$ with identical energy density, enforcing the exact congruence identity
+\[
+  \tr_{C_{c_0^{(r)}}}\!\bigl(O_r^{(e_0^{(r)})} \rho_{C_{c_0^{(r)}}}\bigr)
+  \;-\;
+  \tr_{C_{c_1^{(r)}}}\!\bigl(O_r^{(e_1^{(r)})} \rho_{C_{c_1^{(r)}}}\bigr)
+  \;=\; 0
+\]
+for every real symmetric $SU(2)$-invariant $k_r$-spin operator $O_r$.
+
+\begin{proposition}[Universal Multi-Cluster LTI-RDM Lower-Bound Principle]
+\label{prop:multi_lti}
+For arbitrary rational multipliers $y_1, \dots, y_m \in \QQ$ and each cluster $a \in \{0, \dots, K-1\}$, define the shifted, $\Aut(C_a)$-averaged operator
+\begin{equation}\label{eq:shifted_spin_op}
+  \widetilde{H}_a^{\mathrm{avg}}(y) \;:=\; \frac{1}{|\Aut(C_a)|} \sum_{\gamma \in \Aut(C_a)} U_\gamma \Bigl(
+    \delta_{a,0} H_0^{(0)} + \sum_{r : c_0^{(r)} = a} y_r O_r^{(e_0^{(r)})} - \sum_{r : c_1^{(r)} = a} y_r O_r^{(e_1^{(r)})}
+  \Bigr) U_\gamma^\top.
+\end{equation}
+If $\widetilde{H}_a^{\mathrm{avg}}(y) - \lambda_a I_{2^{N_a}} \succeq 0$ for every $a = 0, \dots, K-1$ (certified over $\ZZ$ after clearing denominators), then on every commensurate finite torus $\Lambda_L$ (and hence in the external $L \to \infty$ thermodynamic limit),
+\begin{equation}\label{eq:multi_lti_lb}
+  e_0^\infty \;\ge\; \sum_{a=0}^{K-1} \lambda_a.
+\end{equation}
+Because $H_0^{(0)}$ and every $O_r$ commute with global $SU(2)$, $\widetilde{H}_a^{\mathrm{avg}}(y) - \lambda_a I \succeq 0$ holds on $(\CC^2)^{\otimes N_a}$ if and only if its restriction to the minimal-$|S_z|$ sector $S_z = m_0(N_a) := \frac{1}{2}(N_a \bmod 2)$ of dimension $D_0(N_a) = \binom{N_a}{\lceil N_a/2\rceil}$ is positive semidefinite.
+\end{proposition}
+
+\begin{proof}
+Because $\rho_{C_a}$ commutes with $U_\gamma$ for all $\gamma \in \Aut(C_a)$, cyclicity of trace gives $\tr(\widetilde{H}_a^{\mathrm{avg}}(y)\rho_{C_a}) = \tr(\widetilde{H}_a(y)\rho_{C_a})$. Summing over $a = 0, \dots, K-1$ cancels every $y_r$-term by $\cG_L$-congruence, leaving
+\[
+  \frac{E_0(H_{\Lambda_L})}{N_L} \;=\; \tr\bigl(H_0^{(0)} \rho_{C_0}\bigr)
+  \;=\; \sum_{a=0}^{K-1} \tr\bigl(\widetilde{H}_a^{\mathrm{avg}}(y)\rho_{C_a}\bigr)
+  \;\ge\; \sum_{a=0}^{K-1} \lambda_a \tr(\rho_{C_a}) \;=\; \sum_{a=0}^{K-1} \lambda_a.
+\]
+Every irreducible spin-$S$ representation in $(\CC^2)^{\otimes N_a}$ has $S \ge m_0(N_a)$ and contains a weight vector with $S_z = m_0(N_a)$, so the set of distinct eigenvalues on $(\CC^2)^{\otimes N_a}$ coincides with that on $\cH_{S_z = m_0(N_a)}$.
+\end{proof}
+
+Three algebraic bases convert Proposition~\ref{prop:multi_lti} into an exact integer computation with zero radicals:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Pure-integer Schur--Weyl shifts:} By Schur--Weyl duality, the algebra of real symmetric $SU(2)$-invariant $k$-spin operators is spanned by the integer symmetrized spin permutations $O_\pi := P_\pi + P_{\pi^{-1}} \in \{0,1,2\}^{2^k \times 2^k}$ ($\pi \in S_k$). Excluding the identity, a minimal linear basis on $(\CC^2)^{\otimes k}$ has cardinality $\frac{1}{2}\bigl(C_k + \binom{k}{\lfloor k/2\rfloor}\bigr) - 1$, where $C_k = \binom{2k}{k}/(k+1)$ is the $k$-th Catalan number: $1$ ($k=2$), $3$ ($k=3$), $9$ ($k=4$), $25$ ($k=5$), $75$ ($k=6$), and $231$ ($k=7$). No square roots enter $\widetilde{H}_a^{\mathrm{avg}}(y)$.
+  \item \emph{Spectral-bundle dual generation (untrusted solver):} For $N \ge 13$ ($D_0 \ge 1{,}716$), dense interior-point KKT factorization is replaced by a Kiwiel proximal spectral-bundle solver~\cite{Kiwiel1990,HelmbergRendl2000} maximizing the concave dual $\max_{y\in\RR^m} \sum_a \min_b \lambda_{\min}(S_{a,b}(y))/W_{a,b}$ over $m \le 300$ scalar variables, where $W_{S,\lambda} = (2S+1)f_\lambda$ are the real Wedderburn multiplicities under $SU(2) \times \Aut(C_a)$. On multi-cluster SDPs, raw Schur--Weyl constraint rows overlap with per-cluster trace rows $T$; projecting onto $T^\perp$ via block-Schur projection followed by pivoted QR eliminates constraint collinearity during optimization. The solver output is rationalized to exact $y \in \QQ^m$ and handed to the exact verifier.
+  \item \emph{Exact $\{-1,0,+1\}$ non-crossing Ballot $SU(2)$ basis (exact verifier):} Every highest-weight spin-$S$ kernel $W_S := \ker(S_+) \cap \cH_{S_z = S}$ has Ballot dimension $d_S = \binom{N}{p} - \binom{N}{p-1}$ ($p = N/2 - S$, $\sum_S (2S+1)d_S = 2^N$) and is spanned over $\ZZ$ by the Rumer--Temperley--Lieb non-crossing valence-bond basis $B_S$: products of $p$ non-crossing singlets $(\ket{\uparrow\downarrow} - \ket{\downarrow\uparrow})$ and $N - 2p$ up spins. Every entry of $B_S$ lies in $\{-1,0,+1\}$, satisfies $S_+ B_S = 0$ identically over $\ZZ$, and reduces $M_C \succeq 0$ to the strictly smaller integer congruence $B_S^\top M_C B_S \succeq 0$. Moreover, for any spin cutoff $S_*$, every irrep $S \ge S_*$ appears in $\cH_{S_z = S_*}$, giving exact spectral coverage
+  \begin{equation}\label{eq:hybrid_su2}
+    \sigma\bigl(H_C^{\mathrm{eff}}\big|_{(\CC^2)^{\otimes N}}\bigr) \;=\; \sigma\bigl(H_C^{\mathrm{eff}}\big|_{S_z = S_*}\bigr) \;\cup\; \bigcup_{S < S_*} \sigma\bigl(H_C^{\mathrm{eff}}\big|_{W_S}\bigr).
+  \end{equation}
+\end{enumerate}
+
+\subsection{Two-Stage Weyl-Deflated Sparse Lehmann--Temple--Kato Bounds}
+
+At the LTI-RDM dual optimum on $13$- and $14$-site frustrated clusters ($D_0 = 1{,}716$ and $3{,}432$), symmetry-related excitations form a near-degenerate low-energy cluster of $5$--$15$ eigenvalues within $10^{-4}$ of $\lambda_{\min}$. Direct dense Cholesky certification of $H_C^{\mathrm{eff}} - \lambda_{\mathrm{lo}} I \succ 0$ requires $44$-bit integer scaling factors ($S_L = 10^{13}$), whereas rank-$1$ Temple--Kato~\cite{Temple1928,Kato1949} fails because $\lambda_2 - \lambda_1 \lesssim 10^{-4}$. Deflating the entire $r$-dimensional low-energy manifold decouples the coarse gap anchor from high-precision eigenvalue certification.
+
+\begin{theorem}[Two-Stage Weyl-Deflated Sparse Lehmann--Temple--Kato Bound]
+\label{thm:wd_sltk}
+Let $H_C^{\mathrm{eff}} = D_H^{-1} H_{\mathrm{int}}$ ($D_H \in \ZZ_{>0}$) be a real symmetric operator restricted to an $H$-invariant subspace $\cV = \col(C)$ with integer basis $C \in \ZZ^{D\times d}$, and fix rational thresholds $\lambda_{\mathrm{lo}} < \gamma$ and integer rank $r \ge 1$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Stage~1 (Weyl rank-$r$ deflation anchor):} Given $\tilde{U} \in \ZZ^{d\times r}$ and $\beta \in \QQ_{>0}$ (with common denominator $D_{\mathrm{def}}$), set $U_{\mathrm{amb}} := C\tilde{U}$ and
+  \[
+    K_{\mathrm{int}} \;:=\; D_{\mathrm{def}} D_H\, C^\top \bigl(H_C^{\mathrm{eff}} - \gamma I + \beta U_{\mathrm{amb}} U_{\mathrm{amb}}^\top\bigr) C \;\in\; \ZZ^{d\times d}.
+  \]
+  If $K_{\mathrm{int}} \succ 0$ via Proposition~\ref{prop:half_delta_chol} ($R_{\mathrm{int}} = S_L^2 K_{\mathrm{int}} - D_{\mathrm{def}} D_H L L^\top \succ 0$ under $\SDD$ or Brauer ovals), then $\rk(C) = d$ and $\lambda_{r+1}(H_C^{\mathrm{eff}}|_{\cV}) > \gamma$.
+  \item \emph{Stage~2 (Sparse exact-integer Lehmann--Temple--Kato):} Given $\tilde{Q} \in \ZZ^{d\times r}$, set $Q := C\tilde{Q} \in \ZZ^{D\times r}$ and $Y := H_{\mathrm{int}} Q \in \ZZ^{D\times r}$ via $r$ sparse integer matrix--vector products. With $\lambda_{\mathrm{lo}} = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ and $\gamma = \gamma_{\mathrm{num}}/\gamma_{\mathrm{den}}$, if the $r\times r$ integer matrix
+  \begin{equation}\label{eq:n_ltk}
+    N_{\mathrm{LTK}} \;:=\; -\Bigl(\lambda_{\mathrm{den}}\gamma_{\mathrm{den}} Y^\top Y - (\lambda_{\mathrm{num}}\gamma_{\mathrm{den}} + \gamma_{\mathrm{num}}\lambda_{\mathrm{den}}) D_H Q^\top Y + \lambda_{\mathrm{num}}\gamma_{\mathrm{num}} D_H^2 Q^\top Q\Bigr) \;\in\; \ZZ^{r\times r}
+  \end{equation}
+  is strictly positive definite (verified by $r\times r$ fraction-free Bareiss elimination, Algorithm~\ref{alg:bareiss}), then $\lambda_1(H_C^{\mathrm{eff}}|_{\cV}) > \lambda_{\mathrm{lo}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In Stage~1, any nonzero $x$ with $Cx = 0$ would yield $x^\top K_{\mathrm{int}} x = 0$, contradicting $K_{\mathrm{int}} \succ 0$; hence $\rk(C) = d$. Since $H_C^{\mathrm{eff}}|_{\cV} - \gamma I + \beta U_{\mathrm{amb}} U_{\mathrm{amb}}^\top|_{\cV} \succ 0$ and $\rk(U_{\mathrm{amb}} U_{\mathrm{amb}}^\top) \le r$, Courant--Fischer--Weyl interlacing forces $\lambda_{r+1}(H_C^{\mathrm{eff}}|_{\cV}) > \gamma$, so $\#\{i : \lambda_i < \gamma\} \le r$.
+
+In Stage~2, let $\cW \subseteq \cV$ denote the span of all eigenvectors of $H_C^{\mathrm{eff}}|_{\cV}$ with eigenvalues outside $(\lambda_{\mathrm{lo}}, \gamma)$. On $\cW$, every eigenvalue satisfies $(\lambda_i - \lambda_{\mathrm{lo}})(\lambda_i - \gamma) \ge 0$, so $(H_C^{\mathrm{eff}} - \lambda_{\mathrm{lo}} I)(H_C^{\mathrm{eff}} - \gamma I)|_{\cW} \succeq 0$. Conversely, $N_{\mathrm{LTK}} = -\lambda_{\mathrm{den}}\gamma_{\mathrm{den}} D_H^2\, Q^\top (H_C^{\mathrm{eff}} - \lambda_{\mathrm{lo}} I)(H_C^{\mathrm{eff}} - \gamma I) Q \succ 0$ implies that this quadratic operator is strictly negative definite on $\col(Q) \subseteq \cV$, forcing $\dim\col(Q) = r$ and $\col(Q) \cap \cW = \{0\}$. Therefore $\#\{i : \lambda_{\mathrm{lo}} < \lambda_i < \gamma\} = \dim(\cW^\perp) \ge r$. Combining Stages~1 and~2 gives
+\[
+  \#\{i : \lambda_i \le \lambda_{\mathrm{lo}}\} \;=\; \#\{i : \lambda_i < \gamma\} - \#\{i : \lambda_{\mathrm{lo}} < \lambda_i < \gamma\} \;\le\; r - r \;=\; 0,
+\]
+proving $\lambda_1(H_C^{\mathrm{eff}}|_{\cV}) > \lambda_{\mathrm{lo}}$ unconditionally~\cite{Lehmann1949,Kato1949}.
+\end{proof}
+
+Because Stage~1 places $\gamma$ above the $r$-dimensional cluster by a coarse margin of $0.05$--$0.15$, integer Cholesky entries shrink from $44$ bits to $11$--$23$ bits (a $16\times$ witness-size reduction), while Stage~2 recovers $8+$ digits in milliseconds via $r$ sparse integer matrix--vector products. Algorithm~\ref{alg:wd_sltk} records the exact verification steps.
+
+\begin{algorithm}[Two-Stage Weyl-Deflated Sparse Lehmann--Temple--Kato Verifier]
+\label{alg:wd_sltk}
+{\small Given sparse symmetric $H_{\mathrm{int}} \in \ZZ^{D\times D}$ with $D_H > 0$, invariant basis $C \in \ZZ^{D\times d}$, rational $\lambda_{\mathrm{lo}} = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}} < \gamma = \gamma_{\mathrm{num}}/\gamma_{\mathrm{den}}$, rank $r \ge 1$, deflation data $(\beta = \beta_{\mathrm{num}}/D_{\mathrm{def}}, \tilde{U}, S_L, L)$, and $\tilde{Q} \in \ZZ^{d\times r}$:
+\begin{enumerate}[label=\textup{\arabic*.},itemsep=0.6pt,topsep=1.5pt]
+  \item Check $\lambda_{\mathrm{num}}\gamma_{\mathrm{den}} < \gamma_{\mathrm{num}}\lambda_{\mathrm{den}}$, denominator positivity, symmetry of $H_{\mathrm{int}}$, and subspace invariance ($S_+ B_S = 0$ over $\ZZ$ for Ballot bases, or point-group generator commutation).
+  \item \emph{Stage~1:} Set $U_{\mathrm{amb}} \gets C\tilde{U}$, form the integer matrix $K_{\mathrm{int}} := D_{\mathrm{def}}\gamma_{\mathrm{den}} C^\top H_{\mathrm{int}} C - D_{\mathrm{def}} D_H \gamma_{\mathrm{num}} C^\top C + \beta_{\mathrm{num}} D_H \gamma_{\mathrm{den}} (C^\top U_{\mathrm{amb}})(C^\top U_{\mathrm{amb}})^\top$ of Theorem~\ref{thm:wd_sltk}, and verify $K_{\mathrm{int}} \succ 0$ via Algorithm~\ref{alg:rump_brauer} with $(S_L, L)$.
+  \item \emph{Stage~2:} Form $Q \gets C\tilde{Q}$, compute $Y \gets H_{\mathrm{int}} Q$ via $r$ sparse integer products, assemble $N_{\mathrm{LTK}}$ of~\eqref{eq:n_ltk}, and verify $N_{\mathrm{LTK}} \succ 0$ via Algorithm~\ref{alg:bareiss}.
+\end{enumerate}
+Returning \emph{Accept} proves $\lambda_1(D_H^{-1} H_{\mathrm{int}}|_{\col(C)}) > \lambda_{\mathrm{lo}}$.}
+\end{algorithm}
+
+\subsection{Outward-Rounding Discipline over \texorpdfstring{$\QQ$}{Q}}
+
+Printing a negative rational lower bound via round-to-nearest can invalidate the claimed inequality (for example, rounding $-0.69459506\dots$ to six nearest decimals prints $-0.694595$, which lies strictly above the proved rational bound). Throughout this paper, every decimal endpoint is produced from its underlying exact reduced fraction $p/q \in \QQ$ ($q > 0$) by Euclidean integer division at precision $k \in \{4, 6, 8, 12\}$:
+\begin{equation}\label{eq:outward_formula}
+  \operatorname{floor}_k\!\left(\frac{p}{q}\right) \;=\; \frac{\lfloor 10^k p / q \rfloor}{10^k} \;\le\; \frac{p}{q},
+  \qquad
+  \operatorname{ceil}_k\!\left(\frac{p}{q}\right) \;=\; \frac{-\lfloor -10^k p / q \rfloor}{10^k} \;\ge\; \frac{p}{q},
+\end{equation}
+where $\lfloor a/b \rfloor$ denotes Euclidean floor division toward $-\infty$ over $\ZZ$. Lower bounds always use $\operatorname{floor}_k$; upper bounds, interval widths, and error margins always use $\operatorname{ceil}_k$. All intermediate rational interval combinations in Section~\ref{sec:thermo} obey closed exact rational interval arithmetic over $\QQ$.
+
+% ============================================================================
+% SECTION 3: 1D CALIBRATION AND INFINITE 2D FRUSTRATED HEISENBERG MODELS
+% ============================================================================
+\section{One-Dimensional Calibration and Infinite \texorpdfstring{$2\mathrm{D}$}{2D} Frustrated Antiferromagnets}
+\label{sec:spins_2d}
+
+We begin by calibrating the exact-rational $SU(2)$-Ballot LTI-RDM hierarchy and Cayley--Stinespring matrix-product states on the integrable $1\mathrm{D}$ XXX Heisenberg chain and the frustrated $1\mathrm{D}$ Majumdar--Ghosh model, then treat all four benchmark $2\mathrm{D}$ spin-$1/2$ antiferromagnets: kagome, square ($J_2 = 0$), frustrated $J_1$--$J_2$ square, and triangular.
+
+\subsection{One-Dimensional XXX Calibration and Frustrated Majumdar--Ghosh Chains}
+\label{sec:spins_1d}
+
+In one dimension ($L \to \infty$), pure-rational alternating-series arithmetic for $\ln 2 = 2\sum_{k=0}^{31} \frac{1}{(2k+1)3^{2k+1}}$ encloses Hulth\'en's Bethe-ansatz ground-state energy $e_0^{\mathrm{XXX}} = \frac{1}{4} - \ln 2$~\cite{Hulthen1938} to $25$ exact decimal digits:
+\[
+  e_0^{\mathrm{XXX}} \;\in\; [-0.4431471805599453094172322,\; -0.4431471805599453094172321].
+\]
+Table~\ref{tab:1d_xxx_ladder} calibrates the exact-rational $SU(2)$-Ballot LTI-RDM lower-bound sequence from $L = 4$ to $L = 12$ ($7$ Ballot sectors, reaching $-4489589/10^7 = -0.4489589000$, within $5.812\times 10^{-3}$ of Hulth\'en). Across the exact sequence, the relaxation gap $\Delta_L := e_0^{\mathrm{XXX}} - e_{\mathrm{LB}}(L)$ tracks $\cO(1/L^2)$ scaling cleanly ($L^2 \Delta_L \approx 0.837$--$0.910$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational $SU(2)$-Ballot LTI-RDM lower-bound sequence for the infinite $1\mathrm{D}$ spin-$1/2$ XXX Heisenberg chain ($L = 4$--$12$, $J = 1$). The $L=14$ entry marked $\dagger$ is an exploratory double-precision Lanczos bundle calibration, not an exact-rational proof.}
+\label{tab:1d_xxx_ladder}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}cclccr@{}}
+\toprule
+$L$ & Exact Rational / Method & Decimal $e_{\mathrm{LB}}$ & Gap $\Delta_L$ & $L^2\Delta_L$ & Verify / Solve \\
+\midrule
+$4$  & $-50000011 / 100000000$ & $-0.5000001100$ & $5.685\times 10^{-2}$ & $0.910$ & $6\,\mathrm{ms}$ (exact) \\
+$6$  & $-23356469 / 50000000$  & $-0.4671293800$ & $2.398\times 10^{-2}$ & $0.863$ & $6\,\mathrm{ms}$ (exact) \\
+$8$  & $-22819339 / 50000000$  & $-0.4563867800$ & $1.324\times 10^{-2}$ & $0.847$ & $18\,\mathrm{ms}$ (exact) \\
+$10$ & $-22577237 / 50000000$  & $-0.4515447400$ & $8.398\times 10^{-3}$ & $0.840$ & $124\,\mathrm{ms}$ (exact) \\
+$12$ & $-4489589 / 10000000$   & $-0.4489589000$ & $5.812\times 10^{-3}$ & $0.837$ & $920\,\mathrm{ms}$ (exact) \\
+$14^\dagger$ & Float $SU(2)$ bundle & $-0.4474305717$ & $4.283\times 10^{-3}$ & $0.840$ & $28.25\,\mathrm{s}$ (float) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the frustrated $1\mathrm{D}$ $J_1$--$J_2$ chain ($J_1 = 1$) at the Majumdar--Ghosh point $J_2/J_1 = 1/2$~\cite{MajumdarGhosh1969}, the exact integer $3$-spin Casimir operator $M_3 = \sum_{a<b} 4\mathbf{S}_a\cdot\mathbf{S}_b + 3 I_8$ obeys $M_3^\top = M_3$ and $M_3^2 = 6 M_3$, so $M_3 = \frac{1}{6} M_3^\top M_3 \succeq 0$ over $\ZZ$. Summing $M_3$ over every $3$-site window certifies the exact singlet-dimer ground energies $E_0(N=6) = -9/4$ (independently confirmed by $20\times 20$ Bareiss verification of $H(1/2) + \frac{9}{4}I_{20} \succeq 0$ in $S_z = 0$) and $E_0(N=8) = -3$ ($\dim = 70$), with per-site dimer energy $e_0 = -3/8 < -\frac{1}{4} + \frac{1}{4}J_2 = e_{\text{N\'eel}}$ strictly below the N\'eel product energy for all $J_2 \ge 0$.
+
+\subsection{The Kagome Dimer-Singlet Obstruction, Cluster Hierarchy, and Deflated Temple--Kato Duals}
+\label{sec:spins_2d_kagome}
+
+Representing all two-dimensional lattices on integer coordinate grids makes every space-group action exact over $\ZZ$:
+\begin{itemize}
+  \item \emph{$2\mathrm{D}$ Kagome:} $\Lambda_{\mathrm{Kag}} = \{(x,y)\in\ZZ^2 : (x\bmod 2, y\bmod 2) \neq (0,0)\}$ in the triangular basis, with nearest-neighbor steps $\cN_{\mathrm{Kag}} = \{\pm(1,0), \pm(0,1), \pm(1,-1)\}$ ($2$ bonds/site, space group $(2\ZZ)^2 \rtimes D_6$).
+  \item \emph{$2\mathrm{D}$ Square and $J_1$--$J_2$ Square:} $\ZZ^2$ with NN steps $\cN_1 = \{\pm(1,0), \pm(0,1)\}$ ($2$ bonds/site) and NNN steps $\cN_2 = \{\pm(1,1), \pm(1,-1)\}$ ($2$ diagonal bonds/site, space group $\ZZ^2 \rtimes D_4$).
+  \item \emph{$2\mathrm{D}$ Triangular:} $\ZZ^2$ in the triangular basis with NN steps $\cN_{\mathrm{Tri}} = \{\pm(1,0), \pm(0,1), \pm(1,-1)\}$ ($3$ bonds/site, space group $\ZZ^2 \rtimes D_6$).
+\end{itemize}
+
+A sharp geometric obstruction governs single-cluster LTI-RDM relaxations on the kagome lattice.
+
+\begin{proposition}[Algebraic Dimer-Singlet Obstruction on Tree-Like Kagome Clusters]
+\label{prop:kagome_obstruction}
+Let $C$ be any finite connected subcluster of the $2\mathrm{D}$ kagome lattice whose triangle-incidence graph is a tree and in which no triangle has all three vertices at full lattice coordination degree $4$ (for example, the $5$-site bowtie or the $9$-site $D_3$-star). Then every translation-invariant single-cluster LTI-RDM dual supported strictly on $C$ satisfies $e_{\mathrm{LTI}}(C) \le -1/2$, failing to improve on Anderson's elementary $3$-site triangle bound.
+\end{proposition}
+
+\begin{proof}
+Construct an explicit dimerized valence-bond state $\ket{\psi_{\mathrm{dim}}}$ on $C$ as follows. Root the triangle tree at an arbitrary triangle $T_0$ and place a spin singlet $\frac{1}{\sqrt{2}}(\ket{\uparrow\downarrow} - \ket{\downarrow\uparrow})$ on one edge of $T_0$ whose endpoints are shared with child triangles, leaving the third vertex unpaired if it has degree $2$ in $C$, or pairing it with an adjacent free vertex along the tree by induction from leaves toward the root. Because every triangle $T \subset C$ contains at most one singlet dimer and two uncorrelated spins (or a singlet on one edge and a spin paired outside $T$), the expectation of $H_T = \sum_{\{u,v\}\subset T} \mathbf{S}_u \cdot \mathbf{S}_v$ equals $-3/4 + 0 + 0 = -3/4$ on every triangle $T \subset C$. Because every space-group shift acting inside a tree-like cluster with no fully interior triangle preserves the local triangle-singlet marginals when averaged over $\Aut(C)$, the averaged state $\bar{\rho}_{\mathrm{dim}} = |\Aut(C)|^{-1}\sum_{g\in\Aut(C)} U_g \ket{\psi_{\mathrm{dim}}}\bra{\psi_{\mathrm{dim}}} U_g^\top$ is feasible for the single-cluster LTI-RDM primal with exact bond energy $-1/4$ per bond, hence energy per site $2 \times (-1/4) = -1/2$. On the $9$-site $D_3$-star, direct verification confirms $e_{\mathrm{LTI}} = -0.500000000233$ (Table~\ref{tab:spin_2d_ladder}), saturating the obstruction to rounding precision. Breaking the obstruction requires either a closed $6$-site hexagon loop ($12$-site kagome hexagram) or a fully interior triangle whose three vertices all have degree $4$ ($9$-site pinwheel).
+\end{proof}
+
+The $12$-site kagome hexagram ($|\Aut| = 12$) encloses a central hexagon with six interior degree-$4$ vertices, lifting the bound to $-0.464452$, yet still contains no fully interior triangle (leaving only $5$ independent LTI equations). Coupling the $12$-site hexagram to the $9$-site pinwheel ($D_0 = 126$, whose three interior vertices form a fully interior triangle) activates $115$ cross-cluster LTI constraints and lifts the bound by $+0.003503$ to $-0.460949$; adding the $11$-site double hexagon ($D_0 = 462$) activates $520$ shifts and proves
+\[
+  e_0^\infty(\mathrm{Kagome}) \;\ge\; -\frac{414734431410033818772782543}{900000000000000000000000000} \;\ge\; -0.460816034901.
+\]
+An analogous bulk-coordination principle governs the $2\mathrm{D}$ square lattice: the $13$-site square diamond ($5$ interior degree-$4$ sites, $38.5\%$ bulk density) beats the $12$-site square cross ($4$ interior sites, $33.3\%$) by $+0.011624$, lifting $e_{\mathrm{LB}}$ strictly above $-0.700$ to $-0.694645972921$ (independently corroborated in the $\{-1,0,+1\}$ Ballot basis~\eqref{eq:hybrid_su2} at $-2170769/3125000 = -0.6946460800$). Figure~\ref{fig:clusters_2d} depicts the four primary $2\mathrm{D}$ cluster geometries.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.60, every node/.style={font=\tiny}]
+  % Panel A: 12-site kagome hexagram
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (1.5, 3.40) {(a) $12$-site hexagram};
+    \coordinate (h0) at (1.5+1.0, 1.3);
+    \coordinate (h1) at (1.5+0.5, 1.3+0.866);
+    \coordinate (h2) at (1.5-0.5, 1.3+0.866);
+    \coordinate (h3) at (1.5-1.0, 1.3);
+    \coordinate (h4) at (1.5-0.5, 1.3-0.866);
+    \coordinate (h5) at (1.5+0.5, 1.3-0.866);
+    \coordinate (t0) at (1.5+1.5, 1.3+0.866);
+    \coordinate (t1) at (1.5, 1.3+1.732);
+    \coordinate (t2) at (1.5-1.5, 1.3+0.866);
+    \coordinate (t3) at (1.5-1.5, 1.3-0.866);
+    \coordinate (t4) at (1.5, 1.3-1.732);
+    \coordinate (t5) at (1.5+1.5, 1.3-0.866);
+    \fill[NavyWash] (h0)--(h1)--(t0)--cycle (h1)--(h2)--(t1)--cycle (h2)--(h3)--(t2)--cycle
+                    (h3)--(h4)--(t3)--cycle (h4)--(h5)--(t4)--cycle (h5)--(h0)--(t5)--cycle;
+    \draw[NavyInk, thick] (h0)--(h1)--(h2)--(h3)--(h4)--(h5)--cycle;
+    \draw[SlateInk, semithick] (h0)--(t0)--(h1) (h1)--(t1)--(h2) (h2)--(t2)--(h3)
+                               (h3)--(t3)--(h4) (h4)--(t4)--(h5) (h5)--(t5)--(h0);
+    \foreach \p in {h0,h1,h2,h3,h4,h5} {\fill[NavyInk] (\p) circle (3.2pt);}
+    \foreach \p in {t0,t1,t2,t3,t4,t5} {\fill[white] (\p) circle (2.5pt); \draw[SlateInk, thick] (\p) circle (2.5pt);}
+    \node[SlateInk] at (1.5, -1.00) {$12{+}11{+}9$ coupled, $520$ shifts};
+  \end{scope}
+
+  % Panel B: 13-site square diamond
+  \begin{scope}[shift={(7.0,0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (1.5, 3.40) {(b) $13$-site square diamond};
+    \def\cx{1.5}\def\cy{1.3}\def\s{0.78}
+    \fill[NavyWash] (\cx,\cy+2*\s)--(\cx+2*\s,\cy)--(\cx,\cy-2*\s)--(\cx-2*\s,\cy)--cycle;
+    \draw[NavyMid, semithick]
+      (\cx-2*\s,\cy)--(\cx+2*\s,\cy)
+      (\cx,\cy-2*\s)--(\cx,\cy+2*\s)
+      (\cx-\s,\cy-\s)--(\cx+\s,\cy-\s)--(\cx+\s,\cy+\s)--(\cx-\s,\cy+\s)--cycle;
+    \foreach \dx/\dy in {0/2, 2/0, 0/-2, -2/0, 1/1, -1/1, -1/-1, 1/-1} {
+      \fill[white] (\cx+\dx*\s, \cy+\dy*\s) circle (2.5pt);
+      \draw[SlateInk, thick] (\cx+\dx*\s, \cy+\dy*\s) circle (2.5pt);
+    }
+    \foreach \dx/\dy in {0/0, 1/0, -1/0, 0/1, 0/-1} {
+      \fill[NavyInk] (\cx+\dx*\s, \cy+\dy*\s) circle (3.3pt);
+    }
+    \node[SlateInk] at (1.5, -1.00) {$N=13$, $5$ bulk sites, $85$ shifts};
+  \end{scope}
+
+  % Panel C: 12-site square cross (J1-J2)
+  \begin{scope}[shift={(14.0,0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (1.5, 3.40) {(c) $12$-site $J_1$--$J_2$ cross};
+    \def\cx{1.5}\def\cy{1.3}\def\s{0.78}
+    \fill[SlateWash] (\cx-1.5*\s,\cy-0.5*\s)--(\cx+1.5*\s,\cy-0.5*\s)--(\cx+1.5*\s,\cy+0.5*\s)--(\cx-1.5*\s,\cy+0.5*\s)--cycle;
+    \fill[SlateWash] (\cx-0.5*\s,\cy-1.5*\s)--(\cx+0.5*\s,\cy-1.5*\s)--(\cx+0.5*\s,\cy+1.5*\s)--(\cx-0.5*\s,\cy+1.5*\s)--cycle;
+    \draw[SlateLight, densely dashed, semithick]
+      (\cx-0.5*\s,\cy-0.5*\s)--(\cx+0.5*\s,\cy+0.5*\s)
+      (\cx-0.5*\s,\cy+0.5*\s)--(\cx+0.5*\s,\cy-0.5*\s)
+      (\cx-1.5*\s,\cy-0.5*\s)--(\cx-0.5*\s,\cy+0.5*\s)
+      (\cx-1.5*\s,\cy+0.5*\s)--(\cx-0.5*\s,\cy-0.5*\s)
+      (\cx+0.5*\s,\cy-0.5*\s)--(\cx+1.5*\s,\cy+0.5*\s)
+      (\cx+0.5*\s,\cy+0.5*\s)--(\cx+1.5*\s,\cy-0.5*\s)
+      (\cx-0.5*\s,\cy+0.5*\s)--(\cx+0.5*\s,\cy+1.5*\s)
+      (\cx+0.5*\s,\cy+0.5*\s)--(\cx-0.5*\s,\cy+1.5*\s)
+      (\cx-0.5*\s,\cy-1.5*\s)--(\cx+0.5*\s,\cy-0.5*\s)
+      (\cx+0.5*\s,\cy-1.5*\s)--(\cx-0.5*\s,\cy-0.5*\s);
+    \draw[NavyInk, semithick]
+      (\cx-1.5*\s,\cy-0.5*\s)--(\cx+1.5*\s,\cy-0.5*\s)
+      (\cx-1.5*\s,\cy+0.5*\s)--(\cx+1.5*\s,\cy+0.5*\s)
+      (\cx-0.5*\s,\cy-1.5*\s)--(\cx-0.5*\s,\cy+1.5*\s)
+      (\cx+0.5*\s,\cy-1.5*\s)--(\cx+0.5*\s,\cy+1.5*\s)
+      (\cx-1.5*\s,\cy-0.5*\s)--(\cx-1.5*\s,\cy+0.5*\s)
+      (\cx+1.5*\s,\cy-0.5*\s)--(\cx+1.5*\s,\cy+0.5*\s)
+      (\cx-0.5*\s,\cy-1.5*\s)--(\cx+0.5*\s,\cy-1.5*\s)
+      (\cx-0.5*\s,\cy+1.5*\s)--(\cx+0.5*\s,\cy+1.5*\s);
+    \foreach \dx/\dy in {-1.5/-0.5, -1.5/0.5, 1.5/-0.5, 1.5/0.5, -0.5/-1.5, 0.5/-1.5, -0.5/1.5, 0.5/1.5} {
+      \fill[white] (\cx+\dx*\s, \cy+\dy*\s) circle (2.5pt);
+      \draw[SlateInk, thick] (\cx+\dx*\s, \cy+\dy*\s) circle (2.5pt);
+    }
+    \foreach \dx/\dy in {-0.5/-0.5, 0.5/-0.5, -0.5/0.5, 0.5/0.5} {
+      \fill[NavyInk] (\cx+\dx*\s, \cy+\dy*\s) circle (3.2pt);
+    }
+    \node[SlateInk] at (1.5, -1.00) {$N=12$, $J_1$ (solid) $+$ $J_2$ (dashed)};
+  \end{scope}
+
+  % Panel D: 13-site triangular cluster
+  \begin{scope}[shift={(21.0,0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (1.5, 3.40) {(d) $13$-site triangular};
+    \def\cx{1.5}\def\cy{1.3}\def\r{0.82}
+    \coordinate (c0) at (\cx, \cy);
+    \foreach \k in {0,1,2,3,4,5} {
+      \coordinate (r\k) at ({\cx+\r*cos(60*\k)}, {\cy+\r*sin(60*\k)});
+      \coordinate (p\k) at ({\cx+1.732*\r*cos(60*\k+30)}, {\cy+1.732*\r*sin(60*\k+30)});
+    }
+    \fill[NavyWash] (p0)--(r1)--(p1)--(r2)--(p2)--(r3)--(p3)--(r4)--(p4)--(r5)--(p5)--(r0)--cycle;
+    \draw[NavyMid, semithick] (r0)--(r1)--(r2)--(r3)--(r4)--(r5)--cycle;
+    \foreach \k in {0,1,2,3,4,5} {
+      \draw[NavyMid, semithick] (c0)--(r\k);
+    }
+    \draw[SlateInk, semithick] (r0)--(p0)--(r1) (r1)--(p1)--(r2) (r2)--(p2)--(r3)
+                               (r3)--(p3)--(r4) (r4)--(p4)--(r5) (r5)--(p5)--(r0);
+    \foreach \k in {0,1,2,3,4,5} {
+      \fill[white] (p\k) circle (2.4pt); \draw[SlateInk, thick] (p\k) circle (2.4pt);
+      \fill[SlateLight] (r\k) circle (2.6pt); \draw[NavyInk, semithick] (r\k) circle (2.6pt);
+    }
+    \fill[NavyInk] (c0) circle (3.4pt);
+    \node[SlateInk] at (1.5, -1.00) {$N=13$, $D_6$ symmetry, $48$ shifts};
+  \end{scope}
+\end{tikzpicture}
+\caption{Primary finite clusters across all four infinite $2\mathrm{D}$ spin-$1/2$ Heisenberg lattices. Solid navy disks mark full-coordination interior sites (degree $4$ on kagome and square, degree $6$ on triangular); open rings mark boundary sites.}
+\label{fig:clusters_2d}
+\end{figure}
+
+Deploying Theorem~\ref{thm:wd_sltk} (two-stage Weyl-deflated sparse Lehmann--Temple--Kato) with hybrid $S_* = 3$ (or $7/2$) Ballot/$S_z$ sector completeness~\eqref{eq:hybrid_su2} pushes exact-rational verification from $N = 12$ to the $13$-site kagome ball ($235$ shifts), the $14$-site $C_2$-symmetric all-triangle kagome star ($D_0 = \binom{14}{7} = 3{,}432$, $21$ bonds $= 7$ full triangles, $300$ shifts), and the coupled $12{+}13$-site square dual ($299$ shifts). Table~\ref{tab:ballot_dims_2d} confirms exact Schur--Weyl completeness across $N = 12, 13, 14$: summing the low-spin Ballot dimensions $d_S = \binom{N}{N/2 - S} - \binom{N}{N/2 - S - 1}$ for $S < S_*$ with $\dim(\cH_{S_z = S_*})$ reproduces $D_0 = \binom{N}{\lceil N/2\rceil}$ identically with zero omitted spin sectors. Table~\ref{tab:spin_2d_ladder} compiles the complete $20$-entry exact-rational convergence hierarchy across kagome, square, and triangular lattices.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Schur--Weyl Ballot dimensions $d_S = \binom{N}{N/2 - S} - \binom{N}{N/2 - S - 1}$ and hybrid $S_* = 3$ (or $7/2$) sector completeness across the $N = 12, 13, 14$ spin-$1/2$ clusters verified via two-stage Weyl-deflated Lehmann--Temple--Kato.}
+\label{tab:ballot_dims_2d}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Cluster ($N$) & $D_0$ & $S{=}0$ / $\tfrac{1}{2}$ & $S{=}1$ / $\tfrac{3}{2}$ & $S{=}2$ / $\tfrac{5}{2}$ & High-Spin Cutoff Sector & Exact Sum Check \\
+\midrule
+$12$-site square cross ($N{=}12$) & $924$ & $132$ & $297$ & $275$ & $\dim(\cH_{S_z=3}) = 220$ & $924 = \binom{12}{6}$ \\
+$13$-site kagome ball / square diamond & $1{,}716$ & $429$ & $572$ & $429$ & $\dim(\cH_{S_z=7/2}) = 286$ & $1{,}716 = \binom{13}{6}$ \\
+$14$-site kagome star ($N{=}14$) & $3{,}432$ & $429$ ($C_2^\pm$) & $1{,}001$ ($C_2^\pm$) & $1{,}001$ ($C_2^\pm$) & $\dim(\cH_{S_z=3}) = 1{,}001$ ($511{+}490$) & $3{,}432 = \binom{14}{7}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $20$-entry exact-rational LTI-RDM lower-bound hierarchy ($L \to \infty$, $J_1 = 1$, $J_2 = 0$) across $2\mathrm{D}$ kagome, square, and triangular spin-$1/2$ Heisenberg antiferromagnets. Every decimal lower bound is strictly floored; strongest bounds per lattice are set in bold.}
+\label{tab:spin_2d_ladder}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrccl@{}}
+\toprule
+Lattice & Cluster / Coupling & Sites $N$ & $D_0$ & Shifts & Exact $e_{\mathrm{LB}}$ & Loss / Bits & Exact Verification Method \\
+\midrule
+Kagome & $9$-site $D_3$-star & $9$ & $126$ & $6$ & $-0.500000000233$ & $+2.55\times 10^{-11}$ & $256$-bit SDD (dimer obstruction) \\
+Kagome & $9$-site four-triangle clover & $9$ & $126$ & $5$ & $-0.470898434552$ & $-1.76\times 10^{-9}$ & $256$-bit SDD \& Ballot \\
+Kagome & $12$-site hexagram ($k \le 6$) & $12$ & $924$ & $5$ & $-0.464451976847$ & $+3.71\times 10^{-11}$ & $256$-bit shifted Cholesky \\
+Kagome & $12$-hexagram $+$ $11$-double hex. & $12{+}11$ & $924, 462$ & $352$ & $-0.463109257132$ & $+7.35\times 10^{-11}$ & $256$-bit shifted Cholesky \\
+Kagome & $12$-hexagram $+$ $9$-pinwheel & $12{+}9$ & $924, 126$ & $120$ & $-0.460948515626$ & $+6.61\times 10^{-11}$ & $256$-bit \& exact $\ZZ_2$ SDD \\
+Kagome & $12$-hex.\ $+$ $11$-dhex.\ $+$ $9$-pin. & $12{+}11{+}9$ & $924, 462, 126$ & $520$ & $-0.460816034901$ & $+8.96\times 10^{-11}$ & $256$-bit \& exact $\ZZ_2$ SDD \\
+Kagome & $13$-site kagome ball & $13$ & $1{,}716$ & $235$ & $-0.45785767$ & $18\text{b}$ ($10^5$) & Deflated TK ($-45785767/10^8$) \\
+\textbf{Kagome} & \textbf{$14$-site kagome star ($C_2$)} & $\mathbf{14}$ & $\mathbf{3{,}432}$ & $\mathbf{300}$ & $\mathbf{-0.45730172}$ & $14$--$23\text{b}$ & \textbf{Deflated TK ($-11432543/2.5{\times}10^7$)} \\
+\midrule
+Square & $2\times 3$ rectangle & $6$ & $20$ & $40$ & $-0.833333333350$ & $+9.70\times 10^{-12}$ & Exact Integer Bareiss ($20$ pivots) \\
+Square & $2\times 4$ rectangle & $8$ & $70$ & $474$ & $-0.803348229080$ & $+1.75\times 10^{-11}$ & Exact Integer Bareiss ($70$ pivots) \\
+Square & $5$-site star (Anderson) & $5$ & $10$ & $0$ & $-0.750000000000$ & $0$ & Analytic sum of squares \\
+Square & $3\times 3$ square & $9$ & $126$ & $12$ & $-0.733921823554$ & $+1.80\times 10^{-11}$ & $256$-bit SDD \& Ballot \\
+Square & $12$-site square cross ($51$ shifts) & $12$ & $924$ & $51$ & $-0.706758166673$ & $-2.77\times 10^{-11}$ & $256$-bit shifted Cholesky \\
+Square & $12$-site square cross ($176$ shifts) & $12$ & $924$ & $176$ & $-0.706269493323$ & $-3.66\times 10^{-11}$ & $256$-bit SDD \& Ballot \\
+Square & $13$-site square diamond & $13$ & $1{,}716$ & $85$ & $-0.694645972921$ & $+6.41\times 10^{-11}$ & $256$-bit SDD \& Ballot \\
+\textbf{Square} & \textbf{Coupled $12$-cross $+$ $13$-diamond} & $\mathbf{12{+}13}$ & $\mathbf{924, 1716}$ & $\mathbf{299}$ & $\mathbf{-0.69459506}$ & $11$--$18\text{b}$ & \textbf{Deflated TK ($-34729753/5{\times}10^7$)} \\
+\midrule
+Triangular & $7$-site triangular hexagon & $7$ & $35$ & $1$ & $-0.631966011270$ & $+1.98\times 10^{-11}$ & Exact Integer Bareiss ($35$ pivots) \\
+Triangular & $10$-site triangle & $10$ & $252$ & $49$ & $-0.610833324676$ & $+2.85\times 10^{-11}$ & $256$-bit shifted Cholesky \\
+Triangular & $9$-site rhombus & $9$ & $126$ & $73$ & $-0.608953041483$ & $+3.16\times 10^{-11}$ & $256$-bit shifted Cholesky \\
+\textbf{Triangular} & \textbf{$13$-site triangular cluster} & $\mathbf{13}$ & $\mathbf{1{,}716}$ & $\mathbf{48}$ & $\mathbf{-0.592101125871}$ & $+2.00\times 10^{-11}$ & \textbf{Exact $\ZZ_2^2$ shifted Cholesky} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Compared with published thermodynamic-limit lower bounds, the $14$-site kagome star ($-0.45730172$, outward $6$-decimal $-0.457302$) improves by about $0.0179$ over the uniform $29$-site Anderson cluster bound $-0.47519361$ derived in Appendix~D of Raikos, Capponi, and Alet~\cite{RaikosCapponiAlet2026} under the same per-site $J=1$, $S=1/2$ normalization. Even the $9$-site periodic tiling $K_9$ (Section~\ref{sec:thermo_tilings}) reaches $-0.473334$ because optimizing non-uniform orbit weights $(\alpha_c, \alpha_s, \alpha_r)$ with $\alpha_c + 2\alpha_s + \alpha_r = 6$ concentrates weight on interior bonds rather than boundary edges, whereas the $29$-site Anderson cluster assigns uniform bond weights. Overall, the $14$-site star closes $69.54\%$ of the gap between Anderson's $-1/2$ and DMRG $-0.4386(5)$~\cite{Depenbrock2012}. On the $2\mathrm{D}$ square lattice, the coupled $12{+}13$-site bound ($-0.69459506$, outward $6$-decimal $-0.694596$) exceeds the relaxed side-$5$ square bound $\approx -0.70$ of Kull et al.~\cite{Kull2024}, closing $68.77\%$ of the gap between Anderson's $-3/4$ and QMC $-0.669437(5)$~\cite{Sandvik1997}.
+
+\subsection{Seven-Point Frustrated \texorpdfstring{$2\mathrm{D}$}{2D} Square \texorpdfstring{$J_1$--$J_2$}{J1-J2} Curve and the Collinear-Stripe Regime}
+\label{sec:spins_2d_j1j2}
+
+On the frustrated $J_1$--$J_2$ square lattice, LTI-RDM duality operates purely in operator space with zero worldline sign problem across all $J_2/J_1 \in [0,1]$. Pairing the $12$-site square cross ($D_0 = 924$, $51$ shifts, rounding loss $\le 5.01\times 10^{-11}$) with periodic tiled integer-amplitude cluster-mean-field upper bounds ($4\times 5$ N\'eel at $J_2=0$, $4\times 5$ singlet at $J_2 = 1/2$, and $4\times 4$ N\'eel/stripe tilings at the remaining couplings) establishes exact-rational two-sided brackets at all seven couplings $J_2/J_1 \in \{0, 1/4, 9/20, 1/2, 11/20, 3/5, 1\}$ (Table~\ref{tab:j1j2_curve} and Figure~\ref{fig:j1j2_curve}).
+
+At maximal competition $J_2/J_1 = 1/2$,
+\[
+  -\frac{92961746335368508174143149}{175000000000000000000000000}
+  \;\le\; e_0^\infty\!\bigl(\mathrm{Sq}, \tfrac{1}{2}\bigr) \;\le\;
+  -\frac{121309613}{257372736},
+\]
+that is, $[-0.531209979060, -0.471338242291]$ (outward $6$-decimal $[-0.531210, -0.471338]$, width $0.059872$, bracketing DMRG $-0.4968$~\cite{Gong2014}; on a finite $10\times 10$ torus, the floating-point SDP of Wang et al.~\cite{Wang2024} gives $-0.514628$, which bounds the finite torus rather than $L\to\infty$). The $2$-layer checkerboard circuit of Section~\ref{sec:spins_2d_causal} tightens the $J_2/J_1 = 1/2$ upper bound further to $-0.47509796$ (outward $-0.475097$, width $0.056113$).
+
+Across the seven sampled couplings, the $12$-site lower bound peaks at $J_2/J_1 = 11/20$ ($-0.527147$; the maximum of a cluster relaxation carries no phase-boundary information) before dropping sharply in the collinear-stripe frustration regime $J_2/J_1 = 1$, where $e_{\mathrm{LB}}(1) = -0.833333333384$ (numerically $-5/6$) and the bracket width widens to $\Delta e = 0.217305$. This widening exposes a concrete geometric limitation: the $D_4$-symmetric $12$-site square cross poorly accommodates collinear $(\pi,0)/(0,\pi)$ stripe correlations running along the diagonal $J_2$ sublattices.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete seven-point exact-rational energy curve for the infinite $2\mathrm{D}$ frustrated square $J_1$--$J_2$ Heisenberg antiferromagnet ($L \to \infty$, $J_1 = 1$). Every lower bound is floored and every upper bound and width is ceiled.}
+\label{tab:j1j2_curve}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+$J_2 / J_1$ & Exact $e_{\mathrm{LB}}$ & Rounding Loss & Exact $e_{\mathrm{UB}}$ & Width $\Delta e$ & LB Cluster (Shifts) & UB Tiling & Literature Regime (orientation) \\
+\midrule
+$0$    & $-0.69459506$     & Deflated TK & $-0.65899971^*$ & $0.035596$ & $12{+}13$ square ($299$) & $2{\times}2$ checker. & N\'eel AFM \\
+$0$    & $-0.694645972921$ & $+6.41\times 10^{-11}$ & $-0.627887571153$ & $0.066759$ & $13$-diamond ($85$) & $4\times 5$ N\'eel & N\'eel AFM \\
+$0$    & $-0.706758166673$ & $-2.77\times 10^{-11}$ & $-0.627887571153$ & $0.078871$ & $12$-cross ($51$) & $4\times 5$ N\'eel & N\'eel AFM \\
+$1/4$  & $-0.603236200450$ & $+3.41\times 10^{-11}$ & $-0.531249002812$ & $0.071988$ & $12$-cross ($51$) & $4\times 4$ N\'eel & Weakly frustrated N\'eel \\
+$9/20$ & $-0.539216780250$ & $-1.15\times 10^{-9}$  & $-0.477745567008$ & $0.061472$ & $12$-cross ($51$) & $4\times 4$ N\'eel & Near N\'eel--QSL crossover \\
+$\mathbf{1/2}$ & $\mathbf{-0.531209979060}$ & $+4.21\times 10^{-11}$ & $\mathbf{-0.471338242291^\dagger}$ & $\mathbf{0.059872}$ & $12$-cross ($51$) & $4\times 5$ Singlet & Intermediate / QSL \\
+$11/20$ & $-0.527146824099$ & $+2.87\times 10^{-11}$ & $-0.459739888352$ & $0.067407$ & $12$-cross ($51$) & $4\times 4$ Stripe & Intermediate / VBS \\
+$3/5$  & $-0.529153107700$ & $+4.85\times 10^{-11}$ & $-0.451374082206$ & $0.077780$ & $12$-cross ($51$) & $4\times 4$ Stripe & Near QSL--stripe crossover \\
+$1$    & $-0.833333333384$ & $+5.01\times 10^{-11}$ & $-0.616028467036$ & $0.217305$ & $12$-cross ($51$) & $4\times 4$ Stripe & Collinear stripe ($J_2 = J_1$) \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2.5pt}\raggedright{\scriptsize $^*$Row~1 pairs the coupled $12{+}13$-site deflated Temple--Kato lower bound with the $2$-layer $O(16,\QQ)$ checkerboard upper bound of Table~\ref{tab:causal_ub}. $^\dagger$At $J_2 = 1/2$, the $2$-layer checkerboard upper bound tightens $-0.471338$ to $-0.47509796$ (width $0.056113$).}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \def\W{10.4}
+  \def\H{4.45}
+  % Restrained vertical guides for literature regimes (no pastel fills)
+  \draw[RuleGray, dashed, semithick] (4.59, 0) -- (4.59, \H);
+  \draw[RuleGray, dashed, semithick] (6.12, 0) -- (6.12, \H);
+  \node[font=\scriptsize\itshape, color=SlateInk] at (2.30, \H-0.28) {N\'eel (lit.)};
+  \node[font=\scriptsize\itshape, color=NavyInk] at (5.35, \H-0.28) {Intermed.};
+  \node[font=\scriptsize\itshape, color=SlateInk] at (8.20, \H-0.28) {Collinear Stripe (lit.)};
+
+  \foreach \yval in {-0.85, -0.80, -0.75, -0.70, -0.65, -0.60, -0.55, -0.50, -0.45, -0.40} {
+    \pgfmathsetmacro{\yy}{(\yval + 0.88)/0.49 * \H}
+    \draw[SlateWash, thin] (0, \yy) -- (\W, \yy);
+    \node[anchor=east, font=\scriptsize, color=SlateInk] at (-0.12, \yy) {\yval};
+  }
+  \foreach \xval in {0, 0.25, 0.45, 0.50, 0.55, 0.60, 1.0} {
+    \pgfmathsetmacro{\xx}{\xval * \W}
+    \draw[SlateWash, thin] (\xx, 0) -- (\xx, \H);
+  }
+  \foreach \xval/\xlbl in {0/0, 0.25/0.25, 0.50/0.50, 0.60/0.60, 1.0/1.0} {
+    \pgfmathsetmacro{\xx}{\xval * \W}
+    \node[anchor=north, font=\scriptsize, color=SlateInk] at (\xx, -0.10) {\xlbl};
+  }
+  \draw[NavyInk, thick] (0,0) rectangle (\W, \H);
+  \node[font=\footnotesize, color=NavyInk] at (5.2, -0.66) {Frustration Ratio $J_2 / J_1$};
+  \node[rotate=90, font=\footnotesize, color=NavyInk] at (-1.38, 2.22) {Thermodynamic Energy per Site $e_0^\infty$};
+
+  \coordinate (ub0) at (0.0,       {(-0.627887+0.88)/0.49*\H});
+  \coordinate (ub1) at (0.25*\W,   {(-0.531249+0.88)/0.49*\H});
+  \coordinate (ub2) at (0.45*\W,   {(-0.477745+0.88)/0.49*\H});
+  \coordinate (ub3) at (0.50*\W,   {(-0.471338+0.88)/0.49*\H});
+  \coordinate (ub4) at (0.55*\W,   {(-0.459739+0.88)/0.49*\H});
+  \coordinate (ub5) at (0.60*\W,   {(-0.451374+0.88)/0.49*\H});
+  \coordinate (ub6) at (1.00*\W,   {(-0.616028+0.88)/0.49*\H});
+
+  \coordinate (lb0) at (0.0,       {(-0.706759+0.88)/0.49*\H});
+  \coordinate (lb1) at (0.25*\W,   {(-0.603237+0.88)/0.49*\H});
+  \coordinate (lb2) at (0.45*\W,   {(-0.539217+0.88)/0.49*\H});
+  \coordinate (lb3) at (0.50*\W,   {(-0.531210+0.88)/0.49*\H});
+  \coordinate (lb4) at (0.55*\W,   {(-0.527147+0.88)/0.49*\H});
+  \coordinate (lb5) at (0.60*\W,   {(-0.529154+0.88)/0.49*\H});
+  \coordinate (lb6) at (1.00*\W,   {(-0.833334+0.88)/0.49*\H});
+
+  \fill[NavyWash, opacity=0.75]
+    (ub0)--(ub1)--(ub2)--(ub3)--(ub4)--(ub5)--(ub6)--
+    (lb6)--(lb5)--(lb4)--(lb3)--(lb2)--(lb1)--(lb0)--cycle;
+  \draw[NavyInk, very thick] (ub0)--(ub1)--(ub2)--(ub3)--(ub4)--(ub5)--(ub6);
+  \draw[SlateInk, very thick, densely dashed] (lb0)--(lb1)--(lb2)--(lb3)--(lb4)--(lb5)--(lb6);
+  \foreach \p in {ub0,ub1,ub2,ub3,ub4,ub5,ub6} {\fill[NavyInk] (\p) circle (2.4pt);}
+  \foreach \p in {lb0,lb1,lb2,lb3,lb4,lb5,lb6} {\fill[white] (\p) circle (2.4pt); \draw[SlateInk, thick] (\p) circle (2.4pt);}
+
+  \coordinate (qmc0) at (0.0, {(-0.669437+0.88)/0.49*\H});
+  \coordinate (dmrg5) at (0.50*\W, {(-0.4968+0.88)/0.49*\H});
+  \node[diamond, fill=NavyInk, inner sep=1.7pt] at (qmc0) {};
+  \node[diamond, fill=NavyInk, inner sep=1.7pt] at (dmrg5) {};
+  \draw[SlateInk, thin] (qmc0) -- (0.65, {(-0.745+0.88)/0.49*\H});
+  \node[anchor=west, font=\scriptsize, color=NavyInk, fill=white, draw=RuleGray, inner sep=1.4pt] at (0.65, {(-0.755+0.88)/0.49*\H}) {QMC $-0.6694$};
+  \draw[SlateInk, thin] (dmrg5) -- (0.43*\W, {(-0.566+0.88)/0.49*\H});
+  \node[anchor=east, font=\scriptsize, color=NavyInk, fill=white, draw=RuleGray, inner sep=1.5pt] at (0.44*\W, {(-0.570+0.88)/0.49*\H}) {DMRG $-0.4968$};
+  \node[anchor=east, font=\scriptsize, color=SlateInk, fill=white, inner sep=1.2pt] at (0.97*\W, {(-0.705+0.88)/0.49*\H}) {Stripe width $\Delta e = 0.2173$};
+
+  \begin{scope}[shift={(3.25, 0.24)}]
+    \fill[white, draw=RuleGray] (0,0) rectangle (4.55, 1.24);
+    \draw[NavyInk, very thick] (0.2, 0.98) -- (0.7, 0.98);
+    \fill[NavyInk] (0.45, 0.98) circle (2.1pt);
+    \node[anchor=west, font=\scriptsize, color=NavyInk] at (0.8, 0.98) {Exact tiled $e_{\mathrm{UB}}$};
+    \draw[SlateInk, very thick, densely dashed] (0.2, 0.62) -- (0.7, 0.62);
+    \fill[white] (0.45, 0.62) circle (2.1pt); \draw[SlateInk, thick] (0.45, 0.62) circle (2.1pt);
+    \node[anchor=west, font=\scriptsize, color=SlateInk] at (0.8, 0.62) {Exact $12$-site cross $e_{\mathrm{LB}}$};
+    \node[diamond, fill=NavyInk, inner sep=1.5pt] at (0.45, 0.26) {};
+    \node[anchor=west, font=\scriptsize, color=NavyInk] at (0.8, 0.26) {QMC / DMRG benchmarks};
+  \end{scope}
+\end{tikzpicture}
+\caption{Seven-point exact-rational energy enclosure for the infinite $2\mathrm{D}$ frustrated square $J_1$--$J_2$ Heisenberg antiferromagnet ($J_2/J_1 \in [0,1]$, Table~\ref{tab:j1j2_curve}). Vertical dashed lines mark approximate literature phase boundaries~\cite{Gong2014,WangSandvik2018,NomuraImada2021} for orientation only.}
+\label{fig:j1j2_curve}
+\end{figure}
+
+\subsection{The Infinite \texorpdfstring{$2\mathrm{D}$}{2D} Triangular Antiferromagnet and Periodic Tiling Upper Bounds}
+\label{sec:spins_2d_tri}
+
+On the $2\mathrm{D}$ triangular lattice ($z = 6$, $3$ bonds/site, single-triangle Anderson lower bound $-3/4$), Table~\ref{tab:spin_2d_ladder} tracks the exact progression from the $7$-site triangular hexagon ($-0.631966011270$) through the $10$-site triangle ($-0.610833324676$) and $9$-site rhombus ($-0.608953041483$) to the $D_6$-symmetric $13$-site triangular cluster ($48$ shifts, $4$ exact $\ZZ_2^2$-split shifted integer Cholesky blocks). Pairing this lower bound with a $15$-site compact periodic tiling $\mathbf{T}_1 = (4,1), \mathbf{T}_2 = (1,4)$ ($\det = 15$, preserving $(x-y)\bmod 3$ identically across every tile for coplanar $120^\circ$ order, $30/45$ internal bonds, $24{,}707$ exact integer amplitudes) establishes
+\begin{equation}\label{eq:tri_exact}
+  -\frac{2368404503483}{4000000000000}
+  \;\le\; e_0^\infty(\mathrm{Triangular}) \;\le\;
+  -\frac{95132674233147257}{193922369893056200},
+\end{equation}
+that is, $-0.592101125871 \le e_0^\infty(\mathrm{Triangular}) \le -0.490570913946$ (outward $6$-decimal $[-0.592102,\allowbreak -0.490570]$, width $\Delta e = 0.101531$). Relative to single-triangle $-3/4$ and large-scale DMRG $-0.5503(8)$~\cite{WhiteChernyshev2007,Huang2024}, the $13$-site triangular cluster closes $79.07\%$ of the gap.
+
+\paragraph{Exact Periodic-Tiling Rayleigh--Ritz Upper Bounds.}
+For any periodic tiling of a $2\mathrm{D}$ lattice $\Lambda$ by a $k$-site fundamental tile $T$ with integer Bravais translation lattice $\cL = \ZZ\mathbf{T}_1 + \ZZ\mathbf{T}_2$ ($|\det[\mathbf{T}_1, \mathbf{T}_2]| = k$ in unit cells, checked bijectively over $\Lambda/\cL$ in integer arithmetic), placing an integer-amplitude state $\ket{\psi} = \sum_s c_s \ket{s}$ ($c_s \in \ZZ$) on each tile $T$ with sublattice/parity unitary $U_{\mathbf{R}}$ (identity on triangular and kagome; alternating-row spin flip $X^{\otimes 20}$ on $4\times 5$ bipartite square) defines a periodic product state $\ket{\Psi} = \bigotimes_{\mathbf{R}\in\cL} U_{\mathbf{R}}\ket{\psi}$ on every commensurate torus $\Lambda_L$. By the Rayleigh--Ritz principle and boundary-condition independence of $e_0^\infty$, its exact rational energy density is
+\begin{equation}\label{eq:tiling_ub}
+  e_{\mathrm{UB}} \;=\; \frac{1}{k\,\|\psi\|^2}\left(
+    \mel{\psi}{H_{\mathrm{intra}}}{\psi}
+    + \frac{1}{2}\sum_{(u,v,\sigma)\in\partial T} \frac{J_{uv}}{\|\psi\|^2}
+      \mel{\psi}{\mathbf{S}_u}{\psi} \cdot \mel{\psi}{U_\sigma^\top \mathbf{S}_v U_\sigma}{\psi}
+  \right) \;\in\; \QQ,
+\end{equation}
+where $\mel{\psi}{S_u^x}{\psi}, \mel{\psi}{S_u^z}{\psi} \in \QQ$ and $\mel{\psi}{S_u^y}{\psi} = 0$ for real integer amplitudes $c_s \in \ZZ$. On the $2\mathrm{D}$ triangular lattice, $\mathbf{T}_1 = (4,1)$ and $\mathbf{T}_2 = (1,4)$ satisfy $4 - 1 \equiv 1 - 4 \equiv 0 \pmod 3$, so every translate $\mathbf{R}\in\cL$ preserves the $3$-sublattice $120^\circ$ index $(x-y)\bmod 3$ identically. On $2\mathrm{D}$ kagome, the $21$-site periodic tile $\mathbf{T}_1 = (6,2), \mathbf{T}_2 = (-2,4)$ on $\ZZ^2 \setminus (2\ZZ)^2$ ($\det = 28$, $21$ kagome sites, $32/42$ internal bonds, $101{,}404$ integer amplitudes) gives $e_{\mathrm{UB}} = -0.415878320846$ (outward $-0.415878$).
+
+\subsection{Causal Local-Unitary Upper Bounds, Cayley--Stinespring iMPS, and Commutator-Identity Reduction}
+\label{sec:spins_2d_causal}
+
+Static periodic cluster-mean-field tilings sever inter-tile entanglement across boundary bonds, accounting for a substantial share of the two-sided widths in Table~\ref{tab:j1j2_curve}. To tighten the variational upper-bound side strictly over $\QQ$, we construct two complementary exact-rational entangled state families:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{$1\mathrm{D}$ $D=4$ Cayley--Stinespring right-canonical iMPS:} Blocking two spin-$1/2$ sites per unit cell (physical dimension $d=4$) and choosing an exact rational skew-symmetric generator $K \in \mathfrak{so}(16,\QQ)$ ($54$ rational parameters, denominator $256$) yields an exact special orthogonal matrix $Q = (I_{16} + K)^{-1}(I_{16} - K) \in SO(16,\QQ)$ via rational linear solve, with $Q^\top Q = I_{16}$ verified entrywise over $\QQ$. Slicing the top $4$ rows of $Q$ into four $4\times 4$ Kraus matrices $A^s \in \QQ^{4\times 4}$ ($s = 0,1,2,3$) enforces the exact right-canonical isometry $\sum_{s=0}^3 A^s (A^s)^\top = I_4$ identically. Solving the exact $16\times 16$ rational linear system $\sum_{s=0}^3 (A^s)^\top \rho A^s = \rho$ ($\tr\rho = 1$) and verifying $\rho \succ 0$ via $4\times 4$ Bareiss minors proves $e_0^{\mathrm{XXX}} \le -0.44214247$, within $0.001005$ of Hulth\'en's exact value $\frac{1}{4}-\ln 2$~\cite{Hulthen1938}.
+  \item \emph{$2\mathrm{D}$ and $3\mathrm{D}$ $2$-layer causal local-unitary circuits:} Setting $\ket{\Psi} = (\bigotimes_{Q\in\cB} U_Q)(\bigotimes_{P\in\cA}\ket{\phi}_P)$ over disjoint brick partitions $\cA, \cB$ with exact orthogonal gates $U_Q \in O(2^m, \QQ)$ ($U_Q^\top U_Q = I$ verified entrywise over $\QQ$) confines every local bond inside a bounded causal light cone. On $2\mathrm{D}$ Square ($J_2 = 0$ and $J_2 = 1/2$), even $2\times 2$ plaquettes carry $S_z = 0$ integer states $\ket{\phi}_P \in \ZZ^{16}$ and odd plaquettes apply $S_z$-conserving Cayley unitaries $U_Q \in O(16,\QQ)$ ($4\times 4$, $6\times 6$, and $4\times 4$ blocks); every intra-$Q$ bond contracts over $\bigotimes_{m=0}^3 \rho_P^{(3-m)}$, while every intra-$P$ bond correlates at most two neighboring $Q$-plaquettes via $2$-qubit RDMs (cross-checked against full $24$-qubit statevectors). On $3\mathrm{D}$ pyrochlore, choosing $\cA = \cT_\uparrow$ and $\cB = \cT_\downarrow$ gives a locally tree-like corner-sharing causal light cone in which every bond $(a,b)\subset P$ contracts via two $1$-qubit dressed spin operators $\langle \mathbf{S}_a \cdot \mathbf{S}_b\rangle = \sum_\alpha \mel{\phi}{\tilde{S}_a^\alpha \otimes \tilde{S}_b^\alpha}{\phi}$, proving $e_0^{\mathrm{pyro}} \le -0.46072238$.
+\end{enumerate}
+
+Table~\ref{tab:causal_ub} compiles all five exact-rational causal upper bounds across $1\mathrm{D}$, $2\mathrm{D}$, and $3\mathrm{D}$ (the $3\mathrm{D}$ entries are analyzed further in Section~\ref{sec:spins_3d}). Figure~\ref{fig:spin_2d_ladders} compares the full $2\mathrm{D}$ kagome and $2\mathrm{D}$ square thermodynamic energy hierarchies against published rigorous bounds and numerical benchmarks.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational thermodynamic-limit ($L \to \infty$) Heisenberg antiferromagnet variational upper bounds via Cayley--Stinespring iMPS ($1\mathrm{D}$) and $2$-layer causal local-unitary circuits ($2\mathrm{D}, 3\mathrm{D}$). All decimals are strictly ceiled toward $+\infty$.}
+\label{tab:causal_ub}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Model ($L \to \infty$) & Exact-Rational Ansatz & Prior CMFT & Exact UB ($8$-Dec.) & $6$-Dec.\ UB & Lit.\ Ref. \\
+\midrule
+$1\mathrm{D}$ XXX Chain & $D=4$ Cayley--Stinespring iMPS & $-0.435781$ & $-0.44214247$ & $-0.442142$ & $-0.443147$~\cite{Hulthen1938} \\
+$2\mathrm{D}$ Square AF ($J_2{=}0$) & $2$-Layer $2\times 2$ $O(16,\QQ)$ checker. & $-0.627887$ & $-0.65899971$ & $-0.658999$ & $-0.669437$~\cite{Sandvik1997} \\
+$2\mathrm{D}$ $J_1$--$J_2$ ($J_2{=}\tfrac{1}{2}$) & $2$-Layer $2\times 2$ $O(16,\QQ)$ checker. & $-0.471338$ & $-0.47509796$ & $-0.475097$ & $-0.4968$~\cite{Gong2014} \\
+$3\mathrm{D}$ Simple-Cubic AF & $2$-Layer $2^3$ Givens $SO(256,\QQ)$ & $-0.837710$ & $-0.89748828$ & $-0.897488$ & $-0.902325$~\cite{Sandvik1998} \\
+$3\mathrm{D}$ Pyrochlore AF & $2$-Layer Up/Down-Tet $O(16,\QQ)$ & $-0.451655$ & $-0.46072238$ & $-0.460722$ & $-0.489$~\cite{Astrakhantsev2021} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=kaglad,
+  xbar,
+  bar shift=0pt,
+  width=6.3cm, height=4.8cm,
+  bar width=7.2pt,
+  enlarge y limits=0.10,
+  xlabel={Infinite-$2\mathrm{D}$ Kagome Energy per Site ($J=1$)},
+  xmin=-0.515, xmax=-0.425,
+  symbolic y coords={YHW-UB,DMRG,Star14,Ball13,C12119,K9-tile,Raikos26,And-K3},
+  ytick={YHW-UB,DMRG,Star14,Ball13,C12119,K9-tile,Raikos26,And-K3},
+  yticklabels={{DMRG (YHW)}, {DMRG (Lit.)}, {$14$-Star (Exact)}, {$13$-Ball (Exact)}, {$12{+}11{+}9$ LTI}, {$K_9$ Tile ($T{=}0$)}, {Raikos 2026}, {Anderson $K_3$}},
+  yticklabel style={align=right, font=\tiny, color=SlateInk},
+  xticklabel style={font=\scriptsize, color=SlateInk},
+  xlabel style={font=\scriptsize, color=NavyInk},
+  xmajorgrids=true,
+  grid style={dashed, RuleGray}
+]
+  \addplot[fill=SlateWash, draw=SlateInk] coordinates {
+    (-0.500000,And-K3) (-0.475194,Raikos26) (-0.473334,K9-tile) (-0.460817,C12119) (-0.457858,Ball13)
+  };
+  \addplot[fill=NavyInk, draw=NavyInk] coordinates {
+    (-0.457302,Star14)
+  };
+  \addplot[fill=NavyMid!45!white, draw=NavyInk] coordinates {
+    (-0.438600,DMRG)
+  };
+  \addplot[fill=SlateLight, draw=SlateInk] coordinates {
+    (-0.433200,YHW-UB)
+  };
+\end{axis}
+
+\begin{axis}[
+  at={(kaglad.east)}, anchor=west, xshift=2.55cm,
+  xbar,
+  bar shift=0pt,
+  width=5.5cm, height=4.8cm,
+  bar width=8.2pt,
+  enlarge y limits=0.12,
+  xlabel={Infinite-$2\mathrm{D}$ Square Energy per Site ($J=1$)},
+  xmin=-0.765, xmax=-0.648,
+  symbolic y coords={Check-UB,QMC,Sq1213,Kull24,Sq12,And-C5},
+  ytick={Check-UB,QMC,Sq1213,Kull24,Sq12,And-C5},
+  yticklabels={{Checker.\ UB}, {QMC (Lit.)}, {$12{+}13$ (Exact)}, {Kull ($\approx -0.70$)}, {$12$-Site Cross}, {Anderson $C_5$}},
+  yticklabel style={align=right, font=\tiny, color=SlateInk},
+  xticklabel style={font=\scriptsize, color=SlateInk},
+  xlabel style={font=\scriptsize, color=NavyInk},
+  xmajorgrids=true,
+  grid style={dashed, RuleGray}
+]
+  \addplot[fill=SlateWash, draw=SlateInk] coordinates {
+    (-0.750000,And-C5) (-0.706270,Sq12) (-0.700000,Kull24)
+  };
+  \addplot[fill=NavyInk, draw=NavyInk] coordinates {
+    (-0.694596,Sq1213)
+  };
+  \addplot[fill=NavyMid!45!white, draw=NavyInk] coordinates {
+    (-0.669437,QMC)
+  };
+  \addplot[fill=SlateLight, draw=SlateInk] coordinates {
+    (-0.658999,Check-UB)
+  };
+\end{axis}
+\end{tikzpicture}
+\caption{Thermodynamic-limit ($L \to \infty$) ground-state energy hierarchies for the $2\mathrm{D}$ kagome (left) and $2\mathrm{D}$ square (right) spin-$1/2$ Heisenberg antiferromagnets, comparing our exact-rational deflated Temple--Kato lower bounds (solid dark navy: $-0.457302$ on the $14$-site kagome star; $-0.694596$ on the coupled $12{+}13$-site square cluster) against published rigorous bounds~\cite{RaikosCapponiAlet2026,Kull2024}, DMRG/QMC estimates~\cite{Depenbrock2012,Sandvik1997}, the DMRG cylinder upper estimate ($-0.4332$~\cite{YanHuseWhite2011}; our exact-rational kagome upper bound is $-0.415878$), and our exact-rational square checkerboard upper bound ($-0.658999$).}
+\label{fig:spin_2d_ladders}
+\end{figure}
+
+Classical ferromagnetic monotonicity tools (Griffiths--Kelly--Sherman and Perron--Frobenius bounds) fail whenever frustrated triangles appear. By contrast, eigenstate commutator identities from the quantum bootstrap literature~\cite{BarthelHubener2012,HanHartnollKruthoff2020,Kull2024} provide a completely stoquasticity-free dual tightening mechanism.
+
+\begin{proposition}[Locality and Soundness of Eigenstate Commutator-Identity Reduction]
+\label{prop:ehrenfest}
+Let $H_\Lambda = \sum_{X\in\cE} h_X$ be any finite-volume Hermitian local Hamiltonian on a periodic torus $\Lambda$ with ground state $H_\Lambda\ket{\psi_0} = E_0\ket{\psi_0}$, and let $K = K^\dagger$ be any Hermitian operator supported on a finite subset $S \subset \Lambda$. Define $\Delta_K := \frac{i}{2}[H_\Lambda, K] = \frac{i}{2}\sum_{X \cap S \neq \emptyset} [h_X, K]$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\Delta_K^\dagger = \Delta_K$ is supported strictly inside the $1$-hop neighborhood $N_1(S) := \bigcup_{X\cap S \neq \emptyset} X$;
+  \item $\mel{\psi_0}{\Delta_K}{\psi_0} = 0$ identically in every eigenstate of $H_\Lambda$, requiring neither ferromagnetism nor stoquasticity;
+  \item adding any rational linear combination $\sum_m \alpha_m \Delta_{K_m}$ to an LTI cluster decomposition preserves $\tr(\rho H_\Lambda)$ on every space-group-invariant ground state while enlarging the dual feasible set.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Hermiticity follows from $(\frac{i}{2}[H_\Lambda, K])^\dagger = -\frac{i}{2}[K^\dagger, H_\Lambda^\dagger] = \frac{i}{2}[H_\Lambda, K]$. Every $h_X$ disjoint from $S$ commutes with $K$, giving $\supp(\Delta_K) \subseteq N_1(S)$. For any eigenstate $H_\Lambda\ket{\psi} = E\ket{\psi}$, $\mel{\psi}{[H_\Lambda, K]}{\psi} = (E - E)\mel{\psi}{K}{\psi} = 0$.
+\end{proof}
+
+On an elementary kagome triangle or pyrochlore face $(i,j,k)$, choosing the time-reversal-odd $3$-spin scalar chirality $K_{ijk} = \mathbf{S}_i \cdot (\mathbf{S}_j \times \mathbf{S}_k)$ generates a real symmetric, $SU(2)$-invariant $4$-spin commutator $\Delta_{K_{ijk}} = \frac{i}{2}[H, K_{ijk}]$ outside the linear span of space-group translation differences, providing a direct non-stoquastic dual extension beyond Proposition~\ref{prop:multi_lti}.
+
+\begin{remark}[Exploratory Double-Precision Scaling Frontier at $N = 16$ and $N = 18$]
+\label{rem:n16_n18}
+To quantify how LTI-RDM bounds tighten beyond the exact-rational $N = 14$ frontier, double-precision sparse-Lanczos spectral-bundle duals (subtracting Krylov residual norms $\theta - \|M_\chi v - \theta v\|_2$, not exact-rational proofs) reach $-0.455021$ on a $16$-site $D_2$ kagome cluster ($320$ shifts, $73.3\%$ of the Anderson--DMRG gap) and $-0.453465$ on an $18$-site $D_3$ kagome cluster ($D_0 = 48{,}620$, $150$ shifts, $75.8\%$). On $2\mathrm{D}$ Square, a $4\times 4$ cluster ($4$ bulk sites) reaches only $-0.703368$, whereas a $16$-site cluster with $6$ bulk sites reaches $-0.695156$ ($220$ shifts) and an $18$-site twin diamond reaches $-0.695441$; this confirms that bulk coordination density governs tightness. At $N = 16, 18$, the intra-block spectral gap shrinks to $\approx 2.8\times 10^{-3}$, making interpreted Stage-$1$ dense integer Cholesky slow ($\sim 85\,\mathrm{s}$ at $N = 16$); moving the $18$-bit exact-integer deflated Temple--Kato verifier to compiled native integer code is the natural next step (Section~\ref{sec:open_problems}).
+\end{remark}
+
+% ============================================================================
+% SECTION 4: INFINITE 3D SIMPLE-CUBIC AND PYROCHLORE ANTIFERROMAGNETS
+% ============================================================================
+\section{Infinite Three-Dimensional Antiferromagnets: Simple-Cubic and Pyrochlore Lattices}
+\label{sec:spins_3d}
+
+Passing from two to three spatial dimensions sharpens both topological constraints on bipartite clusters and geometric frustration on corner-sharing lattices. We first prove a Lieb--Mattis bipartite LTI-RDM ceiling on the $3\mathrm{D}$ simple-cubic lattice explaining why all balanced $12$-site clusters stall at Anderson's $-1$, overcome it with an unbalanced $(4,7)$ $11$-site centered cubic cluster, and establish $\ZZ_2$ Harary sign-cocycle non-stoquasticity and active-support zero-multiplier pruning. We then treat the $3\mathrm{D}$ pyrochlore antiferromagnet ($Fd\bar{3}m$), advancing from the analytic $[-3/4, -3/8] < -1/4$ bracket through the unconditional $7$-site bitetrahedron ($-9/16$) and $10$-site trimer ($-0.561842$) to the explicitly scoped conditional $18$-site pair-spin Casimir crown ($-10923/20000 = -0.546150$).
+
+\subsection{\texorpdfstring{$3\mathrm{D}$}{3D} Simple-Cubic Antiferromagnet and the Lieb--Mattis Bipartite Ceiling}
+\label{sec:spins_3d_cubic}
+
+On the infinite $3\mathrm{D}$ simple-cubic lattice $\ZZ^3$ ($z = 6$, $J = 1$), $H_{\ZZ^3} = \sum_{\langle i,j\rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ has per-site energy $e_0(\ZZ^3) = 3\,\inf_\omega \omega(\mathbf{S}_0 \cdot \mathbf{S}_{\hat{e}_1})$. The $2$-site dimer gives $e_0(\ZZ^3) \ge -9/4 = -2.25$, and the $7$-site $3\mathrm{D}$ star yields Anderson's bound $e_0(\ZZ^3) \ge -1$~\cite{Anderson1951}. Every balanced bipartite cluster up to $12$ sites (including the $8$-site unit cube at $-1.205023$, the $2\times 2\times 3$ prism, and balanced twin stars) stalls at or below $-1$ under full $O_h \times \ZZ^3$ LTI-RDM duality.
+
+\begin{proposition}[$3\mathrm{D}$ Lieb--Mattis Bipartite LTI-RDM Ceiling]
+\label{prop:lm_ceiling}
+Let $C = A \cup B \subset \ZZ^3$ be any finite connected bipartite cluster with sublattice sizes $n_A = |A|$ and $n_B = |B|$, and define
+\begin{equation}\label{eq:lm_ceiling}
+  e_{\mathrm{LM}}(n_A, n_B) \;:=\; -\frac{3}{4} - \frac{3}{2\max(n_A, n_B)}.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item for every \emph{balanced} cluster ($n_A = n_B = m$), the full translation- and $O_h$-invariant LTI-RDM optimum satisfies $e_{\mathrm{LTI}}(C) \le e_{\mathrm{LM}}(m, m) = -\frac{3}{4} - \frac{3}{2m}$;
+  \item for arbitrary $(n_A, n_B)$, the LTI-RDM optimum $e_{\mathrm{LTI}}^{\mathrm{even}}(C)$ restricted to sublattice-preserving symmetries satisfies $e_{\mathrm{LTI}}^{\mathrm{even}}(C) \le e_{\mathrm{LM}}(n_A, n_B)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Construct the Lieb--Mattis state $\rho_C = \ket{\Psi_{A,B}}\bra{\Psi_{A,B}}$ on $C$ by coupling all $n_A$ spins on $A$ symmetrically to $S_A = n_A/2$, all $n_B$ spins on $B$ symmetrically to $S_B = n_B/2$, and coupling $\mathbf{S}_A$ and $\mathbf{S}_B$ antiferromagnetically to total spin $S_{\mathrm{tot}} = |n_A - n_B|/2$~\cite{LiebMattis1962}. By permutation symmetry within $A$ and within $B$, every nearest-neighbor bond $(i,j) \in A \times B$ carries identical correlation
+\[
+  \langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle
+  \;=\; \frac{S_{\mathrm{tot}}(S_{\mathrm{tot}}+1) - S_A(S_A+1) - S_B(S_B+1)}{2\,n_A n_B}
+  \;=\; -\frac{1}{4} - \frac{1}{2\max(n_A, n_B)}.
+\]
+Every intra-sublattice pair has identical correlation $+1/4$, and every subcluster marginal depends only on its $(|A'|, |B'|)$ bipartition, making $\rho_C$ feasible for all sublattice-preserving translation and $O_h$ constraints and proving~(b). When $n_A = n_B = m$, $\ket{\Psi_{A,B}}$ is the unique $S_{\mathrm{tot}} = 0$ singlet of two equal maximal spins, which transforms by $(-1)^m$ under sublattice exchange $A \leftrightarrow B$; hence $\rho_C$ is also invariant under odd translations swapping $A$ and $B$, making it feasible for all $\ZZ^3 \rtimes O_h$ constraints and proving~(a). Multiplying by $3$ bonds per site gives $e_{\mathrm{LTI}}(C) \le e_{\mathrm{LM}}(n_A, n_B)$.
+\end{proof}
+
+By Proposition~\ref{prop:lm_ceiling}(a), every balanced $(6,6)$ $12$-site cluster obeys $e_{\mathrm{LM}}(6,6) = -3/4 - 3/12 = -1$ and can never beat Anderson's $7$-site star. Breaking this ceiling requires an \emph{unbalanced} cluster with $\max(n_A, n_B) \ge 7$. Attaching a unit cube to a $3\mathrm{D}$ star produces the $11$-site unbalanced $(4,7)$ centered cubic cluster ($D_0 = \binom{11}{5} = 462$, $e_{\mathrm{LM}}(4,7) = -27/28 \approx -0.964286$, $127$ $O_h \times \ZZ^3$ Schur--Weyl shifts). Exact shifted integer Cholesky across all $462$ rows proves
+\begin{equation}\label{eq:cubic_3d_bracket}
+  -\frac{489332947367}{500000000000} \;=\; -0.978665894734
+  \;\le\; e_0(\ZZ^3) \;\le\; -0.89748828,
+\end{equation}
+improving on Anderson's $-1$ by $+0.021334$ ($21.84\%$ of the gap to Sandvik's QMC value $-0.902325(11)$~\cite{Sandvik1998}). On the upper-bound side, a $2\times 2\times 4$ periodic cluster-mean-field tiling ($N = 16$, $D_0 = 12{,}870$) gives $-0.837710735890$, and the $2$-layer $2^3$ factored-Givens checkerboard circuit $U_Q = G_z(\theta_z) G_y(\theta_y) G_x(\theta_x)$ inside $SO(256,\QQ)$ (using Pythagorean Givens rotations on parallel cube bonds, Table~\ref{tab:causal_ub}) sharpens the exact-rational upper bound to $-0.89748828$ (outward $6$-decimal $-0.897488$), within $0.00484$ of QMC. Table~\ref{tab:3d_cubic_ladder} summarizes the $3\mathrm{D}$ simple-cubic hierarchy.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational lower and upper bounds for the infinite $3\mathrm{D}$ simple-cubic spin-$1/2$ antiferromagnetic Heisenberg model ($z = 6$, $J = 1$). Every lower bound is floored and every upper bound is ceiled.}
+\label{tab:3d_cubic_ladder}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Method / Cluster & Type & $(n_A, n_B)$ & $e_{\mathrm{LM}}$ & Exact Rational / Value & vs.\ Anderson $-1$ \\
+\midrule
+$2$-site Dimer & Exact LB & $(1,1)$ & $-2.250000$ & $-9/4 = -2.250000000000$ & $-1.250000$ \\
+$8$-site unit cube ($N=8, D_0=70$) & Exact LB & $(4,4)$ & $-1.125000$ & $-301255585911/250000000000 = -1.205022343644$ & $-0.205023$ \\
+$7$-site cubic star (Anderson) & Exact LB & $(1,6)$ & $-1.000000$ & $-1 = -1.000000000000$ & $0.000000$ \\
+\textbf{$11$-site centered cubic cluster ($N=11$)} & \textbf{Exact LB} & $\mathbf{(4,7)}$ & $\mathbf{-0.964286}$ & $\mathbf{-489332947367/500000000000 = -0.978665894734}$ & $\mathbf{+0.021334}$ \\
+\midrule
+QMC Benchmark (Sandvik~\cite{Sandvik1998}) & Num.\ Ref. & $\infty$ & \text{--} & $-0.902325(11)$ & $+0.097675$ \\
+\midrule
+\textbf{$2$-Layer $2^3$ Givens $SO(256,\QQ)$} & \textbf{Exact UB} & $\mathbf{(4,4)}$ & \text{--} & $\mathbf{-0.89748828}$ (outward $6$-dec.\ $\mathbf{-0.897488}$) & $\mathbf{+0.102512}$ \\
+$2\times 2\times 4$ periodic CMFT ($N=16$) & Exact UB & $(8,8)$ & \text{--} & $-0.837710735890$ & $+0.162289$ \\
+$2\times 2\times 2$ periodic CMFT ($N=8$) & Exact UB & $(4,4)$ & \text{--} & $-0.825316479807$ & $+0.174684$ \\
+Classical N\'eel Product State & Exact UB & \text{--} & \text{--} & $-3/4 = -0.750000000000$ & $+0.250000$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{proposition}[$\ZZ_2$ Harary Sign-Cocycle Obstruction and Active-Support Zero-Multiplier Pruning]
+\label{prop:harary_pruning}
+Let $H$ be a real symmetric spin-$1/2$ Hamiltonian in the computational $S_z$ basis with signed transition graph $\Gamma(H) = (V, E, \sigma)$, where $\{x,y\} \in E$ whenever $H_{xy} \neq 0$ and $\sigma(x,y) = -\sgn(H_{xy}) \in \{\pm 1\}$ (so $\sigma(x,y) = +1$ marks stoquastic negative off-diagonal matrix elements).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item There exists a diagonal $\ZZ_2$ gauge transformation $D = \diag(d_x) \in \{\pm 1\}^{|V|}$ making $(D H D)_{xy} \le 0$ for all $x \neq y$ if and only if every closed cycle $C \subset \Gamma(H)$ has even product $\prod_{e \in C} \sigma(e) = +1$. Any explicit odd cycle ($\prod_{e \in C} \sigma(e) = -1$) proves non-stoquasticity over $\ZZ_2$ unconditionally.
+  \item In a multi-cluster LTI-RDM dual $\max_{y\in\RR^m} \lambda_{\min}(H_0 + \sum_{r=1}^m y_r \Delta_r)$, pruning any subset of shift constraints with $y_r = 0$ at an optimal (or rationalized feasible) dual vector $y^*$ leaves the shifted operator $H_0 + \sum_{r : y_r^* \neq 0} y_r^* \Delta_r$ and its exact lower bound identically unchanged.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), $(D H D)_{xy} = d_x d_y H_{xy} \le 0$ on every edge $\{x,y\} \in E$ is equivalent to $d_x d_y = \sigma(x,y)$, meaning the sign $1$-cochain $\sigma \in C^1(\Gamma(H), \ZZ_2)$ is a coboundary ($\sigma = \delta d$). By Harary's balance theorem in $\ZZ_2$ graph cohomology, $\sigma$ is a coboundary if and only if its holonomy around every cycle $C$ vanishes in $\ZZ_2$, i.e., $\prod_{e\in C}\sigma(e) = +1$. On bipartite $2\mathrm{D}$ square ($4$-site plaquette) and $3\mathrm{D}$ cube ($8$-site) antiferromagnets, Marshall's sign rule $d_x = (-1)^{\sum_{i\in A} n_i(x)}$ satisfies $d_x d_y = -1 = \sigma(x,y)$ on every antiferromagnetic spin flip. On any odd-cycle frustrated cluster ($2\mathrm{D}$ kagome triangle or $3\mathrm{D}$ pyrochlore tetrahedron), the three-step transition cycle $(1 \to 2 \to 4 \to 1)$ inside the single-down-spin subspace traverses three positive off-diagonal spin flips ($\sigma = -1$ each), giving cycle product $(-1)^3 = -1$ and proving non-stoquasticity. Part~(b) follows directly from Proposition~\ref{prop:multi_lti} because dropping zero-multiplier shifts leaves $\widetilde{H}_a^{\mathrm{avg}}(y^*)$ unchanged.
+\end{proof}
+
+Applying Proposition~\ref{prop:harary_pruning}(b) to the $11$-site centered cubic cluster eliminates $95$ inactive shift constraints out of $193$ candidates, retaining exactly $98$ active shifts with zero energy loss while compacting the exact shifted integer Cholesky witness substantially.
+
+\subsection{The \texorpdfstring{$3\mathrm{D}$}{3D} Pyrochlore Antiferromagnet (\texorpdfstring{$Fd\bar{3}m$}{Fd-3m}): Unconditional Sequence and Conditional \texorpdfstring{$18$}{18}-Site Crown}
+\label{sec:spins_3d_pyro}
+
+The $3\mathrm{D}$ pyrochlore lattice (space group $Fd\bar{3}m$, No.~227) is an FCC Bravais lattice with a four-site regular tetrahedral basis: primitive translations $\mathbf{a}_1 = (0,2,2)$, $\mathbf{a}_2 = (2,0,2)$, $\mathbf{a}_3 = (2,2,0)$ and up-tetrahedron basis $\{(0,0,0), (0,1,1), (1,0,1), (1,1,0)\}$, where every nearest-neighbor bond has squared Euclidean length $2$. Each primitive cell contains $4$ sites, $2$ corner-sharing tetrahedra ($T_\uparrow$ and $T_\downarrow$), and $12$ nearest-neighbor bonds ($z = 6$, $3$ bonds and $1/2$ tetrahedron per site)~\cite{CanalsLacroix1998,Iqbal2019,Schafer2020,Hagymasi2021,Astrakhantsev2021}.
+
+\begin{theorem}[Analytic Zero-Temperature Pyrochlore Bracket and Quantum Energy Lowering]
+\label{thm:pyro_analytic}
+For the isotropic spin-$1/2$ pyrochlore Heisenberg antiferromagnet $H_{\mathrm{pyro}} = \sum_{\langle i,j\rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ ($J = 1$), the thermodynamic ground-state energy per site $e_0^{\mathrm{pyro}}$ and nearest-neighbor correlation $\langle\mathbf{S}_i \cdot \mathbf{S}_j\rangle_{\mathrm{NN}} = e_0^{\mathrm{pyro}}/3$ satisfy
+\begin{equation}\label{eq:pyro_analytic}
+  -\frac{3}{4} \;\le\; e_0^{\mathrm{pyro}} \;\le\; -\frac{3}{8} \;<\; -\frac{1}{4} \;=\; e_0^{\mathrm{cl}},
+  \qquad
+  -\frac{1}{4} \;\le\; \langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle_{\mathrm{NN}} \;\le\; -\frac{1}{8}.
+\end{equation}
+Thus quantum fluctuations lower the pyrochlore ground-state energy strictly by at least $50\%$ below the extensively degenerate classical ground-state manifold ($e_0^{\mathrm{cl}} = -1/4$).
+\end{theorem}
+
+\begin{proof}
+Every nearest-neighbor bond belongs to a unique tetrahedron $T \in \cT_\uparrow \cup \cT_\downarrow$, so $H_{\mathrm{pyro}} = \sum_{T} H_T$ with
+\[
+  H_T \;=\; \sum_{\{a,b\}\subset T} \mathbf{S}_a \cdot \mathbf{S}_b \;=\; \frac{1}{2}\mathbf{S}_T^2 - \frac{3}{2} \;\ge\; -\frac{3}{2},
+\]
+where $\mathbf{S}_T = \sum_{a\in T}\mathbf{S}_a$. Multiplying by $1/2$ tetrahedron per site gives $e_0^{\mathrm{pyro}} \ge -3/4$. For classical spins $|\mathbf{S}_a^{\mathrm{cl}}| = 1/2$, setting $\mathbf{S}_T^{\mathrm{cl}} = \mathbf{0}$ yields $H_T^{\mathrm{cl}} = -1/2$ and $e_0^{\mathrm{cl}} = -1/4$. For the quantum upper bound, the up-tetrahedra $\cT_\uparrow$ partition all lattice sites disjointly ($1/4$ up-tetrahedron per site). Placing the $S_T = 0$ tetrahedral singlet $\ket{\psi_s} = \ket{0101} - \ket{0110} - \ket{1001} + \ket{1010}$ independently on every $T \in \cT_\uparrow$ sets $\langle\mathbf{S}_a\rangle = \mathbf{0}$ on every site, eliminating all inter-tetrahedron expectations on $\cT_\downarrow$ and giving $e_0^{\mathrm{pyro}} \le \frac{1}{4}(-3/2) = -3/8$. Dividing by $3$ bonds per site gives the correlation bracket. (The $16\times 16$ integer $LDL^\top$ proof of $4 H_T + 6 I_{16} \succeq 0$ and the singlet trial-state identity are also independently machine-checked; see Section~\ref{sec:open_problems}.)
+\end{proof}
+
+\emph{Overcoming the initial $3\mathrm{D}$ tetrahedral obstruction:} Initial overlapping-cluster semidefinite relaxations on small tetrahedral clusters stalled at the single-tetrahedron bound $-3/4$ because equal bond weighting across $T_\uparrow$ and $T_\downarrow$ leaves a dimerized singlet kernel. Two independent constructions lift the bound above $-3/4$. First, reweighting the $7$-site corner-sharing bitetrahedron $P_7 = T_\uparrow \cup T_\downarrow$ as $\frac{3}{8} H_{\mathrm{hub}} + \frac{1}{8} H_{\mathrm{rim}}$ (which realizes the $T \to 0$ limit of the exact $K=8$ periodic disjoint tiling $P_7 \sqcup I_1$ proved in Theorem~\ref{thm:pyrochlore_p7}) lifts the unconditional lower bound from $-3/4$ to $-9/16 = -0.5625$. Second, passing to larger $Fd\bar{3}m$-symmetric clusters---specifically the fully exhaustive unconditional $10$-site pyrochlore trimer ($3$ tetrahedra, $126{+}126$ shifted integer Cholesky with $2$- and $4$-body shifts, giving $-280921/500000 = -0.561842$, which together with the $2$-layer Up/Down-tetrahedron $O(16,\QQ)$ circuit yields the unconditional enclosure $[-0.561842, -0.460722]$) and the $18$-site pyrochlore crown ($6$ tetrahedra around a chair hexagon, $36$ bonds)---pushes the lower bound further via exact pair-spin Casimir conservation.
+
+\begin{theorem}[$18$-Site Pyrochlore Crown Bracket (Conditional on Representative-Level Reduction Checks)]
+\label{thm:pyro_crown18}
+In the thermodynamic limit ($L \to \infty$, $J = 1$), conditional on the representative-level reduction checks detailed below (evaluating $2{,}166$ orbit representatives and $29{,}241$ sampled states out of $2^{18} = 262{,}144$; witness-verified and not yet independently reproduced, with independent floating-point re-optimizations reaching $-0.5469$ to $-0.5498$), the $3\mathrm{D}$ pyrochlore spin-$1/2$ Heisenberg antiferromagnet obeys the exact-rational two-sided enclosure
+\begin{equation}\label{eq:pyro_crown18}
+  -\frac{10923}{20000} \;=\; -0.546150
+  \;\le\; e_0^{\mathrm{pyro}} \;\le\;
+  -\frac{90330588405933544745}{199998738561989038592} \;\le\; -0.451655790708
+\end{equation}
+(width $\le 0.094495$, a $74.80\%$ reduction from the $[-3/4, -3/8]$ width of $0.375$), with the $2$-layer Up/Down-tetrahedron $O(16,\QQ)$ circuit of Table~\ref{tab:causal_ub} tightening the exact-rational upper bound further to $-0.46072238$ (width $\le 0.085428$). Without the representative-level $18$-site crown check, the strongest fully exhaustive unconditional lower bound established in this paper is the $10$-site pyrochlore trimer $-280921/500000 = -0.561842$.
+\end{theorem}
+
+The exact algebraic reduction behind the $18$-site pyrochlore crown ($2^{18} = 262{,}144$ states) combines three zero-irrational mechanisms:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact pair-spin Casimir conservation:} The two outer vertices $(a_m, b_m)$ of each of the six tetrahedra $T_m$ ($m = 0, \dots, 5$) around the central chair hexagon are exact graph twins. Any $SU(2)$-invariant operator invariant under the six twin swaps $a_m \leftrightarrow b_m$ commutes with all six pair-spin Casimirs $\mathbf{S}_{a_m, b_m}^2 \in \{0, 2\}$, splitting the $2^{18}$-dimensional space into $2^6 = 64$ independent sectors $(s_0, \dots, s_5) \in \{0,1\}^6$ ($s_m = 0$ singlet, $s_m = 1$ triplet). By $D_6$ equivariance induced by $D_{3d}$, these $64$ sectors collapse into $13$ $D_6$ necklace orbits whose dimensions sum to $\binom{18}{9} = 48{,}620$ ($S_z = 0$) and $2^{18} = 262{,}144$ (full space).
+  \item \emph{Exact $2$- and $4$-body $Fd\bar{3}m$ congruence shifts:} Computing the rational nullspace of the $(D_6 \times \ZZ_2^6)$-to-$Fd\bar{3}m$ orbit incidence matrix yields $3$ exact $2$-body shifts and $9$ exact $4$-body shifts (every term sharing at most one outer pair). Whenever a $4$-body term shares outer pair $m$, the exact Pauli identity (with $\mathbf{P}_m := \mathbf{S}_{a_m} + \mathbf{S}_{b_m}$)
+  \[
+    (\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_{a_m})(\mathbf{S}_{x_2}\!\cdot\!\mathbf{S}_{b_m})
+    + (\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_{b_m})(\mathbf{S}_{x_2}\!\cdot\!\mathbf{S}_{a_m})
+    \;=\; \tfrac{1}{2}\bigl[(\mathbf{S}_{x_1}\!\cdot\!\mathbf{P}_m)(\mathbf{S}_{x_2}\!\cdot\!\mathbf{P}_m) + (\mathbf{S}_{x_2}\!\cdot\!\mathbf{P}_m)(\mathbf{S}_{x_1}\!\cdot\!\mathbf{P}_m)\bigr] - \tfrac{1}{2}(\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_{x_2})
+  \]
+  keeps the shift strictly inside the pair-spin-conserving algebra, lifting the relaxation from $-0.550015$ ($2$-body shifts only) to $-10923/20000 = -0.546150$.
+  \item \emph{Zero-irrational integer triplet Gram congruence:} In the unnormalized orthogonal triplet basis $\ket{\tilde{+1}} = \ket{\uparrow\uparrow}$, $\ket{\tilde{0}} = \ket{\uparrow\downarrow} + \ket{\downarrow\uparrow}$ ($\norm{\tilde{0}}^2 = 2$), $\ket{\tilde{-1}} = \ket{\downarrow\downarrow}$, every entry of $768\cdot 10^6\, G(H_{\mathrm{eff}} - \lambda I)$ is an exact integer with diagonal Gram matrix $G_k = 2^{\#(\text{zero triplets})}$. Every real irrep of every subgroup of $D_6 \times \ZZ_2^{\mathrm{flip}}$ has characters in $\{-2,-1,0,1,2\}$, splitting the $13$ representative sectors into $72$ mutually $G$-orthogonal integer blocks (maximum dimension $717$). On the two-dimensional irreps $E_1, E_2, E$, the invertible intertwiner $J = C_6 - C_6^{-1}$ obeys $J^2 = -3I$, $RJR = -J$, and $J^\top G J = 3G$; consequently, for every vector $v$ in the $R = +1$ slice, $w = Jv$ lies in the $R = -1$ slice with $w^\top G(H_{\mathrm{eff}} - \lambda I) w = v^\top J^\top G(H_{\mathrm{eff}} - \lambda I) J v = 3\, v^\top G(H_{\mathrm{eff}} - \lambda I) v$, proving exact algebraic isospectrality of the $R = -1$ partner slice. Every block is verified strictly positive definite via banded shifted integer Cholesky (Proposition~\ref{prop:half_delta_chol}).
+\end{enumerate}
+
+\begin{proof}[Verification of the Pair-Spin Identity and Scope of Checks]
+Expanding the symmetrized product in~(2) via $\mathbf{P}_m = \mathbf{S}_{a_m} + \mathbf{S}_{b_m}$ yields
+\begin{align*}
+  (\mathbf{S}_{x_1}\!\cdot\!\mathbf{P}_m)(\mathbf{S}_{x_2}\!\cdot\!\mathbf{P}_m) + (1 \leftrightarrow 2)
+  &\;=\; \sum_{u\in\{a_m, b_m\}} \Bigl[(\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_u)(\mathbf{S}_{x_2}\!\cdot\!\mathbf{S}_u) + (1\leftrightarrow 2)\Bigr] \\
+  &\quad + 2\Bigl[(\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_{a_m})(\mathbf{S}_{x_2}\!\cdot\!\mathbf{S}_{b_m}) + (\mathbf{S}_{x_1}\!\cdot\!\mathbf{S}_{b_m})(\mathbf{S}_{x_2}\!\cdot\!\mathbf{S}_{a_m})\Bigr].
+\end{align*}
+For a single spin-$1/2$ operator $\mathbf{S}_u = \frac{1}{2}\boldsymbol{\sigma}_u$, the anticommutator $\{\sigma_u^\alpha, \sigma_u^\beta\} = 2\delta^{\alpha\beta} I$ gives $\{S_u^\alpha, S_u^\beta\} = \frac{1}{2}\delta^{\alpha\beta} I$. Because $x_1, x_2$ are distinct from $u$ (and commute with each other since the $4$-body pair is disjoint), each diagonal term simplifies identically to $\sum_{\alpha,\beta} S_{x_1}^\alpha S_{x_2}^\beta \{S_u^\alpha, S_u^\beta\} = \frac{1}{2}(\mathbf{S}_{x_1}\cdot\mathbf{S}_{x_2})$. Summing over $u\in\{a_m, b_m\}$ contributes $\mathbf{S}_{x_1}\cdot\mathbf{S}_{x_2}$; subtracting and dividing by $2$ establishes the identity.
+
+The exact-integer verifier for the $18$-site pyrochlore crown (cold runtime $37.9\,\mathrm{s}$, rejecting all $15$ adversarial mutations) performs five algebraic consistency checks: (i)~exact permutation bijection, Gram preservation, and generator commutation across the $2{,}166$ orbit representatives of the $15{,}044$ representative-sector states; (ii)~explicit construction of all $2\mathrm{D}$ irrep partner blocks via $J = C_{\mathrm{rot}} - C_{\mathrm{rot}}^{-1}$ confirming $\sum \dim(b) = D$ and mutual $G$-orthogonality; (iii)~exact vanishing of all cross-block couplings $Q_{b'}^\top G H_{\mathrm{sc}} Q_b = 0$ across all $72$ blocks; (iv)~direct entrywise comparison of the reduced pair-spin operator against the unreduced $2^{18}$ Hamiltonian across the $2{,}166$ orbit representatives ($29{,}241$ sampled full-$2^{18}$ basis evaluations out of $262{,}144$); and (v)~exact $D_{3d} \to D_6$ partition of the $64$ sectors $\{0,1\}^6$ into $13$ necklace classes summing to $\binom{18}{9} = 48{,}620$ ($S_z=0$) and $2^{18} = 262{,}144$. Because checks~(i) and~(iv) inspect orbit representatives rather than exhausting all $2^{18} = 262{,}144$ basis states, Theorem~\ref{thm:pyro_crown18} is explicitly scoped as conditional pending a compiled exhaustive $2^{18}$-state replay (Open Problem~3 in Section~\ref{sec:open_problems}).
+\end{proof}
+
+Table~\ref{tab:crown18_orbits} lists the complete $13$-orbit $D_6$ necklace decomposition of the $64$ pair-spin Casimir sectors on the $18$-site pyrochlore crown. For a sector with $t$ outer triplets ($s_m = 1$, dimension $3$, weights $S_z \in \{-1,0,+1\}$) and $6 - t$ outer singlets ($s_m = 0$, dimension $1$, $S_z = 0$), the full-space dimension is $2^6 \cdot 3^t$, while the $S_z = 0$ dimension equals the coefficient of $y^{3+t}$ in $(1+y)^6(1+y+y^2)^t$. Weighting by $D_6$ orbit multiplicity reproduces all $64$ sectors, all $\binom{18}{9} = 48{,}620$ $S_z = 0$ states, and all $2^{18} = 262{,}144$ states of $(\CC^2)^{\otimes 18}$ identically.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $13$-orbit $D_6$ necklace decomposition of the $64$ outer-pair Casimir sectors $(s_0,\dots,s_5)\in\{0,1\}^6$ on the $18$-site pyrochlore crown ($t = \sum_m s_m$ triplets). Weighting by orbit size reproduces $\sum |\mathrm{Orb}| = 64$, $\sum |\mathrm{Orb}|\cdot \dim(S_z{=}0) = \binom{18}{9} = 48{,}620$, and $\sum |\mathrm{Orb}|\cdot \dim(\mathrm{full}) = 2^{18} = 262{,}144$.}
+\label{tab:crown18_orbits}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}clrrrrrr@{}}
+\toprule
+Orbit & Representative & Triplets $t$ & $|\mathrm{Orb}_{D_6}|$ & $|\mathrm{Stab}_{D_6}|$ & $\dim(S_z{=}0)$ & $\dim(\mathrm{full}) = 64\cdot 3^t$ & Weighted $S_z{=}0$ \\
+\midrule
+$1$  & \texttt{000000} & $0$ & $1$  & $12$ & $20$    & $64$      & $20$ \\
+$2$  & \texttt{000001} & $1$ & $6$  & $2$  & $50$    & $192$     & $300$ \\
+$3$  & \texttt{000011} & $2$ & $6$  & $2$  & $132$   & $576$     & $792$ \\
+$4$  & \texttt{000101} & $2$ & $6$  & $2$  & $132$   & $576$     & $792$ \\
+$5$  & \texttt{001001} & $2$ & $3$  & $4$  & $132$   & $576$     & $396$ \\
+$6$  & \texttt{000111} & $3$ & $6$  & $2$  & $358$   & $1{,}728$ & $2{,}148$ \\
+$7$  & \texttt{001011} & $3$ & $12$ & $1$  & $358$   & $1{,}728$ & $4{,}296$ \\
+$8$  & \texttt{010101} & $3$ & $2$  & $6$  & $358$   & $1{,}728$ & $716$ \\
+$9$  & \texttt{001111} & $4$ & $6$  & $2$  & $988$   & $5{,}184$ & $5{,}928$ \\
+$10$ & \texttt{010111} & $4$ & $6$  & $2$  & $988$   & $5{,}184$ & $5{,}928$ \\
+$11$ & \texttt{011011} & $4$ & $3$  & $4$  & $988$   & $5{,}184$ & $2{,}964$ \\
+$12$ & \texttt{011111} & $5$ & $6$  & $2$  & $2{,}760$ & $15{,}552$ & $16{,}560$ \\
+$13$ & \texttt{111111} & $6$ & $1$  & $12$ & $7{,}780$ & $46{,}656$ & $7{,}780$ \\
+\midrule
+\textbf{Sum} & $13$ classes & \text{--} & $64$ & \text{--} & $15{,}044$ & $262{,}144^*$ & $48{,}620 = \binom{18}{9}$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+$^*$Total weighted full-space sum $\sum_{k=1}^{13} |\mathrm{Orb}_k|\cdot 64\cdot 3^{t_k} = 64(1 + 3)^6 = 2^{18} = 262{,}144$.
+\end{table}
+
+Table~\ref{tab:pyro_hierarchy} collects the full $3\mathrm{D}$ pyrochlore hierarchy, including the $16$-site zero-magnetization pyrochlore tiling ($S^z_{\mathrm{tot}} = 0$, $\langle \mathbf{S}_i \rangle = \mathbf{0}$ at every site, so inter-block bond energy vanishes identically; note that $\langle S^2\rangle = 22/56816741 \neq 0$, so vanishing inter-block energy arises from exact $S_z = 0$ spin-flip symmetry rather than exact $S = 0$ purity). Figure~\ref{fig:pyro_cubic_3d} visualizes the corner-sharing tetrahedral motif together with the $3\mathrm{D}$ pyrochlore and simple-cubic ground-state brackets.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete exact-rational zero-temperature hierarchy for the infinite $3\mathrm{D}$ pyrochlore spin-$1/2$ Heisenberg antiferromagnet ($Fd\bar{3}m$, $J = 1$, $3$ bonds/site) alongside numerical literature benchmarks. All lower bounds are floored and upper bounds ceiled.}
+\label{tab:pyro_hierarchy}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llclrrl@{}}
+\toprule
+Level & Cluster / Ansatz & $N$ & Algebraic Reduction & Exact Rational & $6$-Dec.\ Bound & $\langle\mathbf{S}_i\cdot\mathbf{S}_j\rangle_{\mathrm{NN}}$ \\
+\midrule
+LB-1 & $4$-site tetrahedron (Anderson) & $4$ & $16\times 16$ integer $LDL^\top$ & $-3/4$ & $-0.750000$ & $-0.250000$ \\
+LB-2 & $7$-site bitetrahedron ($P_7\sqcup I_1$) & $7$ & $\frac{3}{8}H_{\mathrm{hub}} + \frac{1}{8}H_{\mathrm{rim}}$ ($S_z=\frac{1}{2}$, dim $35$) & $-9/16$ & $-0.562500$ & $-0.187500$ \\
+\textbf{LB-3} & \textbf{$10$-site pyrochlore trimer ($3$ tets)} & $\mathbf{10}$ & \textbf{$126{+}126$ shifted Chol., $2{+}4$-body shifts} & $\mathbf{-280921/500000}$ & $\mathbf{-0.561842}$ & $\mathbf{-0.187281}$ \\
+LB-4 & $18$-site pyrochlore crown ($6$ tets)$^*$ & $18$ & $64$ pair-spin sectors / $72$ blocks, $12$ shifts & $-10923/20000$ & $-0.546150$ & $-0.182050$ \\
+\midrule
+Lit. & DMRG / Neural VMC / NLCE & \text{--} & Non-rigorous numerical~\cite{Schafer2020,Hagymasi2021,Astrakhantsev2021} & \text{--} & $\approx -0.490(6)$ & $\approx -0.163(2)$ \\
+\midrule
+\textbf{UB-4} & \textbf{$2$-Layer Up/Down-Tet} & $\mathbf{4{+}4}$ & \textbf{Causal local-unitary $O(16,\QQ)$ circuit} & (Table~\ref{tab:causal_ub}) & $\mathbf{-0.460722}$ & $\mathbf{-0.153574}$ \\
+UB-3 & $16$-site periodic CMFT & $16$ & Periodic $(4\ZZ)^3$ CMFT ($30$ intra, $18$ inter) & $-\frac{90330588405933544745}{199998738561989038592}$ & $-0.451655$ & $-0.150551$ \\
+UB-2 & $16$-site zero-mag.\ tiling & $16$ & Zero site magnetization ($e_{\mathrm{inter}} = 0$ exact) & $-17861019723/39998985664$ & $-0.446536$ & $-0.148845$ \\
+UB-1 & Disjoint $T_\uparrow$ singlet & $4$ & Disjoint $T_\uparrow$ singlet (Theorem~\ref{thm:pyro_analytic}) & $-3/8$ & $-0.375000$ & $-0.125000$ \\
+Ref. & Classical spin-$1/2$ & \text{--} & Exact $\mathbf{S}_T^{\mathrm{cl}} = \mathbf{0}$ manifold & $-1/4$ & $-0.250000$ & $-0.083333$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize
+$^*$Conditional on representative-level reduction checks ($2{,}166$ orbit representatives and $29{,}241$ of $262{,}144$ states; Theorem~\ref{thm:pyro_crown18}). LB-3 ($-0.561842$) is the strongest fully exhaustive unconditional lower bound.
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % Left: Pyrochlore bitetrahedron geometry
+  \begin{scope}[shift={(-4.35, 0.25)}, scale=0.86]
+    \node[font=\footnotesize\bfseries, color=NavyInk] at (0, 2.35) {(a) Pyrochlore Corner-Sharing Motif};
+    \coordinate (p0) at (0, 0);
+    \coordinate (u1) at (-1.15, 1.30);
+    \coordinate (u2) at ( 1.15, 1.38);
+    \coordinate (u3) at ( 0.00, 0.80);
+    \coordinate (b1) at (-1.15,-1.30);
+    \coordinate (b2) at ( 1.15,-1.38);
+    \coordinate (b3) at ( 0.00,-0.80);
+    \fill[NavyWash, opacity=0.85] (p0)--(u1)--(u2)--cycle;
+    \fill[SlateWash, opacity=0.85] (p0)--(b1)--(b2)--cycle;
+    \draw[SlateInk, line width=1.0pt, densely dashed] (u1)--(u3)--(u2) (b1)--(b3)--(b2);
+    \draw[SlateInk, line width=1.4pt] (u1)--(u2) (b1)--(b2);
+    \draw[NavyInk, line width=1.45pt] (p0)--(u1) (p0)--(u2) (p0)--(u3) (p0)--(b1) (p0)--(b2) (p0)--(b3);
+    \foreach \pt in {u1,u2,u3,b1,b2,b3} {\fill[white] (\pt) circle (2.8pt); \draw[SlateInk, thick] (\pt) circle (2.8pt);}
+    \fill[NavyInk] (p0) circle (3.6pt);
+    \node[font=\tiny, color=NavyInk, anchor=west] at (0.28, 0.0) {apex $0$ ($z=6$)};
+    \node[font=\tiny, color=SlateInk] at (0, 1.72) {$T_\uparrow$ ($H_{T_\uparrow} \ge -3/2$)};
+    \node[font=\tiny, color=SlateInk] at (0,-1.72) {$T_\downarrow$ ($H_{T_\downarrow} \ge -3/2$)};
+    \node[font=\tiny, color=SlateInk] at (0,-2.15) {$Fd\bar{3}m$: $3$ bonds/site, $1/2$ tet/site};
+  \end{scope}
+
+  % Right: 3D Pyrochlore & 3D Simple-Cubic Brackets
+  \begin{scope}[shift={(0.25, -1.65)}]
+    \node[font=\footnotesize\bfseries, color=NavyInk] at (4.35, 4.00) {(b) Infinite-$3\mathrm{D}$ Ground-State Brackets ($L \to \infty$, $J=1$)};
+    \def\bw{8.7}
+    % Row 1: Pyrochlore [-0.77, -0.23]
+    \begin{scope}[shift={(0, 2.55)}]
+      \node[anchor=east, font=\scriptsize, color=NavyInk] at (-0.18, 0) {$3\mathrm{D}$ Pyrochlore};
+      \draw[RuleGray, thick] (0,0) -- (\bw,0);
+      \pgfmathsetmacro{\xand}{(-0.75+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xbow}{(-0.561842+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xlb}{(-0.54615+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xlit}{(-0.490+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xub}{(-0.460722+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xsing}{(-0.375+0.77)/0.54*\bw}
+      \pgfmathsetmacro{\xcl}{(-0.25+0.77)/0.54*\bw}
+      \fill[SlateWash, draw=RuleGray] (\xand,-0.16) rectangle (\xsing, 0.16);
+      \fill[NavyWash, draw=NavyInk, thick] (\xbow,-0.22) rectangle (\xub, 0.22);
+      \draw[NavyInk, thick, densely dashed] (\xlb,-0.25) -- (\xlb,0.25);
+      \draw[SlateInk, thick] (\xcl,-0.24) -- (\xcl,0.24);
+      \node[diamond, fill=NavyInk, inner sep=1.7pt] at (\xlit,0) {};
+      \node[below, font=\tiny, color=SlateInk] at (\xand,-0.22) {$-3/4$};
+      \node[above, font=\tiny, color=NavyInk] at (\xbow-1.15, 0.26) {$10$-trimer $-0.5618$};
+      \draw[SlateLight, thin] (\xbow, 0.22) -- (\xbow-0.45, 0.34);
+      \node[above, font=\tiny, color=SlateInk] at (\xlb+0.55, 0.56) {$18$-crown $-0.5462$ (cond.)};
+      \draw[SlateLight, thin] (\xlb, 0.25) -- (\xlb+0.25, 0.54);
+      \node[below, font=\tiny, color=NavyInk] at (\xlit,-0.25) {DMRG $-0.490$};
+      \node[above, font=\tiny, color=NavyInk] at (\xub+0.90, 0.26) {UB $-0.4607$};
+      \node[below, font=\tiny, color=SlateInk] at (\xsing,-0.22) {$-3/8$};
+      \node[below, font=\tiny, color=SlateInk] at (\xcl,-0.22) {cl.\ $-1/4$};
+    \end{scope}
+
+    % Row 2: Simple Cubic [-1.03, -0.73]
+    \begin{scope}[shift={(0, 0.85)}]
+      \node[anchor=east, font=\scriptsize, color=NavyInk] at (-0.18, 0) {$3\mathrm{D}$ Simple Cubic};
+      \draw[RuleGray, thick] (0,0) -- (\bw,0);
+      \pgfmathsetmacro{\xand}{(-1.00+1.03)/0.30*\bw}
+      \pgfmathsetmacro{\xlb}{(-0.978666+1.03)/0.30*\bw}
+      \pgfmathsetmacro{\xlit}{(-0.902325+1.03)/0.30*\bw}
+      \pgfmathsetmacro{\xub}{(-0.897488+1.03)/0.30*\bw}
+      \pgfmathsetmacro{\xcmft}{(-0.837710+1.03)/0.30*\bw}
+      \pgfmathsetmacro{\xcl}{(-0.75+1.03)/0.30*\bw}
+      \fill[SlateWash, draw=RuleGray] (\xand,-0.16) rectangle (\xcmft, 0.16);
+      \fill[NavyWash, draw=NavyInk, thick] (\xlb,-0.22) rectangle (\xub, 0.22);
+      \draw[SlateInk, thick] (\xcl,-0.24) -- (\xcl,0.24);
+      \node[diamond, fill=NavyInk, inner sep=1.7pt] at (\xlit,0) {};
+      \node[below, font=\tiny, color=SlateInk] at (\xand,-0.22) {And.\ $-1$};
+      \node[above, font=\tiny, color=NavyInk] at (\xlb+0.35, 0.26) {$11$-cubic $-0.9787$};
+      \node[below, font=\tiny, color=NavyInk] at (\xlit,-0.25) {QMC $-0.9023$};
+      \node[above, font=\tiny, color=NavyInk] at (\xub+0.48, 0.26) {Givens $-0.8974$};
+      \node[below, font=\tiny, color=SlateInk] at (\xcmft,-0.22) {CMFT $-0.8377$};
+      \node[below, font=\tiny, color=SlateInk] at (\xcl,-0.22) {N\'eel $-3/4$};
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\caption{Three-dimensional Heisenberg antiferromagnetism ($L \to \infty$, $J = 1$). (a) Corner-sharing up ($T_\uparrow$) and down ($T_\downarrow$) tetrahedra on the $3\mathrm{D}$ pyrochlore lattice. (b) Unconditional exact-rational ground-state brackets (navy-bordered bands; the vertical dashed tick inside the pyrochlore band marks the conditional $18$-site crown bound $-0.5462$) nested inside Anderson/CMFT baseline windows (light slate) relative to classical limits and QMC/DMRG estimates~\cite{Sandvik1998,Hagymasi2021}.}
+\label{fig:pyro_cubic_3d}
+\end{figure}
+
+% ============================================================================
+% SECTION 5: EXACT-RATIONAL FINITE-TEMPERATURE THERMODYNAMICS
+% ============================================================================
+\section{Exact-Rational Finite-Temperature Thermodynamics of Frustrated Antiferromagnets}
+\label{sec:thermo}
+
+Extending exact-rational many-body bounds from zero temperature to finite inverse temperature $\beta > 0$ requires bounding $\Phi(A) = \log\tr(e^A)$ from both sides without Trotter discretization, Monte Carlo sign problems, or non-diagonal matrix logarithms. On the lower-bound side, convexity of $\log\tr(e^A)$ over shifted pairwise-disjoint cluster partitions ($3\mathrm{D}$ Lee spheres $C_7$, $2\mathrm{D}$ kagome super-triangles $K_9$, and $3\mathrm{D}$ pyrochlore bitetrahedron-vacancy motifs $P_7 \sqcup I_1$) removes all commutation assumptions. On the upper-bound side, conjugating a thermal product state $\rho_0$ by vertex-disjoint exact-rational orthogonal gates $U_{\mathrm{ent}} \in O(d,\QQ)$ preserves von Neumann entropy identically, realizing the product-spectrum variational ansatz of Martyn and Swingle~\cite{MartynSwingle2019} strictly over $\QQ$ via a trace-norm reduced-density-matrix perturbation bound.
+
+\subsection{Cluster-Convexity Lower Bounds and the \texorpdfstring{$3\mathrm{D}$}{3D} Lee-Sphere Crossover}
+\label{sec:thermo_convexity}
+
+Let $\Lambda = (\ZZ/L\ZZ)^d$ be a periodic lattice of $N$ sites and let
+\begin{align}
+  f_\infty(\beta) &\;:=\; \lim_{L\to\infty} -\frac{1}{\beta N}\log\tr\bigl(e^{-\beta H_\Lambda}\bigr),
+  & g(\beta) &\;:=\; \beta f_\infty(\beta), \\
+  u_\infty(\beta) &\;:=\; g'(\beta),
+  & s_\infty(\beta) &\;:=\; \beta\bigl(u_\infty(\beta) - f_\infty(\beta)\bigr)
+\end{align}
+denote the thermodynamic-limit Helmholtz free energy, Massieu potential, internal energy, and entropy per site.
+
+\begin{theorem}[Cluster-Convexity Finite-Temperature Lower Bound and Temperature-Scaled Free-Energy Concavity]
+\label{thm:cluster_convexity}
+Let $H_\Lambda = \frac{1}{K}\sum_{a=1}^K H^{(a)}$, where each $H^{(a)} = \sum_{c\in\cT_a} H_{\mathrm{cl}}^{(c)}$ sums isometric copies of a finite cluster operator $H_{\mathrm{cl}}$ over a pairwise-disjoint partition $\cT_a$ of $\Lambda$ into $N/N_c$ tiles of size $N_c$. Then for every $\beta > 0$, without any commutation assumption among $\{H^{(a)}\}_{a=1}^K$,
+\begin{equation}\label{eq:cluster_convexity}
+  f_\infty(\beta) \;\ge\; -\frac{1}{\beta N_c} \log \tr_{\cH_C}\!\bigl(e^{-\beta H_{\mathrm{cl}}}\bigr).
+\end{equation}
+Moreover, since $g(\beta) = \beta f_\infty(\beta)$ is concave on $(0,\infty)$ with $\lim_{\beta\to 0^+} g(\beta) = -\log 2$ and $\lim_{\beta\to\infty} g'(\beta) = e_0 \ge e_0^{\mathrm{LB}}$, exact enclosures $f_\infty(\beta_j) \in [f^{\mathrm{LB}}(\beta_j), f^{\mathrm{UB}}(\beta_j)]$ on a rational grid $\{\beta_j\}$ containing $\beta$ imply the temperature-scaled two-sided bounds
+\begin{align}
+  u_\infty(\beta) &\;\ge\; \max\!\left(e_0^{\mathrm{LB}},\; \max_{\beta_2 > \beta}\frac{\beta_2 f^{\mathrm{LB}}(\beta_2) - \beta f^{\mathrm{UB}}(\beta)}{\beta_2 - \beta}\right), \label{eq:u_lb}\\
+  u_\infty(\beta) &\;\le\; \min\!\left(f^{\mathrm{UB}}(\beta) + \frac{\log 2}{\beta},\; \min_{0<\beta_1<\beta}\frac{\beta f^{\mathrm{UB}}(\beta) - \beta_1 f^{\mathrm{LB}}(\beta_1)}{\beta - \beta_1}\right), \label{eq:u_ub}\\
+  s_\infty(\beta) &\;\ge\; \max\!\left(0,\; \beta\bigl(e_0^{\mathrm{LB}} - f^{\mathrm{UB}}(\beta)\bigr),\; \max_{\beta_2>\beta}\frac{\beta\beta_2\bigl(f^{\mathrm{LB}}(\beta_2)-f^{\mathrm{UB}}(\beta)\bigr)}{\beta_2-\beta}\right), \label{eq:s_lb}\\
+  s_\infty(\beta) &\;\le\; \min\!\left(\log 2,\; \min_{0<\beta_1<\beta}\frac{\beta\beta_1\bigl(f^{\mathrm{UB}}(\beta)-f^{\mathrm{LB}}(\beta_1)\bigr)}{\beta-\beta_1}\right). \label{eq:s_ub}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+By Klein's inequality~\cite{Klein1931}, $\Phi(A) = \log\tr(e^A) = \sup_{\rho\succeq 0,\,\tr\rho=1}[\tr(\rho A) - \tr(\rho\log\rho)]$ is convex on Hermitian matrices. Applying Jensen's inequality to $A = -\beta H_\Lambda = \frac{1}{K}\sum_{a=1}^K (-\beta H^{(a)})$ yields
+\[
+  \log\tr\bigl(e^{-\beta H_\Lambda}\bigr) \;\le\; \frac{1}{K}\sum_{a=1}^K \log\tr\bigl(e^{-\beta H^{(a)}}\bigr).
+\]
+Within each fixed partition $\cT_a$, the disjoint cluster operators $\{H_{\mathrm{cl}}^{(c)} : c\in\cT_a\}$ act on pairwise disjoint tensor factors and commute identically, giving $\tr(e^{-\beta H^{(a)}}) = (\tr_{\cH_C} e^{-\beta H_{\mathrm{cl}}})^{N/N_c}$. Taking logarithms, dividing by $-\beta N < 0$, and sending $L\to\infty$ proves~\eqref{eq:cluster_convexity}, extending Anderson~\cite{Anderson1951} and Wittmann--Stolze~\cite{WittmannStolze1993} to arbitrary exact rational weights.
+
+For~\eqref{eq:u_lb}--\eqref{eq:s_ub}, concavity of $g(\beta) = \beta f_\infty(\beta)$ implies that for all $0 < \beta_1 < \beta < \beta_2$,
+\[
+  \frac{g(\beta_2) - g(\beta)}{\beta_2 - \beta} \;\le\; g'(\beta) \;=\; u_\infty(\beta) \;\le\; \frac{g(\beta) - g(\beta_1)}{\beta - \beta_1},
+\]
+and sending $\beta_1 \to 0^+$ or $\beta_2 \to \infty$ gives $e_0 \le u_\infty(\beta) \le f_\infty(\beta) + \beta^{-1}\log 2$. Replacing $g(\beta_1), g(\beta), g(\beta_2)$ by their outer endpoints yields~\eqref{eq:u_lb}--\eqref{eq:u_ub}. For the entropy $s_\infty(\beta) = \beta g'(\beta) - g(\beta)$, substituting the exact secant inequality before replacing $g$ by endpoints cancels $g(\beta)$ identically:
+\[
+  s_\infty(\beta) \;\ge\; \beta\,\frac{g(\beta_2) - g(\beta)}{\beta_2 - \beta} - g(\beta) \;=\; \frac{\beta\beta_2}{\beta_2 - \beta}\bigl(f_\infty(\beta_2) - f_\infty(\beta)\bigr),
+\]
+and analogously $s_\infty(\beta) \le \frac{\beta\beta_1}{\beta - \beta_1}(f_\infty(\beta) - f_\infty(\beta_1))$. Replacing $f_\infty(\beta_1), f_\infty(\beta), f_\infty(\beta_2)$ by their outer endpoints yields~\eqref{eq:s_lb}--\eqref{eq:s_ub} with strictly tighter widths than substituting~\eqref{eq:u_lb}--\eqref{eq:u_ub} into $\beta(u_\infty - f_\infty)$.
+\end{proof}
+
+To evaluate $\log\tr(e^{-\beta H_{\mathrm{cl}}})$ strictly over $\QQ$, each symmetry block $A$ of $H_{\mathrm{cl}}$ is enclosed from below via rational approximate diagonalization (or via rank-$m$ Cholesky active-manifold deflation, isolating the $m$ low-lying thermal eigenstates and proving $\lambda_k(A) \ge E_{\mathrm{tail}}^{\mathrm{eff}}$ across the $n-m$ inactive tail modes without diagonalizing them). To bound $\exp(x)$ and $\log(1+t)$ without floating-point calls, range reduction scales any rational argument $x \in \QQ$ by a power of two $y = x/2^s$ with $|y| \le 1/2$, where the degree-$M$ Taylor partial sum $T_M(y) = \sum_{k=0}^M y^k/k!$ obeys the exact rational remainder inequality
+\[
+  \bigl|e^y - T_M(y)\bigr| \;\le\; \frac{2\,|y|^{M+1}}{(M+1)!} \qquad (|y| \le 1/2),
+\]
+followed by $s$ exact rational squarings preserving outward interval monotonicity; similarly, for $\log(u)$ with $u = 2^k(1+t)$ and $t \in (-1/3, 1/3]$, the alternating Mercator series $\sum_{j=1}^M (-1)^{j-1} t^j / j$ brackets $\log(1+t)$ strictly between consecutive odd and even partial sums, while $\log 2 = 2\sum_{j=0}^\infty \frac{1}{(2j+1)3^{2j+1}}$ has positive remainder bounded by $\frac{1}{(2M+3)3^{2M+2}}\cdot\frac{9}{8}$.
+
+\begin{proposition}[Perfect Lee-Sphere Star Tilings $C_5, C_7$ and the $3\mathrm{D}$ Thermal Tiling Crossover]
+\label{prop:lee_sphere}
+For $d\in\{2,3\}$ and $q = 2d+1$ ($q=5$ in $2\mathrm{D}$, $q=7$ in $3\mathrm{D}$), let $C_q = \{\mathbf{0}, \pm\hat{e}_1, \dots, \pm\hat{e}_d\}$ be the radius-$1$ Lee sphere (Anderson star) and $\cL_d := \{\mathbf{x}\in\ZZ^d : \sum_{k=1}^d k x_k \equiv 0 \pmod q\}$. On every periodic torus $(\ZZ/(qM)\ZZ)^d$, the translates $\{c + C_q : c\in\cL_d\}$ form a pairwise-disjoint partition of $\Lambda$, and averaging over the $K=q$ cosets $s\hat{e}_1 + \cL_d$ covers every nearest-neighbor bond exactly twice. Setting site weight $w_r = 1$ and internal bond weight $\alpha_e = q/2$ satisfies Theorem~\ref{thm:cluster_convexity} identically.
+\end{proposition}
+
+\begin{proof}
+The additive homomorphism $\phi(\mathbf{x}) = \sum_{k=1}^d k x_k \bmod q$ maps $C_q$ bijectively onto $\ZZ/q\ZZ$ because $\phi(\mathbf{0}) = 0$, $\phi(+\hat{e}_k) = k$, and $\phi(-\hat{e}_k) = q - k$ are pairwise distinct modulo $q = 2d+1$. Consequently, for each fixed coset $s\in\ZZ/q\ZZ$, every site $\mathbf{x}\in(\ZZ/(qM)\ZZ)^d$ lies in a unique star $c + C_q$ with $c \in s\hat{e}_1 + \cL_d$. Each undirected lattice bond $\langle\mathbf{x}, \mathbf{x}+\hat{e}_\mu\rangle$ appears inside a star in exactly two of the $q$ cosets: once when $\mathbf{x}$ is a star center and once when $\mathbf{x}+\hat{e}_\mu$ is a star center. Assigning coupling weight $\alpha_e = q/2$ inside every star therefore averages to $\frac{1}{q}(2\cdot \frac{q}{2}) = 1$ on every bond, while each site appears once per coset with weight $1$.
+\end{proof}
+
+Table~\ref{tab:heis_thermo_unent} summarizes the unentangled cluster-convexity enclosures across $1\mathrm{D}$, $2\mathrm{D}$, and $3\mathrm{D}$ Heisenberg antiferromagnets together with the $99.99\%$-mass active thermal manifold fraction $N_{\mathrm{act}}(\beta)/D$, and Table~\ref{tab:cholesky_deflation} records standalone exact-rational rank-$m$ Cholesky tail-deflation checks on $2\mathrm{D}$ $3\times 3$ and $3\mathrm{D}$ $C_7$ symmetry blocks. On the $3\mathrm{D}$ simple-cubic antiferromagnet, comparing the $2\times 2\times 2$ cube against the $7$-site Lee sphere $C_7$ exhibits a sharp thermal tiling crossover: the $2^3$ cube wins at high temperature ($\beta = 1/2, 1$) because uniform bond weight $2$ has smaller high-temperature variance than $7/2$, whereas $C_7$ dominates at low temperature ($\beta = 2, 4$), tightening $f^{\mathrm{LB}}(4)$ from $-1.2052$ to $-1.064100$ (converging toward $e_0^{\mathrm{LB}} = -1$) at half the Hilbert-space dimension ($2^7=128$ versus $2^8=256$). Because unentangled cluster mean-field upper bounds still leave widths of $25\%$--$26\%$ of $|f|$ at $\beta = 4$ on $2\mathrm{D}$ and $3\mathrm{D}$ Heisenberg antiferromagnets, we next develop exact-rational entangled thermal upper bounds.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational thermodynamic-limit enclosures across $1\mathrm{D}$, $2\mathrm{D}$, and $3\mathrm{D}$ spin-$1/2$ Heisenberg antiferromagnets (unentangled cluster mean-field upper bounds), documenting the $3\mathrm{D}$ Cube ($2^3$) $\to$ Lee-Sphere ($C_7$) thermal tiling crossover at $\beta = 2, 4$.}
+\label{tab:heis_thermo_unent}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccrccr@{}}
+\toprule
+Heisenberg Model & $\beta$ & Exact $f_\infty\in[L,U]$ & Width & Exact $u_\infty\in[L,U]$ & Exact $s_\infty\in[L,U]$ & $N_{\mathrm{act}}/D$ \\
+\midrule
+$1\mathrm{D}$ XXX AF ($1{\times}8$) & $1/2$ & $[-1.443921, -1.430119]$ & $0.0139$ & $[-0.176041, -0.059689]$ & $[0.627039, 0.685215]$ & $100.0\%$ \\
+ & $4$ & $[-0.488862, -0.440184]$ & $0.0487$ & $[-0.465404, -0.323865]$ & $[0.000000, 0.465273]$ & $25.00\%$ \\
+$2\mathrm{D}$ Sq.\ Heis ($3{\times}3$) & $1$ & $[-0.993620, -0.822006]$ & $0.1717$ & $[-0.750000, -0.147001]$ & $[0.072006, 0.675005]$ & $93.55\%$ \\
+ & $4$ & $[-0.776799, -0.604083]$ & $0.1728$ & $[-0.750000, -0.477093]$ & $[0.000000, 0.507960]$ & $12.70\%$ \\
+$3\mathrm{D}$ SC Heis ($2^3$ Cube) & $1$ & $[-1.284377, -0.890318]$ & $0.3941$ & $[-1.000000, -0.212653]$ & $[0.000000, 0.677665]$ & $77.34\%$ \\
+$3\mathrm{D}$ SC Heis ($C_7$ Star) & $2$ & $[-1.135011, -0.826718]$ & $0.3083$ & $[-1.000000, -0.537618]$ & $[0.000000, 0.578200]$ & $34.38\%$ \\
+ & $4$ & $[-1.064100, -0.825276]$ & $0.2389$ & $[-1.000000, -0.659632]$ & $[0.000000, 0.491042]$ & $17.19\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Standalone exact-rational rank-$m$ Cholesky active-manifold deflation checks on Heisenberg symmetry blocks, proving $\lambda_k(A) \ge E_{\mathrm{tail}}^{\mathrm{eff}}$ across the $n-m$ inactive eigenstates without full diagonalization.}
+\label{tab:cholesky_deflation}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lccccccr@{}}
+\toprule
+Symmetry Block & $\beta$ & $m/n$ & Frac. & Gram $\delta_{G_1}$ & Chol.\ $\rho_{\mathrm{chol}}$ & $E_{\mathrm{tail}}^{\mathrm{eff}}$ & Slack \\
+\midrule
+$2\mathrm{D}$ Heis AF ($3{\times}3$, $S_z{=}0$) & $4$ & $24/126$ & $19.05\%$ & $1.32\times 10^{-7}$ & $7.36\times 10^{-6}$ & $-3.527007$ & $0.002067$ \\
+$3\mathrm{D}$ Heis AF ($C_7$, $S_z{=}\tfrac{1}{2}$) & $4$ & $15/35$ & $42.86\%$ & $7.60\times 10^{-8}$ & $1.30\times 10^{-6}$ & $-0.051001$ & $0.002001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Logarithm Unitarily-Entangled Gibbs--Bogoliubov Upper Bounds}
+\label{sec:thermo_entangled}
+
+To incorporate inter-block quantum entanglement at finite temperature without evaluating a non-diagonal matrix logarithm, we implement the product-spectrum variational ansatz of Martyn and Swingle~\cite{MartynSwingle2019} strictly over $\QQ$.
+
+\begin{theorem}[Zero-Matrix-Logarithm Unitarily-Entangled Gibbs--Bogoliubov Bound]
+\label{thm:entangled_gb}
+Let $\Lambda$ be partitioned into $N/N_b$ pairwise disjoint blocks $B_b$ ($|B_b|=N_b$) carrying a thermal product state $\rho_0 = \bigotimes_b \rho_b = e^{-\beta H_0}/Z_0$ ($H_0 = \sum_b K_b$, $Z_0 = Z_B^{N/N_b}$), and let $U_{\mathrm{ent}} = \bigotimes_{g\in M_{\mathrm{inter}}} U_g$ be any product of pairwise vertex-disjoint exact-rational orthogonal gates $U_g \in O(d,\QQ)$ ($U_g^\top U_g = I_d$) acting across inter-block boundaries. Then for every $\beta > 0$,
+\begin{equation}\label{eq:entangled_gb}
+  f_\Lambda(\beta) \;\le\; -\frac{1}{\beta N_b}\log Z_B \;+\; \frac{1}{N}\tr\!\Bigl(\rho_0\bigl(U_{\mathrm{ent}}^\dagger H_\Lambda U_{\mathrm{ent}} - H_0\bigr)\Bigr).
+\end{equation}
+Because every local bond operator $h_e$ is conjugated only by the gates whose supports intersect $\supp(h_e)$, the expectation reduces to an $N$-independent thermodynamic-limit sum of finite $1$-, $2$-, and $3$-site reduced-density-matrix contractions of the single block state $\rho_B$.
+\end{theorem}
+
+\begin{proof}
+Set $\rho := U_{\mathrm{ent}} \rho_0 U_{\mathrm{ent}}^\dagger$. Because $U_{\mathrm{ent}}$ is unitary, $\rho \succeq 0$, $\tr(\rho) = 1$, and its von Neumann entropy matches that of the product state $\rho_0$ identically:
+\[
+  \tr(\rho\log\rho) \;=\; \tr(\rho_0\log\rho_0) \;=\; -\beta\tr(\rho_0 H_0) - \log Z_0.
+\]
+Substituting $\rho$ into the Gibbs--Peierls--Bogoliubov inequality~\cite{Peierls1938} $F_\Lambda(\beta) \le \tr(\rho H_\Lambda) + \beta^{-1}\tr(\rho\log\rho)$ and invoking cyclicity $\tr(U_{\mathrm{ent}}\rho_0 U_{\mathrm{ent}}^\dagger H_\Lambda) = \tr(\rho_0 U_{\mathrm{ent}}^\dagger H_\Lambda U_{\mathrm{ent}})$ yields~\eqref{eq:entangled_gb} upon dividing by $N$ and sending $L\to\infty$.
+\end{proof}
+
+Evaluating $\tr(\rho_0 U_{\mathrm{ent}}^\dagger h_e U_{\mathrm{ent}})$ without floating-point assumptions requires enclosing the exact block thermal state $\rho_K = e^{-\beta K}/Z_K$ in trace norm from a rational approximate eigenbasis $V$ verified sector by sector.
+
+\begin{proposition}[Trace-Norm Reduced-Density-Matrix Perturbation Bound ($\delta_G \le 1/2$)]
+\label{lem:trace_rdm}
+Let $K = \bigoplus_c K^{(c)}$ be real symmetric with rational approximate eigenbasis $V = \bigoplus_c V_c$ satisfying $G_c = V_c^\top V_c = I + E_{G,c}$, $\delta_G := \max_c \norm{E_{G,c}}_\infty \le \frac{1}{2}$, $M_c = V_c^\top K^{(c)} V_c = D_c + E_{M,c}$, and $\epsilon_{M,c} := \norm{E_{M,c}}_\infty$. Define $\gamma_c := \frac{\delta_{G,c}}{1-\delta_{G,c}}$ and $\eta_K := \max_c [\epsilon_{M,c} + (2\gamma_c + \gamma_c^2)(\norm{D_c}_\infty + \epsilon_{M,c})]$. For rational probabilities $\hat{p}_k \ge 0$ ($\sum_k \hat{p}_k = 1$) approximating $p_k = e^{-\beta d_k}/Z_D$ with $\ell_1$ error $\epsilon_p := \sum_k \abs{p_k - \hat{p}_k}$, let $\hat{\rho} := V\diag(\hat{p}_k)V^\top$. Then
+\begin{equation}
+  \norm{\rho_K - \hat{\rho}}_1 \;\le\; \Delta_{\mathrm{tr}}^{\mathrm{tot}} \;:=\; 2\bigl(e^{\beta\eta_K} - 1\bigr) + \delta_G\!\left(2 + \frac{\delta_G}{2}\right) + (1+\delta_G)\epsilon_p,
+\end{equation}
+and for any $r$-block contraction against $W = U^\top h_e U$ ($\norm{W}_2 = \norm{h_e}_2$),
+\begin{equation}
+  \Bigl\lvert\tr\!\bigl((\rho_{K,A_1}\otimes\cdots\otimes\rho_{K,A_r} - \hat{\rho}_{A_1}\otimes\cdots\otimes\hat{\rho}_{A_r})\,W\bigr)\Bigr\rvert \;\le\; \norm{h_e}_2\cdot r(1+\delta_G)^{r-1}\Delta_{\mathrm{tr}}^{\mathrm{tot}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $U = V G^{-1/2}$ be the exact polar orthogonal factor and $K_0 = U D U^\top$. First, since every eigenvalue $\lambda$ of $G$ lies in $[1-\delta_G, 1+\delta_G] \subset [1/2, 3/2]$, we have $\abs{\lambda^{-1/2} - 1} \le (1-\delta_G)^{-1} - 1 = \gamma$, whence $\norm{K - K_0}_2 = \norm{G^{-1/2}(D+E_M)G^{-1/2} - D}_2 \le \eta_K$. Second, expanding $e^{-\beta K} - e^{-\beta K_0}$ via the Dyson series (iterating Duhamel's identity $-\beta\int_0^1 e^{-s\beta K}(K-K_0)e^{-(1-s)\beta K_0}\,ds$) and bounding each $m$-th order iterated integral by $\frac{(\beta\eta_K)^m}{m!} Z_{K_0}$ via the Golden--Thompson~\cite{Golden1965,Thompson1965} / Schatten--H\"older trace inequality gives $\norm{e^{-\beta K} - e^{-\beta K_0}}_1 \le (e^{\beta\eta_K}-1)Z_{K_0}$ and $\abs{Z_K - Z_{K_0}} \le (e^{\beta\eta_K}-1)Z_{K_0}$, so $\norm{\rho_K - \rho_{K_0}}_1 \le 2(e^{\beta\eta_K}-1)$. Third, $\norm{V-U}_2 = \max_\lambda\abs{\sqrt{\lambda}-1} \le \delta_G$ and $\norm{V}_2 \le \sqrt{1+\delta_G} \le 1 + \delta_G/2$ yield $\norm{V P V^\top - U P U^\top}_1 \le \delta_G(2+\delta_G/2)$. Fourth, $\norm{V(P-\hat{P})V^\top}_1 \le (1+\delta_G)\epsilon_p$. Summing the three triangle-inequality contributions proves $\norm{\rho_K - \hat{\rho}}_1 \le \Delta_{\mathrm{tr}}^{\mathrm{tot}}$. Finally, CPTP contractivity of the partial trace gives $\norm{\rho_{K,A}-\hat{\rho}_A}_1 \le \Delta_{\mathrm{tr}}^{\mathrm{tot}}$, while $\norm{\hat{\rho}_A}_1 = \tr(\hat{\rho}) \le 1 + \delta_G$; telescoping across the $r$ tensor factors completes the proof.
+\end{proof}
+
+\begin{algorithm}[Zero-Logarithm Trace-Norm RDM Contraction for Finite-$T$ Upper Bounds]
+\label{alg:trace_rdm}
+{\small Given $K = \bigoplus_c K^{(c)} \in \QQ^{D\times D}$, rational $\beta > 0$, approximate eigenbases $V_c \in \QQ^{d_c\times d_c}$, and integer-scaled entangler $(Q_U, U_{\mathrm{int}})$:
+\begin{enumerate}[label=\textup{\arabic*.},itemsep=0.6pt,topsep=1.5pt]
+  \item Verify $U_{\mathrm{int}}^\top U_{\mathrm{int}} = Q_U^2 I_{2^m}$ entrywise over $\ZZ$; for each block $c$, form $G_c = V_c^\top V_c = I + E_{G,c}$ and $M_c = V_c^\top K^{(c)} V_c = D_c + E_{M,c}$ over $\QQ$ and verify $\delta_G = \max_c \norm{E_{G,c}}_\infty \le 1/2$.
+  \item Compute rational $\eta_K$ (Proposition~\ref{lem:trace_rdm}), enclose $\exp(-\beta d_k)$ via range-reduced Taylor remainders, form $\hat{p}_k$ with $\ell_1$ error $\epsilon_p$, and compute $\Delta_{\mathrm{tr}}^{\mathrm{tot}} \in \QQ$ and an exact upper bound on $-\frac{1}{\beta N_b}\log Z_B$.
+  \item Contract $\hat{\rho}_A = \tr_{B\setminus A}(V\diag(\hat{p}_k)V^\top)$ against $W_e = Q_U^{-2} U_{\mathrm{int}}^\top h_e U_{\mathrm{int}}$ on every bond orbit $e$, adding $\norm{h_e}_2 \cdot r(1+\delta_G)^{r-1}\Delta_{\mathrm{tr}}^{\mathrm{tot}}$ per $r$-block contraction, subtract the exact lower bound on $N_b^{-1}\tr(\rho_B K)$, and output the outward-ceiled rational $f^{\mathrm{UB}}(\beta)$.
+\end{enumerate}}
+\end{algorithm}
+
+Three exact-rational orthogonal gate families, each verified entrywise over $\ZZ$ via $U_{\mathrm{int}}^\top U_{\mathrm{int}} = Q_U^2 I_d$ with zero square roots, drive the Heisenberg entangled thermal upper bounds in Tables~\ref{tab:entangled_heis} and~\ref{tab:frustrated_us}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Singlet-rotation gate $U_{O(4)}(p,q)\in SO(4,\QQ)$:} With $Q = p^2 + q^2$, $a = p^2 - q^2$, and $b = 2pq$ ($a^2 + b^2 = Q^2$), the integer-scaled $2$-qubit gate
+  \[
+    Q\, U_{O(4)}(p,q) \;=\; \begin{pmatrix}
+      Q & 0 & 0 & 0 \\
+      0 & a & -b & 0 \\
+      0 & b & a & 0 \\
+      0 & 0 & 0 & Q
+    \end{pmatrix}
+  \]
+  rotates the $S_z = 0$ subspace $\{\ket{\uparrow\downarrow}, \ket{\downarrow\uparrow}\}$ while fixing $\{\ket{\uparrow\uparrow}, \ket{\downarrow\downarrow}\}$. On an antiferromagnetic bond with local staggered polarizations $(+m,-m)$, conjugating $\mathbf{S}_1\cdot\mathbf{S}_2$ lowers the bond energy linearly in $m$ and $\theta$ by $-m\sin(2\theta)$, driving the kagome $K_9$ and pyrochlore $T_4$ entangled thermal upper bounds.
+  \item \emph{Eisenstein--Pythagorean $SU(2)$-invariant $4$-qubit gate $U_4^{SU(2)} \in O(16,\QQ)$:} Parameterized by integer pairs $(p_0, q_0)$ and $(p_1, q_1)$, the two-dimensional $S_{\mathrm{tot}} = 0$ singlet subspace of four qubits is spanned by $\ket{e_1} = \ket{s_{12}}\ket{s_{34}}$ and $\ket{e_2} = \frac{1}{\sqrt{3}}(\ket{t_{12}^+ t_{34}^-} - \ket{t_{12}^0 t_{34}^0} + \ket{t_{12}^- t_{34}^+})$. Rotating inside $\operatorname{span}\{\ket{e_1},\ket{e_2}\}$ by angle $\theta_0$ introduces $\frac{\sin\theta_0}{\sqrt{3}}$ in the computational basis. Choosing integers $(p_0, q_0)$ from the Eisenstein--Pythagorean identity
+  \[
+    (p_0^2 - 3q_0^2)^2 + 3(2p_0 q_0)^2 \;=\; (p_0^2 + 3q_0^2)^2
+  \]
+  gives $\cos\theta_0 = \frac{p_0^2 - 3q_0^2}{p_0^2 + 3q_0^2} \in \QQ$ and $\frac{\sin\theta_0}{\sqrt{3}} = \frac{2p_0 q_0}{p_0^2 + 3q_0^2} \in \QQ$, cancelling $\sqrt{3}$ identically in every computational-basis matrix entry of $U_4^{SU(2)}$. Coupled with a Pythagorean rotation $(p_1, q_1)$ in the antisymmetric $S_{\mathrm{tot}}=1$ subspace, this preserves full $SU(2)$ invariance on the $1\mathrm{D}$ XXX chain without symmetry breaking.
+  \item \emph{Dual-plaquette $4$-qubit gate $U_{\mathrm{plaq}}\in O(16,\QQ)$:} Rotates the three-dimensional $S_z = 0$ N\'eel--singlet triad $\{\ket{0101},\, \frac{1}{2}(\ket{1001}+\ket{0011}+\ket{0110}+\ket{1100}),\, \ket{1010}\}$ by two Pythagorean rotations $(p_1,q_1), (p_2,q_2)$ and rotates the $S_z = \pm 1$ single-flip pairs by $(p_3,q_3)$, preserving $C_4 \times \text{spin-flip}$ symmetry and entangling $100\%$ of inter-block bonds on the $2\mathrm{D}$ square lattice (and $66.7\%$ on the $3\mathrm{D}$ simple-cubic lattice).
+\end{enumerate}
+
+Table~\ref{tab:entangled_heis} reports the resulting exact-rational entangled free-energy and entropy brackets across $1\mathrm{D}$ XXX, $2\mathrm{D}$ Square, and $3\mathrm{D}$ Simple-Cubic Heisenberg antiferromagnets. On the $1\mathrm{D}$ XXX chain at $\beta=4$, exact diagonalization on $L=8\text{--}14$ gives $f_{\mathrm{XXX}}(4)\approx -0.4651$ (since $f(T) < e_0$ for all $T>0$), so the entangled upper bound shrinks the true error $f^{\mathrm{UB}}(4) - f(4)$ by $1.49\times$; on the $2\mathrm{D}$ square lattice at $\beta=4$, the reduction is $\sim 3.9\times$ against $f(4)$ ($4.26\times$ against $e_0$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational unitarily-entangled Gibbs--Bogoliubov upper bounds versus unentangled CMF bounds across $1\mathrm{D}$, $2\mathrm{D}$, and $3\mathrm{D}$ spin-$1/2$ Heisenberg antiferromagnets.}
+\label{tab:entangled_heis}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrlcc@{}}
+\toprule
+Model \& Gate & $\beta$ & Unent. & Ent.\ UB & $\Delta f^{\mathrm{UB}}$ & Calibrated Shrink & Exact $f_\infty\in[L,U]$ & Exact $s_\infty\in[L,U]$ \\
+\midrule
+$1\mathrm{D}$ XXX AF & $1$ & $-0.783214$ & $-0.785462$ & $-0.002248$ & $SU(2)$-preserving & $[-0.810767, -0.785462]$ & $[0.444021, 0.658463]$ \\
+($1{\times}8 + O(16)$) & $2$ & $-0.518252$ & $-0.523258$ & $-0.005006$ & $SU(2)$-preserving & $[-0.563452, -0.523258]$ & $[0.137583, 0.575019]$ \\
+ & $4$ & $-0.440184$ & $-0.448405$ & $-0.008221$ & $1.49\times$ (ED $-0.4651$)$^*$ & $[-0.488862, -0.448405]$ & $[0.000000, 0.460184]$ \\
+\midrule
+$2\mathrm{D}$ Sq.\ AF & $1$ & $-0.822006$ & $-0.825507$ & $-0.003501$ & Beats $2{\times}4$ via $2{\times}2$ & $[-0.994072, -0.825507]$ & $[0.075507, 0.693148]$ \\
+($2{\times}2 + \text{Plaq}$) & $2$ & $-0.617416$ & $-0.663893$ & $-0.046477$ & $100\%$ inter-block bonds & $[-0.840375, -0.663893]$ & $[0.000000, 0.583422]$ \\
+ & $4$ & $-0.604083$ & $-0.654070^\ddagger$ & $-0.049987$ & $\sim 3.9\times$ ($4.26\times$ $e_0$)$^\dagger$ & $[-0.776799, -0.658999^\ddagger]$ & $[0.000000, 0.453335]$ \\
+\midrule
+$3\mathrm{D}$ SC AF & $1$ & $-0.890318$ & $-0.934758$ & $-0.044440$ & $2^3 + \text{Dual-}xy$ $O(16)$ & $[-1.284377, -0.934758]$ & $[0.000000, 0.693148]$ \\
+($2^3 + \text{Dual-}xy$) & $2$ & $-0.826718$ & $-0.873685^\ddagger$ & $-0.046967$ & $2.64\times$ vs.\ $e_0$ ($-0.9023$)$^\dagger$ & $[-1.135011, -0.897488^\ddagger]$ & $[0.000000, 0.549626]$ \\
+ & $4$ & $-0.825276$ & $-0.872162^\ddagger$ & $-0.046886$ & $2.56\times$ vs.\ $e_0$ ($-0.9023$)$^\dagger$ & $[-1.064100, -0.897488^\ddagger]$ & $[0.000000, 0.471978]$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize
+$^*$Calibrated against exact diagonalization ($L=8\text{--}14$) giving $f_{\mathrm{XXX}}(4)\approx -0.4651$: $(0.4651-0.4402)/(0.4651-0.4484)\approx 1.49\times$.\\
+$^\dagger$The factors $4.26\times$ ($2\mathrm{D}$ Square $\beta=4$) and $2.64\times$ ($3\mathrm{D}$ SC $\beta=2$) measure reduction of $f^{\mathrm{UB}} - e_0$; against $f(4)$ on $2\mathrm{D}$ Square the reduction is $\sim 3.9\times$.\\
+$^\ddagger$Because $f_\infty(\beta) \le e_0 \le e_{\mathrm{UB}}(T{=}0)$ at every $\beta > 0$, the zero-temperature upper bounds ($-0.658999$ for $2\mathrm{D}$ Square and $-0.897488$ for $3\mathrm{D}$ SC) already beat these low-temperature entangled thermal bounds; the combined $f_\infty$ column incorporates $f_\infty(\beta) \le e_{\mathrm{UB}}(T{=}0)$, while the entangled construction matters at higher temperatures ($\beta \le 2$ on $2\mathrm{D}$ Square, $\beta \le 1$ on $3\mathrm{D}$ SC).
+\end{table}
+
+\subsection{Exact Periodic Disjoint Tilings of Frustrated \texorpdfstring{$2\mathrm{D}$}{2D} Kagome (\texorpdfstring{$K_9$}{K9}) and \texorpdfstring{$3\mathrm{D}$}{3D} Pyrochlore (\texorpdfstring{$P_7\sqcup I_1$}{P7 U I1})}
+\label{sec:thermo_tilings}
+
+Extending Theorem~\ref{thm:cluster_convexity} to corner-sharing frustrated lattices requires pairwise-disjoint periodic tilings whose space-group averages cover every lattice bond uniformly. Figure~\ref{fig:frustrated_tilings} displays the two geometric motifs proved in Theorems~\ref{thm:kagome_k9} and~\ref{thm:pyrochlore_p7}.
+
+\begin{theorem}[$2\mathrm{D}$ Kagome Exact $K=6$ Super-Triangle Partition $K_9$]
+\label{thm:kagome_k9}
+On the $2\mathrm{D}$ kagome lattice (triangular Bravais lattice with $3$-site UP-triangle unit cells), the $9$-site Super-Triangle $K_9$ ($3$ UP-triangles surrounding $1$ central DOWN-triangle, $12$ internal bonds in $3$ orbits: $3$ central $\alpha_c$, $6$ spoke $\alpha_s$, $3$ outer-rim $\alpha_r$) partitions every commensurate $(3M)\times(3M)$ Bravais torus along the index-$3$ sublattice $\Lambda_3 = \{(x,y) : x + 2y \equiv 0 \pmod 3\}$. Averaging over the $K=6$ pairwise-disjoint tilings ($3$ UP-$K_9$ cosets plus $3$ DOWN-$K_9$ cosets), every kagome bond appears with exact orbit multiplicity $(1,2,1)$. Consequently, any positive rational weights satisfying $\alpha_c + 2\alpha_s + \alpha_r = 6$ yield
+\begin{equation}
+  f_\infty^{\mathrm{Kagome}}(\beta) \;\ge\; -\frac{1}{9\beta}\log\tr\!\bigl(e^{-\beta H_{K_9}(\alpha_c,\alpha_s,\alpha_r)}\bigr) \qquad (\forall \beta > 0),
+\end{equation}
+tightening the $T=0$ disjoint-tiling bound from $-1/2$ ($K_3$) to $-0.473334$ (optimal weight limit $-0.473004$; weaker than Section~\ref{sec:spins_2d_kagome}'s LTI bound $-0.45730172$, yet valid at every $\beta > 0$). Placing two vertex-disjoint $O(4,\QQ)$ singlet-entanglers per tile on any $(3M)\times(3M)$ torus ($M\ge 2$) produces a zero-overlap entangled upper bound lowering $f_\infty^{\mathrm{UB}}(8)$ from $-0.366889$ to $-0.400566$ (at $\beta = 8$, the zero-temperature bound $f_\infty(\beta) \le e_0 \le -0.415878$ from Section~\ref{sec:spins_2d_tri} already dominates $-0.400566$; the entangled thermal construction tightens the bound at $\beta \le 4$).
+\end{theorem}
+
+\begin{proof}
+Label each UP-triangle unit cell by Bravais coordinates $\mathbf{R}=(x,y)\in(\ZZ/3M\ZZ)^2$ with sublattice sites $0, 1, 2$ at the bottom-left, bottom-right, and top vertices. An UP-$K_9$ tile centered at DOWN-triangle $\mathbf{R}$ comprises the three UP-triangles at $\mathbf{R}$, $\mathbf{R}+(1,0)$, and $\mathbf{R}+(0,1)$. Under the homomorphism $\phi(x,y) = (x+2y)\bmod 3$, those three cells evaluate to $\phi(\mathbf{R})$, $\phi(\mathbf{R})+1$, and $\phi(\mathbf{R})+2 \pmod 3$, forming a complete residue system modulo $3$. Placing UP-$K_9$ tiles at all $\mathbf{R}$ in a fixed coset $\phi(\mathbf{R}) \equiv s \pmod 3$ ($s\in\{0,1,2\}$) therefore covers every Bravais unit cell, and hence all $3(3M)^2$ kagome sites, exactly once without overlap. Across the three UP-$K_9$ cosets, every UP-triangle edge appears three times ($2$ as a spoke $\alpha_s$ and $1$ as an outer rim $\alpha_r$), while every DOWN-triangle edge appears once (as a central $\alpha_c$ edge). Reversing UP and DOWN triangles generates three isometric DOWN-$K_9$ cosets in which the roles of UP and DOWN triangles interchange identically. Summing all $K=6$ pairwise-disjoint tilings assigns every kagome bond the average weight $\frac{1}{6}(\alpha_c + 2\alpha_s + \alpha_r) = 1$, exhaustively confirmed on the $3\times 3$ torus ($27$ sites, $54$ edges). Theorem~\ref{thm:cluster_convexity} yields the bound.
+\end{proof}
+
+\begin{theorem}[$3\mathrm{D}$ Pyrochlore Exact $K=8$ Bitetrahedron-Vacancy Partition $P_7\sqcup I_1$]
+\label{thm:pyrochlore_p7}
+On the $3\mathrm{D}$ pyrochlore lattice (FCC Bravais lattice with $4$-site UP-tetrahedron cells $\{0,1,2,3\}$), define for each sublattice $t\in\{0,1,2,3\}$ the index-$2$ parity functional
+\[
+  \pi_0(x,y,z) = (x+y+z)\bmod 2, \qquad \pi_1 = x\bmod 2, \qquad \pi_2 = y\bmod 2, \qquad \pi_3 = z\bmod 2.
+\]
+For each $(t,s)\in\{0,1,2,3\}\times\{0,1\}$ ($K=8$ tilings), placing a $7$-site UP$+$DOWN coupled-tetrahedron bitetrahedron $P_7$ centered at site $t(\mathbf{R})$ whenever $\pi_t(\mathbf{R})=s$, together with an isolated $1$-site vacancy spin $I_1$ at sublattice $t$ of the complementary coset, forms an exact pairwise-disjoint partition of every $(2M)^3$ FCC torus into $8$-site motifs $\{P_7 \sqcup I_1\}$ with uniform bond-orbit multiplicity $(2,2)$. Hence any weights satisfying $\alpha_{\mathrm{spoke}} + \alpha_{\mathrm{rim}} = 4$ yield
+\begin{equation}
+  f_\infty^{\mathrm{Pyro}}(\beta) \;\ge\; -\frac{1}{8\beta}\Bigl(\log\tr\!\bigl(e^{-\beta H_{P_7}(\alpha_s, 4-\alpha_s)}\bigr) + \log 2\Bigr) \qquad (\forall \beta > 0),
+\end{equation}
+tightening the $T=0$ disjoint-tiling lower bound from $-3/4$ ($T_4$) to exactly $-9/16 = -0.5625$ and improving upon $T_4$ by $+0.1208$ at $\beta=4$ and $+0.1502$ at $\beta=8$. On the upper-bound side, while the staggered-CMF ansatz yields zero improvement over $m=0$ on a frustrated $T_4$ tetrahedron, pairing a $2$-up/$2$-down spin-ice local field $(+m,+m,-m,-m)$ with two vertex-disjoint $O(4,\QQ)$ entanglers per tile lowers $f_\infty^{\mathrm{UB}}(8)$ from $-0.396708$ to $-0.441962$ (at $\beta = 4, 8$, the zero-temperature bound $f_\infty(\beta) \le e_0 \le -0.460722$ from Table~\ref{tab:causal_ub} already dominates $-0.448014$ and $-0.441962$; the entangled thermal construction matters at $\beta \le 2$).
+\end{theorem}
+
+\begin{proof}
+In the FCC Bravais basis $\mathbf{a}_1,\mathbf{a}_2,\mathbf{a}_3$, an UP-tetrahedron at $\mathbf{R}=(x,y,z)\in(\ZZ/2M\ZZ)^3$ contains $\{0(\mathbf{R}), 1(\mathbf{R}), 2(\mathbf{R}), 3(\mathbf{R})\}$, while the DOWN-tetrahedron sharing apex $0(\mathbf{R})$ joins $0(\mathbf{R})$ to $1(\mathbf{R}-\mathbf{e}_1)$, $2(\mathbf{R}-\mathbf{e}_2)$, and $3(\mathbf{R}-\mathbf{e}_3)$. Because $\pi_0(\mathbf{R}-\mathbf{e}_k) \equiv \pi_0(\mathbf{R}) + 1 \pmod 2$ for every $k\in\{1,2,3\}$, placing a $P_7$ bitetrahedron at every $\mathbf{R}$ with $\pi_0(\mathbf{R}) = s$ absorbs all four sites of every even-parity UP-tetrahedron ($\pi_0=s$) together with the three non-zero sublattice sites $\{1,2,3\}$ of every odd-parity cell ($\pi_0 = 1-s$), leaving the single apex site $0(\mathbf{R}')$ of each odd-parity cell untouched as an isolated spin $I_1$. By tetrahedral symmetry, the identical construction holds for $t=1,2,3$ using $\pi_1=x$, $\pi_2=y$, and $\pi_3=z \pmod 2$. Across all $8$ pairs $(t,s)$, every pyrochlore bond $(a,b)$ is a spoke bond whenever $t\in\{a,b\}$ ($2$ values of $t$, each active on $1$ of the $2$ parity cosets, yielding $2$ occurrences) and a rim bond whenever $t\notin\{a,b\}$ (the remaining $2$ values of $t$, yielding $2$ occurrences), exhaustively checked on $(\ZZ/2\ZZ)^3$ ($32$ sites, $96$ edges). Averaging over all $K=8$ tilings gives bond weight $\frac{1}{8}(2\alpha_{\mathrm{spoke}} + 2\alpha_{\mathrm{rim}}) = 1$ whenever $\alpha_{\mathrm{spoke}} + \alpha_{\mathrm{rim}} = 4$. Since each $8$-site motif $P_7\sqcup I_1$ factorizes as $\tr(e^{-\beta H_{P_7}\oplus 0_{I_1}}) = 2\,\tr(e^{-\beta H_{P_7}})$, Theorem~\ref{thm:cluster_convexity} yields the exact $\log 2$ term. At $\beta \to \infty$ with $(\alpha_s,\alpha_r) = (2,2)$, $\lambda_{\min}(H_{P_7}) = -9/2$ gives $e_0^{\mathrm{Pyro}} \ge (-9/2)/8 = -9/16$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.84]
+  % === LEFT PANEL: 2D Kagome K_9 Super-Triangle (1,2,1) Bond Orbits ===
+  \begin{scope}[shift={(-4.95, 0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (0, 2.55) {2D Kagome Super-Triangle $K_9$ ($K=6$ Tilings)};
+    \node[font=\tiny, color=SlateInk] at (0, 2.15) {Exact orbit multiplicity $(1,2,1) \implies \alpha_c + 2\alpha_s + \alpha_r = 6$};
+
+    \coordinate (c1) at (-0.65, 0.38);
+    \coordinate (c2) at ( 0.65, 0.38);
+    \coordinate (c3) at ( 0.00,-0.75);
+    \coordinate (l1) at (-1.95, 0.38);
+    \coordinate (l2) at (-1.30, 1.51);
+    \coordinate (r1) at ( 1.95, 0.38);
+    \coordinate (r2) at ( 1.30, 1.51);
+    \coordinate (d1) at (-0.65,-1.88);
+    \coordinate (d2) at ( 0.65,-1.88);
+
+    \fill[NavyWash] (c1)--(c2)--(c3)--cycle;
+    \fill[SlateWash] (c1)--(l1)--(l2)--cycle;
+    \fill[SlateWash] (c2)--(r1)--(r2)--cycle;
+    \fill[SlateWash] (c3)--(d1)--(d2)--cycle;
+
+    \draw[SlateLight, line width=1.2pt] (l1)--(l2) (r1)--(r2) (d1)--(d2);
+    \draw[SlateInk, line width=1.35pt] (c1)--(l1) (c1)--(l2) (c2)--(r1) (c2)--(r2) (c3)--(d1) (c3)--(d2);
+    \draw[NavyInk, line width=1.85pt] (c1)--(c2)--(c3)--cycle;
+
+    \draw[NavyMid, densely dashed, line width=1.1pt] (l2) -- ++(-0.62, 0.16) node[left, font=\tiny, color=NavyInk] {$U_{O(4)}$};
+    \draw[NavyMid, densely dashed, line width=1.1pt] (r1) -- ++(0.60, -0.35) node[right, font=\tiny, color=NavyInk] {$U_{O(4)}$};
+
+    \node[font=\tiny\bfseries, color=NavyInk] at (0, 0.06) {$\alpha_c$};
+    \node[font=\tiny\bfseries, color=SlateInk] at (-1.45, 0.02) {$\alpha_s\;(\times 2)$};
+    \node[font=\tiny\bfseries, color=SlateInk] at (2.25, 1.12) {$\alpha_r\;(\times 1)$};
+
+    \foreach \pt in {c1, c2, c3, l1, l2, r1, r2, d1, d2} {
+      \fill[NavyInk] (\pt) circle (3.1pt);
+      \draw[white, line width=0.5pt] (\pt) circle (3.1pt);
+    }
+    \node[font=\tiny, color=SlateInk] at (0, -2.35) {Cosets of $\phi(x,y) = x + 2y \bmod 3$ ($3\times 3$ torus checked)};
+  \end{scope}
+
+  \draw[RuleGray, dashed, line width=0.6pt] (0, -2.55) -- (0, 2.65);
+
+  % === RIGHT PANEL: 3D Pyrochlore P_7 U I_1 Motif ===
+  \begin{scope}[shift={(4.95, 0)}]
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (0, 2.55) {3D Pyrochlore Bitetrahedron $P_7 \sqcup I_1$ ($K=8$ Tilings)};
+    \node[font=\tiny, color=SlateInk] at (0, 2.15) {Exact orbit multiplicity $(2,2) \implies \alpha_{\mathrm{spoke}} + \alpha_{\mathrm{rim}} = 4$};
+
+    \coordinate (p0) at (-0.45, 0.00);
+    \coordinate (u1) at (-1.55, 1.25);
+    \coordinate (u2) at ( 0.65, 1.35);
+    \coordinate (u3) at (-0.45, 0.78);
+    \coordinate (b1) at (-1.55,-1.25);
+    \coordinate (b2) at ( 0.65,-1.35);
+    \coordinate (b3) at (-0.45,-0.78);
+    \coordinate (iso) at (2.15, 0.00);
+
+    \fill[NavyWash, opacity=0.85] (p0)--(u1)--(u2)--cycle;
+    \fill[SlateWash, opacity=0.85] (p0)--(b1)--(b2)--cycle;
+
+    \draw[SlateInk, line width=1.0pt, densely dashed] (u1)--(u3)--(u2) (b1)--(b3)--(b2);
+    \draw[SlateInk, line width=1.45pt] (u1)--(u2) (b1)--(b2);
+    \draw[NavyInk, line width=1.65pt] (p0)--(u1) (p0)--(u2) (p0)--(u3) (p0)--(b1) (p0)--(b2) (p0)--(b3);
+
+    \foreach \pt in {u1,u2,u3,b1,b2,b3} {
+      \fill[white] (\pt) circle (3.0pt);
+      \draw[SlateInk, line width=0.85pt] (\pt) circle (3.0pt);
+    }
+    \fill[NavyInk] (p0) circle (3.9pt);
+
+    \fill[SlateWash] (iso) circle (0.56cm);
+    \draw[NavyMid, dashed, line width=0.75pt] (iso) circle (0.56cm);
+    \fill[NavyInk] (iso) circle (3.4pt);
+    \node[font=\scriptsize\bfseries, color=NavyInk] at (2.15, -0.86) {$I_1\;(\log 2)$};
+    \node[font=\tiny, color=SlateInk] at (2.15, -1.20) {Isolated spin};
+
+    \node[font=\tiny\bfseries, color=NavyInk] at (-1.52, 0.15) {$\alpha_{\mathrm{spoke}}$ ($6$)};
+    \node[font=\tiny\bfseries, color=SlateInk] at (-0.45, 1.62) {$\alpha_{\mathrm{rim}}$ ($6$ bonds)};
+    \node[font=\tiny, color=SlateInk] at (0.20, -2.35) {Index-$2$ planes $\pi_0{=}x{+}y{+}z,\;\pi_{1,2,3}{=}x,y,z \pmod 2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact periodic disjoint cluster tilings of frustrated Heisenberg antiferromagnets (Theorems~\ref{thm:kagome_k9} and~\ref{thm:pyrochlore_p7}). Left: $9$-site $2\mathrm{D}$ kagome Super-Triangle $K_9$ ($12$ bonds in three orbits: $3$ central $\alpha_c$, $6$ spoke $\alpha_s$, $3$ outer-rim $\alpha_r$) partitioning every $(3M)\times(3M)$ torus across $K=6$ tilings, with two vertex-disjoint inter-block $O(4,\QQ)$ entanglers. Right: $3\mathrm{D}$ pyrochlore bitetrahedron-vacancy motif $P_7 \sqcup I_1$ ($6$ spoke plus $6$ rim bonds plus $1$ isolated spin contributing $\log 2$) partitioning every $(2M)^3$ FCC torus across $K=8$ tilings.}
+\label{fig:frustrated_tilings}
+\end{figure}
+
+Table~\ref{tab:frustrated_us} documents the exact-rational free energy $f_\infty(\beta)$, internal energy $u_\infty(\beta)$, entropy $s_\infty(\beta)$, and $99.99\%$-mass active thermal manifold fraction $N_{\mathrm{act}}/D$ obtained from Theorems~\ref{thm:kagome_k9} and~\ref{thm:pyrochlore_p7}. Even at $\beta=8$, frustrated clusters retain $10.4\%$ ($53/512$ on kagome $K_9$) and $22.7\%$ ($29/128$ on pyrochlore $P_7$) of their Hilbert space inside the $99.99\%$ Boltzmann shell, reflecting the high density of low-lying singlet and magnetic excitations characteristic of corner-sharing frustrated magnets.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-rational free energy $f_\infty(\beta)$, internal energy $u_\infty(\beta)$, thermodynamic entropy $s_\infty(\beta)$, and $99.99\%$-mass active-manifold fraction $N_{\mathrm{act}}/D$ on frustrated $2\mathrm{D}$ kagome ($K_9$, $D=512$) and $3\mathrm{D}$ pyrochlore ($P_7\sqcup I_1$, $D=128$) across $\beta\in\{1/2,1,2,4,8\}$.}
+\label{tab:frustrated_us}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Frustrated Model & $\beta$ & Exact $f_\infty\in[L,U]$ & Exact $u_\infty\in[L,U]$ & Exact $s_\infty\in[L,U]$ & $N_{\mathrm{act}}/D$ ($99.99\%$) \\
+\midrule
+$2\mathrm{D}$ Kagome ($K_9$) & $1/2$ & $[-1.517986, -1.446805]$ & $[-0.387117, -0.060511]$ & $[0.529844, 0.693148]$ & all $512$ ($100.0\%$) \\
+ & $1$ & $[-0.916961, -0.804563]$ & $[-0.469233, -0.111416]$ & $[0.335330, 0.693148]$ & $487/512$ ($95.1\%$) \\
+ & $2$ & $[-0.664939, -0.526112]$ & $[-0.473334, -0.195487]$ & $[0.105557, 0.661249]$ & $272/512$ ($53.1\%$) \\
+ & $4$ & $[-0.556299, -0.429172]$ & $[-0.473334, -0.273627]$ & $[0.000000, 0.622179]$ & $128/512$ ($25.0\%$) \\
+ & $8$ & $[-0.511149, -0.415878^\ddagger]$ & $[-0.473334, -0.326796]$ & $[0.000000, 0.590166]$ & $53/512$ ($10.4\%$) \\
+\midrule
+$3\mathrm{D}$ Pyro ($P_7\sqcup I_1$) & $1/2$ & $[-1.604900, -1.449392]$ & $[-0.561608, -0.063098]$ & $[0.443892, 0.693148]$ & all $128$ ($100.0\%$) \\
+ & $1$ & $[-1.025528, -0.803893]$ & $[-0.562500, -0.110746]$ & $[0.241393, 0.693148]$ & $110/128$ ($85.9\%$) \\
+ & $2$ & $[-0.791208, -0.523431]$ & $[-0.562500, -0.176858]$ & $[0.000000, 0.693148]$ & $63/128$ ($49.2\%$) \\
+ & $4$ & $[-0.672581, -0.460722^\ddagger]$ & $[-0.562500, -0.282744]$ & $[0.000000, 0.661078]$ & $38/128$ ($29.7\%$) \\
+ & $8$ & $[-0.621485, -0.460722^\ddagger]$ & $[-0.562500, -0.364433]$ & $[0.000000, 0.620233]$ & $29/128$ ($22.7\%$) \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+$^\ddagger$Incorporates $f_\infty(\beta) \le e_0 \le e_{\mathrm{UB}}(T{=}0)$ ($-0.415878$ on kagome, $-0.460722$ on pyrochlore), which tightens the raw entangled thermal upper bounds ($-0.400566$ at kagome $\beta=8$; $-0.448014$ and $-0.441962$ at pyrochlore $\beta=4,8$).
+\end{table}
+
+% ============================================================================
+% SECTION 6: EXACT LEDGER, OBSTRUCTIONS, AND OPEN PROBLEMS
+% ============================================================================
+\section{Master Exact-Rational Endpoint Ledger and Open Problems}
+\label{sec:ledger}
+
+To permit direct independent verification of every outward decimal rounding via~\eqref{eq:outward_formula}, Table~\ref{tab:ledger_spins} consolidates the exact reduced fractions $p/q \in \QQ$ for all principal infinite-$2\mathrm{D}$ and infinite-$3\mathrm{D}$ spin-$1/2$ Heisenberg inequalities proved in Sections~\ref{sec:spins_2d}--\ref{sec:spins_3d}.
+
+\begin{table}[htbp]
+\centering
+\caption{Master exact-rational ledger for infinite-$2\mathrm{D}$ and infinite-$3\mathrm{D}$ spin-$1/2$ Heisenberg antiferromagnet bounds ($J_1 = 1$, $L \to \infty$). Every lower bound is floored and every upper bound is ceiled via~\eqref{eq:outward_formula}.}
+\label{tab:ledger_spins}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclrr@{}}
+\toprule
+Spin Lattice / Cluster & Bound & Exact Reduced Fraction $p/q \in \QQ$ & $6$-Dec. & $8$-Dec. \\
+\midrule
+$2\mathrm{D}$ Kagome $14$-site star & LB & $-11432543 / 25000000$ & $-0.457302$ & $-0.45730172$ \\
+$2\mathrm{D}$ Kagome $13$-site ball & LB & $-45785767 / 100000000$ & $-0.457858$ & $-0.45785767$ \\
+$2\mathrm{D}$ Square coupled $12{+}13$-site & LB & $-34729753 / 50000000$ & $-0.694596$ & $-0.69459506$ \\
+$2\mathrm{D}$ Square $13$-site diamond & LB & $-694645972921 / 1000000000000^*$ & $-0.694646$ & $-0.69464598$ \\
+$2\mathrm{D}$ $J_1$--$J_2$ ($1/2$) $12$-site cross & LB & $-92961746335368508174143149 / 1.75{\times}10^{26}$ & $-0.531210$ & $-0.53120998$ \\
+$2\mathrm{D}$ $J_1$--$J_2$ ($1/2$) $4{\times}5$ Tiling & UB & $-121309613 / 257372736$ & $-0.471338$ & $-0.47133824$ \\
+$2\mathrm{D}$ Triangular $13$-site cluster & LB & $-2368404503483 / 4000000000000$ & $-0.592102$ & $-0.59210113$ \\
+$2\mathrm{D}$ Triangular $15$-site tiling & UB & $-95132674233147257 / 193922369893056200$ & $-0.490570$ & $-0.49057091$ \\
+\midrule
+$3\mathrm{D}$ Cubic $11$-site $(4,7)$ cluster & LB & $-489332947367 / 500000000000$ & $-0.978666$ & $-0.97866590$ \\
+$3\mathrm{D}$ Cubic $8$-site unit cube & LB & $-301255585911 / 250000000000$ & $-1.205023$ & $-1.20502235$ \\
+$3\mathrm{D}$ Pyrochlore $4$-site tetrahedron & LB & $-3 / 4$ & $-0.750000$ & $-0.75000000$ \\
+$3\mathrm{D}$ Pyrochlore $7$-site bitetrahedron & LB & $-9 / 16$ & $-0.562500$ & $-0.56250000$ \\
+$3\mathrm{D}$ Pyrochlore $10$-site trimer & LB & $-280921 / 500000$ & $-0.561842$ & $-0.56184200$ \\
+$3\mathrm{D}$ Pyrochlore $18$-site crown$^\dagger$ & LB & $-10923 / 20000$ & $-0.546150$ & $-0.54615000$ \\
+$3\mathrm{D}$ Pyrochlore $16$-site CMFT & UB & $-90330588405933544745 / 199998738561989038592$ & $-0.451655$ & $-0.45165579$ \\
+$3\mathrm{D}$ Pyrochlore $16$-site zero-mag. & UB & $-17861019723 / 39998985664$ & $-0.446536$ & $-0.44653681$ \\
+$3\mathrm{D}$ Pyrochlore disjoint $T_\uparrow$ singlet & UB & $-3 / 8$ & $-0.375000$ & $-0.37500000$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}\raggedright\scriptsize
+$^*$Ballot corroboration gives exact $-2170769/3125000 = -0.6946460800$; $256$-bit shifted integer Cholesky gives $-0.694645972921$.\\
+$^\dagger$Conditional on representative-level reduction checks ($2{,}166$ orbit representatives and $29{,}241$ of $262{,}144$ states); witness-verified and not yet independently reproduced (Theorem~\ref{thm:pyro_crown18}).
+\end{table}
+
+To guard against silent verifier bugs, each standalone exact-rational suite incorporates an in-memory adversarial mutation test suite that perturbs verified witnesses and checks immediate rejection: all $10$ mutations on the $N = 13, 14$ kagome/square deflated Temple--Kato verifier (target $+10^{-9}$ bump, Stage-1 $L$ and Stage-2 $Q$ tampers, non-isometric shift pairs, omitted $S_*$ sector, and $S_+ B_S \neq 0$); all $15$ mutations on the $18$-site pyrochlore crown verifier (twin-swap, $D_6$ commutation, $J^2 = -3$ partner corruption, representative reduced-versus-full mismatch, HNF tiling overlap, and $\langle S_i^z\rangle \neq 0$); all $8$ mutations on the $3\mathrm{D}$ $11$-site cubic active-support pruning suite; and all $10$ mutations on the finite-temperature cluster and entangled RDM verifier ($U_{\mathrm{int}}^\top U_{\mathrm{int}} \neq Q_U^2 I$, $\delta_G > 1/2$, $K_9$ and $P_7 \sqcup I_1$ bond-weight mismatches, Taylor remainder omission, and $g(\beta)$ secant swaps).
+
+\subsection{Five Concrete Open Problems}
+\label{sec:open_problems}
+
+The obstructions and bottlenecks documented across Sections~\ref{sec:spins_2d}--\ref{sec:thermo} isolate five concrete directions for advancing exact-rational enclosures on frustrated Heisenberg antiferromagnets:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=0.45em]
+  \item \emph{Compiled native exact-integer deflated Temple--Kato verification at $N = 16$ and $N = 18$ on $2\mathrm{D}$ kagome and square lattices.}
+  As recorded in Remark~\ref{rem:n16_n18}, exploratory double-precision Lanczos bundle duals already reach $-0.455021$ on a $16$-site $D_2$ kagome cluster and $-0.453465$ on an $18$-site $D_3$ kagome cluster ($75.8\%$ of the Anderson--DMRG gap), while interpreted Stage-$1$ dense integer Cholesky slows near $N = 16$ where the intra-block gap narrows to $\approx 2.8\times 10^{-3}$. Because two-stage Weyl deflation already compresses Stage-$1$ Cholesky factors into $14$--$23$-bit signed integers, porting Algorithm~\ref{alg:wd_sltk} to compiled native integer arithmetic puts $N = 16$ and $N = 18$ exact-rational kagome and square certificates within sub-minute runtimes.
+
+  \item \emph{Stripe-adapted clusters across the collinear-stripe frustration regime $J_2/J_1 = 1$.}
+  In Table~\ref{tab:j1j2_curve}, the $C_4$-symmetric $12$-site square cross leaves an abrupt width jump $\Delta e = 0.217305$ at $J_2/J_1 = 1$, where the ground state orders into collinear $(\pi,0)/(0,\pi)$ stripes and diagonal $J_2$ bonds dominate. Constructing $C_2$-adapted $14$- and $16$-site clusters containing complete $2\times 2$ diagonal plaquettes of next-nearest-neighbor $J_2$ bonds---paired with stripe-adapted $2$-layer causal circuits---should narrow the $J_2 = 1$ bracket substantially.
+
+  \item \emph{Exhaustive $2^{18}$ verification of the $18$-site pyrochlore crown, $10$-site adamantane cages, and unbalanced $(5,9)/(6,10)$ $3\mathrm{D}$ cubic clusters.}
+  On the $3\mathrm{D}$ pyrochlore lattice, running a compiled exact-integer replay of checks~(i) and~(iv) in Theorem~\ref{thm:pyro_crown18} over all $2^{18} = 262{,}144$ basis states will determine whether $-10923/20000 = -0.546150$ holds unconditionally without representative sampling; beyond the single crown, coupling the $10$-site adamantane cage ($6$-site hexagonal ring plus $4$ tetrahedral caps) or two-crown LTI shifts is needed to push toward $-0.52$. On the $3\mathrm{D}$ simple-cubic lattice, Proposition~\ref{prop:lm_ceiling} shows that unbalanced clusters with $\max(n_A, n_B) \ge 9$---specifically $(5,9)$ and $(6,10)$ patches pruned via Proposition~\ref{prop:harary_pruning}(b)---are required to advance from $-0.978666$ into the $-0.93$ range.
+
+  \item \emph{Exact-rational KMS and energy--entropy-balance finite-temperature duals on $12$-site kagome and $10$-site pyrochlore.}
+  Replacing full exact diagonalization of large frustrated thermal clusters by exact-rational rank-$m$ Cholesky active-manifold deflation (Table~\ref{tab:cholesky_deflation}) and incorporating exact KMS / energy--entropy-balance inequalities~\cite{FawziFawziScalet2024} strictly over $\QQ$ would bring $12$-site kagome and $10$-site pyrochlore finite-temperature bounds into the exact-rational framework.
+
+  \item \emph{Multi-qubit $O(8,\QQ)$ triangle and $O(16,\QQ)$ tetrahedral thermal entanglers and chirality commutator shifts.}
+  The frustrated finite-temperature upper bounds of Section~\ref{sec:thermo_tilings} employ $2$-qubit $O(4,\QQ)$ singlet-rotation gates across kagome $K_9$ and pyrochlore $T_4$ boundaries. Designing exact-rational $3$-qubit $O(8,\QQ)$ triangle entanglers (using Eisenstein--Pythagorean triples to cancel $\sqrt{3}$) and $4$-qubit $O(16,\QQ)$ tetrahedral entanglers matched to corner-sharing geometries, alongside integrating the $3$-spin scalar chirality commutator shifts of Proposition~\ref{prop:ehrenfest} into exact-rational LTI duals, targets tighter bounds on both sides of $e_0^\infty$ and $f_\infty(\beta)$.
+\end{enumerate}
+
+\paragraph{Formalization and Data Availability.}
+The finite algebraic lemmas underlying Sections~\ref{sec:foundations}--\ref{sec:thermo}---including exact Bareiss and shifted integer Cholesky positivity, finite-torus LTI shift cancellation, Ballot $\{-1,0,+1\}$ highest-weight soundness, the $16\times 16$ pyrochlore single-tetrahedron and disjoint-singlet bounds, the Majumdar--Ghosh $M_3$ Casimir identities, and finite-state Gibbs--Bogoliubov inequalities---have been machine-checked in Lean~4 using only constructive finite libraries, while infinite-volume thermodynamic limits are proved analytically above. The standalone exact-rational Python verifiers (using only the Python standard library) and serialized rational witness datasets are archived in the companion public repository \texttt{exact-mathematics-and-physics} under the Apache-2.0 licence.
+
+% ============================================================================
+% REFERENCES (Uniform APS / Physical Review style; 100% cited in prose)
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0.15pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Anderson1951}
+P.~W. Anderson, \emph{Phys. Rev.} \textbf{83}, 1260 (1951).
+
+\bibitem{Astrakhantsev2021}
+N.~Astrakhantsev, T.~Westerhout, A.~Tiwari, K.~Choo, A.~Chen, M.~H. Fischer, G.~Carleo, and T.~Neupert, \emph{Phys. Rev. X} \textbf{11}, 041021 (2021).
+
+\bibitem{Bareiss1968}
+E.~H. Bareiss, \emph{Math. Comp.} \textbf{22}, 565 (1968).
+
+\bibitem{BarthelHubener2012}
+T.~Barthel and R.~H\"ubener, \emph{Phys. Rev. Lett.} \textbf{108}, 200404 (2012).
+
+\bibitem{BaumgratzPlenio2012}
+T.~Baumgratz and M.~B. Plenio, \emph{New J. Phys.} \textbf{14}, 023027 (2012).
+
+\bibitem{Brauer1947}
+A.~Brauer, \emph{Duke Math. J.} \textbf{14}, 21 (1947).
+
+\bibitem{CanalsLacroix1998}
+B.~Canals and C.~Lacroix, \emph{Phys. Rev. Lett.} \textbf{80}, 2933 (1998).
+
+\bibitem{Depenbrock2012}
+S.~Depenbrock, I.~P. McCulloch, and U.~Schollw\"ock, \emph{Phys. Rev. Lett.} \textbf{109}, 067201 (2012).
+
+\bibitem{FawziFawziScalet2024}
+H.~Fawzi, O.~Fawzi, and S.~O. Scalet, \emph{Nat. Commun.} \textbf{15}, 7394 (2024).
+
+\bibitem{Gershgorin1931}
+S.~Gershgorin, \emph{Izv. Akad. Nauk SSSR Otd. Mat. Estestv. Nauk} \textbf{6}, 749 (1931).
+
+\bibitem{Golden1965}
+S.~Golden, \emph{Phys. Rev.} \textbf{137}, B1127 (1965).
+
+\bibitem{Gong2014}
+S.-S. Gong, W.~Zhu, D.~N. Sheng, O.~I. Motrunich, and M.~P.~A. Fisher, \emph{Phys. Rev. Lett.} \textbf{113}, 027201 (2014).
+
+\bibitem{Hagymasi2021}
+I.~Hagym\'asi, R.~Sch\"afer, R.~Moessner, and D.~J. Luitz, \emph{Phys. Rev. Lett.} \textbf{126}, 117204 (2021).
+
+\bibitem{HanHartnollKruthoff2020}
+X.~Han, S.~A. Hartnoll, and J.~Kruthoff, \emph{Phys. Rev. Lett.} \textbf{125}, 041601 (2020).
+
+\bibitem{HelmbergRendl2000}
+C.~Helmberg and F.~Rendl, \emph{SIAM J. Optim.} \textbf{10}, 673 (2000).
+
+\bibitem{Huang2024}
+J.~Huang, X.~Qian, and M.~Qin, \emph{J. Phys.: Condens. Matter} \textbf{36}, 185602 (2024).
+
+\bibitem{Hulthen1938}
+L.~Hulth\'en, \emph{Ark. Mat. Astron. Fys.} \textbf{26A}, 1 (1938).
+
+\bibitem{Iqbal2019}
+Y.~Iqbal, T.~M\"uller, P.~Ghosh, M.~J.~P. Gingras, H.~O. Jeschke, S.~Rachel, J.~Reuther, and R.~Thomale, \emph{Phys. Rev. X} \textbf{9}, 011005 (2019).
+
+\bibitem{JanssonChaykinKeil2007}
+C.~Jansson, D.~Chaykin, and C.~Keil, \emph{SIAM J. Numer. Anal.} \textbf{46}, 180 (2007).
+
+\bibitem{Kato1949}
+T.~Kato, \emph{J. Phys. Soc. Jpn.} \textbf{4}, 334 (1949).
+
+\bibitem{Kiwiel1990}
+K.~C. Kiwiel, \emph{Math. Program.} \textbf{46}, 105 (1990).
+
+\bibitem{Klein1931}
+O.~Klein, \emph{Z. Phys.} \textbf{72}, 767 (1931).
+
+\bibitem{Kull2024}
+I.~Kull, N.~Schuch, B.~Dive, and M.~Navascu\'es, \emph{Phys. Rev. X} \textbf{14}, 021008 (2024).
+
+\bibitem{Lauchli2019}
+A.~M. L\"auchli, J.~Sudan, and R.~Moessner, \emph{Phys. Rev. B} \textbf{100}, 155142 (2019).
+
+\bibitem{Lehmann1949}
+N.~J. Lehmann, \emph{Arch. Math.} \textbf{2}, 139 (1949).
+
+\bibitem{LiebMattis1962}
+E.~H. Lieb and D.~Mattis, \emph{J. Math. Phys.} \textbf{3}, 749 (1962).
+
+\bibitem{MajumdarGhosh1969}
+C.~K. Majumdar and D.~K. Ghosh, \emph{J. Math. Phys.} \textbf{10}, 1388 and 1399 (1969).
+
+\bibitem{MartynSwingle2019}
+J.~Martyn and B.~Swingle, \emph{Phys. Rev. A} \textbf{100}, 032107 (2019).
+
+\bibitem{NomuraImada2021}
+Y.~Nomura and M.~Imada, \emph{Phys. Rev. X} \textbf{11}, 031034 (2021).
+
+\bibitem{Peierls1938}
+R.~E. Peierls, \emph{Phys. Rev.} \textbf{54}, 918 (1938).
+
+\bibitem{RaikosCapponiAlet2026}
+A.~Raikos, S.~Capponi, and F.~Alet, \emph{Phys. Rev. B} \textbf{114}, 074410 (2026), arXiv:2602.12998.
+
+\bibitem{Rump2010}
+S.~M. Rump, \emph{Acta Numer.} \textbf{19}, 287 (2010).
+
+\bibitem{Sandvik1997}
+A.~W. Sandvik, \emph{Phys. Rev. B} \textbf{56}, 11678 (1997).
+
+\bibitem{Sandvik1998}
+A.~W. Sandvik, \emph{Phys. Rev. Lett.} \textbf{80}, 5196 (1998).
+
+\bibitem{Schafer2020}
+R.~Sch\"afer, I.~Hagym\'asi, R.~Moessner, and D.~J. Luitz, \emph{Phys. Rev. B} \textbf{102}, 054408 (2020).
+
+\bibitem{Temple1928}
+G.~Temple, \emph{Proc. R. Soc. Lond. A} \textbf{119}, 276 (1928).
+
+\bibitem{Thompson1965}
+C.~J. Thompson, \emph{J. Math. Phys.} \textbf{6}, 1812 (1965).
+
+\bibitem{Wang2024}
+J.~Wang, J.~Surace, I.~Fr\'erot, B.~Legat, M.-O.~Renou, V.~Magron, and A.~Ac\'{\i}n, \emph{Phys. Rev. X} \textbf{14}, 031006 (2024).
+
+\bibitem{WangSandvik2018}
+L.~Wang and A.~W. Sandvik, \emph{Phys. Rev. Lett.} \textbf{121}, 107202 (2018).
+
+\bibitem{WhiteChernyshev2007}
+S.~R. White and A.~L. Chernyshev, \emph{Phys. Rev. Lett.} \textbf{99}, 127004 (2007).
+
+\bibitem{WittmannStolze1993}
+T.~Wittmann and J.~Stolze, \emph{Phys. Rev. B} \textbf{48}, 3479 (1993).
+
+\bibitem{YanHuseWhite2011}
+S.~Yan, D.~A. Huse, and S.~R. White, \emph{Science} \textbf{332}, 1173 (2011).
+
+\end{thebibliography}
+
+\end{document}

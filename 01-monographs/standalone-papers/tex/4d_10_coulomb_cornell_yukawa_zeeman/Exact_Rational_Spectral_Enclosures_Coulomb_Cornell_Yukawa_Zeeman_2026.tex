@@ -1,0 +1,1495 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.95cm,right=1.95cm,top=1.9cm,bottom=1.9cm,headheight=15pt,headsep=0.55cm,footskip=0.75cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=NavyMid,citecolor=NavyMid,urlcolor=NavyMid,bookmarksnumbered=true,bookmarksopen=true]{hyperref}
+
+% Restrained monochrome / navy / slate journal palette
+\definecolor{NavyDark}{HTML}{1B365D}
+\definecolor{NavyMid}{HTML}{2C5282}
+\definecolor{SlateDark}{HTML}{334155}
+\definecolor{SlateMid}{HTML}{64748B}
+\definecolor{SlateLight}{HTML}{CBD5E1}
+
+% Clean AMS / PRA section typography
+\titleformat{\section}{\large\bfseries\color{NavyDark}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{SlateDark}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.05em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+\setlist{topsep=3pt,parsep=0pt,itemsep=2pt}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt minus 1pt}%
+}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{SlateMid}{\footnotesize\itshape Exact Spectral Enclosures: Coulomb, Cornell, Yukawa, and Zeeman Systems}}
+\fancyhead[R]{\textcolor{SlateMid}{\footnotesize\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{SlateLight}\hrule height\headrulewidth width\headwidth \vskip-\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\textcolor{SlateMid}{\footnotesize\thepage}}\renewcommand{\headrulewidth}{0pt}}
+
+% Standard AMS theorem environments
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom column types for clean booktabs tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\AiryAi}{\operatorname{Ai}}
+\newcommand{\Ha}{\mathrm{Ha}}
+\newcommand{\mHa}{\mathrm{mHa}}
+\newcommand{\au}{\mathrm{a.u.}}
+\newcommand{\HHyd}{H_{\mathrm{Hyd}}}
+
+\hypersetup{
+  pdftitle={Exact Rational Spectral Enclosures for Three-Body Coulomb, Cornell Quarkonium, Yukawa, and Zeeman Hydrogen Systems},
+  pdfauthor={David Vost\v{r}\'ak},
+  pdfsubject={Certified spectral enclosures for three-body Coulomb atoms, Cornell quarkonium, 3D Yukawa critical screening, and 3D quadratic Zeeman hydrogen},
+  pdfkeywords={three-body Coulomb atoms, Hylleraas basis, Temple-Kato inequality, Bazley-Fox intermediate operators, Bareiss elimination, Cornell quarkonium, Airy zeros, Yukawa critical screening, quadratic Zeeman hydrogen, Quantum Virial theorem}
+}
+
+\pdfstringdefDisableCommands{%
+  \def\times{x}%
+  \def\ge{>=}%
+  \def\le{<=}%
+  \def\to{->}%
+  \def\in{ in }%
+  \def\au{ a.u.}%
+  \def\Ha{ Ha}%
+  \def\,{ }%
+  \def\QQ{Q}%
+  \def\ZZ{Z}%
+  \def\RR{R}%
+  \def\CC{C}%
+  \def\tfrac#1#2{#1/#2}%
+  \def\mathrm#1{#1}%
+  \def\mathbf#1{#1}%
+  \def\operatorname#1{#1}%
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries\color{NavyDark} Exact Rational Spectral Enclosures for Three-Body Coulomb,\\[0.2em]
+  Cornell Quarkonium, Yukawa, and Zeeman Hydrogen Systems\par}
+  \vspace{0.6em}
+  {\large David Vost\v{r}\'ak\par}
+  \vspace{0.2em}
+  {\small\color{SlateMid} December 2026\par}
+\end{center}
+
+\vspace{0.25em}
+
+\begin{abstract}
+\noindent
+Certified two-sided spectral bounds for singular few-body atomic, confining quarkonium, screened-Coulomb, and strong-magnetic-field Hamiltonians pose a sharp mathematical asymmetry: Rayleigh--Ritz calculations routinely reach tens of digits for helium-like ions, charmonium, and magnetized hydrogen~\cite{Hill1977,Eichten1978,AvronHerbstSimon1978,Drake2006,Kravchenko1996}, whereas rigorous lower bounds require exact control of short-distance coalescence singularities, non-circular excited-state separators, and arithmetic free of floating-point rounding ambiguity. This paper establishes exact rational two-sided spectral enclosures across four benchmark families of unbounded Schr\"odinger operators, separating choice-free integer and rational positivity checks over $(\ZZ,\QQ)$ from standard real-analytic $L^2$ operator theory. First, we prove an unconditional $H^2(\RR^6)$ Sobolev domain theorem for arbitrary exponential Hylleraas functions and enclose eleven three-body Coulomb states ($\mathrm{He}$, $\mathrm{Li}^+$, $\mathrm{Be}^{2+}$, $\mathrm{B}^{3+}$, and $\mathrm{H}^-$ across $1^1S$, $2^3S$, and $2^1S$) inside $\QQ + \QQ\ln 2 + \QQ\pi^2$ using multi-scale Temple--Kato bounds and fraction-free Bareiss Sylvester-inertia Bazley--Fox separators; this narrows the $\mathrm{Li}^+\,1^1S$ width to $2.445\times 10^{-8}\,\Ha$, proves $E_1(\mathrm{H}^-) > -0.5042\,\Ha$ and the $\mathrm{H}^-$ electron affinity $[27.7510057,\allowbreak 27.7512712]\,\mHa$ without invoking Hill's theorem, and certifies Hund's rule splittings $E(2^1S) > E(2^3S)$ for $\mathrm{He}$, $\mathrm{Li}^+$, and $\mathrm{Be}^{2+}$. Second, pure-rational Taylor-ODE Sturm oscillation and closed-form generalized Laguerre matrix triples enclose the first four pure-confinement Airy zeros to $30$ exact digits and the $1S$, $2S$, and $1P$ levels and ratios $(E_{2S}-E_{1S})/(E_{1P}-E_{1S})$ of the QCD Cornell potential at $(\kappa,\sigma) \in \{(1,1),(1,1/4)\}$ to $23.1$--$24.0$ exact digits. Third, combining a $62$-term variational lower bound with zero-energy Taylor-ODE propagation and a concavity tail contradiction encloses the $3$D Yukawa critical screening length to $20$ exact digits, $\lambda_c \in [1.19061242106061770534,\allowbreak 1.19061242106061770535]$. Fourth, a Landau-level plus scaled-Coulomb comparison theorem paired with a zero-square-root Laguerre--Legendre basis encloses $23$ states ($1s_0$, $2p_{-1}$, $2p_0$, and shifted-coupling evaluations), nine astrophysical Lyman-$\alpha$ and Zeeman transitions, and five Secant Hellmann--Feynman and Quantum Virial decompositions of $3$D quadratic Zeeman hydrogen across $B \in [0.5, 20]\,\au$, reaching width $1.12\times 10^{-13}\,\Ha$ at $B=0.5\,\au$
+\end{abstract}
+
+\vspace{0.4em}
+\noindent{\footnotesize\textbf{MSC 2020:} 81Q10 (Primary); 81V45, 81V05, 34L15, 47A10, 65G20 (Secondary).}\\
+{\footnotesize\textbf{Keywords:} three-body Coulomb atoms, Hylleraas coordinates, Temple--Kato inequality, Bazley--Fox intermediate operators, fraction-free Bareiss elimination, Cornell quarkonium, Yukawa critical screening, quadratic Zeeman hydrogen, Quantum Virial theorem.}
+
+\vspace{0.8em}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Spectral problems for singular atomic, hadronic, and magnetized Schr\"odinger operators occupy a central place in mathematical physics: determining the exact binding energy and excited-state threshold of the negative hydrogen ion $\mathrm{H}^-$ and helium-like ions~\cite{Bazley1959,Hill1977,Drake2006,Frolov2015}, computing heavy-quarkonium level splittings in the Cornell Coulomb-plus-linear potential~\cite{Eichten1978,QuiggRosner1979}, pinning down the critical Debye screening length of the three-dimensional Yukawa interaction~\cite{Yukawa1935,RogersGraboskeHarwood1970}, and tracking the non-perturbative restructuring of hydrogen in strong magnetic fields relevant to white-dwarf and neutron-star atmospheres~\cite{AvronHerbstSimon1978,Bhattacharya1986,Ruder1994,Kravchenko1996}. Across all four systems, Rayleigh--Ritz variational diagonalizations produce immediate upper bounds and routinely deliver ten to forty apparent decimal digits~\cite{Drake2006,NakashimaNakatsuji2007,Frolov2015,Kravchenko1996,LagrangeMesh2026}. Rigorous lower bounds on an infinite-dimensional Hilbert space are far harder to certify: they require proving operator-domain membership across singular coalescence manifolds, establishing a non-circular spectral separator $\rho \le E_{k+1}$ below the next eigenvalue or essential-spectrum threshold, controlling the entire infinite-dimensional orthogonal complement of the trial space, and executing every finite matrix and integral check without floating-point rounding error~\cite{PollakMartinazzo2021}.
+
+This paper develops a unified exact-rational enclosure framework for these four families of singular Schr\"odinger operators. In each system, an offline floating-point calculation may be used to propose trial coefficients or shift parameters, but every proof step reduces to exact arbitrary-precision integer and rational arithmetic---zero floating-point literals, zero floating-point matrix factorizations, and strict outward decimal rounding of all reported endpoints. The key structural step is matching each unbounded operator's natural Sobolev domain to an algebraic basis whose overlap, Hamiltonian, and squared-Hamiltonian quadratic forms close inside a finite-dimensional $\QQ$-vector space ($\QQ$ for Cornell, Yukawa, and Zeeman hydrogen; $\QQ + \QQ\ln 2 + \QQ\pi^2$ for three-body Hylleraas atoms), paired with self-proved lower separators via fraction-free Bareiss Sylvester inertia~\cite{Bareiss1968}, Sturm--Liouville interval Taylor-ODE oscillation~\cite{Sturm1836}, and Landau-level operator splittings.
+
+\subsection{Statement of Main Results}
+\label{subsec:main_results}
+
+Throughout this paper, every printed decimal bracket $[L, U]$ is obtained from an exact rational enclosure $[p_L/q_L, p_U/q_U] \subset \QQ$ by strict outward rounding (flooring $L$, ceiling $U$, and ceiling reported widths), so no displayed decimal endpoint can ever tighten the proved rational inequality. Our four principal results are summarized in Theorem~\ref{thm:main_summary} and Table~\ref{tab:overview_families}.
+
+\begin{theorem}[Certified Enclosures Across Four Singular Schr\"odinger Families]
+\label{thm:main_summary}\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.0em,itemsep=3pt]
+  \item \emph{Three-body quantum Coulomb atoms (Section~\ref{sec:coulomb}):} For the non-relativistic infinite-nuclear-mass Hamiltonian $H(Z) = -\tfrac{1}{2}\Delta_1 - \tfrac{1}{2}\Delta_2 - Z/r_1 - Z/r_2 + 1/r_{12}$ on $\cD(H(Z)) = H^2(\RR^6)$, every exponential Hylleraas function $e^{-\alpha s} s^n t^b u^m$ ($\alpha \in \QQ_{>0}$) belongs unconditionally to $H^2(\RR^6)$ with zero distributional boundary terms on the three coalescence manifolds (Theorem~\ref{thm:coulomb_domain}). Evaluating multi-scale Temple--Kato bounds in $\QQ + \QQ\ln 2 + \QQ\pi^2$ against self-proved hydrogenic and Bareiss Sylvester-inertia Bazley--Fox separators encloses eleven states across $\mathrm{He}$, $\mathrm{Li}^+$, $\mathrm{Be}^{2+}$, $\mathrm{B}^{3+}$, and $\mathrm{H}^-$ ($1^1S$, $2^3S$, $2^1S$; Table~\ref{tab:coulomb_11}), reaching width $2.445\times 10^{-8}\,\Ha$ on $\mathrm{Li}^+\,1^1S$. For $\mathrm{H}^-$, a $10\times 10$ Bareiss check proves $E_1(\mathrm{H}^-) > -0.5042\,\Ha$ and electron affinity $[27.7510057, 27.7512712]\,\mHa$ without citing Hill's theorem~\cite{Hill1977}; exact interval differences also prove Hund's rule exchange splittings $E(2^1S) > E(2^3S)$ for $\mathrm{He}$, $\mathrm{Li}^+$, and $\mathrm{Be}^{2+}$ (Corollary~\ref{cor:coulomb_corollaries}).
+
+  \item \emph{Pure-confinement Airy zeros and QCD Cornell heavy quarkonium (Section~\ref{subsec:cornell}):} For $H_\ell(\kappa,\sigma) = -\frac{d^2}{dr^2} + \frac{\ell(\ell+1)}{r^2} - \frac{\kappa}{r} + \sigma r$ on $L^2((0,\infty))$ with $u(0) = 0$, degree-$38$ rational interval Taylor-ODE Sturm counting encloses the first four negative Airy zeros $|a_1|,\dots,|a_4|$ to $30.0$ exact digits, and closed-form generalized Laguerre matrix triples $(S, H_\ell, H_\ell^2)$ combined with Bareiss-verified Lehmann--Temple bounds enclose the $1S$, $2S$, and $1P$ eigenvalues and splitting ratios $(E_{2S}-E_{1S})/(E_{1P}-E_{1S})$ at $(\kappa,\sigma) \in \{(1,1),(1,1/4)\}$ to $23.1$--$24.0$ exact digits (Theorem~\ref{thm:cornell} and Table~\ref{tab:airy_cornell}).
+
+  \item \emph{Three-dimensional Yukawa critical screening length (Section~\ref{subsec:yukawa}):} For the $s$-wave Yukawa operator $H_0(\lambda) = -\tfrac{1}{2}\frac{d^2}{dr^2} - r^{-1} e^{-\lambda r}$ on $L^2((0,\infty))$ with $u(0) = 0$, an exact $62$-term exponential variational bound gives $\lambda_c > 1.190612$, while zero-energy Taylor-ODE sign-change detection at $\lambda_-$ and a Jacobi--Sturm concavity tail contradiction on $[48,\infty)$ at $\lambda_+$ establish the $20$-digit enclosure (Theorem~\ref{thm:yukawa})
+  \begin{equation}
+    \lambda_c \;\in\; \bigl[1.19061242106061770534,\; 1.19061242106061770535\bigr].
+    \label{eq:intro_yukawa}
+  \end{equation}
+
+  \item \emph{Three-dimensional quadratic Zeeman hydrogen (Section~\ref{sec:zeeman}):} For $H(B) = -\tfrac{1}{2}\nabla^2 - r^{-1} + \tfrac{B}{2} L_z + \tfrac{B^2}{8}\rho^2$ on $\cD(H(B)) = H^2(\RR^3)\cap\cD(\rho^2)$, a Landau-level plus scaled-Coulomb comparison bound (Theorem~\ref{thm:zeeman_comparison}) paired with a zero-square-root Laguerre--Legendre basis encloses $23$ states across $B \in [0.5, 20]\,\au$---specifically six $1s_0$ ground states (reaching width $1.12\times 10^{-13}\,\Ha$ at $B = 0.5\,\au$), five $2p_{-1}$ states, two $2p_0$ states, and ten shifted-coupling $1s_0(\gamma \pm h)$ evaluations---together with nine astrophysical Lyman-$\alpha$ and Zeeman transitions and five Secant Hellmann--Feynman and Quantum Virial decompositions of $\langle\rho^2\rangle_B$, $\langle T_{\mathrm{can}}\rangle_B$, and $\langle -1/r\rangle_B$ (Theorems~\ref{thm:zeeman_spectra} and~\ref{thm:zeeman_virial}, Tables~\ref{tab:zeeman_master}--\ref{tab:zeeman_virial}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Summary of Hilbert-space domains, exact algebraic closure rings, lower-bound separator mechanisms, and best outward-rounded enclosure widths across the four Schr\"odinger operator families studied in this paper.}
+\label{tab:overview_families}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{2.85cm} L{3.05cm} L{3.05cm} L{3.55cm} L{2.40cm}@{}}
+\toprule
+Operator Family & Hilbert Domain & Closure Ring & Separator Mechanism & Best Width \\
+\midrule
+Three-body Coulomb (\S\ref{sec:coulomb}) & $H^2(\RR^6)$ ($^1S,\,{}^3S$) & $\QQ + \QQ\ln 2 + \QQ\pi^2$ & Hydrogenic / $p{\times}p$ Bareiss BF & $2.445\times 10^{-8}\,\Ha$ ($\mathrm{Li}^+$) \\
+Airy \& Cornell (\S\ref{subsec:cornell}) & $L^2((0,\infty)),\,u(0)=0$ & $\QQ$ (Laguerre / Taylor) & Sturm--Taylor-ODE & $10^{-30}$ (Airy), $10^{-24}$ (Cornell) \\
+$3$D Yukawa (\S\ref{subsec:yukawa}) & $L^2((0,\infty)),\,u(0)=0$ & $\QQ$ (Taylor-ODE) & Sign change / tail concavity & $10^{-20}$ ($\lambda_c$) \\
+$3$D Zeeman H (\S\ref{sec:zeeman}) & $H^2(\RR^3)\cap\cD(\rho^2)$ & $\QQ$ (Laguerre--Legendre) & Landau + scaled Coulomb & $1.12\times 10^{-13}\,\Ha$ ($B{=}0.5$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Separation of Choice-Free Algebraic Positivity and External Analytic Operator Theory}
+\label{subsec:foundational_separation}
+
+A guiding methodological principle of this work is the clean separation between finite algebraic verification and continuum functional analysis, so that a reader or referee can audit both components independently:
+
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.0em,itemsep=3pt]
+  \item \emph{Choice-free, real-free, continuity-free algebraic core over $(\ZZ,\QQ)$.} Every finite positivity check, matrix congruence, recurrence identity, and numerical inequality in our proofs executes strictly in exact integer and rational arithmetic without invoking the axiom of choice, Dedekind real numbers, metric compactness, or continuity. This includes fraction-free Bareiss elimination and exact integer sum-of-squares congruences (Theorem~\ref{thm:bareiss_inertia}), cleared-denominator Temple--Kato scalar inequalities (Remark~\ref{rem:algebraic_tk}), $2\times 2$ determinant positivity for subspace upper bounds (Proposition~\ref{prop:cf_2x2}), closed-form rational Hylleraas, Slater, generalized Laguerre, and Legendre matrix elements, outward-rounded rational brackets on $\ln 2$ and $\pi^2$, finite Cauchy-majorant Taylor remainder inequalities, and Euclidean floor/ceiling decimal conversion.
+
+  \item \emph{External real-analytic operator-theoretic models on $L^2$ Hilbert spaces.} The physical Hamiltonians themselves---Coulomb atoms on $L^2(\RR^6)$, radial Cornell and Yukawa operators on $L^2((0,\infty))$, and Zeeman hydrogen on $L^2(\RR^3)$---are continuum characteristic-$0$ Hilbert-space models drawn from classical mathematical physics. Connecting our finite rational inequalities to the spectra of these unbounded operators invokes standard external theorems of real-analytic functional analysis: Kato--Rellich self-adjointness~\cite{Kato1951}, Avron--Herbst--Simon magnetic self-adjointness~\cite{AvronHerbstSimon1978}, the distributional Sobolev characterization $\cD(H(Z)) = H^2(\RR^6)$ (Theorem~\ref{thm:coulomb_domain}), the spectral theorem underlying Temple--Kato~\cite{Temple1928,Kato1949} and Courant--Fischer min-max, Aronszajn--Bazley--Fox intermediate operators~\cite{Aronszajn1951,Bazley1959,BazleyFox1961}, Sylvester's law of inertia over $\RR$ when translating rational pivot signs into Hilbert-space eigenvalue counts, Sturm--Liouville ODE oscillation~\cite{Sturm1836,Weidmann1987,Teschl2014}, and Kato analytic perturbation theory for Hellmann--Feynman concavity and the Quantum Virial theorem. Throughout Sections~\ref{sec:primitives}--\ref{sec:zeeman}, we label these analytic bridges explicitly wherever they enter.
+\end{enumerate}
+
+\paragraph{Organization of the Paper.}
+Section~\ref{sec:primitives} establishes the four self-contained algebraic and operator-theoretic tools used throughout the paper: fraction-free Bareiss elimination, single-vector Temple--Kato and $2\times 2$ Courant--Fischer bounds, Bazley--Fox intermediate-operator inertia counting, and Sturm--Liouville interval Taylor-ODE criteria with outward decimal rounding. Section~\ref{sec:coulomb} proves the $H^2(\RR^6)$ Hylleraas domain theorem, develops the exact $\QQ + \QQ\ln 2 + \QQ\pi^2$ integral algebra and rational Slater $r_{12}$ separators, and presents all eleven three-body Coulomb enclosures and atomic corollaries. Section~\ref{sec:cornell_yukawa} treats $30$-digit Airy zeros, $24$-digit QCD Cornell quarkonium via generalized Laguerre triples, and the $20$-digit $3$D Yukawa critical screening parameter. Section~\ref{sec:zeeman} proves the Landau-level plus scaled-Coulomb separator theorem, derives the zero-square-root Laguerre--Legendre representation, and presents all $23$ Zeeman hydrogen enclosures, nine transitions, and five Secant Hellmann--Feynman and Quantum Virial decompositions. Section~\ref{sec:scope_open} summarizes computational verification scope, negative-test tamper checks, formalization status, and three open problems for future exact-rational atomic and magnetic spectroscopy.
+
+% ============================================================================
+\section{Algebraic and Operator-Theoretic Primitives}
+\label{sec:primitives}
+% ============================================================================
+
+Every spectral enclosure proved in Sections~\ref{sec:coulomb}--\ref{sec:zeeman} rests on four compact tools: exact integer Bareiss elimination, single-vector Temple--Kato and $2\times 2$ subspace bounds, Bazley--Fox intermediate-operator reduction, and interval Taylor-ODE Sturm oscillation. We provide self-contained statements and proofs for all four, distinguishing each finite $(\ZZ,\QQ)$ algebraic step from its external $L^2$ spectral interpretation.
+
+\subsection{Fraction-Free Bareiss Elimination and Algebraic Sylvester Inertia}
+\label{subsec:bareiss}
+
+\begin{theorem}[Fraction-Free Bareiss Elimination and Inertia~\cite{Bareiss1968}]
+\label{thm:bareiss_inertia}
+Let $A = A^\top \in \ZZ^{p\times p}$ be a symmetric integer matrix whose leading principal minors $d_k := \det(A_{[1..k, 1..k]})$ ($k = 1,\dots,p$, with $d_0 := 1$) are all nonzero. Set $A^{(0)} := A$. For $k = 1, \dots, p-1$ and $k+1 \le i, j \le p$, the multistep recurrence
+\begin{equation}
+  A^{(k)}_{ij} \;:=\; \frac{A^{(k-1)}_{kk} A^{(k-1)}_{ij} - A^{(k-1)}_{ik} A^{(k-1)}_{kj}}{d_{k-1}} \;\in\; \ZZ
+  \label{eq:bareiss_rec}
+\end{equation}
+divides exactly in $\ZZ$ at every step and satisfies $A^{(k-1)}_{kk} = d_k$. Setting $L_{ik} := A^{(k-1)}_{ik}$ ($i \ge k$, zero for $i < k$) and $M_{\mathrm{lcm}} := \lcm_{1 \le k \le p} |d_{k-1} d_k| \in \ZZ_{>0}$ yields the exact rational-free congruence identity over $\ZZ$,
+\begin{equation}
+  M_{\mathrm{lcm}}\, A \;=\; \sum_{k=1}^p \frac{M_{\mathrm{lcm}}}{d_{k-1} d_k}\, \ell_k \ell_k^\top,
+  \label{eq:bareiss_sos}
+\end{equation}
+where $\ell_k \in \ZZ^p$ is the $k$-th column of $L$. In particular:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em]
+  \item \emph{Choice-free algebraic positivity:} If $d_k > 0$ for all $1 \le k \le p$, then $x^\top A x > 0$ for every nonzero $x \in \QQ^p$ (and over every ordered field of characteristic $0$).
+  \item \emph{External real-Hilbert inertia count:} Over $\RR^p$, $A$ is nonsingular ($n_0(A) = 0$) and its negative eigenvalue count equals the exact leading-minor sign-change count
+  \begin{equation}
+    n_-(A) \;=\; \#\bigl\{k \in \{1, \dots, p\} : d_{k-1} d_k < 0\bigr\}.
+    \label{eq:bareiss_sign_changes}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $k \ge 0$ and $k+1 \le i, j \le p$, define $B^{(k)}_{ij} := \det(A_{[1..k,i],[1..k,j]})$, so $B^{(0)}_{ij} = A_{ij}$ and $B^{(k-1)}_{kk} = d_k$. Applying the Desnanot--Jacobi determinant identity to the $(k+1)\times(k+1)$ submatrix $A_{[1..k,i],[1..k,j]}$ with respect to its last two rows and columns yields
+\begin{align*}
+  d_{k-1}\det\bigl(A_{[1..k,i],[1..k,j]}\bigr)
+  &\;=\; \det\bigl(A_{[1..k],[1..k]}\bigr)\det\bigl(A_{[1..k-1,i],[1..k-1,j]}\bigr) \\
+  &\qquad - \det\bigl(A_{[1..k-1,i],[1..k]}\bigr)\det\bigl(A_{[1..k],[1..k-1,j]}\bigr),
+\end{align*}
+which is identically $d_{k-1} B^{(k)}_{ij} = B^{(k-1)}_{kk} B^{(k-1)}_{ij} - B^{(k-1)}_{ik} B^{(k-1)}_{kj}$. Induction on $k$ shows $A^{(k)}_{ij} = B^{(k)}_{ij} \in \ZZ$, proving exact integer division in~\eqref{eq:bareiss_rec} and $A^{(k-1)}_{kk} = d_k$ at every step.
+
+Next, because every $d_k \neq 0$, unpivoted Gaussian elimination without row exchanges constructs a unit-diagonal lower-triangular matrix $U \in \QQ^{p\times p}$ with $U A U^\top = D = \diag(\delta_1, \dots, \delta_p)$. Taking the $k$-th leading principal minor on both sides gives $d_k = \prod_{m=1}^k \delta_m$, hence $\delta_k = d_k / d_{k-1} \in \QQ\setminus\{0\}$. Writing $A = U^{-1} D (U^{-1})^\top$, the $k$-th column of $U^{-1}$ is $d_k^{-1} \ell_k$ (since the $(i,k)$ entry of the $k$-th Schur complement is $A^{(k-1)}_{ik}/d_{k-1} = L_{ik}/d_{k-1}$ and the diagonal pivot is $d_k / d_{k-1}$), so
+\[
+  A \;=\; \sum_{k=1}^p \frac{d_k}{d_{k-1}} \left(\frac{\ell_k}{d_k}\right)\left(\frac{\ell_k}{d_k}\right)^\top \;=\; \sum_{k=1}^p \frac{1}{d_{k-1} d_k}\, \ell_k \ell_k^\top.
+\]
+Multiplying by $M_{\mathrm{lcm}}$ produces the exact integer identity~\eqref{eq:bareiss_sos}. When $d_k > 0$ for every $k$, every weight $M_{\mathrm{lcm}}/(d_{k-1} d_k)$ is a positive integer and $L$ is lower-triangular with nonzero diagonal $d_k > 0$, so $L^\top x \neq 0$ for all $x \neq 0$ and $M_{\mathrm{lcm}}\, x^\top A x = \sum_k w_k (\ell_k^\top x)^2 > 0$, proving~(1) choice-freely over $\QQ$. Over the external field $\RR$, Sylvester's law of inertia applied to $U A U^\top = D$ gives $n_0(A) = 0$ and $n_-(A) = \#\{k : d_k/d_{k-1} < 0\} = \#\{k : d_{k-1} d_k < 0\}$, proving~(2).
+\end{proof}
+
+\subsection{Single-Vector Temple--Kato Bounds and \texorpdfstring{$2\times 2$}{2x2} Courant--Fischer Subspaces}
+\label{subsec:temple_kato}
+
+Once a valid lower separator $\rho \le E_{k+1}$ is established, a single rational trial vector certifies a tight lower bound on $E_k$ without factoring any large Gram matrix during verification.
+
+\begin{theorem}[Single-Vector Temple--Kato Inequality~\cite{Temple1928,Kato1949}]
+\label{thm:temple_kato}
+Let $H$ be a self-adjoint operator on a complex Hilbert space $\cH$ whose spectrum below its essential threshold starts with discrete eigenvalues $E_0 < E_1 < \cdots$. Fix $k \in \{0, 1\}$ and suppose $\rho \in \RR$ satisfies $E_k < \rho \le E_{k+1}$, where $E_{k+1} := \inf\bigl(\sigma(H)\setminus\{E_0, \dots, E_k\}\bigr)$. Then for every nonzero $\psi \in \cD(H)$ with $s_0 := \|\psi\|^2 > 0$, $h_0 := \langle \psi, H\psi\rangle$, $w_0^{\mathrm{UB}} \ge \|H\psi\|^2$, and $\rho s_0 - h_0 > 0$,
+\begin{equation}
+  E_k \;\ge\; \frac{\rho h_0 - \|H\psi\|^2}{\rho s_0 - h_0} \;\ge\; \frac{\rho h_0 - w_0^{\mathrm{UB}}}{\rho s_0 - h_0}.
+  \label{eq:temple_kato}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Consider the quadratic polynomial $p(\lambda) = (\lambda - E_k)(\lambda - \rho)$ for $\lambda \in \sigma(H)$. When $k = 0$, either $\lambda = E_0$ (giving $p(\lambda) = 0$) or $\lambda \ge E_1 \ge \rho > E_0$ (giving $p(\lambda) \ge 0$). When $k = 1$, the lower eigenvalue $\lambda = E_0$ satisfies both $\lambda - E_1 < 0$ and $\lambda - \rho < 0$, so $p(E_0) > 0$; $\lambda = E_1$ gives $p(E_1) = 0$; and every $\lambda \ge E_2 \ge \rho$ satisfies $p(\lambda) \ge 0$. Integrating $p(\lambda) \ge 0$ against the spectral measure of $H$ at $\psi \in \cD(H)$ yields
+\[
+  0 \;\le\; \langle (H - E_k)\psi, (H - \rho)\psi\rangle \;=\; \|H\psi\|^2 - (E_k + \rho) h_0 + E_k \rho s_0.
+\]
+Rearranging gives $E_k(\rho s_0 - h_0) \ge \rho h_0 - \|H\psi\|^2 \ge \rho h_0 - w_0^{\mathrm{UB}}$, and dividing by $\rho s_0 - h_0 > 0$ establishes~\eqref{eq:temple_kato}.
+\end{proof}
+
+\begin{remark}[Choice-Free Algebraic Verification vs.\ Spectral Theorem]
+\label{rem:algebraic_tk}
+Given rational scalars $s_0 > 0$, $h_0$, $w_0^{\mathrm{UB}}$, $\rho$, and a candidate rational lower bound $E_{\mathrm{lb}}$ with $\rho s_0 - h_0 > 0$, clearing denominators turns~\eqref{eq:temple_kato} into the finite integer inequality
+\begin{equation}
+  (\rho s_0 - h_0)(h_0 - s_0 E_{\mathrm{lb}}) \;\ge\; s_0 w_0^{\mathrm{UB}} - h_0^2,
+  \label{eq:algebraic_tk}
+\end{equation}
+which holds strictly over $(\ZZ,\QQ)$ without real numbers or division. The external analytic step is the spectral-measure integration in Theorem~\ref{thm:temple_kato} connecting~\eqref{eq:algebraic_tk} to $E_k(H) \ge E_{\mathrm{lb}}$ on $\cH$.
+\end{remark}
+
+\begin{remark}[Lehmann--Goerisch Pencil Selection~\cite{Lehmann1949,Lehmann1966,Goerisch1983}]
+\label{rem:lg_pencil}
+On an $N$-dimensional trial subspace $\operatorname{span}\{\phi_1,\dots,\phi_N\} \subset \cD(H)$ with Gram matrix $S$, Hamiltonian matrix $H_N$, and squared-operator matrix $W_N = (\langle H\phi_i, H\phi_j\rangle)$, maximizing the Temple--Kato quotient~\eqref{eq:temple_kato} over $c \in \RR^N$ reduces to the largest positive generalized eigenvalue $\mu_{\max}$ of the Lehmann--Goerisch pencil
+\begin{equation}
+  (\rho S - H_N)\, c \;=\; \mu\,(W_N - 2\rho H_N + \rho^2 S)\, c.
+  \label{eq:lg_pencil}
+\end{equation}
+More generally, for a cluster of eigenvalues $E_0 \le \cdots \le E_{m-1} < \rho \le E_m$ and any $\tau < \rho$, if the $m\times m$ Lehmann matrix $M_{\mathrm{LG}}(\tau, \rho) := W_m - (\tau + \rho) H_m + \tau\rho S_m$ has negative inertia $n_-(M_{\mathrm{LG}}(\tau, \rho)) = k$, then $\langle \psi, (H - \tau I)(H - \rho I)\psi\rangle < 0$ on a $k$-dimensional subspace, forcing $\dim \ran E_H((\tau, \rho)) \ge k$ and hence $E_{k-1} > \tau$ (the Lehmann--Temple bound~\cite{Lehmann1949}, used in Section~\ref{subsec:cornell}). In our workflow, an offline floating-point solver solves~\eqref{eq:lg_pencil} solely to propose a rational vector $c \in \QQ^N$ (or $m$-vector subspace); the exact-arithmetic verifier evaluates $(s_0, h_0, w_0^{\mathrm{UB}})$ or $M_{\mathrm{LG}}(\tau, \rho)$ in pure rational arithmetic and verifies~\eqref{eq:algebraic_tk} or Theorem~\ref{thm:bareiss_inertia} directly.
+\end{remark}
+
+For excited states ($k = 1$) in the same symmetry sector as the ground state---specifically the $2^1S$ singlets of $\mathrm{He}$, $\mathrm{Li}^+$, and $\mathrm{Be}^{2+}$ in Section~\ref{sec:coulomb}---Rayleigh's quotient on a single trial vector bounds only $E_0$, because exact orthogonality to the unknown ground eigenfunction $\varphi_0$ cannot be imposed algebraically. The following $2\times 2$ determinant criterion removes that obstacle completely.
+
+\begin{proposition}[Algebraic $2\times 2$ Courant--Fischer Upper Bound]
+\label{prop:cf_2x2}
+Let $H$ be a self-adjoint operator on $\cH$ bounded below with discrete lowest eigenvalues $E_0 \le E_1 < \inf\sigma_{\mathrm{ess}}(H)$. Let $u_0, u_1 \in \cD(H)$ be two trial vectors with $2\times 2$ Gram and Hamiltonian matrices $S_U = [\langle u_i, u_j\rangle]_{0\le i,j\le 1}$ and $H_U = [\langle u_i, H u_j\rangle]_{0\le i,j\le 1}$. Suppose $E_1^{\mathrm{UB}} \in \QQ$ satisfies the four strict scalar inequalities
+\begin{equation}
+  (S_U)_{00} > 0, \qquad \det S_U > 0, \qquad (E_1^{\mathrm{UB}} S_U - H_U)_{00} > 0, \qquad \det(E_1^{\mathrm{UB}} S_U - H_U) > 0.
+  \label{eq:cf_2x2_cond}
+\end{equation}
+Then $U := \operatorname{span}\{u_0, u_1\}$ is $2$-dimensional and $E_1(H) < E_1^{\mathrm{UB}}$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:bareiss_inertia} for $p = 2$, the first two inequalities in~\eqref{eq:cf_2x2_cond} prove $S_U \succ 0$, so $u_0, u_1$ are linearly independent and $\dim U = 2$. The last two inequalities prove $E_1^{\mathrm{UB}} S_U - H_U \succ 0$, which means that every nonzero $\psi = c_0 u_0 + c_1 u_1 \in U$ satisfies
+\[
+  \langle \psi, H\psi\rangle \;=\; c^* H_U c \;<\; E_1^{\mathrm{UB}}\, c^* S_U c \;=\; E_1^{\mathrm{UB}}\|\psi\|^2.
+\]
+By the external Courant--Fischer min-max theorem on $\cH$,
+\[
+  E_1(H) \;=\; \inf_{\substack{V \subset \cD(H) \\ \dim V = 2}} \;\sup_{\substack{\psi \in V \\ \psi \neq 0}} \frac{\langle \psi, H\psi\rangle}{\|\psi\|^2} \;\le\; \max_{\substack{\psi \in U \\ \psi \neq 0}} \frac{\langle \psi, H\psi\rangle}{\|\psi\|^2} \;<\; E_1^{\mathrm{UB}},
+\]
+where the maximum on the finite-dimensional unit sphere of $U$ is strictly bounded by $E_1^{\mathrm{UB}}$.
+\end{proof}
+
+\subsection{Aronszajn--Bazley--Fox Intermediate Operators and Rational Inertia Counting}
+\label{subsec:bazley_fox}
+
+To certify lower separators $\gamma < E_{k+1}$ for two-electron Coulomb systems where bare hydrogenic comparison $H(Z) \succeq H_0(Z)$ is too loose (most notably for $\mathrm{H}^-$, where $H_0(1)$ has excited states below $E_0(\mathrm{H}^-)$), we use the Aronszajn--Bazley--Fox method of intermediate operators~\cite{Aronszajn1951,Bazley1959,BazleyFox1961} in a form whose verification reduces directly to a $p\times p$ integer Bareiss inertia count.
+
+\begin{theorem}[Bazley--Fox Intermediate-Operator Inertia Bound]
+\label{thm:bf_inertia}
+Let $H = H_0 + V$ be self-adjoint on a closed symmetry sector $\cH_\sigma$, where $H_0$ is bounded below with orthogonal unnormalized eigenfunctions $\psi_1, \dots, \psi_p \in \cD(H_0)$ corresponding to its lowest $p$ eigenvalues $\varepsilon_1 \le \varepsilon_2 \le \cdots \le \varepsilon_p < \varepsilon_{\mathrm{cut}} \le \inf\bigl(\sigma(H_0|_{\cH_\sigma})\setminus\{\varepsilon_1,\dots,\varepsilon_p\}\bigr)$, with squared norms $N_a := \|\psi_a\|^2 > 0$. Assume $V$ is a strictly positive multiplication operator with $\psi_a \in \cD(V^{-1/2})$ for $1 \le a \le p$, and define the symmetric positive-definite $p\times p$ matrix
+\[
+  B_{ab} \;:=\; \langle \psi_a, V^{-1} \psi_b\rangle \qquad (1 \le a, b \le p).
+\]
+For any $\gamma \in \QQ$ strictly below the spectral cutoff ($\gamma < \varepsilon_{\mathrm{cut}}$), form the $p\times p$ symmetric matrix
+\begin{equation}
+  \widetilde{K}(\gamma) \;:=\; \diag\!\left(\frac{\varepsilon_1 - \gamma}{N_1}, \dots, \frac{\varepsilon_p - \gamma}{N_p}\right) + B^{-1}.
+  \label{eq:bf_K_tilde}
+\end{equation}
+If $\widetilde{K}(\gamma)$ is nonsingular ($n_0(\widetilde{K}(\gamma)) = 0$) and has negative inertia $n_-(\widetilde{K}(\gamma)) = k + 1$, then the $(k+2)$-nd eigenvalue of $H|_{\cH_\sigma}$ (indexed from $E_0 \le E_1 \le \cdots$) satisfies $E_{k+1}(H|_{\cH_\sigma}) > \gamma$.
+\end{theorem}
+
+\begin{proof}
+Let $\hat{\psi}_a := N_a^{-1/2} \psi_a$ be the orthonormal eigenfunctions spanning $\cS_p := \operatorname{span}\{\psi_1,\dots,\psi_p\} \subset \cH_\sigma$. Spectral truncation of $H_0$ at $\varepsilon_{\mathrm{cut}}$ yields
+\[
+  H_0 \;\succeq\; H_0^{(p)} \;:=\; \varepsilon_{\mathrm{cut}}\, I + \sum_{a=1}^p (\varepsilon_a - \varepsilon_{\mathrm{cut}})\,|\hat{\psi}_a\rangle\langle\hat{\psi}_a|.
+\]
+For the positive perturbation $V > 0$, set $u_a := V^{-1}\psi_a$ so that $V^{1/2} u_a = V^{-1/2}\psi_a$ has Gram matrix $\langle V^{1/2} u_a, V^{1/2} u_b\rangle = \langle \psi_a, V^{-1}\psi_b\rangle = B_{ab}$. Let $P_p$ be the orthogonal projection in $\cH_\sigma$ onto the $p$-dimensional subspace $\operatorname{span}\{V^{-1/2}\psi_1,\dots,V^{-1/2}\psi_p\}$. Since $I \succeq P_p$, conjugating by $V^{1/2}$ gives the Aronszajn--Bazley projection inequality
+\[
+  V \;\succeq\; V^{1/2} P_p V^{1/2} \;=\; \sum_{a,b=1}^p (B^{-1})_{ab}\, |\psi_a\rangle\langle\psi_b|.
+\]
+Defining the intermediate operator $H^{(p)} := H_0^{(p)} + \sum_{a,b=1}^p (B^{-1})_{ab} |\psi_a\rangle\langle\psi_b|$, we obtain $H \succeq H^{(p)}$ everywhere on $\cD(H) \cap \cH_\sigma$.
+
+Because every rank-$1$ term in $H^{(p)}$ maps $\cS_p$ into itself and annihilates $\cS_p^\perp$, the shifted operator $H^{(p)} - \gamma I$ decomposes orthogonally on $\cH_\sigma = \cS_p \oplus \cS_p^\perp$. On $\cS_p^\perp$, it acts as $(\varepsilon_{\mathrm{cut}} - \gamma) I_{\cS_p^\perp} \succ 0$ because $\gamma < \varepsilon_{\mathrm{cut}}$. On $\cS_p$, write $\phi = \sum_{a=1}^p c_a \psi_a$ and introduce the nonsingular diagonal reparametrization $d_a := N_a c_a$ ($1 \le a \le p$). Since $\langle \psi_a, \phi\rangle = N_a c_a = d_a$, direct evaluation gives
+\begin{align*}
+  \langle \phi, (H^{(p)} - \gamma I)\phi\rangle
+  &\;=\; \sum_{a=1}^p (\varepsilon_a - \gamma) N_a |c_a|^2 + \sum_{a,b=1}^p (B^{-1})_{ab} \langle \phi, \psi_a\rangle\langle \psi_b, \phi\rangle \\
+  &\;=\; \sum_{a=1}^p \frac{\varepsilon_a - \gamma}{N_a} |d_a|^2 + \sum_{a,b=1}^p (B^{-1})_{ab}\, \bar{d}_a d_b
+  \;=\; d^* \widetilde{K}(\gamma)\, d.
+\end{align*}
+Consequently, $H^{(p)} - \gamma I$ has no zero eigenvalues (as $\varepsilon_{\mathrm{cut}} > \gamma$ and $n_0(\widetilde{K}(\gamma)) = 0$) and has exactly $n_-(\widetilde{K}(\gamma)) = k + 1$ eigenvalues strictly below $0$. Thus $E_0(H^{(p)}) \le \cdots \le E_k(H^{(p)}) < \gamma < E_{k+1}(H^{(p)})$. By Courant--Fischer min-max monotonicity for $H \succeq H^{(p)}$, $E_{k+1}(H|_{\cH_\sigma}) \ge E_{k+1}(H^{(p)}) > \gamma$.
+\end{proof}
+
+When $B$, $N_a$, $\varepsilon_a$, and $\gamma$ are all rational, clearing the common denominator of $\widetilde{K}(\gamma)$ produces a symmetric integer matrix $A \in \ZZ^{p\times p}$ whose nonsingularity and negative inertia $n_-(A) = k + 1$ are verified strictly in integer arithmetic by Theorem~\ref{thm:bareiss_inertia}.
+
+\subsection{Interval Taylor-ODE Propagation, Sturm Oscillation, and Outward Rounding}
+\label{subsec:sturm_taylor}
+
+For one-dimensional radial Schr\"odinger equations $-u''(r) + V(r) u(r) = E\,u(r)$ on $(0,\infty)$ with Dirichlet boundary condition $u(0) = 0$ (the Airy, Cornell, and Yukawa operators of Section~\ref{sec:cornell_yukawa}), exact eigenvalue enclosures follow from Sturm's oscillation theorem~\cite{Sturm1836,Weidmann1987,Teschl2014} combined with pure-rational interval Taylor propagation.
+
+\begin{lemma}[Sturm Zero-Count and Terminal Convexity Criterion]
+\label{lem:sturm_convexity}
+Consider the radial Sturm--Liouville problem $-u''(r) + q(r) u(r) = 0$ on $(0, \infty)$ with regular endpoint at $r = 0$ ($u(0) = 0$, $u'(0) = 1$, or Frobenius normalization $u(r) = r^{\ell+1} w(r)$ with $w(0) = 1$ for angular momentum $\ell \ge 0$) and limit-point behavior at $r = \infty$, where $q(r) = V(r) - E$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em]
+  \item \emph{Zero count on a compact interval $[0, r_*]$:} If $[0, r_*]$ is partitioned into contiguous rational subintervals on which interval Taylor enclosures verify either strict sign definiteness ($\pm u > 0$) or strictly monotone simple-zero bracketing ($u(a_j) u(b_j) < 0$ with $\pm u' > 0$ on $[a_j, b_j]$), then the exact count of zeros of $u$ in $(0, r_*]$ equals the number of bracketing intervals.
+  \item \emph{Confining-tail exclusion ($q > 0$ on $[r_*, \infty)$):} If $q(r) > 0$ for all $r > r_*$ and there exists $R \ge r_*$ such that $u(r_*)$, $u(R)$, and $u'(R)$ share the same strict sign $\sigma \in \{+1, -1\}$, then $u$ has no zeros in $[r_*, \infty)$. Hence if $u$ has exactly $k$ zeros in $(0, r_*)$, the $(k+1)$-th eigenvalue satisfies $\lambda_{k+1} \ge E$; conversely, if $u$ has at least $k + 1$ zeros in $(0, r_*]$, then $\lambda_{k+1} < E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate from the intermediate value theorem and monotonicity on each bracketing subinterval (an external real-analytic step applied to the verified rational sign intervals). For~(2), assume $\sigma = +1$ by linearity, so $u(r_*) > 0$, $u(R) > 0$, and $u'(R) > 0$. Suppose for contradiction that $u$ vanishes in $(r_*, \infty)$, and let $r_0 > r_*$ be its smallest zero. Uniqueness for linear second-order ODEs forces $u'(r_0) < 0$, so $u(r) < 0$ immediately to the right of $r_0$. Whenever $u(r) < 0$ on $(r_*, \infty)$, the differential equation $u''(r) = q(r) u(r) < 0$ keeps $u'$ strictly decreasing, so both $u(r) < 0$ and $u'(r) < 0$ persist for all $r > r_0$. If $r_0 < R$, this contradicts $u(R) > 0$. If $r_0 \ge R$, the conditions $u(R) > 0$, $u'(R) > 0$, and $u''(r) = q(r) u(r) > 0$ whenever $u(r) > 0$ on $[R, \infty)$ keep $u'$ strictly positive and increasing on $[R,\infty)$, giving $u(r) \ge u(R) > 0$ for all $r \ge R$ and contradicting $u(r_0) = 0$. Therefore $u$ has no zeros on $[r_*, \infty)$. By the Sturm oscillation theorem for regular-at-$0$, limit-point-at-$\infty$ operators~\cite{Sturm1836,Weidmann1987,Teschl2014}, $u(\cdot; E)$ having $k$ zeros on $(0,\infty)$ implies $\lambda_{k+1} \ge E$, while having at least $k+1$ zeros implies $\lambda_{k+1} < E$.
+\end{proof}
+
+Across each rational step $[a, b]$ centered at $m = (a+b)/2$ with half-width $h = (b-a)/2$, expanding $u(m+s) = \sum_{n=0}^{N-1} u_n s^n + \widetilde{R}_N(s)$ and $q(m+s) = \sum_{j=0}^\infty q_j s^j$ yields the exact rational Cauchy recurrence $(n+2)(n+1) u_{n+2} = \sum_{j=0}^n q_j u_{n-j}$. Whenever $|q_j| \le Q_{\max} r_0^{-j}$ for a rational analyticity radius $r_0 > h$ and $C_N \ge \max_{0 \le k < N} |u_k| r_0^k$ satisfies $Q_{\max} r_0^2 \le N$, straightforward induction on $v_n := |u_n| r_0^n$ gives
+\[
+  v_{n+2} \;\le\; \frac{Q_{\max} r_0^2 (n+1)}{(n+2)(n+1)}\, C_N \;=\; \frac{Q_{\max} r_0^2}{n+2}\, C_N \;\le\; C_N
+\]
+for all $n \ge N - 2$, yielding the explicit rational remainder enclosures
+\begin{equation}
+  |\widetilde{R}_N(s)| \;\le\; \frac{C_N (|s|/r_0)^N}{1 - |s|/r_0}, \qquad
+  |\widetilde{R}_N'(s)| \;\le\; \frac{C_N}{r_0}\!\left(\frac{N(|s|/r_0)^{N-1}}{1 - |s|/r_0} + \frac{(|s|/r_0)^N}{(1 - |s|/r_0)^2}\right)
+  \label{eq:taylor_majorant}
+\end{equation}
+throughout $|s| \le h$ (and in the Airy case $q(r) = r - E$, $q_j = 0$ for $j \ge 2$, so the recurrence simplifies directly to $(n+2)(n+1) u_{n+2} = (m - E) u_n + u_{n-1}$ with an even tighter three-term geometric majorant).
+
+\begin{remark}[Strict Outward Decimal Rounding Convention]
+\label{rem:outward_rounding}
+Every decimal enclosure $[L, U]$ displayed in this paper is generated from an exact rational bracket $[p_L/q_L, p_U/q_U] \subset \QQ$ ($q_L, q_U \in \ZZ_{>0}$) at display precision $d \in \ZZ_{\ge 1}$ by Euclidean integer floor division alone:
+\begin{equation}
+  L \;=\; \frac{\lfloor 10^d p_L / q_L \rfloor}{10^d} \;\le\; \frac{p_L}{q_L}, \qquad
+  U \;=\; \frac{-\lfloor -10^d p_U / q_U \rfloor}{10^d} \;\ge\; \frac{p_U}{q_U}.
+  \label{eq:outward_rounding}
+\end{equation}
+Derived differences (such as $\mathrm{H}^-$ electron affinity, Hund exchange splittings, Cornell level ratios, and Lyman-$\alpha$ transitions) and reported widths $W = \lceil 10^k(p_U/q_U - p_L/q_L)\rceil / 10^k$ are computed directly on the underlying exact rational endpoints before applying~\eqref{eq:outward_rounding}, guaranteeing that no printed decimal interval can ever be narrower than the proved rational bound.
+\end{remark}
+
+% ============================================================================
+\section{Three-Body Coulomb Atoms (\texorpdfstring{$\mathrm{He}$, $\mathrm{Li}^+$, $\mathrm{Be}^{2+}$, $\mathrm{B}^{3+}$, $\mathrm{H}^-$}{He, Li+, Be2+, B3+, H-})}
+\label{sec:coulomb}
+% ============================================================================
+
+Consider the non-relativistic two-electron Coulomb Hamiltonian with infinite nuclear mass in Hartree atomic units,
+\begin{equation}
+  H(Z) \;=\; -\frac{1}{2}\Delta_1 - \frac{1}{2}\Delta_2 - \frac{Z}{r_1} - \frac{Z}{r_2} + \frac{1}{r_{12}}, \qquad (\mathbf{r}_1, \mathbf{r}_2) \in \RR^3 \times \RR^3 = \RR^6,
+  \label{eq:coulomb_H}
+\end{equation}
+where $r_1 = |\mathbf{r}_1|$, $r_2 = |\mathbf{r}_2|$, and $r_{12} = |\mathbf{r}_1 - \mathbf{r}_2|$. By the Kato--Rellich theorem~\cite{Kato1951} (our external analytic bridge for this section), $H(Z)$ is self-adjoint on the Sobolev domain $\cD(H(Z)) = H^2(\RR^6)$, and the $L = 0$ spatial symmetry sectors $\cH_{^1S}$ (symmetric under electron exchange $\mathbf{r}_1 \leftrightarrow \mathbf{r}_2$) and $\cH_{^3S}$ (antisymmetric under $\mathbf{r}_1 \leftrightarrow \mathbf{r}_2$) are closed invariant subspaces. Introducing Hylleraas coordinates
+\[
+  s \;=\; r_1 + r_2 \;\in\; [0, \infty), \qquad
+  u \;=\; r_{12} \;\in\; [0, s], \qquad
+  t \;=\; r_1 - r_2 \;\in\; [-u, u],
+\]
+integrating out the three Euler angles of rigid rotation gives the exact $S$-wave volume element $d\tau = \pi^2 (s^2 - t^2) u\, ds\, du\, dt$.
+
+\subsection{Unconditional Sobolev Domain Membership in \texorpdfstring{$H^2(\RR^6)$}{H2(R6)}}
+\label{subsec:coulomb_domain}
+
+Evaluating $\|H(Z)\psi\|^2$ in the Temple--Kato bound (Theorem~\ref{thm:temple_kato}) requires proving rigorously that $\psi \in \cD(H(Z)) = H^2(\RR^6)$---in particular, verifying that the cusps at $r_1 = 0$, $r_2 = 0$, and $r_{12} = 0$ produce zero distributional Dirac-delta or boundary contributions when taking second derivatives.
+
+\begin{theorem}[Unconditional Domain Membership in $H^2(\RR^6)$]
+\label{thm:coulomb_domain}
+For every rational exponent $\alpha \in \QQ_{>0}$ and integers $n, b, m \in \ZZ_{\ge 0}$, the exponential Hylleraas basis function $\phi_{n,b,m}(s,t,u) = e^{-\alpha s} s^n t^b u^m$ belongs to $\cD(H(Z)) = H^2(\RR^6)$ (lying in $\cH_{^1S}$ when $b$ is even and in $\cH_{^3S}$ when $b$ is odd). Its distributional Laplacian coincides with its classical pointwise Laplacian almost everywhere on $\RR^6$, with zero Dirac-delta or boundary contributions on the coalescence manifolds $\Sigma_1 = \{r_1 = 0\}$, $\Sigma_2 = \{r_2 = 0\}$, and $\Sigma_{12} = \{\mathbf{r}_1 = \mathbf{r}_2\}$.
+\end{theorem}
+
+\begin{proof}
+Expanding $(r_1 + r_2)^n (r_1 - r_2)^b$ expresses $\phi_{n,b,m}$ as a finite integer linear combination of monomials $\chi(\mathbf{r}_1, \mathbf{r}_2) = e^{-\alpha(r_1 + r_2)} r_1^p r_2^q u^m$ with $p, q, m \in \ZZ_{\ge 0}$. Each Euclidean norm $r_1$, $r_2$, and $u = |\mathbf{r}_1 - \mathbf{r}_2|$ is globally Lipschitz on $\RR^6$ and smooth off the coalescence union $\Sigma := \Sigma_1 \cup \Sigma_2 \cup \Sigma_{12}$, with uniformly bounded first gradients ($|\nabla r_1| = |\nabla r_2| = 1$ and $|\nabla u| = \sqrt{2}$ off $\Sigma$). Because $e^{-\alpha(r_1 + r_2)}$ decays exponentially in every direction, $\chi \in C^0(\RR^6) \cap L^2(\RR^6)$ and its classical gradient satisfies $\nabla\chi \in L^\infty(\RR^6) \cap L^2(\RR^6)$.
+
+To identify the distributional second derivatives, let $\varphi \in C_c^\infty(\RR^6)$ be any smooth test function supported inside a ball $B_R(0)$, and excise the $\varepsilon$-tubular neighborhood $N_\varepsilon := \{r_1 < \varepsilon\} \cup \{r_2 < \varepsilon\} \cup \{u < \varepsilon\}$. On $\RR^6 \setminus N_\varepsilon$, $\chi$ is $C^\infty$ and Green's second identity yields
+\begin{equation}
+  \int_{\RR^6\setminus N_\varepsilon} \chi\,(\Delta_{\RR^6}\varphi)\, d^6x
+  \;=\; \int_{\RR^6\setminus N_\varepsilon} (\Delta_{\RR^6}^{\mathrm{cl}}\chi)\,\varphi\, d^6x
+  + \int_{\partial N_\varepsilon} (\chi\nabla\varphi - \varphi\nabla\chi)\cdot\mathbf{n}\, dS_5.
+  \label{eq:green_excision}
+\end{equation}
+Each of the three subspaces $\Sigma_1$, $\Sigma_2$, $\Sigma_{12}$ has codimension $3$ in $\RR^6$: its $\varepsilon$-cylinder inside $B_R(0)$ is contained in a product of a $2$-sphere of radius $\varepsilon$ (surface area $4\pi\varepsilon^2$) with a $3$-ball of radius $O(R)$. Consequently, $\Area_5(\partial N_\varepsilon \cap B_R(0)) = O(\varepsilon^2) \to 0$ as $\varepsilon \to 0^+$. Because $\chi$, $\nabla\chi$, $\varphi$, and $\nabla\varphi$ are uniformly bounded on $B_R(0)$, the boundary integral in~\eqref{eq:green_excision} vanishes as $O(\varepsilon^2)$.
+
+Finally, off $\Sigma$, the second partial derivatives of $r_1$, $r_2$, and $u$ satisfy $|\partial_i \partial_j r_1| \le 2 r_1^{-1}$, $|\partial_i \partial_j r_2| \le 2 r_2^{-1}$, and $|\partial_i \partial_j u| \le 4 u^{-1}$. Applying the product rule to $\chi$ therefore yields the pointwise bound
+\[
+  |\partial_i \partial_j^{\mathrm{cl}}\chi| \;\le\; C\bigl(1 + r_1^{-1} + r_2^{-1} + u^{-1}\bigr)(1 + r_1 + r_2)^{p+q+m} e^{-\alpha(r_1 + r_2)}
+\]
+for a constant $C$ depending only on $(\alpha, p, q, m)$. Squaring this bound gives an integrable singularity in $\RR^6$, because in spherical coordinates centered on each codimension-$3$ manifold the radial factor $r^{-2}\cdot r^2\,dr = dr$ is locally integrable near $r = 0$, while $e^{-2\alpha(r_1 + r_2)}$ ensures integrability at infinity. Thus every classical second partial derivative $\partial_i \partial_j^{\mathrm{cl}}\chi$ lies in $L^2(\RR^6)$, and dominated convergence in~\eqref{eq:green_excision} as $\varepsilon \to 0^+$ (and identically for individual mixed partial derivatives via integration by parts) proves $\chi \in H^2(\RR^6)$ with distributional Laplacian equal to $\Delta_{\RR^6}^{\mathrm{cl}}\chi$ almost everywhere. Since $t \mapsto -t$ under $\mathbf{r}_1 \leftrightarrow \mathbf{r}_2$, parity in $b$ places $\phi_{n,b,m}$ in $\cH_{^1S}$ ($b$ even) or $\cH_{^3S}$ ($b$ odd).
+\end{proof}
+
+\subsection{Exact Hylleraas Differential Action and Closure in \texorpdfstring{$\QQ + \QQ\ln 2 + \QQ\pi^2$}{Q + Q ln 2 + Q pi-squared}}
+\label{subsec:hyl_algebra}
+
+In Hylleraas coordinates $(s, t, u)$, the classical pointwise action of~\eqref{eq:coulomb_H} on any smooth $S$-wave function $\psi(s,t,u) = e^{-\alpha s}\Psi(s,t,u)$ is
+\begin{align}
+  H(Z)\psi &\;=\; -\psi_{ss} - \psi_{tt} - \psi_{uu} + \frac{\psi - 2\psi_u}{u}
+  - \frac{4s(\psi_s + Z\psi) - 4t\psi_t}{s^2 - t^2} \nonumber\\
+  &\qquad - \frac{2s(u^2 - t^2)}{(s^2 - t^2)u}\psi_{su} - \frac{2t(s^2 - u^2)}{(s^2 - t^2)u}\psi_{tu}
+  \;=\; e^{-\alpha s}\!\left(P_{\mathrm{reg}}(s,t,u) + \frac{P_{\mathrm{sing}}(s,t,u)}{s^2 - t^2}\right),
+  \label{eq:hyl_action}
+\end{align}
+where $P_{\mathrm{reg}}$ and $P_{\mathrm{sing}}$ are finite rational polynomials in $(s,t,u,u^{-1})$ with at most $u^{-1}$ in $P_{\mathrm{reg}}$ and $P_{\mathrm{sing}}$. When forming the overlap $s_0 = \langle \psi, \psi\rangle$ and energy $h_0 = \langle \psi, H(Z)\psi\rangle$, the Jacobian factor $(s^2 - t^2)u$ cancels every denominator in~\eqref{eq:hyl_action}, leaving strictly polynomial integrands. When forming the squared-operator norm $w_0 = \langle H(Z)\psi, H(Z)\psi\rangle$, however, squaring $P_{\mathrm{sing}}/(s^2 - t^2)$ leaves a single factor of $(s^2 - t^2)^{-1}$ after multiplying by $(s^2 - t^2)u$, and cross-derivative squares can leave $u^{-1}$ alongside $(s^2 - t^2)^{-1}$. The following proposition evaluates both integral families in closed form.
+
+\begin{proposition}[Exact Hylleraas Integral Closure in $\QQ + \QQ\ln 2 + \QQ\pi^2$]
+\label{prop:hyl_integrals}
+For every $\gamma = \alpha_{k_1} + \alpha_{k_2} \in \QQ_{>0}$ and integers $a, b, c \in \ZZ_{\ge 0}$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em]
+  \item The regular Hylleraas monomial integral evaluates strictly in $\QQ_{>0}$ (with $b$ even; zero for $b$ odd):
+  \begin{equation}
+    I(a, b, c; \gamma) \;:=\; \int_0^\infty ds \int_0^s du \int_{-u}^u dt\, e^{-\gamma s} s^a t^b u^c
+    \;=\; \frac{2(a + b + c + 2)!}{(b + 1)(b + c + 2)\,\gamma^{a + b + c + 3}} \;\in\; \QQ_{>0}.
+    \label{eq:hyl_I}
+  \end{equation}
+  \item For $a + 2b + c \ge 0$ and $c \ge -1$, the singular Hylleraas integral factors as
+  \begin{equation}
+    J(a, 2b, c; \gamma) \;:=\; \int_0^\infty ds \int_0^s du \int_{-u}^u dt\, e^{-\gamma s}\,\frac{s^a t^{2b} u^c}{s^2 - t^2}
+    \;=\; \frac{(a + 2b + c)!}{\gamma^{a + 2b + c + 1}}\, K(2b, c),
+    \label{eq:hyl_J}
+  \end{equation}
+  where, defining $L_0 := \ln 2$ and $L_m := \tfrac{1}{m} - L_{m-1}$ for $m \ge 1$,
+  \begin{align}
+    K(2b, c) &\;=\; \frac{2}{c + 1}\sum_{r=0}^c L_{2b + r} \;\in\; \QQ + \QQ\ln 2 && (c \ge 0,\;\text{and } K(2b, c) \in \QQ \text{ if } c \text{ is odd}), \label{eq:hyl_K_ln2}\\
+    K(2b, -1) &\;=\; \frac{\pi^2}{4} - 2\sum_{j=0}^{b-1}\frac{1}{(2j + 1)^2} \;\in\; \QQ + \frac{1}{4}\pi^2 && (c = -1). \label{eq:hyl_K_pi2}
+  \end{align}
+\end{enumerate}
+Consequently, for any multi-scale rational Hylleraas trial state $\psi = \sum_{k=1}^K e^{-\alpha_k s}\Psi_k(s,t,u)$, omitting the common overall factor $\pi^2$, we have $s_0 \in \QQ_{>0}$, $h_0 \in \QQ$, and $w_0 = w_0^{(\QQ)} + w_0^{(\ln 2)}\ln 2 + w_0^{(\pi^2)}\pi^2 \in \QQ + \QQ\ln 2 + \QQ\pi^2$ with exact rational coefficients.
+\end{proposition}
+
+\begin{proof}
+For~(1) with even $b$, direct iterated integration yields
+\[
+  \int_{-u}^u t^b\,dt = \frac{2 u^{b+1}}{b+1}, \qquad
+  \int_0^s u^{b+c+1}\,du = \frac{s^{b+c+2}}{b+c+2}, \qquad
+  \int_0^\infty e^{-\gamma s} s^{a+b+c+2}\,ds = \frac{(a+b+c+2)!}{\gamma^{a+b+c+3}},
+\]
+giving~\eqref{eq:hyl_I}. For~(2), substituting $t = sx$ and $u = sy$ ($0 \le y \le 1$, $|x| \le y$, Jacobian $s^2\,dx\,dy$) separates the radial $s$-integral $\int_0^\infty e^{-\gamma s} s^{a+2b+c}\,ds = (a+2b+c)!/\gamma^{a+2b+c+1}$ and leaves
+\[
+  K(2b, c) \;=\; 2 \int_0^1 \frac{x^{2b}}{1 - x^2}\left(\int_x^1 y^c\,dy\right)dx.
+\]
+When $c \ge 0$, $\int_x^1 y^c\,dy = \frac{1 - x^{c+1}}{c+1} = \frac{1 - x}{c+1}\sum_{r=0}^c x^r$ cancels the factor $(1 - x)$ in $1 - x^2 = (1 - x)(1 + x)$ identically, yielding
+\[
+  K(2b, c) \;=\; \frac{2}{c + 1}\sum_{r=0}^c \int_0^1 \frac{x^{2b + r}}{1 + x}\,dx \;=\; \frac{2}{c + 1}\sum_{r=0}^c L_{2b + r},
+\]
+where $L_m := \int_0^1 \frac{x^m}{1 + x}\,dx$ satisfies $L_0 = \ln 2$ and $L_m + L_{m-1} = \int_0^1 x^{m-1}\,dx = 1/m$. When $c = 2q + 1$ is odd, pairing consecutive terms $L_{2b + 2j} + L_{2b + 2j + 1} = (2b + 2j + 1)^{-1}$ cancels $\ln 2$ completely and leaves $K(2b, 2q + 1) \in \QQ$.
+
+When $c = -1$, $\int_x^1 y^{-1}\,dy = -\ln x$. Expanding $(1 - x^2)^{-1} = \sum_{k=0}^\infty x^{2k}$ on $(0, 1)$ and integrating termwise via $\int_0^1 x^p(-\ln x)\,dx = (p + 1)^{-2}$ (valid by monotone convergence since every term is nonnegative) gives
+\[
+  K(2b, -1) \;=\; 2\int_0^1 \frac{x^{2b}(-\ln x)}{1 - x^2}\,dx \;=\; 2\sum_{k=0}^\infty \frac{1}{(2b + 2k + 1)^2} \;=\; 2\sum_{j=0}^\infty \frac{1}{(2j+1)^2} - 2\sum_{j=0}^{b-1}\frac{1}{(2j+1)^2}.
+\]
+Substituting Euler's identity $\sum_{j=0}^\infty (2j+1)^{-2} = \pi^2/8$ yields~\eqref{eq:hyl_K_pi2}.
+\end{proof}
+
+To turn the exact algebraic element $w_0 = w_0^{(\QQ)} + w_0^{(\ln 2)}\ln 2 + w_0^{(\pi^2)}\pi^2$ into a certified rational upper bound $w_0^{\mathrm{UB}} \ge \|H(Z)\psi\|^2$ for Theorem~\ref{thm:temple_kato}, we enclose $\ln 2$ and $\pi^2$ in $48$-digit rational intervals via elementary alternating and geometric series.
+
+\begin{lemma}[Forty-Eight-Digit Rational Enclosures of $\ln 2$ and $\pi^2$]
+\label{lem:ln2_pi2}
+Define the finite rational sums
+\[
+  S_{\ln 2} \;:=\; 2\sum_{k=0}^{47}\frac{1}{(2k+1)\,3^{2k+1}}, \qquad
+  A_m(K) \;:=\; \sum_{k=0}^{K-1}\frac{(-1)^k}{(2k+1)\,m^{2k+1}}.
+\]
+Then $\ln 2$ and $\pi$ obey the strict rational enclosures
+\begin{align}
+  S_{\ln 2} \;<\; \ln 2 &\;<\; S_{\ln 2} + \frac{9}{4\cdot 97\cdot 3^{97}}, \label{eq:ln2_bracket}\\
+  16 A_5(34) - 4 A_{239}(12) - \frac{4}{25\cdot 239^{25}} \;<\; \pi &\;<\; 16 A_5(34) - 4 A_{239}(12) + \frac{16}{69\cdot 5^{69}}, \label{eq:pi_bracket}
+\end{align}
+whose interval widths satisfy $9/(4\cdot 97\cdot 3^{97}) < 1.216\times 10^{-48}$ for $\ln 2$ and $\pi_{\mathrm{hi}}^2 - \pi_{\mathrm{lo}}^2 < 8.601\times 10^{-49}$ for $\pi^2$. Choosing the upper (respectively lower) endpoint of $\ln 2$ and $\pi^2$ whenever $w_0^{(\ln 2)} > 0$ or $w_0^{(\pi^2)} > 0$ (respectively $< 0$) yields a strict rational bound $w_0^{\mathrm{UB}} \ge w_0$.
+\end{lemma}
+
+\begin{proof}
+From $\ln 2 = 2\operatorname{atanh}(1/3) = 2\sum_{k=0}^\infty \frac{1}{(2k+1)3^{2k+1}}$, the positive tail $R_{48} = \ln 2 - S_{\ln 2}$ satisfies
+\[
+  0 \;<\; R_{48} \;=\; 2\sum_{k=48}^\infty \frac{1}{(2k+1)3^{2k+1}} \;<\; \frac{2}{97\cdot 3^{97}}\sum_{j=0}^\infty \frac{1}{9^j} \;=\; \frac{9}{4\cdot 97\cdot 3^{97}} \;<\; 1.216\times 10^{-48},
+\]
+proving~\eqref{eq:ln2_bracket}. For Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$, each Gregory series $\arctan(1/m) = \sum_{k=0}^\infty \frac{(-1)^k}{(2k+1)m^{2k+1}}$ is strictly alternating with decreasing magnitudes. Because $K_5 = 34$ and $K_{239} = 12$ are both even, the first omitted term is positive, so Leibniz's alternating-series bound yields
+\[
+  0 \;<\; \arctan(1/m) - A_m(K) \;<\; \frac{1}{(2K+1)\,m^{2K+1}}.
+\]
+Combining $16\arctan(1/5)$ and $-4\arctan(1/239)$ with directed endpoints produces~\eqref{eq:pi_bracket}, with width $w_\pi = \frac{16}{69\cdot 5^{69}} + \frac{4}{25\cdot 239^{25}} < 1.369\times 10^{-49}$. Squaring the positive rational endpoints $[\pi_{\mathrm{lo}}, \pi_{\mathrm{hi}}]$ yields $\pi_{\mathrm{hi}}^2 - \pi_{\mathrm{lo}}^2 = (\pi_{\mathrm{hi}} + \pi_{\mathrm{lo}}) w_\pi < 8.601\times 10^{-49}$.
+\end{proof}
+
+\subsection{Self-Proved Separators and Exact Rational Slater \texorpdfstring{$r_{12}$}{r12} Integrals}
+\label{subsec:coulomb_separators}
+
+Every excited-state separator $\gamma \le E_{k+1}(H(Z)|_{\cH_\sigma})$ used in Table~\ref{tab:coulomb_11} is certified inside our framework without citing external numerical tables or Hill's theorem:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em,itemsep=3pt]
+  \item \emph{Exact hydrogenic comparison ($6$ states: $\mathrm{He}\,1^1S$, $\mathrm{Li}^+\,1^1S$, $\mathrm{Be}^{2+}\,1^1S$, $\mathrm{B}^{3+}\,1^1S$, $\mathrm{Be}^{2+}\,2^3S$, $\mathrm{Be}^{2+}\,2^1S$).} Because $V = 1/r_{12} > 0$, the non-interacting comparison operator $H_0(Z) := -\tfrac{1}{2}\Delta_1 - \tfrac{1}{2}\Delta_2 - Z/r_1 - Z/r_2$ satisfies $H(Z) \succeq H_0(Z)$ everywhere on $H^2(\RR^6)$. Its $s$-wave levels are $-\tfrac{Z^2}{2}(n_1^{-2} + n_2^{-2})$, so Courant--Fischer monotonicity immediately gives
+  \[
+    E_1(H(Z)|_{\cH_{^1S}}) \;\ge\; -\frac{5}{8} Z^2, \qquad
+    E_2(H(Z)|_{\cH_{^1S}}) \;\ge\; -\frac{5}{9} Z^2, \qquad
+    E_1(H(Z)|_{\cH_{^3S}}) \;\ge\; -\frac{5}{9} Z^2,
+  \]
+  corresponding to $(1s, 2s)$ for $E_1(^1S)$ and $(1s, 3s)$ for $E_2(^1S)$ and $E_1(^3S)$ (since $(2s,2s)$ lies at $-Z^2/4 > -5Z^2/9$ and $(1s,1s)$ is absent from $\cH_{^3S}$).
+
+  \item \emph{Compact $p\times p$ Bareiss Sylvester-inertia Bazley--Fox separators ($5$ states: $\mathrm{H}^-\,1^1S$, $\mathrm{He}\,2^3S$, $\mathrm{Li}^+\,2^3S$, $\mathrm{Li}^+\,2^1S$, $\mathrm{He}\,2^1S$).} Applying Theorem~\ref{thm:bf_inertia} on the first $p \in \{7, 8, 10\}$ contiguous $(1s, ns)$ unnormalized hydrogenic eigenfunctions in $\cH_\sigma$ ($n = 1, \dots, p$ for $^1S$; $n = 2, \dots, p+1$ for $^3S$), the cutoff eigenvalue is $\varepsilon_{\mathrm{cut}} = -\tfrac{Z^2}{2}\bigl(1 + (n_{\max} + 1)^{-2}\bigr) < -\tfrac{Z^2}{4}$, strictly below all $(2s, ns)$ configurations and the continuum threshold $-Z^2/2$ (note that $(1s, n)$ converges up to $-Z^2/2$, while $(2s,2s)$ sits at $-Z^2/4 > -Z^2/2$). The matrix $B_{ab} = \langle \psi_a | r_{12} | \psi_b\rangle$ is strictly rational by Proposition~\ref{prop:slater_r12} below.
+\end{enumerate}
+
+\begin{proposition}[Exact Rational Slater $r_{12}$ Matrix Elements]
+\label{prop:slater_r12}
+Let $R_n(r) := L_{n-1}^{(1)}(2Zr/n)\, e^{-Zr/n}$ ($n \ge 1$) be the unnormalized radial hydrogenic $ns$ eigenfunctions, and let $\psi_n^\pm(\mathbf{r}_1, \mathbf{r}_2) := R_1(r_1) R_n(r_2) \pm R_n(r_1) R_1(r_2)$ be the unnormalized $(1s, ns)$ states in $\cH_{^1S}$ ($+$) and $\cH_{^3S}$ ($-$). Then every squared norm $N_n = \|\psi_n^\pm\|^2$ and every inverse-perturbation matrix entry $B_{ab} = \langle \psi_a^\pm, r_{12} \psi_b^\pm\rangle$ is an exact rational number (up to the common angular factor $16\pi^2$), computed without quadrature via
+\begin{equation}
+  \frac{1}{2}\int_{-1}^1 \sqrt{r_1^2 + r_2^2 - 2 r_1 r_2 \mu}\, d\mu \;=\; r_> + \frac{r_<^2}{3 r_>},
+  \label{eq:r12_spherical_avg}
+\end{equation}
+where $r_> := \max(r_1, r_2)$ and $r_< := \min(r_1, r_2)$, together with the closed nested exponential integral
+\begin{equation}
+  \mathcal{I}(p, q; \alpha, \beta) \;:=\; \int_0^\infty dr_1 \int_0^{r_1} dr_2\, r_1^p r_2^q\, e^{-\alpha r_1 - \beta r_2}
+  \;=\; \frac{q!}{\beta^{q+1}}\!\left[\frac{p!}{\alpha^{p+1}} - \sum_{j=0}^q \frac{\beta^j}{j!}\frac{(p+j)!}{(\alpha + \beta)^{p+j+1}}\right] \in \QQ.
+  \label{eq:slater_nested}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For~\eqref{eq:r12_spherical_avg}, substitute $w = \sqrt{r_1^2 + r_2^2 - 2 r_1 r_2 \mu}$ ($w\,dw = -r_1 r_2\,d\mu$) with limits $w \in [|r_1 - r_2|, r_1 + r_2]$:
+\[
+  \frac{1}{2}\int_{-1}^1 \sqrt{r_1^2 + r_2^2 - 2 r_1 r_2 \mu}\, d\mu
+  \;=\; \frac{1}{2 r_1 r_2}\int_{|r_1 - r_2|}^{r_1 + r_2} w^2\,dw
+  \;=\; \frac{(r_1 + r_2)^3 - |r_1 - r_2|^3}{6 r_1 r_2}
+  \;=\; r_> + \frac{r_<^2}{3 r_>}.
+\]
+Because the $s$-wave states depend only on $(r_1, r_2)$, integrating over solid angles replaces $r_{12}$ by~\eqref{eq:r12_spherical_avg} with radial measure $r_1^2 r_2^2\,dr_1\,dr_2$ (omitting $16\pi^2$). Splitting $(0,\infty)^2$ into $\{r_1 > r_2\}$ and $\{r_2 > r_1\}$ turns $(r_> + r_<^2/(3r_>)) r_1^2 r_2^2$ into $r_1^3 r_2^2 + \tfrac{1}{3} r_1 r_2^4$ on $\{r_1 > r_2\}$ and its symmetric image on $\{r_2 > r_1\}$. Since each $R_n(r)$ is a rational polynomial times $e^{-Zr/n}$, every entry $B_{ab}$ is a finite rational linear combination of $\mathcal{I}(p, q; \alpha, \beta)$ with $p, q \in \ZZ_{\ge 0}$ and $\alpha, \beta \in \QQ_{>0}$. Finally, applying the exact incomplete-gamma identity
+\[
+  \int_0^{r_1} r_2^q e^{-\beta r_2}\,dr_2 \;=\; \frac{q!}{\beta^{q+1}}\!\left(1 - e^{-\beta r_1}\sum_{j=0}^q \frac{(\beta r_1)^j}{j!}\right)
+\]
+and integrating termwise over $r_1 \in (0, \infty)$ using $\int_0^\infty r_1^m e^{-\gamma r_1}\,dr_1 = m!/\gamma^{m+1}$ yields~\eqref{eq:slater_nested}.
+\end{proof}
+
+Applying Proposition~\ref{prop:slater_r12} and Theorem~\ref{thm:bareiss_inertia} to $\mathrm{H}^-$ ($Z = 1$, $p = 10$ contiguous $(1s, ns)$ states with $1 \le n \le 10$, cutoff $\varepsilon_{\mathrm{cut}} = -61/121 \approx -0.5041322\,\Ha$) at $\gamma = -2521/5000 = -0.5042\,\Ha < \varepsilon_{\mathrm{cut}}$ gives exact leading-minor sign-change count $n_-(\widetilde{K}(-2521/5000)) = 1$ with $n_0 = 0$. By Theorem~\ref{thm:bf_inertia}, this certifies $E_1(\mathrm{H}^-|_{\cH_{^1S}}) > -0.5042\,\Ha$ directly in exact integer arithmetic, without invoking Hill's theorem~\cite{Hill1977} (which proves that $\mathrm{H}^-$ has no excited bound states at all, i.e., $E_1 = -\tfrac{1}{2}$).
+
+\subsection{Eleven-State Enclosures, Multi-Scale Shells, and Atomic Corollaries}
+\label{subsec:coulomb_results}
+
+In single-exponent Hylleraas bases, high polynomial degrees suffer severe ill-conditioning (for example, a single-shell $\omega = 8$, $N = 95$ Hylleraas basis produces a maximum Bareiss pivot of $29{,}140$ bits across $17$ blocks, while a pure $25\times 25$ Bazley--Fox lower bound leaves widths of $2\times 10^{-2}$ to $1.1\times 10^{-1}\,\Ha$). Replacing a single exponent by a compact geometric multi-scale exponential shell $\psi = \sum_{k=1}^K e^{-\alpha_k s}\Psi_k(s,t,u)$ resolves both the short-range electron-nucleus cusp and the diffuse outer tail simultaneously at moderate polynomial degree ($\omega_k \le 10$). Table~\ref{tab:coulomb_single_vs_multi} quantifies the resulting improvement against the single-shell and $25\times 25$ Bazley--Fox baselines.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comparison between single-shell Hylleraas ($N=50, 95$) plus $25\times 25$ Bazley--Fox baselines and the multi-scale Hylleraas Temple--Kato enclosures of Table~\ref{tab:coulomb_11} ($\Ha$).}
+\label{tab:coulomb_single_vs_multi}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Ion & $25{\times}25$ BF LB & Single-Shell Hyl.\ UB ($N$) & Single-Shell Width & Multi-Scale TK Width & Improvement \\
+\midrule
+$\mathrm{He}$ ($Z=2$) & $-2.97690000$ & $-2.903724092511$ ($95$) & $7.318\times 10^{-2}$ & $9.943\times 10^{-7}$ & $7.36\times 10^4\times$ \\
+$\mathrm{Li}^+$ ($Z=3$) & $-7.38980000$ & $-7.279910887129$ ($50$) & $1.099\times 10^{-1}$ & $2.445\times 10^{-8}$ & $4.50\times 10^6\times$ \\
+$\mathrm{H}^-$ ($Z=1$) & $-0.54940000$ & $-0.527738627034$ ($50$) & $2.166\times 10^{-2}$ & $2.654\times 10^{-7}$ & $8.16\times 10^4\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Eleven Certified Three-Body Coulomb Spectral Enclosures]
+\label{thm:coulomb_11}
+For the Hamiltonian~\eqref{eq:coulomb_H} on $\cD(H(Z)) = H^2(\RR^6)$, applying Theorem~\ref{thm:coulomb_domain}, Proposition~\ref{prop:hyl_integrals}, Lemma~\ref{lem:ln2_pi2}, and Theorem~\ref{thm:temple_kato} together with Proposition~\ref{prop:cf_2x2} (for the $2^1S$ upper bounds) and Theorem~\ref{thm:bf_inertia} (via Proposition~\ref{prop:slater_r12} and Theorem~\ref{thm:bareiss_inertia}) on the multi-scale Hylleraas shells of Table~\ref{tab:coulomb_shells} certifies all eleven outward-rounded intervals in Table~\ref{tab:coulomb_11}.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Unified $11$-state outward-rounded two-electron Coulomb spectral enclosures ($\Ha$). Every interval contains the high-precision non-rigorous variational literature benchmarks~\cite{Drake2006,Frolov2015,NakashimaNakatsuji2007,LagrangeMesh2026}; widths are strictly ceiled. Shrinkage ratios compare against the single-shell plus $25\times 25$ Bazley--Fox baseline of Table~\ref{tab:coulomb_single_vs_multi}.}
+\label{tab:coulomb_11}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}c L{1.30cm} c L{2.15cm} r r r L{3.60cm}@{}}
+\toprule
+\# & State & $N$ & Separator $\gamma$ & Proved $E_{\mathrm{LB}}$ ($\Ha$) & Proved $E_{\mathrm{UB}}$ ($\Ha$) & Width ($\le$) & Ref.\ / Internal Gain \\
+\midrule
+$1$ & $\mathrm{He}\,1^1S$ & $252$ & Exact $-\tfrac{5}{2}$ & $-2.9037253663$ & $-2.9037243720$ & $9.943{\times}10^{-7}$ & $-2.9037243770$; $7.4{\times}10^4\times$ \\
+$2$ & $\mathrm{Li}^+\,1^1S$ & $262$ & Exact $-\tfrac{45}{8}$ & $-7.279913436929$ & $-7.279913412485$ & $2.445{\times}10^{-8}$ & $-7.2799134127$; $4.50{\times}10^6\times$ \\
+$3$ & $\mathrm{Be}^{2+}\,1^1S$ & $262$ & Exact $-10$ & $-13.655566280262$ & $-13.655566238040$ & $4.223{\times}10^{-8}$ & $-13.6555662384$ ($9$ dig.) \\
+$4$ & $\mathrm{B}^{3+}\,1^1S$ & $262$ & Exact $-\tfrac{125}{8}$ & $-22.030971622339$ & $-22.030971579828$ & $4.252{\times}10^{-8}$ & $-22.0309715802$ ($9$ dig.) \\
+$5$ & $\mathrm{H}^-\,1^1S$ & $290$ & BF $10{\times}10$ $-\tfrac{2521}{5000}$ & $-0.527751271104$ & $-0.527751005798$ & $2.654{\times}10^{-7}$ & $-0.5277510165$; $8.16{\times}10^4\times$ \\
+\midrule
+$6$ & $\mathrm{He}\,2^3S$ & $250$ & BF $7{\times}7$ $-\tfrac{2071}{1000}$ & $-2.175254958744$ & $-2.175228775426$ & $2.619{\times}10^{-5}$ & $-2.1752293782$ (ortho) \\
+$7$ & $\mathrm{Li}^+\,2^3S$ & $250$ & BF $7{\times}7$ $-\tfrac{4761}{1000}$ & $-5.110729452803$ & $-5.110727317080$ & $2.136{\times}10^{-6}$ & $-5.1107273726$ ($6$ dig.) \\
+$8$ & $\mathrm{Be}^{2+}\,2^3S$ & $250$ & Exact $-\tfrac{80}{9}$ & $-9.297168237654$ & $-9.297166568585$ & $1.670{\times}10^{-6}$ & $-9.2971665899$ ($7$ dig.) \\
+\midrule
+$9$ & $\mathrm{Li}^+\,2^1S$ & $322$ & BF $8{\times}8$ $-\tfrac{2377}{500}$ & $-5.040903719237$ & $-5.040876410253$ & $2.731{\times}10^{-5}$ & $-5.0408767460$ ($2{\times}2$ UB) \\
+$10$ & $\mathrm{Be}^{2+}\,2^1S$ & $322$ & Exact $-\tfrac{80}{9}$ & $-9.184907449141$ & $-9.184873783875$ & $3.367{\times}10^{-5}$ & Lit.\ inside by $1.1{\times}10^{-7}$ \\
+$11$ & $\mathrm{He}\,2^1S$ & $322$ & BF $8{\times}8$ $-\tfrac{2067}{1000}$ & $-2.146163674460$ & $-2.145971396334$ & $1.923{\times}10^{-4}$ & $-2.1459740461$ ($2{\times}2$ UB) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Multi-scale geometric exponential Hylleraas shell architectures $(\alpha_k, \omega_k)$ and separator mechanisms for all $11$ Coulomb states of Table~\ref{tab:coulomb_11}.}
+\label{tab:coulomb_shells}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}L{1.65cm} C{0.70cm} L{5.30cm} L{7.40cm}@{}}
+\toprule
+State & $N$ & Exponential Shells $(\alpha_k, \omega_k)$ & Basis Symmetry \& Separator Mechanism \\
+\midrule
+$\mathrm{He}\,1^1S$ & $252$ & $(3, 12)$ (single-shell $r_1^i r_2^j r_{12}^k$) & Even-$t$, $H \succeq H_0 \Rightarrow \gamma = -5/2$ \\
+$\mathrm{Li}^+\,1^1S$ & $262$ & $(30,4),\; (11,6),\; (\tfrac{9}{2},8),\; (\tfrac{12}{5},8)$ & $4$-scale geometric, exact $H \succeq H_0 \Rightarrow \gamma = -45/8$ \\
+$\mathrm{Be}^{2+}\,1^1S$ & $262$ & $(32,4),\; (13,6),\; (\tfrac{11}{2},8),\; (\tfrac{16}{5},8)$ & $4$-scale geometric, exact $H \succeq H_0 \Rightarrow \gamma = -10$ \\
+$\mathrm{B}^{3+}\,1^1S$ & $262$ & $(40,4),\; (16,6),\; (7,8),\; (\tfrac{21}{5},8)$ & $4$-scale geometric, exact $H \succeq H_0 \Rightarrow \gamma = -125/8$ \\
+$\mathrm{H}^-\,1^1S$ & $290$ & $(4,5),\; (\tfrac{13}{10},8),\; (\tfrac{13}{25},10)$ & $3$-scale diffuse tail, $10\times 10$ Bareiss BF $\gamma = -2521/5000$ \\
+$\mathrm{He}\,2^3S$ & $250$ & $(\tfrac{9}{5},10),\; (\tfrac{17}{20},10)$ & Odd-$t$ antisymmetric, $7\times 7$ Bareiss BF $\gamma = -2071/1000$ \\
+$\mathrm{Li}^+\,2^3S$ & $250$ & $(\tfrac{14}{5},10),\; (\tfrac{3}{2},10)$ & Odd-$t$ antisymmetric, $7\times 7$ Bareiss BF $\gamma = -4761/1000$ \\
+$\mathrm{Be}^{2+}\,2^3S$ & $250$ & $(4,10),\; (\tfrac{11}{5},10)$ & Odd-$t$ antisymmetric, exact $H \succeq H_0 \Rightarrow \gamma = -80/9$ \\
+$\mathrm{Li}^+\,2^1S$ & $322$ & $(3,10),\; (\tfrac{7}{5},10)$ & Even-$t$, $8\times 8$ Bareiss BF + $2\times 2$ CF subspace UB \\
+$\mathrm{Be}^{2+}\,2^1S$ & $322$ & $(4,10),\; (2,10)$ & Even-$t$, exact $H \succeq H_0 \Rightarrow \gamma = -80/9$ + $2\times 2$ UB \\
+$\mathrm{He}\,2^1S$ & $322$ & $(2,10),\; (\tfrac{17}{20},10)$ & Even-$t$, $8\times 8$ Bareiss BF + $2\times 2$ CF subspace UB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:coulomb_shrinkage} displays the logarithmic enclosure widths across all eleven states together with the baseline shrinkage factors. Published non-rigorous variational calculations reach over $40$ digits~\cite{Drake2006,NakashimaNakatsuji2007,Frolov2015,PollakMartinazzo2021}; every high-precision reference value lies strictly inside its corresponding certified interval of Table~\ref{tab:coulomb_11}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \begin{axis}[
+    width=14.6cm, height=5.4cm,
+    ymode=log,
+    xmin=0.4, xmax=11.6, ymin=1e-8, ymax=3e-1,
+    xtick={1,2,3,4,5,6,7,8,9,10,11},
+    xticklabels={$\mathrm{He}\,1^1S$, $\mathrm{Li}^+\,1^1S$, $\mathrm{Be}^{2+}\,1^1S$, $\mathrm{B}^{3+}\,1^1S$, $\mathrm{H}^-\,1^1S$, $\mathrm{He}\,2^3S$, $\mathrm{Li}^+\,2^3S$, $\mathrm{Be}^{2+}\,2^3S$, $\mathrm{Li}^+\,2^1S$, $\mathrm{Be}^{2+}\,2^1S$, $\mathrm{He}\,2^1S$},
+    xticklabel style={rotate=24, anchor=east, font=\scriptsize},
+    ylabel={Enclosure Width $E_{\mathrm{UB}} - E_{\mathrm{LB}}$ ($\Ha$)},
+    title={\footnotesize\bfseries Outward-Rounded Enclosure Widths Across All $11$ Two-Electron Coulomb States},
+    grid=major, grid style={SlateLight, dashed},
+    tick label style={font=\scriptsize},
+    label style={font=\scriptsize},
+    legend style={font=\scriptsize, at={(0.98,0.97)}, anchor=north east, fill=white, draw=SlateMid}
+  ]
+    \addplot[only marks, mark=square, mark size=3.3pt, thick, color=SlateDark] coordinates {
+      (1, 0.07318) (2, 0.1099) (5, 0.02166)
+    };
+    \addlegendentry{Single-shell + $25{\times}25$ BF baseline}
+
+    \addplot[only marks, mark=*, mark size=3.0pt, color=NavyDark] coordinates {
+      (1, 9.943e-7) (2, 2.445e-8) (3, 4.223e-8) (4, 4.252e-8) (5, 2.654e-7)
+    };
+    \addlegendentry{Proved $1^1S$ ground states}
+
+    \addplot[only marks, mark=triangle*, mark size=3.5pt, color=NavyMid] coordinates {
+      (6, 2.619e-5) (7, 2.136e-6) (8, 1.670e-6)
+    };
+    \addlegendentry{Proved $2^3S$ orthohelium triplets}
+
+    \addplot[only marks, mark=diamond*, mark size=3.5pt, color=SlateMid] coordinates {
+      (9, 2.731e-5) (10, 3.367e-5) (11, 1.923e-4)
+    };
+    \addlegendentry{Proved $2^1S$ excited singlets}
+
+    \draw[-{Stealth[length=4.5pt]}, SlateDark, thick, dashed] (axis cs:1, 0.045) -- (axis cs:1, 1.8e-6);
+    \node[font=\tiny\bfseries, color=SlateDark, fill=white, inner sep=1.2pt] at (axis cs:1.05, 5e-4) {$7.4{\times}10^4\times$};
+
+    \draw[-{Stealth[length=4.5pt]}, NavyDark, thick] (axis cs:2, 0.065) -- (axis cs:2, 5.2e-8);
+    \node[font=\tiny\bfseries, color=NavyDark, fill=white, inner sep=1.4pt, draw=NavyDark] at (axis cs:2.65, 8e-5) {$4.50{\times}10^6\times$};
+
+    \draw[-{Stealth[length=4.5pt]}, SlateDark, thick, dashed] (axis cs:5, 0.013) -- (axis cs:5, 5.5e-7);
+    \node[font=\tiny\bfseries, color=SlateDark, fill=white, inner sep=1.2pt] at (axis cs:5.0, 2.2e-4) {$8.16{\times}10^4\times$};
+
+    \draw[SlateLight, thick] (axis cs:5.5, 1e-8) -- (axis cs:5.5, 3e-1);
+    \draw[SlateLight, thick] (axis cs:8.5, 1e-8) -- (axis cs:8.5, 3e-1);
+  \end{axis}
+\end{tikzpicture}
+\caption{Logarithmic comparison of exact-rational enclosure widths across all eleven three-body Coulomb states (Table~\ref{tab:coulomb_11}). Multi-scale Hylleraas Temple--Kato enclosures narrow the single-shell plus $25\times 25$ Bazley--Fox baseline by $4.50\times 10^6\times$ on $\mathrm{Li}^+\,1^1S$ ($2.445\times 10^{-8}\,\Ha$), $8.16\times 10^4\times$ on $\mathrm{H}^-\,1^1S$ ($2.654\times 10^{-7}\,\Ha$), and $7.36\times 10^4\times$ on $\mathrm{He}\,1^1S$ ($9.943\times 10^{-7}\,\Ha$).}
+\label{fig:coulomb_shrinkage}
+\end{figure}
+
+\begin{corollary}[Outward-Rounded Atomic Binding and Hund Exchange Splittings]
+\label{cor:coulomb_corollaries}
+Applying strict outward rounding (Remark~\ref{rem:outward_rounding}) to exact rational interval differences from Theorem~\ref{thm:coulomb_11} proves, for the non-relativistic infinite-nuclear-mass model~\eqref{eq:coulomb_H}:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em,itemsep=3pt]
+  \item \emph{Bethe--Hylleraas stability and electron affinity of $\mathrm{H}^-$:} Subtracting $E_0(\mathrm{H}^-)$ from the one-electron hydrogen ionization threshold $-\tfrac{1}{2}\,\Ha$ gives the binding energy
+  \[
+    E_{\mathrm{bind}}(\mathrm{H}^-) \;=\; -\frac{1}{2} - E_0(\mathrm{H}^-) \;\in\; \bigl[27.7510057,\; 27.7512712\bigr]\,\mHa
+  \]
+  which rounds outward from the exact difference $[27.751005798,\allowbreak 27.751271104]\,\mHa$ and contains the literature value $27.7510165\,\mHa$~\cite{Frolov2015}, accompanied by the self-proved excited-state lower bound $E_1(\mathrm{H}^-|_{\cH_{^1S}}) > -0.5042\,\Ha$.
+
+  \item \emph{Hund's rule exchange splittings $\Delta E := E(2^1S) - E(2^3S) > 0$:}
+  \begin{align*}
+    \mathrm{He}\;(Z = 2): &\quad \Delta E \;\in\; \bigl[0.029065100,\; 0.029283563\bigr]\,\Ha && (\text{ref.\ } 0.029255332\,\Ha), \\
+    \mathrm{Li}^+\;(Z = 3): &\quad \Delta E \;\in\; \bigl[0.069823597,\; 0.069853043\bigr]\,\Ha && (\text{ref.\ } 0.069850627\,\Ha), \\
+    \mathrm{Be}^{2+}\;(Z = 4): &\quad \Delta E \;\in\; \bigl[0.112259119,\; 0.112294454\bigr]\,\Ha && (\text{ref.\ } 0.112292590\,\Ha).
+  \end{align*}
+\end{enumerate}
+\end{corollary}
+
+% ============================================================================
+\section{QCD Cornell Heavy Quarkonium and \texorpdfstring{$3$D}{3D} Yukawa Screening}
+\label{sec:cornell_yukawa}
+% ============================================================================
+
+We now turn to two benchmark radial singular Schr\"odinger operators on $L^2((0,\infty))$ with Dirichlet boundary condition $u(0) = 0$: the Cornell Coulomb-plus-linear heavy-quarkonium potential~\cite{Eichten1978,QuiggRosner1979} (including its pure-confinement Airy limit) and the screened $3$D Yukawa potential~\cite{Yukawa1935,RogersGraboskeHarwood1970}.
+
+\subsection{Pure-Confinement Airy Zeros (\texorpdfstring{$30$}{30} Digits) and Cornell Quarkonium (\texorpdfstring{$24$}{24} Digits)}
+\label{subsec:cornell}
+
+In partial wave $\ell \in \ZZ_{\ge 0}$, the static quark--antiquark Cornell Hamiltonian combines short-distance one-gluon-exchange Coulomb attraction $-\kappa/r$ with long-range linear confinement $\sigma r$:
+\begin{equation}
+  H_\ell(\kappa, \sigma) \;=\; -\frac{d^2}{dr^2} + \frac{\ell(\ell+1)}{r^2} - \frac{\kappa}{r} + \sigma r \qquad (\kappa \ge 0,\;\sigma > 0),
+  \label{eq:cornell_H}
+\end{equation}
+which is essentially self-adjoint on $C_c^\infty((0,\infty))$ for $\ell \ge 1$ and self-adjoint with Dirichlet boundary condition $u(0) = 0$ for $\ell = 0$ (limit-point at $\infty$ since $\sigma r \to +\infty$~\cite{Weidmann1987,Teschl2014}).
+
+In the pure-confinement limit ($\kappa = 0$, $\sigma = 1$, $\ell = 0$), the eigenvalues of $H_0(0,1)$ equal the magnitudes $|a_n|$ of the negative zeros of the Airy function $\AiryAi(-E) = 0$. Integrating $u'' = (r - E)u$ from $u(0) = 0$, $u'(0) = 1$ via degree-$38$ pure-rational interval Taylor-ODE steps using~\eqref{eq:taylor_majorant} and applying Lemma~\ref{lem:sturm_convexity} yields $30$-digit enclosures (width $10^{-30}$) for the first four Airy zeros $|a_1|, |a_2|, |a_3|, |a_4|$ (Table~\ref{tab:airy_cornell}).
+
+For full Cornell coupling ($\kappa > 0, \sigma > 0$), variational and Lehmann--Temple bounds require exact rational overlap, Hamiltonian, and squared-Hamiltonian matrices $(S, H_\ell, H_\ell^2)$. Choosing the generalized Laguerre radial basis cancels the singular centrifugal term $\ell(\ell+1)/r^2$ algebraically without numerical quadrature.
+
+\begin{proposition}[Exact Rational Generalized Laguerre Matrix Triples for $H_\ell(\kappa, \sigma)$]
+\label{prop:cornell_laguerre}
+Fix $\ell \in \ZZ_{\ge 0}$, $\alpha \in \QQ_{>0}$, and $k := 2\ell + 1$. On the generalized Laguerre radial basis $\chi_n^{(\ell,\alpha)}(r) := r^{\ell+1} e^{-\alpha r} L_n^{(k)}(2\alpha r)$ ($x := 2\alpha r$, $n \ge 0$), the kinetic-plus-centrifugal operator acts algebraically without $r^{-2}$ poles:
+\begin{equation}
+  \left(-\frac{d^2}{dr^2} + \frac{\ell(\ell+1)}{r^2}\right)\chi_n^{(\ell,\alpha)}(r)
+  \;=\; \alpha^2 r^{\ell+1} e^{-\alpha r}\!\left[\frac{4n + 2k + 2}{x}\,L_n^{(k)}(x) - L_n^{(k)}(x)\right].
+  \label{eq:cornell_kinetic}
+\end{equation}
+Consequently, for rational $\kappa, \sigma \in \QQ_{>0}$, every entry of the overlap matrix $S_{mn} = \langle \chi_m^{(\ell,\alpha)}, \chi_n^{(\ell,\alpha)}\rangle$, the Hamiltonian matrix $(H_\ell)_{mn} = \langle \chi_m^{(\ell,\alpha)}, H_\ell \chi_n^{(\ell,\alpha)}\rangle$, and the squared matrix $(H_\ell^2)_{mn} = \langle H_\ell \chi_m^{(\ell,\alpha)}, H_\ell \chi_n^{(\ell,\alpha)}\rangle$ evaluates strictly in $\QQ$.
+\end{proposition}
+
+\begin{proof}
+Write $\chi_n^{(\ell,\alpha)}(r) = (2\alpha)^{-(\ell+1)} x^{(k+1)/2} e^{-x/2} L_n^{(k)}(x)$ with $d/dr = 2\alpha\,d/dx$. Differentiating twice with respect to $x$ gives
+\begin{align*}
+  \frac{d^2}{dx^2}\!\left(x^{(k+1)/2} e^{-x/2} L\right)
+  &\;=\; x^{(k-3)/2} e^{-x/2}\!\left[x^2 L'' + x(k + 1 - x) L' + \left(\frac{k^2 - 1}{4} - \frac{k+1}{2}x + \frac{x^2}{4}\right)L\right].
+\end{align*}
+Since $k = 2\ell + 1$, $(k^2 - 1)/4 = \ell(\ell+1)$, so the singular $x^{-2}$ term cancels $\ell(\ell+1)/r^2 = 4\alpha^2 \ell(\ell+1)/x^2$ identically. Substituting the associated Laguerre differential equation $x L'' + (k + 1 - x) L' = -n L$ leaves
+\[
+  \left(-\frac{d^2}{dr^2} + \frac{\ell(\ell+1)}{r^2}\right)\chi_n^{(\ell,\alpha)}
+  \;=\; 4\alpha^2 \cdot (2\alpha)^{-(\ell+1)} x^{(k+1)/2} e^{-x/2}\!\left(\frac{n + (k+1)/2}{x} - \frac{1}{4}\right)L_n^{(k)}(x),
+\]
+which simplifies directly to~\eqref{eq:cornell_kinetic}.
+
+Adding $(-\kappa/r + \sigma r)\chi_n^{(\ell,\alpha)} = \bigl(-2\alpha\kappa x^{-1} + (2\alpha)^{-1}\sigma x\bigr)\chi_n^{(\ell,\alpha)}$ expresses $H_\ell \chi_n^{(\ell,\alpha)}$ as an exact rational linear combination of $x^{(k-1)/2} e^{-x/2} L_n^{(k)}(x)$, $x^{(k+1)/2} e^{-x/2} L_n^{(k)}(x)$, and $x^{(k+3)/2} e^{-x/2} L_n^{(k)}(x)$. Taking inner products in $dr = (2\alpha)^{-1} dx$ therefore reduces every entry of $S$, $H_\ell$, and $H_\ell^2$ to rational combinations of the moment integrals
+\[
+  \mu^{(k)}_{p}(m, n) \;:=\; \int_0^\infty x^{k+p} L_m^{(k)}(x) L_n^{(k)}(x)\, e^{-x}\, dx, \qquad p \in \{-1, 0, 1, 2, 3\}.
+\]
+For $p = 0$, Laguerre orthogonality gives $\mu^{(k)}_0(m,n) = \frac{(n+k)!}{n!}\delta_{mn} \in \QQ$. For $p \in \{1, 2, 3\}$, applying the three-term recurrence
+\[
+  x L_n^{(k)}(x) \;=\; -(n+1) L_{n+1}^{(k)}(x) + (2n + k + 1) L_n^{(k)}(x) - (n+k) L_{n-1}^{(k)}(x)
+\]
+finitely many times reduces $\mu^{(k)}_p(m,n)$ to a rational banded combination of $\mu^{(k)}_0$ (bandwidth $\le p$). For $p = -1$ (noting $k = 2\ell + 1 \ge 1$, so $x^{k-1} \ge 1$ is integrable at $0$), iterating the upward shift identity $L_n^{(k)}(x) = \sum_{j=0}^n L_j^{(k-1)}(x)$ yields
+\[
+  \mu^{(k)}_{-1}(m, n) \;=\; \sum_{j=0}^{\min(m,n)} \int_0^\infty x^{k-1}\bigl[L_j^{(k-1)}(x)\bigr]^2 e^{-x}\,dx \;=\; \sum_{j=0}^{\min(m,n)} \frac{(j + k - 1)!}{j!} \;\in\; \QQ,
+\]
+which is strictly rational for every $m, n \ge 0$ (and because the $p=-1$ term enters only in $H_\ell^2$, all matrices $S$, $H_\ell$, and $H_\ell^2$ evaluate in exact rational arithmetic).
+\end{proof}
+
+\begin{theorem}[Thirty-Digit Airy Zeros and Twenty-Four-Digit Cornell Quarkonium Enclosures]
+\label{thm:cornell}
+Combining pure-rational interval Taylor-ODE Sturm oscillation (Lemma~\ref{lem:sturm_convexity} and~\eqref{eq:taylor_majorant}) with Airy--Coulomb operator splitting and Bareiss-verified Lehmann--Temple bounds (Remark~\ref{rem:lg_pencil}, Theorem~\ref{thm:bareiss_inertia}) built on the exact Laguerre matrix triples of Proposition~\ref{prop:cornell_laguerre} certifies every $30$-digit Airy zero and $23.1$--$24.0$-digit Cornell eigenvalue, splitting, and dimensionless ratio listed in Table~\ref{tab:airy_cornell}.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Outward-rounded $30$-digit pure-confinement Airy zeros and $23.1$--$24.0$-digit QCD Cornell heavy-quarkonium eigenvalues, level splittings, and dimensionless ratios.}
+\label{tab:airy_cornell}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}L{3.55cm} c c@{}}
+\toprule
+System / Observable & Exact-Rational Outward-Rounded Enclosure & Exact Digits \\
+\midrule
+Airy $|a_1|$ ($\kappa{=}0, \sigma{=}1, \ell{=}0$) & $[2.338107410459767038489197252446,\; 2.338107410459767038489197252447]$ & $30.0$ \\
+Airy $|a_2|$ & $[4.087949444130970616636988701457,\; 4.087949444130970616636988701458]$ & $30.0$ \\
+Airy $|a_3|$ & $[5.520559828095551059129855512931,\; 5.520559828095551059129855512932]$ & $30.0$ \\
+Airy $|a_4|$ & $[6.786708090071758998780246384496,\; 6.786708090071758998780246384497]$ & $30.0$ \\
+\midrule
+Cornell $(1, 1)$, $1S$ & $[1.397875641659907269281324,\; 1.397875641659907269281325]$ & $24.0$ \\
+Cornell $(1, 1)$, $2S$ & $[3.475086545396122433818558,\; 3.475086545396122433818564]$ & $23.2$ \\
+Cornell $(1, 1)$, $1P$ & $[2.825646640703601382657141,\; 2.825646640703601382657142]$ & $24.0$ \\
+Cornell $(1, 1)$, $\frac{E_{2S} - E_{1S}}{E_{1P} - E_{1S}}$ & $[1.454862793212293160399426,\; 1.454862793212293160399434]$ & $23.1$ \\
+\midrule
+Cornell $(1, \tfrac{1}{4})$, $1S$ & $[0.288960675980796782982543,\; 0.288960675980796782982544]$ & $24.0$ \\
+Cornell $(1, \tfrac{1}{4})$, $2S$ & $[1.225081447526343784869614,\; 1.225081447526343784869615]$ & $24.0$ \\
+Cornell $(1, \tfrac{1}{4})$, $1P$ & $[0.987106795333648048215769,\; 0.987106795333648048215770]$ & $24.0$ \\
+Cornell $(1, \tfrac{1}{4})$, $E_{2S} - E_{1S}$ & $[0.936120771545547001887070,\; 0.936120771545547001887072]$ & $23.7$ \\
+Cornell $(1, \tfrac{1}{4})$, $E_{1P} - E_{1S}$ & $[0.698146119352851265233225,\; 0.698146119352851265233227]$ & $23.7$ \\
+Cornell $(1, \tfrac{1}{4})$, $\frac{E_{2S} - E_{1S}}{E_{1P} - E_{1S}}$ & $[1.340866540106657166279451,\; 1.340866540106657166279458]$ & $23.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Physically, the dimensionless splitting ratio $R_{\mathrm{Corn}}(\kappa,\sigma) := (E_{2S} - E_{1S})/(E_{1P} - E_{1S})$ depends only on the dimensionless combination $\sigma/\kappa^3$ and interpolates monotonically between the pure-Coulomb limit $R_{\mathrm{Coul}} = 1$ (where $2S$ and $1P$ are degenerate) and the pure-linear confinement limit $R_{\mathrm{lin}} = (|a_2| - |a_1|)/(e_{1,1} - |a_1|) \approx 1.710$ (where $e_{1,1} \approx 3.361255$ is the lowest $\ell = 1$ linear-potential eigenvalue). As illustrated in Figure~\ref{fig:cornell_yukawa}(a), our two $23$-digit certified values $1.34086654\dots$ at $(\kappa,\sigma) = (1, 1/4)$ and $1.45486279\dots$ at $(1, 1)$ straddle the experimental spin-averaged charmonium ratio $(M_{\psi(2S)} - M_{J/\psi})/(M_{\bar{\chi}_{cJ}} - M_{J/\psi}) \approx 1.375$~\cite{PDG2024}.
+
+\subsection{Twenty-Digit Critical Screening Length of the \texorpdfstring{$3$D}{3D} Yukawa Potential}
+\label{subsec:yukawa}
+
+For the $s$-wave three-dimensional Yukawa Hamiltonian on $L^2((0,\infty))$ with Dirichlet condition $u(0) = 0$,
+\begin{equation}
+  H_0(\lambda) \;=\; -\frac{1}{2}\frac{d^2}{dr^2} - \frac{e^{-\lambda r}}{r} \qquad (\lambda > 0),
+  \label{eq:yukawa_H}
+\end{equation}
+the potential $-r^{-1} e^{-\lambda r}$ is strictly increasing in $\lambda$ for every $r > 0$, while $\sigma_{\mathrm{ess}}(H_0(\lambda)) = [0, \infty)$. Consequently, there exists a unique critical screening parameter $\lambda_c > 0$ such that $H_0(\lambda)$ admits a negative-energy bound state if and only if $\lambda < \lambda_c$~\cite{Yukawa1935,RogersGraboskeHarwood1970}.
+
+\begin{theorem}[Twenty-Digit Enclosure of the $3$D Yukawa Critical Screening Length]
+\label{thm:yukawa}
+The critical screening parameter $\lambda_c$ of the $s$-wave $3$D Yukawa operator~\eqref{eq:yukawa_H} satisfies the $20$-digit exact-rational enclosure
+\begin{equation}
+  \lambda_c \;\in\; \bigl[1.19061242106061770534,\; 1.19061242106061770535\bigr].
+  \label{eq:yukawa_lc}
+\end{equation}
+Independently, a $62$-term exact exponential Rayleigh--Ritz bound yields $E_0(1.190612) \le -4.8695\times 10^{-14} < 0$, confirming $\lambda_c > 1.190612$ variationally.
+\end{theorem}
+
+\begin{proof}
+First, consider the variational lower bound on $\lambda_c$. On the $62$-function geometrically tempered basis $\phi_m(r) = r e^{-\beta_m r}$ with rational exponents $\beta_m = (4/3)^{-m}$, every overlap, kinetic, and Yukawa matrix entry reduces to elementary rational integrals $\int_0^\infty r^k e^{-\gamma r}\,dr = k!/\gamma^{k+1}$ ($k \in \{1, 2\}$):
+\[
+  \langle \phi_m, \phi_n\rangle \;=\; \frac{2}{(\beta_m + \beta_n)^3}, \qquad
+  \langle \phi_m, H_0(\lambda)\phi_n\rangle \;=\; \frac{\beta_m \beta_n}{(\beta_m + \beta_n)^3} - \frac{1}{(\beta_m + \beta_n + \lambda)^2}.
+\]
+At $\lambda = 1190612/10^6$, exact rational matrix assembly and Bareiss verification (Theorem~\ref{thm:bareiss_inertia}) on a rational trial vector $c \in \QQ^{62}$ prove $\langle \psi, H_0(\lambda)\psi\rangle / \|\psi\|^2 \le -4.8695\times 10^{-14} < 0$, establishing $E_0(1.190612) < 0$ and hence $\lambda_c > 1.190612$.
+
+Second, to achieve $20$ exact digits, pass to zero energy ($E = 0$). By the Sturm oscillation theorem for the regular-at-$0$, limit-point-at-$\infty$ Yukawa operator~\cite{Sturm1836,Weidmann1987,Teschl2014}, $H_0(\lambda)$ possesses at least one strictly negative eigenvalue if and only if the unique regular zero-energy solution $u_\lambda$ of
+\begin{equation}
+  u_\lambda''(r) \;=\; -\frac{2 e^{-\lambda r}}{r}\, u_\lambda(r), \qquad u_\lambda(0) = 0, \quad u_\lambda'(0) = 1,
+  \label{eq:yukawa_zeroE}
+\end{equation}
+vanishes at some finite radius $r_* \in (0, \infty)$. (Indeed, $u_\lambda(r) = r - r^2 + \cdots$ is entire in $r$ because $r^{-1} e^{-\lambda r} u_\lambda(r)$ is regular at $r = 0$.)
+
+\emph{Lower bound ($\lambda_c > \lambda_-$):} At $\lambda_- := 1.19061242106061770534$, pure-rational interval Taylor-ODE propagation of~\eqref{eq:yukawa_zeroE} using~\eqref{eq:taylor_majorant} detects a finite radius $r_* > 0$ at which the outward rational enclosure of $u_{\lambda_-}(r_*)$ lies strictly below $0$. Because $u_{\lambda_-}(r) > 0$ near $0^+$, $u_{\lambda_-}$ has a zero in $(0, r_*)$, proving $E_0(\lambda_-) < 0$ and $\lambda_c > \lambda_-$.
+
+\emph{Upper bound ($\lambda_c < \lambda_+$):} At $\lambda_+ := 1.19061242106061770535$, rational interval Taylor-ODE integration from $r = 0$ to $R = 48$ proves strictly that $u_{\lambda_+}(r) > 0$ for all $r \in (0, R]$ and that $u'_{\lambda_+}(R) > 0$. To close the semi-infinite tail $[R, \infty)$ without numerical approximation, suppose for contradiction that $u_{\lambda_+}$ vanishes on $(R, \infty)$, or more weakly that $u'_{\lambda_+}$ vanishes on $[R, \infty)$. Because $u_{\lambda_+}(R) > 0$ and $u'_{\lambda_+}(R) > 0$, Rolle's theorem implies that any zero of $u_{\lambda_+}$ on $(R, \infty)$ must be preceded by a zero of $u'_{\lambda_+}$. Let $r_1 > R$ be the smallest point in $(R, \infty)$ with $u'_{\lambda_+}(r_1) = 0$. On $[R, r_1]$, we have $u'_{\lambda_+}(r) \ge 0$ and hence $u_{\lambda_+}(r) \ge u_{\lambda_+}(R) > 0$. Equation~\eqref{eq:yukawa_zeroE} therefore forces
+\[
+  u''_{\lambda_+}(r) \;=\; -\frac{2 e^{-\lambda_+ r}}{r}\, u_{\lambda_+}(r) \;\le\; 0 \qquad \forall r \in [R, r_1],
+\]
+so $u_{\lambda_+}$ is concave on $[R, r_1]$ and lies below its tangent line at $R$:
+\[
+  u_{\lambda_+}(r) \;\le\; u_{\lambda_+}(R) + u'_{\lambda_+}(R)(r - R) \qquad \forall r \in [R, r_1].
+\]
+Integrating $-u''_{\lambda_+}$ from $R$ to $r_1$ and using $u'_{\lambda_+}(r_1) = 0$ together with $(r - R)/r \le 1$ and $1/r \le 1/R$ on $[R, \infty)$ yields
+\begin{align}
+  u'_{\lambda_+}(R) \;=\; -\int_R^{r_1} u''_{\lambda_+}(r)\,dr
+  &\;\le\; \int_R^\infty \frac{2 e^{-\lambda_+ r}}{r}\bigl(u_{\lambda_+}(R) + u'_{\lambda_+}(R)(r - R)\bigr)\,dr \nonumber\\
+  &\;\le\; \left(\frac{2}{R}\,u_{\lambda_+}(R) + 2\,u'_{\lambda_+}(R)\right)\!\int_R^\infty e^{-\lambda_+ r}\,dr \nonumber\\
+  &\;=\; \frac{2 e^{-\lambda_+ R}}{\lambda_+}\!\left(\frac{u_{\lambda_+}(R)}{R} + u'_{\lambda_+}(R)\right).
+  \label{eq:yukawa_tail_contra}
+\end{align}
+At $R = 48$, exact rational evaluation (using an elementary rational upper bound on $e^{-\lambda_+ R} < 2\times 10^{-25}$ together with the outward-rounded Taylor enclosures of $u_{\lambda_+}(R)$ and $u'_{\lambda_+}(R)$) verifies strictly that
+\[
+  \frac{2 e^{-\lambda_+ R}}{\lambda_+}\!\left(\frac{u_{\lambda_+}(R)}{R} + u'_{\lambda_+}(R)\right) \;<\; u'_{\lambda_+}(R),
+\]
+contradicting~\eqref{eq:yukawa_tail_contra}. Therefore $u'_{\lambda_+}(r) > 0$ and $u_{\lambda_+}(r) > u_{\lambda_+}(R) > 0$ hold for every $r \ge R$. Thus $u_{\lambda_+}$ has no zeros on $(0, \infty)$, proving $E_0(\lambda_+) \ge 0$ and $\lambda_c \le \lambda_+$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % Left panel: Cornell dimensionless splitting ratio interpolation
+  \begin{scope}[xshift=-4.05cm]
+    \begin{axis}[
+      width=7.4cm, height=5.1cm,
+      xmin=0.4, xmax=5.6, ymin=0.90, ymax=1.82,
+      xtick={1,2,3,4,5},
+      xticklabels={Coulomb, {Cornell $(1,\frac{1}{4})$}, {PDG $c\bar{c}$}, {Cornell $(1,1)$}, {Linear}},
+      xticklabel style={rotate=20, anchor=east, font=\scriptsize},
+      ylabel={Ratio $(E_{2S}-E_{1S})/(E_{1P}-E_{1S})$},
+      title={\footnotesize\bfseries (a) Cornell Splitting-Ratio Interpolation},
+      grid=major, grid style={SlateLight, dashed},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      legend style={font=\tiny, at={(0.97,0.04)}, anchor=south east, fill=white, draw=SlateMid}
+    ]
+      \addplot[thick, color=SlateMid, dashed, forget plot] coordinates {
+        (1, 1.000) (2, 1.34087) (3, 1.375) (4, 1.45486) (5, 1.71025)
+      };
+      \addplot[only marks, mark=square, mark size=3.0pt, thick, color=SlateDark] coordinates {
+        (1, 1.000) (5, 1.71025)
+      };
+      \addlegendentry{Exact asymptotic limits ($1.000,\;1.710$)}
+
+      \addplot[only marks, mark=*, mark size=3.0pt, color=NavyDark] coordinates {
+        (2, 1.34087) (4, 1.45486)
+      };
+      \addlegendentry{Proved $23$-digit Cornell ratios}
+
+      \addplot[only marks, mark=diamond*, mark size=3.4pt, color=NavyMid] coordinates {
+        (3, 1.375)
+      };
+      \addlegendentry{PDG charmonium ($\approx 1.375$)~\cite{PDG2024}}
+
+      \node[font=\tiny, color=NavyDark, anchor=south east] at (axis cs:2.15, 1.36) {$1.3409$};
+      \node[font=\tiny, color=NavyDark, anchor=north west] at (axis cs:4.05, 1.44) {$1.4549$};
+    \end{axis}
+  \end{scope}
+
+  % Right panel: Achieved exact digits across Airy, Cornell, and Yukawa
+  \begin{scope}[xshift=4.05cm]
+    \begin{axis}[
+      width=7.4cm, height=5.1cm,
+      ybar,
+      bar width=10pt,
+      xmin=0.4, xmax=7.6, ymin=0, ymax=34,
+      xtick={1,2,3,4,5,6,7},
+      xticklabels={$|a_1|\text{--}|a_4|$, {$1S_{(1,1)}$}, {$2S_{(1,1)}$}, {$1P_{(1,1)}$}, {$R_{(1,1)}$}, {$R_{(1,\frac{1}{4})}$}, {$\lambda_c$}},
+      xticklabel style={rotate=24, anchor=east, font=\scriptsize},
+      ylabel={Exact Decimal Digits},
+      title={\footnotesize\bfseries (b) Certified Precision Across Radial Benchmarks},
+      grid=major, grid style={SlateLight, dashed},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      nodes near coords,
+      every node near coord/.append style={font=\tiny, color=NavyDark}
+    ]
+      \addplot[fill=NavyDark!80!white, draw=NavyDark] coordinates {
+        (1, 30.0) (2, 24.0) (3, 23.2) (4, 24.0) (5, 23.1) (6, 23.2) (7, 20.0)
+      };
+    \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{Radial confining and screened-Coulomb benchmarks of Section~\ref{sec:cornell_yukawa}: (a)~the dimensionless quarkonium splitting ratio $(E_{2S}-E_{1S})/(E_{1P}-E_{1S})$ at our two $23$-digit Cornell couplings straddles the experimental PDG charmonium value $\approx 1.375$ between the pure-Coulomb ($1$) and pure-linear ($\approx 1.710$) limits; (b)~certified exact decimal precision across Airy zeros ($30.0$ digits), Cornell levels and ratios ($23.1$--$24.0$ digits), and the $3$D Yukawa critical screening parameter $\lambda_c$ ($20.0$ digits).}
+\label{fig:cornell_yukawa}
+\end{figure}
+
+% ============================================================================
+\section{Three-Dimensional Quadratic Zeeman Hydrogen (\texorpdfstring{$B \in [0.5, 20]\,\au$}{B in [0.5, 20] a.u.})}
+\label{sec:zeeman}
+% ============================================================================
+
+In Hartree atomic units (where $B_0 = m_e^2 e^3 / \hbar^3 \approx 2.3505\times 10^5\,\mathrm{T}$), the three-dimensional hydrogen atom in a uniform magnetic field $\mathbf{B} = B\hat{\mathbf{z}}$ is governed in the symmetric gauge by the quadratic Zeeman Hamiltonian
+\begin{equation}
+  H(B) \;=\; -\frac{1}{2}\nabla^2 - \frac{1}{r} + \frac{B}{2} L_z + \gamma \rho^2,
+  \qquad \gamma \;:=\; \frac{B^2}{8}, \qquad \rho^2 \;:=\; x^2 + y^2.
+  \label{eq:zeeman_H}
+\end{equation}
+By the Avron--Herbst--Simon theorem~\cite{AvronHerbstSimon1978} (our external analytic bridge for this section), $H(B)$ is essentially self-adjoint on $C_c^\infty(\RR^3)$ with domain $\cD(H(B)) = H^2(\RR^3) \cap \cD(\rho^2)$, and decomposes orthogonally into invariant $(m, \pi_z)$ symmetry sectors indexed by the magnetic quantum number $L_z = m \in \ZZ$ and $z$-reflection parity $\pi_z \in \{+, -\}$. The essential spectrum starts at the lowest Landau threshold $\tfrac{B}{2}(|m| + m + 1)$ (equal to $B/2$ for all $m \le 0$). Weak-field Rayleigh--Schr\"odinger perturbation theory in $B^2$,
+\[
+  E_0^{\mathrm{PT3}}(B) \;=\; -\frac{1}{2} + \frac{1}{4} B^2 - \frac{53}{192} B^4 + \frac{5581}{4608} B^6,
+\]
+has zero radius of convergence and already loses all accuracy by $B = 1\,\au$, exploding to $+7.75\times 10^7\,\Ha$ at $B = 20\,\au$
+
+\subsection{Landau-Level Plus Scaled-Coulomb Comparison Theorem}
+\label{subsec:zeeman_comparison}
+
+To supply a strictly rational, non-circular excited-state separator $\beta_k^{(m,\pi_z)} \le E_k^{(m,\pi_z)}(\gamma)$ across arbitrary field strengths without solving a coupled $2$D Sturm--Liouville problem, we split the kinetic operator into an exact rational fraction $\varepsilon = 1 - s^2$ supporting a dilated hydrogen atom and the complementary fraction $s^2$ supporting a pure transverse Landau oscillator.
+
+\begin{theorem}[Landau-Level Plus Scaled-Coulomb Comparison Bound]
+\label{thm:zeeman_comparison}
+Fix $\gamma \in \QQ_{>0}$, a symmetry sector $(m, \pi_z)$, and a rational lower bound $b_{\mathrm{LB}} \in \QQ_{>0}$ satisfying $b_{\mathrm{LB}}^2 \le 8\gamma$ (taking $b_{\mathrm{LB}} = B$ whenever $B \in \QQ_{>0}$ and $m \neq 0$). Let $n_k(m, \pi_z)$ denote the principal quantum number of the $(k+1)$-th discrete eigenvalue of the field-free hydrogen Hamiltonian $\HHyd = -\tfrac{1}{2}\nabla^2 - 1/r$ on $\cH_{m,\pi_z}$ (for $k = 1$: $n_1(0,+) = 2$, $n_1(-1,+) = 3$, and $n_1(0,-) = 3$). Then for every rational $s = p/q \in \QQ \cap (0, 1)$ ($\varepsilon := 1 - s^2 = (q^2 - p^2)/q^2$),
+\begin{equation}
+  E_k^{(m,\pi_z)}(\gamma) \;\ge\; \beta_k^{(m,\pi_z)}(\gamma; b_{\mathrm{LB}}, p/q)
+  \;:=\; \frac{b_{\mathrm{LB}}}{2}\!\left((|m| + 1)\frac{p}{q} + m\right) - \frac{q^2}{2\, n_k(m, \pi_z)^2 (q^2 - p^2)} \;\in\; \QQ.
+  \label{eq:zeeman_separator}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $b_{\mathrm{LB}}^2/8 \le \gamma$ and $B \ge b_{\mathrm{LB}}$ (with equality when $m \neq 0$, so $\tfrac{B}{2}m = \tfrac{b_{\mathrm{LB}}}{2}m$; when $m = 0$, the paramagnetic term vanishes identically), splitting $-\tfrac{1}{2}\nabla^2 = -\tfrac{\varepsilon}{2}\nabla^2 - \tfrac{s^2}{2}\nabla^2$ gives the operator inequality $H(\gamma)|_{\cH_{m,\pi_z}} \succeq A_\varepsilon + C_\varepsilon$, where
+\[
+  A_\varepsilon \;:=\; -\frac{\varepsilon}{2}\nabla^2 - \frac{1}{r}, \qquad
+  C_\varepsilon \;:=\; -\frac{s^2}{2}\nabla^2 + \frac{b_{\mathrm{LB}}^2}{8}\rho^2 + \frac{b_{\mathrm{LB}}}{2} m.
+\]
+Introduce the transverse Landau ladder operators
+\[
+  a_x \;:=\; \frac{s}{\sqrt{2}}\partial_x + \frac{b_{\mathrm{LB}}}{2\sqrt{2}} x, \qquad
+  a_y \;:=\; \frac{s}{\sqrt{2}}\partial_y + \frac{b_{\mathrm{LB}}}{2\sqrt{2}} y, \qquad
+  a_\pm \;:=\; \frac{1}{\sqrt{2}}(a_x \mp i a_y).
+\]
+Direct expansion on $C_c^\infty(\RR^3)$ yields the exact algebraic identities
+\[
+  a_+^\dagger a_+ + a_-^\dagger a_- \;=\; -\frac{s^2}{2}(\partial_x^2 + \partial_y^2) + \frac{b_{\mathrm{LB}}^2}{8}\rho^2 - \frac{b_{\mathrm{LB}} s}{2}, \qquad
+  a_+^\dagger a_+ - a_-^\dagger a_- \;=\; \frac{b_{\mathrm{LB}} s}{2} L_z.
+\]
+Eliminating $a_-^\dagger a_-$ when $m \le 0$ (or $a_+^\dagger a_+$ when $m > 0$) expresses $C_\varepsilon$ on $\cH_{m,\pi_z}$ as a sum of manifestly nonnegative operators plus a scalar constant:
+\[
+  C_\varepsilon\big|_{\cH_{m,\pi_z}} \;=\; 2\,a_{\sigma(m)}^\dagger a_{\sigma(m)} + \frac{s^2}{2}(-\partial_z)^\dagger(-\partial_z)
+  + \frac{b_{\mathrm{LB}}}{2}\bigl((|m| + 1) s + m\bigr) I
+  \;\succeq\; \frac{b_{\mathrm{LB}}}{2}\bigl((|m| + 1) s + m\bigr) I,
+\]
+where $\sigma(m) = +$ for $m \le 0$ and $\sigma(m) = -$ for $m > 0$.
+
+For $A_\varepsilon$, the unitary dilation $(U_\varepsilon\psi)(\mathbf{r}) := \varepsilon^{-3/2}\psi(\mathbf{r}/\varepsilon)$ commutes with both $L_z$ and $z$-parity and maps $A_\varepsilon$ unitarily to $\varepsilon^{-1}\HHyd$. On $\cH_{m,\pi_z}$, the discrete spectrum of $\HHyd$ consists of $-1/(2n^2)$: in $(0, +)$ the lowest levels are $1s$ ($n=1$) and $2s$ ($n=2$, since $2p_0$ has $\pi_z = -$), giving $n_1(0,+) = 2$; in $(-1, +)$ the lowest levels are $2p_{-1}$ ($n=2$) and $3p_{-1}$ ($n=3$, since $3d_{-1}$ has $\pi_z = -$), giving $n_1(-1,+) = 3$; in $(0, -)$ the lowest levels are $2p_0$ ($n=2$) and $3p_0$ ($n=3$), giving $n_1(0,-) = 3$. Thus $E_k(A_\varepsilon|_{\cH_{m,\pi_z}}) = -\bigl(2\varepsilon n_k(m,\pi_z)^2\bigr)^{-1}$. Adding the scalar lower bound on $C_\varepsilon$ and applying Courant--Fischer min-max yields~\eqref{eq:zeeman_separator}.
+\end{proof}
+
+Notice that~\eqref{eq:zeeman_separator} is strictly rational for every choice of $p/q \in \QQ\cap(0,1)$: maximizing $\beta_k$ offline over $s \in (0, 1)$ and rounding $s$ to a nearby rational fraction $p/q$ produces the certified anchors $\beta_1$ in Tables~\ref{tab:zeeman_master} and~\ref{tab:zeeman_excited} with zero square roots.
+
+\subsection{Zero-Square-Root Laguerre--Spherical Matrix Representation}
+\label{subsec:zeeman_basis}
+
+To evaluate $(s_0, h_0, w_0)$ in exact rational arithmetic for $H(B)$, we avoid the $\sqrt{(l-|m|)!/(l+|m|)!}$ normalization radicals of standard spherical harmonics by adopting the unnormalized Laguerre--Legendre basis
+\begin{equation}
+  \tilde{\phi}_{l,n}(\mathbf{r}) \;:=\; x^l\, L_n^{(2l+2)}(x)\, e^{-x/2}\, P_l^{|m|}(\cos\theta)\, e^{im\phi}, \qquad x \;:=\; 2\alpha r,
+  \label{eq:zeeman_basis}
+\end{equation}
+with rational scale $\alpha \in \QQ_{>0}$, radial index $n \ge 0$, and angular momentum $l \ge |m|$ matching $\pi_z = (-1)^{l - |m|}$.
+
+\begin{proposition}[Exact Rational Radial and Angular Action for Zeeman Hydrogen]
+\label{prop:zeeman_action}
+Let $\alpha, \gamma \in \QQ_{>0}$ and $m \in \{-1, 0\}$. On the unnormalized basis~\eqref{eq:zeeman_basis}, every trial function belongs to $\cD(H(B)) = H^2(\RR^3)\cap\cD(\rho^2)$, the radial hydrogenic operator $H_{\mathrm{rad},l} := -\tfrac{1}{2}\partial_r^2 - \tfrac{1}{r}\partial_r + \tfrac{l(l+1)}{2r^2} - \tfrac{1}{r}$ cancels the $r^{-2}$ centrifugal singularity identically via
+\begin{align}
+  x\,(H_{\mathrm{rad},l}\tilde{\phi}_{l,n})\,e^{x/2}
+  &\;=\; \Bigl\{x^l\!\left[-4\alpha^2(l+1) L' + \bigl(2\alpha^2(l+1) - 2\alpha\bigr) L\right] \nonumber\\
+  &\qquad\qquad + x^{l+1}\!\left[-2\alpha^2\!\left(L'' - L' + \tfrac{1}{4}L\right)\right]\Bigr\} P_l^{|m|}(\cos\theta)\,e^{im\phi},
+  \label{eq:zeeman_rad_action}
+\end{align}
+where $L = L_n^{(2l+2)}(x)$, and the diamagnetic potential $\gamma\rho^2 = \gamma r^2 (1 - \cos^2\theta)$ couples only $l' \in \{l-2, l, l+2\}$ with rational coefficients. Consequently, for any finite rational linear combination $\psi = \sum_{l,n} c_{l,n}\tilde{\phi}_{l,n}$, the three quadratic forms $(N_\psi, E_\psi, W_\psi) = (\|\psi\|^2, \langle\psi, H(B)\psi\rangle, \|H(B)\psi\|^2)$ evaluate strictly in $\QQ$ (up to the common factor $4\pi/(2\alpha)^3$).
+\end{proposition}
+
+\begin{proof}
+Domain membership $\tilde{\phi}_{l,n} \in H^2(\RR^3)\cap\cD(\rho^2)$ follows from the homogeneous harmonic polynomial $r^l P_l^{|m|}(\cos\theta) e^{im\phi}$ of degree $l$ in $(x,y,z)$ multiplied by a radial polynomial in $r$ times $e^{-\alpha r}$; odd powers of $r$ have second derivatives bounded by $O(r^{-1}) \in L^2_{\mathrm{loc}}(\RR^3)$ and vanish on the boundary by the same codimension-$3$ excision argument as Theorem~\ref{thm:coulomb_domain}.
+
+In $x = 2\alpha r$, the radial operator transforms to
+\[
+  H_{\mathrm{rad},l} \;=\; 2\alpha^2\!\left(-\frac{d^2}{dx^2} - \frac{2}{x}\frac{d}{dx} + \frac{l(l+1)}{x^2}\right) - \frac{2\alpha}{x}.
+\]
+Applying this to $f(x) = x^l e^{-x/2} L(x)$ gives
+\begin{align*}
+  f'(x) &\;=\; e^{-x/2}\!\left[l x^{l-1} L + x^l(L' - \tfrac{1}{2}L)\right], \\
+  f''(x) &\;=\; e^{-x/2}\!\left[l(l-1) x^{l-2} L + 2l x^{l-1}(L' - \tfrac{1}{2}L) + x^l(L'' - L' + \tfrac{1}{4}L)\right],
+\end{align*}
+so in $-f'' - \tfrac{2}{x}f' + \tfrac{l(l+1)}{x^2}f$ the coefficient of $x^{l-2} L$ is $-l(l-1) - 2l + l(l+1) = 0$ identically. Collecting the remaining $x^{l-1}$ and $x^l$ terms and multiplying by $x e^{x/2}$ yields~\eqref{eq:zeeman_rad_action}.
+
+Because $x^k L_n^{(a)}(x)$ is a polynomial in $x$ with rational coefficients, repeated application of the integer upward identity $L_n^{(a)}(x) = \sum_{j=0}^n L_j^{(a-1)}(x)$ expands every radial polynomial multiplying $x^{-1} e^{-x/2}$ with exact rational coefficients in the orthonormal radial basis $g_k(x) := x^{-1} L_k^{(0)}(x) e^{-x/2}$, which satisfies $\int_0^\infty g_j(x) g_k(x)\, x^2\,dx = \int_0^\infty L_j^{(0)}(x) L_k^{(0)}(x) e^{-x}\,dx = \delta_{jk}$.
+
+For the angular part, the associated Legendre polynomials obey the exact rational three-term recurrence
+\[
+  \mu\, P_l^{|m|}(\mu) \;=\; \frac{l - |m| + 1}{2l + 1}\, P_{l+1}^{|m|}(\mu) + \frac{l + |m|}{2l + 1}\, P_{l-1}^{|m|}(\mu) \qquad (\mu = \cos\theta),
+\]
+so $(1 - \mu^2) P_l^{|m|}(\mu)$ is a rational linear combination of $P_{l-2}^{|m|}$, $P_l^{|m|}$, and $P_{l+2}^{|m|}$. Moreover, the spherical-average orthogonality weights
+\[
+  \frac{1}{2}\int_{-1}^1 P_l^{|m|}(\mu) P_{l'}^{|m|}(\mu)\,d\mu \;=\; w_l^{(|m|)}\,\delta_{l l'},
+  \qquad w_l^{(0)} = \frac{1}{2l + 1}, \qquad w_l^{(1)} = \frac{l(l+1)}{2l + 1},
+\]
+are strictly rational. Expanding both $\psi$ and $H(B)\psi$ in $\{g_k(x) P_l^{|m|}(\cos\theta) e^{im\phi}\}$ therefore computes $(N_\psi, E_\psi, W_\psi)$ as exact finite rational sums of squares weighted by $w_l^{(|m|)}$.
+\end{proof}
+
+\subsection{Twenty-Three Spectral Enclosures and Nine Astrophysical Transitions}
+\label{subsec:zeeman_spectra}
+
+Combining the rational separators of Theorem~\ref{thm:zeeman_comparison} with the zero-square-root Laguerre--Legendre basis of Proposition~\ref{prop:zeeman_action} inside Theorem~\ref{thm:temple_kato} encloses $23$ distinct Zeeman hydrogen eigenstates across $B \in [0.5, 20]\,\au$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $6$ ground states $1s_0$ ($m = 0, \pi_z = +$) at $B \in \{0.5, 1.0, 2.0, 5.0, 10.0, 20.0\}\,\au$ (Table~\ref{tab:zeeman_master});
+  \item $5$ tightly bound excited states $2p_{-1}$ ($m = -1, \pi_z = +$) at $B \in \{0.5, 1.0, 2.0, 5.0, 10.0\}\,\au$ (Table~\ref{tab:zeeman_excited});
+  \item $2$ odd-$z$-parity excited states $2p_0$ ($m = 0, \pi_z = -$) at $B \in \{0.5, 1.0\}\,\au$ (Table~\ref{tab:zeeman_excited}); and
+  \item $10$ shifted-coupling ground states $1s_0(\gamma \pm h)$ at $B \in \{0.5, 1.0, 2.0, 5.0, 10.0\}\,\au$ driving the five Secant Hellmann--Feynman brackets of Section~\ref{subsec:zeeman_virial}.
+\end{itemize}
+
+\begin{theorem}[Certified $3$D Quadratic Zeeman Hydrogen Spectra and Transitions]
+\label{thm:zeeman_spectra}
+For the $3$D quadratic Zeeman Hamiltonian~\eqref{eq:zeeman_H}, Theorems~\ref{thm:temple_kato} and~\ref{thm:zeeman_comparison} together with Proposition~\ref{prop:zeeman_action} establish all outward-rounded $1s_0$ energy and binding-energy intervals in Table~\ref{tab:zeeman_master} ($B \in [0.5, 20]\,\au$), all $2p_{-1}$ and $2p_0$ energy intervals, and all nine Lyman-$\alpha$ ($\sigma^-, \pi$) and Zeeman ($\pi - \sigma^-$) transition enclosures in Table~\ref{tab:zeeman_excited}.
+\end{theorem}
+
+Every certified interval agrees with the floating-point benchmarks of Kravchenko, Liberman, and Johansson~\cite{Kravchenko1996} and Ruder et al.~\cite{Ruder1994} (see also the analytic lower bounds of Bhattacharya and Rau~\cite{Bhattacharya1986} and Pollak and Martinazzo~\cite{PollakMartinazzo2021}). Table~\ref{tab:zeeman_master} also contrasts our rigorous enclosures with the divergent third-order perturbation series $E_0^{\mathrm{PT3}}(B)$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Outward-rounded $3$D quadratic Zeeman hydrogen ground states $1s_0$ ($m=0, \pi_z=+$) and binding energies $E_{\mathrm{bind}}(B) = \tfrac{B}{2} - E_0(B)$ across $B \in [0.5, 20]\,\au$, compared with the divergent $3$rd-order perturbation series $E_0^{\mathrm{PT3}}(B) = -\tfrac{1}{2}+\tfrac{1}{4}B^2-\tfrac{53}{192}B^4+\tfrac{5581}{4608}B^6$. Here $M$ denotes the spherical Laguerre--Legendre basis dimension and $\beta_1$ the rational separator from Theorem~\ref{thm:zeeman_comparison}.}
+\label{tab:zeeman_master}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}r c r c r c r@{}}
+\toprule
+$B$ ($\au$) & $M$ & $\beta_1$ & Proved $E_0(1s_0)$ ($\Ha$) & Width & Proved $E_{\mathrm{bind}}$ ($\Ha$) & $E_0^{\mathrm{PT3}}$ \\
+\midrule
+$0.5$ & $126$ & $-0.04131$ & $[-0.44721053845818, -0.44721053845807]$ & $1.12{\times}10^{-13}$ & $[0.697210538458, 0.697210538459]$ & $-0.4358$ \\
+$1.0$ & $155$ & $+0.10858$ & $[-0.33116889674876, -0.33116889673188]$ & $1.69{\times}10^{-11}$ & $[0.831168896731, 0.831168896749]$ & $+0.6851$ \\
+$2.0$ & $187$ & $+0.46431$ & $[-0.02221390879216, -0.02221390759830]$ & $1.20{\times}10^{-9}$ & $[1.022213907598, 1.022213908793]$ & $+73.60$ \\
+$5.0$ & $222$ & $+1.67550$ & $[+1.11960088198033, +1.11960114209761]$ & $2.61{\times}10^{-7}$ & $[1.380398857902, 1.380399118020]$ & $+18758$ \\
+$10.0$ & $260$ & $+3.84887$ & $[+3.25219630401182, +3.25220298555975]$ & $6.69{\times}10^{-6}$ & $[1.747797014440, 1.747803695989]$ & $+1.21{\times}10^6$ \\
+$20.0$ & $260$ & $+8.38633$ & $[+7.78432886925079, +7.78460639006741]$ & $2.78{\times}10^{-4}$ & $[2.215393609932, 2.215671130750]$ & $+7.75{\times}10^7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Outward-rounded excited $2p_{-1}$ ($m=-1, \pi_z=+$) and $2p_0$ ($m=0, \pi_z=-$) states and nine astrophysical Lyman-$\alpha$ ($\sigma^-, \pi$) and Zeeman ($\pi-\sigma^-$) transitions.}
+\label{tab:zeeman_excited}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}L{4.55cm} r r c r@{}}
+\toprule
+State / Transition & $B$ ($\au$) & Anchor $\beta_1$ & Proved Exact-Rational Enclosure ($\Ha$) & Width \\
+\midrule
+$E(2p_{-1})$ ($m{=}-1, \pi_z{=}+$) & $0.5$ & $-0.00144$ & $[-0.09947751280288,\; -0.09947729159974]$ & $2.22{\times}10^{-7}$ \\
+$E(2p_{-1})$ ($m{=}-1, \pi_z{=}+$) & $1.0$ & $+0.15152$ & $[+0.04340192528042,\; +0.04340298059458]$ & $1.06{\times}10^{-6}$ \\
+$E(2p_{-1})$ ($m{=}-1, \pi_z{=}+$) & $2.0$ & $+0.51384$ & $[+0.40037495806243,\; +0.40038753820358]$ & $1.26{\times}10^{-5}$ \\
+$E(2p_{-1})$ ($m{=}-1, \pi_z{=}+$) & $5.0$ & $+1.74022$ & $[+1.63972968136659,\; +1.64017324939905]$ & $4.44{\times}10^{-4}$ \\
+$E(2p_{-1})$ ($m{=}-1, \pi_z{=}+$) & $10.0$ & $+3.93164$ & $[+3.86772147905226,\; +3.87461423458619]$ & $6.90{\times}10^{-3}$ \\
+$E(2p_0)$ ($m{=}0, \pi_z{=}-$) & $0.5$ & $+0.06670$ & $[+0.02523399683625,\; +0.02523982817313]$ & $5.84{\times}10^{-6}$ \\
+$E(2p_0)$ ($m{=}0, \pi_z{=}-$) & $1.0$ & $+0.24856$ & $[+0.23933920450707,\; +0.23999598160010]$ & $6.57{\times}10^{-4}$ \\
+\midrule
+$\Delta E_{\mathrm{Ly}\alpha,\sigma^-} = E(2p_{-1}) - E(1s_0)$ & $0.5$ & --- & $[+0.3477330257,\; +0.3477332469]$ & $2.22{\times}10^{-7}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\sigma^-} = E(2p_{-1}) - E(1s_0)$ & $1.0$ & --- & $[+0.3745708220,\; +0.3745718773]$ & $1.06{\times}10^{-6}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\sigma^-} = E(2p_{-1}) - E(1s_0)$ & $2.0$ & --- & $[+0.4225888657,\; +0.4226014470]$ & $1.26{\times}10^{-5}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\sigma^-} = E(2p_{-1}) - E(1s_0)$ & $5.0$ & --- & $[+0.5201285393,\; +0.5205723674]$ & $4.44{\times}10^{-4}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\sigma^-} = E(2p_{-1}) - E(1s_0)$ & $10.0$ & --- & $[+0.6155184935,\; +0.6224179306]$ & $6.90{\times}10^{-3}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\pi} = E(2p_0) - E(1s_0)$ & $0.5$ & --- & $[+0.4724445353,\; +0.4724503666]$ & $5.84{\times}10^{-6}$ \\
+$\Delta E_{\mathrm{Ly}\alpha,\pi} = E(2p_0) - E(1s_0)$ & $1.0$ & --- & $[+0.5705081012,\; +0.5711648783]$ & $6.57{\times}10^{-4}$ \\
+$\Delta E_{\pi-\sigma^-} = E(2p_0) - E(2p_{-1})$ & $0.5$ & --- & $[+0.1247112884,\; +0.1247173410]$ & $6.06{\times}10^{-6}$ \\
+$\Delta E_{\pi-\sigma^-} = E(2p_0) - E(2p_{-1})$ & $1.0$ & --- & $[+0.1959362239,\; +0.1965940563]$ & $6.58{\times}10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Secant Hellmann--Feynman Brackets and Quantum Virial Decompositions}
+\label{subsec:zeeman_virial}
+
+Beyond eigenvalues, exact two-sided enclosures on $E_0(\gamma)$ yield rigorous two-sided bounds on ground-state expectation values of $\rho^2$, canonical kinetic energy $T_{\mathrm{can}} = -\tfrac{1}{2}\nabla^2$, and Coulomb attraction $-1/r$ without estimating eigenvector overlap errors directly.
+
+\begin{theorem}[Secant Hellmann--Feynman and Quantum Virial Brackets]
+\label{thm:zeeman_virial}
+Let $E_0(\gamma)$ be the $1s_0$ ($m = 0, \pi_z = +$) ground-state energy of $H(\gamma) = \HHyd + \gamma\rho^2$ ($\gamma = B^2/8 > 0$). For every rational step $h \in (0, \gamma)$ and any certified energy enclosures $E_0(\tilde{\gamma}) \in [E_{\mathrm{LB}}(\tilde{\gamma}), E_{\mathrm{UB}}(\tilde{\gamma})]$ at $\tilde{\gamma} \in \{\gamma - h, \gamma, \gamma + h\}$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.0em,itemsep=2pt]
+  \item \emph{Transverse compression $\langle \rho^2\rangle_\gamma$:}
+  \begin{equation}
+    \frac{E_{\mathrm{LB}}(\gamma + h) - E_{\mathrm{UB}}(\gamma)}{h}
+    \;\le\; \langle \rho^2\rangle_\gamma
+    \;\le\; \frac{E_{\mathrm{UB}}(\gamma) - E_{\mathrm{LB}}(\gamma - h)}{h}.
+    \label{eq:secant_hf}
+  \end{equation}
+  \item \emph{Quantum Virial decomposition:} The $1s_0$ canonical kinetic and Coulomb potential expectations satisfy the exact identities
+  \begin{equation}
+    \langle T_{\mathrm{can}}\rangle_B \;=\; 3\gamma\langle\rho^2\rangle_\gamma - E_0(\gamma), \qquad
+    \langle -1/r\rangle_B \;=\; 2 E_0(\gamma) - 4\gamma\langle\rho^2\rangle_\gamma.
+    \label{eq:virial_identities}
+  \end{equation}
+\end{enumerate}
+Applying~\eqref{eq:secant_hf}--\eqref{eq:virial_identities} across $B \in \{0.5, 1.0, 2.0, 5.0, 10.0\}\,\au$ certifies all five Virial decompositions in Table~\ref{tab:zeeman_virial}.
+\end{theorem}
+
+\begin{proof}
+For~(1), because $E_0(\gamma) = \inf_{\|\psi\|=1} \langle \psi, (\HHyd + \gamma\rho^2)\psi\rangle$ is the pointwise infimum of a family of affine functions of $\gamma$, $E_0$ is concave on $(0, \infty)$. Moreover, since $E_0(\gamma)$ is simple and isolated below the essential spectrum, Kato analytic perturbation theory~\cite{AvronHerbstSimon1978} (external analytic bridge) guarantees that $E_0(\gamma)$ is real-analytic on $(0,\infty)$ with derivative $E_0'(\gamma) = \langle\rho^2\rangle_\gamma$. Concavity immediately implies the two-sided secant inequality
+\[
+  \frac{E_0(\gamma + h) - E_0(\gamma)}{h} \;\le\; E_0'(\gamma) \;=\; \langle\rho^2\rangle_\gamma \;\le\; \frac{E_0(\gamma) - E_0(\gamma - h)}{h}
+\]
+for every $h \in (0, \gamma)$. Substituting the outward enclosures $E_{\mathrm{LB}} \le E_0 \le E_{\mathrm{UB}}$ into the numerators yields~\eqref{eq:secant_hf}.
+
+For~(2), let $\psi_0 \in \cD(H(\gamma))$ be the normalized $1s_0$ ground eigenstate ($L_z\psi_0 = 0$) and form the unitary dilation $\psi_\lambda(\mathbf{r}) := \lambda^{3/2}\psi_0(\lambda\mathbf{r})$ ($\lambda > 0$). By direct change of variables,
+\[
+  f(\lambda) \;:=\; \langle \psi_\lambda, H(\gamma)\psi_\lambda\rangle
+  \;=\; \lambda^2 \langle T_{\mathrm{can}}\rangle_B + \lambda \langle -1/r\rangle_B + \lambda^{-2}\gamma\langle\rho^2\rangle_\gamma.
+\]
+Since $f(\lambda)$ achieves its minimum at $\lambda = 1$, stationarity $f'(1) = 0$ gives the Quantum Virial relation $2\langle T_{\mathrm{can}}\rangle_B + \langle -1/r\rangle_B - 2\gamma\langle\rho^2\rangle_\gamma = 0$. Solving this simultaneously with the energy identity $\langle T_{\mathrm{can}}\rangle_B + \langle -1/r\rangle_B + \gamma\langle\rho^2\rangle_\gamma = E_0(\gamma)$ yields both identities in~\eqref{eq:virial_identities}.
+\end{proof}
+
+\begin{remark}[Langevin Expectation Versus Full Differential Susceptibility]
+\label{rem:langevin}
+For the $1s_0$ ground state, the first derivative of $E_0$ with respect to $B$ is $\frac{dE_0}{dB} = \frac{B}{4} E_0'(\gamma) = \frac{B}{4}\langle\rho^2\rangle_\gamma$, while the second derivative is $\frac{d^2 E_0}{dB^2} = \frac{1}{4}\langle\rho^2\rangle_\gamma + \frac{B^2}{16} E_0''(\gamma)$. Consequently, the diamagnetic Langevin expectation $-\tfrac{1}{4}\langle\rho^2\rangle_B$ enclosed in Table~\ref{tab:zeeman_virial} differs from the full differential magnetic susceptibility $-\frac{d^2 E_0}{dB^2}$ by the positive curvature term $-\frac{B^2}{16} E_0''(\gamma) > 0$ (as $E_0''(\gamma) < 0$ by concavity).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Outward-rounded Secant Hellmann--Feynman and Quantum Virial decompositions for $3$D Zeeman hydrogen $1s_0$: transverse size $\langle\rho^2\rangle_B$, Langevin expectation $-\tfrac{1}{4}\langle\rho^2\rangle_B$, canonical kinetic energy $\langle T_{\mathrm{can}}\rangle_B = \langle -\tfrac{1}{2}\nabla^2\rangle_B$, and Coulomb potential $\langle -1/r\rangle_B$.}
+\label{tab:zeeman_virial}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}r c c c c c@{}}
+\toprule
+$B$ ($\au$) & $h$ & $\langle\rho^2\rangle_B$ ($a_0^2$) & Langevin $-\tfrac{1}{4}\langle\rho^2\rangle_B$ & $\langle T_{\mathrm{can}}\rangle_B$ ($\Ha$) & $\langle -1/r\rangle_B$ ($\Ha$) \\
+\midrule
+$0.5$ & $10^{-7}$ & $[1.4911567, 1.4911599]$ & $[-0.3727900, -0.3727891]$ & $[0.5870064, 0.5870068]$ & $[-1.0808161, -1.0808156]$ \\
+$1.0$ & $1/400000$ & $[1.0716568, 1.0716766]$ & $[-0.2679192, -0.2679142]$ & $[0.7330402, 0.7330477]$ & $[-1.1981761, -1.1981662]$ \\
+$2.0$ & $1/25000$ & $[0.6783317, 0.6784113]$ & $[-0.1696029, -0.1695829]$ & $[1.0397114, 1.0398309]$ & $[-1.4012504, -1.4010912]$ \\
+$5.0$ & $1/500$ & $[0.3253321, 0.3256816]$ & $[-0.0814204, -0.0813330]$ & $[1.9303877, 1.9336640]$ & $[-1.8318180, -1.8274495]$ \\
+$10.0$ & $1/32$ & $[0.1757532, 0.1763815]$ & $[-0.0440954, -0.0439383]$ & $[3.3385438, 3.3621083]$ & $[-2.3146802, -2.2832564]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:zeeman_standalone} summarizes the physical compression of the $1s_0$ atom and the scaling of our spherical-basis enclosure widths across $B \in [0.5, 20]\,\au$ Because the field-free hydrogen ground state has $\langle\rho^2\rangle_0 = \tfrac{2}{3}\langle r^2\rangle_0 = 2\,a_0^2$, our proved bracket $\langle\rho^2\rangle_{10} \in [0.17575, 0.17639]\,a_0^2$ certifies an $11.3\times$ transverse magnetic compression by $B = 10\,\au$, accompanied by a $>2.3\times$ deepening of the Coulomb attraction $\langle -1/r\rangle_B$ and a $>3.3\times$ increase in canonical kinetic energy $\langle T_{\mathrm{can}}\rangle_B$. As $B$ grows further, this cylindrical Landau localization slows the convergence of spherical harmonic expansions, explaining the steady width growth in Figure~\ref{fig:zeeman_standalone}(b).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  % Left Panel: 3D Zeeman Hydrogen Binding Energy & Transverse Compression
+  \begin{scope}[xshift=-4.15cm]
+    \begin{axis}[
+      width=7.4cm, height=5.5cm,
+      xmode=log,
+      xmin=0.4, xmax=25, ymin=0.0, ymax=2.45,
+      xlabel={Magnetic Field $B$ ($\au$, log scale)},
+      ylabel={$E_{\mathrm{bind}}$ ($\Ha$) and $\langle\rho^2\rangle_B$ ($a_0^2$)},
+      title={\footnotesize\bfseries (a) Zeeman Observables ($B\in[0.5,20]$)},
+      grid=major, grid style={SlateLight, dashed},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, draw=SlateMid}
+    ]
+      \addplot[thick, color=NavyDark, mark=*, mark size=2.3pt] coordinates {
+        (0.5, 0.697211) (1.0, 0.831169) (2.0, 1.022214) (5.0, 1.380399) (10.0, 1.747800) (20.0, 2.215532)
+      };
+      \addlegendentry{Proved $E_{\mathrm{bind}}(1s_0)$ ($\Ha$)}
+
+      \addplot[thick, color=SlateDark, mark=triangle*, mark size=2.8pt] coordinates {
+        (0.5, 1.491158) (1.0, 1.071667) (2.0, 0.678371) (5.0, 0.325507) (10.0, 0.176067)
+      };
+      \addlegendentry{Proved $\langle\rho^2\rangle_B$ ($a_0^2$)}
+
+      \addplot[thick, dashed, color=NavyMid, mark=square*, mark size=2.0pt] coordinates {
+        (0.5, 0.347733) (1.0, 0.374571) (2.0, 0.422595) (5.0, 0.520350) (10.0, 0.618968)
+      };
+      \addlegendentry{Proved $\Delta E_{\mathrm{Ly}\alpha,\sigma^-}$ ($\Ha$)}
+
+      \node[font=\tiny\bfseries, color=NavyDark, fill=white, inner sep=1.4pt, draw=NavyDark, anchor=east] at (axis cs:18.5, 1.04) {$13.0$ digits at $B{=}0.5$};
+    \end{axis}
+  \end{scope}
+
+  % Right Panel: Spherical-Basis Enclosure Width Scaling vs Magnetic Field B
+  \begin{scope}[xshift=4.15cm]
+    \begin{axis}[
+      width=7.4cm, height=5.5cm,
+      xmode=log, ymode=log,
+      xmin=0.4, xmax=25, ymin=4e-14, ymax=3e-2,
+      xlabel={Magnetic Field $B$ ($\au$, log scale)},
+      ylabel={Enclosure Width $E_{\mathrm{UB}} - E_{\mathrm{LB}}$ ($\Ha$)},
+      title={\footnotesize\bfseries (b) Width Growth Under Landau Localization},
+      grid=major, grid style={SlateLight, dashed},
+      tick label style={font=\scriptsize},
+      label style={font=\scriptsize},
+      legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, fill=white, draw=SlateMid}
+    ]
+      \addplot[thick, color=NavyDark, mark=*, mark size=2.4pt] coordinates {
+        (0.5, 1.12e-13) (1.0, 1.69e-11) (2.0, 1.20e-9) (5.0, 2.61e-7) (10.0, 6.69e-6) (20.0, 2.78e-4)
+      };
+      \addlegendentry{$1s_0$ ($m{=}0, \pi_z{=}+$)}
+
+      \addplot[thick, color=NavyMid, mark=square*, mark size=2.2pt] coordinates {
+        (0.5, 2.22e-7) (1.0, 1.06e-6) (2.0, 1.26e-5) (5.0, 4.44e-4) (10.0, 6.90e-3)
+      };
+      \addlegendentry{$2p_{-1}$ ($m{=}-1, \pi_z{=}+$)}
+
+      \addplot[thick, dashed, color=SlateDark, mark=diamond*, mark size=2.8pt] coordinates {
+        (0.5, 5.84e-6) (1.0, 6.57e-4)
+      };
+      \addlegendentry{$2p_0$ ($m{=}0, \pi_z{=}-$)}
+
+      \node[font=\tiny\itshape, color=SlateMid, fill=white, inner sep=1.2pt, anchor=south east] at (axis cs:22, 1.5e-13) {Spherical Laguerre--Legendre basis};
+    \end{axis}
+  \end{scope}
+\end{tikzpicture}
+\caption{Three-dimensional quadratic Zeeman hydrogen enclosures across $B \in [0.5, 20]\,\au$: (a)~binding energy $E_{\mathrm{bind}}(1s_0)$, Lyman-$\alpha$ $\sigma^-$ transition energy, and Secant Hellmann--Feynman transverse size $\langle\rho^2\rangle_B$, certifying $>11\times$ transverse magnetic compression relative to $B=0$; (b)~logarithmic growth of the certified enclosure width across $1s_0$, $2p_{-1}$, and $2p_0$ as stronger magnetic fields compress the electron into a cylindrical Landau well.}
+\label{fig:zeeman_standalone}
+\end{figure}
+
+% ============================================================================
+\section{Verification Scope, Tamper Audits, and Open Problems}
+\label{sec:scope_open}
+% ============================================================================
+
+\subsection{Exact-Arithmetic Verification Scope and Negative-Test Audits}
+\label{subsec:verification_scope}
+
+Every numerical bound in Tables~\ref{tab:coulomb_single_vs_multi}--\ref{tab:zeeman_virial} is checked by standalone Python~3 scripts using only arbitrary-precision integer and rational arithmetic (\texttt{int} and \texttt{fractions.\allowbreak Fraction} from the standard library), audited statically to contain zero floating-point literals, zero floating-point conversions, and zero third-party numerical packages. To confirm that each verifier enforces genuine mathematical soundness rather than echoing stored certificates, every track is tested against adversarial mutations that perturb a single witness field while leaving all others intact; Table~\ref{tab:tamper_classes} summarizes the tested failure classes and exact rejection triggers.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Adversarial tamper classes verified to trigger immediate rejection across the exact-rational verifier tracks (zero floating-point operations permitted in any path).}
+\label{tab:tamper_classes}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}L{2.95cm} L{5.90cm} L{5.75cm}@{}}
+\toprule
+Operator Track & Adversarial Tamper Classes Tested & Exact Rejection Trigger \\
+\midrule
+Three-body Coulomb ($11$ states) & Inflated hydrogenic $\gamma$; $\gamma > \varepsilon_{\mathrm{cut}}$; non-contiguous shell list; Sylvester inertia shift past $E_1$; collapsed $\ln 2, \pi^2$ brackets; float literal or $u^{-1}$ basis injection & Non-contiguous shell error; Bareiss Sylvester inertia mismatch; float-like string rejected; $H^2(\RR^6)$ domain violation \\
+Cornell \& Yukawa (Airy, $1S/2S/1P$, $\lambda_c$) & Shifted Airy or Cornell endpoints past enclosure; invalidated Taylor remainder majorant; sign-change failure at $\lambda_-$; violated concavity tail bound at $R = 48$ & Interval sign-definiteness failure; Bareiss Lehmann--Temple inertia failure; tail-contraction inequality failure \\
+Zeeman hydrogen ($23$ states) & Inflated $E_{\mathrm{LB}}$ past Temple--Kato; deflated $E_{\mathrm{UB}}$ below Rayleigh; $b_{\mathrm{LB}}^2 > 8\gamma$; $p = q$ splitting degeneracy; odd $l$ injected into $1s_0$; float literal & Cleared-denominator Temple--Kato failure; $b_{\mathrm{LB}}^2 \le 8\gamma$ inequality failure; parity-sector violation; float literal rejected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Formalization and Code Availability.}
+The underlying choice-free ordered-ring algebra---including fraction-free Bareiss $LDL^\top$ positivity (Theorem~\ref{thm:bareiss_inertia}) and the cleared-denominator Temple--Kato inequality (Remark~\ref{rem:algebraic_tk})---is machine-checked in a companion Lean~4 library~\cite{deMouraUllrich2021}, while the Hilbert-space self-adjointness, Sobolev domain, Sturm oscillation, and Kato analytic perturbation steps remain standard external real-analytic proofs. The standalone exact-rational verification scripts and witness archives for the Cornell quarkonium and $3$D Yukawa results are publicly archived in the companion repository \texttt{exact-mathematics-\allowbreak and-physics} under the Apache-2.0 licence; the standalone witness bundles for the eleven three-body Coulomb states and $23$ quadratic Zeeman hydrogen states remain in the author's working archive pending packaging in the next release, with every basis formula, operator identity, and outward-rounded rational bound self-contained in Sections~\ref{sec:coulomb} and~\ref{sec:zeeman}.
+
+\subsection{Open Problems}
+\label{subsec:open_problems}
+
+Three natural problems remain open for exact-rational few-body atomic and magnetic spectroscopy:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item \emph{Split-shell excited $2^1S/2^3S$ and three- or four-electron ($\mathrm{Li}$, $\mathrm{Be}$) Coulomb enclosures.}
+  In Table~\ref{tab:coulomb_11}, the excited-state enclosure widths for $2^3S$ and $2^1S$ ($1.67\times 10^{-6}$ to $1.92\times 10^{-4}\,\Ha$) are limited by the equal-exponent shell structure $e^{-\alpha(r_1 + r_2)}$, which cannot simultaneously match the tightly bound $1s$ core and the diffuse $2s$ outer electron. Replacing equal exponents by split-shell functions $e^{-\alpha r_1 - \beta r_2}$ ($\alpha \neq \beta$) extends the singular integral $K(2b, -1)$ from $\pi^2$ to rational linear combinations of dilogarithms $\mathrm{Li}_2$; enclosing $\mathrm{Li}_2$ at rational arguments by alternating power series should push excited two-electron widths below $10^{-8}\,\Ha$, while lifting exact-rational Temple--Kato bounds to three- and four-electron atoms via explicitly correlated Gaussian integrals remains open.
+
+  \item \emph{Finite-nuclear-mass isotopes and Breit--Pauli corrections in $\QQ + \QQ\ln 2 + \QQ\pi^2$.}
+  Adding the Hughes--Eckart mass-polarization operator $-\frac{1}{M_{\mathrm{nuc}}}\nabla_1\cdot\nabla_2$ to~\eqref{eq:coulomb_H} preserves the exact $H^2(\RR^6)$ domain of Theorem~\ref{thm:coulomb_domain} and closes inside the same three-dimensional coefficient space $\QQ + \QQ\ln 2 + \QQ\pi^2$ of Proposition~\ref{prop:hyl_integrals}. Extending the multi-scale Hylleraas enclosures to finite-nuclear-mass ${}^4\mathrm{He}$, ${}^3\mathrm{He}$, ${}^7\mathrm{Li}^+$, and the positronium negative ion $\mathrm{Ps}^-$ ($M_{\mathrm{nuc}} = 1$)---and subsequently to leading relativistic Breit--Pauli expectation values---would connect exact-rational few-body bounds directly to precision atomic spectroscopy.
+
+  \item \emph{Cylindrical Landau--Laguerre enclosures for ultra-strong-field Zeeman hydrogen ($B \ge 50\,\au$) and differential susceptibility bounds.}
+  Above $B = 20\,\au$, the spherical Laguerre--Legendre basis of Proposition~\ref{prop:zeeman_action} loses efficiency as the wavefunction localizes into a narrow Landau cylinder of radius $\sim B^{-1/2}$ (Figure~\ref{fig:zeeman_standalone}(b)). Passing to an exact-rational cylindrical basis $e^{-\alpha\rho^2/2} L_n^{(|m|)}(\alpha\rho^2)\allowbreak H_k(\beta z) e^{-\beta^2 z^2/2}$ with rational scales $\alpha, \beta > 0$ offers a direct path to multi-digit enclosures across the neutron-star regime $B \in [50, 10^3]\,\au$, while a second-order resolvent Temple bound on $E_0''(\gamma)$ would complement Table~\ref{tab:zeeman_virial} with rigorous two-sided brackets on the full differential magnetic susceptibility $-\frac{d^2 E_0}{dB^2}$.
+\end{enumerate}
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1.2pt}
+
+\bibitem{Aronszajn1951}
+N.~Aronszajn,
+\emph{Approximation methods for eigenvalues of completely continuous symmetric operators},
+in \emph{Proceedings of the Symposium on Spectral Theory and Differential Problems},
+Oklahoma A\&M College, Stillwater, OK, 1951, pp.~179--202.
+
+\bibitem{AvronHerbstSimon1978}
+J.~Avron, I.~Herbst, and B.~Simon,
+\emph{Schr\"odinger operators with magnetic fields. I.~General interactions},
+Duke Math.\ J.\ \textbf{45} (1978), 847--883.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\emph{Sylvester's identity and multistep integer-preserving Gaussian elimination},
+Math.\ Comp.\ \textbf{22} (1968), 565--578.
+
+\bibitem{Bazley1959}
+N.~W.~Bazley,
+\emph{Lower bounds for eigenvalues with application to the helium atom},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{45} (1959), 850--853.
+
+\bibitem{BazleyFox1961}
+N.~W.~Bazley and D.~W.~Fox,
+\emph{Truncations in the method of intermediate problems for lower bounds to eigenvalues},
+J.\ Res.\ Natl.\ Bur.\ Stand.\ B \textbf{65} (1961), 105--111; and Phys.\ Rev.\ \textbf{124} (1961), 483--492.
+
+\bibitem{Bhattacharya1986}
+S.~K.~Bhattacharya and A.~R.~P.~Rau,
+\emph{Rigorous lower bounds to energies of hydrogen in a magnetic field},
+Phys.\ Rev.\ A \textbf{34} (1986), 1556--1559.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, LNCS Vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Drake2006}
+G.~W.~F.~Drake,
+\emph{High precision calculations for helium},
+in \emph{Springer Handbook of Atomic, Molecular, and Optical Physics}, Springer, 2006, pp.~199--219.
+
+\bibitem{Eichten1978}
+E.~Eichten, K.~Gottfried, T.~Kinoshita, K.~D.~Lane, and T.-M.~Yan,
+\emph{Charmonium: the model},
+Phys.\ Rev.\ D \textbf{17} (1978), 3090--3117.
+
+\bibitem{Frolov2015}
+A.~M.~Frolov,
+\emph{Bound state properties of the negatively charged hydrogen ion $\mathrm{H}^-$ and helium-like ions},
+Chem.\ Phys.\ Lett.\ \textbf{638} (2015), 108--115.
+
+\bibitem{Goerisch1983}
+F.~Goerisch and J.~Albrecht,
+\emph{Eine einheitliche Herleitung von Einschlie\ss ungss\"atzen f\"ur Eigenwerte},
+in \emph{Numerische Behandlung von Eigenwertaufgaben}, Vol.~3, Birkh\"auser, 1983, pp.~58--88.
+
+\bibitem{Hill1977}
+R.~N.~Hill,
+\emph{Proof that the $\mathrm{H}^-$ ion has only one bound state},
+Phys.\ Rev.\ Lett.\ \textbf{38} (1977), 643--646.
+
+\bibitem{Kato1949}
+T.~Kato,
+\emph{On the upper and lower bounds of eigenvalues},
+J.\ Phys.\ Soc.\ Jpn.\ \textbf{4} (1949), 334--339.
+
+\bibitem{Kato1951}
+T.~Kato,
+\emph{Fundamental properties of Hamiltonian operators of Schr\"odinger type},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{70} (1951), 195--211.
+
+\bibitem{Kravchenko1996}
+Yu.~P.~Kravchenko, M.~A.~Liberman, and B.~Johansson,
+\emph{Exact solution for a hydrogen atom in a magnetic field of arbitrary strength},
+Phys.\ Rev.\ A \textbf{54} (1996), 287--305.
+
+\bibitem{Lehmann1949}
+N.~J.~Lehmann,
+\emph{Beitr\"age zur numerischen L\"osung linearer Eigenwertprobleme. I, II},
+Z.\ Angew.\ Math.\ Mech.\ \textbf{29} (1949), 341--356; and \textbf{30} (1950), 1--16.
+
+\bibitem{Lehmann1966}
+N.~J.~Lehmann,
+\emph{Optimale Eigenwerteinschlie\ss ungen},
+Numer.\ Math.\ \textbf{5} (1963), 246--272; and Z.\ Angew.\ Math.\ Mech.\ \textbf{46} (1966), 319--322.
+
+\bibitem{NakashimaNakatsuji2007}
+H.~Nakashima and H.~Nakatsuji,
+\emph{Solving the Schr\"odinger equation for helium atom and its isoelectronic ions with the free iterative complement interaction method},
+J.\ Chem.\ Phys.\ \textbf{127} (2007), 224104.
+
+\bibitem{LagrangeMesh2026}
+H.~Olivares-Pil\'on, J.~C.~L\'opez-Vieyra, and A.~V.~Turbiner,
+\emph{Helium-like ions $(Z,e,e)$ in Lagrange Mesh method, interpolating the highly-accurate energy spectra vs.~$Z$},
+arXiv:2608.10695 (2026).
+
+\bibitem{PDG2024}
+S.~Navas et~al.\ (Particle Data Group),
+\emph{Review of Particle Physics},
+Phys.\ Rev.\ D \textbf{110} (2024), 030001.
+
+\bibitem{PollakMartinazzo2021}
+E.~Pollak and R.~Martinazzo,
+\emph{Lower bounds for Coulombic systems},
+J.\ Chem.\ Theory Comput.\ \textbf{17} (2021), 1535--1547; and J.\ Chem.\ Theory Comput.\ \textbf{18} (2022), 2059--2072.
+
+\bibitem{QuiggRosner1979}
+C.~Quigg and J.~L.~Rosner,
+\emph{Quantum mechanics with applications to quarkonium},
+Phys.\ Rep.\ \textbf{56} (1979), 167--235.
+
+\bibitem{RogersGraboskeHarwood1970}
+F.~J.~Rogers, H.~C.~Graboske~Jr., and D.~J.~Harwood,
+\emph{Bound eigenstates of the static screened Coulomb potential},
+Phys.\ Rev.\ A \textbf{1} (1970), 1577--1586.
+
+\bibitem{Ruder1994}
+H.~Ruder, G.~Wunner, H.~Herold, and F.~Geyer,
+\emph{Atoms in Strong Magnetic Fields},
+Springer, Berlin, 1994.
+
+\bibitem{Sturm1836}
+J.~C.~F.~Sturm,
+\emph{M\'emoire sur les \'equations diff\'erentielles lin\'eaires du second ordre},
+J.\ Math.\ Pures Appl.\ \textbf{1} (1836), 106--186.
+
+\bibitem{Temple1928}
+G.~Temple,
+\emph{The theory of Rayleigh's principle as applied to continuous systems},
+Proc.\ R.\ Soc.\ Lond.\ A \textbf{119} (1928), 276--293.
+
+\bibitem{Teschl2014}
+G.~Teschl,
+\emph{Mathematical Methods in Quantum Mechanics}, 2nd ed.,
+Graduate Studies in Mathematics, Vol.~157, AMS, 2014.
+
+\bibitem{Weidmann1987}
+J.~Weidmann,
+\emph{Spectral Theory of Ordinary Differential Operators},
+Lecture Notes in Mathematics, Vol.~1258, Springer, 1987.
+
+\bibitem{Yukawa1935}
+H.~Yukawa,
+\emph{On the interaction of elementary particles. I},
+Proc.\ Phys.-Math.\ Soc.\ Jpn.\ \textbf{17} (1935), 48--57.
+
+\end{thebibliography}
+
+\end{document}
