@@ -33,9 +33,9 @@ ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots
 
 ---
 
-## Flagship Suite (`00-pfr-integers-and-discrete-convex-geometry/`, `11` PDFs, `298 pp.`)
+## Flagship Suite (`00-pfr-integers-and-discrete-convex-geometry/`, `11` PDFs, `307 pp.`)
 
-**Reading Guide:** [`00-pfr-integers-and-discrete-convex-geometry/README.md`](00-pfr-integers-and-discrete-convex-geometry/README.md) · **Complete Monograph (`92 pp.`):** [`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) · **Visual Storybook:** [`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) (`60 pp.`, `20` miniatures, `31` diagrams) · **Technical Survey:** [`Guide_Field_Guide_Price_of_Discretization_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_Field_Guide_Price_of_Discretization_2026.pdf) (`29 pp.`) · **Lean 4:** `10` modules + index (`666` theorems, `0` `Classical.choice`/`sorryAx`) · **Verifiers:** `8/8` exact Python scripts
+**Reading Guide:** [`00-pfr-integers-and-discrete-convex-geometry/README.md`](00-pfr-integers-and-discrete-convex-geometry/README.md) · **Complete Monograph (`92 pp.`):** [`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) · **Visual Storybook (*The Cost of Entropy*):** [`Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf) (`69 pp.`, `22` miniatures, `33` diagrams) · **Technical Survey:** [`Guide_Field_Guide_Price_of_Discretization_2026.pdf`](00-pfr-integers-and-discrete-convex-geometry/Guide_Field_Guide_Price_of_Discretization_2026.pdf) (`29 pp.`) · **Lean 4:** `10` modules + index (`666` theorems, `0` `Classical.choice`/`sorryAx`) · **Verifiers:** `8/8` exact Python scripts
 
 For fast reading, all results of the complete unified monograph are also available side by side inside [`00-pfr-integers-and-discrete-convex-geometry/`](00-pfr-integers-and-discrete-convex-geometry/) as **eight self-contained single-problem papers (`11–17 pp.` each)**:
 
@@ -140,7 +140,7 @@ Every volume ships with a reviewer service card in [`01-monographs/COMPANION_SER
 
 ```text
 exact-mathematics-and-physics/
-├── 00-pfr-integers-and-discrete-convex-geometry/  Flagship PFR(Z) & Discrete Convex Geometry suite (11 PDFs / 298 pp., unified tex/, 11 .lean / 666 thms, 8 .py)
+├── 00-pfr-integers-and-discrete-convex-geometry/  Flagship PFR(Z) & Discrete Convex Geometry suite (11 PDFs / 307 pp., unified tex/, 11 .lean / 666 thms, 8 .py)
 ├── 01-monographs/                             18 research monographs (1,120 pp.) + service index + PDF checksums
 ├── 02-atomic-lean4/                           6 standalone Lean 4.34.1 libraries (406/406 axiom-free theorems)
 ├── 03-quantum-physics-certifiers/             10 exact-rational physics & chemistry certifiers (verify_all_physics.py)

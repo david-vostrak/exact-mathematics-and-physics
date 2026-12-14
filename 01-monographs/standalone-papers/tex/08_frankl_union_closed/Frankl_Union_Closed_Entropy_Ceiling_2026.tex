@@ -1,0 +1,1335 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[10pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\usepackage[margin=0.95in]{geometry}
+
+\allowdisplaybreaks[2]
+\raggedbottom
+\emergencystretch=2em
+
+% Restrained academic palette
+\definecolor{NavyDark}{RGB}{20,42,76}
+\definecolor{NavyMid}{RGB}{44,76,120}
+\definecolor{NavyBorder}{RGB}{120,140,168}
+\definecolor{NavyTint}{RGB}{236,242,250}
+\definecolor{SlateText}{RGB}{72,82,96}
+\definecolor{CrimsonDark}{RGB}{148,32,42}
+\definecolor{TealDark}{RGB}{20,98,90}
+\definecolor{TealTint}{RGB}{234,246,244}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyDark,
+  citecolor=TealDark,
+  urlcolor=NavyDark,
+  pdftitle={Exact Rational Entropy Ceiling and k-Sample Barriers for Frankl's Union-Closed Sets Conjecture},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+% Standard AMS theorem environments
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% Notation macros
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\newcommand{\cUC}{c_{\mathrm{UC}}}
+\newcommand{\chat}{\hat{c}}
+\newcommand{\crat}{c_{\mathrm{rat}}}
+\newcommand{\cuniv}{c_{\mathrm{univ}}}
+\newcommand{\xstar}{x_*}
+\newcommand{\sstar}{s_*}
+\newcommand{\sinf}{s_{\mathrm{inf}}}
+\newcommand{\suniv}{s_{\mathrm{univ}}}
+\newcommand{\fstar}{f_*}
+\newcommand{\Pistar}{\Pi_*}
+\newcommand{\lamhat}{\hat{\lambda}}
+\newcommand{\Vind}{V_{\mathrm{ind}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\dKL}{d_{\mathrm{KL}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\Law}{\operatorname{Law}}
+
+\title[Exact Entropy Ceiling and $k$-Sample Barriers for Frankl's Conjecture]{%
+  Exact Rational Entropy Ceiling and $k$-Sample Barriers\\
+  for Frankl's Union-Closed Sets Conjecture}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 05D05; Secondary 94A17, 26D15, 65G40}
+\keywords{Frankl's union-closed sets conjecture, binary entropy, conditionally i.i.d.\ coupling, rational interval arithmetic, convex decoupling barrier}
+
+\begin{document}
+
+\begin{abstract}
+In 2022, Gilmer introduced an entropic coupling method that gave the first constant lower bound for Frankl's union-closed sets conjecture (1979), triggering rapid refinements from the sharp independent threshold $(3-\sqrt{5})/2 \approx 0.381966$ (Alweiss--Huang--Sellke, Chase--Lovett, Pebody, Sawin) through dependent and conditionally i.i.d.\ couplings (Yu, Cambie, Liu, Jiang, Costa--Sadhu). Let $\xstar \in (0, 1)$ denote the unique solution of $x^x(2-x)^{1-x} = 1$, and set $\chat := \frac{1}{2}(1 - \xstar\log_2(2-\xstar)) = 0.38288525996679\ldots$. We prove that every finite union-closed family $\cF \neq \{\emptyset\}$ contains an element appearing in at least $\chat |\cF|$ sets, attaining the exact ceiling of the independent-plus-conditionally-i.i.d.\ coupling framework and establishing the certified rational bound
+\[
+  \cUC \;\ge\; \chat \;>\; \frac{3{,}828{,}852{,}599{,}667{,}977}{10^{16}} \;=\; 0.3828852599667977.
+\]
+Our proof introduces finite rational truncations of the binary entropy defect kernel $K(u, v) = v h(u) + u h(v) - h(uv)$ with explicit telescoping remainders and finite algebraic Lagrange identities, yielding a three-line reduction of the golden-ratio inequality and a rank-one convex decoupling inequality driven by a closed-form Rademacher perturbation $\fstar$. The resulting bivariate inequality is proved analytically on the critical neighborhood of $(\xstar, \xstar)$ (via quadratic versus quartic Taylor comparison) and on both boundary strips, and verified on the compact interior in arbitrary-precision rational interval arithmetic without floating-point operations.
+
+Complementing this attainment result, we analyze the external continuous coupling-measure model on $\cP([0, 1])$ underlying the entropic union-closed literature. Within coordinate-wise lower-convex-envelope decoupling, an explicit two-measure obstruction shows that no mixture of $k$-sample ($k \ge 2$) independent couplings and conditionally i.i.d.\ protocols with sublinear near-$1$ diagonal decay can surpass $\chat$. Relaxing near-$1$ sublinearity by a parameter $\theta \in [0, 1]$ yields a continuous barrier $c(\theta)$ rising to $\cuniv := 1 - \max_{s\in[0,1]}(1-s)h(s) = 0.38305135658682\ldots$ at $\theta = 1$, isolating the precise mechanisms---adaptive multi-coordinate couplings or non-uniform base distributions---needed to move beyond $0.383052$.
+\end{abstract}
+
+\maketitle
+
+%==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%==============================================================================
+
+A finite family $\cF$ of subsets of a finite ground set $[n] := \{1, \dots, n\}$ is \emph{union-closed} if $A \cup B \in \cF$ whenever $A, B \in \cF$. Frankl's union-closed sets conjecture (1979) asserts that every finite union-closed family $\cF \neq \{\emptyset\}$ contains an element of $[n]$ belonging to at least half of the sets in $\cF$; see the survey of Bruhn and Schaudt~\cite{BruhnSchaudt2015} for classical partial results and equivalent lattice formulations. Let $\cUC$ denote the largest constant $c \in [0, \frac{1}{2}]$ such that every finite union-closed family $\cF \neq \{\emptyset\}$ has an element of frequency at least $c$.
+
+For over four decades, only sub-constant lower bounds of order $\Omega(1/\log|\cF|)$ were known for $\cUC$. In November 2022, Gilmer~\cite{Gilmer2022} achieved a breakthrough by introducing an entropic coupling argument on $X, Y \sim \Unif(\cF)$: because $X \cup Y$ remains supported in $\cF$, its Shannon entropy satisfies $H(X \cup Y) \le \log_2|\cF| = H(X)$, which Gilmer leveraged via the chain rule to prove $\cUC \ge 0.01$. Within days, Alweiss, Huang, and Sellke~\cite{AlweissHuangSellke2022}, Chase and Lovett~\cite{ChaseLovett2022}, Pebody~\cite{Pebody2022}, and Sawin~\cite{Sawin2022} sharpened the independent-coupling inequality to its exact threshold $\cUC \ge \frac{3 - \sqrt{5}}{2} \approx 0.38196601125$.
+
+Subsequent work pushed beyond the golden-ratio threshold by coupling $X$ and $Y$ non-independently. Yu~\cite{Yu2023} and Cambie~\cite{Cambie2022} combined dependent coordinate couplings with Knill--M\"uller-type arguments to reach $\cUC \ge 0.3823455$. Liu~\cite{Liu2023} introduced sequential conditionally i.i.d.\ couplings driven by a shared auxiliary randomization, establishing $\cUC \ge 0.382709087918735$ (subject to numerical verification of a bivariate inequality) and raising the question of what constant is optimal within such mixtures. More recently, Jiang~\cite{Jiang2026} (reaching $0.38288525$) and Costa and Sadhu~\cite{CostaSadhu2026} (reaching $0.3828852549667978$ via a mixture of the independent coupling and Liu's Example~5 protocol) approached a sharp barrier near $0.38288526$, leaving an explicit numerical gap of $5.0 \times 10^{-9}$ below the exact value of the mean-weighted coupling ceiling.
+
+In this paper we completely resolve the exact constant attainable by the independent-plus-conditionally-i.i.d.\ coupling framework, give a self-contained proof combining finite rational kernel truncations, analytic boundary/neighborhood arguments, and floating-point-free rational interval verification, and prove a matching multi-sample barrier showing why the framework terminates precisely at this constant.
+
+\subsection{Statement of Main Results}
+\label{subsec:main-results}
+
+Working within the Shannon binary-entropy coupling framework of the literature~\cite{Gilmer2022,AlweissHuangSellke2022,Liu2023,Jiang2026,CostaSadhu2026}, let $h(x) := -x\log_2 x - (1 - x)\log_2(1 - x)$ for $x \in (0, 1)$, with $h(0) = h(1) = 0$. Define the symmetric \emph{binary entropy defect kernel} $K\colon [0, 1]^2 \to \RR$ and its diagonal potentials $B, A\colon [0, 1] \to \RR$ by
+\begin{equation}
+\label{eq:KBA-def}
+  K(u, v) := v h(u) + u h(v) - h(u v), \qquad
+  B(u) := K(u, u) = 2 u h(u) - h(u^2), \qquad
+  A(s) := B(1 - s).
+\end{equation}
+As proved in Lemma~\ref{lem:A-algebra}, $A(s) = s^2 \log_2 s + (2s - s^2)\log_2(2 - s)$ is strictly positive on $(0, 1)$ and attains its unique global maximum at the unique solution $\xstar \in (0, 1)$ of the transcendental equation
+\begin{equation}
+\label{eq:xstar-eq}
+  x^x (2 - x)^{1 - x} \;=\; 1, \qquad \xstar = 0.309092261274592\ldots,
+\end{equation}
+where $A(\xstar) = \xstar \log_2(2 - \xstar) = 0.2342294800664044\ldots$. Define the \emph{mean-weighted entropy ceiling}
+\begin{equation}
+\label{eq:chat-def}
+  \chat \;:=\; \frac{1 - A(\xstar)}{2} \;=\; \frac{1 - \xstar\log_2(2 - \xstar)}{2} \;=\; 0.382885259966797796\ldots
+\end{equation}
+and the certified rational benchmark
+\begin{equation}
+\label{eq:crat-def}
+  \crat \;:=\; \frac{3{,}828{,}852{,}599{,}667{,}977}{10^{16}} \;=\; 0.3828852599667977.
+\end{equation}
+
+Our first main theorem attains the exact ceiling $\chat$ unconditionally for all finite union-closed families, closing the remaining $5.0 \times 10^{-9}$ gap below $\chat$ in~\cite{CostaSadhu2026}.
+
+\begin{maintheorem}[Exact Attainment of the Mean-Weighted Entropy Ceiling]
+\label{thm:A}
+Every finite union-closed family $\cF \neq \{\emptyset\}$ contains an element appearing in at least $\chat |\cF|$ sets, so
+\begin{equation}
+\label{eq:thmA-bound}
+  \cUC \;\ge\; \chat \;>\; \crat \;=\; \frac{3{,}828{,}852{,}599{,}667{,}977}{10^{16}}.
+\end{equation}
+Specifically, $\xstar \in \bigl[\frac{309{,}092{,}261{,}274{,}592}{10^{15}},\, \frac{309{,}092{,}261{,}274{,}593}{10^{15}}\bigr]$ and
+\[
+  \chat \;\in\; \left[\frac{382{,}885{,}259{,}966{,}797{,}796}{10^{18}}, \; \frac{382{,}885{,}259{,}966{,}797{,}797}{10^{18}}\right].
+\]
+Moreover, for any fixed finite union-closed family $\cF \subseteq 2^{[n]}$ and any rational threshold $p < \chat$ (in particular $p = \crat$), the proof requires only an explicit finite truncation order $M$ of the rational kernel polynomial $\widetilde{K}_M$ of Theorem~\ref{thm:B}, together with exact rational interval brackets over $\QQ$ and elementary analytic estimates on the critical box and boundary strips.
+\end{maintheorem}
+
+The structural backbone of Theorem~\ref{thm:A} is an elementary finite-order expansion of the defect kernel $K(u, v)$, which avoids infinite-dimensional Hilbert-space completion and immediately yields a three-line reduction of the bivariate golden-ratio inequality of~\cite{AlweissHuangSellke2022,ChaseLovett2022,Pebody2022,Sawin2022} to its diagonal.
+
+\begin{maintheorem}[Finite Rational Kernel Truncations and Golden-Ratio Reduction]
+\label{thm:B}
+For every integer $M \ge 2$ and all $(u, v) \in [0, 1]^2$, define the rational polynomials
+\begin{equation}
+\label{eq:KM-def}
+  \widetilde{K}_M(u, v) \;:=\; \sum_{m = 2}^{M} \frac{u(1 - u^{m - 1})\,v(1 - v^{m - 1})}{m(m - 1)}, \qquad
+  \widetilde{B}_M(u) \;:=\; \widetilde{K}_M(u, u).
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $M \ge 2$ and all $(u, v) \in [0, 1]^2$, the finite algebraic Lagrange identity gives $\widetilde{K}_M(u, v)^2 \le \widetilde{B}_M(u)\,\widetilde{B}_M(v)$, and the binary entropy defect kernel satisfies the exact rational bracket
+  \begin{equation}
+  \label{eq:thmB-bracket}
+    \widetilde{K}_M(u, v) \;\le\; (\ln 2)\,K(u, v) \;\le\; \widetilde{K}_M(u, v) + \frac{uv}{M}.
+  \end{equation}
+  In particular, for every $M \ge 2$, $(\ln 2)\,K(u, v) \le (\ln 2)\sqrt{B(u) B(v)} + \frac{uv}{M}$, and passing to $M \to \infty$ gives the universal Cauchy--Schwarz inequality $K(u, v) \le \sqrt{B(u) B(v)}$, with equality if and only if $u = v$ or $\{u, v\} \cap \{0, 1\} \neq \emptyset$.
+  \item For any constant $C \in (0, 1)$, the bivariate inequality $h(u v) \ge C(v h(u) + u h(v))$ holds on $[0, 1]^2$ if and only if its diagonal slice $h(u^2) \ge 2 C u h(u)$ holds on $[0, 1]$. At $C = (1 + \sqrt{5})/4$, this yields $\cUC \ge (3 - \sqrt{5})/2 > 0.38196601$.
+\end{enumerate}
+\end{maintheorem}
+
+Our third main result diagnoses the exact scope of the entropic coupling framework in the external continuous coupling-measure model on $\cP([0, 1])$ introduced by Sawin~\cite{Sawin2022} and Liu~\cite{Liu2023} and used in~\cite{Jiang2026,CostaSadhu2026}. To state it cleanly, let $\cP(p) := \{\mu \in \cP([0, 1]) : \int_0^1 s \dd\mu(s) \le p\}$ and $H(\mu) := \int_0^1 h(s)\dd\mu(s)$. For any integer $k \ge 2$, an admissible $k$-sample conditionally i.i.d.\ coupling protocol is represented by a measurable kernel $Z(s, W) \in [0, 1]$ with $\E_W[Z(s, W)] = 1 - s$, inducing the symmetric all-zero probability
+\[
+  \Pi^{(k)}(s_1, \dots, s_k) \;:=\; \E_W\!\left[\prod_{r=1}^{k} Z(s_r, W)\right]
+\]
+and the functional $V_{\Pi^{(k)}}(\mu) := \int_{[0, 1]^k} h(\Pi^{(k)}(s_1, \dots, s_k))\dd\mu^{\otimes k}$ with lower convex envelope $\underline{V}_{\Pi^{(k)}}$ on $\cP([0, 1])$. Let $\Vind^{(k)}$ correspond to the independent $k$-sample protocol ($Z(s, W) \equiv 1 - s$). A protocol $\Pi^{(k)}$ has \emph{sublinear near-$1$ diagonal decay} if
+\begin{equation}
+\label{eq:sublinear-intro}
+  \lim_{\varepsilon \to 0^+} \frac{\Pi^{(k)}(1 - \varepsilon, \dots, 1 - \varepsilon)}{\varepsilon} \;=\; 0.
+\end{equation}
+As proved in Lemma~\ref{lem:sublinear-suff}, condition~\eqref{eq:sublinear-intro} holds automatically for every finite-alphabet auxiliary randomization $W$ (including all Rademacher perturbations) and whenever $Z(s, W) \le M(1 - s)$ a.s.\ near $s = 1$.
+
+\begin{maintheorem}[External Continuous-Model $k$-Sample Decoupling Barrier at $\chat$]
+\label{thm:C}
+Work within the external continuous coupling-measure model on $\cP([0, 1])$. Let $p \in (\chat, \frac{1}{2})$, and let
+\[
+  \Phi(\bar\mu) \;=\; \sum_{k = 2}^{\infty} \theta_k \Vind^{(k)}(\bar\mu) \;+\; \sum_{j \in J} \lambda_j \underline{V}_{\Pi_j}(\bar\mu)
+\]
+be any finite convex combination (or countable convex combination with finite expected sample size $\sum_{k=2}^\infty k\theta_k < \infty$) of $k$-sample independent couplings and lower-convex-envelope decoupled $k_j$-sample ($k_j \ge 2$) conditionally i.i.d.\ protocols $\Pi_j$ satisfying~\eqref{eq:sublinear-intro}. Then $\Phi$ cannot satisfy $\Phi(\bar\mu) \ge H(\bar\mu)$ for all $\bar\mu \in \cP(p)$. Specifically, the explicit two-measure pair
+\[
+  \mu_{1, \varepsilon} := (1 - q_\varepsilon)\delta_0 + q_\varepsilon\delta_{1 - \varepsilon}
+  \quad \left(q_\varepsilon := \frac{p}{1 - \varepsilon}\right), \qquad
+  \mu_2 := (1 - w)\delta_{\xstar} + w\delta_1
+  \quad \left(1 - w := \frac{1 - p}{1 - \xstar}\right)
+\]
+forces either $\liminf_{\varepsilon\to 0^+} \Phi(\mu_{1,\varepsilon})/H(\mu_{1,\varepsilon}) < 1$ or $\Phi(\mu_2)/H(\mu_2) \le 1 - \frac{p - \chat}{(1 - \xstar)h(\xstar)} < 1$.
+\end{maintheorem}
+
+Theorem~\ref{thm:C} proves that $\chat$ is not merely a numerical artifact of a particular perturbation, nor can it be surpassed by combining $3$-sample or higher-order unions within coordinate-wise lower-convex-envelope decoupling. Even when the near-$1$ sublinearity hypothesis~\eqref{eq:sublinear-intro} is relaxed via unbounded-ratio continuous auxiliary variables, the same model remains tightly capped.
+
+\begin{proposition}[External Continuous-Model $\theta$-Interpolated Barrier and Decoupling Ceiling]
+\label{prop:continuous-W}
+In the setting of Theorem~\ref{thm:C}, drop~\eqref{eq:sublinear-intro} and assume only that each dependent protocol $\Pi_j$ satisfies
+\[
+  \limsup_{\varepsilon \to 0^+} \frac{h\bigl(\Pi_j(1 - \varepsilon, \dots, 1 - \varepsilon)\bigr)}{h(\varepsilon)} \;\le\; \theta
+\]
+for some $\theta \in [0, 1]$ and all $j \in J$. Then any valid mixture $\Phi(\bar\mu) \ge H(\bar\mu)$ on $\cP(p)$ obeys $\Lambda := \sum_{j \in J}\lambda_j \le \Lambda_{\max}(p; \theta) := \frac{1 - 2p}{2(1 - p) - \theta}$ and $p \le c(\theta)$, where $c(0) = \chat$ and, at $\theta = 1$,
+\begin{equation}
+\label{eq:cuniv-intro}
+  p \;\le\; \cuniv \;:=\; 1 - \max_{s \in [0, 1]} (1 - s) h(s) \;=\; 0.3830513565868255\ldots,
+\end{equation}
+attained by testing $\Phi$ on the single measure $\mu_2(s) := \frac{1 - p}{1 - s}\delta_s + (1 - \frac{1 - p}{1 - s})\delta_1$ at the unique maximizer $\suniv = 0.2964939235693375\ldots$ of $(1 - s)h(s)$.
+\end{proposition}
+
+\begin{remark}[Scope of the Continuous-Model Barrier]
+\label{rem:barrier-scope}
+Theorem~\ref{thm:C} and Proposition~\ref{prop:continuous-W} diagnose structural obstructions of the external continuous lower-convex-envelope coupling model on $\cP([0, 1])$; they are not invoked in the proof of Theorem~\ref{thm:A}, and they are not upper bounds on $\cUC$. In particular, adaptive causal couplings that preserve cross-coordinate correlations of the auxiliary variables $W^{i-1}$ rather than passing to the coordinate-wise lower convex envelope $\underline{V}_{\Pi}$ escape the $\cuniv$ ceiling (Section~\ref{sec:conclusion}).
+\end{remark}
+
+Table~\ref{tab:frankl-history} and Figure~\ref{fig:frankl-history} place Theorem~\ref{thm:A} and Proposition~\ref{prop:continuous-W} in the progression of entropic lower bounds from Gilmer~\cite{Gilmer2022} to the exact attainment of $\chat$.
+
+\begin{table}[!ht]
+\centering
+\caption{Progression of lower bounds on $\cUC$ via the entropic coupling method (2022--2026), residual margins below $\chat = 0.382885259966797796\ldots$, and verification status.}
+\label{tab:frankl-history}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\textbf{Reference} & \textbf{Coupling method} & \textbf{Lower bound on $\cUC$} & \textbf{Gap $\chat - c$} & \textbf{Verification} \\
+\midrule
+Gilmer~\cite{Gilmer2022} & Independent & $0.01$ & $3.729 \times 10^{-1}$ & Analytic \\
+AHS/CL/P/S~\cite{AlweissHuangSellke2022,ChaseLovett2022,Pebody2022,Sawin2022} & Sharp independent & $\frac{3-\sqrt{5}}{2} > 0.38196601$ & $9.192 \times 10^{-4}$ & Exact rational \\
+Yu~\cite{Yu2023}, Cambie~\cite{Cambie2022} & Dependent $+$ KM & $\approx 0.3823455$ & $5.398 \times 10^{-4}$ & Numerical \\
+Liu~\cite{Liu2023} & Cond.\ i.i.d.\ (Ex.~5) & $0.382709087918735$ & $1.762 \times 10^{-4}$ & Conditional \\
+Jiang~\cite{Jiang2026} & Kernel $+$ coupling & $0.38288525$ & $1.0 \times 10^{-8}$ & Cited value \\
+Costa--Sadhu~\cite{CostaSadhu2026} & Indep.\ $+$ Ex.~5 mix & $0.3828852549667978$ & $5.000 \times 10^{-9}$ & Cited value \\
+\rowcolor{TealTint}
+\textbf{Theorem~\ref{thm:A} (this paper)} & $\fstar$ $+$ rank-$1$ CS & $\mathbf{\chat > 0.3828852599667977}$ & $\mathbf{0}$ (exact) & Exact $\QQ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=leftplot,
+    width=0.42\textwidth,
+    height=4.7cm,
+    title={\small (a) Entropic bounds in $[0.3818, 0.3832]$},
+    ylabel={\small Lower bound $c$},
+    xtick={1,2,3,4,5},
+    xticklabels={AHS\\(2022),Yu/C.\\(2023),Liu\\(2023),C--S\\(2026),Exact $\chat$\\(2026)},
+    xticklabel style={align=center, font=\scriptsize},
+    ytick={0.3820,0.3824,0.3828,0.3832},
+    yticklabel style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=4},
+    ymin=0.38185, ymax=0.38324,
+    xmin=0.5, xmax=5.5,
+    grid=major,
+    grid style={gray!20},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\addplot[thick, NavyDark, mark=*, mark size=2.1pt] coordinates {
+    (1, 0.38196601)
+    (2, 0.38234550)
+    (3, 0.38270909)
+    (4, 0.382885255)
+    (5, 0.382885260)
+};
+\addplot[dashed, CrimsonDark, thick, domain=0.5:5.5] {0.38288526};
+\node[CrimsonDark, font=\scriptsize, anchor=north west] at (axis cs:0.62,0.38285) {$\chat \approx 0.382885$};
+\addplot[dotted, TealDark, thick, domain=0.5:5.5] {0.38305136};
+\node[TealDark, font=\scriptsize, anchor=south west] at (axis cs:0.62,0.38306) {$\cuniv \approx 0.383051$};
+\end{axis}
+
+\begin{axis}[
+    at={(leftplot.east)},
+    anchor=west,
+    xshift=2.15cm,
+    width=0.42\textwidth,
+    height=4.7cm,
+    title={\small (b) Gap $\chat - c$ to the exact ceiling},
+    ylabel={\small Gap $\chat - c$ (log scale)},
+    ymode=log,
+    log origin=infty,
+    xtick={1,2,3,4,5},
+    xticklabels={Gilmer\\(2022),AHS\\(2022),Yu/C.\\(2023),Liu\\(2023),C--S\\(2026)},
+    xticklabel style={align=center, font=\scriptsize},
+    ytick={1e-9,1e-6,1e-3,1e0},
+    yticklabel style={font=\scriptsize},
+    ymin=1e-10, ymax=35,
+    xmin=0.45, xmax=5.55,
+    grid=major,
+    grid style={gray!20},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\addplot[ybar, bar width=11pt, fill=NavyMid!45!white, draw=NavyDark] coordinates {
+    (1, 3.72885e-1)
+    (2, 9.19249e-4)
+    (3, 5.39760e-4)
+    (4, 1.76172e-4)
+    (5, 5.00000e-9)
+};
+\node[font=\tiny, anchor=south] at (axis cs:1, 4.5e-1) {$0.373$};
+\node[font=\tiny, anchor=south] at (axis cs:2, 1.2e-3) {$9.2\mathrm{e}{-}4$};
+\node[font=\tiny, anchor=south] at (axis cs:3, 7.0e-4) {$5.4\mathrm{e}{-}4$};
+\node[font=\tiny, anchor=south] at (axis cs:4, 2.3e-4) {$1.8\mathrm{e}{-}4$};
+\node[font=\tiny, anchor=south] at (axis cs:5, 7.0e-9) {$5.0\mathrm{e}{-}9$};
+\end{axis}
+\end{tikzpicture}
+\caption{Progression of entropic lower bounds for Frankl's conjecture. (a) Refinement from the golden-ratio bound to the mean-weighted coupling ceiling $\chat$ (dashed) alongside the lower-convex-envelope ceiling $\cuniv$ (dotted). (b) Residual gap $\chat - c$ on a logarithmic scale; Theorem~\ref{thm:A} attains $\chat$ exactly.}
+\label{fig:frankl-history}
+\end{figure}
+
+\subsection{Organization of the Paper}
+
+Section~\ref{sec:kernel} establishes Theorem~\ref{thm:B} via finite rational kernel truncations and finite Lagrange identities, deducing the three-line golden-ratio reduction and the exact concavity properties of $A(s)$. Section~\ref{sec:protocol} introduces the closed-form Rademacher perturbation $\fstar$, proves its diagonal optimality, and establishes the rank-one convex decoupling inequality in both exact analytic and finite-$M$ rational forms. Section~\ref{sec:analytic} proves the resulting bivariate inequality analytically on the critical square around $(\xstar, \xstar)$ and on both boundary strips. Section~\ref{sec:rational} details the arbitrary-precision rational interval primitives and completes the proof of Theorem~\ref{thm:A} on the compact interior. Section~\ref{sec:barrier} proves the external continuous-model $k$-sample barrier (Theorem~\ref{thm:C}) and its $\theta$-interpolated extension (Proposition~\ref{prop:continuous-W}). Finally, Section~\ref{sec:conclusion} examines three mechanisms required to move strictly beyond $\cuniv$, records four exact identities delimiting non-uniform tilts and divergence refinements, and states an open problem.
+
+%==============================================================================
+\section{Finite Rational Kernel Truncations and the Golden-Ratio Reduction}
+\label{sec:kernel}
+%==============================================================================
+
+We begin by deriving the finite-order rational representation of the binary entropy defect kernel $K(u, v) = v h(u) + u h(v) - h(uv)$ defined in~\eqref{eq:KBA-def}. The key observation is that the logarithmic singularities $-u\ln u$, $-v\ln v$, and $-uv\ln(uv)$ cancel algebraically inside $K(u, v)$, leaving a strictly positive finite-order polynomial sum plus an elementary telescoping remainder.
+
+\begin{lemma}[Finite Rational Truncations and Positive Definiteness of $K$]
+\label{lem:mercer}
+For every integer $M \ge 2$ and all $(u, v) \in [0, 1]^2$, let $\widetilde{K}_M(u, v)$ and $\widetilde{B}_M(u)$ be the rational polynomials~\eqref{eq:KM-def}. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Finite-$M$ algebraic Cauchy--Schwarz)} For every $M \ge 2$ and all $(u, v) \in [0, 1]^2$,
+  \begin{equation}
+  \label{eq:lagrange-id}
+    \widetilde{B}_M(u)\,\widetilde{B}_M(v) - \widetilde{K}_M(u, v)^2
+    \;=\; \sum_{2 \le j < k \le M} \frac{u^2 v^2\bigl((1 - u^{j - 1})(1 - v^{k - 1}) - (1 - u^{k - 1})(1 - v^{j - 1})\bigr)^2}{j(j - 1)\,k(k - 1)}
+    \;\ge\; 0.
+  \end{equation}
+  In particular, for every $M \ge 3$, retaining only the $(j, k) = (2, 3)$ summand yields
+  \begin{equation}
+  \label{eq:lagrange-23}
+    \widetilde{B}_M(u)\,\widetilde{B}_M(v) - \widetilde{K}_M(u, v)^2 \;\ge\; \frac{u^2 v^2 (1 - u)^2 (1 - v)^2 (u - v)^2}{12}.
+  \end{equation}
+  \item \textup{(Exact finite-$M$ telescoping bracket)} For every $M \ge 2$ and all $(u, v) \in [0, 1]^2$,
+  \begin{equation}
+  \label{eq:K-bracket}
+    0 \;\le\; (\ln 2)\,K(u, v) - \widetilde{K}_M(u, v) \;\le\; \frac{u v}{M},
+    \qquad
+    (\ln 2)\,K(u, v) \;=\; \sum_{m = 2}^{\infty} \frac{u(1 - u^{m - 1})\,v(1 - v^{m - 1})}{m(m - 1)}.
+  \end{equation}
+  Consequently, $K(u, v) \ge 0$ on $[0, 1]^2$, $B(u) > 0$ on $(0, 1)$, and $K(u, v) \le \frac{u v}{\ln 2}$, $B(u) \le \frac{u^2}{\ln 2}$.
+  \item \textup{(Finite-order and exact Cauchy--Schwarz)} For every $M \ge 2$ and all $(u, v) \in [0, 1]^2$,
+  \begin{equation}
+  \label{eq:K-finite-cs}
+    (\ln 2)\,K(u, v) \;\le\; \sqrt{\widetilde{B}_M(u)\,\widetilde{B}_M(v)} + \frac{u v}{M}
+    \;\le\; (\ln 2)\sqrt{B(u) B(v)} + \frac{u v}{M}.
+  \end{equation}
+  Passing to $M \to \infty$ gives $K(u, v) \le \sqrt{B(u) B(v)}$, or equivalently in coordinates $s = 1 - u$, $t = 1 - v$,
+  \begin{equation}
+  \label{eq:ineq2-st}
+    h\bigl((1 - s)(1 - t)\bigr) + \sqrt{A(s) A(t)} \;\ge\; (1 - t) h(s) + (1 - s) h(t),
+  \end{equation}
+  with equality if and only if $u = v$ or $\{u, v\} \cap \{0, 1\} \neq \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) is immediate from Lagrange's finite algebraic identity applied to the $(M - 1)$-component vectors $a_m(u) := u(1 - u^{m-1})/\sqrt{m(m-1)}$ ($2 \le m \le M$). For $M \ge 3$, the $(j, k) = (2, 3)$ numerator simplifies via
+\[
+  (1 - u)(1 - v^2) - (1 - u^2)(1 - v) \;=\; (1 - u)(1 - v)\bigl[(1 + v) - (1 + u)\bigr] \;=\; (1 - u)(1 - v)(v - u),
+\]
+giving~\eqref{eq:lagrange-23} since $2(2-1)\cdot 3(3-1) = 12$.
+
+For~(ii), set $\tilde{h}(x) := (\ln 2)h(x) = -x\ln x - (1 - x)\ln(1 - x)$, and for $x \in [0, 1)$ and $M \ge 2$ define the finite-$M$ Taylor remainder
+\[
+  E_M(x) \;:=\; x - \sum_{m = 2}^{M} \frac{x^m}{m(m - 1)} + (1 - x)\ln(1 - x),
+\]
+with $E_M(1) := 1 - \sum_{m=2}^{M}\frac{1}{m(m-1)} = \frac{1}{M}$ by telescoping. Differentiating twice on $[0, 1)$ yields $E_M(0) = E_M'(0) = 0$ and
+\[
+  E_M'(x) \;=\; -\ln(1 - x) - \sum_{k = 1}^{M - 1}\frac{x^k}{k}, \qquad
+  E_M''(x) \;=\; \frac{1}{1 - x} - \sum_{k = 0}^{M - 2} x^k \;=\; \frac{x^{M - 1}}{1 - x}.
+\]
+By Taylor's formula with integral remainder (substituting $t = x r$ for $r \in [0, 1]$),
+\begin{equation}
+\label{eq:EM-integral}
+  E_M(x) \;=\; \int_0^x (x - t)\frac{t^{M - 1}}{1 - t}\dd t \;=\; x \int_0^1 (1 - r)\,r^{M - 1}\,\frac{x^M}{1 - x r}\dd r.
+\end{equation}
+In particular, $\tilde{h}(x) = -x\ln x + x - \sum_{m=2}^{M}\frac{x^m}{m(m-1)} - E_M(x)$ on $(0, 1]$. For $(u, v) \in (0, 1]^2$, the singular terms $-uv\ln u - uv\ln v + uv\ln(uv) = 0$ cancel identically in $v\tilde{h}(u) + u\tilde{h}(v) - \tilde{h}(uv)$, while the linear terms combine to $uv = uv\sum_{m=2}^{M}\frac{1}{m(m-1)} + \frac{uv}{M}$. Subtracting $\widetilde{K}_M(u, v)$ therefore yields the exact identity
+\begin{equation}
+\label{eq:RM-identity}
+  (\ln 2)\,K(u, v) - \widetilde{K}_M(u, v) \;=\; \frac{u v}{M} - v E_M(u) - u E_M(v) + E_M(u v).
+\end{equation}
+For fixed $r \in [0, 1)$, set $g_r(x) := \frac{x^M}{1 - x r}$ on $[0, 1]$. Then $g_r(x)$ is nonnegative and nondecreasing in $x$, and
+\[
+  x g_r'(x) \;=\; x^M\left(\frac{M}{1 - x r} + \frac{x r}{(1 - x r)^2}\right)
+\]
+is also nonnegative and nondecreasing in $x \in [0, 1]$. For any $u, v \in [0, 1]$, the function $\psi(t) := g_r(t) - g_r(t v)$ therefore satisfies $t\psi'(t) = t g_r'(t) - (t v)g_r'(t v) \ge 0$ on $(0, 1]$, so $\psi(u) \le \psi(1)$, i.e.,
+\[
+  0 \;\le\; g_r(1) - g_r(u) - g_r(v) + g_r(u v) \;\le\; g_r(1) \;=\; \frac{1}{1 - r},
+\]
+where the upper bound uses $g_r(u v) \le g_r(u)$ and $g_r(v) \ge 0$. Multiplying by $u v (1 - r) r^{M-1} \ge 0$ and integrating over $r \in [0, 1]$ (noting $\int_0^1 r^{M-1}\dd r = \frac{1}{M}$) converts~\eqref{eq:RM-identity} via~\eqref{eq:EM-integral} into the bracket
+\[
+  0 \;\le\; (\ln 2)\,K(u, v) - \widetilde{K}_M(u, v) \;\le\; \frac{u v}{M}.
+\]
+Both sides vanish when $u = 0$ or $v = 0$, proving~\eqref{eq:K-bracket} for all $(u, v) \in [0, 1]^2$. Taking $M \to \infty$ yields the convergent series in~\eqref{eq:K-bracket}; since $0 \le 1 - u^{m-1} \le 1$ and $\sum_{m=2}^\infty \frac{1}{m(m-1)} = 1$, we obtain $K(u, v) \ge 0$, $B(u) > 0$ on $(0, 1)$, and $K(u, v) \le uv/\ln 2$.
+
+Finally, for~(iii), combining~\eqref{eq:K-bracket} with $\widetilde{K}_M(u, v) \le \sqrt{\widetilde{B}_M(u)\widetilde{B}_M(v)}$ and $\widetilde{B}_M \le (\ln 2)B$ immediately gives~\eqref{eq:K-finite-cs} for every finite $M \ge 2$, without invoking $\ell^2$ Hilbert-space completion. Letting $M \to \infty$ gives $K(u, v) \le \sqrt{B(u) B(v)}$, which rearranges in coordinates $(s, t) = (1 - u, 1 - v)$ to~\eqref{eq:ineq2-st}. By~\eqref{eq:lagrange-23} and monotonicity of $\widetilde{B}_M \to (\ln 2)B$,
+\[
+  (\ln 2)^2\bigl(B(u) B(v) - K(u, v)^2\bigr) \;\ge\; \frac{u^2 v^2 (1 - u)^2 (1 - v)^2 (u - v)^2}{12},
+\]
+so equality holds if and only if $u = v$ or $\{u, v\} \cap \{0, 1\} \neq \emptyset$.
+\end{proof}
+
+\begin{corollary}[Three-Line Reduction of the Golden-Ratio Inequality]
+\label{cor:gr-3line}
+For any $C \in (0, 1)$, the inequality $h(u v) \ge C(v h(u) + u h(v))$ holds on $[0, 1]^2$ if and only if $h(u^2) \ge 2 C u h(u)$ holds on $[0, 1]$. In particular, at $C = (1 + \sqrt{5})/4$, this yields $\cUC \ge (3 - \sqrt{5})/2 > 0.38196601$.
+\end{corollary}
+
+\begin{proof}
+Setting $u = v$ gives necessity. Conversely, $h(u^2) \ge 2 C u h(u)$ is equivalent to $B(u) \le 2(1 - C) u h(u)$. Applying Lemma~\ref{lem:mercer}(iii) and the AM--GM inequality gives
+\[
+  K(u, v) \;\le\; \sqrt{B(u) B(v)} \;\le\; 2(1 - C)\sqrt{(v h(u))(u h(v))} \;\le\; (1 - C)\bigl(v h(u) + u h(v)\bigr),
+\]
+which rearranges identically to $h(u v) \ge C(v h(u) + u h(v))$. Taking $C = \frac{1}{2(1 - p)}$ at $p = \frac{3 - \sqrt{5}}{2}$ (where $C = \frac{1 + \sqrt{5}}{4}$ and $h(u^2) \ge 2 C u h(u)$ holds on $[0, 1]$ with equality at $u = \frac{\sqrt{5}-1}{2}$) yields $\cUC \ge \frac{3-\sqrt{5}}{2}$ via Gilmer's independent coupling.
+\end{proof}
+
+Lemma~\ref{lem:mercer} and Corollary~\ref{cor:gr-3line} complete the proof of Theorem~\ref{thm:B}.
+
+\begin{remark}[Exact Rational Verification of the Golden-Ratio Benchmark]
+\label{rem:gr-cert}
+Corollary~\ref{cor:gr-3line} reduces exact certification of the golden-ratio bound $p_{\mathrm{GR}} = \frac{381{,}966}{10^6} < \frac{3-\sqrt{5}}{2}$ over the entire square $[0, 1]^2$ to a one-dimensional verification of $h(u^2) \ge 2 C_{\mathrm{GR}} u h(u)$ on $[0, 1]$ with $C_{\mathrm{GR}} = \frac{1}{2(1 - p_{\mathrm{GR}})}$. The boundary strips $u \in (0, 10^{-3}]$ and $u \in [\frac{999}{1000}, 1)$ follow analytically from $B(u) \le u^2/\ln 2$ and $A(s) \le 2s$ (Lemma~\ref{lem:A-algebra}(i)), while the compact interval $[10^{-3}, \frac{999}{1000}]$ closes in exact rational interval arithmetic (Section~\ref{sec:rational}) after $314$ inspected subintervals ($160$ verified leaves, $0$ remaining).
+\end{remark}
+
+We next record the closed-form derivatives and concavity structure of the diagonal potential $A(s) = B(1 - s) = 2(1 - s)h(s) - h((1 - s)^2)$.
+
+\begin{lemma}[Closed-Form Algebra, Concavity, and Unique Maximizer of $A(s)$]
+\label{lem:A-algebra}
+For every $s \in (0, 1)$,
+\begin{align}
+  A(s) &\;=\; s^2 \log_2(s) + (2s - s^2)\log_2(2 - s), \label{eq:A-closed} \\
+  A'(s) &\;=\; 2s \log_2(s) + 2(1 - s)\log_2(2 - s), \label{eq:A-prime} \\
+  A''(s) &\;=\; 2\log_2\!\left(\frac{s}{2 - s}\right) + \frac{2}{(2 - s)\ln 2}. \label{eq:A-doubleprime}
+\end{align}
+Moreover:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $0 < A(s) \le \min\bigl(2s,\, (1 - s)^2/\ln 2\bigr)$ on $(0, 1)$, with $A(0) = A(1) = 0$;
+  \item $A''(s)$ increases strictly from $-\infty$ to $2/\ln 2$ on $(0, 1)$, with a unique inflection point $\sinf = 0.64651788\ldots$;
+  \item $A'(s)$ has a unique zero $\xstar \in (0, \sinf)$, characterized by $(\xstar)^{\xstar}(2 - \xstar)^{1 - \xstar} = 1$, at which $A$ attains its unique global maximum $A(\xstar) = \xstar\log_2(2 - \xstar)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Using $1 - (1 - s)^2 = s(2 - s)$, the terms $-2(1 - s)^2 \log_2(1 - s)$ cancel identically between $2(1 - s)h(s)$ and $h((1 - s)^2)$:
+\begin{align*}
+  A(s) &\;=\; 2(1 - s)\bigl[-s\log_2 s - (1 - s)\log_2(1 - s)\bigr] \\
+       &\qquad + (1 - s)^2\log_2\bigl((1 - s)^2\bigr) + s(2 - s)\log_2\bigl(s(2 - s)\bigr) \\
+       &\;=\; \bigl(-2s(1 - s) + 2s - s^2\bigr)\log_2 s + (2s - s^2)\log_2(2 - s) \\
+       &\;=\; s^2\log_2 s + (2s - s^2)\log_2(2 - s),
+\end{align*}
+proving~\eqref{eq:A-closed}. Differentiating twice yields~\eqref{eq:A-prime} and~\eqref{eq:A-doubleprime} directly: in $A'(s)$, the rational terms $\frac{s}{\ln 2} - \frac{2s - s^2}{(2 - s)\ln 2} = 0$ cancel identically, and in $A''(s)$ the rational terms simplify to $\frac{2}{\ln 2} - \frac{2(1 - s)}{(2 - s)\ln 2} = \frac{2}{(2 - s)\ln 2}$.
+
+For~(i), Lemma~\ref{lem:mercer}(ii) gives $0 < A(s) = B(1 - s) \le (1 - s)^2/\ln 2$ on $(0, 1)$, while $s^2 \log_2 s \le 0$, $2s - s^2 \le 2s$, and $\log_2(2 - s) \le 1$ give $A(s) \le 2s$. For~(ii), both summands in~\eqref{eq:A-doubleprime} strictly increase on $(0, 1)$, with $\lim_{s\to 0^+} A''(s) = -\infty$ and $A''(1) = 2/\ln 2 > 0$, giving a unique zero $\sinf \in (0, 1)$ (located in Section~\ref{sec:rational} near $0.64651789$). For~(iii), $\lim_{s\to 0^+} A'(s) = 2 > 0$ and $A'(1) = 0$. Since $A'$ strictly increases on $[\sinf, 1]$, we have $A'(s) < 0$ on $[\sinf, 1)$ and $A'$ strictly decreases on $(0, \sinf]$, so $A'$ has a unique root $\xstar \in (0, \sinf)$. At $s = \xstar$, equation~\eqref{eq:A-prime} gives $\xstar \log_2 \xstar = -(1 - \xstar)\log_2(2 - \xstar)$, equivalently $(\xstar)^{\xstar}(2 - \xstar)^{1 - \xstar} = 1$, and substituting into~\eqref{eq:A-closed} yields
+\[
+  A(\xstar) \;=\; \xstar\bigl(\xstar\log_2\xstar\bigr) + (2\xstar - \xstar^2)\log_2(2 - \xstar)
+  \;=\; \xstar\log_2(2 - \xstar). \qedhere
+\]
+\end{proof}
+
+%==============================================================================
+\section{The Optimal Rademacher Perturbation and Rank-\texorpdfstring{$1$}{1} Convex Decoupling}
+\label{sec:protocol}
+%==============================================================================
+
+To lift the entropic bound from the golden ratio to $\chat$, we pair the independent coupling with a single sequential conditionally i.i.d.\ Rademacher coupling. Set $\sstar := 1 - 1/\sqrt{2} = 0.2928932188\ldots$ and define the piecewise closed-form perturbation $\fstar\colon [0, 1] \to [0, \frac{1}{2}]$ by
+\begin{equation}
+\label{eq:fstar-def}
+  \fstar(s) \;:=\; \begin{cases}
+    0 & \text{if } 0 \le s \le \sstar, \\[3pt]
+    \sqrt{\frac{1}{2} - (1 - s)^2} & \text{if } \sstar < s \le \frac{1}{2}, \\[3pt]
+    1 - s & \text{if } \frac{1}{2} < s \le 1.
+  \end{cases}
+\end{equation}
+Any measurable function $f\colon [0, 1] \to [0, \frac{1}{2}]$ satisfying $0 \le f(s) \le \min(s, 1 - s)$ defines an admissible symmetric Rademacher perturbation $s \mapsto s \pm f(s) \in [0, 1]$, inducing the two-sample all-zero kernel
+\[
+  \Pi_f(s, t) \;:=\; \frac{1}{2}(1 - s - f(s))(1 - t - f(t)) + \frac{1}{2}(1 - s + f(s))(1 - t + f(t))
+  \;=\; (1 - s)(1 - t) + f(s) f(t).
+\]
+Write $\Pistar := \Pi_{\fstar}$. The next lemma establishes that $\fstar$ is admissible, globally dominates the independent kernel, and uniquely maximizes the diagonal kernel entropy $h(\Pi_f(s, s))$ pointwise.
+
+\begin{lemma}[Admissibility, Dominance, and Diagonal Optimality of $\fstar$]
+\label{lem:fstar}
+The function $\fstar$ satisfies $0 \le \fstar(s) \le \min(s, 1 - s)$ for all $s \in [0, 1]$, and its induced kernel $\Pistar(s, t) = (1 - s)(1 - t) + \fstar(s)\fstar(t)$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $h\bigl(\Pistar(s, t)\bigr) \ge h\bigl((1 - s)(1 - t)\bigr)$ for all $(s, t) \in [0, 1]^2$;
+  \item $\Pistar(s, s) = \frac{1}{2}$ and hence $h\bigl(\Pistar(s, s)\bigr) = 1$ for every $s \in [\sstar, \frac{1}{2}]$;
+  \item among all functions $f\colon [0, 1] \to \RR_{\ge 0}$ with $0 \le f(s) \le \min(s, 1 - s)$, $\fstar$ is the unique pointwise maximizer of $s \mapsto h(\Pi_f(s, s))$ on $[0, 1]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Admissibility is immediate on $[0, \sstar]$ and $(\frac{1}{2}, 1]$. For $s \in (\sstar, \frac{1}{2}]$, we have $\min(s, 1 - s) = s$ and
+\[
+  s^2 - \fstar(s)^2 \;=\; s^2 - \frac{1}{2} + (1 - s)^2 \;=\; 2\!\left(s - \frac{1}{2}\right)^{\!2} \;\ge\; 0,
+\]
+so $0 < \fstar(s) \le s = \min(s, 1 - s)$.
+
+For~(i), if $\min(s, t) \le \sstar$, then $\fstar(s)\fstar(t) = 0$, so $\Pistar(s, t) = (1 - s)(1 - t)$. If $s, t \in (\sstar, 1]$, then $(1 - s)^2 + \fstar(s)^2 = \frac{1}{2}$ for $s \in (\sstar, \frac{1}{2}]$ and $(1 - s)^2 + \fstar(s)^2 = 2(1 - s)^2 < \frac{1}{2}$ for $s \in (\frac{1}{2}, 1]$. By the Cauchy--Schwarz inequality in $\RR^2$,
+\[
+  (1 - s)(1 - t) \;\le\; \Pistar(s, t)
+  \;\le\; \sqrt{(1 - s)^2 + \fstar(s)^2}\,\sqrt{(1 - t)^2 + \fstar(t)^2}
+  \;\le\; \frac{1}{\sqrt{2}}\cdot\frac{1}{\sqrt{2}} \;=\; \frac{1}{2}.
+\]
+Because $h$ is strictly increasing on $[0, \frac{1}{2}]$, we obtain $h(\Pistar(s, t)) \ge h((1 - s)(1 - t))$.
+
+Part~(ii) is immediate from $(1 - s)^2 + \fstar(s)^2 = \frac{1}{2}$ on $[\sstar, \frac{1}{2}]$. For~(iii), observe that $\Pi_f(s, s) = (1 - s)^2 + f(s)^2 \ge (1 - s)^2$. On $[0, \sstar]$, $(1 - s)^2 \ge \frac{1}{2}$ where $h$ strictly decreases, forcing $f(s) = 0 = \fstar(s)$. On $(\sstar, \frac{1}{2}]$, $h$ attains its unique global maximum $1$ at $\frac{1}{2}$, attained uniquely among $f \ge 0$ by $f(s) = \sqrt{\frac{1}{2} - (1 - s)^2} = \fstar(s)$. On $(\frac{1}{2}, 1]$, every admissible $f$ satisfies $\Pi_f(s, s) \le 2(1 - s)^2 < \frac{1}{2}$ where $h$ strictly increases, forcing $f(s) = 1 - s = \fstar(s)$.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=potplot,
+    width=0.43\textwidth,
+    height=4.7cm,
+    title={\small (a) Potential $A(s)$ and $\sqrt{A(s)/A(\xstar)}$},
+    xlabel={\small Coordinate mean $s$},
+    ylabel={\small Value},
+    xmin=0, xmax=1, ymin=0, ymax=1.08,
+    xtick={0,0.2,0.4,0.6,0.8,1.0},
+    ytick={0,0.2,0.4,0.6,0.8,1.0},
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    grid=major, grid style={gray!20},
+    legend pos=north east,
+    legend style={font=\scriptsize, draw=NavyBorder, fill=white, fill opacity=0.92},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\addplot[thick, NavyDark, smooth] coordinates {
+(0.0000,0.00000) (0.0250,0.04515) (0.0500,0.08313) (0.0750,0.11539) (0.1000,0.14272) (0.1250,0.16568) (0.1500,0.18471) (0.1750,0.20018) (0.2000,0.21240) (0.2250,0.22167) (0.2500,0.22822) (0.2750,0.23229) (0.2929,0.23380) (0.3091,0.23423) (0.3300,0.23355) (0.3500,0.23169) (0.3750,0.22784) (0.4000,0.22246) (0.4500,0.20773) (0.5000,0.18872) (0.5500,0.16660) (0.6000,0.14245) (0.6500,0.11734) (0.7000,0.09230) (0.7500,0.06835) (0.8000,0.04648) (0.8500,0.02770) (0.9000,0.01301) (0.9500,0.00343) (0.9750,0.00088) (1.0000,0.00000)
+};
+\addlegendentry{$A(s)$}
+
+\addplot[thick, TealDark, densely dashed, smooth] coordinates {
+(0.0000,0.00000) (0.0250,0.43906) (0.0500,0.59576) (0.0750,0.70189) (0.1000,0.78059) (0.1250,0.84103) (0.1500,0.88802) (0.1750,0.92445) (0.2000,0.95227) (0.2250,0.97281) (0.2500,0.98708) (0.2750,0.99585) (0.2929,0.99909) (0.3091,1.00000) (0.3300,0.99855) (0.3500,0.99456) (0.3750,0.98627) (0.4000,0.97455) (0.4500,0.94173) (0.5000,0.89762) (0.5500,0.84336) (0.6000,0.77985) (0.6500,0.70780) (0.7000,0.62776) (0.7500,0.54019) (0.8000,0.44546) (0.8500,0.34386) (0.9000,0.23564) (0.9500,0.12097) (0.9750,0.06127) (1.0000,0.00000)
+};
+\addlegendentry{$\sqrt{A(s)/A(\xstar)}$}
+
+\draw[dotted, CrimsonDark, thick] (axis cs:0.3091,0) -- (axis cs:0.3091,1.0);
+\fill[CrimsonDark] (axis cs:0.3091,0.23423) circle (1.8pt);
+\fill[CrimsonDark] (axis cs:0.3091,1.00000) circle (1.8pt);
+\node[CrimsonDark, font=\scriptsize, anchor=north west] at (axis cs:0.33,0.13) {$\xstar \approx 0.3091$};
+\end{axis}
+
+\begin{axis}[
+    at={(potplot.east)},
+    anchor=west,
+    xshift=1.75cm,
+    width=0.43\textwidth,
+    height=4.7cm,
+    title={\small (b) Optimal perturbation $\fstar(s)$},
+    xlabel={\small Coordinate mean $s$},
+    ylabel={\small Perturbation amplitude},
+    xmin=0, xmax=1, ymin=0, ymax=0.56,
+    xtick={0,0.2,0.4,0.6,0.8,1.0},
+    ytick={0,0.1,0.2,0.3,0.4,0.5},
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    grid=major, grid style={gray!20},
+    legend pos=north east,
+    legend style={font=\scriptsize, draw=NavyBorder, fill=white, fill opacity=0.92},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\addplot[thick, SlateText!70!white, dashed] coordinates {(0,0) (0.5,0.5) (1,0)};
+\addlegendentry{$\min(s,1-s)$}
+
+\addplot[very thick, CrimsonDark] coordinates {
+(0.0000,0.00000) (0.2929,0.00000) (0.2935,0.02929) (0.2950,0.05454) (0.2980,0.08483) (0.3020,0.11312) (0.3091,0.15049) (0.3150,0.17543) (0.3250,0.21065) (0.3400,0.25377) (0.3600,0.30067) (0.3800,0.34000) (0.4000,0.37417) (0.4200,0.40447) (0.4400,0.43174) (0.4600,0.45651) (0.4800,0.47917) (0.5000,0.50000) (0.6000,0.40000) (0.7000,0.30000) (0.8000,0.20000) (0.9000,0.10000) (1.0000,0.00000)
+};
+\addlegendentry{$\fstar(s)$}
+
+\fill[NavyDark] (axis cs:0.2929,0.00000) circle (1.8pt);
+\node[NavyDark, font=\scriptsize, anchor=west] (sstarlbl) at (axis cs:0.44,0.055) {$\sstar \approx 0.2929$};
+\draw[-{Stealth[length=3pt]}, thin, NavyDark] (sstarlbl.west) -- (axis cs:0.302,0.006);
+
+\fill[CrimsonDark] (axis cs:0.3091,0.15049) circle (1.8pt);
+\draw[dotted, CrimsonDark] (axis cs:0.3091,0) -- (axis cs:0.3091,0.15049);
+\node[CrimsonDark, font=\scriptsize, anchor=west] (xstarlbl) at (axis cs:0.44,0.165) {$\xstar \approx 0.3091$};
+\draw[-{Stealth[length=3pt]}, thin, CrimsonDark] (xstarlbl.west) -- (axis cs:0.320,0.151);
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Diagonal entropy defect potential $A(s)$ and its normalized square-root curve $\sqrt{A(s)/A(\xstar)}$, attaining their unique global maxima at $\xstar \approx 0.3091$. (b) The optimal Rademacher perturbation $\fstar(s)$ inside the admissibility triangle $0 \le f(s) \le \min(s, 1 - s)$; note that $\xstar$ lies strictly inside the active arc $(\sstar, \frac{1}{2})$ where $\Pistar(s, s) = \frac{1}{2}$ and $h(\Pistar(s, s)) = 1$.}
+\label{fig:frankl-potential}
+\end{figure}
+
+Figure~\ref{fig:frankl-potential} displays the geometric alignment enabling exact attainment of $\chat$: the unique maximizer $\xstar = 0.30909226\ldots$ of $A(s)$ lies strictly inside the interval $(\sstar, \frac{1}{2}) \approx (0.292893, 0.5)$, where $\fstar$ pushes $\Pistar(s, s)$ to $\frac{1}{2}$ and hence achieves $h(\Pistar(\xstar, \xstar)) = 1$.
+
+We now reduce Theorem~\ref{thm:A} to a single explicit bivariate inequality by combining the independent coupling with the sequential Rademacher coupling induced by $\fstar$ via a rank-one Jensen decoupling step.
+
+\begin{theorem}[Rank-$1$ Convex Decoupling Inequality]
+\label{thm:decoupling}
+Set $\chat := \frac{1 - A(\xstar)}{2}$. Suppose the rank-one bivariate inequality
+\begin{equation}
+\label{eq:frankl-ineq1}
+  A(s) A(t) \;\le\; (1 - 2\chat)^2 \, h\bigl(\Pistar(s, t)\bigr)^2 \qquad \forall (s, t) \in [0, 1]^2
+\end{equation}
+holds. Then every finite union-closed family $\cF \neq \{\emptyset\}$ contains an element in at least $\chat |\cF|$ sets, i.e., $\cUC \ge \chat$. Moreover, for any finite family $\cF \subseteq \{0, 1\}^n$ with $|\cF| \ge 2$ and any rational threshold $p < \chat$, the contradiction follows using only the finite truncation $\widetilde{K}_M$ of Lemma~\ref{lem:mercer} at order $M := \lceil n / ((\chat - p)\ln 2) \rceil + 2$.
+\end{theorem}
+
+\begin{proof}
+Identify $\cF \subseteq \{0, 1\}^n$ with the indicator vectors of its sets, closed under coordinatewise maximum $\vee$. The case $|\cF| = 1$ (a single nonempty set) has an element of frequency $1 > \chat$. Assume therefore $|\cF| \ge 2$, and suppose for contradiction that every coordinate $i \in [n]$ has frequency $p_i \le p < \chat$. Let $X \sim P := \Unif(\cF)$, so $H(X) = \log_2 |\cF| \ge 1$. For each $i \in \{1, \dots, n\}$, define the rational conditional probability $\phi_i(x^{i-1}) := \Prob_P(X_i = 1 \mid X^{i-1} = x^{i-1}) \in \QQ \cap [0, 1]$ on prefixes $x^{i-1} = (x_1, \dots, x_{i-1})$ of positive probability, set $S_i := \phi_i(X^{i-1})$, and let $\bar\mu_i := \Law(S_i)$ be its finitely supported probability law on $\QQ \cap [0, 1]$. Then $\E[S_i] = \int_0^1 s\dd\bar\mu_i(s) = p_i \le p$, and by the chain rule for Shannon entropy,
+\[
+  H(X) \;=\; \sum_{i = 1}^{n} H(X_i \mid X^{i-1}) \;=\; \sum_{i = 1}^{n} \int_0^1 h(s)\dd\bar\mu_i(s).
+\]
+
+\emph{Step 1 (Independent coupling).} Let $(X^{\mathrm{ind}}, Y^{\mathrm{ind}}) \sim P \otimes P$. By union-closure, $X^{\mathrm{ind}} \vee Y^{\mathrm{ind}} \in \cF$, so $H(X^{\mathrm{ind}} \vee Y^{\mathrm{ind}}) \le \log_2 |\cF| = H(X)$. Conditioning on the prior prefixes $(X^{\mathrm{ind}, i-1}, Y^{\mathrm{ind}, i-1})$ at each coordinate $i$ reduces entropy and yields $\Prob(X_i^{\mathrm{ind}} \vee Y_i^{\mathrm{ind}} = 0 \mid X^{\mathrm{ind}, i-1}, Y^{\mathrm{ind}, i-1}) = (1 - S_i)(1 - T_i)$ where $(S_i, T_i) \sim \bar\mu_i \otimes \bar\mu_i$. Hence
+\begin{equation}
+\label{eq:frankl-ind}
+  H(X) \;\ge\; H(X^{\mathrm{ind}} \vee Y^{\mathrm{ind}})
+  \;\ge\; \sum_{i = 1}^{n} \iint_{[0, 1]^2} h\bigl((1 - s)(1 - t)\bigr)\dd\bar\mu_i(s)\dd\bar\mu_i(t).
+\end{equation}
+
+\emph{Step 2 (Sequential conditionally i.i.d.\ Rademacher coupling).} Let $W_1, \dots, W_n$ be i.i.d.\ $\Unif\{-1, +1\}$. Construct $(X^*, Y^*) \in \{0, 1\}^n \times \{0, 1\}^n$ recursively for $i = 1, \dots, n$ as follows: given $(X^{*, i-1}, Y^{*, i-1}, W^i)$ with $S_i^* := \phi_i(X^{*, i-1})$ and $T_i^* := \phi_i(Y^{*, i-1})$, sample
+\[
+  X_i^* \sim \Bern\bigl(S_i^* + W_i \fstar(S_i^*)\bigr), \qquad
+  Y_i^* \sim \Bern\bigl(T_i^* + W_i \fstar(T_i^*)\bigr)
+\]
+conditionally independently given $(X^{*, i-1}, Y^{*, i-1}, W^i)$. Because $0 \le \fstar(s) \le \min(s, 1 - s)$ by Lemma~\ref{lem:fstar}, both Bernoulli parameters lie in $[0, 1]$. We verify by induction on $i \in \{0, 1, \dots, n\}$ that conditioned on $W^i$, the prefixes $(X^{*, i}, Y^{*, i})$ are conditionally i.i.d.\ with a common law $P_{W^i}$ supported on the prefixes of $\cF$ and satisfying $\E_{W^i}[P_{W^i}] = \Law(X^i)$. The base case $i = 0$ is vacuous. Assuming the claim at $i - 1$, conditioned on $W^i = (W^{i-1}, W_i)$, $X^{*, i-1}$ and $Y^{*, i-1}$ are conditionally i.i.d.\ with law $P_{W^{i-1}}$, and $X_i^*, Y_i^*$ are sampled independently from identical kernels depending only on $X^{*, i-1}$ (resp.\ $Y^{*, i-1}$) and $W_i$; hence $(X^{*, i}, Y^{*, i})$ are conditionally i.i.d.\ given $W^i$ with law $P_{W^i}$. Moreover, whenever $\phi_i(x^{i-1}) \in \{0, 1\}$ we have $\fstar(\phi_i(x^{i-1})) = 0$, so $P_{W^i}$ stays supported on prefixes of $\cF$. Averaging over $W_i$ (using $\E[W_i] = 0$) gives
+\[
+  \E_{W_i}\bigl[P_{W^i}(x^{i-1}, 1)\bigr] \;=\; P_{W^{i-1}}(x^{i-1})\,\phi_i(x^{i-1}),
+\]
+and averaging over $W^{i-1}$ via the induction hypothesis yields $\E_{W^i}[P_{W^i}] = \Law(X^i)$.
+
+At $i = n$, $X^*, Y^* \in \cF$ almost surely, so union-closure implies $X^* \vee Y^* \in \cF$ almost surely and $H(X^* \vee Y^*) \le H(X)$. Conditioning on $(X^{*, i-1}, Y^{*, i-1}, W^{i-1})$ and averaging over $W_i \in \{-1, +1\}$ gives
+\[
+  \Prob\bigl(X_i^* \vee Y_i^* = 0 \mid X^{*, i-1}, Y^{*, i-1}, W^{i-1}\bigr)
+  \;=\; \E_{W_i}\Bigl[\bigl(1 - S_i^* - W_i\fstar(S_i^*)\bigr)\bigl(1 - T_i^* - W_i\fstar(T_i^*)\bigr)\Bigr]
+  \;=\; \Pistar(S_i^*, T_i^*).
+\]
+Writing $\mu_{i, W^{i-1}} := (\phi_i)_* P_{W^{i-1}}$ for the conditional law of $S_i^*$ given $W^{i-1}$, the induction identity implies $\E_{W^{i-1}}[\mu_{i, W^{i-1}}] = \bar\mu_i$. By the chain rule and conditioning-reduces-entropy,
+\begin{equation}
+\label{eq:frankl-dep}
+  H(X) \;\ge\; H(X^* \vee Y^*)
+  \;\ge\; \sum_{i = 1}^{n} \E_{W^{i-1}}\!\left[\iint_{[0, 1]^2} h\bigl(\Pistar(s, t)\bigr)\dd\mu_{i, W^{i-1}}(s)\dd\mu_{i, W^{i-1}}(t)\right].
+\end{equation}
+
+\emph{Step 3 (Rank-one Jensen decoupling and finite-$M$ contradiction).} Define the nonnegative potential $u(s) := \sqrt{A(s)/(1 - 2\chat)}$. Taking square roots in~\eqref{eq:frankl-ineq1} yields $h(\Pistar(s, t)) \ge u(s) u(t)$ everywhere on $[0, 1]^2$. Substituting this rank-one lower bound into~\eqref{eq:frankl-dep} and applying Jensen's inequality to the convex map $z \mapsto z^2$ turns the $i$-th summand of~\eqref{eq:frankl-dep} into
+\begin{align*}
+  \E_{W^{i-1}}\!\left[\iint_{[0, 1]^2} h\bigl(\Pistar(s, t)\bigr)\dd\mu_{i, W^{i-1}}(s)\dd\mu_{i, W^{i-1}}(t)\right]
+  &\;\ge\; \E_{W^{i-1}}\!\left[\left(\int_0^1 u(s)\dd\mu_{i, W^{i-1}}(s)\right)^{\!2}\right] \\
+  &\;\ge\; \left(\E_{W^{i-1}}\!\left[\int_0^1 u(s)\dd\mu_{i, W^{i-1}}(s)\right]\right)^{\!2} \\
+  &\;=\; \frac{1}{1 - 2\chat}\iint_{[0, 1]^2} \sqrt{A(s) A(t)}\dd\bar\mu_i(s)\dd\bar\mu_i(t).
+\end{align*}
+Now set the optimal mixture weight
+\begin{equation}
+\label{eq:lamhat-def}
+  \lamhat \;:=\; \frac{1 - 2\chat}{2(1 - \chat)} \;=\; \frac{A(\xstar)}{1 + A(\xstar)} \;=\; 0.18977790098953\ldots \in \left(0, \frac{1}{2}\right),
+\end{equation}
+so that $1 - \lamhat = \frac{\lamhat}{1 - 2\chat} = \frac{1}{2(1 - \chat)}$. Forming the convex combination $(1 - \lamhat)\,\eqref{eq:frankl-ind} + \lamhat\,\eqref{eq:frankl-dep}$ gives
+\begin{equation}
+\label{eq:decoupled-mix}
+  H(X) \;\ge\; \frac{1}{2(1 - \chat)} \sum_{i = 1}^{n} \iint_{[0, 1]^2} \Bigl[h\bigl((1 - s)(1 - t)\bigr) + \sqrt{A(s) A(t)}\Bigr]\dd\bar\mu_i(s)\dd\bar\mu_i(t).
+\end{equation}
+Applying the finite-$M$ inequality~\eqref{eq:K-finite-cs} from Lemma~\ref{lem:mercer}(iii) in coordinates $(u, v) = (1 - s, 1 - t)$ yields
+\[
+  h\bigl((1 - s)(1 - t)\bigr) + \sqrt{A(s) A(t)} \;\ge\; (1 - t) h(s) + (1 - s) h(t) - \frac{(1 - s)(1 - t)}{M\ln 2}.
+\]
+Integrating against $\bar\mu_i \otimes \bar\mu_i$ (using $\int_0^1 (1 - s)\dd\bar\mu_i(s) = 1 - p_i \ge 1 - p$ and $(1 - s)(1 - t) \le 1$) and summing over $i = 1, \dots, n$ turns~\eqref{eq:decoupled-mix} into
+\[
+  H(X) \;\ge\; \frac{1 - p}{1 - \chat} H(X) - \frac{n}{2(1 - \chat) M\ln 2},
+\]
+or equivalently
+\[
+  (\chat - p)\,H(X) \;\le\; \frac{n}{2 M\ln 2}.
+\]
+Because $H(X) = \log_2 |\cF| \ge 1$ and $p < \chat$, choosing the explicit finite integer $M := \lceil n / ((\chat - p)\ln 2) \rceil + 2$ yields $\frac{n}{2 M\ln 2} < \frac{\chat - p}{2} < (\chat - p)H(X)$, a contradiction. (Passing directly to~\eqref{eq:ineq2-st} drops the $O(1/M)$ term altogether.) Thus every finite union-closed family $\cF \neq \{\emptyset\}$ has an element of frequency at least $\chat$.
+\end{proof}
+
+%==============================================================================
+\section{Analytic Proof on the Critical Box and Boundary Strips}
+\label{sec:analytic}
+%==============================================================================
+
+Because both sides of~\eqref{eq:frankl-ineq1} are symmetric in $(s, t)$ and $1 - 2\chat = A(\xstar)$, it suffices to prove
+\begin{equation}
+\label{eq:ineq1-explicit}
+  A(s) A(t) \;\le\; A(\xstar)^2 \, h\bigl(\Pistar(s, t)\bigr)^2
+\end{equation}
+over the closed triangle $T := \{(s, t) \in [0, 1]^2 : 0 \le s \le t \le 1\}$.
+
+At the exact ceiling $\chat$, equality holds in~\eqref{eq:ineq1-explicit} at the interior contact point $(s, t) = (\xstar, \xstar)$ (where $h(\Pistar(\xstar, \xstar)) = h(\frac{1}{2}) = 1$) and along the boundary edges $s = 0$ and $t = 1$ (where $A(s) A(t) = 0$). Finite-precision interval subdivision alone cannot certify an inequality at an exact irrational point of tangency or along singular boundary edges. We therefore partition $T$ into four exhaustive regions (Table~\ref{tab:frankl-regions}): Regions~A, B, and~C are resolved analytically in Propositions~\ref{prop:region-A}--\ref{prop:region-C}, leaving a compact interior Region~D with a strictly positive margin verified in exact rational interval arithmetic in Section~\ref{sec:rational}.
+
+\begin{table}[!ht]
+\centering
+\caption{Exhaustive four-region partition of the triangle $T = \{0 \le s \le t \le 1\}$ establishing~\eqref{eq:ineq1-explicit} at the exact ceiling $\chat$.}
+\label{tab:frankl-regions}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Region} & \textbf{Domain in $T = \{0 \le s \le t \le 1\}$} & \textbf{Proof method} & \textbf{Outcome} \\
+\midrule
+A & $Q_* \cap T$, $Q_* = [\frac{308}{1000}, \frac{310}{1000}]^2$ & Quadratic-vs-quartic (Prop.~\ref{prop:region-A}) & Exact at $p = \chat$ \\
+B & $0 \le s \le 10^{-4}$, $s \le t \le 1$ & Analytic $3$-subcase frame (Prop.~\ref{prop:region-B}) & $3$ rational checks \\
+C & $\frac{99}{100} \le t \le 1$, $10^{-4} \le s \le t$ & Analytic $2$-subcase frame (Prop.~\ref{prop:region-C}) & $2$ rational checks \\
+D & $([10^{-4}, \frac{99}{100}]^2 \cap T) \setminus Q_*$ & Exact rational B\&B (Prop.~\ref{prop:region-D}) & $964$ checked, $542$ leaves \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Region~A: Exact Quadratic-versus-Quartic Proof on \texorpdfstring{$Q_*$}{Q*}}
+\label{subsec:region-A}
+
+The geometric reason why~\eqref{eq:ineq1-explicit} holds at the exact irrational contact point $(\xstar, \xstar)$ with zero numerical slack is a mismatch of Taylor orders: $\sqrt{A(s) A(t)}$ drops \emph{quadratically} below $A(\xstar)$ with Hessian bounded above by $-\frac{3}{2} I_2$, whereas $h(\Pistar(s, t))$ drops only \emph{quartically} below $1$ because $\Pistar(s, t) = \frac{1}{2} - O((s - t)^2)$ and $h'(\frac{1}{2}) = 0$.
+
+\begin{proposition}[Region~A: Exact Contact-Point Proof on $Q_*$]
+\label{prop:region-A}
+Assume the rational inequalities
+\begin{equation}
+\label{eq:regA-inputs}
+  \xstar \in \left[\frac{308}{1000}, \frac{310}{1000}\right], \qquad
+  \max_{s \in [308/1000,\, 310/1000]} A''(s) \le -3, \qquad
+  A(\xstar) < \frac{1}{4}.
+\end{equation}
+Then $\sqrt{A(s) A(t)} \le A(\xstar)\,h(\Pistar(s, t))$ for all $(s, t) \in Q_* := [\frac{308}{1000}, \frac{310}{1000}]^2$, with strict inequality everywhere except at $(s, t) = (\xstar, \xstar)$.
+\end{proposition}
+
+\begin{proof}
+First verify $Q_* \subset (\sstar, \frac{1}{2}]^2$: setting $u_{\max} := 1 - \frac{308}{1000} = \frac{692}{1000}$, we have $u_{\max}^2 = \frac{478{,}864}{10^6} < \frac{1}{2}$, so $\frac{308}{1000} > 1 - 1/\sqrt{2} = \sstar$ and $\frac{310}{1000} \le \frac{1}{2}$.
+
+\emph{Upper bound on $\sqrt{A(s) A(t)}$.} Since $A'(\xstar) = 0$ and $A''(\xi) \le -3$ throughout $[\frac{308}{1000}, \frac{310}{1000}]$, Taylor's theorem gives $A(s) = A(\xstar) + \frac{1}{2}A''(\xi_s)(s - \xstar)^2 \le A(\xstar) - \frac{3}{2}(s - \xstar)^2$ for every $s \in [\frac{308}{1000}, \frac{310}{1000}]$. By AM--GM,
+\begin{equation}
+\label{eq:regA-lhs}
+  \sqrt{A(s) A(t)} \;\le\; \frac{A(s) + A(t)}{2} \;\le\; A(\xstar) - \frac{3}{4}\bigl[(s - \xstar)^2 + (t - \xstar)^2\bigr].
+\end{equation}
+
+\emph{Exact defect identity and quartic lower bound on $h(\Pistar(s, t))$.} For $(s, t) \in Q_*$, write $u := 1 - s$, $v := 1 - t$, $r_u := \fstar(s) = \sqrt{\frac{1}{2} - u^2}$, and $r_v := \fstar(t) = \sqrt{\frac{1}{2} - v^2}$. Because $u^2 + r_u^2 = v^2 + r_v^2 = \frac{1}{2}$, the defect $\Delta := \frac{1}{2} - \Pistar(s, t)$ satisfies
+\[
+  \Delta \;=\; \frac{(u^2 + r_u^2) + (v^2 + r_v^2)}{2} - (u v + r_u r_v)
+  \;=\; \frac{1}{2}(u - v)^2 + \frac{1}{2}(r_u - r_v)^2.
+\]
+Rationalizing $r_u - r_v = \frac{r_u^2 - r_v^2}{r_u + r_v} = -\frac{(u + v)(u - v)}{r_u + r_v}$ and noting $(u - v)^2 = (s - t)^2$ gives the exact identity
+\begin{equation}
+\label{eq:delta-identity}
+  \Delta \;=\; \frac{1}{2} - \Pistar(s, t) \;=\; \frac{1}{2}\!\left(1 + \frac{(u + v)^2}{(r_u + r_v)^2}\right)(s - t)^2.
+\end{equation}
+On $Q_*$, we have $u, v \in [\frac{690}{1000}, \frac{692}{1000}]$, so $u + v \le \frac{1384}{1000}$ and $r_u^2 = \frac{1}{2} - u^2 \ge \frac{21{,}136}{10^6} > \frac{21{,}025}{10^6} = (\frac{145}{1000})^2$, giving $r_u + r_v > \frac{290}{1000}$. Substituting into~\eqref{eq:delta-identity} yields
+\[
+  1 + \frac{(u + v)^2}{(r_u + r_v)^2} \;<\; 1 + \frac{1384^2}{290^2} \;=\; \frac{1{,}999{,}556}{84{,}100} \;<\; 24
+\]
+(since $24 \times 84{,}100 = 2{,}018{,}400 > 1{,}999{,}556$), whence $0 \le \Delta \le 12(s - t)^2$. Since $|s - t| \le \frac{2}{1000}$ on $Q_*$, we also have $0 \le \Delta \le 12(\frac{2}{1000})^2 = \frac{48}{10^6} < 10^{-4}$.
+
+From the Taylor series of $h(\frac{1}{2} - \Delta)$ centered at $\frac{1}{2}$, valid for $|\Delta| < \frac{1}{2}$,
+\[
+  h\!\left(\frac{1}{2} - \Delta\right)
+  \;=\; 1 - \frac{1}{\ln 2}\sum_{k = 1}^{\infty}\frac{(2\Delta)^{2k}}{2k(2k - 1)}
+  \;\ge\; 1 - \frac{1}{2\ln 2}\sum_{k = 1}^{\infty} (4\Delta^2)^k
+  \;=\; 1 - \frac{2\Delta^2}{(\ln 2)(1 - 4\Delta^2)}.
+\]
+Because $\ln 2 > 0.693147$ and $\Delta < 10^{-4}$, we have $\frac{2}{(\ln 2)(1 - 4\Delta^2)} < 3$, and therefore
+\begin{equation}
+\label{eq:regA-rhs}
+  h\bigl(\Pistar(s, t)\bigr) \;=\; h\!\left(\frac{1}{2} - \Delta\right) \;\ge\; 1 - 3\Delta^2 \;\ge\; 1 - 432(s - t)^4.
+\end{equation}
+
+\emph{Quadratic-versus-quartic comparison.} Since $(s - t)^2 = ((s - \xstar) - (t - \xstar))^2 \le 2[(s - \xstar)^2 + (t - \xstar)^2]$ and $|s - t| \le \frac{2}{1000}$ on $Q_*$, we obtain $(s - t)^4 \le \frac{8}{10^6}[(s - \xstar)^2 + (t - \xstar)^2]$. Combining this with~\eqref{eq:regA-rhs} yields
+\[
+  A(\xstar)\,h\bigl(\Pistar(s, t)\bigr)
+  \;\ge\; A(\xstar) - \left(A(\xstar)\cdot \frac{3456}{10^6}\right)\bigl[(s - \xstar)^2 + (t - \xstar)^2\bigr].
+\]
+Using $A(\xstar) < \frac{1}{4}$ gives $A(\xstar)\cdot \frac{3456}{10^6} < \frac{864}{10^6} < \frac{3}{4}$ (a margin factor exceeding $868$). Comparing with~\eqref{eq:regA-lhs} proves $A(\xstar)\,h(\Pistar(s, t)) \ge \sqrt{A(s) A(t)}$ on $Q_*$, with strict inequality whenever $(s, t) \neq (\xstar, \xstar)$.
+\end{proof}
+
+\subsection{Regions~B and~C: Exact Analytic Boundary Strips}
+\label{subsec:regions-BC}
+
+For the boundary strips $s \le 10^{-4}$ and $t \ge \frac{99}{100}$, we use the elementary inequality $h(w) \ge w\log_2(1/w)$ for all $w \in (0, 1]$ (since $-(1 - w)\log_2(1 - w) \ge 0$). Let $c_0, A_{\mathrm{hi}} \in \QQ_{> 0}$ be any rational bounds satisfying $c_0 \le A(\xstar) \le A_{\mathrm{hi}}$.
+
+\begin{proposition}[Region~B: Left Boundary Strip $0 \le s \le 10^{-4}$, $s \le t \le 1$]
+\label{prop:region-B}
+Suppose $c_0 \le A(\xstar) \le A_{\mathrm{hi}}$ satisfy the three inequalities
+\begin{align}
+  c_0 \cdot \frac{99}{100}\log_2\!\left(\frac{10000}{101}\right) &\;>\; 1, \label{eq:B1-cond} \\
+  c_0^2 \, h\!\left(\frac{9999}{10^6}\right)^{\!2} &\;>\; \frac{2}{10000}\,A_{\mathrm{hi}}, \label{eq:B2-cond} \\
+  c_0^2 \left(\frac{9999}{10000}\log_2 100\right)^{\!2} &\;>\; \frac{2}{10000\ln 2}. \label{eq:B3-cond}
+\end{align}
+Then~\eqref{eq:ineq1-explicit} holds on all of Region~B.
+\end{proposition}
+
+\begin{proof}
+Since $s \le 10^{-4} < \sstar$, we have $\fstar(s) = 0$ and $\Pistar(s, t) = (1 - s)(1 - t)$. If $s = 0$ or $t = 1$, then $A(s) A(t) = 0$ and~\eqref{eq:ineq1-explicit} is trivial. Assume $0 < s \le 10^{-4}$ and $s \le t < 1$, and split into three subcases.
+
+\emph{Subcase B1 ($t \in [s, 10^{-2}]$).} By Lemma~\ref{lem:A-algebra}(i), $A(s) \le 2s$ and $A(t) \le 2t$, so $\sqrt{A(s) A(t)} \le 2\sqrt{s t} \le s + t$. Setting $w := 1 - \Pistar(s, t) = s + t - st$, since $t \le 10^{-2}$ we have $w = (1 - t)s + t \ge \frac{99}{100}(s + t)$ and $w \le s + t \le \frac{101}{10000} < \frac{1}{2}$. By symmetry of $h$ and $h(w) \ge w\log_2(1/w)$,
+\[
+  A(\xstar)\,h\bigl(\Pistar(s, t)\bigr) \;=\; A(\xstar)\,h(w)
+  \;\ge\; c_0\cdot\frac{99}{100}\log_2\!\left(\frac{10000}{101}\right)(s + t)
+  \;>\; s + t \;\ge\; \sqrt{A(s) A(t)}
+\]
+by~\eqref{eq:B1-cond}.
+
+\emph{Subcase B2 ($t \in [10^{-2}, \frac{99}{100}]$).} Here $A(s) A(t) \le \frac{2}{10000}A_{\mathrm{hi}}$, while $\Pistar(s, t) = (1 - s)(1 - t) \in [\frac{9999}{10^6}, \frac{99}{100}]$. By concavity and symmetry of $h$ around $\frac{1}{2}$ (noting $\frac{9999}{10^6} < 1 - \frac{99}{100}$), $h(\Pistar(s, t)) \ge h(\frac{9999}{10^6})$, so~\eqref{eq:B2-cond} yields $A(\xstar)^2 h(\Pistar(s, t))^2 > A(s) A(t)$.
+
+\emph{Subcase B3 ($t \in [\frac{99}{100}, 1)$).} Write $v := 1 - t \in (0, \frac{1}{100}]$. Lemma~\ref{lem:A-algebra}(i) gives $A(s) \le \frac{2}{10000}$ and $A(t) = B(v) \le \frac{v^2}{\ln 2}$, so $A(s) A(t) \le \frac{2}{10000\ln 2}v^2$. Meanwhile $\Pistar(s, t) = (1 - s)v \in [\frac{9999}{10000}v, \frac{1}{100}]$, whence $h(\Pistar(s, t)) \ge \frac{9999}{10000}v\log_2 100$. Squaring and applying~\eqref{eq:B3-cond} yields~\eqref{eq:ineq1-explicit}.
+\end{proof}
+
+\begin{proposition}[Region~C: Top Boundary Strip $\frac{99}{100} \le t \le 1$, $10^{-4} \le s \le t$]
+\label{prop:region-C}
+Suppose $c_0 \le A(\xstar) \le A_{\mathrm{hi}}$ satisfy the two inequalities
+\begin{align}
+  c_0^2 \left(\frac{1}{2}\log_2 200\right)^{\!2} &\;>\; \frac{A_{\mathrm{hi}}}{\ln 2}, \label{eq:C1-cond} \\
+  2 c_0 \log_2 100 &\;>\; \frac{1}{\ln 2}. \label{eq:C2-cond}
+\end{align}
+Then~\eqref{eq:ineq1-explicit} holds on all of Region~C.
+\end{proposition}
+
+\begin{proof}
+Set $v := 1 - t \in [0, \frac{1}{100}]$. If $v = 0$, then $A(t) = 0$; assume $v \in (0, \frac{1}{100}]$. Because $t \ge \frac{99}{100} > \frac{1}{2}$, we have $\fstar(t) = v$ and $A(t) = B(v) \le v^2/\ln 2$.
+
+\emph{Subcase C1 ($s \in [10^{-4}, \frac{1}{2}]$).} Putting $u := 1 - s \in [\frac{1}{2}, 1]$ and noting $0 \le \fstar(s) \le \frac{1}{2}$ gives
+\[
+  \frac{v}{2} \;\le\; u v + \fstar(s) v \;=\; \Pistar(s, t) \;\le\; \frac{3 v}{2} \;\le\; \frac{3}{200} \;<\; \frac{1}{2}.
+\]
+Because $h$ increases on $[0, \frac{1}{2}]$, $h(\Pistar(s, t)) \ge h(\frac{v}{2}) \ge \frac{v}{2}\log_2(2/v) \ge \frac{v}{2}\log_2 200$. Since $A(s) A(t) \le \frac{A_{\mathrm{hi}}}{\ln 2}v^2$, condition~\eqref{eq:C1-cond} gives~\eqref{eq:ineq1-explicit}.
+
+\emph{Subcase C2 ($s \in [\frac{1}{2}, t]$).} Write $u := 1 - s \in [v, \frac{1}{2}]$. Then $\fstar(s) = u$, $\fstar(t) = v$, and $\Pistar(s, t) = 2 u v \le \frac{1}{100}$, so $h(\Pistar(s, t)) \ge 2 u v \log_2 100$. On the other hand, Lemma~\ref{lem:mercer}(ii) gives $\sqrt{A(s) A(t)} \le \frac{u v}{\ln 2}$. Condition~\eqref{eq:C2-cond} immediately implies~\eqref{eq:ineq1-explicit}.
+\end{proof}
+
+%==============================================================================
+\section{Exact Rational Interval Verification of Constants and Region~D}
+\label{sec:rational}
+%==============================================================================
+
+Every remaining constant enclosure, analytic hypothesis check, and interior inequality over Region~D is verified in arbitrary-precision rational arithmetic ($\QQ$) with zero IEEE~754 floating-point operations. We build the interval evaluator from four self-contained rational primitives:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact dyadic outward rounding.} Given $r = p/q \in \QQ$ ($q > 0$) and bit precision $b \in \NN$, define $\lfloor r \rfloor_b := \lfloor 2^b p / q \rfloor / 2^b$ and $\lceil r \rceil_b := \lceil 2^b p / q \rceil / 2^b$. Then $\lfloor r \rfloor_b \le r \le \lceil r \rceil_b$, controlling denominator growth during subdivision while strictly preserving interval containment.
+
+  \item \emph{Exact rational square roots.} For $r = p/q \in \QQ_{> 0}$ and precision $b \in \NN$, integer Newton iteration computes $m := \lfloor \sqrt{\lfloor 2^{2b} p / q \rfloor} \rfloor$, verified directly by integer multiplication $m^2 q \le 2^{2b} p < (m + 1)^2 q$. This yields $[m/2^b, (m + 1)/2^b] \ni \sqrt{r}$ (applied at $r = 2$, $b = 80$ for $\sqrt{2}$ and $\sstar = 1 - 1/\sqrt{2}$).
+
+  \item \emph{Exact range-reduced logarithm.} For $y \in [\frac{2}{3}, \frac{4}{3}] \cap \QQ$, put $z := \frac{y - 1}{y + 1}$, so $|z| \le \frac{1}{5}$. The alternating-free odd-power series gives
+  \[
+    \ln y \;=\; 2 \sum_{j = 0}^{N - 1} \frac{z^{2j + 1}}{2j + 1} + R_N(z),
+    \qquad
+    |R_N(z)| \;\le\; \frac{2 |z|^{2N + 1}}{(2N + 1)(1 - z^2)},
+  \]
+  with $\operatorname{sgn}(R_N(z)) = \operatorname{sgn}(z)$. Computing $\ln 2 = \ln(\frac{4}{3}) + \ln(\frac{3}{2})$ at $N = 24$ and outward-rounding to $b = 96$ bits produces dyadic constants $\ell_2^- < \ln 2 < \ell_2^+$ inside $\bigl(\frac{693{,}147{,}180{,}559{,}945}{10^{15}},\, \frac{693{,}147{,}180{,}559{,}946}{10^{15}}\bigr)$. Any $x \in \QQ_{> 0}$ scales by an exact power of $2$ as $x = 2^k y$ with $y \in [\frac{2}{3}, \frac{4}{3}]$, yielding certified rational enclosures of $\ln x = k\ln 2 + \ln y$ and $\log_2 x = (\ln x)/(\ln 2)$.
+
+  \item \emph{Unimodal and derivative-tight function enclosures.} Evaluating the logarithm enclosure at $\frac{2718}{1000}$ and $\frac{2719}{1000}$ proves $\ln(\frac{2718}{1000}) < 1 < \ln(\frac{2719}{1000})$, hence $\frac{1000}{2719} < e^{-1} < \frac{1000}{2718}$, enclosing the unique minimum of the strictly convex function $g_1(s) := s\log_2 s$ (and its global minimum $-1/(e\ln 2) > -\frac{531}{1000}$). On any interval $[a, b] \subset [0, 1]$, unimodality around $\frac{1}{2}$ yields tight enclosures for $h([a, b])$ and $\fstar([a, b])$. Because $g_2(s) := (1 - s)\log_2(2 - s)$ is strictly decreasing on $[0, 1]$, decomposing $A'(s) = 2 g_1(s) + 2 g_2(s)$ gives a certified interval $[A'_{\mathrm{lo}}, A'_{\mathrm{hi}}] \supseteq A'([a, b])$, and hence a rigorous upper bound on $\max_{s \in [a, b]} A(s)$ via the right endpoint (if $A'_{\mathrm{lo}} \ge 0$), left endpoint (if $A'_{\mathrm{hi}} \le 0$), or midpoint mean-value bound $A_{\mathrm{hi}}(\frac{a+b}{2}) + \max(A'_{\mathrm{hi}}, -A'_{\mathrm{lo}})\frac{b - a}{2}$.
+\end{enumerate}
+
+\begin{proposition}[Exact Rational Verification of Constants and Region~D]
+\label{prop:region-D}
+Pure arbitrary-precision rational interval arithmetic certifies the following statements:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Setting $x_L := \frac{309{,}092{,}261{,}274{,}592}{10^{15}}$ and $x_R := \frac{309{,}092{,}261{,}274{,}593}{10^{15}}$, we have $A'(x_L) > 0 > A'(x_R)$ and $A''(\frac{310}{1000}) \le -3.186034 < -3$. By Lemma~\ref{lem:A-algebra}\textup{(ii)--(iii)}, $\xstar \in (x_L, x_R) \subset [\frac{308}{1000}, \frac{310}{1000}]$, $A''(s) \le -3$ throughout $[\frac{308}{1000}, \frac{310}{1000}]$, and
+  \begin{align*}
+    A(\xstar) &\;\in\; [c_0, A_{\mathrm{hi}}] \;\subset\; \left[\frac{234{,}229{,}480{,}066{,}404{,}406}{10^{18}}, \; \frac{234{,}229{,}480{,}066{,}404{,}407}{10^{18}}\right], \\
+    \chat \;=\; \frac{1 - A(\xstar)}{2} &\;\in\; \left[\frac{382{,}885{,}259{,}966{,}797{,}796}{10^{18}}, \; \frac{382{,}885{,}259{,}966{,}797{,}797}{10^{18}}\right].
+  \end{align*}
+  In particular, $\chat > \crat = 3{,}828{,}852{,}599{,}667{,}977/10^{16}$ with strict margin $\chat - \crat > 9.6 \times 10^{-17}$.
+
+  \item All five analytic boundary-strip hypotheses~\eqref{eq:B1-cond}--\eqref{eq:C2-cond} of Propositions~\ref{prop:region-B} and~\ref{prop:region-C} hold with the certified margins recorded in Table~\ref{tab:bc-margins}, and all hypotheses~\eqref{eq:regA-inputs} of Proposition~\ref{prop:region-A} hold.
+
+  \item Partitioning Region~D along the $13$ breakpoints
+  \[
+    \frac{1}{10000},\; \frac{1}{100},\; \frac{1}{10},\; \frac{25}{100},\; \frac{292}{1000},\; \frac{294}{1000},\; \frac{308}{1000},\; \frac{310}{1000},\; \frac{4}{10},\; \frac{1}{2},\; \frac{7}{10},\; \frac{9}{10},\; \frac{99}{100}
+  \]
+  into $77$ initial upper-triangular boxes (omitting $Q_* = [\frac{308}{1000}, \frac{310}{1000}]^2$) and recursively bisecting any box failing the strict rational inequality
+  \[
+    c_0^2 \, h_{\mathrm{lo}}\bigl([\Pi_{\mathrm{lo}}, \Pi_{\mathrm{hi}}]\bigr)^2 \;>\; A_{\mathrm{hi}}([s_0, s_1])\,A_{\mathrm{hi}}([t_0, t_1])
+  \]
+  terminates after inspecting $964$ boxes, with $542$ verified leaf boxes and $0$ unresolved boxes.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[!ht]
+\centering
+\caption{Certified outward-rounded rational margins for the five analytic boundary-strip checks of Propositions~\ref{prop:region-B} and~\ref{prop:region-C}, plus the quadratic-versus-quartic margin of Proposition~\ref{prop:region-A}.}
+\label{tab:bc-margins}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+\textbf{Check} & \textbf{Inequality} & \textbf{Verified LHS lower} & \textbf{Verified RHS upper} & \textbf{Ratio} \\
+\midrule
+Region~A & $\frac{3}{4} > \frac{3456}{10^6} A_{\mathrm{hi}}$ & $0.750000$ & $0.000810$ & $> 926$ \\
+Subcase B1 & \eqref{eq:B1-cond} & $1.537296$ & $1.000000$ & $> 1.53$ \\
+Subcase B2 & \eqref{eq:B2-cond} & $0.00035806$ & $0.00004685$ & $> 7.64$ \\
+Subcase B3 & \eqref{eq:B3-cond} & $2.421233$ & $0.000289$ & $> 8370$ \\
+Subcase C1 & \eqref{eq:C1-cond} & $0.801397$ & $0.337922$ & $> 2.37$ \\
+Subcase C2 & \eqref{eq:C2-cond} & $3.112373$ & $1.442696$ & $> 2.15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Completion of the Proof of Theorem~\ref{thm:A}]
+By Proposition~\ref{prop:region-D}(i)--(ii), the hypotheses of Propositions~\ref{prop:region-A}, \ref{prop:region-B}, and~\ref{prop:region-C} hold, certifying~\eqref{eq:ineq1-explicit} on Regions~A, B, and~C. Proposition~\ref{prop:region-D}(iii) certifies~\eqref{eq:ineq1-explicit} strictly on the complementary compact interior Region~D. By symmetry of $(s, t)$, inequality~\eqref{eq:frankl-ineq1} holds throughout $[0, 1]^2$. Applying Theorem~\ref{thm:decoupling} proves $\cUC \ge \chat > \crat$.
+\end{proof}
+
+As a hand-checkable sanity test inside Region~D, at $(s, t) = (\frac{1}{2}, \frac{1}{2})$ we have $\fstar(\frac{1}{2}) = \frac{1}{2}$, $\Pistar(\frac{1}{2}, \frac{1}{2}) = \frac{1}{2}$, $h(\frac{1}{2}) = 1$, and $A(\frac{1}{2}) = \frac{3}{4}\log_2 3 - 1 = 0.18872187\ldots < 0.23422948\ldots = A(\xstar)$, so $A(\frac{1}{2})^2 \approx 0.0356 < 0.0549 \approx A(\xstar)^2 h(\frac{1}{2})^2$.
+
+\begin{remark}[Finite Rational Bracketing on Finite Families]
+\label{rem:finite-bracket}
+For any fixed finite union-closed family $\cF \subseteq \{0, 1\}^n$ with $|\cF| \ge 2$, every conditional probability $S_i = \phi_i(X^{i-1})$ lies in a finite subset of $\QQ \cap [0, 1]$, and $\crat$ lies strictly below $\chat$ by more than $9.6 \times 10^{-17}$. Combining the finite-$M$ rational kernel truncation $\widetilde{K}_M$ in Theorem~\ref{thm:decoupling} with the finite-$N$ range-reduced Taylor logarithm brackets of this section encloses every evaluation of $h$, $K$, $A$, and $\fstar$ within explicit rational intervals with certified rational remainders to establish $\cUC \ge \crat$; passing to the limit $M, N \to \infty$ gives the exact analytic ceiling $\chat$.
+\end{remark}
+
+%==============================================================================
+\section{External Continuous-Model \texorpdfstring{$k$}{k}-Sample Decoupling Barrier}
+\label{sec:barrier}
+%==============================================================================
+
+We now turn to the external continuous coupling-measure model on $\cP([0, 1])$ introduced in the union-closed entropy literature~\cite{Sawin2022,Liu2023,Jiang2026,CostaSadhu2026}. As emphasized in Remark~\ref{rem:barrier-scope}, this section diagnoses the exact limitations of that continuous template and is not used in the proof of Theorem~\ref{thm:A}.
+
+\subsection{General \texorpdfstring{$k$}{k}-Sample Protocols and Near-\texorpdfstring{$1$}{1} Sublinearity}
+\label{subsec:sublinear}
+
+Fix $k \ge 2$ and an admissible $k$-sample conditionally i.i.d.\ protocol represented by a measurable kernel $Z(s, W) \in [0, 1]$ satisfying $\E_W[Z(s, W)] = 1 - s$ for all $s \in [0, 1]$ (which forces $Z(0, W) = 1$ and $Z(1, W) = 0$ almost surely). Put
+\[
+  \Pi^{(k)}(s_1, \dots, s_k) \;:=\; \E_W\!\left[\prod_{r = 1}^{k} Z(s_r, W)\right],
+  \qquad
+  V_{\Pi^{(k)}}(\mu) \;:=\; \int_{[0, 1]^k} h\bigl(\Pi^{(k)}(s_1, \dots, s_k)\bigr)\dd\mu^{\otimes k},
+\]
+and let $\underline{V}_{\Pi^{(k)}}(\bar\mu) := \inf\{\E[V_{\Pi^{(k)}}(\mu)] : \E[\mu] = \bar\mu\}$ denote the lower convex envelope of $V_{\Pi^{(k)}}$ on $\cP([0, 1])$. Notice that $\Pi^{(k)}(1 - \varepsilon, \dots, 1 - \varepsilon) = \E_W[Z(1 - \varepsilon, W)^k] \in [0, \varepsilon]$ since $0 \le Z \le 1$ and $\E_W[Z(1 - \varepsilon, W)] = \varepsilon$.
+
+\begin{lemma}[Equivalence and Sufficient Conditions for Near-$1$ Sublinearity]
+\label{lem:sublinear-suff}
+Let $\Pi^{(k)}$ be an admissible $k$-sample ($k \ge 2$) conditionally i.i.d.\ protocol represented by $Z(s, W) \in [0, 1]$ with $\E_W[Z(s, W)] = 1 - s$. Then the two limits
+\begin{equation}
+\label{eq:sublinear-equiv}
+  \lim_{\varepsilon \to 0^+} \frac{\Pi^{(k)}(1 - \varepsilon, \dots, 1 - \varepsilon)}{\varepsilon} \;=\; 0
+  \qquad \Longleftrightarrow \qquad
+  \lim_{\varepsilon \to 0^+} \frac{h\bigl(\Pi^{(k)}(1 - \varepsilon, \dots, 1 - \varepsilon)\bigr)}{h(\varepsilon)} \;=\; 0
+\end{equation}
+are equivalent. Moreover, both hold whenever either:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $W$ takes finitely many values $w_1, \dots, w_d$ with strictly positive weights $\alpha_1, \dots, \alpha_d > 0$ independent of $s$ (in particular, any binary Rademacher perturbation); or
+  \item there exists $M < \infty$ such that $Z(s, W) \le M(1 - s)$ almost surely for all $s$ sufficiently close to $1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\pi(\varepsilon) := \Pi^{(k)}(1 - \varepsilon, \dots, 1 - \varepsilon) \in [0, \varepsilon]$. For $x \in (0, \frac{1}{4})$, $h(x) = x\log_2(1/x) + O(x)$. If $\delta(\varepsilon) := \pi(\varepsilon)/\varepsilon \to 0$, then
+\[
+  \frac{h(\pi(\varepsilon))}{h(\varepsilon)}
+  \;=\; \frac{\delta(\varepsilon)\varepsilon\bigl(\log_2(1/\varepsilon) + \log_2(1/\delta(\varepsilon))\bigr) + O(\delta(\varepsilon)\varepsilon)}{\varepsilon\log_2(1/\varepsilon) + O(\varepsilon)}
+  \;=\; \delta(\varepsilon) + \frac{\delta(\varepsilon)\log_2(1/\delta(\varepsilon)) + O(\delta(\varepsilon))}{\log_2(1/\varepsilon) + O(1)}
+  \;\longrightarrow\; 0,
+\]
+since $\delta\log_2(1/\delta) \to 0$ as $\delta \to 0^+$. Conversely, if $\pi(\varepsilon_n)/\varepsilon_n \ge \eta > 0$ along a sequence $\varepsilon_n \to 0^+$, then monotonicity of $h$ on $[0, \frac{1}{2}]$ gives $h(\pi(\varepsilon_n))/h(\varepsilon_n) \ge h(\eta\varepsilon_n)/h(\varepsilon_n) \to \eta > 0$, proving~\eqref{eq:sublinear-equiv}.
+
+Condition~(i) implies~(ii) with $M := 1 / \min_{1 \le a \le d} \alpha_a$, because $\alpha_a Z(s, w_a) \le \E_W[Z(s, W)] = 1 - s$. Under~(ii), since $k \ge 2$,
+\[
+  \pi(\varepsilon) \;=\; \E_W\bigl[Z(1 - \varepsilon, W)^k\bigr]
+  \;\le\; (M\varepsilon)^{k - 1}\E_W\bigl[Z(1 - \varepsilon, W)\bigr]
+  \;=\; M^{k - 1}\varepsilon^k \;=\; o(\varepsilon). \qedhere
+\]
+\end{proof}
+
+\subsection{Strict Dominance of \texorpdfstring{$k = 2$}{k = 2} on the Extremal Measures}
+\label{subsec:k-dominance}
+
+Fix $p \in [\chat, \frac{1}{2})$ and recall the two explicit mean-$p$ measures on $[0, 1]$ from Theorem~\ref{thm:C}:
+\begin{equation}
+\label{eq:mu1-mu2}
+  \mu_{1, \varepsilon} := (1 - q_\varepsilon)\delta_0 + q_\varepsilon\delta_{1 - \varepsilon}
+  \quad\left(q_\varepsilon := \frac{p}{1 - \varepsilon}\right),
+  \qquad
+  \mu_2 := (1 - w)\delta_{\xstar} + w\delta_1
+  \quad\left(1 - w := \frac{1 - p}{1 - \xstar}\right).
+\end{equation}
+Both measures are well-defined probability measures of mean $p$ for $0 < \varepsilon < 1 - p$ (since $\xstar < \chat \le p < \frac{1}{2}$ implies $0 < 1 - w < 1$).
+
+\begin{lemma}[Strict Dominance of $k = 2$ over All $k \ge 3$ on $\mu_{1, \varepsilon}$ and $\mu_2$]
+\label{lem:k-dominance}
+Let $p \in [\chat, \frac{1}{2})$ and let $\mu_{1, \varepsilon}, \mu_2$ be given by~\eqref{eq:mu1-mu2}. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every integer $k \ge 2$, $\lim_{\varepsilon \to 0^+} \Vind^{(k)}(\mu_{1, \varepsilon}) / H(\mu_{1, \varepsilon}) = k(1 - p)^{k - 1}$, which strictly decreases in $k \ge 2$.
+  \item For every integer $k \ge 2$, $\Vind^{(k)}(\mu_2) / H(\mu_2) = (1 - w)^{k - 1} h((1 - \xstar)^k) / h(\xstar)$, which strictly decreases in $k \ge 2$.
+  \item For every $k \ge 2$ and every admissible $k$-sample protocol $\Pi^{(k)}$, $\underline{V}_{\Pi^{(k)}}(\mu_2) \le V_{\Pi^{(k)}}(\mu_2) \le (1 - w)^k \le (1 - w)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), we have $H(\mu_{1, \varepsilon}) = q_\varepsilon h(\varepsilon)$. Expanding $\Vind^{(k)}(\mu_{1, \varepsilon})$ by the number $m \in \{0, \dots, k\}$ of independent draws landing at $1 - \varepsilon$: $m = 0$ contributes $h(1) = 0$; $m = 1$ contributes $k(1 - q_\varepsilon)^{k - 1} q_\varepsilon h(\varepsilon)$; and each $m \ge 2$ contributes $\binom{k}{m}(1 - q_\varepsilon)^{k - m} q_\varepsilon^m h(\varepsilon^m) = O(h(\varepsilon^2)) = o(h(\varepsilon))$. Dividing by $q_\varepsilon h(\varepsilon)$ and letting $\varepsilon \to 0^+$ (so $q_\varepsilon \to p$) gives $k(1 - p)^{k - 1}$. Because $p \ge \chat > \frac{1}{3}$, the ratio of consecutive terms satisfies
+\[
+  \frac{(k + 1)(1 - p)^k}{k(1 - p)^{k - 1}} \;=\; \frac{k + 1}{k}(1 - p) \;\le\; \frac{3}{2}(1 - \chat) \;<\; \frac{3}{2}\cdot\frac{2}{3} \;=\; 1,
+\]
+proving strict decrease in $k \ge 2$.
+
+For~(ii), $\prod_{r = 1}^{k}(1 - s_r)$ vanishes unless all $k$ draws hit $\xstar$ (an event of probability $(1 - w)^k$), giving $\Vind^{(k)}(\mu_2) = (1 - w)^k h((1 - \xstar)^k)$ while $H(\mu_2) = (1 - w)h(\xstar)$. Because $1 - \xstar < 0.691$, we have $(1 - \xstar)^2 < 0.478 < \frac{1}{2}$, so $0 < (1 - \xstar)^{k + 1} < (1 - \xstar)^k < \frac{1}{2}$ and both $(1 - w)^{k - 1}$ and $h((1 - \xstar)^k)$ strictly decrease in $k \ge 2$.
+
+For~(iii), since $Z(1, W) = 0$ almost surely, $\Pi^{(k)}(s_1, \dots, s_k) = 0$ whenever any coordinate equals $1$. Thus
+\[
+  \underline{V}_{\Pi^{(k)}}(\mu_2) \;\le\; V_{\Pi^{(k)}}(\mu_2)
+  \;=\; (1 - w)^k h\bigl(\Pi^{(k)}(\xstar, \dots, \xstar)\bigr)
+  \;\le\; (1 - w)^k \;\le\; (1 - w)^2,
+\]
+using $h(\cdot) \le 1$ and $0 < 1 - w < 1$.
+\end{proof}
+
+Table~\ref{tab:k-sample} displays the certified independent ratios at $p = \chat$ for $k = 2, \dots, 6$, illustrating why higher-order unions degrade rapidly on both extremal measures. (For comparison, a pure $3$-copy i.i.d.\ union stops already at the unique root $s_3 = 0.3176721961719806\ldots$ of $(1 - s)^3 = s$, far below $(3 - \sqrt{5})/2$.)
+
+\begin{table}[!ht]
+\centering
+\caption{Certified $k$-sample independent coupling ratios on the extremal measures $\mu_1$ ($\varepsilon \to 0^+$) and $\mu_2$ at $p = \chat$, illustrating strict dominance of $k = 2$ over all $k \ge 3$.}
+\label{tab:k-sample}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\textbf{Sample size $k$} & $\lim_{\varepsilon\to 0^+} \Vind^{(k)}(\mu_{1,\varepsilon})/H(\mu_{1,\varepsilon}) = k(1-\chat)^{k-1}$ & $\Vind^{(k)}(\mu_2)/H(\mu_2)$ \\
+\midrule
+$2$ & $1.23422948$ & $0.99971873$ \\
+$3$ & $1.14249181$ & $0.81801196$ \\
+$4$ & $0.94006471$ & $0.61845374$ \\
+$5$ & $0.72515974$ & $0.44813938$ \\
+$6$ & $0.53700812$ & $0.31620174$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proofs of Theorem~\ref{thm:C} and Proposition~\ref{prop:continuous-W}}
+\label{subsec:barrier-proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Fix $p \in (\chat, \frac{1}{2})$ and let $\Phi(\bar\mu) = \sum_{k=2}^\infty \theta_k \Vind^{(k)}(\bar\mu) + \sum_{j \in J} \lambda_j \underline{V}_{\Pi_j}(\bar\mu)$ with $\Lambda := \sum_{j \in J}\lambda_j \in [0, 1]$, $\sum_{k \ge 2}\theta_k = 1 - \Lambda$, $\sum_{k \ge 2} k\theta_k < \infty$, and each $\Pi_j$ satisfying~\eqref{eq:sublinear-intro}. Suppose for contradiction that $\Phi(\bar\mu) \ge H(\bar\mu)$ for all $\bar\mu \in \cP(p)$.
+
+\emph{Step 1 (Constraint from $\mu_{1, \varepsilon}$).} Decomposing $\mu_{1, \varepsilon} = (1 - q_\varepsilon)\delta_0 + q_\varepsilon\delta_{1 - \varepsilon}$ in the definition of the lower convex envelope $\underline{V}_{\Pi_j}$ gives $\underline{V}_{\Pi_j}(\mu_{1, \varepsilon}) \le (1 - q_\varepsilon) V_{\Pi_j}(\delta_0) + q_\varepsilon V_{\Pi_j}(\delta_{1 - \varepsilon}) = q_\varepsilon h(\Pi_j(1 - \varepsilon, \dots, 1 - \varepsilon))$ (since $\Pi_j(0, \dots, 0) = 1$ and $h(1) = 0$). Dividing by $H(\mu_{1, \varepsilon}) = q_\varepsilon h(\varepsilon)$ yields
+\begin{equation}
+\label{eq:mu1-dep-ratio}
+  \frac{\underline{V}_{\Pi_j}(\mu_{1, \varepsilon})}{H(\mu_{1, \varepsilon})}
+  \;\le\; \frac{h\bigl(\Pi_j(1 - \varepsilon, \dots, 1 - \varepsilon)\bigr)}{h(\varepsilon)} \;\le\; 1,
+\end{equation}
+which tends to $0$ as $\varepsilon \to 0^+$ by Lemma~\ref{lem:sublinear-suff}. Next, for every integer $m \ge 1$ and $\varepsilon \in (0, \frac{1}{4})$, concavity of $h$ with $h(0) = 0$ and the Bernoulli inequality $1 - (1 - \varepsilon)^m \le m\varepsilon$ imply $h((1 - \varepsilon)^m) \le m h(\varepsilon)$: when $m\varepsilon \le \frac{1}{2}$ this follows directly from $h(1 - (1 - \varepsilon)^m) \le h(m\varepsilon) \le m h(\varepsilon)$, while when $m\varepsilon > \frac{1}{2}$ we have $m h(\varepsilon) > \frac{1}{2\varepsilon}\cdot 2\varepsilon = 1 \ge h((1 - \varepsilon)^m)$ (since $h(\varepsilon) > 2\varepsilon$ on $(0, \frac{1}{4})$). Summing over $m \in \{1, \dots, k\}$ gives the uniform dominating bound
+\[
+  \frac{\Vind^{(k)}(\mu_{1, \varepsilon})}{H(\mu_{1, \varepsilon})}
+  \;=\; \frac{1}{q_\varepsilon}\sum_{m = 1}^{k} \binom{k}{m}(1 - q_\varepsilon)^{k - m} q_\varepsilon^m \frac{h((1 - \varepsilon)^m)}{h(\varepsilon)}
+  \;\le\; \frac{1}{q_\varepsilon}\sum_{m = 1}^{k} m\binom{k}{m}(1 - q_\varepsilon)^{k - m} q_\varepsilon^m
+  \;=\; k.
+\]
+Since $\sum_{k \ge 2} k\theta_k < \infty$ and $\sum_{j \in J}\lambda_j \le 1$, passing to $\varepsilon \to 0^+$ (by finite linearity for finite mixtures, or dominated convergence in the countable finite-mean case) together with Lemma~\ref{lem:k-dominance}(i) yields
+\[
+  1 \;\le\; \limsup_{\varepsilon \to 0^+} \frac{\Phi(\mu_{1, \varepsilon})}{H(\mu_{1, \varepsilon})}
+  \;\le\; \sum_{k = 2}^{\infty} \theta_k \cdot k(1 - p)^{k - 1}
+  \;\le\; (1 - \Lambda)\cdot 2(1 - p),
+\]
+forcing the upper bound
+\begin{equation}
+\label{eq:lam-max-0}
+  \Lambda \;\le\; \Lambda_{\max}(p) \;:=\; \frac{1 - 2p}{2(1 - p)}.
+\end{equation}
+
+\emph{Step 2 (Obstruction on $\mu_2$).} Applying Lemma~\ref{lem:k-dominance}(ii)--(iii) to $\mu_2$ with $1 - w = \frac{1 - p}{1 - \xstar}$ gives
+\begin{equation}
+\label{eq:mu2-bound}
+  \frac{\Phi(\mu_2)}{H(\mu_2)}
+  \;\le\; \frac{1 - p}{(1 - \xstar) h(\xstar)} \Bigl[h\bigl((1 - \xstar)^2\bigr) + \Lambda\bigl(1 - h\bigl((1 - \xstar)^2\bigr)\bigr)\Bigr].
+\end{equation}
+Because $1 - h((1 - \xstar)^2) > 0$, substituting~\eqref{eq:lam-max-0} maximizes the right-hand side and yields
+\begin{align*}
+  \frac{\Phi(\mu_2)}{H(\mu_2)}
+  &\;\le\; \frac{1 - p}{(1 - \xstar) h(\xstar)} \left[\frac{1}{2(1 - p)}\,h\bigl((1 - \xstar)^2\bigr) + \frac{1 - 2p}{2(1 - p)}\right] \\
+  &\;=\; \frac{\frac{1}{2}\bigl(1 + h((1 - \xstar)^2)\bigr) - p}{(1 - \xstar) h(\xstar)}
+  \;=\; 1 - \frac{p - \chat}{(1 - \xstar) h(\xstar)} \;<\; 1,
+\end{align*}
+where the last equality uses the identity $(1 - \xstar)h(\xstar) - \frac{1}{2}h((1 - \xstar)^2) = \frac{1}{2}A(\xstar) = \frac{1}{2} - \chat$. This contradicts $\Phi(\mu_2) \ge H(\mu_2)$. (As an exact rational check at $p_+ := 3{,}828{,}852{,}599{,}668/10^{13} > \chat$ with $\xstar$ replaced by $x_L$, the interval primitives of Section~\ref{sec:rational} certify $\Phi(\mu_2)/H(\mu_2) \le 0.999999999999996 < 1$.)
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:continuous-W}]
+Replacing the limit $0$ in~\eqref{eq:mu1-dep-ratio} by $\theta \in [0, 1]$ gives
+\[
+  1 \;\le\; (1 - \Lambda)\cdot 2(1 - p) + \Lambda\theta \;=\; 2(1 - p) - \Lambda\bigl(2(1 - p) - \theta\bigr).
+\]
+Because $p < \frac{1}{2}$ implies $2(1 - p) > 1 \ge \theta$, this rearranges to
+\[
+  \Lambda \;\le\; \Lambda_{\max}(p; \theta) \;:=\; \frac{1 - 2p}{2(1 - p) - \theta} \;\in\; [0, 1].
+\]
+Now fix any $s \in (0, p)$ with $(1 - s)^2 \le \frac{1}{2}$, and test $\Phi$ on the mean-$p$ measure $\mu_2(s) := (1 - w_s)\delta_s + w_s\delta_1$ where $1 - w_s := \frac{1 - p}{1 - s} \in (0, 1)$. Exactly as in Lemma~\ref{lem:k-dominance}(ii)--(iii) and~\eqref{eq:mu2-bound},
+\begin{equation}
+\label{eq:theta-constraint}
+  1 \;\le\; \frac{\Phi(\mu_2(s))}{H(\mu_2(s))}
+  \;\le\; \frac{1 - p}{(1 - s) h(s)}\Bigl[\bigl(1 - \Lambda_{\max}(p; \theta)\bigr) h\bigl((1 - s)^2\bigr) + \Lambda_{\max}(p; \theta)\Bigr].
+\end{equation}
+For fixed $\theta \in [0, 1]$ and $s$, clearing the positive denominator $2(1 - p) - \theta$ makes~\eqref{eq:theta-constraint} an explicit quadratic inequality in $p$ yielding an upper bound $p \le p_\theta(s)$, and minimizing over $s$ gives $p \le c(\theta) := \min_{s} p_\theta(s)$. At $\theta = 0$, this reduces to $p \le \frac{1}{2}(1 - A(s))$, whose minimum is $\chat$. At $\theta = 1$, $\Lambda_{\max}(p; 1) = 1$, and for arbitrary $s \in (0, p)$ (requiring only $h(\cdot) \le 1$, so both $V_{\Pi^{(k)}}(\mu_2(s)) \le (1 - w_s)^2$ and $\Vind^{(k)}(\mu_2(s)) \le (1 - w_s)^2$ hold) we obtain
+\[
+  1 \;\le\; \frac{1 - p}{(1 - s) h(s)} \qquad\Longleftrightarrow\qquad p \;\le\; 1 - (1 - s) h(s).
+\]
+Differentiating $g(s) := (1 - s)h(s)$ gives $g'(s) = 2(1 - s)\log_2(1 - s) + (2s - 1)\log_2 s$ and $g''(s) = -2\log_2(1 - s) + 2\log_2 s - \frac{1}{s\ln 2} < 0$ on $(0, \frac{1}{2})$, so $g$ has a unique maximizer $\suniv = 0.2964939235693375\ldots < \chat$. Setting $s = \suniv$ yields $p \le \cuniv = 1 - (1 - \suniv)h(\suniv) = 0.3830513565868255\ldots$.
+\end{proof}
+
+Table~\ref{tab:theta-barrier} records exact rational upper bounds on $c(\theta)$ across $\theta \in [0, 1]$, and Figure~\ref{fig:frankl-barrier} illustrates both the $k$-sample monotone collapse and the feasible $(\Lambda, p)$ region pinching to the unique vertex $(\lamhat, \chat)$.
+
+\begin{table}[!ht]
+\centering
+\caption{Certified rational upper bounds on the $\theta$-interpolated barrier $c(\theta)$ of Proposition~\ref{prop:continuous-W} (tested on $\mu_2(s_{\mathrm{opt}})$), showing the narrow $1.661 \times 10^{-4}$ span from $\chat$ to $\cuniv$.}
+\label{tab:theta-barrier}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Tail parameter $\theta$} & \textbf{Test point $s_{\mathrm{opt}}$} & \textbf{Upper bound $c(\theta)$} & \textbf{Max weight $\Lambda_{\max}(c(\theta); \theta)$} \\
+\midrule
+$0.00$ & $0.30909226$ & $\le 0.38288526$ ($\chat$) & $0.189778$ \\
+$0.25$ & $0.30630666$ & $\le 0.38292179$ & $0.237927$ \\
+$0.50$ & $0.30329724$ & $\le 0.38296137$ & $0.318873$ \\
+$0.75$ & $0.30003676$ & $\le 0.38300441$ & $0.483462$ \\
+$1.00$ & $0.29649392$ & $\le 0.38305136$ ($\cuniv$) & $1.000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    name=kplot,
+    width=0.42\textwidth,
+    height=4.7cm,
+    title={\small (a) $k$-sample independent ratios at $p = \chat$},
+    xlabel={\small Sample size $k$},
+    ylabel={\small Ratio $\Vind^{(k)}(\mu)/H(\mu)$},
+    xmin=1.5, xmax=6.5, ymin=0.25, ymax=1.34,
+    xtick={2,3,4,5,6},
+    ytick={0.4,0.6,0.8,1.0,1.2},
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    grid=major, grid style={gray!20},
+    legend pos=north east,
+    legend style={font=\scriptsize, draw=NavyBorder, fill=white, fill opacity=0.92},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\addplot[thick, NavyDark, mark=*, mark size=2.1pt] coordinates {
+    (2, 1.23422948) (3, 1.14249181) (4, 0.94006471) (5, 0.72515974) (6, 0.53700812)
+};
+\addlegendentry{Measure $\mu_1$}
+\addplot[thick, CrimsonDark, mark=square*, mark size=2.0pt] coordinates {
+    (2, 0.99971873) (3, 0.81801196) (4, 0.61845374) (5, 0.44813938) (6, 0.31620174)
+};
+\addlegendentry{Measure $\mu_2$}
+\addplot[dashed, SlateText, thick, domain=1.5:6.5] {1.0};
+\node[SlateText, font=\scriptsize, anchor=north east] at (axis cs:6.35,0.98) {threshold $1$};
+\end{axis}
+
+\begin{axis}[
+    at={(kplot.east)},
+    anchor=west,
+    xshift=2.25cm,
+    width=0.42\textwidth,
+    height=4.7cm,
+    title={\small (b) Feasible $(\Lambda, p)$ region peaking at $\chat$},
+    xlabel={\small Total dependent weight $\Lambda$},
+    ylabel={\small Achievable threshold $p$},
+    xmin=0, xmax=0.24, ymin=0.38266, ymax=0.38312,
+    xtick={0,0.05,0.10,0.15,0.20},
+    xticklabel style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+    ytick={0.38270,0.38280,0.38290,0.38300,0.38310},
+    yticklabel style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=4},
+    label style={font=\small},
+    grid=major, grid style={gray!20},
+    legend pos=north west,
+    legend style={font=\tiny, draw=NavyBorder, fill=white, fill opacity=0.92, cells={anchor=west}},
+    every axis title/.style={at={(0.5,1.03)},anchor=south}
+]
+\fill[NavyTint] (axis cs:0.0, 0.38266) -- (axis cs:0.0, 0.3827116) -- (axis cs:0.18978, 0.3828853) -- (axis cs:0.19007, 0.38266) -- cycle;
+\addplot[thick, CrimsonDark] coordinates {
+    (0.00000,0.3827116) (0.08000,0.3827848) (0.16000,0.3828580) (0.18978,0.3828853) (0.24000,0.3829312)
+};
+\addlegendentry{$\mu_2$ cap $p_{\mu_2}(\Lambda)$}
+\addplot[thick, NavyDark] coordinates {
+    (0.189496,0.3831000) (0.189627,0.3830000) (0.189778,0.3828853) (0.189955,0.3827500) (0.190087,0.3826500)
+};
+\addlegendentry{$\mu_1$ bound $p_{\mu_1}(\Lambda)$}
+\addplot[dotted, TealDark, thick, domain=0:0.24] {0.38305136};
+\addlegendentry{$\cuniv$ ($\theta = 1$)}
+\fill[black] (axis cs:0.18978, 0.3828853) circle (2.2pt);
+\node[font=\scriptsize, anchor=north east] (peaklbl) at (axis cs:0.182, 0.382855) {$(\lamhat, \chat)$};
+\draw[-{Stealth[length=2.8pt]}, thin, black] (peaklbl.north east) -- (axis cs:0.1875, 0.382882);
+\node[NavyDark, font=\scriptsize] at (axis cs:0.095, 0.382725) {feasible};
+\end{axis}
+\end{tikzpicture}
+\caption{Geometric mechanism of the external continuous-model $k$-sample barrier. (a) On both $\mu_1$ and $\mu_2$ at $p = \chat$, every $k \ge 3$ independent coupling is strictly dominated by $k = 2$. (b) In the $(\Lambda, p)$ plane, the $\mu_2$ upper bound $p_{\mu_2}(\Lambda) = 1 - \frac{(1-\xstar)h(\xstar)}{(1-\Lambda)h((1-\xstar)^2)+\Lambda}$ and the $\mu_1$ constraint $p_{\mu_1}(\Lambda) = \frac{1-2\Lambda}{2(1-\Lambda)}$ enclose a feasible region peaking at the unique corner $(\lamhat, \chat) \approx (0.18978, 0.38288526)$, below the $\theta = 1$ decoupling ceiling $\cuniv \approx 0.38305136$.}
+\label{fig:frankl-barrier}
+\end{figure}
+
+%==============================================================================
+\section{Concluding Remarks and Pathways Beyond \texorpdfstring{$\cuniv$}{c-univ}}
+\label{sec:conclusion}
+%==============================================================================
+
+Together, Theorems~\ref{thm:A} and~\ref{thm:C} resolve the mean-weighted, lower-convex-envelope decoupled conditionally i.i.d.\ framework under near-$1$ sublinearity: the exact threshold $\chat = \frac{1}{2}(1 - \xstar\log_2(2 - \xstar)) = 0.38288525996679\ldots$ is both attained unconditionally (via finite rational kernel truncations, analytic contact/boundary proofs, and exact rational interval arithmetic) and unimprovable within this class for every sample size $k \ge 2$.
+
+The barrier analysis isolates three specific structural requirements for moving strictly past $\chat$ and $\cuniv$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Unbounded-ratio auxiliary variables near $s = 1$.} Relaxing~\eqref{eq:sublinear-intro} to allow $\Pi(1 - \varepsilon, 1 - \varepsilon) = \Theta(\varepsilon)$ lifts the $\mu_1$ constraint on $\Lambda$, yet Proposition~\ref{prop:continuous-W} shows that within coordinate-wise lower-convex-envelope decoupling any such gain is capped at $\cuniv = 0.3830513565868255\ldots$, a remaining margin of less than $1.661 \times 10^{-4}$ above $\chat$.
+  \item \emph{Avoiding coordinate-wise lower convex envelopes.} Passing from $\E_{W^{i-1}}[V_\Pi(\mu_{i, W^{i-1}})]$ to $\underline{V}_\Pi(\bar\mu_i)$ discards how the history randomization $W^{i-1}$ correlates the conditional laws $\mu_{i, W^{i-1}}$ across coordinates $i = 1, \dots, n$. Achieving the extremal splitting $\mu_{1, \varepsilon} = (1 - q_\varepsilon)\delta_0 + q_\varepsilon\delta_{1 - \varepsilon}$ requires $W^{i-1}$ to separate $S_i = 0$ from $S_i = 1 - \varepsilon$ cleanly, which constrains earlier coordinates. Adaptive causal couplings that couple histories across coordinates escape the $\cuniv$ ceiling.
+  \item \emph{Non-uniform base distributions and global union-closed structure.} Every bound in Table~\ref{tab:frankl-history} uses union-closure solely through the cardinality bound $H(X \vee Y) \le \log_2 |\cF|$ for $X, Y \sim \Unif(\cF)$. Exploiting biased base distributions on $\cF$ or multi-coordinate union-closed structure beyond single-coordinate entropy inequalities appears necessary to approach Frankl's conjectured $\frac{1}{2}$.
+\end{enumerate}
+
+The next proposition collects four elementary identities delimiting non-uniform tilts, divergence refinements, and R\'enyi-entropy relaxations beyond $\cuniv$.
+
+\begin{proposition}[Boltzmann Tilts, Data-Processing KL Divergence, and OR-Channel Limits]
+\label{prop:tilts-kl-or}
+Let $\cF \subseteq 2^{[n]}$ be a finite union-closed family and identify $X \in \cF$ with its indicator vector in $\{0, 1\}^n$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Coordinatewise Boltzmann tilt covariance)} Under the exponential tilt $P_\beta(S) \propto e^{\beta |S|}$ on $\cF$, the coordinate marginals $p_i(\beta) := \Prob_\beta(X_i = 1)$ satisfy
+  \[
+    \frac{\dd}{\dd\beta} p_i(\beta) \;=\; \Cov_\beta(X_i, |X|), \qquad \sum_{i = 1}^{n} \Cov_\beta(X_i, |X|) \;=\; \Var_\beta(|X|) \;\ge\; 0.
+  \]
+  However, $\Var_0(|X|) > 0$ does not guarantee $\Cov_0(X_i, |X|) \ge 0$ for every coordinate: on the union-closed family $\cF_0 := \{\{1\}, \{2, 3, 4\}, \{1, 2, 3, 4\}\} \subseteq 2^{[4]}$, all four elements have frequency $2/3$ and $\Var_0(|X|) = 14/9 > 0$, yet $\Cov_0(X_1, |X|) = -1/9 < 0$ (while $\Cov_0(X_j, |X|) = 5/9$ for $j \in \{2, 3, 4\}$).
+
+  \item \textup{($p$-biased partition identity)} Writing $Z_{\cF}(\beta) := \sum_{S \in \cF} 2^{\beta |S|}$, the $p$-biased product measure $\mu_p(\cF) := \sum_{S \in \cF} p^{|S|}(1 - p)^{n - |S|}$ satisfies $\mu_p(\cF) = (1 - p)^n Z_{\cF}(\log_2\frac{p}{1 - p})$ identically for all $p \in (0, 1)$.
+
+  \item \textup{(Data-processing KL inequality)} For independent $X, Y \sim \Unif(\cF)$, union-closure gives
+  \[
+    H(X \vee Y) + \DKL(X \vee Y \,\|\, X) \;=\; H(X), \qquad
+    H(X \vee Y) + \DKL(|X \vee Y| \,\|\, |X|) \;\le\; H(X).
+  \]
+  For i.i.d.\ coordinates $\Bern(p)^n$ with $q := 2p - p^2$, the per-coordinate excess satisfies $h(q) + \dKL(q \,\|\, p) - h(p) = p(1 - p)\log_2\frac{1 - p}{p}$, which is nonpositive precisely for $p \ge \frac{1}{2}$; by contrast, correlated union-closed families with $\Var(|X|) = \Theta(n^2)$ can collapse $\DKL(|X \vee Y| \,\|\, |X|)$ to $O(1)$.
+
+  \item \textup{(OR-channel R\'enyi exponent collapse)} For every $c \in (0, 1)$, $0 < c < 2c - c^2 < 2c$ implies $\frac{\log_2(2c - c^2)}{\log_2 c} < 1$ with $\lim_{c \to 0^+} \frac{\log_2(2c - c^2)}{\log_2 c} = 1$, so the sharp OR-channel R\'enyi exponent ceiling collapses to $\alpha_{\max}^{\mathrm{OR}} = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), differentiating $p_i(\beta) = (\sum_{S \in \cF} \mathbf{1}_{i \in S} e^{\beta |S|}) / (\sum_{S \in \cF} e^{\beta |S|})$ by the quotient rule gives $\E_\beta[X_i |X|] - \E_\beta[X_i]\E_\beta[|X|] = \Cov_\beta(X_i, |X|)$, and summing over $i = 1, \dots, n$ yields $\Cov_\beta(|X|, |X|) = \Var_\beta(|X|)$. On $\cF_0$, $|X|$ takes values $1, 3, 4$ with mean $8/3$, giving $\Var_0(|X|) = \frac{1}{3}[(-5/3)^2 + (1/3)^2 + (4/3)^2] = \frac{42}{27} = \frac{14}{9}$, while $\E_0[X_1 |X|] = \frac{1 + 0 + 4}{3} = \frac{5}{3}$ and $\Cov_0(X_1, |X|) = \frac{5}{3} - \frac{2}{3}\cdot\frac{8}{3} = -\frac{1}{9}$.
+
+Part~(ii) is immediate from $p^{|S|}(1 - p)^{n - |S|} = (1 - p)^n (\frac{p}{1 - p})^{|S|} = (1 - p)^n 2^{|S|\log_2(p/(1 - p))}$.
+
+For~(iii), since $\supp(X \vee Y) \subseteq \cF$ and $P(S) = 1/|\cF|$ for every $S \in \cF$,
+\[
+  H(X \vee Y) + \DKL(X \vee Y \,\|\, X) \;=\; -\sum_{S \in \cF} \Prob(X \vee Y = S)\log_2 P(S) \;=\; \log_2 |\cF| \;=\; H(X).
+\]
+Applying the data-processing inequality for KL divergence to the deterministic map $S \mapsto |S|$ yields $H(X \vee Y) + \DKL(|X \vee Y| \,\|\, |X|) \le H(X)$. On $\Bern(p)$ with $q = 2p - p^2$, expanding $h(q) + \dKL(q \,\|\, p) - h(p) = -q\log_2 p - (1 - q)\log_2(1 - p) + p\log_2 p + (1 - p)\log_2(1 - p) = (q - p)\log_2\frac{1 - p}{p} = p(1 - p)\log_2\frac{1 - p}{p}$ gives the stated sign change at $p = \frac{1}{2}$.
+
+For~(iv), $0 < c < 2c - c^2 < 2c$ yields $\log_2 c < \log_2(2c - c^2) < 1 + \log_2 c$; dividing by $\log_2 c < 0$ gives $1 + \frac{1}{\log_2 c} < \frac{\log_2(2c - c^2)}{\log_2 c} < 1$, whose limit as $c \to 0^+$ is $1$.
+\end{proof}
+
+\begin{problem}[Surpassing $\cuniv = 0.3830513565868255\ldots$ via Adaptive Couplings]
+\label{prob:beyond-cuniv}
+Theorem~\ref{thm:C} and Proposition~\ref{prop:continuous-W} show that coordinate-wise lower-convex-envelope decoupling caps the entropic coupling method at $\chat$ under near-$1$ sublinearity and at $\cuniv$ for arbitrary auxiliary randomizations within this model. Can an adaptive multi-coordinate coupling that preserves correlations of $W^{i-1}$ across coordinates, or a non-uniform tilting scheme controlling $\max_i \Cov_\beta(X_i, |X|)$ alongside $\DKL(X \vee Y \,\|\, X)$, break past $\cuniv$ toward Frankl's conjectured $\frac{1}{2}$?
+\end{problem}
+
+\begin{remark}[Computational Verification Note]
+\label{rem:code-note}
+The rational interval verifications of Remark~\ref{rem:gr-cert}, Proposition~\ref{prop:region-D} ($964$ inspected boxes and $542$ certified leaves), the sharpness check at $p_+ = 3{,}828{,}852{,}599{,}668/\allowbreak 10^{13}$ in Theorem~\ref{thm:C}, and Tables~\ref{tab:bc-margins}--\ref{tab:theta-barrier} execute in pure Python arbitrary-precision integer and rational arithmetic (\texttt{fractions.Fraction}) in under two seconds on a standard workstation; the standalone verification script is being prepared for archival release alongside this manuscript.
+\end{remark}
+
+%==============================================================================
+{\raggedright
+\begin{thebibliography}{99}
+%==============================================================================
+
+\bibitem{AlweissHuangSellke2022}
+R.~Alweiss, B.~Huang, and M.~Sellke,
+\emph{Improved lower bound for the union-closed sets conjecture},
+preprint, arXiv:2211.11731 (2022).
+
+\bibitem{BruhnSchaudt2015}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin.\ \textbf{31} (2015), 2043--2074.
+
+\bibitem{Cambie2022}
+S.~Cambie,
+\emph{Better bounds for the union-closed sets conjecture using the entropy approach},
+preprint, arXiv:2212.12500 (2022).
+
+\bibitem{ChaseLovett2022}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+preprint, arXiv:2211.11689 (2022).
+
+\bibitem{CostaSadhu2026}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's $0.382709$ threshold for the union-closed sets conjecture},
+preprint, arXiv:2610.02295 (2026).
+
+\bibitem{Gilmer2022}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+preprint, arXiv:2211.09055 (2022).
+
+\bibitem{Jiang2026}
+Y.~Jiang,
+\emph{Entropy bounds and global couplings for union-closed families},
+preprint, arXiv:2609.08291 (2026).
+
+\bibitem{Liu2023}
+J.~Liu,
+\emph{Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling},
+preprint, arXiv:2306.08824 (2023).
+
+\bibitem{Pebody2022}
+L.~Pebody,
+\emph{Extension of a method of Gilmer},
+preprint, arXiv:2211.13139 (2022).
+
+\bibitem{Sawin2022}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed set conjecture},
+preprint, arXiv:2211.11504 (2022).
+
+\bibitem{Yu2023}
+L.~Yu,
+\emph{Dimension-free bounds for the union-closed sets conjecture},
+Entropy \textbf{25} (2023), no.~5, 767; arXiv:2212.00658.
+
+\end{thebibliography}
+}
+
+\end{document}

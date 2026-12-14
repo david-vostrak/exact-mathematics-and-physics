@@ -5,7 +5,7 @@
 
 **Author:** David Vostřák · **Release:** `v3.1.0` · **Zenodo Preprint (v2):** [`10.5281/zenodo.25204723`](https://doi.org/10.5281/zenodo.25204723) *(v1: [`10.5281/zenodo.25159588`](https://doi.org/10.5281/zenodo.25159588))* · **License:** [Apache-2.0](../LICENSE)
 
-This directory contains the complete unified monograph (`92 pp.`), **eight self-contained single-problem papers (`11–17 pp.` each)** extracted from it for fast reading, **two visual and expository guides** (`60 pp.` illustrated miniature booklet + `29 pp.` technical survey), all LaTeX sources (`tex/`), `10` standalone `Init`-only Lean `4.34.1` proof modules + reading-order index (`666` public theorems, `0` `Classical.choice`/`sorryAx`), and `8` exact integer/rational Python verification scripts.
+This directory contains the complete unified monograph (`92 pp.`), **eight self-contained single-problem papers (`11–17 pp.` each)** extracted from it for fast reading, **two visual and expository guides** (*The Cost of Entropy*, `69 pp.` illustrated booklet with `22` miniatures & `33` diagrams + `29 pp.` technical survey), all LaTeX sources (`tex/`), `10` standalone `Init`-only Lean `4.34.1` proof modules + reading-order index (`666` public theorems, `0` `Classical.choice`/`sorryAx`), and `8` exact integer/rational Python verification scripts.
 
 ---
 
@@ -15,7 +15,7 @@ This directory contains the complete unified monograph (`92 pp.`), **eight self-
 
 | Document | Pages | Style & Audience |
 | :--- | :---: | :--- |
-| [**`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`**](Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) | **60 pp.** | **Visual storybook** (`20` illustrated miniatures, `31` TikZ diagrams) — small hand-counted grid examples for anyone with linear algebra |
+| [**`Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`**](Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf) | **69 pp.** | **Visual storybook** (*The Cost of Entropy*: `22` illustrated miniatures, `33` TikZ diagrams, dedicated to Jiří Matoušek) — hand-counted grid examples and blind alleys |
 | [**`Guide_Field_Guide_Price_of_Discretization_2026.pdf`**](Guide_Field_Guide_Price_of_Discretization_2026.pdf) | **29 pp.** | **Technical survey** (`8` TikZ diagrams) — concise overview of obstructions and repair costs over $`\mathbb{Z}^r`$ for mathematicians |
 
 ### 2. Eight Self-Contained Single-Problem Papers (`11–17 pp.` Each)
@@ -39,7 +39,7 @@ This directory contains the complete unified monograph (`92 pp.`), **eight self-
 
 ## Directory Layout
 
-- `00_Complete_Monograph_...pdf`, `01_...pdf` through `08_...pdf`, `Guide_*.pdf` — All `11` compiled PDFs (`298 pp.` total) side by side.
+- `00_Complete_Monograph_...pdf`, `01_...pdf` through `08_...pdf`, `Guide_*.pdf` — All `11` compiled PDFs (`307 pp.` total) side by side.
 - `tex/` — Complete LaTeX sources: the `14`-file unified monograph (`tex/*.tex`), all `8` standalone papers (`tex/papers/`), and both guides (`tex/guides/field-guide/`, `tex/guides/shapes-on-a-grid/`).
 - `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` re-exports), `verify_lean4.py`, and `lean-toolchain` (`leanprover/lean4:v4.34.1`). *(Scope: the Lean modules machine-check core algebraic inequalities, discrete kernels, rational DFT/Bohr bounds, and explicit witness theorems; end-to-end existential combinatorics and asymptotic steps are proved in the prose manuscripts and detailed in Appendix A.)*
 - `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (filenames retain their original release identifiers for exact Zenodo/SHA-256 continuity; full digests and scope are recorded in Appendix A of the complete monograph).

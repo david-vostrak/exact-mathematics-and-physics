@@ -1,0 +1,1598 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[10pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\usepackage[margin=0.95in]{geometry}
+
+\allowdisplaybreaks[2]
+\raggedbottom
+\emergencystretch=2em
+
+% Restrained monochrome/slate/navy academic palette
+\definecolor{NavyDark}{RGB}{20,42,76}
+\definecolor{NavyMid}{RGB}{44,76,120}
+\definecolor{SlateText}{RGB}{72,82,96}
+\definecolor{SlateRule}{RGB}{196,204,214}
+\definecolor{CrimsonDark}{RGB}{148,32,42}
+\definecolor{GoldAccent}{RGB}{156,108,24}
+\definecolor{TealDark}{RGB}{22,102,94}
+
+\hypersetup{
+  pdfencoding=unicode,
+  colorlinks=true,
+  linkcolor=NavyDark,
+  citecolor=TealDark,
+  urlcolor=NavyDark,
+  pdftitle={Spectral Separations on Orthogonality Graphs: Haemers Minrank, Slice-Rank, and the Lov\'asz and Schrijver Bounds},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+% Standard AMS theorem environments
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% Table column helpers
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% Mathematical operators and macros
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\Spec}{\Delta(\mathcal{G})}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\minrk}{\operatorname{minrk}}
+\newcommand{\sr}{\operatorname{slicerank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\card}[1]{\lvert #1 \rvert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+
+\title[Spectral Separations on Orthogonality Graphs]{%
+  Spectral Separations on Orthogonality Graphs:\\
+  Haemers Minrank, Slice-Rank, and the Lov\'asz and Schrijver Bounds}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 05C50; Secondary 05B25, 05C69, 15A69, 20C33, 94A24}
+\keywords{Orthogonality graphs, Shannon capacity, Haemers minrank, Lov\'asz theta function, Schrijver theta function, slice-rank, asymptotic spectrum of graphs, projective linear groups, Bose--Mesner algebra}
+
+\begin{document}
+
+\begin{abstract}
+Two foundational upper bounds on Shannon's zero-error graph capacity $\Theta(G)$ are Haemers's finite-field minrank $\minrk_F(G)$ (1978) and Lov\'asz's semidefinite parameter $\vartheta(G)$ (1979), alongside Schrijver's entrywise-nonnegative refinement $\vartheta'(G)$ (1979) and Tao's multilinear slice-rank method (2016) within Strassen's and Zuiddam's asymptotic spectrum of graphs. On finite-field orthogonality graphs, algebraic rank parameters over $\FF_q$ diverge sharply from the real semidefinite relaxations $\vartheta'$ and $\vartheta$. We establish a self-contained algebraic classification of these separations across projective orthogonality graphs $O_q(d)$ over odd prime powers $q$ and binary odd-weight orthogonality graphs $O_2(2k)$.
+
+First, via large-support Gaussian elimination and an elementary $(r, 0, 0)$ diagonal $3$-tensor lift, we factor Haemers's independence bound through Tao's slice-rank lemma over any discrete field $F$, deriving the semiring axioms of $\minrk_F$ and exact strong-power capacity $\alpha(O_F(d)^{\boxtimes m}) = d^m$ without choice. Second, from the projective polarity identity $P^2 = q^{d-2}I + \frac{q^{d-2}-1}{q-1}J$, we construct an entrywise-nonnegative primal congruence showing $\vartheta(O_q(d)) \ge \vartheta'(O_q(d)) \ge 1 + q^{(d-2)/2}$ for every odd prime power $q$ and $d \ge 3$, strictly separating $\Theta = \minrk_{\FF_q} = d$ from $\vartheta'$ whenever $(q, d) \notin \{(3, 3), (3, 4)\}$. Third, we classify $O_q(3)$ completely for every odd prime power $q$: $\vartheta' = \vartheta = 3$ at $q = 3$; a degree-$2$ Hankel dual backed by explicit matrix sum-of-squares decompositions over $\QQ(\sqrt{q})$ proves $\vartheta'(O_q(3)) = \vartheta(O_q(3)) = 1 + \sqrt{q}$ for every odd $q \ge 7$ (degenerating to a linear dual with $\vartheta' = \vartheta = 4$ at $q = 9$); and at $q = 5$ the Hankel determinant vanishes identically, yielding the unique cubic exception $\vartheta'(O_5(3)) = \vartheta(O_5(3)) = \theta_5 \in (3.2444074514,\, 3.2444074516)$, the positive root of $5x^3 - 6x^2 - 27x - 20 = 0$. Fourth, identifying $O_q(4)$ with $\PGL(2, \FF_q)$ via the determinant form and evaluating a sparse rational class-function dual across all four irreducible representation families proves $\vartheta'(O_q(4)) = \vartheta(O_q(4)) = 1 + q$ for every odd prime power $q$; in higher dimensions over $\FF_3$, explicit rational and integer matrix sum-of-squares duals establish $\vartheta'(O_3(5)) = \vartheta(O_3(5)) = 23/3$ and $\vartheta'(O_3(6)) = \vartheta(O_3(6)) = 12$, both strictly exceeding $1 + 3^{(d-2)/2}$. Finally, over $\FF_2$, we give an explicit Bose--Mesner analysis of $O_2(2k)$ ($N = 2^{2k-1}$ vertices) with integer slack projector $(M')^2 = 2^{k+1}M'$, proving $\Theta = \minrk_{\FF_2} = 2k$, $\vartheta' = 2^{k-1} + 2$, and $\vartheta = 2^k$ for all $k \ge 2$, an exponential three-way separation for $k \ge 4$, and a simultaneous four-way separation $\Theta \le \overline{\minrk}_{\FF_2} < \minrk_{\FF_2} < \vartheta' < \vartheta$ on $O_2(2k) \oplus C_5$.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+Determining the zero-error capacity of a discrete communication channel, introduced by Shannon~\cite{Shannon1956} as the asymptotic independence parameter
+\[
+  \Theta(G) \;:=\; \sup_{m \ge 1} \alpha(G^{\boxtimes m})^{1/m} \;=\; \lim_{m \to \infty} \alpha(G^{\boxtimes m})^{1/m},
+\]
+has driven two largely orthogonal families of upper bounds in algebraic combinatorics. On the semidefinite side, Lov\'asz~\cite{Lovasz1979} introduced the real-valued semidefinite bound $\vartheta(G)$---proving $\Theta(C_5) = \sqrt{5}$---and Schrijver~\cite{Schrijver1979} strengthened it to $\vartheta'(G)$ by imposing entrywise nonnegativity on the primal matrix variable. On the algebraic side, Haemers~\cite{Haemers1978,Haemers1979} introduced the finite-field minrank $\minrk_F(G)$ and showed that it can strictly beat $\vartheta(G)$, initiating a rich line of work on orthogonal representations, index coding, and fractional Haemers bounds~\cite{Peeters96,Alon98,LubetzkyStav09,BBJK11,HavivLangberg12,Blasiak13,BukhCox19}. In parallel, Tao's multilinear slice-rank formulation~\cite{Tao2016,TaoSawin2016,Blasiak2017} of the Croot--Lev--Pach--Ellenberg--Gijswijt polynomial method~\cite{CrootLevPach2017,EllenbergGijswijt2017} revealed a deep algebraic affinity between diagonal tensor rank bounds and graph capacity parameters. Strassen's theory of asymptotic spectra~\cite{Strassen1988}, adapted to graphs by Zuiddam~\cite{Zuiddam2019} and Wigderson--Zuiddam~\cite{WigdersonZuiddam2023}, unifies all multiplicative, additive, and co-homomorphism-monotone graph upper bounds into a compact Hausdorff space $\Spec$ satisfying
+\begin{equation}
+\label{eq:strassen-duality}
+  \Theta(G) \;=\; \min_{\phi \in \Spec} \phi(G),
+\end{equation}
+in which both $\vartheta$ and the fractional Haemers bounds appear as distinct points.
+
+Finite-field orthogonality graphs provide the canonical testbed for comparing these algebraic and semidefinite functionals. Large separations between Haemers minrank and Lov\'asz's $\vartheta$ on orthogonality graphs are well known in zero-error information theory and index coding~\cite{Haemers1979,Peeters96,Alon98,deKlerkPasechnik07,GodsilNewman08,LubetzkyStav09,BukhCox19,WigdersonZuiddam2023}. Yet exact closed-form evaluations of both $\vartheta'(G)$ and $\vartheta(G)$ across entire projective and binary families---pinpointing exactly where $\vartheta'$ equals or departs from $\vartheta$, where the universal polarity bound $1 + q^{(d-2)/2}$ is sharp, and where small-field or higher-dimensional exceptions arise---require explicit primal and dual spectral constructions.
+
+The aim of this paper is to supply a complete, self-contained algebraic theory of these spectral separations. Every positive algebraic identity, rank bound, primal witness, and dual sum-of-squares certificate proved below is completely elementary and finitary, operating purely over discrete fields, $\ZZ$, $\QQ$, and explicit finite-degree algebraic extensions ($\QQ(\sqrt{q})$, the cubic field $\QQ(\theta_5)$, and cyclotomic character fields $\QQ(\zeta_{q^2-1})$). Whenever Lov\'asz's $\vartheta$ and Schrijver's $\vartheta'$ are evaluated, they enter solely as classical real semidefinite benchmarks from the external literature~\cite{Lovasz1979,Schrijver1979}; we verify positive semidefiniteness of our primal and dual certificates directly through explicit matrix sum-of-squares identities, annihilating polynomials, and finite-group character orthogonality, avoiding operator-norm bounds, real completeness, and the Axiom of Choice.
+
+\subsection{Orthogonality Graphs and Principal Theorems}
+\label{subsec:intro-statements}
+
+Let $F$ be a field and $d \ge 1$ an integer. Equip $F^d$ with the standard symmetric bilinear form $u^\top v = \sum_{i=1}^d u_i v_i$ and quadratic form $Q(v) = v^\top v$. Given any finite subset $V \subseteq \{v \in F^d : v^\top v \neq 0\}$ of non-isotropic vectors, the \emph{orthogonality graph} $O_F(d, V)$ has vertex set $V$, with two distinct vertices $u, v \in V$ adjacent if and only if $u^\top v \neq 0$. Thus non-edges correspond to orthogonal pairs ($u^\top v = 0$), and independent sets correspond to pairwise orthogonal collections of non-isotropic vectors. Two projective and binary specializations play the leading role throughout this paper:
+\begin{itemize}[leftmargin=2em]
+  \item For an odd prime power $q$ and integer $d \ge 3$, the \emph{projective orthogonality graph} $O_q(d)$ has vertex set
+  \[
+    V \;:=\; \bigl\{[v] \in \PG(d - 1, \FF_q) : v^\top v \neq 0\bigr\},
+  \]
+  with distinct projective points $[u], [v] \in V$ adjacent if and only if $u^\top v \neq 0$. Rescaling preserves non-isotropy and orthogonality, so $O_q(d)$ is co-homomorphically equivalent to $O_{\FF_q}(d, \{v \in \FF_q^d : v^\top v \neq 0\})$.
+  \item Over $\FF_2$ in even dimension $2k$ ($k \ge 2$), the condition $v^\top v = \sum_{i=1}^{2k} v_i^2 = \wt(v) \bmod 2 \neq 0$ selects the $N := 2^{2k-1}$ odd-weight vectors
+  \[
+    V \;:=\; \bigl\{v \in \FF_2^{2k} : \wt(v) \equiv 1 \pmod 2\bigr\}.
+  \]
+  The resulting graph $O_2(2k)$ has distinct vertices $u, v \in V$ adjacent if and only if $u^\top v = 1 \pmod 2$.
+\end{itemize}
+
+Our first result connects Haemers's finite-field minrank directly to Tao's slice-rank lemma over any discrete field and settles the exact strong-power independence numbers of every orthogonality graph $O_F(d, V)$ containing the standard basis.
+
+\begin{maintheorem}[Slice-Rank Lift and Universal Orthogonality Capacity]
+\label{thm:intro-A}
+Let $F$ be any discrete field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \textup{(Theorem~\ref{thm:minrank-slicerank-bridge})} If $G = (V, E)$ admits a rank-$\le r$ Haemers factorization $M = U V^\top$ over $F$ and $f \colon \mathrm{Fin}\,s \hookrightarrow V$ is an independent set of size $s$ in $G$, then the rescaled $3$-tensor $T(x, y, z) := M(f(x), f(x))^{-1} M(f(x), f(y))\,\delta_{y,z}$ equals the unit diagonal tensor $\langle s \rangle_3$ and carries an explicit $(r, 0, 0)$ slice-rank decomposition over $F$. In particular, Haemers's bound $\alpha(G) \le \minrk_F(G)$ follows directly from Tao's slice-rank lemma \textup{(Theorem~\ref{thm:tao-slicerank})}, proved via large-support Gaussian elimination without choice.
+  \item \textup{(Theorems~\ref{thm:haemers-semiring} and~\ref{thm:orth-universal-capacity})} The parameter $\minrk_F$ is normalized on empty graphs, monotone under co-homomorphisms, strictly additive under disjoint union ($\minrk_F(G_1 \oplus G_2) = \minrk_F(G_1) + \minrk_F(G_2)$), and submultiplicative under strong products. Consequently, for every finite set $V \subseteq \{v \in F^d : v^\top v \neq 0\}$ containing the standard basis $\{e_1, \dots, e_d\}$ and every integer $m \ge 1$,
+  \[
+    \alpha\bigl(O_F(d, V)^{\boxtimes m}\bigr) \;=\; d^m,
+    \qquad\text{hence}\qquad
+    \Theta\bigl(O_F(d, V)\bigr) \;=\; \minrk_F\bigl(O_F(d, V)\bigr) \;=\; d.
+  \]
+\end{enumerate}
+\end{maintheorem}
+
+Contrasting this exact capacity $\Theta(O_q(d)) = d$ with Schrijver's and Lov\'asz's semidefinite bounds yields a universal lower bound valid for every odd prime power $q$ and dimension $d \ge 3$.
+
+\begin{maintheorem}[Universal Projective Schrijver Lower Bound; Theorem~\ref{thm:oq-universal-lb}]
+\label{thm:intro-B}
+For every odd prime power $q$ and every integer $d \ge 3$,
+\[
+  \alpha(O_q(d)) \;=\; \Theta(O_q(d)) \;=\; \minrk_{\FF_q}(O_q(d)) \;=\; d
+  \qquad\text{and}\qquad
+  1 + q^{(d-2)/2} \;\le\; \vartheta'(O_q(d)) \;\le\; \vartheta(O_q(d)).
+\]
+In particular, strict separation $d < 1 + q^{(d-2)/2} \le \vartheta'(O_q(d)) \le \vartheta(O_q(d))$ holds for every odd prime power $q$ and every $d \ge 3$ except the two small-field boundary cases $(q, d) = (3, 3)$ \textup{(where $1 + \sqrt{3} < 3 = \vartheta' = \vartheta$)} and $(q, d) = (3, 4)$ \textup{(where $1 + 3 = 4 = \Theta = \vartheta' = \vartheta$)}.
+\end{maintheorem}
+
+Holding $d \ge 3$ fixed as $q \to \infty$, Theorem~\ref{thm:intro-B} keeps $\Theta(O_q(d)) = d$ constant while $\vartheta'(O_q(d))$ grows as $\Omega(\card{V}^{(d-2)/(2d-2)})$; holding $q$ fixed as $d \to \infty$, it separates $\Theta(O_q(d)) = O(\log_q \card{V})$ exponentially from $\vartheta'(O_q(d)) = \Omega(\sqrt{\card{V}/q})$.
+
+Our main classification results evaluate $\vartheta'(O_q(d))$ and $\vartheta(O_q(d))$ exactly across all odd prime powers $q$ in dimensions $d = 3$ and $d = 4$, and establish strict excess above $1 + q^{(d-2)/2}$ at $(q, d) = (3, 5)$ and $(3, 6)$.
+
+\begin{maintheorem}[Complete Classifications of $O_q(3)$ and $O_q(4)$, and Higher-Dimensional $\FF_3$ Excess]
+\label{thm:intro-C}
+Let $q$ be an odd prime power.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \textup{(Dimension $d = 3$; Theorem~\ref{thm:oq3-exact})}
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=1.8em]
+    \item If $q = 3$, then $\Theta(O_3(3)) = \vartheta'(O_3(3)) = \vartheta(O_3(3)) = 3$.
+    \item If $q = 5$ \textup{(the unique small-field cubic exception)}, then
+    \[
+      \Theta(O_5(3)) = 3 \;<\; 1 + \sqrt{5} \;<\; \vartheta'(O_5(3)) = \vartheta(O_5(3)) = \theta_5 \;\in\; (3.2444074514,\; 3.2444074516),
+    \]
+    where $\theta_5$ is the unique positive root of the irreducible cubic $5x^3 - 6x^2 - 27x - 20 = 0$.
+    \item For every odd prime power $q \ge 7$ \textup{(including non-prime fields such as $\FF_9$, where the quadratic dual degenerates to a linear form giving $\vartheta' = \vartheta = 4$)},
+    \[
+      \alpha(O_q(3)) \;=\; \Theta(O_q(3)) \;=\; \minrk_{\FF_q}(O_q(3)) \;=\; 3 \;<\; \vartheta'(O_q(3)) \;=\; \vartheta(O_q(3)) \;=\; 1 + \sqrt{q}.
+    \]
+  \end{enumerate}
+  \item \textup{(Dimension $d = 4$; Theorem~\ref{thm:oq4-exact})} For every odd prime power $q$,
+  \[
+    \alpha(O_q(4)) \;=\; \Theta(O_q(4)) \;=\; \minrk_{\FF_q}(O_q(4)) \;=\; 4,
+    \qquad
+    \vartheta'(O_q(4)) \;=\; \vartheta(O_q(4)) \;=\; 1 + q.
+  \]
+  \item \textup{(Dimensions $d = 5, 6$ over $\FF_3$; Theorems~\ref{thm:o35-exact} and~\ref{thm:o36-exact})} Both $\vartheta'$ and $\vartheta$ strictly exceed the universal polarity bound $1 + 3^{(d-2)/2}$:
+  \[
+    \vartheta'(O_3(5)) \;=\; \vartheta(O_3(5)) \;=\; \frac{23}{3} \;>\; 1 + 3\sqrt{3},
+    \qquad
+    \vartheta'(O_3(6)) \;=\; \vartheta(O_3(6)) \;=\; 12 \;>\; 10 \;=\; 1 + 3^2.
+  \]
+\end{enumerate}
+\end{maintheorem}
+
+In characteristic $2$, the odd-weight orthogonality graphs $O_2(2k)$ exhibit a different phenomenon: Schrijver's bound $\vartheta'$ separates strictly from Lov\'asz's $\vartheta$ by a factor of $2$, while remaining exponentially above $\Theta = \minrk_{\FF_2}$. Taking the disjoint union with $C_5$ splits the regularized minrank $\overline{\minrk}_{\FF_2}$ strictly below $\minrk_{\FF_2}$ as well.
+
+\begin{maintheorem}[Exponential Three-Way and Four-Way Separations on $O_2(2k)$ and $O_2(2k) \oplus C_5$]
+\label{thm:intro-D}
+Let $k \ge 2$ be an integer, and let $O_2(2k)$ be the binary odd-weight orthogonality graph on $N = 2^{2k-1}$ vertices.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \textup{(Theorem~\ref{thm:main-o2})} For every $k \ge 2$,
+  \[
+    \alpha(O_2(2k)) \;=\; \Theta(O_2(2k)) \;=\; \minrk_{\FF_2}(O_2(2k)) \;=\; 2k,
+    \qquad
+    \vartheta'(O_2(2k)) \;=\; 2^{k-1} + 2,
+    \qquad
+    \vartheta(O_2(2k)) \;=\; 2^k,
+  \]
+  with $\vartheta'(O_2(2k)) \le 2^{k-1} + 2$ proved by the integer dual $B_{\vartheta'} = J - 2A_G + 2^{k-1}S$ whose slack matrix $M' = (2^{k-1}+2)I - B_{\vartheta'}$ obeys $(M')^2 = 2^{k+1} M'$. Consequently, for every $k \ge 4$ and every strong power $m \ge 1$,
+  \[
+    \Theta\bigl(O_2(2k)^{\boxtimes m}\bigr) = (2k)^m \;<\; \bigl(2^{k-1} + 2\bigr)^m \;\le\; \vartheta'\bigl(O_2(2k)^{\boxtimes m}\bigr) \;\le\; \vartheta\bigl(O_2(2k)^{\boxtimes m}\bigr) = 2^{km},
+  \]
+  with exact strict three-way separation $\Theta = 2k < \vartheta' = 2^{k-1} + 2 < \vartheta = 2^k$ at $m = 1$.
+  \item \textup{(Theorem~\ref{thm:fourway})} Over every field $F$, $\minrk_F(C_5) = 3$, whereas an explicit $8$-clique cover of $C_5^{\boxtimes 2}$ yields $\minrk_F(C_5^{\boxtimes 2}) \le 8$ and $\overline{\minrk}_F(C_5) \le \sqrt{8} < 3$. Consequently, for every $k \ge 4$, the disjoint union $G_k := O_2(2k) \oplus C_5$ obeys the simultaneous four-way separation
+  \begin{align*}
+    \Theta(G_k) \;\le\; \overline{\minrk}_{\FF_2}(G_k) \;\le\; 2k + \sqrt{8}
+    &\;<\; \minrk_{\FF_2}(G_k) = 2k + 3 \\
+    &\;<\; \vartheta'(G_k) = 2^{k-1} + 2 + \sqrt{5}
+    \;<\; \vartheta(G_k) = 2^k + \sqrt{5}.
+  \end{align*}
+\end{enumerate}
+\end{maintheorem}
+
+Table~\ref{tab:summary-results} collects all spectral evaluations proved in Theorems~\ref{thm:intro-A}--\ref{thm:intro-D} together with the algebraic structure of each certificate.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact capacities, semidefinite bounds, algebraic dual certificates, and separation regimes proved in this paper.}
+\label{tab:summary-results}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}L{2.25cm}C{1.35cm}L{3.25cm}L{3.75cm}L{3.45cm}@{}}
+\toprule
+Graph Family & $\Theta = \minrk$ & $\vartheta'$ and $\vartheta$ & Dual Positivity Certificate & Separation Regime \\
+\midrule
+$O_q(d)$ ($q$ odd, $d \ge 3$) & $d$ & $\vartheta \ge \vartheta' \ge 1 + q^{(d-2)/2}$ & Polarity SOS $q^{(d-2)/2}I + P \succeq 0$ (primal witness) & Strict $\Theta < \vartheta'$ for $(q,d) \notin \{(3,3),(3,4)\}$ \\
+$O_3(3)$ & $3$ & $\vartheta' = \vartheta = 3$ & Explicit $3$-clique cover & Coincidence \\
+$O_5(3)$ & $3$ & $\vartheta' = \vartheta = \theta_5$ (cubic) & Rank-$9$ $O(3,\FF_5)$ SOS over $\QQ(\theta_5)$ & Unique $d=3$ cubic excess above $1 + \sqrt{5}$ \\
+$O_q(3)$ ($q \ge 7$ odd) & $3$ & $\vartheta' = \vartheta = 1 + \sqrt{q}$ & Degree-$2$ Hankel SOS over $\QQ(\sqrt{q})$ (linear at $q=9$) & Unbounded $\Theta = 3 < \vartheta' = \vartheta = 1 + \sqrt{q}$ \\
+$O_q(4)$ ($q$ odd) & $4$ & $\vartheta' = \vartheta = 1 + q$ & $\PGL(2,\FF_q)$ class-function dual over $\QQ(\zeta_{q^2-1})$ & Unbounded $\Theta = 4 < \vartheta' = \vartheta = 1 + q$ ($q \ge 5$) \\
+$O_3(5)$ & $5$ & $\vartheta' = \vartheta = 23/3$ & $3$-term rational matrix SOS over $\QQ$ & Strict excess $23/3 > 1 + 3\sqrt{3}$ \\
+$O_3(6)$ & $6$ & $\vartheta' = \vartheta = 12$ & $2$-term integer matrix SOS $36M_6 \succeq 0$ over $\ZZ$ & Strict excess $12 > 10 = 1 + 3^2$ \\
+$O_2(2k)$ ($k \ge 2$) & $2k$ & $\vartheta' = 2^{k-1}+2$, $\vartheta = 2^k$ & Integer projector $(M')^2 = 2^{k+1}M'$ & Exponential $3$-way split ($k \ge 4$) \\
+$O_2(2k) \oplus C_5$ ($k \ge 4$) & $\le 2k + \sqrt{8}$ & $\vartheta' = 2^{k-1}+2+\sqrt{5}$, $\vartheta = 2^k+\sqrt{5}$ & $8$-clique cover of $C_5^{\boxtimes 2}$ + additivity & Simultaneous $4$-way split $\Theta \le \overline{\minrk} < \minrk < \vartheta' < \vartheta$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization and Algebraic Methodology}
+\label{subsec:intro-org}
+
+In Section~\ref{sec:slicerank-haemers}, we develop the algebraic foundations over an arbitrary discrete field $F$: large-support Gaussian elimination, Tao's slice-rank lemma, the $(r, 0, 0)$ diagonal lift of Haemers's minrank, exact disjoint-union additivity, and the strong-power capacity $\alpha(O_F(d, V)^{\boxtimes m}) = d^m$. Section~\ref{sec:polarity-lb} recalls the primal and dual semidefinite formulations of $\vartheta$ and $\vartheta'$ and proves Lemma~\ref{lem:polarity-psd} and Theorem~\ref{thm:oq-universal-lb}. Section~\ref{sec:oq3} delivers the complete classification of $O_q(3)$ across all odd prime powers $q$: we first derive the five-eigenspace orthogonal decomposition and exact walk-counting spectral moments $s_0, \dots, s_4$, replace any operator-norm appeal on $I_i - I_e$ by the exact matrix sum-of-squares identity $q\Pi_{-\sqrt{q}} - T^2 \succeq 0$, resolve both congruence classes $q \equiv 3 \pmod 4$ ($q \ge 7$) and $q \equiv 1 \pmod 4$ ($q \ge 9$) by explicit matrix sums of squares and shifted positive polynomials, and analyze the $q = 5$ cubic exception in full algebraic detail. Section~\ref{sec:oq4} establishes $\vartheta'(O_q(4)) = \vartheta(O_q(4)) = 1 + q$ via the $\PGL(2, \FF_q)$ determinant isometry and finite-group harmonic analysis. Section~\ref{sec:higher-f3} proves $\vartheta' = \vartheta = 23/3$ for $O_3(5)$ and $\vartheta' = \vartheta = 12$ for $O_3(6)$ using explicit rational and integer matrix sums of squares. Section~\ref{sec:binary-o2} analyzes $O_2(2k)$ and $O_2(2k) \oplus C_5$, presents quantitative separation plots, and compiles an exact verification table across $17$ finite instances. Section~\ref{sec:open-problems} closes with four open problems and a brief note on exact computational and formal verification.
+
+% ============================================================================
+\section{Slice-Rank, the \texorpdfstring{$(r,0,0)$}{(r,0,0)} Haemers Lift, and Exact Capacity of \texorpdfstring{$O_F(d)$}{OF(d)}}
+\label{sec:slicerank-haemers}
+% ============================================================================
+
+Throughout this section, a \emph{discrete field} $(F, 0, 1, +, -, \cdot, (\cdot)^{-1})$ is a commutative ring with $1 \neq 0$, decidable equality, and an explicit multiplicative inverse satisfying $a^{-1}a = 1$ for all $a \neq 0$ (and $0^{-1} = 0$). Write $\mathrm{Fin}\,n := \{0, 1, \dots, n - 1\}$ for $n \in \NN$. Standard proofs of Tao's slice-rank lemma~\cite{Tao2016} invoke vector-space dimension, Steinitz exchange, and non-constructive maximization of support size inside a linear subspace. Over a discrete field $F$, decidable equality makes the support cardinality $\card{\supp(c)} := \card{\{j \in \mathrm{Fin}\,n : c(j) \neq 0\}}$ and its strictly increasing enumeration $\sigma_c \colon \mathrm{Fin}\,\card{\supp(c)} \hookrightarrow \mathrm{Fin}\,n$ directly computable, allowing a completely finitary induction on the number of linear constraints.
+
+\subsection{Large-Support Gaussian Elimination and Tao's Slice-Rank Lemma}
+\label{subsec:tao-slicerank}
+
+\begin{lemma}[Large-Support Kernel Lemma]
+\label{lem:gaussian-supp}
+Let $F$ be a discrete field, $r, n \in \NN$, and $M \colon \mathrm{Fin}\,r \times \mathrm{Fin}\,n \to F$ an $r \times n$ matrix over $F$. There exists a vector $c \colon \mathrm{Fin}\,n \to F$ such that
+\[
+  \forall i \in \mathrm{Fin}\,r,\quad \sum_{j \in \mathrm{Fin}\,n} M(i, j)\, c(j) \;=\; 0,
+  \qquad\text{and}\qquad
+  \card{\supp(c)} \;\ge\; n - r.
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on $r$ for all $n \in \NN$ simultaneously. When $r = 0$, take the all-ones vector $c(j) := 1$. Since $1 \neq 0$ in $F$, the linear system is vacuous and $\card{\supp(c)} = n = n - 0$.
+
+For the inductive step from $r$ to $r + 1$, scan row $0$ of the $(r + 1) \times n$ matrix $M$ across $\mathrm{Fin}\,n$.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: Row $0$ is identically zero.} Apply the induction hypothesis to the $r \times n$ submatrix $M'(i, j) := M(i + 1, j)$ to obtain $c \in \ker(M')$ with $\card{\supp(c)} \ge n - r \ge n - (r + 1)$. Row $0$ vanishes automatically.
+  \item \emph{Case 2: Row $0$ has a nonzero entry $a := M(0, p) \neq 0$.} Write $n = m + 1$ ($m = n - 1$) and let $\iota_p \colon \mathrm{Fin}\,m \hookrightarrow \mathrm{Fin}\,n$ be the order-preserving injection omitting coordinate $p$. Form the eliminated $r \times m$ matrix
+  \[
+    M'(i, j) \;:=\; M(i + 1, \iota_p(j)) - M(i + 1, p)\, a^{-1}\, M(0, \iota_p(j)).
+  \]
+  By the induction hypothesis, there exists $c' \colon \mathrm{Fin}\,m \to F$ in $\ker(M')$ with $\card{\supp(c')} \ge m - r = n - (r + 1)$. Extend $c'$ to $c \colon \mathrm{Fin}\,n \to F$ by setting $c(\iota_p(j)) := c'(j)$ and
+  \[
+    c(p) \;:=\; -a^{-1}\sum_{j \in \mathrm{Fin}\,m} M(0, \iota_p(j))\, c'(j).
+  \]
+  Splitting each row sum at coordinate $p$ gives $\sum_{j} M(0, j)c(j) = 0$ directly, and for every $i \in \mathrm{Fin}\,r$,
+  \[
+    \sum_{j \in \mathrm{Fin}\,n} M(i + 1, j)\, c(j) \;=\; \sum_{j \in \mathrm{Fin}\,m} M'(i, j)\, c'(j) \;=\; 0.
+  \]
+  Every nonzero coordinate of $c'$ survives at $\iota_p(j)$, so $\card{\supp(c)} \ge \card{\supp(c')} \ge n - (r + 1)$. \qedhere
+\end{itemize}
+\end{proof}
+
+Whenever $r < n$, Lemma~\ref{lem:gaussian-supp} ensures $\card{\supp(c)} \ge n - r \ge 1$, so finite scanning locates an explicit coordinate $a_0 \in \mathrm{Fin}\,n$ with $c(a_0) \neq 0$.
+
+A $3$-tensor $T \colon (\mathrm{Fin}\,n)^3 \to F$ has \emph{slice-rank at most $r$}, written $\sr_F(T) \le r$, if there exist integers $r_1, r_2, r_3 \in \NN$ with $r_1 + r_2 + r_3 \le r$ and functions $f_i, u_j, p_k \colon \mathrm{Fin}\,n \to F$, $g_i, v_j, q_k \colon (\mathrm{Fin}\,n)^2 \to F$ such that for all $x, y, z \in \mathrm{Fin}\,n$,
+\begin{equation}
+\label{eq:slice-decomp}
+  T(x, y, z) \;=\; \sum_{i=1}^{r_1} f_i(x)\, g_i(y, z) + \sum_{j=1}^{r_2} u_j(y)\, v_j(x, z) + \sum_{k=1}^{r_3} p_k(z)\, q_k(x, y).
+\end{equation}
+Write $\langle n \rangle_3(x, y, z) := \delta_{x, y}\delta_{y, z} \in \{0, 1\} \subset F$ for the unit diagonal $3$-tensor of size $n$.
+
+\begin{theorem}[Tao's Slice-Rank Lemma~\cite{Tao2016}]
+\label{thm:tao-slicerank}
+Let $F$ be a discrete field. If $\langle n \rangle_3$ admits a slice-rank decomposition~\eqref{eq:slice-decomp} with parameters $(r_1, r_2, r_3)$, then $n \le r_1 + r_2 + r_3$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $r_1 + r_2 + r_3 < n$. Apply Lemma~\ref{lem:gaussian-supp} to the $r_1 \times n$ matrix $(i, x) \mapsto f_i(x)$ to obtain $c \colon \mathrm{Fin}\,n \to F$ satisfying $\sum_{x} c(x) f_i(x) = 0$ for all $i \in \{1, \dots, r_1\}$, with support cardinality $s := \card{\supp(c)} \ge n - r_1 > r_2 + r_3$. Let $\sigma := \sigma_c \colon \mathrm{Fin}\,s \hookrightarrow \mathrm{Fin}\,n$ enumerate $\supp(c)$ injectively, so $c(\sigma(z')) \neq 0$ for every $z' \in \mathrm{Fin}\,s$.
+
+Define the $(r_2 + r_3) \times s$ matrix $B$ over $F$ by
+\[
+  B(j, z') \;:=\; \sum_{x \in \mathrm{Fin}\,n} c(x)\, v_j\bigl(x, \sigma(z')\bigr) \quad (1 \le j \le r_2),
+  \qquad
+  B(r_2 + k, z') \;:=\; p_k\bigl(\sigma(z')\bigr) \quad (1 \le k \le r_3).
+\]
+Since $r_2 + r_3 < s$, Lemma~\ref{lem:gaussian-supp} produces $w \in \ker(B)$ together with an index $a_0 \in \mathrm{Fin}\,s$ such that $w(a_0) \neq 0$. Contract~\eqref{eq:slice-decomp} against $c(x)$ in the first coordinate, evaluate at $y = \sigma(a_0)$ in the second coordinate, and contract against $w(z')$ at $z = \sigma(z')$ in the third:
+\[
+  L \;:=\; \sum_{z' \in \mathrm{Fin}\,s}\left(\sum_{x \in \mathrm{Fin}\,n} c(x)\, \langle n \rangle_3\bigl(x, \sigma(a_0), \sigma(z')\bigr)\right) w(z').
+\]
+Because $\sigma$ is injective, $\langle n \rangle_3(x, \sigma(a_0), \sigma(z')) = 1$ holds if and only if $z' = a_0$ and $x = \sigma(a_0)$, whence $L = c(\sigma(a_0)) w(a_0) \neq 0$. Expanding the right-hand side of~\eqref{eq:slice-decomp} breaks $L$ into three sums:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item the $r_1$-sum vanishes because $\sum_x c(x) f_i(x) = 0$ for every $i$;
+  \item the $r_2$-sum equals $\sum_{j=1}^{r_2} u_j(\sigma(a_0)) \sum_{z'} B(j, z') w(z') = 0$ because $w \in \ker(B)$;
+  \item the $r_3$-sum equals $\sum_{k=1}^{r_3} \bigl(\sum_x c(x) q_k(x, \sigma(a_0))\bigr) \sum_{z'} B(r_2 + k, z') w(z') = 0$ because $w \in \ker(B)$.
+\end{enumerate}
+Hence $c(\sigma(a_0)) w(a_0) = 0$, a contradiction. Therefore $n \le r_1 + r_2 + r_3$.
+\end{proof}
+
+Recall that a $3$-tensor $T$ on $(\mathrm{Fin}\,n_1)^3$ \emph{restricts} to a $3$-tensor $S$ on $(\mathrm{Fin}\,n_2)^3$, written $T \le S$, if there exist matrices $A, B, C \colon \mathrm{Fin}\,n_1 \times \mathrm{Fin}\,n_2 \to F$ such that
+\[
+  T(x, y, z) \;=\; \sum_{a, b, c \in \mathrm{Fin}\,n_2} A(x, a)\, B(y, b)\, C(z, c)\, S(a, b, c).
+\]
+
+\begin{proposition}[Restriction Monotonicity and Diagonal Normalization]
+\label{prop:slicerank-axioms}
+Over every discrete field $F$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item If $T \le S$ and $\sr_F(S) \le r$, then $\sr_F(T) \le r$.
+  \item For all $s, r \in \NN$, $\sr_F(\langle s \rangle_3) \le r$ if and only if $s \le r$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), substituting an $(r_1, r_2, r_3)$ slice decomposition of $S$ into the restriction formula absorbs $A, B, C$ linearly into the univariate and bivariate factors while preserving $(r_1, r_2, r_3)$. For~(b), the forward direction is Theorem~\ref{thm:tao-slicerank}, while for $s \le r$ the $(s, 0, 0)$ decomposition $f_i(x) = \delta_{i, x}$, $g_i(y, z) = \delta_{i, y}\delta_{y, z}$ exhibits $\sr_F(\langle s \rangle_3) \le s \le r$.
+\end{proof}
+
+\subsection{Haemers Minrank, the \texorpdfstring{$(r,0,0)$}{(r,0,0)} Diagonal Lift, and Semiring Axioms}
+\label{subsec:haemers-lift}
+
+Let $G = (\mathrm{Fin}\,n, \mathrm{adj})$ be a finite simple graph with symmetric, irreflexive adjacency relation $\mathrm{adj}$. Following Haemers~\cite{Haemers1978,Haemers1979}, a matrix $M \in F^{n \times n}$ \emph{fits} $G$ over $F$ if $M(x, x) \neq 0$ for every vertex $x$ and $M(x, y) = 0$ for every pair of distinct non-adjacent vertices $x \neq y$.
+
+\begin{definition}[Haemers Minrank]
+\label{def:minrank}
+Let $G = (\mathrm{Fin}\,n, \mathrm{adj})$ be a finite simple graph and $F$ a discrete field. Write $\minrk_F(G) \le r$ if there exist matrices $U, V \colon \mathrm{Fin}\,n \times \mathrm{Fin}\,r \to F$ such that $M(x, y) := \sum_{t=1}^r U(x, t) V(y, t)$ satisfies
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $M(x, x) \neq 0$ for every $x \in \mathrm{Fin}\,n$;
+  \item $M(x, y) = 0$ for all distinct $x \neq y$ with $\neg\,\mathrm{adj}(x, y)$.
+\end{enumerate}
+The \emph{Haemers minrank} $\minrk_F(G)$ is the least $r \in \NN$ with $\minrk_F(G) \le r$, and the \emph{regularized minrank} is $\overline{\minrk}_F(G) := \inf_{m \ge 1} \minrk_F(G^{\boxtimes m})^{1/m} = \lim_{m \to \infty} \minrk_F(G^{\boxtimes m})^{1/m}$.
+\end{definition}
+
+Recall the three basic operations of the graph semiring~\cite{Zuiddam2019,WigdersonZuiddam2023}: the \emph{disjoint union} $G_1 \oplus G_2$ (no edges between blocks); the \emph{strong product} $G_1 \boxtimes G_2$, where distinct pairs $(x_1, x_2)$ and $(y_1, y_2)$ are adjacent if and only if each coordinate is either equal or adjacent (equivalently, non-adjacent if and only if at least one coordinate is distinct and non-adjacent); and \emph{co-homomorphisms} $G_1 \le G_2$, maps $\varphi \colon V(G_1) \to V(G_2)$ sending distinct non-adjacent vertices to distinct non-adjacent vertices.
+
+\begin{theorem}[Exact $(r, 0, 0)$ Diagonal Lift from Haemers Minrank to Slice-Rank]
+\label{thm:minrank-slicerank-bridge}
+Let $F$ be a discrete field, $G = (\mathrm{Fin}\,n, \mathrm{adj})$ a finite graph, $M = U V^\top$ a rank-$\le r$ Haemers factorization fitting $G$ over $F$, and $f \colon \mathrm{Fin}\,s \hookrightarrow \mathrm{Fin}\,n$ an independent set of size $s$ in $G$. Define the rescaled $3$-tensor $T \colon (\mathrm{Fin}\,s)^3 \to F$ by
+\begin{equation}
+\label{eq:diagonal-lift}
+  T(x, y, z) \;:=\; M\bigl(f(x), f(x)\bigr)^{-1}\, M\bigl(f(x), f(y)\bigr)\, \delta_{y, z}.
+\end{equation}
+Then $T = \langle s \rangle_3$ identically, and $T$ admits the explicit $(r, 0, 0)$ slice-rank decomposition
+\[
+  T(x, y, z) \;=\; \sum_{t=1}^{r} \underbrace{\Bigl(M\bigl(f(x), f(x)\bigr)^{-1}\, U\bigl(f(x), t\bigr)\Bigr)}_{f_t(x)} \cdot \underbrace{\Bigl(V\bigl(f(y), t\bigr)\, \delta_{y, z}\Bigr)}_{g_t(y, z)}.
+\]
+Consequently, Theorem~\ref{thm:tao-slicerank} implies Haemers's independence bound $s \le r$.
+\end{theorem}
+
+\begin{proof}
+When $y \neq z$, both $\langle s \rangle_3(x, y, z)$ and~\eqref{eq:diagonal-lift} vanish due to $\delta_{y, z} = 0$. When $y = z$, factoring out $M(f(x), f(x))^{-1}$ reduces the sum to $M(f(x), f(x))^{-1} M(f(x), f(y))$. If $x = y$, this equals $1 = \langle s \rangle_3(x, y, z)$. If $x \neq y$, injectivity of $f$ gives $f(x) \neq f(y)$ and independence gives $\neg\,\mathrm{adj}(f(x), f(y))$, so $M(f(x), f(y)) = 0 = \langle s \rangle_3(x, y, z)$. Thus $\sr_F(\langle s \rangle_3) \le r$, and Proposition~\ref{prop:slicerank-axioms}(b) forces $s \le r$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:minrank-slicerank-bridge} provides a three-line algebraic bridge between bilinear rank bounds and trilinear slice-rank (conceptually consonant with the tensor-to-graph framework of~\cite{Zuiddam2019,WigdersonZuiddam2023}): Haemers's bound uses asymmetric $(r, 0, 0)$ slice decompositions lifted from bilinear forms, whereas cap-set bounds~\cite{EllenbergGijswijt2017,Tao2016} employ balanced $(M, M, M)$ slice decompositions distributed symmetrically across all three coordinates.
+\end{remark}
+
+\begin{theorem}[Haemers Minrank Semiring Axioms and Exact Additivity]
+\label{thm:haemers-semiring}
+Over every discrete field $F$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item \emph{Normalization on empty graphs:} $\minrk_F(\overline{K_s}) \le r \iff s \le r$.
+  \item \emph{Co-homomorphism monotonicity:} If $G \le H$ and $\minrk_F(H) \le r$, then $\minrk_F(G) \le r$.
+  \item \emph{Exact disjoint-union additivity:} $\minrk_F(G_1 \oplus G_2) = \minrk_F(G_1) + \minrk_F(G_2)$.
+  \item \emph{Strong-product submultiplicativity:} If $\minrk_F(G_1) \le r_1$ and $\minrk_F(G_2) \le r_2$, then $\minrk_F(G_1 \boxtimes G_2) \le r_1 r_2$.
+\end{enumerate}
+Consequently, $\alpha(G^{\boxtimes m}) \le \minrk_F(G^{\boxtimes m}) \le \minrk_F(G)^m$ for every $m \ge 1$, and $\Theta(G) \le \overline{\minrk}_F(G) \le \minrk_F(G)$.
+\end{theorem}
+
+\begin{proof}
+For~(b), pulling $(U, V)$ back along a co-homomorphism $\varphi \colon V(G) \to V(H)$ sets $U'(x, t) := U(\varphi(x), t)$ and $V'(x, t) := V(\varphi(x), t)$, whose product $M'(x, y) = M(\varphi(x), \varphi(y))$ fits $G$.
+
+For~(c), block-diagonal concatenation $U_1 \oplus U_2$ and $V_1 \oplus V_2$ establishes $\minrk_F(G_1 \oplus G_2) \le \minrk_F(G_1) + \minrk_F(G_2)$. Conversely, in $G_1 \oplus G_2$ every cross-block pair $(x, y) \in V(G_1) \times V(G_2)$ is distinct and non-adjacent, so any matrix $M$ fitting $G_1 \oplus G_2$ is strictly block-diagonal, $M = M_1 \oplus M_2$, with $M_i$ fitting $G_i$. Because the rank of a block-diagonal matrix over a field equals the sum of the ranks of its blocks, $\rk(M) = \rk(M_1) + \rk(M_2) \ge \minrk_F(G_1) + \minrk_F(G_2)$.
+
+For~(d), under a Cartesian bijection $\mathrm{Fin}\,n_1 \times \mathrm{Fin}\,n_2 \xrightarrow{\sim} \mathrm{Fin}(n_1 n_2)$, the Kronecker factors $U_1 \otimes U_2$ and $V_1 \otimes V_2$ produce $M_\boxtimes((x_1, x_2), (y_1, y_2)) = M_1(x_1, y_1) M_2(x_2, y_2)$. This product is nonzero on every diagonal entry and vanishes on every distinct non-adjacent pair in $G_1 \boxtimes G_2$ because at least one coordinate is distinct and non-adjacent.
+
+Part~(a) combines Theorem~\ref{thm:minrank-slicerank-bridge} with the identity factorization $I_s$. Finally, an independent set of size $s$ in $G^{\boxtimes m}$ is a co-homomorphism $\overline{K_s} \le G^{\boxtimes m}$, so parts~(a), (b), and~(d) give $s \le \minrk_F(G^{\boxtimes m}) \le \minrk_F(G)^m$ by induction on $m$.
+\end{proof}
+
+\begin{theorem}[Universal Strong-Power Capacity of Orthogonality Graphs]
+\label{thm:orth-universal-capacity}
+Let $F$ be a discrete field, $d \ge 1$, and $V \subseteq \{v \in F^d : v^\top v \neq 0\}$ a finite set of non-isotropic vectors containing the standard basis $\{e_1, \dots, e_d\}$. Then for every integer $m \ge 1$,
+\[
+  \alpha\bigl(O_F(d, V)^{\boxtimes m}\bigr) \;=\; d^m,
+  \qquad\text{hence}\qquad
+  \Theta\bigl(O_F(d, V)\bigr) \;=\; \minrk_F\bigl(O_F(d, V)\bigr) \;=\; d.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $e_i^\top e_i = 1 \neq 0$ and $e_i^\top e_j = 0$ for $i \neq j$, the Cartesian power $\{e_1, \dots, e_d\}^m$ is an independent set of cardinality $d^m$ in $O_F(d, V)^{\boxtimes m}$, proving $\alpha(O_F(d, V)^{\boxtimes m}) \ge d^m$. In the opposite direction, setting $U(v, t) = V(v, t) := v_t$ gives the Gram matrix $M(u, v) = u^\top v$ of rank at most $d$, which is nonzero on every diagonal entry and vanishes on every non-edge. Thus $\minrk_F(O_F(d, V)) \le d$, and Theorem~\ref{thm:haemers-semiring} yields $d^m \le \alpha(O_F(d, V)^{\boxtimes m}) \le \minrk_F(O_F(d, V))^m \le d^m$.
+\end{proof}
+
+Figure~\ref{fig:spectrum-hierarchy} summarizes the functorial inequalities connecting independence number, Shannon capacity, Haemers minrank, Tao's slice-rank, and the semidefinite bounds $\vartheta'$ and $\vartheta$ studied in the remainder of the paper.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  term/.style={align=center, inner sep=3.5pt, font=\small, text=NavyDark},
+  lbl/.style={font=\scriptsize, text=SlateText},
+  solidarr/.style={->, thick, draw=NavyDark},
+  dasharr/.style={->, thick, dashed, draw=TealDark},
+  separr/.style={<->, densely dotted, very thick, draw=CrimsonDark}
+]
+  \node[term] (alpha) {$\alpha(G)$\\[-1pt]\scriptsize\color{SlateText}Independence};
+  \node[term, right=0.55cm of alpha] (theta) {$\Theta(G) = \min\limits_{\phi \in \Spec} \phi(G)$\\[-1pt]\scriptsize\color{SlateText}Shannon capacity};
+  \node[term, above right=0.85cm and 0.65cm of theta] (rminrk) {$\overline{\minrk}_F(G)$\\[-1pt]\scriptsize\color{SlateText}Regularized minrank};
+  \node[term, right=0.65cm of rminrk] (minrk) {$\minrk_F(G)$\\[-1pt]\scriptsize\color{SlateText}Haemers minrank};
+  \node[term, right=1.20cm of minrk] (sr) {$\sr_F(\langle s \rangle_3)$\\[-1pt]\scriptsize\color{SlateText}Tao slice-rank};
+  \node[term, below right=0.85cm and 0.65cm of theta] (tp) {$\vartheta'(G)$\\[-1pt]\scriptsize\color{SlateText}Schrijver bound};
+  \node[term] (lov) at (minrk |- tp) {$\vartheta(G) \in \Spec$\\[-1pt]\scriptsize\color{SlateText}Lov\'asz bound};
+
+  \draw[solidarr] (alpha) -- node[above, lbl] {$\le$} (theta);
+  \draw[solidarr] (theta.east) to[out=22, in=180] node[above left, lbl, pos=0.58] {$\le$} (rminrk.west);
+  \draw[solidarr] (rminrk) -- node[above, lbl] {$\le$} (minrk);
+  \draw[dasharr] (minrk) -- node[above=2pt, lbl, text=TealDark] {$(r,0,0)$ lift} (sr);
+  \draw[solidarr] (theta.east) to[out=-22, in=180] node[below left, lbl, pos=0.58] {$\le$} (tp.west);
+  \draw[solidarr] (tp) -- node[above, lbl] {$\le$} (lov);
+
+  \draw[separr] ($(minrk.south)+(0,-0.06)$) -- node[fill=white, inner sep=2pt, font=\scriptsize, align=center, text=CrimsonDark] {Polynomial / exp.\ separations\\[-1pt]$O_q(d)$, $O_2(2k)$, $O_2(2k)\oplus C_5$} ($(lov.north)+(0,0.06)$);
+\end{tikzpicture}
+\caption{Commutative inequality hierarchy relating independence number, Shannon capacity, Haemers minrank, Tao's slice-rank via the $(r, 0, 0)$ diagonal lift (Theorem~\ref{thm:minrank-slicerank-bridge}), and the semidefinite bounds $\vartheta', \vartheta$. Dotted edges indicate the algebraic-versus-semidefinite separations established in Sections~\ref{sec:polarity-lb}--\ref{sec:binary-o2}.}
+\label{fig:spectrum-hierarchy}
+\end{figure}
+
+% ============================================================================
+\section{Projective Polarity and the Universal Schrijver Lower Bound on \texorpdfstring{$O_q(d)$}{Oq(d)}}
+\label{sec:polarity-lb}
+% ============================================================================
+
+We now evaluate the external real semidefinite relaxations of Lov\'asz~\cite{Lovasz1979} and Schrijver~\cite{Schrijver1979} on finite-field orthogonality graphs. For a finite simple graph $G = (V, E)$ with adjacency matrix $A_G$ and complement adjacency matrix $A := J - I - A_G$ (where $J$ is the all-ones matrix), these bounds take the classical primal and dual forms
+\begin{align}
+  \vartheta(G) &= \max\bigl\{\langle J, X \rangle : X \succeq 0,\; \tr(X) = 1,\; X_{uv} = 0 \text{ for } \{u, v\} \in E\bigr\} \nonumber\\
+               &= \min\bigl\{\lambda_{\max}(B) : B = B^\top,\; B_{uu} = 1,\; B_{uv} = 1 \text{ for } \{u, v\} \notin E\bigr\}, \label{eq:lovasz-sdp} \\
+  \vartheta'(G) &= \max\bigl\{\langle J, X \rangle : X \succeq 0,\; X \ge 0,\; \tr(X) = 1,\; X_{uv} = 0 \text{ for } \{u, v\} \in E\bigr\} \nonumber\\
+                &= \min\bigl\{\lambda_{\max}(B) : B = B^\top,\; B_{uu} = 1,\; B_{uv} \ge 1 \text{ for } \{u, v\} \notin E\bigr\}, \label{eq:schrijver-sdp}
+\end{align}
+where $X \ge 0$ denotes entrywise nonnegativity and $X \succeq 0$ denotes positive semidefiniteness. Note that for any real number $\tau$, the upper bound $\vartheta(G) \le \tau$ is certified directly by exhibiting a symmetric positive semidefinite slack matrix $M = \tau I - B \succeq 0$ with $M_{uu} = \tau - 1$ for all $u \in V$ and $M_{uv} = -1$ whenever $A_{uv} = 1$. Likewise, $\vartheta'(G) \le \tau$ is certified by $M \succeq 0$ with $M_{uu} = \tau - 1$ and $M_{uv} \le -1$ whenever $A_{uv} = 1$. Whenever $M$ is expressed as a finite nonnegative linear combination $\sum_r c_r R_r^\top R_r$ ($c_r \ge 0$) over $\QQ$ or a real algebraic number field $K$, positive semidefiniteness holds purely algebraically without invoking real completeness or numerical semidefinite solvers.
+
+Let $q$ be an odd prime power and $d \ge 3$. Write $N_{\PG} := (q^d - 1)/(q - 1)$ for the cardinality of $\PG(d - 1, \FF_q)$, and let $P \in \{0, 1\}^{N_{\PG} \times N_{\PG}}$ be the full orthogonal polarity incidence matrix defined by $P_{[u],[v]} = 1 \iff u^\top v = 0$ (including diagonal entries $P_{[u],[u]} = 1$ on isotropic points). The non-isotropic vertex set of $O_q(d)$ is $V = \{[v] \in \PG(d - 1, \FF_q) : v^\top v \neq 0\}$, and the complement adjacency matrix $A$ of $O_q(d)$ is the principal submatrix $A = P|_{V \times V}$.
+
+\begin{lemma}[Polarity Square Identity and Principal Submatrix Sum-of-Squares Bound]
+\label{lem:polarity-psd}
+For every prime power $q$ and every integer $d \ge 3$,
+\begin{equation}
+\label{eq:polarity-square}
+  P^2 \;=\; q^{d-2} I + \frac{q^{d-2} - 1}{q - 1} J,
+  \qquad\text{and consequently}\qquad
+  I_V + \frac{1}{q^{(d-2)/2}} A \;\succeq\; 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each projective point $[u] \in \PG(d - 1, \FF_q)$, its polar hyperplane $u^\perp$ has projective dimension $d - 2$ and contains $(q^{d-1} - 1)/(q - 1)$ points, so $(P^2)_{[u],[u]} = (q^{d-1} - 1)/(q - 1)$. For any two distinct projective points $[u] \neq [v]$, the codimension-$2$ intersection $u^\perp \cap v^\perp$ has projective dimension $d - 3$ and contains $(q^{d-2} - 1)/(q - 1)$ points, giving $(P^2)_{[u],[v]} = (q^{d-2} - 1)/(q - 1)$. Subtracting the off-diagonal value from the diagonal value gives
+\[
+  \frac{q^{d-1} - 1}{q - 1} - \frac{q^{d-2} - 1}{q - 1} \;=\; q^{d-2},
+\]
+proving the first identity in~\eqref{eq:polarity-square}.
+
+Let $\Pi_1 := N_{\PG}^{-1} J$ and $\Pi_\perp := I - \Pi_1$ be the orthogonal projectors onto $\mathrm{span}(\one)$ and $\one^\perp$. Because $P$ is symmetric and $P\one = \frac{q^{d-1}-1}{q-1}\one$, $P$ commutes with both $\Pi_1$ and $\Pi_\perp$, and~\eqref{eq:polarity-square} yields $(P\Pi_\perp)^2 = P^2 \Pi_\perp = q^{d-2}\Pi_\perp$. Hence for every scalar $u > 0$ with $u^2 \ge q^{d-2}$, expanding the square verifies the exact matrix sum-of-squares identity
+\[
+  u I + P \;=\; \left(u + \frac{q^{d-1} - 1}{q - 1}\right)\Pi_1^2 + \frac{1}{2u}\bigl(P\Pi_\perp + u\Pi_\perp\bigr)^2 + \frac{u^2 - q^{d-2}}{2u}\,\Pi_\perp^2 \;\succeq\; 0.
+\]
+Setting $u = q^{(d-2)/2}$ (which lies in $\ZZ$ when $d$ is even and in $\QQ(\sqrt{q})$ when $d$ is odd) gives $q^{(d-2)/2} I + P \succeq 0$. Restricting to the principal submatrix indexed by $V$ and dividing by $q^{(d-2)/2}$ yields $I_V + q^{-(d-2)/2} A \succeq 0$.
+\end{proof}
+
+\begin{theorem}[Universal Schrijver and Lov\'asz Lower Bound on $O_q(d)$]
+\label{thm:oq-universal-lb}
+For every odd prime power $q$ and every integer $d \ge 3$,
+\begin{equation}
+\label{eq:oq-universal-lb}
+  \alpha(O_q(d)) \;=\; \Theta(O_q(d)) \;=\; \minrk_{\FF_q}(O_q(d)) \;=\; d
+  \qquad\text{and}\qquad
+  1 + q^{(d-2)/2} \;\le\; \vartheta'(O_q(d)) \;\le\; \vartheta(O_q(d)).
+\end{equation}
+In particular, the strict separation $d < 1 + q^{(d-2)/2} \le \vartheta'(O_q(d)) \le \vartheta(O_q(d))$ holds for all odd prime powers $q$ and all $d \ge 3$ with $(q, d) \notin \{(3, 3), (3, 4)\}$.
+\end{theorem}
+
+\begin{proof}
+Rescaling vectors by elements of $\FF_q^\times$ preserves non-isotropy and orthogonality, so $O_q(d)$ is co-homomorphically equivalent to $O_{\FF_q}(d, \{v \in \FF_q^d : v^\top v \neq 0\})$. Because this set contains the standard basis $\{e_1, \dots, e_d\}$, Theorem~\ref{thm:orth-universal-capacity} establishes $\alpha(O_q(d)) = \Theta(O_q(d)) = \minrk_{\FF_q}(O_q(d)) = d$.
+
+For the lower bound on $\vartheta'(O_q(d))$, we construct an explicit entrywise-positive eigenvector $v^* \in \QQ_{>0}^V$ satisfying $A v^* = q^{d-2} v^*$, separating by the parity of $d$.
+
+\emph{Case 1: $d = 2m$ even ($m \ge 2$).} Let $\chi \colon \FF_q^\times \to \{\pm 1\}$ be the quadratic character and $\varepsilon := \chi((-1)^m)$. The standard form $Q(x) = \sum_{i=1}^{2m} x_i^2$ has discriminant $1$, so it defines a hyperbolic quadric $Q^+(2m - 1, q)$ when $\varepsilon = +1$ and an elliptic quadric $Q^-(2m - 1, q)$ when $\varepsilon = -1$. In either case, the number of isotropic projective points is $(q^m - \varepsilon)(q^{m-1} + \varepsilon)/(q - 1)$, leaving
+\[
+  \card{V} \;=\; \frac{q^{2m} - 1}{q - 1} - \frac{(q^m - \varepsilon)(q^{m-1} + \varepsilon)}{q - 1} \;=\; q^{m-1}(q^m - \varepsilon).
+\]
+For every non-isotropic point $[u] \in V$, its polar hyperplane $u^\perp$ is a nondegenerate $(2m - 1)$-dimensional quadratic space whose parabolic quadric $Q(2m - 2, q)$ contains exactly $(q^{2m-2} - 1)/(q - 1)$ isotropic points. Hence every $[u] \in V$ has
+\[
+  k \;=\; \frac{q^{2m-1} - 1}{q - 1} - \frac{q^{2m-2} - 1}{q - 1} \;=\; q^{2m-2} \;=\; q^{d-2}
+\]
+non-isotropic orthogonal neighbors. Thus $A$ is $q^{d-2}$-regular, and $v^* := \one_V$ satisfies $A v^* = q^{d-2} v^*$.
+
+\emph{Case 2: $d = 2m + 1$ odd ($m \ge 1$).} Here the parabolic quadric $Q(2m, q)$ has $(q^{2m} - 1)/(q - 1)$ isotropic points, leaving $\card{V} = q^{2m} = q^{d-1}$ non-isotropic points. The orthogonal group $O(2m + 1, \FF_q)$ partitions $V$ into two orbits according to the Witt type of the nondegenerate $2m$-space $u^\perp$: the hyperbolic orbit $V_e$ ($u^\perp \cong O^+(2m, q)$) and the elliptic orbit $V_i$ ($u^\perp \cong O^-(2m, q)$). Writing $\eta_e = +1$ and $\eta_i = -1$, each $[u] \in V_e$ has $(q^m - 1)(q^{m-1} + 1)/(q - 1)$ isotropic orthogonal neighbors, leaving $q^{m-1}(q^m - 1)$ non-isotropic orthogonal neighbors in $u^\perp$; each $[u] \in V_i$ has $(q^m + 1)(q^{m-1} - 1)/(q - 1)$ isotropic orthogonal neighbors, leaving $q^{m-1}(q^m + 1)$ non-isotropic orthogonal neighbors. Inside a nondegenerate $2m$-space of either type, the two square classes of nonzero values of $Q$ have equal cardinality, so for every $[u] \in V$, its non-isotropic orthogonal neighbors split equally between $V_e$ and $V_i$. Counting edges between $V_e$ and $V_i$ gives $\card{V_e} \cdot \frac{1}{2} q^{m-1}(q^m - 1) = \card{V_i} \cdot \frac{1}{2} q^{m-1}(q^m + 1)$, which combined with $\card{V_e} + \card{V_i} = q^{2m}$ uniquely determines the orbit sizes
+\[
+  \card{V_e} \;=\; \frac{q^m(q^m + 1)}{2}, \qquad \card{V_i} \;=\; \frac{q^m(q^m - 1)}{2},
+\]
+and the equitable quotient matrix of $A$ on $(V_e, V_i)$:
+\[
+  Q_A \;=\; \frac{q^{m-1}}{2}\begin{pmatrix} q^m - 1 & q^m - 1 \\ q^m + 1 & q^m + 1 \end{pmatrix}.
+\]
+Setting $v^* := (q^m - 1)\one_{V_e} + (q^m + 1)\one_{V_i} \in \ZZ_{>0}^V$, direct multiplication gives
+\[
+  Q_A \begin{pmatrix} q^m - 1 \\ q^m + 1 \end{pmatrix}
+  \;=\; \frac{q^{m-1}}{2}\begin{pmatrix} (q^m - 1)\cdot 2q^m \\ (q^m + 1)\cdot 2q^m \end{pmatrix}
+  \;=\; q^{2m-1}\begin{pmatrix} q^m - 1 \\ q^m + 1 \end{pmatrix},
+\]
+so $A v^* = q^{2m-1} v^* = q^{d-2} v^*$.
+
+In both cases, form the symmetric congruence matrix
+\begin{equation}
+\label{eq:primal-congruence}
+  X^* \;:=\; \frac{1}{\|v^*\|_2^2}\, \diag(v^*)\left(I_V + \frac{1}{q^{(d-2)/2}} A\right)\diag(v^*).
+\end{equation}
+Because $v^*$ is entrywise positive and $A \ge 0$, we have $X^* \ge 0$ entrywise; $X^*$ is supported on $I_V + A$ (so $X^*_{uv} = 0$ on every edge of $O_q(d)$); $\tr(X^*) = \|v^*\|_2^{-2}\sum_{u \in V} (v^*_u)^2 = 1$; and $X^* \succeq 0$ by Lemma~\ref{lem:polarity-psd} and congruence. Its objective value in~\eqref{eq:schrijver-sdp} is
+\[
+  \langle J, X^* \rangle \;=\; \frac{(v^*)^\top\bigl(I_V + q^{-(d-2)/2} A\bigr) v^*}{\|v^*\|_2^2} \;=\; 1 + \frac{q^{d-2}}{q^{(d-2)/2}} \;=\; 1 + q^{(d-2)/2},
+\]
+proving $\vartheta(O_q(d)) \ge \vartheta'(O_q(d)) \ge 1 + q^{(d-2)/2}$.
+
+Finally, $1 + q^{(d-2)/2} > d$ is equivalent to $q^{d-2} > (d - 1)^2$. At $d = 3$ this reads $q > 4$ (all odd $q \ge 5$); at $d = 4$ it reads $q^2 > 9$ (all odd $q \ge 5$); and for $d \ge 5$ we have $q^{d-2} \ge 3^{d-2} > (d - 1)^2$ by immediate induction from $3^3 = 27 > 16 = 4^2$. Thus strict separation holds for every pair $(q, d)$ other than $(3, 3)$ and $(3, 4)$.
+\end{proof}
+
+% ============================================================================
+\section{Complete Classification of \texorpdfstring{$O_q(3)$}{Oq(3)} for All Odd Prime Powers \texorpdfstring{$q$}{q}}
+\label{sec:oq3}
+% ============================================================================
+
+At dimension $d = 3$, Theorem~\ref{thm:oq-universal-lb} shows that $\Theta(O_q(3)) = 3$ while $\vartheta(O_q(3)) \ge \vartheta'(O_q(3)) \ge 1 + \sqrt{q}$. We now determine both $\vartheta'(O_q(3))$ and $\vartheta(O_q(3))$ in exact closed form for every odd prime power $q$, uncovering an exact threshold at $q = 7$, a linear dual degeneration at $q = 9$, and a unique algebraic-degree jump to a cubic field at $q = 5$.
+
+\subsection{Five-Eigenspace Decomposition and Spectral Moments}
+\label{subsec:oq3-moments}
+
+In $\PG(2, \FF_q)$ ($q$ odd), the isotropic points of $Q(x) = x_1^2 + x_2^2 + x_3^2$ form an irreducible conic $C$ of $q + 1$ points, no two orthogonal because each tangent line meets $C$ only at its point of tangency. Blocking the polarity matrix $P$ by $(C, V)$ yields
+\[
+  P \;=\; \begin{pmatrix} I_{q+1} & N \\ N^\top & A \end{pmatrix},
+\]
+where $N \in \{0, 1\}^{(q+1) \times q^2}$ records orthogonality between isotropic and non-isotropic points. Expanding $P^2 = q I + J$ from Lemma~\ref{lem:polarity-psd} produces the three block identities
+\begin{equation}
+\label{eq:d3-blocks}
+  N N^\top \;=\; (q - 1) I_{q+1} + J_{q+1},
+  \qquad
+  (A + I) N^\top \;=\; J_{q^2 \times (q+1)},
+  \qquad
+  A^2 + N^\top N \;=\; q I_{q^2} + J_{q^2}.
+\end{equation}
+Geometrically, every external point $[u] \in V_e$ ($u^\perp \cong O^+(2, q)$, containing two isotropic points) lies on two tangent lines to $C$, while every internal point $[u] \in V_i$ ($u^\perp \cong O^-(2, q)$, containing no isotropic points) lies on zero tangents. Hence $N^\top \one_{q+1} = 2\one_{V_e}$.
+
+\begin{proposition}[Exact Five-Eigenspace Decomposition of $O_q(3)$]
+\label{prop:oq3-decomp}
+Let $q$ be an odd prime power, and let $K := \QQ(\sqrt{q})$. The complement adjacency matrix $A$ of $O_q(3)$ decomposes $K^{q^2}$ orthogonally into five eigenspaces:
+\begin{itemize}[leftmargin=2em]
+  \item $E_q = \mathrm{span}(v^*)$ with $v^* = (q - 1)\one_{V_e} + (q + 1)\one_{V_i}$, of dimension $1$, with projector $\Pi_q := \|v^*\|_2^{-2} v^* (v^*)^\top$;
+  \item $E_0 = \mathrm{span}(u_0)$ with $u_0 = \one_{V_e} - \one_{V_i}$, of dimension $1$, with projector $\Pi_0 := q^{-2} u_0 u_0^\top$;
+  \item $E_{-1} = \im(N^\top|_{\one_{q+1}^\perp}) \subset K^{V_e}$, of dimension $q$, with orthogonal projector
+  \[
+    \Pi_{-1} \;=\; \frac{1}{q - 1}\left(N^\top N - \frac{4}{q + 1}\,\one_{V_e}\one_{V_e}^\top\right);
+  \]
+  \item $E_{+\sqrt{q}}$ and $E_{-\sqrt{q}}$, each of dimension $M := (q^2 - q - 2)/2 = (q + 1)(q - 2)/2$, with orthogonal projector onto $E_{-\sqrt{q}}$ given by
+  \begin{equation}
+  \label{eq:pi-minus-sqrtq}
+    \Pi_{-\sqrt{q}} \;=\; \frac{1}{2}\left(I - \Pi_q - \Pi_0 - \Pi_{-1} - \frac{1}{\sqrt{q}}\bigl(A - q\Pi_q + \Pi_{-1}\bigr)\right).
+  \end{equation}
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Since $\card{V_e} = q(q + 1)/2$ and $\card{V_i} = q(q - 1)/2$, we have $(v^*)^\top u_0 = (q - 1)\frac{q(q+1)}{2} - (q + 1)\frac{q(q-1)}{2} = 0$. The quotient matrix $Q_A = \frac{1}{2}\begin{pmatrix} q-1 & q-1 \\ q+1 & q+1 \end{pmatrix}$ of Theorem~\ref{thm:oq-universal-lb} verifies $A v^* = q v^*$ and $A u_0 = 0$.
+
+On $\one_{q+1}^\perp$, the first identity of~\eqref{eq:d3-blocks} reads $N N^\top|_{\one_{q+1}^\perp} = (q - 1)I$. Because $N^\top \one_{q+1} = 2\one_{V_e}$, the symmetric matrix $\Pi_{-1}$ satisfies $\Pi_{-1}^2 = \Pi_{-1}$ and $\tr(\Pi_{-1}) = \frac{1}{q-1}\bigl(2\card{V_e} - \frac{4}{q+1}\card{V_e}\bigr) = q$. The second identity $(A + I)N^\top = J$ implies $(A + I)\Pi_{-1} = 0$, and $N^\top \one_{q+1} = 2\one_{V_e}$ shows that $\im(\Pi_{-1}) \subset K^{V_e} \cap \one_{V_e}^\perp$ is orthogonal to both $\one_{V_e}$ and $\one_{V_i}$ (hence to $E_q \oplus E_0$).
+
+Finally, on the orthogonal complement $U := (E_q \oplus E_0 \oplus E_{-1})^\perp$, both $J$ and $N^\top N$ vanish identically (since $\one \in E_q \oplus E_0$ and $\im(N^\top) = \mathrm{span}(\one_{V_e}) \oplus E_{-1}$). The third identity of~\eqref{eq:d3-blocks} therefore restricts to $A^2|_U = q I_U$, so the projector $\Pi_U := I - \Pi_q - \Pi_0 - \Pi_{-1}$ splits orthogonally into the $\pm\sqrt{q}$ eigenspaces via $\frac{1}{2}(\Pi_U \pm q^{-1/2} A\Pi_U)$. Since $A\Pi_U = A - q\Pi_q + \Pi_{-1}$, this gives~\eqref{eq:pi-minus-sqrtq}. Because $\tr(A) = 0 = q + 0 + (-1)q + \tr(A|_U)$, we obtain $\tr(A|_U) = 0$, forcing $\dim E_{+\sqrt{q}} = \dim E_{-\sqrt{q}} = \frac{1}{2}(q^2 - q - 2) = M$.
+\end{proof}
+
+Let $I_e, I_i$ be the diagonal projectors onto $K^{V_e}$ and $K^{V_i}$, set the sign involution $J_\pm := I_i - I_e$ (so $J_\pm^\top = J_\pm$ and $J_\pm^2 = I$), and define the $O(3, \FF_q)$-invariant symmetric operator on $E_{-\sqrt{q}}(A)$:
+\begin{equation}
+\label{eq:T-operator}
+  T \;:=\; \sqrt{q}\,\Pi_{-\sqrt{q}} J_\pm \Pi_{-\sqrt{q}} \;=\; \sqrt{q}\,\Pi_{-\sqrt{q}}(I_i - I_e)\Pi_{-\sqrt{q}}.
+\end{equation}
+
+\begin{lemma}[Algebraic Matrix Sum-of-Squares Bounds and Induced Spectral Equivalence for $T$]
+\label{lem:T-sos-spec}
+Let $q$ be an odd prime power, $A_{ee} := A|_{V_e \times V_e}$ the induced subgraph adjacency on $V_e$, and $W := (\mathrm{span}(\one_{V_e}) \oplus E_{-1})^\perp \subset K^{V_e}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item \emph{Matrix sum-of-squares identities:} Over $K = \QQ(\sqrt{q})$, the operator $T$ satisfies the three exact matrix sum-of-squares identities
+  \begin{align}
+    q \Pi_{-\sqrt{q}} - T^2 &\;=\; q\,\bigl((I - \Pi_{-\sqrt{q}}) J_\pm \Pi_{-\sqrt{q}}\bigr)^\top \bigl((I - \Pi_{-\sqrt{q}}) J_\pm \Pi_{-\sqrt{q}}\bigr) \;\succeq\; 0, \label{eq:T-sos-quad}\\
+    \sqrt{q}\,\Pi_{-\sqrt{q}} + T &\;=\; 2\sqrt{q}\,(I_i \Pi_{-\sqrt{q}})^\top (I_i \Pi_{-\sqrt{q}}) \;\succeq\; 0, \label{eq:T-sos-plus}\\
+    \sqrt{q}\,\Pi_{-\sqrt{q}} - T &\;=\; 2\sqrt{q}\,(I_e \Pi_{-\sqrt{q}})^\top (I_e \Pi_{-\sqrt{q}}) \;\succeq\; 0. \label{eq:T-sos-minus}
+  \end{align}
+  \item \emph{Spectral equivalence with $A_{ee}|_W$:} For every integer $k \ge 0$, $\tr(T^k|_{E_{-\sqrt{q}}}) = \tr(A_{ee}^k|_W)$, and in fact $T|_{E_{-\sqrt{q}}}$ and $A_{ee}|_W$ have identical characteristic polynomials of degree $M = (q^2 - q - 2)/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), because $\Pi_{-\sqrt{q}}^2 = \Pi_{-\sqrt{q}}$, $J_\pm^2 = I$, and $(I - \Pi_{-\sqrt{q}})^2 = I - \Pi_{-\sqrt{q}}$, we compute directly:
+\begin{align*}
+  q\,\bigl((I - \Pi_{-\sqrt{q}}) J_\pm \Pi_{-\sqrt{q}}\bigr)^\top \bigl((I - \Pi_{-\sqrt{q}}) J_\pm \Pi_{-\sqrt{q}}\bigr)
+  &= q\,\Pi_{-\sqrt{q}} J_\pm (I - \Pi_{-\sqrt{q}}) J_\pm \Pi_{-\sqrt{q}} \\
+  &= q\,\Pi_{-\sqrt{q}} J_\pm^2 \Pi_{-\sqrt{q}} - q\,\Pi_{-\sqrt{q}} J_\pm \Pi_{-\sqrt{q}} J_\pm \Pi_{-\sqrt{q}} \\
+  &= q\,\Pi_{-\sqrt{q}} - T^2,
+\end{align*}
+proving~\eqref{eq:T-sos-quad}. Similarly, $I + J_\pm = 2I_i = 2I_i^2$ and $I - J_\pm = 2I_e = 2I_e^2$ yield
+\[
+  \sqrt{q}\,\Pi_{-\sqrt{q}} \pm T \;=\; \sqrt{q}\,\Pi_{-\sqrt{q}}(I \pm J_\pm)\Pi_{-\sqrt{q}},
+\]
+which immediately gives~\eqref{eq:T-sos-plus} and~\eqref{eq:T-sos-minus}.
+
+For~(b), since $\one_{V_e}, \one_{V_i}$ span $E_q \oplus E_0$ and $E_{-1} \subset K^{V_e}$, we have $W \subset E_{+\sqrt{q}}(A) \oplus E_{-\sqrt{q}}(A)$ and $I_e(E_{-\sqrt{q}}(A)) \subseteq W$. Consider the linear map $L := I_e|_{E_{-\sqrt{q}}(A)} \colon E_{-\sqrt{q}}(A) \to W$ and its transpose $L^\top = \Pi_{-\sqrt{q}}|_W \colon W \to E_{-\sqrt{q}}(A)$. Because $\dim W = \card{V_e} - 1 - q = (q^2 - q - 2)/2 = M = \dim E_{-\sqrt{q}}(A)$, the operators $L^\top L$ on $E_{-\sqrt{q}}(A)$ and $L L^\top$ on $W$ share the same characteristic polynomial (and identical power traces). Substituting $J_\pm = I - 2I_e$ and $\Pi_{-\sqrt{q}}|_W = \frac{1}{2}(I - q^{-1/2} A)|_W$ gives
+\[
+  L^\top L \;=\; \Pi_{-\sqrt{q}} I_e \Pi_{-\sqrt{q}} \;=\; \frac{1}{2}\bigl(\Pi_{-\sqrt{q}} - q^{-1/2} T\bigr),
+  \qquad
+  L L^\top \;=\; I_e \Pi_{-\sqrt{q}}|_W \;=\; \frac{1}{2}\bigl(I_W - q^{-1/2} A_{ee}|_W\bigr).
+\]
+Equating characteristic polynomials of $I - 2L^\top L$ and $I_W - 2L L^\top$ and scaling by $\sqrt{q}$ proves that $T|_{E_{-\sqrt{q}}}$ and $A_{ee}|_W$ have identical characteristic polynomials and power traces.
+\end{proof}
+
+\begin{lemma}[Exact Walk-Counting Spectral Moments of $O_q(3)$]
+\label{lem:oq3-moments}
+For every odd prime power $q$, the first five spectral moments $s_k := \tr(T^k|_{E_{-\sqrt{q}}}) = \tr(A_{ee}^k|_W)$ ($0 \le k \le 4$) are given by the exact rational polynomials
+\begin{align}
+  s_0 &= \frac{q^2 - q - 2}{2}, \qquad s_1 = \frac{q + 1}{2}, \qquad s_2 = \frac{q^3 - q^2 - 3q - 1}{4}, \label{eq:oq3-s012} \\
+  s_3 &= \begin{cases}
+    \dfrac{(q + 1)^3}{8} & \text{if } q \equiv 1 \pmod 4, \\[8pt]
+    \dfrac{-q^3 + 3q^2 + 5q + 1}{8} & \text{if } q \equiv 3 \pmod 4,
+  \end{cases}
+  \qquad
+  s_4 = \frac{3q^4 - 4q^3 - 10q^2 - 4q - 1}{16}. \label{eq:oq3-s34}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We count closed walks of lengths $1, 2, 3, 4$ in the induced graph $A_{ee}$ on $V_e$, which has $\card{V_e} = q(q + 1)/2$ vertices and is $r$-regular with $r = (q - 1)/2$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Lengths $1$ and $2$:} Since $A_{ee}$ is loopless and $r$-regular, $\tr(A_{ee}) = 0$ and $\tr(A_{ee}^2) = \card{V_e} r = q(q^2 - 1)/4$.
+  \item \emph{Length $3$ (triangles):} Any two distinct points $[u], [v] \in \PG(2, \FF_q)$ have a unique common orthogonal point $[w] = [u \times v]$; in particular, $A_{ee}$ contains no $4$-cycles ($C_4$-free). When $[u], [v] \in V_e$ are orthogonal, the Gram matrix of the orthogonal basis $\{u, v, w\}$ of $\FF_q^3$ has determinant $Q(u)Q(v)Q(w) \in (\FF_q^\times)^2$ because the standard form $I_3$ has discriminant $1$. For $[u] \in V_e$, the $2$-space $u^\perp \cong O^+(2, q)$ has discriminant $-1 \bmod (\FF_q^\times)^2$, so $Q(u) \equiv -1 \pmod{(\FF_q^\times)^2}$ (and the same holds for $[v] \in V_e$). Consequently $Q(w) \equiv (-1)^{-2} \equiv 1 \pmod{(\FF_q^\times)^2}$. Hence $[w] \in V_e$ if and only if $1 \equiv -1 \pmod{(\FF_q^\times)^2}$, i.e., if and only if $-1$ is a square in $\FF_q$, which holds precisely when $q \equiv 1 \pmod 4$. Therefore every edge of $A_{ee}$ lies in a unique triangle if $q \equiv 1 \pmod 4$ and in zero triangles if $q \equiv 3 \pmod 4$:
+  \[
+    \tr(A_{ee}^3) \;=\; \begin{cases}
+      \dfrac{q(q^2 - 1)}{4} & \text{if } q \equiv 1 \pmod 4, \\[8pt]
+      0 & \text{if } q \equiv 3 \pmod 4.
+    \end{cases}
+  \]
+  \item \emph{Length $4$:} Because $A_{ee}$ is $r$-regular and $C_4$-free, every closed $4$-walk starting at a vertex $u$ backtracks along a tree of depth at most $2$: either returning to $u$ at step $2$ ($r^2$ walks) or stepping to a neighbor $v$, then to a neighbor $w \neq u$ of $v$, and returning $w \to v \to u$ ($r(r - 1)$ walks). Thus each vertex supports $r(2r - 1) = (q - 1)(q - 2)/2$ closed $4$-walks, giving $\tr(A_{ee}^4) = q(q^2 - 1)(q - 2)/4$.
+\end{itemize}
+The orthogonal complement of $W$ inside $K^{V_e}$ is $\mathrm{span}(\one_{V_e}) \oplus E_{-1}$. On $\mathrm{span}(\one_{V_e})$ (dimension $1$), $A_{ee}$ acts by $r = (q - 1)/2$; on $E_{-1}$ (dimension $q$, supported inside $K^{V_e}$), the identity $(A + I)\Pi_{-1} = 0$ gives $A_{ee}|_{E_{-1}} = -I$. Subtracting $r^k + q(-1)^k$ from $\tr(A_{ee}^k)$ for $k = 0, 1, 2, 3, 4$ yields~\eqref{eq:oq3-s012}--\eqref{eq:oq3-s34}:
+\begin{align*}
+  s_0 &= \frac{q(q + 1)}{2} - 1 - q = \frac{q^2 - q - 2}{2}, \qquad
+  s_1 = 0 - \frac{q - 1}{2} + q = \frac{q + 1}{2}, \\
+  s_2 &= \frac{q(q^2 - 1)}{4} - \frac{(q - 1)^2}{4} - q = \frac{q^3 - q^2 - 3q - 1}{4}, \\
+  s_4 &= \frac{q(q^2 - 1)(q - 2)}{4} - \frac{(q - 1)^4}{16} - q = \frac{3q^4 - 4q^3 - 10q^2 - 4q - 1}{16},
+\end{align*}
+and similarly for $s_3 = \tr(A_{ee}^3) - \frac{(q-1)^3}{8} + q$.
+\end{proof}
+
+Table~\ref{tab:oq3-moments} records the exact integer spectral moments $s_0, \dots, s_4$ and the $3 \times 3$ Hankel determinant $\det(H)$ of~\eqref{eq:d3-hankel} below for $q \in \{3, 5, 7, 9, 11, 13\}$, illustrating the exact vanishing of $\det(H)$ at $q = 3$ and $q = 5$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact spectral moments $s_k = \tr(T^k|_{E_{-\sqrt{q}}})$ ($0 \le k \le 4$) and Hankel determinant $\det(H)$ for $O_q(3)$ across small odd prime powers $q$.}
+\label{tab:oq3-moments}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}ccrrrrrr@{}}
+\toprule
+$q$ & $q \bmod 4$ & $s_0$ & $s_1$ & $s_2$ & $s_3$ & $s_4$ & $\det(H)$ \\
+\midrule
+$3$ & $3$ & $2$ & $2$ & $2$ & $2$ & $2$ & $0$ \\
+$5$ & $1$ & $9$ & $3$ & $21$ & $27$ & $69$ & $0$ \\
+$7$ & $3$ & $20$ & $4$ & $68$ & $-20$ & $332$ & $112{,}896$ \\
+$9$ & $1$ & $35$ & $5$ & $155$ & $125$ & $995$ & $1{,}296{,}000$ \\
+$11$ & $3$ & $54$ & $6$ & $294$ & $-114$ & $2{,}334$ & $10{,}454{,}400$ \\
+$13$ & $1$ & $77$ & $7$ & $497$ & $343$ & $4{,}697$ & $50{,}083{,}488$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of the Complete Classification for \texorpdfstring{$O_q(3)$}{Oq(3)}}
+\label{subsec:oq3-proof}
+
+\begin{theorem}[Complete Classification of $\vartheta'(O_q(3))$ and $\vartheta(O_q(3))$]
+\label{thm:oq3-exact}
+Let $q$ be an odd prime power.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item If $q = 3$, then $\Theta(O_3(3)) = \vartheta'(O_3(3)) = \vartheta(O_3(3)) = 3$.
+  \item If $q = 5$ \textup{(the unique strict-separation cubic exception)}, then
+  \[
+    \Theta(O_5(3)) = 3 \;<\; 1 + \sqrt{5} \;<\; \vartheta'(O_5(3)) = \vartheta(O_5(3)) = \theta_5 \;\in\; (3.2444074514,\; 3.2444074516),
+  \]
+  where $\theta_5$ is the unique positive root of the irreducible cubic $5x^3 - 6x^2 - 27x - 20 = 0$.
+  \item For every odd prime power $q \ge 7$ \textup{(including non-prime fields such as $\FF_9$)},
+  \begin{equation}
+  \label{eq:oq3-exact}
+    \alpha(O_q(3)) \;=\; \Theta(O_q(3)) \;=\; \minrk_{\FF_q}(O_q(3)) \;=\; 3 \;<\; \vartheta'(O_q(3)) \;=\; \vartheta(O_q(3)) \;=\; 1 + \sqrt{q}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1): $q = 3$.} The nine non-isotropic points of $\PG(2, \FF_3)$ partition into three disjoint $3$-cliques of $O_3(3)$:
+\[
+  \bigl\{[0,0,1], [0,1,1], [1,0,1]\bigr\}, \qquad
+  \bigl\{[0,1,0], [0,1,2], [1,1,0]\bigr\}, \qquad
+  \bigl\{[1,0,0], [1,0,2], [1,2,0]\bigr\}.
+\]
+Within each block, every pair of points has nonzero dot product over $\FF_3$, so the clique cover number obeys $\bar{\chi}(O_3(3)) \le 3$. Thus $3 = \alpha(O_3(3)) \le \vartheta'(O_3(3)) \le \vartheta(O_3(3)) \le \bar{\chi}(O_3(3)) \le 3$.
+
+\medskip
+\emph{Part~(3): $q \ge 7$.} Theorem~\ref{thm:oq-universal-lb} already supplies $\vartheta'(O_q(3)) \ge 1 + \sqrt{q}$. To prove $\vartheta(O_q(3)) \le 1 + \sqrt{q}$, we construct a positive semidefinite slack matrix $M^* \succeq 0$ supported on $E_{-\sqrt{q}}(A)$ with diagonal entries $M^*_{uu} = \sqrt{q}$ for every $u \in V$ and off-diagonal entries $M^*_{uv} = -1$ whenever $A_{uv} = 1$.
+
+Define the positive diagonal matrix $D := \diag\bigl(d_e I_e,\; d_i I_i\bigr)$ with
+\[
+  d_e \;:=\; \frac{q - 1}{q^2(q + 1)}, \qquad d_i \;:=\; \frac{q + 1}{q^2(q - 1)},
+\]
+and consider the degree-$2$ spectral dual
+\begin{equation}
+\label{eq:d3-dual}
+  M^* \;:=\; \sqrt{q}\, D^{-1/2} Z D^{-1/2},
+  \qquad
+  Z \;:=\; a \Pi_{-\sqrt{q}} + b T + g T^2,
+\end{equation}
+where $(a, b, g) \in \QQ(\sqrt{q})^3$ solves the $3 \times 3$ Hankel moment system
+\begin{equation}
+\label{eq:d3-hankel}
+  H \begin{pmatrix} a \\ b \\ g \end{pmatrix}
+  \;:=\;
+  \begin{pmatrix} s_0 & s_1 & s_2 \\ s_1 & s_2 & s_3 \\ s_2 & s_3 & s_4 \end{pmatrix}
+  \begin{pmatrix} a \\ b \\ g \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} 1 \\ q^{-1/2} \\ \dfrac{q^2 + 1}{2q} \end{pmatrix}.
+\end{equation}
+
+We first verify that~\eqref{eq:d3-hankel} enforces all diagonal and non-edge constraints on $M^*$. By Witt's extension theorem, the orthogonal group $O(3, \FF_q)$ acts transitively on $V_e$, transitively on $V_i$, and transitively on each of the three orthogonal-pair edge orbits $A_{ee}$, $A_{ii}$, and $A_{ei}$. Because $Z$ is $O(3, \FF_q)$-invariant, its diagonal entries take constant values $z_e$ on $V_e$ and $z_i$ on $V_i$, and its entries on $A_{ee}, A_{ii}, A_{ei}$ take constant values $z_{ee}, z_{ii}, z_{ei}$. The first two rows of~\eqref{eq:d3-hankel} read
+\begin{align*}
+  \tr(Z) &\;=\; \frac{q(q + 1)}{2} z_e + \frac{q(q - 1)}{2} z_i \;=\; 1, \\
+  \tr(Z T) &\;=\; \sqrt{q}\,\tr\bigl(Z(I_i - I_e)\bigr) \;=\; \sqrt{q}\left(\frac{q(q - 1)}{2} z_i - \frac{q(q + 1)}{2} z_e\right) \;=\; \frac{1}{\sqrt{q}},
+\end{align*}
+which uniquely solve to $z_e = d_e$ and $z_i = d_i$, matching $M^*_{uu} = \sqrt{q}\, d_u^{-1} z_u = \sqrt{q}$ for every $u \in V$. Next, since $Z$ is supported on $E_{-\sqrt{q}}(A)$, the identity $A Z = -\sqrt{q}\,Z$ evaluated on diagonal entries in $V_e$ and $V_i$ yields
+\begin{equation}
+\label{eq:d3-az-diag}
+  \frac{q - 1}{2}(z_{ee} + z_{ei}) \;=\; -\sqrt{q}\,z_e,
+  \qquad
+  \frac{q + 1}{2}(z_{ii} + z_{ei}) \;=\; -\sqrt{q}\,z_i.
+\end{equation}
+For the third row $\tr(Z T^2) = q\,\tr(Z J_\pm \Pi_{-\sqrt{q}} J_\pm)$, note that the involution $J_\pm = I_i - I_e$ leaves $E_q \oplus E_0 = \mathrm{span}(\one_{V_e}, \one_{V_i})$ invariant and acts as $-I$ on $E_{-1} \subset K^{V_e}$. Because $Z \in E_{-\sqrt{q}}(A)$ is orthogonal to $E_q \oplus E_0 \oplus E_{-1}$, we have $\tr(Z J_\pm \Pi_\lambda J_\pm) = 0$ for $\lambda \in \{q, 0, -1\}$. Substituting~\eqref{eq:pi-minus-sqrtq} and $J_\pm^2 = I$ therefore collapses $\tr(Z T^2)$ to
+\[
+  \tr(Z T^2) \;=\; \frac{q}{2}\Bigl(\tr(Z) - q^{-1/2}\tr\bigl(J_\pm Z J_\pm A\bigr)\Bigr).
+\]
+Since $J_\pm Z J_\pm$ preserves $z_{ee}, z_{ii}$ while negating $z_{ei}$ on $A_{ei}$ and $A_{ie}$, combining~\eqref{eq:d3-az-diag} with $\card{V_e}\frac{q-1}{2} = \card{V_i}\frac{q+1}{2} = \frac{q(q^2 - 1)}{4}$ gives
+\[
+  \tr(J_\pm Z J_\pm A) \;=\; \frac{q(q^2 - 1)}{4}(z_{ee} + z_{ii} - 2 z_{ei}) \;=\; -\sqrt{q}\,\tr(Z) - q(q^2 - 1) z_{ei}.
+\]
+Hence
+\[
+  \tr(Z T^2) \;=\; q\,\tr(Z) + \frac{q^{3/2}(q^2 - 1)}{2} z_{ei}.
+\]
+Setting $\tr(Z) = 1$ and $\tr(Z T^2) = (q^2 + 1)/(2q)$ forces $z_{ei} = -q^{-5/2} = -q^{-1/2}\sqrt{d_e d_i}$, and then~\eqref{eq:d3-az-diag} uniquely forces $z_{ee} = -q^{-1/2} d_e$ and $z_{ii} = -q^{-1/2} d_i$. Multiplying by $\sqrt{q}\, D^{-1/2}(\cdot) D^{-1/2}$ confirms $M^*_{uv} = -1$ on all three non-edge orbits $A_{ee}, A_{ii}, A_{ei}$.
+
+It remains to solve~\eqref{eq:d3-hankel} symbolically in $\QQ(t)$ ($t := \sqrt{q}$) and prove $Z \succeq 0$ (hence $M^* \succeq 0$) by explicit matrix sum-of-squares decompositions.
+
+\emph{Branch 1: $q \equiv 3 \pmod 4$ ($q \ge 7$, $t = \sqrt{q} > 5/2$).} Substituting~\eqref{eq:oq3-s012}--\eqref{eq:oq3-s34} into~\eqref{eq:d3-hankel} yields
+\begin{gather*}
+  \det(H) \;=\; \frac{q^2(q - 1)^2(q - 3)^2(q + 1)^3}{128} \;>\; 0, \\
+  a \;=\; \frac{2(t - 2)(t + 1)}{t^3(t - 1)(q - 3)},
+  \qquad
+  b \;=\; \frac{4(t - 1)}{q^2(q - 3)(q + 1)},
+  \qquad
+  g \;=\; \frac{8}{q^2(t - 1)(q - 3)(q + 1)} \;>\; 0.
+\end{gather*}
+Because $g > 0$, completing the square algebraically expresses $Z$ as a two-term matrix sum of squares:
+\begin{equation}
+\label{eq:b1-matrix-sos}
+  Z \;=\; g\left(T + \frac{b}{2g}\Pi_{-\sqrt{q}}\right)^2 + \frac{4ag - b^2}{4g}\,\Pi_{-\sqrt{q}}^2.
+\end{equation}
+The numerator of $4ag - b^2$ factors exactly as
+\[
+  4ag - b^2 \;=\; \frac{16\,p_1(t)}{q^4(t - 1)^2(q - 3)^2(q + 1)^2},
+  \qquad
+  p_1(t) \;:=\; 4t^5 - 5t^4 - 10t^2 - 4t - 1.
+\]
+Writing $t = \frac{5}{2} + u$ with $u = \sqrt{q} - \frac{5}{2} > 0$ (as $q \ge 7 > \frac{25}{4}$) expands $p_1(t)$ into a polynomial in $u$ with strictly positive rational coefficients:
+\[
+  p_1\Bigl(\frac{5}{2} + u\Bigr) \;=\; 4u^5 + 45u^4 + 200u^3 + \frac{855}{2}u^2 + \frac{1659}{4}u + \frac{1949}{16} \;>\; 0.
+\]
+Thus $4ag - b^2 > 0$, and~\eqref{eq:b1-matrix-sos} proves $Z \succeq 0$ and $M^* \succeq 0$ directly.
+
+\emph{Branch 2: $q \equiv 1 \pmod 4$ ($q \ge 9$, $t = \sqrt{q} \ge 3$).} Solving~\eqref{eq:d3-hankel} yields
+\begin{gather*}
+  \det(H) \;=\; \frac{q^2(q - 1)^3(q - 5)(q + 1)^3}{128} \;>\; 0,
+  \qquad
+  a \;=\; \frac{2(t^6 - 4t^4 + 2t^3 - 9t^2 - 2t - 4)}{q^2(q - 1)(q - 5)(q + 1)}, \\
+  b \;=\; \frac{4(q - 2t - 1)}{q^2(t - 1)(q - 5)(q + 1)},
+  \qquad
+  g \;=\; \frac{-8(t - 3)}{q^2(q - 1)(q - 5)(q + 1)} \;\le\; 0.
+\end{gather*}
+For $c(x) := a + bx + gx^2$, direct expansion confirms the algebraic identity
+\[
+  a + bx + gx^2 \;=\; (-g)(t^2 - x^2) + c(+t)\left(\frac{1}{2} + \frac{x}{2t}\right) + c(-t)\left(\frac{1}{2} - \frac{x}{2t}\right).
+\]
+Substituting $x \mapsto T$ and $1 \mapsto \Pi_{-\sqrt{q}}$ and invoking the three sum-of-squares identities~\eqref{eq:T-sos-quad}--\eqref{eq:T-sos-minus} of Lemma~\ref{lem:T-sos-spec}(a) gives the exact three-term matrix sum-of-squares decomposition
+\begin{equation}
+\label{eq:b2-matrix-sos}
+\begin{split}
+  Z \;=\;& (-g) q \bigl((I - \Pi_{-\sqrt{q}})J_\pm \Pi_{-\sqrt{q}}\bigr)^\top \bigl((I - \Pi_{-\sqrt{q}})J_\pm \Pi_{-\sqrt{q}}\bigr) \\
+         &+ c(+t)\,(I_i \Pi_{-\sqrt{q}})^\top (I_i \Pi_{-\sqrt{q}})
+          + c(-t)\,(I_e \Pi_{-\sqrt{q}})^\top (I_e \Pi_{-\sqrt{q}}).
+\end{split}
+\end{equation}
+Here $-g \ge 0$ for all $t \ge 3$, and the two endpoint coefficients simplify to
+\[
+  c(-t) \;=\; \frac{2(q - 4)(q - 1)}{q^2(q - 5)(q + 1)} \;>\; 0,
+  \qquad
+  c(+t) \;=\; \frac{2\,p_2(t)}{q^2(t - 1)(q - 5)(q + 1)},
+\]
+where $p_2(t) := t^5 - t^4 - t^3 - 3t^2 - 4$. Setting $t = 3 + u$ ($u \ge 0$) gives
+\[
+  p_2(3 + u) \;=\; u^5 + 14u^4 + 77u^3 + 204u^2 + 252u + 104 \;>\; 0.
+\]
+Hence every coefficient in~\eqref{eq:b2-matrix-sos} is nonnegative (strictly positive for $c(\pm t)$), proving $Z \succeq 0$ and $M^* \succeq 0$ for every odd prime power $q \ge 9$ with $q \equiv 1 \pmod 4$.
+
+In particular, at $q = 9$ ($t = 3$), the quadratic coefficient vanishes identically ($g = 0$), and $Z = \frac{23}{810}\Pi_{-3} + \frac{1}{810}T$ is a purely linear rational dual with $c(-3) = 2/81$, $c(+3) = 13/405$, certifying the exact integer value $\vartheta'(O_9(3)) = \vartheta(O_9(3)) = 4$. Direct moment evaluation from Table~\ref{tab:oq3-moments} ($s_0 = 35, s_1 = 5, s_2 = 155, s_3 = 125$) confirms
+\[
+  35\cdot\frac{23}{810} + 5\cdot\frac{1}{810} = 1, \qquad
+  5\cdot\frac{23}{810} + 155\cdot\frac{1}{810} = \frac{1}{3}, \qquad
+  155\cdot\frac{23}{810} + 125\cdot\frac{1}{810} = \frac{41}{9} = \frac{9^2 + 1}{2\cdot 9}.
+\]
+This completes Part~(3).
+
+\medskip
+\emph{Part~(2): $q = 5$.} At $q = 5$, the factor $(q - 5)$ in $\det(H)$ vanishes identically. The reason is spectral collapse: on $O_5(3)$ ($\card{V_e} = 15$, $\card{V_i} = 10$), the $9$-dimensional operator $T|_{E_{-\sqrt{5}}}$ (equivalently $A_{ee}|_W$) has only two distinct eigenvalues, $\lambda = -1$ (multiplicity $5$) and $\lambda = +2$ (multiplicity $4$), matching $s_0 = 9, s_1 = 3, s_2 = 21, s_3 = 27, s_4 = 69$. Consequently, any nonnegative dual weight distribution $(w_{-1}, w_{+2})$ supported on $\{-1, +2\}$ with $w_{-1} + w_{+2} = 1$ and $(-1)w_{-1} + 2w_{+2} = 5^{-1/2}$ is uniquely forced to take $w_{-1} = (2 - 5^{-1/2})/3$ and $w_{+2} = (1 + 5^{-1/2})/3$, whose second moment is
+\[
+  \frac{2 - 5^{-1/2}}{3}(-1)^2 + \frac{1 + 5^{-1/2}}{3}(2)^2 \;=\; 2 + \frac{1}{\sqrt{5}} \;<\; \frac{13}{5} \;=\; \frac{5^2 + 1}{2 \cdot 5}.
+\]
+Thus no positive semidefinite slack matrix supported on $E_{-\sqrt{5}}(A)$ can attain $\tau = 1 + \sqrt{5}$.
+
+To evaluate $\vartheta'(O_5(3))$ and $\vartheta(O_5(3))$ exactly, parametrize an $O(3, \FF_5)$-invariant primal matrix $X$ supported on $I + A$ by its five orbit values $(d_e, d_i, x_{ee}, x_{ii}, x_{ei})$, with normalization $\tr(X) = 15 d_e + 10 d_i = 1$ and objective $\langle J, X \rangle = 1 + 30 x_{ee} + 30 x_{ii} + 60 x_{ei}$ (since each external point has $2$ neighbors in $V_e$ and $2$ in $V_i$, while each internal point has $3$ neighbors in $V_e$ and $3$ in $V_i$). On the $18$-dimensional orthogonal complement $W_e \oplus W_i$ of $\mathrm{span}(\one_{V_e}, \one_{V_i}) \oplus E_{-1}$, the block identity $A^2 + N^\top N = 5I + J$ reduces to $A^2 = 5I$, giving
+\[
+  A_{ee}^2 + A_{ei} A_{ei}^\top \;=\; 5I_{W_e},
+  \qquad
+  A_{ee} A_{ei} + A_{ei} A_{ii} \;=\; 0.
+\]
+Hence the $\lambda = -1$ eigenspace of $A_{ee}|_{W_e}$ (multiplicity $5$) pairs with eigenvalue $+1$ of $A_{ii}$ at singular value $\sqrt{5 - 1} = 2$ for $A_{ei}$, while the $\lambda = +2$ eigenspace (multiplicity $4$) pairs with eigenvalue $-2$ of $A_{ii}$ at singular value $\sqrt{5 - 4} = 1$ for $A_{ei}$. Positive semidefiniteness of $X$ therefore decouples into four exact blocks:
+\begin{align*}
+  B_0 &= \begin{pmatrix} d_e + 2 x_{ee} & \sqrt{6}\, x_{ei} \\ \sqrt{6}\, x_{ei} & d_i + 3 x_{ii} \end{pmatrix} \succeq 0, &
+  B_1 &= (d_e - x_{ee}) \ge 0 \quad (\text{mult.\ } 5), \\
+  B_2 &= \begin{pmatrix} d_e - x_{ee} & 2 x_{ei} \\ 2 x_{ei} & d_i + x_{ii} \end{pmatrix} \succeq 0 \quad (\text{mult.\ } 5), &
+  B_3 &= \begin{pmatrix} d_e + 2 x_{ee} & x_{ei} \\ x_{ei} & d_i - 2 x_{ii} \end{pmatrix} \succeq 0 \quad (\text{mult.\ } 4).
+\end{align*}
+
+Let $f_a(a) := 3a^3 + 15a^2 + 12a - 20$ and $f_\theta(x) := 5x^3 - 6x^2 - 27x - 20$. Both cubics are irreducible over $\QQ$ by the rational root test. For $0 < u < v$, $f_a(v) - f_a(u) = (v - u)\bigl(3(v^2 + uv + u^2) + 15(v + u) + 12\bigr) > 0$, so $f_a$ is strictly increasing on $(0, \infty)$; similarly, for $x \in [0, 3]$ we have $5x^3 \le 15x^2$ and hence $f_\theta(x) \le 9x(x - 3) - 20 \le -20 < 0$, while $f_\theta(3 + y) = 5y^3 + 39y^2 + 72y - 20$ is strictly increasing on $y > 0$. Exact rational evaluation gives
+\[
+  f_a(0.782207592) < 0 < f_a(0.782207593),
+  \qquad
+  f_\theta(3.2444074514) < 0 < f_\theta(3.2444074516),
+\]
+locating the unique positive roots $a^* \in (0.782207592,\, 0.782207593)$ and $\theta_5 \in (3.2444074514,\, 3.2444074516)$. Set $b^* := a^* + 3$, $c^* := 4/a^*$, $d^* := 1/b^*$, and form the unnormalized positive orbit weights
+\begin{gather*}
+  d_e \;:=\; \frac{2a^* + b^*}{3} = a^* + 1, \qquad
+  x_{ee} \;:=\; \frac{b^* - a^*}{3} = 1, \qquad
+  x_{ei} \;:=\; 1, \\
+  d_i \;:=\; \frac{2c^* + d^*}{3}, \qquad
+  x_{ii} \;:=\; \frac{c^* - d^*}{3}.
+\end{gather*}
+Because $a^* < 1$, we have $c^* = 4/a^* > 4 > 1/3 > d^* > 0$, so all five weights are strictly positive, making $X^* := (15 d_e + 10 d_i)^{-1} X \ge 0$ entrywise. Furthermore, $B_1 = a^* > 0$, while $B_2 = \begin{pmatrix} a^* & 2 \\ 2 & c^* \end{pmatrix}$ and $B_3 = \begin{pmatrix} b^* & 1 \\ 1 & d^* \end{pmatrix}$ are rank-$1$ positive semidefinite matrices (since $a^* c^* = 4$ and $b^* d^* = 1$). For $B_0$, substituting $d_e + 2 = a^* + 3$ and $d_i + 3x_{ii} = \frac{5c^* - 2d^*}{3} = \frac{20}{3a^*} - \frac{2}{3(a^* + 3)}$ yields the exact algebraic cancellation
+\[
+  \det(B_0) \;=\; (a^* + 3)\left(\frac{20}{3a^*} - \frac{2}{3(a^* + 3)}\right) - 6 \;=\; \frac{20(a^* + 3)}{3a^*} - \frac{20}{3} \;=\; \frac{20}{a^*} \;>\; 0,
+\]
+proving $B_0 \succ 0$ and hence $X^* \succeq 0$. The primal objective value simplifies over $\QQ(a^*)$ to
+\[
+  \langle J, X^* \rangle \;=\; \frac{3a^*(a^* + 3)(a^* + 7) + 12a^* + 40}{3a^*(a^* + 1)(a^* + 3) + 6a^* + 16}.
+\]
+One checks directly in $\QQ[x]$ that substituting $a^* = (5\theta_5^2 - \theta_5 - 40)/12$ makes both $f_a(a^*)$ and the cross-multiplied relation $\bigl(3a^*(a^*+3)(a^*+7)+12a^*+40\bigr) - \theta_5\bigl(3a^*(a^*+1)(a^*+3)+6a^*+16\bigr)$ vanish modulo $f_\theta(\theta_5) = 0$. Hence $\vartheta'(O_5(3)) \ge \theta_5$.
+
+For the matching dual bound $\vartheta(O_5(3)) \le \theta_5$, let $v_2 := (2, -a^*)^\top \in \ker(B_2)$ and $v_3 := (1, -b^*)^\top \in \ker(B_3)$, and form the $O(3, \FF_5)$-invariant rank-$9$ positive semidefinite slack matrix supported on $\ker(B_2) \oplus \ker(B_3)$:
+\[
+  M_5^* \;:=\; y_2\bigl(v_2 v_2^\top \otimes I_5\bigr) + y_3\bigl(v_3 v_3^\top \otimes I_4\bigr) \;\succeq\; 0,
+  \qquad
+  y_2 := \frac{\theta_5}{2} > 0,
+  \qquad
+  y_3 := \frac{5(\theta_5 - 3)}{4} > 0.
+\]
+Evaluating the five orbit traces of $M_5^*$ on $(I_e, I_i, A_{ee}, A_{ii}, \frac{1}{2}(A_{ei} + A_{ie}))$ against the required dual targets $(15(\theta_5 - 1),\; 10(\theta_5 - 1),\; -30,\; -30,\; -60)$ gives
+\begin{align*}
+  20 y_2 + 4 y_3 &= 15(\theta_5 - 1), & -20 y_2 + 8 y_3 &= -30, \\
+  5(a^*)^2 y_2 + 4(b^*)^2 y_3 &= 10(\theta_5 - 1), & 5(a^*)^2 y_2 - 8(b^*)^2 y_3 &= -30, & 20 a^* y_2 + 4 b^* y_3 &= 30.
+\end{align*}
+The first two equations are immediate identities in $\theta_5$, and substituting $a^* = (5\theta_5^2 - \theta_5 - 40)/12$ and $b^* = a^* + 3$ reduces the last three equations identically to zero modulo $5\theta_5^3 - 6\theta_5^2 - 27\theta_5 - 20 = 0$. Hence $M_5^*$ has diagonal $\theta_5 - 1$ on every vertex and entry $-1$ on every non-edge of $O_5(3)$, proving $\vartheta(O_5(3)) \le \theta_5$ and completing the classification.
+\end{proof}
+
+% ============================================================================
+\section{Complete Classification of \texorpdfstring{$O_q(4)$}{Oq(4)} via \texorpdfstring{$\PGL(2, \FF_q)$}{PGL(2, Fq)} Harmonic Analysis}
+\label{sec:oq4}
+% ============================================================================
+
+At dimension $d = 4$, Theorem~\ref{thm:oq-universal-lb} gives $\Theta(O_q(4)) = 4$ and $\vartheta'(O_q(4)) \ge 1 + q$ for every odd prime power $q$. In contrast to $d = 3$, there is no small-field exception: equality $\vartheta'(O_q(4)) = \vartheta(O_q(4)) = 1 + q$ holds uniformly for every odd prime power $q$. The proof identifies $O_q(4)$ with the projective linear group $\PGL(2, \FF_q)$ and constructs a sparse rational class-function dual whose spectrum is evaluated completely by finite-group harmonic analysis~\cite{FultonHarris1991} over cyclotomic character fields $\QQ(\zeta_{q^2 - 1})$.
+
+\begin{theorem}[Exact $\vartheta'$ and $\vartheta$ of $O_q(4)$ for All Odd Prime Powers $q$]
+\label{thm:oq4-exact}
+For every odd prime power $q$,
+\begin{equation}
+\label{eq:oq4-exact}
+  \alpha(O_q(4)) \;=\; \Theta(O_q(4)) \;=\; \minrk_{\FF_q}(O_q(4)) \;=\; 4,
+  \qquad
+  \vartheta'(O_q(4)) \;=\; \vartheta(O_q(4)) \;=\; 1 + q.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The capacity $\Theta(O_q(4)) = 4$ and lower bound $\vartheta'(O_q(4)) \ge 1 + q$ follow from Theorem~\ref{thm:oq-universal-lb}. To prove $\vartheta(O_q(4)) \le 1 + q$, observe that $\det(I_4) = 1 = (-1)^2 \in (\FF_q^\times)^2$ for every odd prime power $q$, so the standard quadratic form $Q(x) = x_1^2 + x_2^2 + x_3^2 + x_4^2$ on $\FF_q^4$ has hyperbolic discriminant and is isometric to the determinant form $X \mapsto \det(X)$ on $M_2(\FF_q)$. Under this isometry, the $q(q^2 - 1)$ non-isotropic projective points $V = \{[v] \in \PG(3, \FF_q) : Q(v) \neq 0\}$ correspond bijectively to the group $G := \PGL(2, \FF_q) = \GL(2, \FF_q) / \FF_q^\times$.
+
+The polarized bilinear form of $\det(X)$ on $M_2(\FF_q)$ satisfies
+\[
+  \langle X, Y \rangle \;=\; \det(X + Y) - \det(X) - \det(Y) \;=\; \tr\bigl(X\,\mathrm{adj}(Y)\bigr) \;=\; \det(Y)\,\tr(X Y^{-1})
+\]
+for all $X \in M_2(\FF_q)$ and $Y \in \GL(2, \FF_q)$. Consequently, for $[X], [Y] \in G = \PGL(2, \FF_q)$:
+\begin{itemize}[leftmargin=2em]
+  \item $X \perp Y \iff \tr(X Y^{-1}) = 0 \iff g = X Y^{-1}$ is an \emph{involution} in $\PGL(2, \FF_q)$, because by Cayley--Hamilton $\tr(g) = 0$ gives $g^2 = -\det(g) I \equiv I$ in $\PGL(2, \FF_q)$;
+  \item the projective line $\langle X, Y \rangle$ avoids the quadric ($\det(X + \lambda Y) \neq 0$ for all $\lambda \in \FF_q \cup \{\infty\}$) if and only if the characteristic polynomial of $g = X Y^{-1}$ is irreducible over $\FF_q$, meaning that $g$ is an \emph{elliptic} (nonsplit semisimple) element of $\PGL(2, \FF_q)$ fixing no points of $\PG(1, \FF_q)$.
+\end{itemize}
+
+Define the symmetric rational class function $f \colon \PGL(2, \FF_q) \to \QQ$ and its convolution matrix $M^*_{X, Y} := f(X Y^{-1})$ by
+\begin{equation}
+\label{eq:pgl2-dual}
+  f(g) \;:=\; \begin{cases}
+    q & \text{if } g = 1, \\
+    -1 & \text{if } \tr(g) = 0 \text{ (involutions, } X \perp Y\text{)}, \\
+    \dfrac{2}{q - 1} & \text{if } g \text{ is a non-involution elliptic element}, \\
+    0 & \text{otherwise (non-identity split semisimple or unipotent).}
+  \end{cases}
+\end{equation}
+Since $f(g) = f(g^{-1})$ on every conjugacy class, $M^*$ is symmetric with diagonal entries $M^*_{X, X} = q$ and off-diagonal entries $M^*_{X, Y} = -1$ on every orthogonal pair $X \perp Y$. Proving $M^* \succeq 0$ therefore certifies $\vartheta(O_q(4)) \le 1 + q$.
+
+By Schur's lemma and finite-group Peter--Weyl decomposition~\cite{FultonHarris1991} (over the cyclotomic splitting field $\QQ(\zeta_{q^2 - 1})$), the convolution operator $M^*$ acts on each irreducible representation $\rho$ of $G = \PGL(2, \FF_q)$ by the scalar eigenvalue
+\[
+  \hat{f}(\rho) \;=\; \frac{1}{\dim \rho}\sum_{g \in G} f(g)\, \chi_\rho(g).
+\]
+The conjugacy classes on which $f$ is nonzero are:
+\begin{itemize}[leftmargin=2em]
+  \item $\{1\}$, of size $1$;
+  \item the split involution class $\mathcal{C}_{\mathrm{sp}}$ ($\tr(g) = 0$, $-\det(g) \in (\FF_q^\times)^2$, fixing two points of $\PG(1, \FF_q)$), of size $q(q + 1)/2$;
+  \item the elliptic involution class $\mathcal{C}_{\mathrm{el}}$ ($\tr(g) = 0$, $-\det(g) \notin (\FF_q^\times)^2$, fixing zero points of $\PG(1, \FF_q)$), of size $q(q - 1)/2$;
+  \item the $(q - 1)/2$ non-involution elliptic conjugacy classes, parametrized by unordered conjugate pairs $\{t, t^q\}$ in the cyclic nonsplit torus $T \cong \FF_{q^2}^\times / \FF_q^\times \cong \ZZ/(q + 1)\ZZ$ excluding $1$ and its unique involution $\tau$, each of size $q(q - 1)$ and totaling $q(q - 1)^2/2$ elements.
+\end{itemize}
+Evaluating $\hat{f}(\rho)$ across all four irreducible representation families of $\PGL(2, \FF_q)$~\cite{FultonHarris1991} (writing $\chi$ for the quadratic character of $\FF_q^\times$ and $\sgn \circ \det$ for the nontrivial $1$-dimensional character of $\PGL(2, \FF_q)$):
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{One-dimensional characters} ($1$ and $\sgn \circ \det$, $\dim = 1$): For the trivial character $\rho = 1$,
+  \[
+    \hat{f}(1) \;=\; q - \left(\frac{q(q + 1)}{2} + \frac{q(q - 1)}{2}\right) + \frac{2}{q - 1}\cdot\frac{q(q - 1)^2}{2} \;=\; q - q^2 + q(q - 1) \;=\; 0.
+  \]
+  For $\rho = \sgn \circ \det$, we have $\chi_\rho = \chi(-1)$ on $\mathcal{C}_{\mathrm{sp}}$ and $\chi_\rho = -\chi(-1)$ on $\mathcal{C}_{\mathrm{el}}$. Because $\rho$ restricts to the unique character of order $2$ on $T \cong \ZZ/(q + 1)\ZZ$, its sum over $T \setminus \{1, \tau\}$ equals $-(1 + \chi_\rho(\tau)) = -1 + \chi(-1)$, giving sum $\frac{q(q - 1)}{2}(-1 + \chi(-1))$ over all non-involution elliptic elements. Hence
+  \[
+    \hat{f}(\sgn \circ \det) \;=\; q - \frac{q(q + 1)}{2}\chi(-1) + \frac{q(q - 1)}{2}\chi(-1) + q\bigl(-1 + \chi(-1)\bigr) \;=\; 0.
+  \]
+  \item \emph{Steinberg representations} ($\St$ and $\St \otimes \sgn$, $\dim = q$): Here $\chi_{\St}(1) = q$, $\chi_{\St}(g) = +1$ on every non-identity split semisimple element, and $\chi_{\St}(g) = -1$ on every elliptic element. Therefore
+  \[
+    \hat{f}(\St) \;=\; \frac{1}{q}\left(q^2 - \frac{q(q + 1)}{2} + \frac{q(q - 1)}{2} - q(q - 1)\right) \;=\; 0.
+  \]
+  Twisting by $\sgn \circ \det$ multiplies $\chi_{\St}$ by $\chi(-1)$ on $\mathcal{C}_{\mathrm{sp}}$, by $-\chi(-1)$ on $\mathcal{C}_{\mathrm{el}}$, and sums to $-\frac{q(q - 1)}{2}(-1 + \chi(-1))$ over non-involution elliptic elements, yielding
+  \[
+    \hat{f}(\St \otimes \sgn) \;=\; \frac{1}{q}\left(q^2 - \frac{q(q + 1)}{2}\chi(-1) - \frac{q(q - 1)}{2}\chi(-1) - q(-1 + \chi(-1))\right) \;=\; (q + 1)\bigl(1 - \chi(-1)\bigr),
+  \]
+  which equals $0$ when $q \equiv 1 \pmod 4$ and $2(q + 1)$ when $q \equiv 3 \pmod 4$.
+  \item \emph{Principal series} ($\dim = q + 1$, indexed by unordered pairs $\{\alpha, \alpha^{-1}\}$ of characters of $\FF_q^\times$ with $\alpha^2 \neq 1$): Here $\chi_\rho$ vanishes on all elliptic elements and takes the value $\alpha(-1) + \alpha^{-1}(-1) = 2\alpha(-1) \in \{\pm 2\}$ on $\mathcal{C}_{\mathrm{sp}}$. Thus
+  \[
+    \hat{f}(\rho) \;=\; \frac{1}{q + 1}\left(q(q + 1) - \frac{q(q + 1)}{2}\cdot 2\alpha(-1)\right) \;=\; q\bigl(1 - \alpha(-1)\bigr) \;\in\; \{0,\; 2q\}.
+  \]
+  \item \emph{Cuspidal / discrete series} ($\dim = q - 1$, indexed by conjugate pairs $\{\theta, \theta^q\}$ of characters of $T \cong \ZZ/(q + 1)\ZZ$ with $\theta \neq \theta^q$): Here $\chi_\rho$ vanishes on all split elements and takes the value $-(\theta(t) + \theta(t^{-1}))$ on elliptic elements conjugate to $t \in T \setminus \{1\}$ (in particular $-2\theta(\tau)$ on $\mathcal{C}_{\mathrm{el}}$). Since $\theta$ is nontrivial on $T$, $\sum_{t \in T \setminus \{1, \tau\}} \theta(t) = -(1 + \theta(\tau))$, so summing $\chi_\rho(g)$ over all non-involution elliptic elements yields $q(q - 1)(1 + \theta(\tau))$. Consequently,
+  \[
+    \hat{f}(\rho) \;=\; \frac{1}{q - 1}\left(q(q - 1) + q(q - 1)\theta(\tau) + 2q\bigl(1 + \theta(\tau)\bigr)\right) \;=\; \frac{q(q + 1)}{q - 1}\bigl(1 + \theta(\tau)\bigr) \;\in\; \left\{0,\; \frac{2q(q + 1)}{q - 1}\right\}.
+  \]
+\end{enumerate}
+
+Every eigenvalue of $M^*$ belongs to the finite rational set
+\[
+  \left\{0,\;\; 2q,\;\; 2(q + 1)\ind_{q \equiv 3 \pmod 4},\;\; \frac{2q(q + 1)}{q - 1}\right\} \;\subset\; \QQ_{\ge 0}.
+\]
+Hence the cleared-denominator integer matrix $K := (q - 1)M^*$ satisfies a split minimal polynomial with strictly nonnegative integer roots, proving $M^* \succeq 0$ and $\vartheta(O_q(4)) \le 1 + q$.
+\end{proof}
+
+Table~\ref{tab:pgl2-spectrum} lists the Peter--Weyl Fourier eigenvalues across all four irreducible families, together with the exact integer eigenvalues of $K = (q - 1)M^*$ verified directly on the finite matrices at $q = 3, 5, 7$ (where $\card{V} = 24, 120, 336$).
+
+\begin{table}[htbp]
+\centering
+\caption{Peter--Weyl Fourier eigenvalues $\hat{f}(\rho)$ of the $\PGL(2, \FF_q)$ dual~\eqref{eq:pgl2-dual} ($q$ odd) and cleared-denominator integer eigenvalues of $K = (q - 1) M^*$.}
+\label{tab:pgl2-spectrum}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{3.2cm}C{1.15cm}L{3.0cm}L{3.45cm}L{2.8cm}@{}}
+\toprule
+Irreducible Family $\rho$ & $\dim \rho$ & $\hat{f}(\rho)$ & Eigenvalues of $K = (q-1)M^*$ & At $q=3,5,7$ \\
+\midrule
+Trivial & $1$ & $0$ & $0$ & $0;\; 0;\; 0$ \\
+$\sgn \circ \det$ & $1$ & $0$ & $0$ & $0;\; 0;\; 0$ \\
+Steinberg $\St$ & $q$ & $0$ & $0$ & $0;\; 0;\; 0$ \\
+Twisted $\St \otimes \sgn$ & $q$ & $(q+1)(1 - \chi(-1))$ & $0$ ($q\equiv 1$), $2(q^2-1)$ ($q\equiv 3$) & $16;\; 0;\; 96$ \\
+Principal ($\alpha^2 \neq 1$) & $q + 1$ & $q(1 - \alpha(-1))$ & $0,\; 2q(q-1)$ & \text{---};\; $40$;\; $0, 84$ \\
+Cuspidal ($\theta \neq \theta^q$) & $q - 1$ & $\frac{q(q+1)}{q-1}(1 + \theta(\tau))$ & $0,\; 2q(q+1)$ & $0$;\; $0, 60$;\; $0, 112$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Higher-Dimensional Excess over \texorpdfstring{$\FF_3$}{F3}: Exact Rational Witnesses for \texorpdfstring{$O_3(5)$}{O3(5)} and \texorpdfstring{$O_3(6)$}{O3(6)}}
+\label{sec:higher-f3}
+% ============================================================================
+
+Theorems~\ref{thm:oq3-exact} and~\ref{thm:oq4-exact} show that the universal polarity bound $1 + q^{(d-2)/2}$ of Theorem~\ref{thm:oq-universal-lb} is sharp at $d = 3$ for all odd $q \ge 7$ and at $d = 4$ for all odd $q \ge 3$. In higher dimensions $d \ge 5$, however, strict excess above $1 + q^{(d-2)/2}$ already occurs over $\FF_3$. We now determine $\vartheta'$ and $\vartheta$ exactly for both $O_3(5)$ ($81$ vertices) and $O_3(6)$ ($252$ vertices), proving positive semidefiniteness of the dual slack matrices via explicit rational and integer matrix sum-of-squares factorizations over $\QQ$ and $\ZZ$.
+
+\begin{theorem}[Exact Rational Evaluation of $O_3(5)$]
+\label{thm:o35-exact}
+For the $81$-vertex projective orthogonality graph $O_3(5)$,
+\[
+  \Theta(O_3(5)) \;=\; \minrk_{\FF_3}(O_3(5)) \;=\; 5
+  \;<\; 1 + 3\sqrt{3}
+  \;<\; \vartheta'(O_3(5)) \;=\; \vartheta(O_3(5)) \;=\; \frac{23}{3}.
+\]
+\end{theorem}
+
+\begin{proof}
+Partition the $81$ non-isotropic points of $\PG(4, \FF_3)$ into its two $O(5, \FF_3)$-orbits from Theorem~\ref{thm:oq-universal-lb}: the hyperbolic orbit $V_e$ ($\card{V_e} = 45$, complement degree $24$: $12$ in $V_e$ and $12$ in $V_i$) and the elliptic orbit $V_i$ ($\card{V_i} = 36$, complement degree $30$: $15$ in $V_e$ and $15$ in $V_i$). Blocking the complement adjacency matrix $A$ by $(V_e, V_i)$ as $\begin{pmatrix} A_{ee} & A_{ei} \\ A_{ei}^\top & A_{ii} \end{pmatrix}$, exact spectral decomposition of the integer blocks yields
+\[
+  \mathrm{spec}(A_{ee}) = \bigl\{12^{(1)},\; +3^{(20)},\; -3^{(24)}\bigr\}, \qquad
+  \mathrm{spec}(A_{ii}) = \bigl\{15^{(1)},\; +3^{(15)},\; -3^{(20)}\bigr\},
+\]
+and $\mathrm{spec}(A_{ei} A_{ei}^\top) = \{180^{(1)}, 18^{(20)}, 0^{(24)}\}$, where $A_{ei}$ pairs the $20$-dimensional $+3$-eigenspace of $A_{ee}$ with the $20$-dimensional $-3$-eigenspace of $A_{ii}$ at singular value $3\sqrt{2}$ (and maps the $24$-dimensional $-3$-eigenspace of $A_{ee}$ to zero).
+
+For the primal lower bound $\vartheta'(O_3(5)) \ge 23/3$, consider an $O(5, \FF_3)$-invariant matrix $X_5$ supported on $I + A$ with orbit parameters $(d_e, d_i, x_{ee}, x_{ii}, x_{ei})$. Under the joint block decomposition of $(A_{ee}, A_{ii}, A_{ei})$, $X_5$ diagonalizes into four blocks:
+\begin{align*}
+  B_0 &= \begin{pmatrix} d_e + 12 x_{ee} & 6\sqrt{5}\, x_{ei} \\ 6\sqrt{5}\, x_{ei} & d_i + 15 x_{ii} \end{pmatrix}, &
+  B_1 &= (d_e - 3 x_{ee}) \quad (\text{mult.\ } 24), \\
+  B_2 &= (d_i + 3 x_{ii}) \quad (\text{mult.\ } 15), &
+  B_3 &= \begin{pmatrix} d_e + 3 x_{ee} & 3\sqrt{2}\, x_{ei} \\ 3\sqrt{2}\, x_{ei} & d_i - 3 x_{ii} \end{pmatrix} \quad (\text{mult.\ } 20).
+\end{align*}
+Choosing the five strictly positive rational weights
+\[
+  (d_e,\; d_i,\; x_{ee},\; x_{ii},\; x_{ei}) \;=\; \left(\frac{1}{69},\; \frac{2}{207},\; \frac{1}{207},\; \frac{2}{1863},\; \frac{2}{621}\right) \;>\; 0
+\]
+gives $X_5 \ge 0$ entrywise, $\tr(X_5) = 45 d_e + 36 d_i = \frac{15}{23} + \frac{8}{23} = 1$, $B_1 = 0$, $B_2 = 8/621 > 0$, positive diagonal entries in $B_0$ and $B_3$, and exact zero determinants
+\[
+  \det(B_0) = \frac{5}{69}\cdot\frac{16}{621} - 180\left(\frac{2}{621}\right)^2 = 0, \qquad
+  \det(B_3) = \frac{2}{69}\cdot\frac{4}{621} - 18\left(\frac{2}{621}\right)^2 = 0.
+\]
+Hence $X_5 \succeq 0$ (of exact rank $1 + 0 + 15 + 20 = 36$), and its objective value is
+\[
+  \langle J, X_5 \rangle \;=\; 1 + 540 x_{ee} + 540 x_{ii} + 1080 x_{ei} \;=\; 1 + \frac{60}{23} + \frac{40}{69} + \frac{80}{23} \;=\; \frac{23}{3},
+\]
+proving $\vartheta'(O_3(5)) \ge 23/3$.
+
+For the matching dual upper bound $\vartheta(O_3(5)) \le 23/3$, we exhibit the rank-$45$ slack matrix $M_5$ directly as an explicit three-term rational matrix sum of squares over $\QQ$ in vertex coordinates. From the three-eigenvalue spectrum $\{12, +3, -3\}$ of $A_{ee}$, the orthogonal projectors in $\QQ^{45 \times 45}$ onto the $-3$ and $+3$ eigenspaces of $A_{ee}$ are
+\[
+  \Pi_{e,-3} \;:=\; \frac{1}{6}\bigl(3I_e - A_{ee}\bigr) + \frac{1}{30} J_{ee},
+  \qquad
+  \Pi_{e,+3} \;:=\; \frac{1}{6}\bigl(3I_e + A_{ee}\bigr) - \frac{1}{18} J_{ee}.
+\]
+Let $\widetilde{\Pi}_{e,-3} := \begin{pmatrix} \Pi_{e,-3} & 0 \\ 0 & 0 \end{pmatrix} \in \QQ^{81 \times 81}$, let $w_0 := 8\one_{V_e} - 15\one_{V_i} \in \ZZ^{81}$, and form the $45 \times 81$ rational matrix
+\[
+  R \;:=\; \begin{pmatrix} 2\Pi_{e,+3} & -\bigl(A_{ei} - \tfrac{1}{3} J_{ei}\bigr) \end{pmatrix} \in \QQ^{45 \times 81}.
+\]
+Define the $81 \times 81$ rational symmetric matrix
+\begin{equation}
+\label{eq:o35-rational-sos}
+  M_5 \;:=\; \frac{1}{810}\, w_0 w_0^\top + \frac{92}{9}\,\widetilde{\Pi}_{e,-3}^\top \widetilde{\Pi}_{e,-3} + \frac{23}{36}\, R^\top R \;\succeq\; 0.
+\end{equation}
+Because $A_{ei} - \frac{1}{3} J_{ei}$ annihilates $\one_{V_e}$ and $E_{-3}(A_{ee})$ while acting with squared singular value $18$ between $E_{+3}(A_{ee})$ and $E_{-3}(A_{ii})$ (whose projector is $\Pi_{i,-3} = \frac{1}{6}(3I_i - A_{ii}) + \frac{1}{18} J_{ii}$), expanding the blocks of~\eqref{eq:o35-rational-sos} directly gives
+\begin{align*}
+  (M_5)_{ee} &= \frac{32}{405} J_{ee} + \frac{92}{9}\left(\frac{1}{2}I_e - \frac{1}{6}A_{ee} + \frac{1}{30}J_{ee}\right) + \frac{23}{9}\left(\frac{1}{2}I_e + \frac{1}{6}A_{ee} - \frac{1}{18}J_{ee}\right) \\
+             &= \frac{115}{18} I_e - \frac{23}{18} A_{ee} + \frac{5}{18} J_{ee}, \\
+  (M_5)_{ii} &= \frac{5}{18} J_{ii} + \frac{23}{36}\cdot 18\left(\frac{1}{2}I_i - \frac{1}{6}A_{ii} + \frac{1}{18}J_{ii}\right)
+             \;=\; \frac{23}{4} I_i - \frac{23}{12} A_{ii} + \frac{11}{12} J_{ii}, \\
+  (M_5)_{ei} &= -\frac{4}{27} J_{ei} - \frac{23}{18}\left(A_{ei} - \frac{1}{3} J_{ei}\right)
+             \;=\; -\frac{23}{18} A_{ei} + \frac{5}{18} J_{ei}.
+\end{align*}
+Reading off entries immediately verifies the dual constraints:
+\begin{itemize}[leftmargin=2em]
+  \item Diagonal on $V_e$: $\frac{115}{18} + \frac{5}{18} = \frac{120}{18} = \frac{20}{3} = \frac{23}{3} - 1$.
+  \item Diagonal on $V_i$: $\frac{23}{4} + \frac{11}{12} = \frac{80}{12} = \frac{20}{3} = \frac{23}{3} - 1$.
+  \item Non-edges in $A_{ee}$: $-\frac{23}{18} + \frac{5}{18} = -1$.
+  \item Non-edges in $A_{ii}$: $-\frac{23}{12} + \frac{11}{12} = -1$.
+  \item Non-edges in $A_{ei}$: $-\frac{23}{18} + \frac{5}{18} = -1$.
+\end{itemize}
+Thus $B_5 := \frac{23}{3} I - M_5$ satisfies $B_{5,uu} = 1$, $B_{5,uv} = 1$ on every non-edge of $O_3(5)$, and $\lambda_{\max}(B_5) \le 23/3$, proving $\vartheta(O_3(5)) \le 23/3$.
+\end{proof}
+
+Notice that every entry of $M_5$ is an explicit rational linear combination of $(I, A, J)$ blocks, and~\eqref{eq:o35-rational-sos} certifies $M_5 \succeq 0$ directly over $\QQ$. An equally direct integer sum-of-squares resolves $O_3(6)$.
+
+\begin{theorem}[Exact Integer Evaluation of $O_3(6)$]
+\label{thm:o36-exact}
+For the $252$-vertex projective orthogonality graph $O_3(6)$,
+\[
+  \Theta(O_3(6)) \;=\; \minrk_{\FF_3}(O_3(6)) \;=\; 6
+  \;<\; 10 \;=\; 1 + 3^2
+  \;<\; \vartheta'(O_3(6)) \;=\; \vartheta(O_3(6)) \;=\; 12.
+\]
+\end{theorem}
+
+\begin{proof}
+Because $d = 6$ ($m = 3$) and $\chi((-1)^3) = \chi(-1) = -1$ over $\FF_3$, the vertex set $V$ of $O_3(6)$ has size $3^2(3^3 + 1) = 252$ and splits into two $126$-point norm classes: $V_1 := \{[v] \in V : Q(v) = 1\}$ and $V_2 := \{[v] \in V : Q(v) = 2\}$ (well-defined because $(\pm 1)^2 = 1$ in $\FF_3$). Split the complement adjacency $A = O_s + O_c$ into same-norm orthogonal pairs $O_s$ and cross-norm orthogonal pairs $O_c$, and let $J_s, J_c$ be the corresponding same-class and cross-class all-ones matrices (so $J_s + J_c = J$).
+
+For any $[u] \in V_1$, the polar $5$-space $u^\perp$ carries a nondegenerate form isometric to $x_1^2 + \dots + x_5^2$ (as $Q(u) = 1$ and the full form has discriminant $1$). Over $\FF_3$, the $81$ non-isotropic points of $\PG(u^\perp)$ split by Theorem~\ref{thm:oq-universal-lb} into $45$ hyperbolic points ($Q = 1$, same norm as $u$) and $36$ elliptic points ($Q = 2$, opposite norm); the symmetric count holds for $[u] \in V_2$. Thus $O_s$ is $45$-regular and $O_c$ is $36$-regular (total degree $81 = 3^4$). Counting common orthogonal neighbors of distinct $[u], [v] \in V$ by the Witt type of the $4$-space $u^\perp \cap v^\perp$ yields the exact integer Bose--Mesner relations
+\begin{equation}
+\label{eq:o36-bm}
+  O_c^2 \;=\; 27I + 3O_s + 9J_s,
+  \qquad
+  O_s^2 \;=\; 27I - 6O_s + 18J_s,
+  \qquad
+  O_s O_c \;=\; 3O_c + 12J_c.
+\end{equation}
+On $\mathrm{span}(\one_{V_1}, \one_{V_2})^\perp$, both $J_s$ and $J_c$ vanish, reducing~\eqref{eq:o36-bm} to $(O_s - 3I)(O_s + 9I) = 0$ and $O_c^2 = 27I + 3O_s$. Consequently, $\QQ^{252}$ decomposes orthogonally into five simultaneous eigenspaces whose dimensions follow uniquely from $\tr(I) = 252$ and $\tr(O_s) = \tr(O_c) = 0$:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Eigenspace & $J_s$ & $J_c$ & $O_s$ & $O_c$ & Dimension \\
+\midrule
+$E_1 = \mathrm{span}(\one_{V_1} + \one_{V_2})$ & $126$ & $+126$ & $45$ & $+36$ & $1$ \\
+$E_2 = \mathrm{span}(\one_{V_1} - \one_{V_2})$ & $126$ & $-126$ & $45$ & $-36$ & $1$ \\
+$E_3$ & $0$ & $0$ & $+3$ & $+6$ & $90$ \\
+$E_4$ & $0$ & $0$ & $+3$ & $-6$ & $90$ \\
+$E_5$ & $0$ & $0$ & $-9$ & $0$ & $70$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the primal lower bound, define the entrywise-nonnegative matrix
+\[
+  X_6 \;:=\; \frac{1}{252}\left(I + \frac{1}{9} O_s + \frac{1}{6} O_c\right) \;\ge\; 0.
+\]
+Then $X_6$ vanishes on every edge of $O_3(6)$, satisfies $\tr(X_6) = 1$, and has exact rational eigenvalues $(12, 0, \frac{7}{3}, \frac{1}{3}, 0)/252 \subset \QQ_{\ge 0}$ on $(E_1, \dots, E_5)$. Hence $X_6 \succeq 0$ and $\langle J, X_6 \rangle = 1 + \frac{45}{9} + \frac{36}{6} = 12$, proving $\vartheta'(O_3(6)) \ge 12$.
+
+For the matching dual upper bound, let $u := \one_{V_1} - \one_{V_2} \in \ZZ^{252}$ (so $u u^\top = J_s - J_c$) and $P_5 := 9I - 3O_s + J_s$. Using~\eqref{eq:o36-bm} together with $O_s J_s = 45 J_s$ and $J_s^2 = 126 J_s$, direct expansion verifies the exact integer idempotent relation
+\[
+  P_5^2 \;=\; 81I - 54 O_s + 18 J_s + 9(27I - 6O_s + 18J_s) - 270 J_s + 126 J_s \;=\; 324I - 108 O_s + 36 J_s \;=\; 36 P_5.
+\]
+Therefore the integer dual slack matrix
+\begin{equation}
+\label{eq:o36-integer-sos}
+  M_6 \;:=\; 9I - 3O_s + 2J_s - J_c \;=\; u u^\top + \frac{1}{36}\, P_5^2 \;\succeq\; 0
+\end{equation}
+is an explicit two-term sum of squares over $\QQ$ (with $36 M_6 = 36 u u^\top + P_5^2$ over $\ZZ$, obeying the exact minimal polynomial $M_6(M_6 - 36I)(M_6 - 252I) = 0$). Reading entries from $9I - 3O_s + 2J_s - J_c$ gives diagonal $9 + 2 = 11 = 12 - 1$, entry $-3 + 2 = -1$ on $O_s$, and entry $-1$ on $O_c$. Hence $B_6 := 12I - M_6$ certifies $\vartheta(O_3(6)) \le 12$.
+\end{proof}
+
+% ============================================================================
+\section{Exponential Three-Way and Four-Way Separations on \texorpdfstring{$O_2(2k)$}{O2(2k)} and \texorpdfstring{$O_2(2k) \oplus C_5$}{O2(2k) + C5}}
+\label{sec:binary-o2}
+% ============================================================================
+
+Passing from odd prime powers $q$ to characteristic $2$ within the same orthogonality family separates $\Theta$ from $\vartheta'$ exponentially while simultaneously separating $\vartheta'$ from $\vartheta$ by a factor of $2$. Binary orthogonality graphs and their $3$-class association schemes have been studied extensively by Haemers~\cite{Haemers1979}, Peeters~\cite{Peeters96}, de~Klerk--Pasechnik~\cite{deKlerkPasechnik07}, and Godsil--Newman~\cite{GodsilNewman08}. Here we develop an explicit Bose--Mesner analysis with an exact integer slack projector $(M')^2 = 2^{k+1} M'$, and combine it with $C_5$ to exhibit a simultaneous four-way separation.
+
+Over $\FF_2$ in even dimension $2k$ ($k \ge 2$), the vertex set $V = \{v \in \FF_2^{2k} : \wt(v) \equiv 1 \pmod 2\}$ of $O_2(2k)$ has cardinality $N = 2^{2k-1}$, and distinct $u, v \in V$ are adjacent if and only if $u^\top v = 1 \pmod 2$. Because $2k$ is even, the all-ones vector $\one \in \FF_2^{2k}$ has even weight, so every $u \in V$ has a unique \emph{antipodal partner} $\bar{u} := u + \one \in V$ satisfying $u^\top \bar{u} = u^\top u + u^\top \one = 1 + 1 = 0 \pmod 2$. Let $S \in \{0, 1\}^{N \times N}$ be the antipodal involution matrix ($S_{u, \bar{u}} = 1$, $0$ otherwise), $A \in \{0, 1\}^{N \times N}$ the complement adjacency matrix ($A_{u, v} = 1 \iff u \neq v \text{ and } u^\top v = 0$), and $A_G := J - I - A$ the adjacency matrix of $O_2(2k)$.
+
+\subsection{Antipodal Association Algebra and Exact Three-Way Separation}
+\label{subsec:o2-threeway}
+
+\begin{lemma}[Bose--Mesner Algebra of $O_2(2k)$]
+\label{lem:o2-algebra}
+For every integer $k \ge 2$, the matrices $(I, J, S, A)$ on $\QQ^V$ commute pairwise and satisfy
+\begin{equation}
+\label{eq:o2-square}
+  S^2 \;=\; I, \qquad A S \;=\; S A, \qquad A^2 \;=\; 2^{2k-3}(I - S) + 2^{2k-3} J.
+\end{equation}
+Consequently, $\QQ^V$ decomposes orthogonally into four simultaneous eigenspaces of $(J, S, A)$:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Eigenspace & $J$ & $S$ & $A$ & Dimension \\
+\midrule
+$E_1 = \mathrm{span}(\one)$ & $2^{2k-1}$ & $+1$ & $2^{2k-2}$ & $1$ \\
+$E_2 = \{x \perp \one : Sx = +x\}$ & $0$ & $+1$ & $0$ & $2^{2k-2} - 1$ \\
+$E_3 = \{Sx = -x,\; Ax = +2^{k-1}x\}$ & $0$ & $-1$ & $+2^{k-1}$ & $2^{2k-3} - 2^{k-2}$ \\
+$E_4 = \{Sx = -x,\; Ax = -2^{k-1}x\}$ & $0$ & $-1$ & $-2^{k-1}$ & $2^{2k-3} + 2^{k-2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+Every $u \in V$ has odd weight, so $u \notin \{0, \one\}$ and the two linear equations $\one^\top w = 1$ and $u^\top w = 0$ over $\FF_2$ are linearly independent. Their solution set in $\FF_2^{2k}$ has cardinality $2^{2k-2}$ and omits $u$ (since $u^\top u = 1$), so $A$ is $2^{2k-2}$-regular and $(A^2)_{u, u} = 2^{2k-2}$. Because $\bar{u}^\top \bar{v} = u^\top v + \wt(u) + \wt(v) + 2k \equiv u^\top v \pmod 2$, the antipodal involution is an automorphism of $\overline{O_2(2k)}$, giving $S^2 = I$ and $A S = S A$.
+
+For distinct $u \neq v \in V$: if $v = \bar{u} = u + \one$, then $\one^\top w = 1$ and $u^\top w = 0$ force $\bar{u}^\top w = 1$, leaving zero common orthogonal neighbors in $V$, so $(A^2)_{u, \bar{u}} = 0$. If $v \neq \bar{u}$, then $\{\one, u, v\}$ is linearly independent over $\FF_2$ (no nontrivial sum can vanish because $u, v$ have odd weight and $u + v \notin \{0, \one\}$), so the system $\one^\top w = 1$, $u^\top w = 0$, $v^\top w = 0$ has $2^{2k-3}$ solutions in $V$, giving $(A^2)_{u, v} = 2^{2k-3}$. Combining diagonal, antipodal, and generic entries establishes~\eqref{eq:o2-square}.
+
+On $\one$, $A\one = 2^{2k-2}\one$ and $S\one = \one$. On $\one^\perp$, $J = 0$, so $A^2 = 2^{2k-3}(I - S)$. Hence $A = 0$ on the $(2^{2k-2} - 1)$-dimensional symmetric subspace $E_2 = \{x \perp \one : Sx = +x\}$, while $A^2 = 2^{2k-2} I$ on the $2^{2k-2}$-dimensional antisymmetric subspace $\{Sx = -x\}$, splitting it into $E_3$ ($A = +2^{k-1}$) and $E_4$ ($A = -2^{k-1}$). Solving $\dim E_3 + \dim E_4 = 2^{2k-2}$ and $\tr(A) = 0 = 2^{2k-2} + 2^{k-1}(\dim E_3 - \dim E_4)$ gives $\dim E_3 - \dim E_4 = -2^{k-1}$, uniquely determining both dimensions.
+\end{proof}
+
+\begin{theorem}[Exact Exponential Three-Way Separation on $O_2(2k)$]
+\label{thm:main-o2}
+For every integer $k \ge 2$, the binary odd-weight orthogonality graph $O_2(2k)$ on $N = 2^{2k-1}$ vertices satisfies
+\begin{equation}
+\label{eq:o2-values}
+\begin{split}
+  \alpha(O_2(2k)) &\;=\; \Theta(O_2(2k)) \;=\; \minrk_{\FF_2}(O_2(2k)) \;=\; 2k, \\
+  \vartheta'(O_2(2k)) &\;=\; 2^{k-1} + 2,
+  \qquad
+  \vartheta(O_2(2k)) \;=\; 2^k.
+\end{split}
+\end{equation}
+The upper bound $\vartheta'(O_2(2k)) \le 2^{k-1} + 2$ is established by the exact integer dual $B_{\vartheta'} := J - 2A_G + 2^{k-1}S$, whose slack matrix $M' := (2^{k-1} + 2)I - B_{\vartheta'}$ obeys the integer projector identity $(M')^2 = 2^{k+1} M' \succeq 0$. Consequently, for every $k \ge 4$ and every strong power $m \ge 1$,
+\begin{equation}
+\label{eq:o2-threeway}
+  \Theta\bigl(O_2(2k)^{\boxtimes m}\bigr) = (2k)^m
+  \;<\; \bigl(2^{k-1} + 2\bigr)^m
+  \;\le\; \vartheta'\bigl(O_2(2k)^{\boxtimes m}\bigr)
+  \;\le\; \vartheta\bigl(O_2(2k)^{\boxtimes m}\bigr) = 2^{km},
+\end{equation}
+with exact strict three-way separation $\Theta(O_2(2k)) = 2k < \vartheta'(O_2(2k)) = 2^{k-1} + 2 < \vartheta(O_2(2k)) = 2^k$ at $m = 1$.
+\end{theorem}
+
+\begin{proof}
+Since $\{e_1, \dots, e_{2k}\} \subset V$, Theorem~\ref{thm:orth-universal-capacity} yields $\alpha = \Theta = \minrk_{\FF_2} = 2k$. We evaluate both $\vartheta$ and $\vartheta'$ on the four orthogonal eigenspaces of Lemma~\ref{lem:o2-algebra}, noting that all four orthogonal projectors $P_1, P_2, P_3, P_4$ lie in $\QQ[I, J, S, A]$:
+\[
+  P_1 = \frac{1}{N} J, \qquad
+  P_2 = \frac{1}{2}(I + S) - \frac{1}{N} J, \qquad
+  P_3 = \frac{1}{4}(I - S) + \frac{1}{2^k} A, \qquad
+  P_4 = \frac{1}{4}(I - S) - \frac{1}{2^k} A.
+\]
+
+\emph{Exact Lov\'asz value $\vartheta(O_2(2k)) = 2^k$.} Define the rational primal matrix
+\[
+  X_\vartheta \;:=\; \frac{1}{N}\bigl(I - S + 2^{-(k-2)} A\bigr) \;=\; \frac{2^k}{N} P_1^2 + \frac{4}{N} P_3^2 \;\succeq\; 0.
+\]
+Since $S \le A$ entrywise, $X_\vartheta$ is supported on $I + A$ (vanishing on every edge of $O_2(2k)$), has $\tr(X_\vartheta) = 1$, and achieves $\langle J, X_\vartheta \rangle = 2^k$, proving $\vartheta(O_2(2k)) \ge 2^k$. Notice that $(X_\vartheta)_{u, \bar{u}} = (2^{-(k-2)} - 1)/N < 0$ for every $k \ge 3$, which explains why imposing $X \ge 0$ strictly lowers $\vartheta'$ below $\vartheta$. For the matching dual bound, set $B_\vartheta := J - \frac{2^k}{2^{k-1} + 1} A_G$, which equals $1$ on the diagonal and on every non-edge. Its slack matrix $M_\vartheta := 2^k I - B_\vartheta$ has eigenvalues $\bigl(0,\; \frac{2^k \cdot 2^{k-1}}{2^{k-1}+1},\; 0,\; \frac{2^{2k}}{2^{k-1}+1}\bigr)$ on $(E_1, E_2, E_3, E_4)$, yielding the explicit rational sum of squares
+\[
+  M_\vartheta \;=\; \frac{2^{2k-1}}{2^{k-1} + 1} P_2^2 + \frac{2^{2k}}{2^{k-1} + 1} P_4^2 \;\succeq\; 0.
+\]
+Thus $\lambda_{\max}(B_\vartheta) = 2^k$ and $\vartheta(O_2(2k)) \le 2^k$.
+
+\emph{Exact Schrijver value $\vartheta'(O_2(2k)) = 2^{k-1} + 2$.} For every $k \ge 2$, $2^{k-1} - 1 \ge 1$ and $A - S \ge 0$ entrywise. Set
+\[
+  X_{\vartheta'} \;:=\; \frac{1}{N}\left(I + \frac{1}{2^{k-1} - 1}(A - S)\right)
+  \;=\; \frac{2^{k-1} + 2}{N} P_1^2 + \frac{2^{k-1} - 2}{(2^{k-1} - 1)N} P_2^2 + \frac{2^k}{(2^{k-1} - 1)N} P_3^2 \;\succeq\; 0.
+\]
+Then $X_{\vartheta'} \ge 0$ entrywise, $\tr(X_{\vartheta'}) = 1$, $X_{\vartheta'}$ vanishes on every edge of $O_2(2k)$, and $\langle J, X_{\vartheta'} \rangle = 2^{k-1} + 2$, proving $\vartheta'(O_2(2k)) \ge 2^{k-1} + 2$. For the dual bound, form the integer symmetric matrix
+\begin{equation}
+\label{eq:o2-integer-dual}
+  B_{\vartheta'} \;:=\; J - 2 A_G + 2^{k-1} S \;=\; -J + 2I + 2A + 2^{k-1} S.
+\end{equation}
+Its entries obey $(B_{\vartheta'})_{u, u} = 1$, $(B_{\vartheta'})_{u, \bar{u}} = 1 + 2^{k-1} \ge 1$ on antipodal non-edges, and $(B_{\vartheta'})_{u, v} = 1$ on all other non-edges. Its integer slack matrix is
+\[
+  M' \;:=\; (2^{k-1} + 2)I - B_{\vartheta'} \;=\; J + 2^{k-1}(I - S) - 2A \;=\; 2^{k+1} P_4.
+\]
+In particular, $M'$ vanishes on $E_1 \oplus E_2 \oplus E_3$ and acts as $2^{k+1} I$ on $E_4$, obeying the exact integer projector identity
+\begin{equation}
+\label{eq:o2-projector}
+  (M')^2 \;=\; 2^{k+1} M' \;\succeq\; 0,
+\end{equation}
+which can also be verified directly by squaring $J + 2^{k-1}(I - S) - 2A$ using~\eqref{eq:o2-square}. Hence $\lambda_{\max}(B_{\vartheta'}) = 2^{k-1} + 2$, proving $\vartheta'(O_2(2k)) \le 2^{k-1} + 2$.
+
+At $2k = 4$, all three functionals coincide ($4 = 4 = 4$); at $2k = 6$, $\Theta = \vartheta' = 6 < 8 = \vartheta$; and for every $k \ge 4$, $2k < 2^{k-1} + 2 < 2^k$. For strong powers $m \ge 1$, $\Theta(O_2(2k)^{\boxtimes m}) = (2k)^m$ by Theorem~\ref{thm:orth-universal-capacity} and $\vartheta$ is multiplicative under strong products~\cite{Lovasz1979}, giving $\vartheta(O_2(2k)^{\boxtimes m}) = 2^{km}$. For $\vartheta'$, the Kronecker power $X_{\vartheta'}^{\otimes m}$ remains entrywise nonnegative, positive semidefinite, of trace $1$, and supported on non-edges of $O_2(2k)^{\boxtimes m}$, yielding $\vartheta'(O_2(2k)^{\boxtimes m}) \ge (2^{k-1} + 2)^m$, while $\vartheta' \le \vartheta$ holds universally. Combining this with exact equality at $m = 1$ establishes~\eqref{eq:o2-threeway}.
+\end{proof}
+
+\subsection{Simultaneous Four-Way Separation on \texorpdfstring{$O_2(2k) \oplus C_5$}{O2(2k) + C5}}
+\label{subsec:fourway}
+
+Combining $O_2(2k)$ with the $5$-cycle $C_5$ (using classical invariants of $C_5$~\cite{Lovasz1979,Haemers1979,Peeters96,BBJK11} and disjoint-union capacity phenomena~\cite{Alon98,Zuiddam2019}) yields an elementary simultaneous four-way separation among Shannon capacity (and regularized minrank), single-copy Haemers minrank, Schrijver's bound, and Lov\'asz's bound.
+
+\begin{theorem}[Simultaneous Four-Way Separation on $O_2(2k) \oplus C_5$]
+\label{thm:fourway}
+For every discrete field $F$, $\minrk_F(C_5) = 3$, whereas $\minrk_F(C_5^{\boxtimes 2}) \le 8$, giving $\overline{\minrk}_F(C_5) \le \sqrt{8} < 3$. Consequently, for every integer $k \ge 4$, the disjoint union $G_k := O_2(2k) \oplus C_5$ obeys the exact finite-power bound
+\begin{equation}
+\label{eq:fourway-finite}
+  8\,\alpha\bigl(G_k^{\boxtimes m}\bigr)^2 \;\le\; 8\,\minrk_{\FF_2}\bigl(G_k^{\boxtimes m}\bigr)^2 \;\le\; 9\bigl(2k + 2\sqrt{2}\bigr)^{2m}
+  \qquad (\forall m \ge 1),
+\end{equation}
+and hence the strict simultaneous four-way separation
+\begin{equation}
+\label{eq:fourway}
+\begin{split}
+  \Theta(G_k) \;\le\; \overline{\minrk}_{\FF_2}(G_k) \;\le\; 2k + \sqrt{8}
+  &\;<\; \minrk_{\FF_2}(G_k) = 2k + 3 \\
+  &\;<\; \vartheta'(G_k) = 2^{k-1} + 2 + \sqrt{5}
+  \;<\; \vartheta(G_k) = 2^k + \sqrt{5}.
+\end{split}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Label the vertices of $C_5$ by $\ZZ/5\ZZ = \{0, 1, 2, 3, 4\}$ with edges $\{i, i + 1\}$ and non-edges $\{i, i + 2\}$. Covering $C_5$ by the three cliques $\{0, 1\}, \{2, 3\}, \{4\}$ gives a block-diagonal rank-$3$ matrix over $F$ fitting $C_5$, so $\minrk_F(C_5) \le 3$. Conversely, let $M \in F^{5 \times 5}$ be any matrix fitting $C_5$ with diagonal entries $d_i := M_{i, i} \neq 0$, and suppose for contradiction that $\rk(M) \le 2$, so every $3 \times 3$ minor of $M$ vanishes. For each $i \in \ZZ/5\ZZ$, vertex $i + 3$ is non-adjacent to both $i$ and $i + 1$, so the principal submatrix on $\{i, i + 1, i + 3\}$ takes the block-diagonal form
+\[
+  M|_{\{i, i+1, i+3\}} \;=\; \begin{pmatrix} d_i & M_{i, i+1} & 0 \\ M_{i+1, i} & d_{i+1} & 0 \\ 0 & 0 & d_{i+3} \end{pmatrix}.
+\]
+Its determinant $d_{i+3}(d_i d_{i+1} - M_{i, i+1} M_{i+1, i}) = 0$ forces $M_{i, i+1} M_{i+1, i} = d_i d_{i+1} \neq 0$, so $M_{i+1, i} \neq 0$ for every $i$. Now inspect the $3 \times 3$ submatrix of $M$ on rows $(0, 2, 3)$ and columns $(0, 1, 3)$. Because $\{0, 3\}$, $\{2, 0\}$, $\{3, 0\}$, and $\{3, 1\}$ are non-edges of $C_5$, this submatrix is upper triangular:
+\[
+  M_{\{0, 2, 3\} \times \{0, 1, 3\}} \;=\; \begin{pmatrix} d_0 & M_{0, 1} & 0 \\ 0 & M_{2, 1} & M_{2, 3} \\ 0 & 0 & d_3 \end{pmatrix}.
+\]
+Its determinant $d_0 M_{2, 1} d_3 \neq 0$ over $F$, contradicting $\rk(M) \le 2$. Hence $\minrk_F(C_5) = 3$ over every field $F$.
+
+On the other hand, the $25$ vertices of $C_5^{\boxtimes 2} = (\ZZ/5\ZZ)^2$ (where distinct $(a, b)$ and $(a', b')$ are adjacent iff $a - a', b - b' \in \{-1, 0, 1\} \pmod 5$) are covered by eight $4$-cliques:
+\begin{align*}
+  K_1 &= \{0, 1\} \times \{0, 1\}, & K_2 &= \{1, 2\} \times \{1, 2\}, & K_3 &= \{2, 3\} \times \{2, 3\}, & K_4 &= \{3, 4\} \times \{0, 1\}, \\
+  K_5 &= \{1, 2\} \times \{3, 4\}, & K_6 &= \{4, 0\} \times \{3, 4\}, & K_7 &= \{2, 3\} \times \{4, 0\}, & K_8 &= \{4, 0\} \times \{1, 2\}.
+\end{align*}
+Each $K_j$ is a $4$-clique in $C_5^{\boxtimes 2}$, and direct inspection confirms $\bigcup_{j=1}^8 K_j = (\ZZ/5\ZZ)^2$. Assigning each vertex to a unique clique in the cover yields a rank-$8$ block-diagonal matrix over $F$ fitting $C_5^{\boxtimes 2}$, so $\minrk_F(C_5^{\boxtimes 2}) \le 8$ and $\overline{\minrk}_F(C_5) \le \sqrt{8} < 3$. (The stronger asymptotic bound $\overline{\minrk}_F(C_5) \le 5/2$ follows from the fractional clique-cover theorem $\lim_{m \to \infty} \bar{\chi}(G^{\boxtimes m})^{1/m} = \bar{\chi}_f(G)$ of McEliece--Posner~\cite{McEliecePosner1971} and Lov\'asz~\cite{Lovasz1975}; the explicit $8$-clique cover on $C_5^{\boxtimes 2}$ provides a finitary second-power witness already separating $\overline{\minrk}_F(C_5) < 3$.)
+
+By Theorem~\ref{thm:haemers-semiring}(c), $\minrk_{\FF_2}(G_k) = \minrk_{\FF_2}(O_2(2k)) + \minrk_{\FF_2}(C_5) = 2k + 3$. Moreover, by submultiplicativity (Theorem~\ref{thm:haemers-semiring}(d)), for every $r \ge 0$ we have $\minrk_{\FF_2}(C_5^{\boxtimes 2r}) \le 8^r$ and $\minrk_{\FF_2}(C_5^{\boxtimes (2r+1)}) \le 3 \cdot 8^r$, so uniformly for every integer $j \ge 0$,
+\[
+  \minrk_{\FF_2}\bigl(C_5^{\boxtimes j}\bigr) \;\le\; \frac{3}{\sqrt{8}}\,(\sqrt{8})^j.
+\]
+Expanding $G_k^{\boxtimes m} = \bigoplus_{i=0}^m \binom{m}{i}\, O_2(2k)^{\boxtimes i} \boxtimes C_5^{\boxtimes (m-i)}$ and applying exact additivity and submultiplicativity (Theorem~\ref{thm:haemers-semiring}(c)--(d)) yields
+\[
+  \alpha\bigl(G_k^{\boxtimes m}\bigr) \;\le\; \minrk_{\FF_2}\bigl(G_k^{\boxtimes m}\bigr)
+  \;\le\; \sum_{i=0}^m \binom{m}{i} (2k)^i \cdot \frac{3}{\sqrt{8}}\,(\sqrt{8})^{m-i}
+  \;=\; \frac{3}{\sqrt{8}}\,(2k + \sqrt{8})^m.
+\]
+Squaring both sides establishes~\eqref{eq:fourway-finite} over $\QQ(\sqrt{2})$, and taking $m$-th roots gives $\Theta(G_k) \le \overline{\minrk}_{\FF_2}(G_k) \le 2k + \sqrt{8} < 2k + 3$ (and indeed $\le 2k + 5/2$ via the classical fractional clique-cover bound). Since both $\vartheta$ and $\vartheta'$ are additive under disjoint union~\cite{Lovasz1979,Schrijver1979} and $\vartheta'(C_5) = \vartheta(C_5) = \sqrt{5}$, we have $\vartheta'(G_k) = 2^{k-1} + 2 + \sqrt{5}$ and $\vartheta(G_k) = 2^k + \sqrt{5}$. For every $k \ge 4$, $2k + 3 \le 2^{k-1} + 3 < 2^{k-1} + 2 + \sqrt{5} < 2^k + \sqrt{5}$ (at $k = 4$: $10.8284\dots < 11 < 12.2360\dots < 18.2360\dots$), proving~\eqref{eq:fourway}.
+\end{proof}
+
+\subsection{Quantitative Visualization and Finite Exact Verification Table}
+\label{subsec:visual-table}
+
+Figure~\ref{fig:sep-curves} contrasts the binary exponential three-way separation on $O_2(2k)$ (Theorem~\ref{thm:main-o2}) with the complete odd-characteristic classification of $O_q(3)$ (Theorem~\ref{thm:oq3-exact}), highlighting the threshold coincidence at $O_2(6)$, the unique $q = 5$ cubic outlier $\theta_5$, and the $q = 9$ linear degeneration $\vartheta' = \vartheta = 4$. Table~\ref{tab:exact-orth} records all $17$ finite projective and binary orthogonality instances verified directly by exact matrix arithmetic over $\ZZ$, $\QQ$, $\QQ(\sqrt{q})$, and $\QQ(\theta_5)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=leftplot,
+  width=0.46\textwidth,
+  height=6.0cm,
+  ymode=log,
+  log basis y=2,
+  xlabel={Dimension $2k$ of $O_2(2k)$ ($N = 2^{2k-1}$)},
+  ylabel={Spectral Functional Value ($\log_2$ scale)},
+  xmin=3.6, xmax=16.4,
+  ymin=3.2, ymax=340,
+  xtick={4,6,8,10,12,14,16},
+  ytick={4,8,16,32,64,128,256},
+  yticklabels={$4$,$8$,$16$,$32$,$64$,$128$,$256$},
+  grid=major,
+  grid style={SlateRule!65},
+  legend pos=north west,
+  legend style={font=\scriptsize, draw=NavyDark!60, fill=white, fill opacity=0.94, cells={anchor=west}},
+  title={\footnotesize\bfseries (a) Binary $O_2(2k)$: Three-Way Separation},
+  title style={color=NavyDark, yshift=-2pt},
+  label style={font=\footnotesize\color{NavyDark}},
+  tick label style={font=\scriptsize}
+]
+  \addplot[color=CrimsonDark, very thick, mark=square*, mark size=2pt] coordinates {
+    (4,4) (6,8) (8,16) (10,32) (12,64) (14,128) (16,256)
+  };
+  \addlegendentry{$\vartheta = 2^k$}
+
+  \addplot[color=GoldAccent, very thick, dashed, mark=triangle*, mark size=2.3pt] coordinates {
+    (4,4) (6,6) (8,10) (10,18) (12,34) (14,66) (16,130)
+  };
+  \addlegendentry{$\vartheta' = 2^{k-1}+2$}
+
+  \addplot[color=TealDark, very thick, mark=*, mark size=2pt] coordinates {
+    (4,4) (6,6) (8,8) (10,10) (12,12) (14,14) (16,16)
+  };
+  \addlegendentry{$\Theta = \minrk_{\FF_2} = 2k$}
+
+  \draw[-{Stealth[length=1.6mm]}, SlateText] (axis cs:6.9,4.15) -- (axis cs:6.08,5.72);
+  \node[font=\scriptsize, text=NavyDark, anchor=west] at (axis cs:6.9,4.05) {$2k=6$: $\Theta=\vartheta'=6$};
+\end{axis}
+
+\begin{axis}[
+  at={($(leftplot.east)+(1.45cm,0)$)},
+  anchor=west,
+  width=0.46\textwidth,
+  height=6.0cm,
+  xlabel={Odd prime power $q$ in $O_q(3)$ ($\card{V} = q^2$)},
+  ylabel={Exact Spectral Value},
+  xmin=2.2, xmax=19.8,
+  ymin=2.5, ymax=6.4,
+  xtick={3,5,7,9,11,13,17,19},
+  grid=major,
+  grid style={SlateRule!65},
+  legend pos=north west,
+  legend style={font=\scriptsize, draw=NavyDark!60, fill=white, fill opacity=0.94, cells={anchor=west}},
+  title={\footnotesize\bfseries (b) Projective $O_q(3)$: Exact Classification},
+  title style={color=NavyDark, yshift=-2pt},
+  label style={font=\footnotesize\color{NavyDark}},
+  tick label style={font=\scriptsize}
+]
+  \addplot[color=NavyMid, smooth, domain=3:19, samples=60, dashed, thick] {1 + sqrt(x)};
+  \addlegendentry{$1 + \sqrt{q}$ curve}
+
+  \addplot[color=CrimsonDark, only marks, mark=*, mark size=2.2pt] coordinates {
+    (3,3.0000) (7,3.6458) (9,4.0000) (11,4.3166) (13,4.6056) (17,5.1231) (19,5.3589)
+  };
+  \addlegendentry{Exact $\vartheta' = \vartheta$}
+
+  \addplot[color=GoldAccent, only marks, mark=diamond*, mark size=3.2pt] coordinates {
+    (5,3.2444)
+  };
+  \addlegendentry{Unique $q=5$: $\theta_5 \in (3.24440, 3.24441)$}
+
+  \addplot[color=TealDark, very thick, domain=3:19] {3};
+  \addlegendentry{$\Theta = \minrk_{\FF_q} \equiv 3$}
+
+  \draw[-{Stealth[length=1.8mm]}, GoldAccent] (axis cs:6.8,3.12) -- (axis cs:5.28,3.23);
+  \node[font=\scriptsize, text=GoldAccent, anchor=west] at (axis cs:6.8,3.12) {cubic outlier};
+  \draw[-{Stealth[length=1.6mm]}, NavyMid] (axis cs:10.3,3.72) -- (axis cs:9.18,3.96);
+  \node[font=\scriptsize, text=NavyMid, anchor=west] at (axis cs:10.3,3.72) {$q=9$: exact $4$};
+\end{axis}
+\end{tikzpicture}
+\caption{Quantitative visualizations of the algebraic-versus-semidefinite separations. (a)~Exact exponential three-way separation on $O_2(2k)$ ($N = 2^{2k-1}$): $\Theta = 2k < \vartheta' = 2^{k-1}+2 < \vartheta = 2^k$ for all $k \ge 4$, with coincidence $\Theta = \vartheta' = 6$ at $2k = 6$. (b)~Complete classification of $O_q(3)$ across odd prime powers $q$: constant capacity $\Theta \equiv 3$ against $\vartheta' = \vartheta = 1 + \sqrt{q}$ for every $q \ge 7$ (including linear degeneration at $q = 9, \vartheta = 4$) and the unique cubic-root exception $\theta_5$ at $q = 5$.}
+\label{fig:sep-curves}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact algebraic verification across $17$ finite projective $O_q(d)$ and binary $O_2(2k)$ orthogonality graphs.}
+\label{tab:exact-orth}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lcrrll@{}}
+\toprule
+Graph & Field & $\card{V}$ & $\Theta$ & Exact $\vartheta'$ and $\vartheta$ & Algebraic Verification Certificate \\
+\midrule
+$O_3(3)$ & $\FF_3$ & 9 & 3 & $\vartheta' = \vartheta = 3$ & $P^2 = 3I + J$, explicit $3$-clique cover \\
+$O_5(3)$ & $\FF_5$ & 25 & 3 & $\vartheta' = \vartheta = \theta_5 \in (3.244407, 3.244408)$ & Cubic $5x^3 - 6x^2 - 27x - 20 = 0$, $\det(B_0) = 20/a^*$ \\
+$O_7(3)$ & $\FF_7$ & 49 & 3 & $\vartheta' = \vartheta = 1 + \sqrt{7}$ & Exact $49^2$ $\QQ(\sqrt{7})$ dual $M^*$, $2$-term matrix SOS~\eqref{eq:b1-matrix-sos} \\
+$O_9(3)$ & $\FF_9$ & 81 & 3 & $\vartheta' = \vartheta = 4$ (integer) & Exact $81^2$ linear dual ($g = 0$), $2$-term matrix SOS \\
+$O_{11}(3)$ & $\FF_{11}$ & 121 & 3 & $\vartheta' = \vartheta = 1 + \sqrt{11}$ & Exact $121^2$ $\QQ(\sqrt{11})$ dual $M^*$, $2$-term matrix SOS~\eqref{eq:b1-matrix-sos} \\
+$O_{13}(3)$ & $\FF_{13}$ & 169 & 3 & $\vartheta' = \vartheta = 1 + \sqrt{13}$ & Exact $\QQ(\sqrt{13})$ moments + $3$-term matrix SOS~\eqref{eq:b2-matrix-sos} \\
+$O_{17}(3)$ & $\FF_{17}$ & 289 & 3 & $\vartheta' = \vartheta = 1 + \sqrt{17}$ & Exact $\QQ(\sqrt{17})$ moments + $3$-term matrix SOS~\eqref{eq:b2-matrix-sos} \\
+$O_{19}(3)$ & $\FF_{19}$ & 361 & 3 & $\vartheta' = \vartheta = 1 + \sqrt{19}$ & Exact $\QQ(\sqrt{19})$ moments + $2$-term matrix SOS~\eqref{eq:b1-matrix-sos} \\
+\midrule
+$O_3(4)$ & $\FF_3$ & 24 & 4 & $\vartheta' = \vartheta = 4$ & $\PGL(2,3)$ integer dual: $K(K - 16I) = 0$ \\
+$O_5(4)$ & $\FF_5$ & 120 & 4 & $\vartheta' = \vartheta = 6$ & $\PGL(2,5)$ integer dual: $K(K - 40I)(K - 60I) = 0$ \\
+$O_7(4)$ & $\FF_7$ & 336 & 4 & $\vartheta' = \vartheta = 8$ & $\PGL(2,7)$: $K(K - 84I)(K - 96I)(K - 112I) = 0$ \\
+$O_3(5)$ & $\FF_3$ & 81 & 5 & $\vartheta' = \vartheta = 23/3$ & $81^2$ primal $X_5$ + $3$-term $\QQ$-matrix SOS~\eqref{eq:o35-rational-sos} \\
+$O_3(6)$ & $\FF_3$ & 252 & 6 & $\vartheta' = \vartheta = 12$ & $252^2$ $\ZZ$-Bose--Mesner + $2$-term $\ZZ$-SOS~\eqref{eq:o36-integer-sos} \\
+\midrule
+$O_2(4)$ & $\FF_2$ & 8 & 4 & $\vartheta' = 4,\; \vartheta = 4$ & $A^2 = 2(I - S) + 2J$, $(M')^2 = 8 M'$ \\
+$O_2(6)$ & $\FF_2$ & 32 & 6 & $\vartheta' = 6,\; \vartheta = 8$ & $A^2 = 8(I - S) + 8J$, $(M')^2 = 16 M'$ \\
+$O_2(8)$ & $\FF_2$ & 128 & 8 & $\vartheta' = 10,\; \vartheta = 16$ & $A^2 = 32(I - S) + 32J$, $(M')^2 = 32 M'$ \\
+$O_2(10)$ & $\FF_2$ & 512 & 10 & $\vartheta' = 18,\; \vartheta = 32$ & $A^2 = 128(I - S) + 128J$, $(M')^2 = 64 M'$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Open Problems and Verification Note}
+\label{sec:open-problems}
+% ============================================================================
+
+The exact classifications and algebraic obstructions obtained above suggest four natural open problems.
+
+\begin{problem}[Exact $\vartheta'(O_q(d))$ and $\vartheta(O_q(d))$ for $d \ge 5$]
+Theorem~\ref{thm:oq-universal-lb} establishes $\vartheta(O_q(d)) \ge \vartheta'(O_q(d)) \ge 1 + q^{(d-2)/2}$ for every odd prime power $q$ and every $d \ge 3$, with equality at $d = 3$ ($q \ge 7$) and $d = 4$ (all odd $q$). By contrast, Theorems~\ref{thm:o35-exact} and~\ref{thm:o36-exact} show strict excess at $q = 3$ in dimensions $5$ and $6$: $\vartheta'(O_3(5)) = \vartheta(O_3(5)) = 23/3 > 1 + 3\sqrt{3}$ and $\vartheta'(O_3(6)) = \vartheta(O_3(6)) = 12 > 10$. For each fixed dimension $d \ge 5$, does equality $\vartheta'(O_q(d)) = \vartheta(O_q(d)) = 1 + q^{(d-2)/2}$ hold for all sufficiently large odd prime powers $q$, or does strict separation $\vartheta'(O_q(d)) < \vartheta(O_q(d))$ emerge in odd characteristic as it does on $O_2(2k)$?
+\end{problem}
+
+\begin{problem}[Multiplicativity of $\vartheta'$ on $O_2(2k)$]
+Theorem~\ref{thm:main-o2} establishes $\vartheta'(O_2(2k)^{\boxtimes m}) \ge (2^{k-1} + 2)^m$ for every $k \ge 2$ and $m \ge 1$, with equality at $m = 1$. Unlike Lov\'asz's $\vartheta$, Schrijver's parameter $\vartheta'$ is not known to be multiplicative on strong products in general. Does equality $\vartheta'(O_2(2k)^{\boxtimes m}) = (2^{k-1} + 2)^m$ persist for all $m \ge 2$ and $k \ge 3$, or do strict supermultiplicative gains occur on higher strong powers?
+\end{problem}
+
+\begin{problem}[Regularized Haemers Minrank of $C_5$ over $\FF_2$]
+Theorem~\ref{thm:fourway} separates $\Theta \le \overline{\minrk}_{\FF_2} < \minrk_{\FF_2} < \vartheta' < \vartheta$ on $O_2(2k) \oplus C_5$ via the elementary second-power bound $\overline{\minrk}_{\FF_2}(C_5) \le \sqrt{8} < 3 = \minrk_{\FF_2}(C_5)$, while the fractional clique-cover theorem~\cite{McEliecePosner1971,Lovasz1975} gives $\overline{\minrk}_{\FF_2}(C_5) \le 5/2$. Determining whether $\overline{\minrk}_{\FF_2}(C_5)$ equals $\sqrt{5}$ or strictly exceeds $\sqrt{5}$ (which would separate $\Theta$ from $\overline{\minrk}_{\FF_2}$ on $C_5$ itself) remains open.
+\end{problem}
+
+\begin{problem}[Constructive Representation of the Asymptotic Spectrum $\Spec$]
+While all semiring axioms for $\minrk_F$ and the $(r, 0, 0)$ slice-rank lift hold constructively over any discrete field (Theorems~\ref{thm:minrank-slicerank-bridge} and~\ref{thm:haemers-semiring}), Strassen--Zuiddam duality~\eqref{eq:strassen-duality} invokes Hahn--Banach / Zorn's lemma to construct points of $\Spec$~\cite{Strassen1988,Zuiddam2019}. Identifying a constructive point-free formulation of $\Spec$ strong enough to recover explicit capacity bounds without choice remains an open foundational question.
+\end{problem}
+
+\medskip
+\noindent\emph{Computational and formal verification note.} All theorems in this paper have self-contained mathematical proofs in the text above. In addition, the algebraic foundations of Section~\ref{sec:slicerank-haemers} (large-support Gaussian elimination, Tao's slice-rank lemma over arbitrary discrete fields, the $(r, 0, 0)$ Haemers lift, exact disjoint-union additivity, and $\alpha(O_F(d, V)^{\boxtimes m}) = d^m$) have been formally checked in Lean~4, and every finite identity, symbolic Hankel system, sum-of-squares factorization, and $17$-graph verification in Table~\ref{tab:exact-orth} has been cross-checked independently by exact symbolic and integer arithmetic scripts.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Alon98}
+N.~Alon, \emph{The Shannon capacity of a union}, Combinatorica \textbf{18} (1998), no.~3, 301--310.
+
+\bibitem{BBJK11}
+Z.~Bar-Yossef, Y.~Birk, T.~S. Jayram, and T.~Kol, \emph{Index coding with side information}, IEEE Transactions on Information Theory \textbf{57} (2011), no.~3, 1479--1494.
+
+\bibitem{Blasiak13}
+A.~Blasiak, \emph{A graph-theoretic approach to network coding}, Ph.D.\ thesis, Cornell University, 2013.
+
+\bibitem{Blasiak2017}
+J.~Blasiak, T.~Church, H.~Cohn, J.~A. Grochow, E.~Naslund, W.~F. Sawin, and C.~Umans, \emph{On cap sets and the group-theoretic approach to matrix multiplication}, Discrete Analysis (2017), Paper No.~3, 27~pp.
+
+\bibitem{BukhCox19}
+B.~Bukh and C.~Cox, \emph{On a fractional version of Haemers' bound}, IEEE Transactions on Information Theory \textbf{65} (2019), no.~6, 3340--3348.
+
+\bibitem{CrootLevPach2017}
+E.~Croot, V.~F. Lev, and P.~P. Pach, \emph{Progression-free sets in $\ZZ_4^n$ are exponentially small}, Annals of Mathematics (2) \textbf{185} (2017), no.~1, 331--337.
+
+\bibitem{deKlerkPasechnik07}
+E.~de~Klerk and D.~V. Pasechnik, \emph{A note on the stability number of an orthogonality graph}, European Journal of Combinatorics \textbf{28} (2007), no.~7, 1971--1979.
+
+\bibitem{EllenbergGijswijt2017}
+J.~S. Ellenberg and D.~Gijswijt, \emph{On large subsets of $\FF_q^n$ with no three-term arithmetic progression}, Annals of Mathematics (2) \textbf{185} (2017), no.~1, 339--343.
+
+\bibitem{FultonHarris1991}
+W.~Fulton and J.~Harris, \emph{Representation Theory: A First Course}, Graduate Texts in Mathematics, vol.~129, Springer, New York, 1991.
+
+\bibitem{GodsilNewman08}
+C.~D. Godsil and M.~W. Newman, \emph{Coloring an orthogonality graph}, SIAM Journal on Discrete Mathematics \textbf{22} (2008), no.~2, 683--692.
+
+\bibitem{Haemers1978}
+W.~H. Haemers, \emph{An upper bound for the Shannon capacity of a graph}, in \emph{Algebraic Methods in Graph Theory (Szeged, 1978)}, Colloquia Mathematica Societatis J\'anos Bolyai, vol.~25, North-Holland, 1981, pp.~267--272.
+
+\bibitem{Haemers1979}
+W.~H. Haemers, \emph{On some problems of Lov\'asz concerning the Shannon capacity of a graph}, IEEE Transactions on Information Theory \textbf{25} (1979), no.~2, 231--232.
+
+\bibitem{HavivLangberg12}
+I.~Haviv and M.~Langberg, \emph{On linear index coding for random graphs}, Proceedings of the IEEE International Symposium on Information Theory (ISIT 2012), pp.~2231--2235.
+
+\bibitem{Lovasz1975}
+L.~Lov\'asz, \emph{On the ratio of optimal integral and fractional covers}, Discrete Mathematics \textbf{13} (1975), no.~4, 383--390.
+
+\bibitem{Lovasz1979}
+L.~Lov\'asz, \emph{On the Shannon capacity of a graph}, IEEE Transactions on Information Theory \textbf{25} (1979), no.~1, 1--7.
+
+\bibitem{LubetzkyStav09}
+E.~Lubetzky and U.~Stav, \emph{Nonlinear index coding outperforming the linear optimum}, IEEE Transactions on Information Theory \textbf{55} (2009), no.~8, 3544--3551.
+
+\bibitem{McEliecePosner1971}
+R.~J. McEliece and E.~C. Posner, \emph{Hide and seek, data storage, and entropy}, Annals of Mathematical Statistics \textbf{42} (1971), no.~5, 1706--1716.
+
+\bibitem{Peeters96}
+R.~Peeters, \emph{Orthogonal representations over finite fields and the chromatic number of graphs}, Combinatorica \textbf{16} (1996), no.~3, 417--431.
+
+\bibitem{Schrijver1979}
+A.~Schrijver, \emph{A comparison of the Delsarte and Lov\'asz bounds}, IEEE Transactions on Information Theory \textbf{25} (1979), no.~4, 425--429.
+
+\bibitem{Shannon1956}
+C.~E. Shannon, \emph{The zero error capacity of a noisy channel}, IRE Transactions on Information Theory \textbf{2} (1956), no.~3, 8--19.
+
+\bibitem{Strassen1988}
+V.~Strassen, \emph{The asymptotic spectrum of tensors}, Journal f\"ur die reine und angewandte Mathematik \textbf{384} (1988), 102--152.
+
+\bibitem{Tao2016}
+T.~Tao, \emph{A symmetric formulation of the Croot--Lev--Pach--Ellenberg--Gijswijt capset bound}, blog note, May 2016.
+
+\bibitem{TaoSawin2016}
+T.~Tao and W.~Sawin, \emph{Notes on the ``slice rank'' of tensors}, blog note, August 2016.
+
+\bibitem{WigdersonZuiddam2023}
+A.~Wigderson and J.~Zuiddam, \emph{Asymptotic spectra: theory, applications and extensions}, monograph survey, 2023.
+
+\bibitem{Zuiddam2019}
+J.~Zuiddam, \emph{The asymptotic spectrum of graphs and the Shannon capacity}, Combinatorica \textbf{39} (2019), no.~5, 1173--1184.
+
+\end{thebibliography}
+
+\end{document}
