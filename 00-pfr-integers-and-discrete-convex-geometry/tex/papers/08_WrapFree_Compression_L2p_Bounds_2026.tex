@@ -25,10 +25,9 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{needspace}
+\usepackage{placeins}
 
 \usepackage[dvipsnames,svgnames]{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc}
 
 \usepackage[
   unicode=true,
@@ -66,16 +65,6 @@
 
 \setlist[enumerate]{label=(\roman*), topsep=2pt, itemsep=1pt, leftmargin=2.4em}
 \setlist[itemize]{topsep=2pt, itemsep=1pt, leftmargin=1.6em}
-
-% Palette for vector diagrams
-\definecolor{PaperBlue}{RGB}{24, 62, 118}
-\definecolor{PaperLightBlue}{RGB}{238, 244, 252}
-\definecolor{PaperGreen}{RGB}{24, 106, 59}
-\definecolor{PaperLightGreen}{RGB}{236, 249, 240}
-\definecolor{PaperRed}{RGB}{153, 27, 27}
-\definecolor{PaperLightRed}{RGB}{254, 242, 242}
-\definecolor{PaperSlate}{RGB}{71, 85, 105}
-\definecolor{PaperLightGray}{RGB}{246, 248, 250}
 
 % -----------------------------------------------------------------------------
 % Theorem Environments (Section-Numbered, Uniform Counter)
@@ -128,7 +117,7 @@
 \begin{document}
 
 \begin{abstract}
-How far can purely combinatorial, non-entropic methods push Freiman--Ruzsa structure over the integers without prime-modulus modeling or Shannon entropy? We trace a unified arc through local modular compression, centered cuts, and global $L^{2p}$ convolution methods, pairing each primitive with exact obstructions over $\Z$. First, using a power-of-$2$ modulus $Q > 4 D M_1$ with no prime selection, we map any finite set $A \subset \Z$ of size $N$, doubling $K = |A+A|/N$, and arbitrary diameter $D$ into a cyclic grid of size $M_1 = 16\min(|A+A|^2, \lceil N K^4 \rceil)$, preserving all $2$-sum equations and difference classes with strict separation $\le 1$ versus $\ge 3$ modulo $M_1$, and decode connected difference graphs over $\Z$ without denominators via the Hermite normal form. Second, on a projected integer box, centering modular cuts at the midpoint $a_0 = (\min A + \max A)/2$ eliminates wrapped $4$-term relations up to linear-form width $2 - 1/q$ ($3/2$ at $q = 2$) while retaining at least $|A|/(2^r 3^m)$ elements; conversely, four explicit families over $\Z$ (binary carry ladders, wide Bohr sets, disjoint cubes meeting at $0$, and Sidon sets) defeat local difference-graph decoding even after compression. Third, we give self-contained finitary formulations over $(\Z, \Q)$ of asymmetric Croot--Sisask almost-periodicity (via $2$-associated Stirling numbers) and Kelley--Meka moment positivity for all integers $m \ge 1$ (including odd $m$) with deterministic $O(\log(3K))$-step sifting, and pair them with matching limitations: a $p$-independent sample-size lower bound $t = \Omega(h^2 k)$ within the Croot--Sisask moment estimate, an asymmetric hypercube bound $|X+S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$, an $\Omega((1-\delta)h^2 k^2)$ single-step density loss on lifted multiplicative subgroups, binary-coordinate rank collapse under $3T_0 \subseteq 2A - 2A$, and an exact $5^i k^3$ scaling invariant along the Konyagin--Sanders iterative compression schedule.
+We study two problems in non-entropic additive combinatorics over the integers: wrap-free modular compression and centered lifting over $\Z$, and quantitative lower bounds showing where $L^{2p}$ energy and almost-periodicity methods stall. First, using a power-of-$2$ modulus $Q > 4 D M_1$ without prime selection, we map any finite set $A \subset \Z$ of size $N$, doubling $K = |A+A|/N$, and arbitrary diameter $D$ into a cyclic grid of size $M_1 = 16\min(|A+A|^2, \lceil N K^4 \rceil)$ so that equal $2$-sums (and equal differences) land at circular distance at most $1$ while distinct sums stay at distance at least $3$ modulo $M_1$, and we decode connected difference graphs over $\Z$ without denominators via the Hermite normal form. On a projected integer box, centering modular cuts at the midpoint $a_0 = (\min A + \max A)/2$ eliminates wrapped $4$-term relations up to linear-form width $2 - 1/q$ ($3/2$ at $q = 2$) while retaining at least $|A|/(2^r 3^m)$ elements. Conversely, four explicit families over $\Z$---binary carry ladders, wide Bohr sets, disjoint cubes meeting at $0$, and Sidon sets---defeat local difference-graph decoding even after compression. Second, we give self-contained exact-arithmetic proofs over $(\Z, \Q)$ of asymmetric Croot--Sisask almost-periodicity (via $2$-associated Stirling numbers) and Kelley--Meka moment positivity for all integers $m \ge 1$ (including odd $m$) with deterministic $O(\log(3K))$-step sifting, and pair them with matching lower bounds: a $p$-independent sample-size floor $t = \Omega(h^2 k)$ within the Croot--Sisask moment estimate, an asymmetric hypercube bound $|X+S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$, an $\Omega((1-\delta)h^2 k^2)$ single-step density loss on uniformly spread sets such as lifted multiplicative subgroups, and binary-coordinate rank collapse under $3T_0 \subseteq 2A - 2A$.
 \end{abstract}
 
 \maketitle
@@ -138,76 +127,27 @@ How far can purely combinatorial, non-entropic methods push Freiman--Ruzsa struc
 \label{sec:intro}
 % =============================================================================
 
-A foundational problem in additive combinatorics is to understand the structure of a finite nonempty set $A \subset \Z$ of size $N = |A|$ with small doubling $|A + A| \le K |A|$. Over the integers, Freiman's theorem~\cite{Freiman66} places $A$ inside a low-dimensional generalized arithmetic progression or convex progression, and quantitative improvements by Ruzsa~\cite{Ruzsa94}, Bilu~\cite{Bilu99}, Chang~\cite{Chang02}, Green--Ruzsa~\cite{GR07}, and Sanders~\cite{Sanders12,Sanders13} progressively sharpened the covering, size, and dimension bounds. More recently, entropic methods based on the Ruzsa distance and multinomial fibring resolved Marton's conjecture in bounded-torsion groups~\cite{GGMT25,GGMT24b,GMT25} and yielded quasipolynomial Freiman--Ruzsa bounds over $\Z$~\cite{Raghavan26}.
+A central problem in additive combinatorics is to describe the structure of a finite nonempty set $A \subset \Z$ of size $N = |A|$ with small doubling $|A + A| \le K |A|$. Over the integers, Freiman's theorem~\cite{Freiman66} places $A$ inside a low-dimensional generalized arithmetic progression or convex progression, and subsequent work by Ruzsa~\cite{Ruzsa94}, Bilu~\cite{Bilu99}, Chang~\cite{Chang02}, Green--Ruzsa~\cite{GR07}, and Sanders~\cite{Sanders12,Sanders13} progressively sharpened the covering, size, and dimension bounds. More recently, entropic methods built on the Ruzsa distance and multinomial fibring resolved Marton's conjecture in bounded-torsion groups~\cite{GGMT25,GGMT24b,GMT25} and established quasipolynomial Freiman--Ruzsa bounds over $\Z$~\cite{Raghavan26}.
 
-This paper asks a complementary question: \emph{how far can purely combinatorial, non-entropic methods push Freiman--Ruzsa structure over $\Z$ without prime-modulus modeling or Shannon entropy, and where exactly do they stall?} Rather than treating local modular tools and global $L^{2p}$ convolution estimates separately, we develop them along a single causal trajectory. Each step addresses the specific obstacle uncovered by the previous one, until sharp quantitative obstructions isolate the barrier that motivates entropic descent; Figure~\ref{fig:roadmap} summarizes the three stages of this investigation.
+This paper investigates two concrete questions concerning non-entropic approaches over $\Z$. First, how can one eliminate prime-modulus selection and modular wrap-around when compressing a set of arbitrary ambient diameter $D := \max A - \min A$ and lifting its additive relations back to $\Z$, and which structural families defeat local difference-graph decoding? Second, what quantitative lower bounds constrain non-entropic $L^{2p}$ almost-periodicity and energy methods over $\Z$? We address both problems by pairing explicit constructions with exact obstructions.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[
-  node distance=5.5mm and 7mm,
-  font=\footnotesize,
-  box/.style={
-    rectangle, rounded corners=3pt, draw=PaperBlue, fill=PaperLightBlue,
-    thick, align=center, inner sep=3.5pt, text width=4.3cm, minimum height=9.5mm
-  },
-  obs/.style={
-    rectangle, rounded corners=3pt, draw=PaperRed, fill=PaperLightRed,
-    thick, align=center, inner sep=3.5pt, text width=4.3cm, minimum height=9.5mm
-  },
-  lit/.style={
-    rectangle, rounded corners=3pt, draw=PaperGreen, fill=PaperLightGreen,
-    thick, align=center, inner sep=3.5pt, text width=4.3cm, minimum height=9.5mm
-  },
-  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=PaperSlate}
-]
-  \node[box] (comp) {\emph{Stage 1 (\S\ref{sec:compression})}\\
-    Wrap-free mod-$2^q$ compression \& HNF decoding\\
-    (Thm.~\ref{thm:prime-free-compress}, Prop.~\ref{prop:monodromy-hnf})};
-  \node[box, right=of comp] (cent) {\emph{Stage 2 (\S\ref{sec:centered-barriers})}\\
-    Centered modular cuts up to width $2-1/q$\\
-    (Thm.~\ref{thm:symmetry-center})};
-  \node[obs, right=of cent] (bar) {\emph{Local Obstructions (\S\ref{subsec:four-z-barriers})}\\
-    Carry ladders, wide Bohr sets, disjoint cubes, Sidon sets\\
-    (Thm.~\ref{thm:four-z-barriers})};
+\subsection*{Wrap-free power-of-\texorpdfstring{$2$}{2} compression, HNF decoding, and centered cuts (Sections~\ref{sec:compression}--\ref{subsec:symmetry-center})}
+For an arbitrary finite set $A \subset \Z$, the ambient diameter $D := \max A - \min A$ can be arbitrarily large compared with $N$ and $K$. Ruzsa's finite-field modeling lemma~\cite{Ruzsa94} reduces $A$ modulo a prime $P$, preserving $2$-sum equations on a dense subset at the cost of prime selection and modular wrapping on higher sumsets. Theorem~\ref{thm:prime-free-compress} removes prime moduli altogether: using a power-of-$2$ modulus $Q > 4 D M_1$ and a cyclic grid of size $M_1 := 16 \min(|A + A|^2, \lceil N K^4 \rceil)$, at least $\frac{23}{32} Q$ integer phases $t \in \{1, \dots, Q - 1\}$ compress $A$ into $\{0, \dots, M_1 - 1\}$ so that equal $2$-sums (and equal differences) land at circular distance at most $1$ modulo $M_1$ while distinct sums stay at distance at least $3$. From the resulting difference graph $E(A_0, G)$ on any connected subset $A_0 \subseteq A$, Proposition~\ref{prop:monodromy-hnf} extracts a denominator-free integer affine decoder $a = a_0 + \langle z(a), \mathbf{b}_L \rangle$ via the row Hermite normal form, and compares its rank $d = m - \rank_{\Z}(R_{\mathrm{mon}})$ with the universal Freiman-$2$ dimension $d_{\mathrm{univ}}(A_0)$.
 
-  \node[lit, below=5.5mm of comp] (l2p) {\emph{Stage 3 (\S\ref{sec:csq-km})}\\
-    Finitary Croot--Sisask \& all-$m$ Kelley--Meka sifting\\
-    (Lem.~\ref{lem:stirling-conc}, Thms.~\ref{thm:csq}, \ref{thm:km-pos})};
-  \node[obs, right=of l2p] (wall) {\emph{Global $L^{2p}$ Limits (\S\ref{sec:l2p-walls})}\\
-    $t = \Omega(h^2k)$, $\Omega(h^2 k^2)$ loss, $3T_0$ collapse, $5^i k^3$ schedule\\
-    (Thm.~\ref{thm:k2-wall})};
-  \node[box, draw=PaperSlate, fill=PaperLightGray, dashed, right=of wall] (ent) {\emph{Next Stage (\cite{Vostrak26})}\\
-    Entropic descent over $(\Z,\Q)$ \& linear-dimension PFR};
+On a projected integer box $A = \{\beta \cdot x : x \in \{0, \dots, R\}^r\} \subset \Z$, unshifted modular cuts modulo an odd prime $P$ fail once the linear-form width $R \|c\|_1 / P$ exceeds $1$, and can fail even below width $1$. Theorem~\ref{thm:symmetry-center} shows that centering the cut at the observable midpoint $a_0 = (\min A + \max A)/2$ eliminates all wrapped $4$-term relations up to width $R \|c_i\|_1 / P < 2 - 1/q$ ($3/2$ at $q = 2$), while retaining at least $|A|/(2^r 3^m)$ elements across $m$ cuts.
 
-  \draw[arr] (comp) -- (cent);
-  \draw[arr] (cent) -- (bar);
-  \draw[arr] (bar.south) -- ++(0,-2.4mm) -| (l2p.north);
-  \draw[arr] (l2p) -- (wall);
-  \draw[arr, dashed] (wall) -- (ent);
-\end{tikzpicture}
-\caption{Causal structure of the paper: local compression and centered modular reduction encounter four intrinsic $\Z$-obstructions, prompting escalation to global $L^{2p}$ almost-periodicity and higher-moment positivity, whose quadratic and schedule-level cubic losses motivate entropic methods.}
-\label{fig:roadmap}
-\end{figure}
+\subsection*{Local obstructions over \texorpdfstring{$\Z$}{Z} (Section~\ref{subsec:four-z-barriers})}
+On general sets of doubling $K$, local difference-graph decoding still meets four intrinsic obstructions that pass through Theorem~\ref{thm:prime-free-compress} unchanged. Theorem~\ref{thm:four-z-barriers} constructs explicit families for each: binary carry ladders $A_{\mathrm{BCL}}(r, 4, t)$ (collapsing decoded rank to $1$ with $1$-dimensional hull ratio $2^{\Omega(K)}$), wide Bohr sets of any radius $\rho \in (1/2, 1)$ (placing every period $P e_j$ in $(\tilde{B}+\tilde{B})-(\tilde{B}+\tilde{B})$), disjoint cubes $C(m, b)$ meeting at $0$ (forcing $d_{\mathrm{univ}} = \Theta(K^{1/2}\bitlen\lceil K\rceil)$ at $m = 3^b$), and Sidon or near-Sidon sets with $N < K^{3/2}$ (leaving every popular-difference graph $G_\tau$ empty for $\tau > 2$).
 
-\subsection*{Stage 1: Wrap-free power-of-\texorpdfstring{$2$}{2} compression and integral HNF decoding (Section~\ref{sec:compression})}
-An immediate obstacle for an arbitrary finite set $A \subset \Z$ is its ambient diameter $D := \max A - \min A$, which can be arbitrarily huge relative to $N$ and $K$. Ruzsa's finite-field modeling lemma~\cite{Ruzsa94} reduces modulo a prime $P$, preserving $2$-sum equations on a dense subset at the cost of prime selection and modular wrapping on higher sumsets. Theorem~\ref{thm:prime-free-compress} removes prime moduli altogether: using a power-of-$2$ modulus $Q > 4 D M_1$ and a cyclic grid of size $M_1 := 16 \min(|A + A|^2, \lceil N K^4 \rceil)$, at least $\frac{23}{32} Q$ integer phases $t \in \{1, \dots, Q - 1\}$ compress $A$ into $\{0, \dots, M_1 - 1\}$ so that equal $2$-sums (and equal differences) land at circular distance at most $1$ modulo $M_1$ while distinct sums stay at distance at least $3$. From the resulting difference graph $E(A_0, G)$ on any connected subset $A_0 \subseteq A$, Proposition~\ref{prop:monodromy-hnf} computes a denominator-free integer affine decoder $a = a_0 + \langle z(a), \mathbf{b}_L \rangle$ via the row Hermite normal form, and compares its rank $d = m - \rank_{\Z}(R_{\mathrm{mon}})$ with the universal Freiman-$2$ dimension $d_{\mathrm{univ}}(A_0)$.
+\subsection*{Exact-arithmetic \texorpdfstring{$L^{2p}$}{L2p} tools and quantitative lower bounds (Sections~\ref{sec:csq-km}--\ref{sec:l2p-walls})}
+To bypass local difference-multiplicity spikes and carry chains, additive combinatorics uses $L^{2p}$ almost-periodicity of convolutions~\cite{CS10,Sanders12,SS16} and higher-moment positivity~\cite{KM23,BS23}. Section~\ref{sec:csq-km} gives self-contained combinatorial proofs of both tools over $(\Z, \Q)$ without probability spaces or Fourier transforms: Lemma~\ref{lem:stirling-conc} replaces probabilistic Khintchine concentration by a $2$-associated Stirling recurrence to establish asymmetric Croot--Sisask almost-periodicity (Theorem~\ref{thm:csq}), and Theorem~\ref{thm:km-pos} derives Kelley--Meka positivity $M_m(f, f) \ge 0$ for every integer $m \ge 1$ (including odd $m$) via physical-space shift factorization, paired with binomial unbalancing and deterministic $O(\log(3K))$-step sifting.
 
-\subsection*{Stage 2: Centered modular reduction and four obstructions over \texorpdfstring{$\Z$}{Z} (Section~\ref{sec:centered-barriers})}
-On a projected integer box $A = \{\beta \cdot x : x \in \{0, \dots, R\}^r\} \subset \Z$, unshifted modular cuts modulo an odd prime $P$ fail once the linear-form width $R \|c\|_1 / P$ exceeds $1$, and can fail even below width $1$. Theorem~\ref{thm:symmetry-center} shows that centering the cut at the midpoint $a_0 = (\min A + \max A)/2$ eliminates all wrapped $4$-term relations up to width $R \|c_i\|_1 / P < 2 - 1/q$ ($3/2$ at $q = 2$), while retaining at least $|A|/(2^r 3^m)$ elements across $m$ cuts. On general sets of doubling $K$, however, Theorem~\ref{thm:four-z-barriers} exhibits four intrinsic obstructions that pass through compression untouched: binary carry ladders $A_{\mathrm{BCL}}(r, 4, t)$ (collapsing decoded rank to $1$ with $1$-dimensional hull ratio $2^{\Omega(K)}$), wide Bohr sets of any radius $\rho \in (1/2, 1)$ (placing every period $P e_j$ in $(\tilde{B}+\tilde{B})-(\tilde{B}+\tilde{B})$), disjoint cubes $C(m, b)$ meeting at $0$ (forcing $d_{\mathrm{univ}} = \Theta(K^{1/2}\bitlen\lceil K\rceil)$ at $m = 3^b$), and Sidon or near-Sidon sets with $N < K^{3/2}$ (leaving every popular-difference graph $G_\tau$ empty for $\tau > 2$).
+Section~\ref{sec:l2p-walls} then pins down the matching limitations in Theorem~\ref{thm:k2-wall}. Within the Croot--Sisask moment estimate, the sample size cannot beat $t = \Omega(h^2 k)$ at any moment order $p \ge 1$ (parts~(i)--(ii)). On uniformly spread sets such as lifted multiplicative subgroups of $\F_p^\times$, an additive-energy dichotomy forces any nontrivial seed paired with a large subset $X \subseteq A$ ($|X| \ge N/K^\delta$) to incur an $\Omega((1-\delta) h^2 k^2)$ exponent loss (part~(iii)(b)), alongside an elementary slice-induction proof of $|X + S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$ on $\{0, 1\}^d$ (part~(iii)(a)). Finally, telescoping $h T_0 \subseteq 2A - 2A$ cannot reduce $h^a$ losses ($a \ge 1$) and $3 T_0 \subseteq 2A - 2A$ kills all binary coordinates on $\{0,1\}^d \times [0, L]$ (part~(iv)). Remark~\ref{rem:k2-scope} also records why the classical Konyagin--Sanders iterative compression schedule~\cite{Konyagin08,Sanders13} remains locked at $k^{3+o(1)}$.
 
-\subsection*{Stage 3: Finitary \texorpdfstring{$L^{2p}$}{L2p} almost-periodicity, positivity, and lower bounds (Sections~\ref{sec:csq-km}--\ref{sec:l2p-walls})}
-To bypass local difference-multiplicity spikes and carry chains, additive combinatorics turns to global $L^{2p}$ almost-periodicity of convolutions~\cite{CS10,Sanders12,SS16} and higher-moment positivity~\cite{KM23,BS23}. Section~\ref{sec:csq-km} gives self-contained finitary proofs of both tools over $(\Z, \Q)$ without probability spaces or Fourier transforms: Lemma~\ref{lem:stirling-conc} replaces probabilistic Khintchine concentration by a $2$-associated Stirling recurrence, yielding asymmetric Croot--Sisask almost-periodicity (Theorem~\ref{thm:csq}), and Theorem~\ref{thm:km-pos} derives Kelley--Meka positivity $M_m(f, f) \ge 0$ for every integer $m \ge 1$ (including odd $m$) via physical-space shift factorization, paired with binomial unbalancing and deterministic $O(\log(3K))$-step sifting.
+\subsection*{Attribution and organization}
+To keep the boundary with prior work clear, Proposition~\ref{prop:ruzsa-petridis} is a lexicographic presentation of Ruzsa~\cite{Ruzsa94} and Petridis~\cite{Petridis12}, while Lemma~\ref{lem:stirling-conc}, Theorem~\ref{thm:csq}, and Theorem~\ref{thm:km-pos} are self-contained exact-arithmetic reformulations of Croot--Sisask~\cite{CS10,Sanders12,SS16} and Kelley--Meka / Bloom--Sisask~\cite{KM23,BS23}. The new results are power-of-$2$ wrap-free compression and Hermite normal form decoding (Theorem~\ref{thm:prime-free-compress}, Proposition~\ref{prop:monodromy-hnf}), centered modular reduction up to width $2 - 1/q$ (Theorem~\ref{thm:symmetry-center}), the four $\Z$-obstructions (Theorem~\ref{thm:four-z-barriers}), and the matched $L^{2p}$ lower bounds (Theorem~\ref{thm:k2-wall}). Every construction and proof works over finite sets using exact integer and rational arithmetic (real logarithms appear only in the brief commentary on the Konyagin--Sanders parameter schedule in Remark~\ref{rem:k2-scope}).
 
-Section~\ref{sec:l2p-walls} then pins down the matching limitations in Theorem~\ref{thm:k2-wall}: within the Croot--Sisask moment estimate, the sample size cannot beat $t = \Omega(h^2 k)$ at any moment order $p \ge 1$ (parts~(i)--(ii)); on uniformly spread sets such as lifted multiplicative subgroups of $\F_p^\times$, an additive-energy dichotomy forces any nontrivial seed paired with a large subset $X \subseteq A$ ($|X| \ge N/K^\delta$) to incur an $\Omega((1-\delta) h^2 k^2)$ exponent loss (part~(iii)(b)), alongside an elementary slice-induction proof of $|X + S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$ on $\{0, 1\}^d$ (part~(iii)(a)); telescoping $h T_0 \subseteq 2A - 2A$ cannot reduce $h^a$ losses ($a \ge 1$) and $3 T_0 \subseteq 2A - 2A$ kills all binary coordinates on $\{0,1\}^d \times [0, L]$ (part~(iv)); and the Konyagin--Sanders iterative compression schedule~\cite{Konyagin08,Sanders13} satisfies an exact $5^i k^3$ invariant at every round (part~(v)).
-
-\subsection*{Attribution and foundations}
-To keep the boundary with prior work transparent: Proposition~\ref{prop:ruzsa-petridis} is a lexicographic finitary presentation of Ruzsa~\cite{Ruzsa94} and Petridis~\cite{Petridis12}; Lemma~\ref{lem:stirling-conc}, Theorem~\ref{thm:csq}, and Theorem~\ref{thm:km-pos} are elementary finitary reformulations of Croot--Sisask~\cite{CS10,Sanders12,SS16} and Kelley--Meka / Bloom--Sisask~\cite{KM23,BS23}. The original contributions of this paper are the power-of-$2$ wrap-free compression and Hermite normal form decoding (Theorem~\ref{thm:prime-free-compress}, Proposition~\ref{prop:monodromy-hnf}), centered modular reduction up to width $2 - 1/q$ (Theorem~\ref{thm:symmetry-center}), the four $\Z$-obstructions (Theorem~\ref{thm:four-z-barriers}), and the matched lower bounds and schedule analysis for $L^{2p}$ almost-periodicity (Theorem~\ref{thm:k2-wall}).
-
-All positive constructions and proofs in this paper are elementary and finitary over $(\Z, \Q)$, using only finite sets and exact integer or rational arithmetic; real exponentials and logarithms appear solely when analyzing the external Konyagin--Sanders parameter schedule in Theorem~\ref{thm:k2-wall}(v).
-
-\smallskip\noindent\emph{Organization.}
-Section~\ref{sec:primitives} fixes notation and proves the Ruzsa--Petridis primitives. Section~\ref{sec:compression} proves wrap-free modular compression and Hermite normal form decoding. Section~\ref{sec:centered-barriers} establishes centered modular reduction up to width $2 - 1/q$ and the four $\Z$-obstructions. Section~\ref{sec:csq-km} develops finitary Croot--Sisask almost-periodicity and all-$m$ Kelley--Meka positivity. Section~\ref{sec:l2p-walls} proves the matching $L^{2p}$ lower bounds and schedule invariant. Section~\ref{sec:concluding} connects these results to the companion monograph~\cite{Vostrak26} and specifies the exact formal-verification scope across its Lean~4 archive.
+Section~\ref{sec:primitives} fixes notation and proves the Ruzsa--Petridis primitives. Section~\ref{sec:compression} proves wrap-free modular compression and Hermite normal form decoding. Section~\ref{sec:centered-barriers} establishes centered modular reduction up to width $2 - 1/q$ and the four $\Z$-obstructions. Section~\ref{sec:csq-km} develops exact-arithmetic Croot--Sisask almost-periodicity and all-$m$ Kelley--Meka positivity. Section~\ref{sec:l2p-walls} proves the matching $L^{2p}$ lower bounds. Section~\ref{sec:concluding} connects these results to the companion monograph~\cite{Vostrak26} and summarizes the formalization coverage in its Lean~4 archive.
 
 % =============================================================================
 \section{Notation and Elementary Set-Addition Primitives}
@@ -292,7 +232,7 @@ For any phase $t \in \{1, \dots, Q - 1\}$, put $R_s := (t s) \bmod Q$ for each $
   \min_{\substack{s, s' \in A' + A' \\ s \neq s'}} \dist_{\T(Q)}(R_s, R_{s'}) \cdot M_1 \;>\; 4 Q.
 \end{equation}
 \begin{enumerate}
-  \item \emph{Abundance of well-separated phases.} At least $\frac{23}{32} Q$ phases $t \in \{1, \dots, Q - 1\}$ satisfy~\eqref{eq:compress-gap}; in particular, a deterministic finite scan locates a well-separated phase $t$.
+  \item \emph{Abundance of well-separated phases.} At least $\frac{23}{32} Q$ phases $t \in \{1, \dots, Q - 1\}$ satisfy~\eqref{eq:compress-gap}, so a deterministic finite scan locates a well-separated phase $t$.
   \item \emph{Exact wrap-free $2$-sum and difference recovery.} Given any well-separated phase $t$, define the compressed integer labels
   \[
     b_i \;:=\; \left\lfloor \frac{M_1 \cdot \bigl((t a'_i) \bmod Q\bigr)}{Q} \right\rfloor \;\in\; \{0, \dots, M_1 - 1\} \qquad (1 \le i \le N).
@@ -307,7 +247,7 @@ For any phase $t \in \{1, \dots, Q - 1\}$, put $R_s := (t s) \bmod Q$ for each $
 \end{theorem}
 
 \begin{proof}
-For~(i), each unordered pair of distinct sums $s \neq s' \in A' + A'$ determines a positive integer difference $d := |s - s'| \in (2A' - 2A') \cap [1, 2D]$. By Proposition~\ref{prop:ruzsa-petridis}(iii) and the trivial bound $|2A' - 2A'| \le S^2$, the number of positive differences $d$ is at most $\frac{1}{2}\min(S^2, \lceil N K^4 \rceil) = M_1 / 32$. For each fixed $d \in [1, 2D]$, put $g := \gcd(d, Q)$; since $d \le 2D$, we have $g \le 2D < Q / (2 M_1)$. As $t$ runs through $\Z/Q\Z$, the residue $(t d) \bmod Q$ visits every multiple of $g$ in $\{0, \dots, Q-1\}$ with equal multiplicity $g$. The number of multiples $r$ of $g$ in $\{0, \dots, Q-1\}$ satisfying $\dist_{\T(Q)}(r, 0) \le \lfloor 4 Q / M_1 \rfloor$ is at most $1 + 2 \lfloor 4 Q / (g M_1) \rfloor$, so the fraction of phases $t \in \Z/Q\Z$ violating~\eqref{eq:compress-gap} for a given $d$ is at most
+For~(i), each unordered pair of distinct sums $s \neq s' \in A' + A'$ determines a positive integer difference $d := |s - s'| \in (2A' - 2A') \cap [1, 2D]$. By Proposition~\ref{prop:ruzsa-petridis}(iii) and the trivial bound $|2A' - 2A'| \le S^2$, the number of positive differences $d$ is at most $\frac{1}{2}\min(S^2, \lceil N K^4 \rceil) = M_1 / 32$. For each fixed $d \in [1, 2D]$, put $g := \gcd(d, Q)$. Since $d \le 2D$, we have $g \le 2D < Q / (2 M_1)$. As $t$ runs through $\Z/Q\Z$, the residue $(t d) \bmod Q$ visits every multiple of $g$ in $\{0, \dots, Q-1\}$ with equal multiplicity $g$. The number of multiples $r$ of $g$ in $\{0, \dots, Q-1\}$ satisfying $\dist_{\T(Q)}(r, 0) \le \lfloor 4 Q / M_1 \rfloor$ is at most $1 + 2 \lfloor 4 Q / (g M_1) \rfloor$, so the fraction of phases $t \in \Z/Q\Z$ violating~\eqref{eq:compress-gap} for a given $d$ is at most
 \[
   \frac{g \bigl(1 + 2 \lfloor 4 Q / (g M_1) \rfloor\bigr)}{Q} \;\le\; \frac{g}{Q} + \frac{8}{M_1} \;<\; \frac{1}{2 M_1} + \frac{8}{M_1} \;<\; \frac{9}{M_1}.
 \]
@@ -319,7 +259,7 @@ For~(ii), write $\alpha_i := \bigl((t a'_i) \bmod Q\bigr) / Q \in [0, 1) \cap \Q
   \[
     (b_i + b_j) - (b_u + b_v) \;\equiv\; (\varepsilon_u + \varepsilon_v) - (\varepsilon_i + \varepsilon_j) \pmod{M_1}.
   \]
-  Because $\varepsilon_u + \varepsilon_v, \varepsilon_i + \varepsilon_j \in [0, 2)$, their difference lies strictly in $(-2, 2)$; being an integer, its centered residue modulo $M_1$ lies in $\{-1, 0, 1\}$, so $\dist_{\T(M_1)}(b_i + b_j, b_u + b_v) \le 1$.
+  Because $\varepsilon_u + \varepsilon_v, \varepsilon_i + \varepsilon_j \in [0, 2)$, their difference lies strictly in $(-2, 2)$. Being an integer, its centered residue modulo $M_1$ lies in $\{-1, 0, 1\}$, so $\dist_{\T(M_1)}(b_i + b_j, b_u + b_v) \le 1$.
   \item If $a_i + a_j \neq a_u + a_v$, then~\eqref{eq:compress-gap} yields $M_1 \dist_{\T(1)}(\alpha_i + \alpha_j, \alpha_u + \alpha_v) > 4$, where $\dist_{\T(1)}(x, y) := \min_{n \in \Z} |x - y - n|$. Since $|(\varepsilon_u + \varepsilon_v) - (\varepsilon_i + \varepsilon_j)| < 2$, the triangle inequality on $\T(M_1)$ forces $\dist_{\T(M_1)}(b_i + b_j, b_u + b_v) > 4 - 2 = 2$, hence $\ge 3$.
   \item For differences, $a_j - a_i = a_v - a_u$ is equivalent to $a_j + a_u = a_v + a_i$, and $|\varepsilon_j - \varepsilon_i - (\varepsilon_v - \varepsilon_u)| < 2$ gives the identical $\le 1$ versus $\ge 3$ separation on $b_j - b_i$ modulo $M_1$. \qedhere
 \end{itemize}
@@ -382,7 +322,7 @@ We now test how far modular cuts and difference-graph decoding can go over $\Z$.
 \subsection{Centered Modular Reduction up to Width \texorpdfstring{$3/2$}{3/2}}
 \label{subsec:symmetry-center}
 
-Consider a projected lattice box $A = \{\beta \cdot x : x \in \{0, \dots, R\}^r\} \subset \Z$, where $\beta \in \Z^r$ is injective on $B_R := \{0, \dots, R\}^r$. A natural way to eliminate wrapped $4$-term relations $\beta \cdot (x_1 + x_2 - x_3 - x_4) = 0$ ($x_1 + x_2 \neq x_3 + x_4$) is to pass to modular cuts modulo an odd prime $P$ at frequencies $f \in \Z/P\Z$. Let $c \in [-(P-1)/2, (P-1)/2]^r$ be the centered integer representative of $f \beta \bmod P$, and set $\alpha := c/P \in \Q^r$. If $U \in \Z^{(r-1)\times r}$ has rows spanning $\ker_{\Z}(\beta)$, then $U c \equiv f U \beta = 0 \pmod P$, so $m := U \alpha \in \Z^{r-1}$; to kill every wrapped relation, these vectors $m$ must span $\Q^{r-1}$. Yet whenever every nonzero $m = U \alpha \in \Z^{r-1} \setminus \{0\}$ obeys $R \|\alpha\|_1 > 1$, the linear form $c \cdot x$ spans an interval wider than $P$ across $B_R$, forcing modular wrap-around.
+Consider a projected lattice box $A = \{\beta \cdot x : x \in \{0, \dots, R\}^r\} \subset \Z$, where $\beta \in \Z^r$ is injective on $B_R := \{0, \dots, R\}^r$. A natural way to eliminate wrapped $4$-term relations $\beta \cdot (x_1 + x_2 - x_3 - x_4) = 0$ ($x_1 + x_2 \neq x_3 + x_4$) is to pass to modular cuts modulo an odd prime $P$ at frequencies $f \in \Z/P\Z$. Let $c \in [-(P-1)/2, (P-1)/2]^r$ be the centered integer representative of $f \beta \bmod P$, and set $\alpha := c/P \in \Q^r$. If $U \in \Z^{(r-1)\times r}$ has rows spanning $\ker_{\Z}(\beta)$, then $U c \equiv f U \beta = 0 \pmod P$, so $m := U \alpha \in \Z^{r-1}$. To kill every wrapped relation, these vectors $m$ must span $\Q^{r-1}$. Yet whenever every nonzero $m = U \alpha \in \Z^{r-1} \setminus \{0\}$ obeys $R \|\alpha\|_1 > 1$, the linear form $c \cdot x$ spans an interval wider than $P$ across $B_R$, forcing modular wrap-around.
 
 Exhaustive exact checks over all nonzero vectors $m \in \{-1, 0, 1\}^{r-1}$ confirm this width-$1$ barrier already on short boxes: at $(r, R) = (6, 8)$ the minimum value of $R \|\alpha\|_1$ is $73{,}896 / 72{,}365 \approx 1.021 > 1$, and at $(r, R) = (8, 10)$ it is $177{,}933{,}020 / 177{,}089{,}873 \approx 1.005 > 1$. Moreover, unshifted modular cuts can fail even strictly below width $1$: on $\{0, \dots, 4\}^2$ with $\beta = (4, 5)$, $P = 1009$, $f = 767$, and $c = (41, -201)$, all $25$ labels are distinct and $R \|c\|_1 = 968 < 1009$, yet $(3, 0), (2, 0), (0, 4), (0, 0)$ satisfy $12 + 8 = 20 + 0$ in $\Z$ while $(3, 0) + (2, 0) \neq (0, 4) + (0, 0)$ in $\Z^2$, with residues $123, 82, 205, 0 \in [0, P/4]$ and $(5, -4) \cdot c = 1009 = P$.
 
@@ -414,13 +354,13 @@ For~(i), every $x \in B_R$ satisfies $\|x - x_0\|_\infty \le R/2$, so
 \]
 On the other hand, $c \cdot (x - x_0) \equiv f(\beta \cdot (x - x_0)) = f(a - a_0) \pmod P$, so $c \cdot (x - x_0) = \lift_P(f(a - a_0)) + u P$ for some $u \in \Z$. If $u \neq 0$, then $|c \cdot (x - x_0)| \ge |u| P - |\lift_P(f(a - a_0))| \ge P - T$, contradicting $|c \cdot (x - x_0)| < P - T$. Hence $u = 0$, proving~(i).
 
-For~(ii), let $h := x_1 + x_2 - x_3 - x_4 \in \Z^r$ for four points in $\bigcap_{i=1}^m A_{f_i, q}$ satisfying $\beta \cdot h = 0$. By~(i), for each $i \in \{1, \dots, m\}$, the integer $c_i \cdot h = \sum_{j=1}^2 c_i \cdot (x_j - x_0) - \sum_{j=3}^4 c_i \cdot (x_j - x_0)$ is divisible by $P$ (since $f_i \beta \cdot h = 0$) and bounded in magnitude by $4 T = 4 \lfloor P/(2q) \rfloor \le 4 \cdot \frac{P - 1}{4} = P - 1 < P$ (using $P$ odd and $q \ge 2$). Thus $c_i \cdot h = 0$ for every $i$. Since $\beta \cdot h = 0$, we may write $h = U^\top s$ for a unique $s \in \Q^{r-1}$; then $0 = c_i^\top U^\top s = (U c_i)^\top s$ for all $i$, forcing $s = 0$ and $h = 0$ because $\{U c_i / P\}$ spans $\Q^{r-1}$.
+For~(ii), let $h := x_1 + x_2 - x_3 - x_4 \in \Z^r$ for four points in $\bigcap_{i=1}^m A_{f_i, q}$ satisfying $\beta \cdot h = 0$. By~(i), for each $i \in \{1, \dots, m\}$, the integer $c_i \cdot h = \sum_{j=1}^2 c_i \cdot (x_j - x_0) - \sum_{j=3}^4 c_i \cdot (x_j - x_0)$ is divisible by $P$ (since $f_i \beta \cdot h = 0$) and bounded in magnitude by $4 T = 4 \lfloor P/(2q) \rfloor \le 4 \cdot \frac{P - 1}{4} = P - 1 < P$ (using $P$ odd and $q \ge 2$). Thus $c_i \cdot h = 0$ for every $i$. Since $\beta \cdot h = 0$, we may write $h = U^\top s$ for a unique $s \in \Q^{r-1}$. Then $0 = c_i^\top U^\top s = (U c_i)^\top s$ for all $i$, forcing $s = 0$ and $h = 0$ because $\{U c_i / P\}$ spans $\Q^{r-1}$.
 
 For~(iii), apply the pigeonhole principle on the half-box $B_{R/2} := \{0, \dots, R/2\}^r$ so that differences inside a single cell remain in $B_R$ when recentered at $x_0$. The half-box has cardinality $(R/2 + 1)^r$. On $B_{R/2}$, each linear form $c_i \cdot x$ ranges over an interval of length $\frac{R}{2}\|c_i\|_1 < \frac{3}{4} P$. Partitioning each of these $m$ intervals into three consecutive subintervals of length $< P/4$ divides $B_{R/2}$ into at most $3^m$ cells. By finite pigeonhole, some cell $C_* \subseteq B_{R/2}$ has $|C_*| \ge (R/2 + 1)^r / 3^m$. Fixing any $y \in C_*$, the shifted points $x' := x_0 + (x - y)$ ($x \in C_*$) all lie in $B_R$ (since $x_j - y_j \in [-R/2, R/2]$), are pairwise distinct, and satisfy $|c_i \cdot (x' - x_0)| = |c_i \cdot x - c_i \cdot y| < P/4$, hence $\le \lfloor P/4 \rfloor = T$ for every $i$. Because $R + 1 \le 2(R/2 + 1)$, we conclude $(R/2 + 1)^r \ge |A| / 2^r$.
 \end{proof}
 
 \begin{remark}[Empirical Verification on Projected Boxes]
-On the $8$-dimensional box $\{0, \dots, 10\}^8$ discussed above ($N = 214{,}358{,}881$), seven centered half-cuts of widths between $1.0143$ and $1.3591$ retain $4{,}306{,}519$ labels and eliminate every wrapped $4$-term relation; similarly, $32{,}997$ of $531{,}441$ labels survive on the $6$-dimensional box $\{0, \dots, 8\}^6$.
+On the $8$-dimensional box $\{0, \dots, 10\}^8$ discussed above ($N = 214{,}358{,}881$), seven centered half-cuts of widths between $1.0143$ and $1.3591$ retain $4{,}306{,}519$ labels and eliminate every wrapped $4$-term relation. Similarly, $32{,}997$ of $531{,}441$ labels survive on the $6$-dimensional box $\{0, \dots, 8\}^6$.
 \end{remark}
 
 \subsection{Four Obstructions to Difference-Graph Decoding over \texorpdfstring{$\Z$}{Z}}
@@ -438,14 +378,15 @@ When one applies integral difference-graph decoding (Proposition~\ref{prop:monod
 \toprule
 Family & Mechanism & Quantitative Failure \\
 \midrule
-Binary carry ladder $A_{\mathrm{BCL}}(r, 4, t)$ & Popular doubling triangles $2e_{j,k-1} - e_{j,k} \in R_{\mathrm{mon}}$ & Collapses decoded rank $r \to 1$; $1$-dimensional hull ratio $2^{\Omega(K)}$ \\
-Wide Bohr set $B$ ($\rho \in (1/2, 1)$) & Pairwise coprime moduli $q_j = 12 m_j + 7$ via CRT & Every period $P e_j \in (\tilde{B}+\tilde{B})-(\tilde{B}+\tilde{B})$; lifted rank collapses $d+1 \to 1$ \\
+Binary carry ladder $A_{\mathrm{BCL}}(r, 4, t)$ & Popular doubling triangles $2e_{j,k-1} - e_{j,k} \in R_{\mathrm{mon}}$ & Collapses decoded rank $r \to 1$, with $1$-dimensional hull ratio $2^{\Omega(K)}$ \\
+Wide Bohr set $B$ ($\rho \in (1/2, 1)$) & Pairwise coprime moduli $q_j = 12 m_j + 7$ via CRT & Every period $P e_j \in (\tilde{B}+\tilde{B})-(\tilde{B}+\tilde{B})$, collapsing lifted rank $d+1 \to 1$ \\
 Disjoint cubes $C(m, b)$ & $m$ Freiman-disjoint copies of $\{0,1,2\}^b$ meeting at $0$ & Universal Freiman-$2$ rank $d_{\mathrm{univ}} = mb = \Theta(K^{1/2}\bitlen\lceil K\rceil)$ at $m = 3^b$ \\
 Sidon / near-Sidon sets & $r_{\max}^* \le 2$ with $N < K^{3/2}$ & $E_4^*(A) \le 2 N(N-1)$ and popular-difference graph $G_\tau = \emptyset$ for all $\tau > 2$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\FloatBarrier
 \begin{theorem}[Four Obstructions to Difference-Graph Decoding over $\Z$]
 \label{thm:four-z-barriers}
 Even after wrap-free modular compression (Theorem~\ref{thm:prime-free-compress}), arbitrary finite $A \subset \Z$ with $|A + A| \le K |A|$ can exhibit four distinct obstructions:
@@ -481,7 +422,7 @@ In~(i), adjoining powers of two between base-$M$ digits introduces popular doubl
 
 For~(i), because $2^k M^j + 3 M^j < 2^t M^j = M^{j+1}$ for $k \le t - 1$, the translates $B + u$ ($u \in T_{\mathrm{lad}}$) are pairwise disjoint inside $[0, 4 M^{r-1})$, giving $|A_{\mathrm{BCL}}| = S_T 4^r$. Since $|B + B| = 7^r$ and $|T_{\mathrm{lad}} + T_{\mathrm{lad}}| \le \binom{S_T + 1}{2}$, we obtain $K \le \frac{S_T + 1}{2}(7/4)^r$. For the lower bound, set $T_{\ge 3} := \{2^k M^j : 0 \le j \le r - 2,\; 3 \le k \le t - 1\}$ ($|T_{\ge 3}| = S_3 = (r - 1)(t - 3)$). Every base-$M$ digit of $B + B$ lies in $[0, 6]$, whereas for every unordered pair $\{u, v\} \subseteq \{0\} \cup T_{\ge 3}$ with $u \neq v$ (together with $u = v = 0$), every base-$M$ digit of $u + v$ is a multiple of $8 > 6$ bounded by $2^{t-1} + 2^{t-2} < M - 6$ (since $t \ge 5$). Dividing each base-$M$ digit by $8$ therefore uniquely recovers $\{u, v\}$, so the $1 + S_3 + \binom{S_3}{2} = \binom{S_3 + 1}{2} + 1$ translates $(B + B) + u + v$ are pairwise disjoint inside $A_{\mathrm{BCL}} + A_{\mathrm{BCL}}$. Thus $K \ge \frac{\binom{S_3+1}{2} + 1}{S_T}(7/4)^r$.
 
-For $r = 3$ and $t \ge 11$ ($S_T = 2t - 3$, $S_3 = 2t - 6$), direct expansion gives $343((2t - 6)(2t - 5) + 2) - 256(2t - 3)^2 = 348 t^2 - 4474 t + 8672 > 0$; for $r \ge 4$ and $t \ge 11$, $S_3 / S_T \ge 6/7$ and $\frac{1}{2}(6/7)^2 (7/4)^4 = 882/256 > 2$, so $K > 2 S_T$ holds for all $r \ge 3$ and $t \ge 11$. For each $0 \le j \le r - 2$, comparing $b \in B$ with $b + 2^k M^j \in B + 2^k M^j$ ($k \ge 2$) gives $r_{A-A}(2^k M^j) \ge |B|$, while shifting $B$ along coordinate $j$ ($0 \le j \le r - 1$) gives $r_{A-A}(M^j) \ge \frac{3}{4}|B|$ and (for $j \le r - 2$) $r_{A-A}(2 M^j) \ge \frac{1}{2}|B|$, all strictly exceeding $|A_{\mathrm{BCL}}| / K$. For $0 \le j \le r - 2$, every triple $(b, b + 2^{k-1} M^j, b + 2^k M^j)$ ($1 \le k \le t - 1$, with $x_j \in \{0, 1\}$ when $k \le 2$) and the carry-bridge triple $(b, b + 2^{t-1} M^j, b + M^{j+1})$ ($x_{j+1} \in \{0, 1, 2\}$) lie in $A_{\mathrm{BCL}}$ and insert $2 e_{j,k-1} - e_{j,k} \in R_{\mathrm{mon}}$ (with $e_{j, t} := e_{j+1, 0}$), telescoping to $2^t e_{j,0} - e_{j+1,0} \in R_{\mathrm{mon}}$. Because $\{g_{j,k}\} \cup \{g_{r-1,0}\}$ already spans a connected subgraph on $A_{\mathrm{BCL}}$, every additional popular difference in $G_\tau$ is expressed in terms of $e_{0,0}$ modulo $R_{\mathrm{mon}}$, collapsing $\Z^{|G_\tau|} / R_{\mathrm{mon}}$ to rank $1$. For fixed $r \ge 3$ as $t \to \infty$, we have $K = \Theta_r(t)$ while the $1$-dimensional hull has length $\ge 3 M^{r-1} = 3 \cdot 2^{(r-1)t} = 2^{\Omega(K)} |A_{\mathrm{BCL}}|$.
+For $r = 3$ and $t \ge 11$ ($S_T = 2t - 3$, $S_3 = 2t - 6$), direct expansion gives $343((2t - 6)(2t - 5) + 2) - 256(2t - 3)^2 = 348 t^2 - 4474 t + 8672 > 0$. For $r \ge 4$ and $t \ge 11$, $S_3 / S_T \ge 6/7$ and $\frac{1}{2}(6/7)^2 (7/4)^4 = 882/256 > 2$, so $K > 2 S_T$ holds for all $r \ge 3$ and $t \ge 11$. For each $0 \le j \le r - 2$, comparing $b \in B$ with $b + 2^k M^j \in B + 2^k M^j$ ($k \ge 2$) gives $r_{A-A}(2^k M^j) \ge |B|$, while shifting $B$ along coordinate $j$ ($0 \le j \le r - 1$) gives $r_{A-A}(M^j) \ge \frac{3}{4}|B|$ and (for $j \le r - 2$) $r_{A-A}(2 M^j) \ge \frac{1}{2}|B|$, all strictly exceeding $|A_{\mathrm{BCL}}| / K$. For $0 \le j \le r - 2$, every triple $(b, b + 2^{k-1} M^j, b + 2^k M^j)$ ($1 \le k \le t - 1$, with $x_j \in \{0, 1\}$ when $k \le 2$) and the carry-bridge triple $(b, b + 2^{t-1} M^j, b + M^{j+1})$ ($x_{j+1} \in \{0, 1, 2\}$) lie in $A_{\mathrm{BCL}}$ and insert $2 e_{j,k-1} - e_{j,k} \in R_{\mathrm{mon}}$ (with $e_{j, t} := e_{j+1, 0}$), telescoping to $2^t e_{j,0} - e_{j+1,0} \in R_{\mathrm{mon}}$. Because $\{g_{j,k}\} \cup \{g_{r-1,0}\}$ already spans a connected subgraph on $A_{\mathrm{BCL}}$, every additional popular difference in $G_\tau$ is expressed in terms of $e_{0,0}$ modulo $R_{\mathrm{mon}}$, collapsing $\Z^{|G_\tau|} / R_{\mathrm{mon}}$ to rank $1$. For fixed $r \ge 3$ as $t \to \infty$, we have $K = \Theta_r(t)$ while the $1$-dimensional hull has length $\ge 3 M^{r-1} = 3 \cdot 2^{(r-1)t} = 2^{\Omega(K)} |A_{\mathrm{BCL}}|$.
 
 Part~(ii) is witnessed explicitly by choosing $d$ pairwise coprime integers $q_j = 12 m_j + 7 \ge 1/(2\rho - 1)$ ($m_j \ge 1$) with $7 \nmid q_j$ (for example, pick $q_1 = 12 m_1 + 7 \ge 1/(2\rho - 1)$ with $7 \nmid q_1$ and inductively set $q_{j+1} := 12 k_j \prod_{i=1}^j q_i + 7$ with $k_j \ge 1$ and $7 \nmid k_j$, so $\gcd(q_{j+1}, q_i) = \gcd(7, q_i) = 1$ and $7 \nmid q_{j+1}$), setting $P := \prod_{j=1}^d q_j$, $Q_j := P / q_j$, and $\theta_j := 3 Q_j (Q_j^{-1} \bmod q_j) \bmod P$. For each $j \in [d]$, the quadruple
 \[
@@ -497,22 +438,22 @@ For~(iv), uniqueness of base-$3$ representations implies that $A = \{3^j : 0 \le
 \end{proof}
 
 \begin{remark}[Finite-Scale Witnesses]
-Wrap-free modular compression (Theorem~\ref{thm:prime-free-compress}) preserves the exact $2$-sum tables of all four obstructions on $10^{100}$-diameter instances. On $A_{\mathrm{BCL}}(3, 4, 12)$ ($N = 1{,}344$, $K = 45.32$), naive cycle-relation decoding collapses to rank $1$ with hull ratio $43{,}699.8$. Local difference-multiplicity heuristics therefore cannot yield an unconditional Freiman structure theorem over $\Z$; global shift-invariance or entropic descent is required.
+Wrap-free modular compression (Theorem~\ref{thm:prime-free-compress}) preserves the exact $2$-sum tables of all four obstructions on $10^{100}$-diameter instances. On $A_{\mathrm{BCL}}(3, 4, 12)$ ($N = 1{,}344$, $K = 45.32$), naive cycle-relation decoding collapses to rank $1$ with hull ratio $43{,}699.8$. Local difference-multiplicity heuristics therefore cannot yield an unconditional Freiman structure theorem over $\Z$---global shift-invariance or entropic descent is required.
 \end{remark}
 
 % =============================================================================
-\section{Finitary \texorpdfstring{$L^{2p}$}{L2p} Almost-Periodicity and Physical-Space Positivity}
+\section{Exact-Arithmetic \texorpdfstring{$L^{2p}$}{L2p} Almost-Periodicity and Physical-Space Positivity}
 \label{sec:csq-km}
 % =============================================================================
 
-Raw difference-multiplicity spikes easily mislead local heuristics: for example, $A = B_0 \sqcup (B_0 + d_0)$ has $r_{A-A}(\pm d_0) = N/2$ even though $d_0$ reflects no internal structure of $B_0$. To bypass such spikes and the local barriers of Theorem~\ref{thm:four-z-barriers}, additive combinatorics turns to $L^{2p}$ almost-periodicity of convolutions~\cite{CS10,Sanders12,SS16} and higher-moment positivity~\cite{KM23,BS23}. In this section we give complete, self-contained finitary formulations of both methods over $(\Z, \Q)$, using no probability spaces, real-valued Khintchine constants, or Fourier transforms.
+Raw difference-multiplicity spikes easily mislead local heuristics: for example, $A = B_0 \sqcup (B_0 + d_0)$ has $r_{A-A}(\pm d_0) = N/2$ even though $d_0$ reflects no internal structure of $B_0$. To bypass such spikes and the local barriers of Theorem~\ref{thm:four-z-barriers}, additive combinatorics turns to $L^{2p}$ almost-periodicity of convolutions~\cite{CS10,Sanders12,SS16} and higher-moment positivity~\cite{KM23,BS23}. In this section we give complete, self-contained combinatorial proofs of both tools over $(\Z, \Q)$, using no probability spaces, real-valued Khintchine constants, or Fourier transforms.
 
 \subsection{Stirling Concentration and Deterministic Croot--Sisask Almost-Periodicity}
 \label{subsec:csq}
 
 In the classical proof of Croot--Sisask almost-periodicity~\cite{CS10}, one approximates a convolution $1_B * \mu_X$ by an empirical average over $t$ random samples from $X$ and controls the $L^{2p}$ error via Marcinkiewicz--Zygmund and Khintchine inequalities. Over $(\Z, \Q)$, the entire concentration step reduces to an explicit counting recurrence for $2$-associated Stirling numbers: when expanding the $2p$-th power of a centered empirical sum, any index appearing only once averages to $0$, so only partitions into blocks of size at least $2$ survive.
 
-\begin{lemma}[$2$-Associated Stirling Concentration and Empirical Convolution Moment; after~\cite{CS10}]
+\begin{lemma}[$2$-Associated Stirling Concentration and Empirical Convolution Moment, after~\cite{CS10}]
 \label{lem:stirling-conc}
 Let $S_2(n, r)$ count partitions of $\{1, \dots, n\}$ into $r$ blocks of size at least $2$ (with $S_2(0, 0) = 1$ and $S_2(n, r) = 0$ whenever $r = 0 < n$ or $2r > n$), and set $W(n) := \sum_{r=0}^{\lfloor n/2 \rfloor} S_2(n, r) t^r$. For all integers $1 \le p \le t$, one has
 \[
@@ -564,7 +505,7 @@ Summing over $z \in G$ and noting $\sum_{z \in G} \bar{F}(z) = \frac{1}{N_X} \su
 
 Combining Lemma~\ref{lem:stirling-conc} with deterministic pigeonhole on shifted $t$-tuples yields the asymmetric Croot--Sisask almost-periodicity theorem~\cite{CS10,Sanders12,SS16} with explicit rational parameters.
 
-\begin{theorem}[Asymmetric Croot--Sisask Almost-Periodicity; after~\cite{CS10,Sanders12,SS16}]
+\begin{theorem}[Asymmetric Croot--Sisask Almost-Periodicity, after~\cite{CS10,Sanders12,SS16}]
 \label{thm:csq}
 Let $X, B, S, M \subset G$ be finite nonempty subsets of an abelian group $G$ ($|X| = N_X$, $|M| = N_M$), with $K_{X,S} := |X + S| / |X|$, $R := \lceil |B| / N_M \rceil$, and $\sum_{y \in M} r_{B - X}(y) \ge \gamma N_X N_M$ ($\gamma \in \Q \cap (0, 1]$). For any integer $h \ge 1$, put $p := \lceil \frac{1}{2}\bitlen(4R) \rceil$, $\varepsilon := \gamma / (4h)$, and $t := \lceil 256 h^2 p / \gamma^2 \rceil$. Then there exists an explicit nonempty $S' \subseteq S$ of size $|S'| \ge \lceil |S| / (2 K_{X,S}^t) \rceil$ such that $T_0 := S' - S'$ obeys $|T_0| \ge |S'|$ and
 \[
@@ -613,7 +554,7 @@ Now put $g(u) := (1_B * 1_{-X} * 1_{-M})(u) = \sum_{y \in M} r_{B - X}(y + u) = 
 \]
 Because $2p \ge \bitlen(4R)$, we have $4^p = 2^{2p} > 4 R \ge 4 |B| / N_M$, so $2 |B| / (4^p N_M) < 1/2 < 1$. By monotonicity of $w \mapsto w^{2p}$ on $\Q_{\ge 0}$, we obtain $|g(u) - g(0)| < \frac{\gamma}{2} N_X N_M$, hence $g(u) > \frac{\gamma}{2} N_X N_M > 0$ and $u \in B - X - M$.
 
-Finally, parts~(i)--(iii) follow immediately by substituting the stated quadruples: in all three cases $x + y \in B$ for every $(x, y) \in X \times M$, so $\gamma = 1$, while $R \le \lceil K^{j+1} \rceil$ (by Proposition~\ref{prop:ruzsa-petridis}(iii)) gives $p = O_j(k)$ and $t = O_j(h^2 k)$. In~(i), $K_{X,S} \le K < 2^k$ yields $|S'| \ge |A| \cdot 2^{-O(h^2 k^2)}$; in~(ii) and~(iii), $K_{X,S} \le 2$ replaces $K^t$ by $2^t = 2^{O_j(h^2 k)}$.
+Finally, parts~(i)--(iii) follow immediately by substituting the stated quadruples: in all three cases $x + y \in B$ for every $(x, y) \in X \times M$, so $\gamma = 1$, while $R \le \lceil K^{j+1} \rceil$ (by Proposition~\ref{prop:ruzsa-petridis}(iii)) gives $p = O_j(k)$ and $t = O_j(h^2 k)$. In~(i), $K_{X,S} \le K < 2^k$ gives $|S'| \ge |A| \cdot 2^{-O(h^2 k^2)}$. In~(ii) and~(iii), $K_{X,S} \le 2$ replaces $K^t$ by $2^t = 2^{O_j(h^2 k)}$.
 \end{proof}
 
 \begin{remark}[Sum-of-Squares $L^2$ Contraction versus $L^{2p}$ Drift]
@@ -630,7 +571,7 @@ without spectral theory, reducing $h^2$ to $h$ in $L^2$. However, $L^2$ Cauchy--
 
 A second pillar of $L^{2p}$ additive combinatorics is Kelley and Meka's positivity and sifting framework~\cite{KM23} (see also the physical-space exposition of Bloom and Sisask~\cite{BS23}). Expanding $(f * \tilde{g})(d)^m$ and summing over $d \in G$ eliminates $d$ in favor of relative shifts $u_i = x_{i+1} - x_1 = y_{i+1} - y_1$, factoring the $m$-th moment into a sum of products and hence into a sum of squares whenever $f = g$, even for odd $m$. The next theorem records this identity together with binomial unbalancing and deterministic $O(k)$-step sifting.
 
-\begin{theorem}[Physical-Space Kelley--Meka Positivity and $O(k)$-Step Sifting; after~\cite{KM23,BS23}]
+\begin{theorem}[Physical-Space Kelley--Meka Positivity and $O(k)$-Step Sifting, after~\cite{KM23,BS23}]
 \label{thm:km-pos}
 Let $G$ be an abelian group (in particular $\Z$ or $\Z/M\Z$) and let $f, g : G \to \Z$ be finitely supported signed functions. Write $(f * \tilde{g})(d) := \sum_{x \in G} f(x + d) g(x) \in \Z$, and for every integer $m \ge 1$ define
 \[
@@ -687,9 +628,9 @@ Finite pigeonhole therefore selects $\mathbf{b}^* \in B^{2p}$ with $X := I_{2p}(
 \label{sec:l2p-walls}
 % =============================================================================
 
-Despite the structured improvements in Theorem~\ref{thm:csq}(ii)--(iii), single-step $L^{2p}$ almost-periodicity cannot cross the $O(h^2 k^2)$ density-loss threshold unconditionally for arbitrary $A \subset \Z$, regardless of how the moment order $p$ is chosen. Within the Croot--Sisask moment bound, Khintchine--Stirling concentration forces sample size $t = \Omega(h^2 k)$ for every $p \ge 1$, while any large subset $X \subseteq A$ of a uniformly spread set $A$ forces every nontrivial seed $S$ to expand by $\Omega(K)$ in sumset size, multiplying the two factors into an $\Omega(h^2 k^2)$ exponent. Meanwhile, telescoping across $h$ steps does not reduce $h^a$ losses ($a \ge 1$), even $3 T_0 \subseteq 2A - 2A$ collapses binary coordinates, and the classical iterative schedule of Konyagin and Sanders~\cite{Konyagin08,Sanders13} satisfies an exact $5^i k^3$ scaling invariant at every round. Theorem~\ref{thm:k2-wall} collects these five quantitative limitations.
+Despite the structured improvements in Theorem~\ref{thm:csq}(ii)--(iii), single-step $L^{2p}$ almost-periodicity cannot cross the $O(h^2 k^2)$ density-loss threshold unconditionally for arbitrary $A \subset \Z$, regardless of how the moment order $p$ is chosen. Within the Croot--Sisask moment bound, Khintchine--Stirling concentration forces sample size $t = \Omega(h^2 k)$ for every $p \ge 1$, while any large subset $X \subseteq A$ of a uniformly spread set $A$ forces every nontrivial seed $S$ to expand by $\Omega(K)$ in sumset size, multiplying the two factors into an $\Omega(h^2 k^2)$ exponent. Meanwhile, telescoping across $h$ steps does not reduce $h^a$ losses ($a \ge 1$), and even $3 T_0 \subseteq 2A - 2A$ collapses binary coordinates. Theorem~\ref{thm:k2-wall} collects these four quantitative limitations.
 
-\begin{theorem}[Lower Bounds for $L^{2p}$ Almost-Periodicity and Iterative Bootstrapping]
+\begin{theorem}[Lower Bounds for $L^{2p}$ Almost-Periodicity]
 \label{thm:k2-wall}
 The following quantitative limitations hold:
 \begin{enumerate}
@@ -697,7 +638,7 @@ The following quantitative limitations hold:
   \[
     \frac{1}{2^t} \sum_{\bm{\sigma} \in \{-1, +1\}^t} \left(\frac{1}{t}\sum_{j=1}^t \sigma_j\right)^{2p} \;\ge\; \left(\frac{p}{4t}\right)^p,
   \]
-  matching Lemma~\ref{lem:stirling-conc} up to a constant factor; for any $\varepsilon \le 1/2$, an $\varepsilon$-error moment bound $\le \varepsilon^{2p}$ forces $t \ge 2p$ and hence $t \ge p / (4\varepsilon^2)$.
+  matching Lemma~\ref{lem:stirling-conc} up to a constant factor. For any $\varepsilon \le 1/2$, an $\varepsilon$-error moment bound $\le \varepsilon^{2p}$ forces $t \ge 2p$ and hence $t \ge p / (4\varepsilon^2)$.
   \item \emph{$p$-independent sample-size lower bound $t = \Omega(h^2 k)$ within the Croot--Sisask moment estimate.} For every integer $k \ge 2$ and every integer $p \ge 1$,
   \[
     p^p \cdot 2^{k - 1} \;>\; (k - 1)^p.
@@ -721,16 +662,11 @@ The following quantitative limitations hold:
     t \cdot \bitlen\bigl(\lceil K_{X,S} \rceil\bigr) \;=\; \Omega\bigl((1 - \delta) h^2 k^2\bigr).
   \]
   \item \emph{Non-decay of $h^a$ losses and collapse of binary coordinates under $3 T_0 \subseteq 2A - 2A$.} For any $T_0$ containing $0$ with $h T_0 \subseteq 2A - 2A$ ($h \ge 2$) and almost-period bound $\bitlen(\lceil N / |T_0| \rceil) = \Theta(h^a k^b)$ ($a \ge 1$, $b \ge 1$), the telescoping upper bound $\frac{1}{h-1}(4\bitlen(\lceil K \rceil) + \bitlen(\lceil N / |T_0| \rceil))$ on the geometric-mean per-step doubling exponent $\frac{1}{h-1}\bitlen(\lceil |h T_0| / |T_0| \rceil)$ across $j = 1, \dots, h - 1$ is $\Theta(h^{a-1} k^b)$, which never decays as $h$ grows. Moreover, on $W_{\mathrm{cube}}(d, L) := \{0, 1\}^d \times [0, L] \subset \Z^{d+1}$ ($K = (3/2)^d (2L + 1)/(L + 1) < 2 (3/2)^d$), any set $T_0$ obeying $3 T_0 \subseteq 2A - 2A = \{-2, \dots, 2\}^d \times [-2L, 2L]$ satisfies $3 |t_j| \le 2 \implies t_j = 0$ for all $1 \le j \le d$, forcing all $d$ binary coordinates to vanish and collapsing the rank of $T_0$ from $d + 1$ to at most $1$.
-  \item \emph{Konyagin--Sanders $5^i k^3$ scaling invariant (external real-valued iterative schedule~\cite{Konyagin08,Sanders13}).} Iterating asymmetric Croot--Sisask (Theorem~\ref{thm:csq}) along the Konyagin--Sanders iterative compression schedule $L_i = \exp(k^{2^{-i}})$, closure depth $h = D_i = k^{1 - 2^{-(i+1)}}$, and moment order $p_i = 5^i k$ preserves the exact algebraic invariant
-  \[
-    D_i^2 \cdot (\log L_i) \cdot p_i \;=\; k^{2 - 2^{-i}} \cdot k^{2^{-i}} \cdot (5^i k) \;\equiv\; 5^i k^3
-  \]
-  at every round $i \ge 0$, locking this iterative schedule at exponent $k^{3 + o(1)}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Parts~(i)--(ii) show that Khintchine concentration cannot beat $t = \Omega(h^2 k)$ at any moment order $p$. Part~(iii) combines a coordinate-slice induction on $\{0, 1\}^d$ with Cauchy--Schwarz on additive energy to force $\Omega(K)$ expansion, and parts~(iv)--(v) verify that telescoping over $h$ or iterating along the Konyagin--Sanders schedule cannot eliminate the resulting $k^2$ and $k^3$ exponents.
+Parts~(i)--(ii) show that Khintchine concentration cannot beat $t = \Omega(h^2 k)$ at any moment order $p$. Part~(iii) combines a coordinate-slice induction on $\{0, 1\}^d$ with Cauchy--Schwarz on additive energy to force $\Omega(K)$ expansion, and part~(iv) verifies that telescoping over $h$ cannot reduce $h^a$ losses while $3T_0 \subseteq 2A - 2A$ annihilates binary coordinates.
 
 For~(i), expand $(\sum_{j=1}^t \sigma_j)^{2p}$. Every monomial containing an odd exponent averages to $0$ over $\{-1, +1\}^t$, whereas every even-exponent monomial averages to $+1$. Retaining only the terms with $p$ distinct indices each having exponent $2$ yields
 \[
@@ -772,19 +708,16 @@ For~(iv), since $0 \in T_0$ implies $T_0 \subseteq h T_0 \subseteq 2A - 2A$ and 
   \frac{1}{h - 1}\bitlen\bigl(\lceil |h T_0| / |T_0| \rceil\bigr)
   \;\le\; \frac{1}{h - 1}\bigl(4\bitlen(\lceil K \rceil) + \bitlen(\lceil N / |T_0| \rceil)\bigr).
 \]
-When $\bitlen(\lceil N / |T_0| \rceil) = \Theta(h^a k^b)$ with $a \ge 1$ and $b \ge 1$, this telescoping upper bound is $\Theta(h^{a-1} k^b)$, which never decays as $h$ grows. On $W_{\mathrm{cube}}(d, L) = \{0, 1\}^d \times [0, L]$, we have $|W_{\mathrm{cube}}| = 2^d(L + 1)$ and $|2 W_{\mathrm{cube}}| = 3^d(2L + 1)$, so $K = (3/2)^d (2L + 1)/(L + 1) < 2(3/2)^d$. Because $2 W_{\mathrm{cube}} - 2 W_{\mathrm{cube}} = \{-2, -1, 0, 1, 2\}^d \times [-2L, 2L]$, any $t = (t_1, \dots, t_{d+1}) \in T_0$ with $3 t \in 3 T_0 \subseteq 2 W_{\mathrm{cube}} - 2 W_{\mathrm{cube}}$ satisfies $3 |t_j| \le 2$ for $1 \le j \le d$; integrality forces $t_j = 0$ for every $1 \le j \le d$, collapsing $T_0$ into $\{0\}^d \times \Z$.
-
-For~(v), substituting $D_i = k^{1 - 2^{-(i+1)}}$, $\log L_i = k^{2^{-i}}$, and $p_i = 5^i k$ gives $D_i^2 = k^{2 - 2^{-i}}$. The fractional exponents cancel identically in the product $D_i^2 \log L_i = k^{2 - 2^{-i} + 2^{-i}} = k^2$. Multiplying by $p_i = 5^i k$ yields $D_i^2 (\log L_i) p_i = 5^i k^3$, and advancing $i \mapsto i + 1$ obeys the exact recurrence
-\[
-  D_{i+1}^2 (\log L_{i+1}) p_{i+1}
-  \;=\; k^{2 - 2^{-(i+1)}} \cdot k^{2^{-(i+1)}} \cdot (5^{i+1} k)
-  \;=\; 5 \, D_i^2 (\log L_i) p_i. \qedhere
-\]
+When $\bitlen(\lceil N / |T_0| \rceil) = \Theta(h^a k^b)$ with $a \ge 1$ and $b \ge 1$, this telescoping upper bound is $\Theta(h^{a-1} k^b)$, which never decays as $h$ grows. On $W_{\mathrm{cube}}(d, L) = \{0, 1\}^d \times [0, L]$, we have $|W_{\mathrm{cube}}| = 2^d(L + 1)$ and $|2 W_{\mathrm{cube}}| = 3^d(2L + 1)$, so $K = (3/2)^d (2L + 1)/(L + 1) < 2(3/2)^d$. Because $2 W_{\mathrm{cube}} - 2 W_{\mathrm{cube}} = \{-2, -1, 0, 1, 2\}^d \times [-2L, 2L]$, any $t = (t_1, \dots, t_{d+1}) \in T_0$ with $3 t \in 3 T_0 \subseteq 2 W_{\mathrm{cube}} - 2 W_{\mathrm{cube}}$ satisfies $3 |t_j| \le 2$ for $1 \le j \le d$. Integrality forces $t_j = 0$ for every $1 \le j \le d$, collapsing $T_0$ into $\{0\}^d \times \Z$.
 \end{proof}
 
-\begin{remark}[Scope of Theorem~\ref{thm:k2-wall} and Relation to Prior Bounds]
+\begin{remark}[Relation to Prior Bounds and the Konyagin--Sanders Schedule]
 \label{rem:k2-scope}
-Two clarifications keep the scope of Theorem~\ref{thm:k2-wall} exact. First, the asymmetric hypercube inequality $|X + S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$ in part~(iii)(a) sits alongside classical discrete-cube sumset bounds (such as discrete Brunn--Minkowski and Woodall-type inequalities on $\{0, 1\}^d$), with the proof above giving a self-contained $10$-line integer slice induction suited to our finitary setting. Second, part~(v) is an exact algebraic invariant of the specific Konyagin--Sanders iterative compression schedule~\cite{Konyagin08,Sanders13} rather than a general lower bound over all conceivable iterative algorithms; it explains precisely why that classical bootstrap stalls at $\exp(O(\log^3(2K)))$ and why breaking the cubic and quadratic exponents requires moving to entropic Ruzsa-distance descent~\cite{GGMT25,Raghavan26,Vostrak26} or improved almost-periodicity architectures~\cite{Fei26}.
+Two observations place Theorem~\ref{thm:k2-wall} in context. First, the asymmetric hypercube inequality $|X + S|^2 \ge \max(|X|^2|S|, |S|^2|X|)$ in part~(iii)(a) sits alongside classical discrete-cube sumset bounds (such as discrete Brunn--Minkowski and Woodall-type inequalities on $\{0, 1\}^d$), with the proof above giving a self-contained $10$-line integer slice induction. Second, iterating asymmetric Croot--Sisask (Theorem~\ref{thm:csq}) along the classical Konyagin--Sanders compression schedule~\cite{Konyagin08,Sanders13}---with $L_i = \exp(k^{2^{-i}})$, closure depth $D_i = k^{1 - 2^{-(i+1)}}$, and moment order $p_i = 5^i k$---leaves the product
+\[
+  D_i^2 \cdot (\log L_i) \cdot p_i \;=\; k^{2 - 2^{-i}} \cdot k^{2^{-i}} \cdot (5^i k) \;=\; 5^i k^3
+\]
+invariant in $k$-exponent at every round $i \ge 0$. While this is a property of one specific parameter schedule rather than a universal lower bound over all iterative algorithms, it illustrates why the classical bootstrap stalls at $\exp(O(\log^3(2K)))$ and why breaking the cubic and quadratic exponents requires either entropic Ruzsa-distance descent~\cite{GGMT25,Raghavan26,Vostrak26} or improved almost-periodicity architectures~\cite{Fei26}.
 \end{remark}
 
 % =============================================================================
@@ -792,39 +725,40 @@ Two clarifications keep the scope of Theorem~\ref{thm:k2-wall} exact. First, the
 \label{sec:concluding}
 % =============================================================================
 
-This paper isolates the complete non-entropic toolkit and obstruction analysis from the companion monograph~\cite{Vostrak26} (Zenodo DOI~\texttt{10.5281/zenodo.25159588}). Taken together, Sections~\ref{sec:compression}--\ref{sec:l2p-walls} explain both what purely combinatorial methods over $\Z$ can already achieve without prime selection or Shannon entropy (wrap-free power-of-$2$ $2$-sum compression, denominator-free HNF difference-graph decoding, centered modular cuts up to width $2 - 1/q$, finitary Croot--Sisask almost-periodicity, and all-$m$ Kelley--Meka positivity) and why both local difference-graph decoding (Theorem~\ref{thm:four-z-barriers}) and single-step or Konyagin--Sanders $L^{2p}$ bootstrapping (Theorem~\ref{thm:k2-wall}) stall short of quasipolynomial Freiman--Ruzsa bounds. In~\cite{Vostrak26}, these limitations motivate replacing $L^{2p}$ steps by a rational multiplicative entropy descent and $M$-ary Bohr-to-progression lifting, yielding quasipolynomial Freiman--Ruzsa structure over $\Z$ with linear dimension $d_{\Z} \le 2000\, k$.
+This paper isolates the non-entropic toolkit and obstruction analysis from the companion monograph~\cite{Vostrak26} (Zenodo DOI~\texttt{10.5281/\allowbreak zenodo.\allowbreak 25204723}). Together, Sections~\ref{sec:compression}--\ref{sec:l2p-walls} delineate both what purely combinatorial methods over $\Z$ achieve without prime selection or Shannon entropy---wrap-free power-of-$2$ $2$-sum compression, denominator-free HNF difference-graph decoding, centered modular cuts up to width $2 - 1/q$, Stirling-based Croot--Sisask almost-periodicity, and all-$m$ Kelley--Meka positivity---and why both local difference-graph decoding (Theorem~\ref{thm:four-z-barriers}) and single-step $L^{2p}$ almost-periodicity (Theorem~\ref{thm:k2-wall}) stall short of quasipolynomial Freiman--Ruzsa bounds. In~\cite{Vostrak26}, these obstacles motivate passing to rational multiplicative entropy descent and $M$-ary Bohr-to-progression lifting, establishing quasipolynomial Freiman--Ruzsa structure over $\Z$ with linear dimension $d_{\Z} \le 2000\, k$.
+
+Several of the core inequalities in Sections~\ref{sec:primitives}--\ref{sec:l2p-walls} also have companion machine-checked proofs in the standalone Lean~4 archive distributed with~\cite{Vostrak26} (built on core Lean without Mathlib), while the remaining theorems are proved algebraically in the text and cross-checked on finite witnesses in exact integer/rational Python. Table~\ref{tab:lean-scope} summarizes this coverage.
 
 \begin{table}[htbp]
 \centering
-\caption{Exact formal-verification scope in the companion Lean~4.34.1 (\texttt{Init}-only) archive of~\cite{Vostrak26}. Every listed module is checked via \texttt{\#print axioms} to use zero occurrences of \texttt{Classical.choice}, \texttt{sorryAx}, or \texttt{native\_decide}.}
+\caption{Coverage of the results in this paper across the companion Lean~4 modules and exact-arithmetic scripts of~\cite{Vostrak26}.}
 \label{tab:lean-scope}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-Results in This Paper & Companion Lean~4 Modules & Exact Verification Scope \\
+Results in This Paper & Companion Archive & Verification Scope \\
 \midrule
-Finite Cauchy--Schwarz \& power-mean (\S\ref{sec:primitives}); Lem.~\ref{lem:stirling-conc} (Stirling bounds $W(2p), W(2p+1)$); Thm.~\ref{thm:km-pos}(i)--(iv) &
-\texttt{\scriptsize FinitaryPrimitives.lean} ($34$ thms), \texttt{\scriptsize DiscreteConvexRigidity.lean}, \texttt{\scriptsize TypeLikelihoodAndLift.lean}, \texttt{\scriptsize ZeroWrapAndReductionCore.lean} &
-\emph{Formalized end-to-end in Lean~4.34.1} (Stirling weight bounds in Lem.~\ref{lem:stirling-conc}, with~\eqref{eq:emp-conv-conc} proved in text; Thm.~\ref{thm:km-pos}(i)--(iv) proved on $\Z/M\Z$, covering finite support in $\Z$ by wrap-free embedding). \\
+Finite Cauchy--Schwarz \& power-mean (\S\ref{sec:primitives}), Lem.~\ref{lem:stirling-conc} (Stirling bounds), Thm.~\ref{thm:km-pos}(i)--(iv) &
+\texttt{\scriptsize FinitaryPrimitives.lean}, \texttt{\scriptsize DiscreteConvexRigidity.lean}, \texttt{\scriptsize TypeLikelihoodAndLift.lean}, \texttt{\scriptsize ZeroWrapAndReductionCore.lean} &
+Formalized in Lean~4 (Stirling weight bounds $W(2p), W(2p+1)$ with~\eqref{eq:emp-conv-conc} proved in Section~\ref{sec:csq-km}, and Thm.~\ref{thm:km-pos}(i)--(iv) over $\Z/M\Z$, covering finite support in $\Z$ by wrap-free embedding). \\
 \midrule
 Thm.~\ref{thm:symmetry-center} (centered modular reduction) &
-\texttt{\scriptsize SymmetryCenterZeroWrap.lean} ($19$ thms), \texttt{\scriptsize FreimanQuotientLift.lean} ($24$ thms), \texttt{\scriptsize ZeroWrapAndReductionCore.lean} ($211$ thms) &
-\emph{Core algebraic kernels verified in Lean~4.34.1; full proof in text} (centered modular Freiman-$2$ rounding, centered quarter-interval cut witnesses, Freiman-$k$ quotient preservation, and auxiliary power-of-$2$ Ruzsa kernels). \\
+\texttt{\scriptsize SymmetryCenterZeroWrap.lean}, \texttt{\scriptsize FreimanQuotientLift.lean}, \texttt{\scriptsize ZeroWrapAndReductionCore.lean} &
+Core algebraic kernels checked in Lean~4 (centered modular Freiman-$2$ rounding, quarter-interval cut witnesses, and quotient preservation), with the full proof in Section~\ref{subsec:symmetry-center}. \\
 \midrule
-Thm.~\ref{thm:csq}; Thm.~\ref{thm:km-pos}(v); Thm.~\ref{thm:k2-wall}(iv) ($3T_0$ collapse) &
+Thm.~\ref{thm:csq}, Thm.~\ref{thm:km-pos}(v), Thm.~\ref{thm:k2-wall}(iv) ($3T_0$ collapse) &
 \texttt{\scriptsize TypeLikelihoodAndLift.lean}, \texttt{\scriptsize DiscreteConvexRigidity.lean} &
-\emph{Core algebraic inequalities verified in Lean~4.34.1; full proofs in text} (root-free core positivity for Thm.~\ref{thm:csq}, $M_{2p}$ doubling cascade and sifting surplus/termination bounds for Thm.~\ref{thm:km-pos}(v), and binary-coordinate vanishing for $3T_0 \subseteq 2A - 2A$). \\
+Core algebraic inequalities checked in Lean~4 (root-free core positivity, $M_{2p}$ sifting bounds, and binary-coordinate vanishing), with full proofs in Sections~\ref{sec:csq-km}--\ref{sec:l2p-walls}. \\
 \midrule
-Prop.~\ref{prop:ruzsa-petridis}; Thm.~\ref{thm:prime-free-compress}; Prop.~\ref{prop:monodromy-hnf}; Thm.~\ref{thm:four-z-barriers}; Thm.~\ref{thm:k2-wall}(i)--(iii), (v) &
-Companion exact-arithmetic Python verifiers (no full Lean formalization claimed) &
-\emph{Text proof; cross-checked in exact integer/rational Python} (including the $214.36\text{M}$-point box, $10^{100}$-diameter compression, and $A_{\mathrm{BCL}}(3, 4, 12)$ witnesses). \\
+Prop.~\ref{prop:ruzsa-petridis}, Thm.~\ref{thm:prime-free-compress}, Prop.~\ref{prop:monodromy-hnf}, Thm.~\ref{thm:four-z-barriers}, Thm.~\ref{thm:k2-wall}(i)--(iii) &
+Proved algebraically in Sections~\ref{sec:primitives}--\ref{sec:centered-barriers} and~\ref{sec:l2p-walls} &
+Self-contained text proofs, with finite witnesses (including the $214.36\text{M}$-point box, $10^{100}$-diameter compression, and $A_{\mathrm{BCL}}(3, 4, 12)$) cross-checked in exact-arithmetic Python. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:lean-scope} records the exact verification status of each result in the companion archive of~\cite{Vostrak26}, separating end-to-end Lean~4.34.1 (\texttt{Init}-only) formalizations, core-inequality Lean~4 modules (covering {\small\texttt{FinitaryPrimitives.lean}}, {\small\texttt{SymmetryCenterZeroWrap.lean}}, {\small\texttt{FreimanQuotientLift.lean}}, and {\small\texttt{ZeroWrapAndReductionCore.lean}}, together with the Stirling and Kelley--Meka declarations in {\small\texttt{TypeLikelihoodAndLift.lean}} and {\small\texttt{DiscreteConvexRigidity.lean}}), and results proved in the text and cross-checked in exact rational arithmetic.
-
+\FloatBarrier
 % =============================================================================
 % Bibliography
 % =============================================================================
@@ -935,7 +869,7 @@ Forum Math.\ Sigma \jvol{4} (2016), e5, arXiv:1408.2568.
 \bibitem{Vostrak26}
 D.~Vost\v{r}\'ak,
 \emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Geometry},
-Zenodo (December 2026), doi:10.5281/zenodo.25159588.
+Zenodo (December 2026), doi:\texttt{10.5281/\allowbreak zenodo.\allowbreak 25204723}.
 
 \end{thebibliography}
 

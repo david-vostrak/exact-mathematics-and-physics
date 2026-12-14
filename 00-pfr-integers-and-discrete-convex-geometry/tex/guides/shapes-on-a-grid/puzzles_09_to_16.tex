@@ -1,0 +1,1054 @@
+% =============================================================================
+% puzzles_09_to_16.tex
+% Puzzles 9 through 16 (with Figures 9 through 16)
+% Shapes on a Grid: Sixteen Visual Puzzles on Lattice Geometry, Entropy,
+% and the Cost of Discretization
+% =============================================================================
+
+% =============================================================================
+\section{When a Gap Between Columns Ruins the Convex Hull}
+\label{sec:puz-gap}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Mark ten dots on the integer number line in two tiny five-dot islands far apart:
+\[
+  A \;=\; \{-2, -1, 0, 1, 2\} \;\cup\; \{100, 101, 102, 103, 104\} \;\subset\; \Z.
+\]
+Count the pairwise sums $A + A$. Adding two dots from the left island gives the nine integers from $-4$ to $4$; adding one dot from each island gives the nine integers from $98$ to $106$; adding two dots from the right island gives the nine integers from $200$ to $208$. That is only $9 + 9 + 9 = 27$ sums in all, less than three times the size of $A$. Additively, $A$ could hardly be calmer.
+
+Now take the smallest integer interval containing $A$, namely its one-dimensional convex hull $[-2, 104] \cap \Z$. It holds $107$ integers. Besides the ten dots of $A$, it swallows all $97$ empty dots from $3$ through $99$. Push the right island out to $10^9$ and the sumset still has only $27$ dots, while the convex hull swells past a billion.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== TOP PANEL: 1D WIDE GAP ====================
+  \begin{scope}[yshift=4.70cm]
+    \node[font=\small, text=BookBlue, anchor=west] at (0.0, 1.50)
+      {(a) On the line $\Z$: two $5$-dot islands};
+
+    % Crimson shaded convex hull band (tight vertically so labels sit cleanly below)
+    \fill[BookFillRed, rounded corners=2.5pt] (0.55, 0.30) rectangle (13.65, 0.84);
+    \draw[BookCrimson, thick, dashed, rounded corners=2.5pt] (0.55, 0.30) rectangle (13.65, 0.84);
+
+    % Number line axis
+    \draw[grid axis] (0.15, 0.57) -- (14.15, 0.57);
+
+    % Left 5-dot island: -2, -1, 0, 1, 2 at x = 0.85 + k*0.60
+    \foreach \k/\lab in {0/-2, 1/-1, 2/0, 3/1, 4/2} {
+      \node[dot blue] at ({0.85 + \k*0.60}, 0.57) {};
+      \node[below=10pt, font=\scriptsize, text=BookBlue] at ({0.85 + \k*0.60}, 0.57) {$\lab$};
+    }
+
+    % Empty dots inside the gap (showing 3, 4, ..., 98, 99)
+    \foreach \x/\lab in {3.85/3, 4.45/4} {
+      \node[dot hollow] at (\x, 0.57) {};
+      \node[below=10pt, font=\scriptsize, text=BookCrimson] at (\x, 0.57) {$\lab$};
+    }
+    \foreach \x/\lab in {9.75/98, 10.35/99} {
+      \node[dot hollow] at (\x, 0.57) {};
+      \node[below=10pt, font=\scriptsize, text=BookCrimson] at (\x, 0.57) {$\lab$};
+    }
+
+    % Clean central gap callout (halo hides axis cleanly)
+    \node[halo, fill=BookFillRed, draw=BookCrimson!60, text=BookCrimson, font=\scriptsize, inner sep=2.5pt]
+      at (7.10, 0.57) {$\cdots\;\; 97\text{ empty dots } \{3,\dots,99\} \;\;\cdots$};
+
+    % Right 5-dot island: 100..104 at x = 10.95 + k*0.60
+    \foreach \k/\lab in {0/100, 1/101, 2/102, 3/103, 4/104} {
+      \node[dot blue] at ({10.95 + \k*0.60}, 0.57) {};
+      \node[below=10pt, font=\scriptsize, text=BookBlue] at ({10.95 + \k*0.60}, 0.57) {$\lab$};
+    }
+
+    % Top summary badge (well clear of title)
+    \node[anchor=east, font=\scriptsize, text=BookCrimson] at (13.65, 1.50)
+      {$|A| = 10$, $|A+A| = 27$, $|\conv(A)\cap\Z| = 107$};
+  \end{scope}
+
+  % ==================== CENTER DOWN-ARROW ====================
+  \draw[->, >=Stealth, very thick, BookForest] (7.10, 4.22) -- (7.10, 3.25);
+  \node[anchor=west, font=\scriptsize, text=BookForest, align=left] at (7.30, 3.74)
+    {Lift $102$ to a new vertical axis $(0, 1)$:\\[-1pt]
+     $a + 102 b \;\longmapsto\; (a, b)$};
+
+  % ==================== BOTTOM PANEL: 2D LIFTED RECTANGLE ====================
+  \begin{scope}[yshift=0cm]
+    \node[font=\small, text=BookBlue, anchor=west] at (0.0, 2.82)
+      {(b) Lifted to the plane $\Z^2$: a solid $5 \times 2$ rectangle with zero empty dots};
+
+    % Faint background lattice on [-3..3] x [0..1]
+    \begin{scope}[xshift=5.30cm, yshift=0.55cm]
+      \foreach \ix in {-3,-2,-1,0,1,2,3} {
+        \draw[grid line] ({\ix*0.85}, -0.35) -- ({\ix*0.85}, 1.55);
+      }
+      \foreach \iy in {0,1} {
+        \draw[grid line] (-2.95, {\iy*1.05}) -- (2.95, {\iy*1.05});
+      }
+
+      % Tight green convex hull rectangle [-2,2] x [0,1]
+      \fill[BookFillGreen, rounded corners=2pt] (-1.92, -0.22) rectangle (1.92, 1.27);
+      \draw[BookForest, thick, rounded corners=2pt] (-1.92, -0.22) rectangle (1.92, 1.27);
+
+      % Axes
+      \draw[grid axis] (-3.05, 0) -- (3.25, 0) node[right, font=\scriptsize] {$a$};
+      \draw[grid axis] (0, -0.45) -- (0, 1.65) node[above, font=\scriptsize] {$b$};
+
+      % 10 solid dots of [-2,2] x {0,1}
+      \foreach \ix in {-2,-1,0,1,2} {
+        \node[dot blue] at ({\ix*0.85}, 0) {};
+        \node[dot blue] at ({\ix*0.85}, 1.05) {};
+      }
+
+      % Axis tick labels
+      \foreach \ix in {-2,-1,1,2} {
+        \node[below=3pt, font=\scriptsize, text=BookSlate] at ({\ix*0.85}, -0.18) {$\ix$};
+      }
+      \node[below left=2pt, font=\scriptsize, text=BookSlate] at (0, -0.16) {$0$};
+      \node[halo, left=4pt, font=\scriptsize, text=BookForest] at (-2.05, 0) {$b = 0$};
+      \node[halo, left=4pt, font=\scriptsize, text=BookForest] at (-2.05, 1.05) {$b = 1$};
+
+      % Right callout box
+      \node[draw=BookForest, fill=BookFillGreen, rounded corners=3pt, text width=4.35cm, align=left, inner sep=5pt, font=\scriptsize, anchor=west]
+        at (3.75, 0.52)
+        {Same $27$-dot sumset, zero carries up to $25$-fold sums, and\\
+         $|\conv(\pi(A)) \cap \Z^2| = 10 = |A|$.};
+    \end{scope}
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Why one dimension is too cramped for two scales. (a)~On $\Z$, the two $5$-dot islands $[-2,2]$ and $[100,104]$ have a tiny sumset of $27$ dots, yet their convex hull traps $97$ empty integers. (b)~Promoting the jump $102$ to a second coordinate turns $A$ into the $5 \times 2$ grid rectangle $[-2,2]\times\{0,1\}$, and every empty dot vanishes.}
+\label{fig:gap-lift}
+\end{figure}
+
+\puzbeat{Lift It to a Plane.}
+The trouble is not with $A$; it is with forcing two unrelated scales to share one line. Rewrite every dot of $A$ as $a + 102 b$ with $a \in \{-2,-1,0,1,2\}$ and $b \in \{0, 1\}$, and plot the pair $(a, b)$ in the plane $\Z^2$. The left island sits on row $b = 0$, the right island sits right above it on row $b = 1$, and together they form a tight $5 \times 2$ rectangle (Figure~\ref{fig:gap-lift}).
+
+Check the arithmetic: if you add up to $25$ elements of $A$, the $a$-coordinates stay between $-50$ and $50$, so two sums can never carry across the gap of $102$. Every short equation in $A$ matches the exact same equation in the $5 \times 2$ rectangle, yet the $97$ empty dots disappear on the spot: $|\conv(\pi(A)) \cap \Z^2| = 10$.
+
+\puzbeat{What Happens in Dimension $r$?}
+Whenever a finite symmetric set $X_0 \subset \Z$ has small $H$-fold sumset, quotienting the formal span of $X_0$ by all additive identities of length at most $H$ produces its universal Freiman-$H$ lattice embedding $\pi : X_0 \hookrightarrow \Lambda \cong \Z^{d'}$ (building on~\cite{Chang02,Sanders13,TV06}). Using a polynomial-size alphabet $M = \Theta(k)$ instead of binary coefficients keeps the lifted dimension strictly linear, $d' < 1050 k$ where $k = \lceil \log_2(3K) \rceil$, decoupling every accidental large-stride gap into its own coordinate axis~\cite[Theorems~4.5 and~4.7(i)]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Reeve's Sneaky Tetrahedron and the Ladder That Escapes}
+\label{sec:puz-reeve}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Puzzle~\ref{sec:puz-gap} makes it look as though lifting into the right lattice dimension cures every convex-hull headache. Before celebrating, look at two sneaky grid shapes that break that hope in completely different ways.
+
+First, step into three dimensions and pick any positive integer height $H$, say $H = 5$ or $H = 10{,}000$. Form the tetrahedron $T_H \subset \R^3$ with the four lattice vertices
+\[
+  (0,0,0), \qquad (1,0,0), \qquad (0,1,0), \qquad (1,1,H).
+\]
+This is Reeve's famous tetrahedron~\cite{Reeve57}. How many grid dots of $\Z^3$ lie inside or on the boundary of $T_H$? Check the $x$- and $y$-coordinates of any point $(x, y, z) \in T_H$: both lie in $[0, 1]$. If $x = 0$ or $y = 0$, the point sits on the flat bottom triangle $z = 0$, giving only $(0,0,0)$, $(1,0,0)$, and $(0,1,0)$. If $x = 1$ and $y = 1$, the convex weights force the point all the way up to the top apex $(1,1,H)$. So $T_H$ holds only its four vertices and zero extra grid dots, no matter how tall you make $H$.
+
+Yet its continuous volume is $\vol(T_H) = H/6$, which grows without limit as $H$ increases. Even worse, double the tetrahedron to $2 T_H$ and the hollow illusion shatters: every single vertical spine point $(1, 1, z)$ for $z = 1, 2, \dots, H$ suddenly lands inside $2 T_H$, raising the dot count from $4$ to $9 + H$. On a lattice, a four-dot simplex can hide an arbitrarily large determinant inside empty space.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== LEFT PANEL: REEVE TETRAHEDRON ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (3.25, 5.45)
+      {(a) Reeve's tetrahedron $T_H \subset \Z^3$};
+
+    % Isometric projection: (x,y,z) -> (1.75 + 2.55*x + 1.15*y, 0.85 + 0.60*y + 0.72*z)
+    % Base unit square outline (faint)
+    \fill[BookFillGray] (1.75, 0.85) -- (4.30, 0.85) -- (5.45, 1.45) -- (2.90, 1.45) -- cycle;
+    \draw[BookGrid, dashed, thin] (4.30, 0.85) -- (5.45, 1.45) -- (2.90, 1.45);
+
+    % Shaded faces of T_H
+    \fill[BookFillBlue, fill opacity=0.72] (1.75, 0.85) -- (4.30, 0.85) -- (5.45, 4.35) -- cycle;
+    \fill[BookBlue!14, fill opacity=0.65] (1.75, 0.85) -- (2.90, 1.45) -- (5.45, 4.35) -- cycle;
+
+    % Back edge (dashed) and front edges (solid)
+    \draw[BookBlue!70, dashed, semithick] (2.90, 1.45) -- (4.30, 0.85);
+    \draw[BookBlue, thick] (1.75, 0.85) -- (4.30, 0.85) -- (5.45, 4.35) -- cycle;
+    \draw[BookBlue, thick] (1.75, 0.85) -- (2.90, 1.45) -- (5.45, 4.35);
+
+    % Vertical drop from (1,1,H) to (1,1,0)
+    \draw[BookCrimson, thick, dashed] (5.45, 1.45) -- (5.45, 4.35);
+    \node[anchor=west, font=\scriptsize, text=BookCrimson] at (5.53, 2.90) {height $H$};
+    \node[dot hollow] at (5.45, 1.45) {};
+    \node[anchor=west, font=\scriptsize, text=BookSlate] at (5.53, 1.42) {$(1,1,0)$};
+
+    % Four lattice vertices
+    \node[dot blue] at (1.75, 0.85) {};
+    \node[dot blue] at (4.30, 0.85) {};
+    \node[dot blue] at (2.90, 1.45) {};
+    \node[dot blue] at (5.45, 4.35) {};
+
+    \node[below left=2pt, font=\scriptsize, text=BookBlue] at (1.75, 0.85) {$(0,0,0)$};
+    \node[below=3pt, font=\scriptsize, text=BookBlue] at (4.30, 0.85) {$(1,0,0)$};
+    \node[halo, left=6pt, font=\scriptsize, text=BookBlue] at (2.78, 1.62) {$(0,1,0)$};
+    \node[above=3pt, font=\scriptsize, text=BookBlue] at (5.45, 4.38) {$(1,1,H)$};
+
+    % Callout inside/left
+    \node[halo, text=BookSlate, font=\scriptsize, align=center] at (1.80, 3.45)
+      {zero interior\\grid dots};
+    \draw[->, >=Stealth, BookSlate, thin] (2.42, 3.18) -- (3.35, 2.55);
+
+    % Bottom verdict strip
+    \node[draw=BookBlue!65, fill=BookFillBlue, rounded corners=3pt, text width=6.15cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (3.35, -0.25)
+      {\thickmuskip=3mu plus 1mu minus 1mu $|T_H \cap \Z^3| = 4$ for every $H$, yet $\vol(T_H) = H/6$\\[-1pt]
+       and $|(2 T_H) \cap \Z^3| = 9 + H$};
+  \end{scope}
+
+  % ==================== DIVIDER ====================
+  \draw[dashed, BookGrid, thick] (6.95, 5.65) -- (6.95, -0.75);
+
+  % ==================== RIGHT PANEL: GEOMETRIC LADDER ====================
+  \begin{scope}[xshift=7.30cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (4.05, 5.45)
+      {(b) Geometric ladder locked onto $\Z^1$};
+
+    % Shaded convex hull bar
+    \fill[BookFillRed, rounded corners=2.5pt] (0.30, 2.20) rectangle (7.80, 2.95);
+    \draw[BookCrimson, thick, dashed, rounded corners=2.5pt] (0.30, 2.20) rectangle (7.80, 2.95);
+
+    % 1D axis
+    \draw[grid axis] (0.05, 2.58) -- (8.12, 2.58);
+
+    % Base block [-M1, M1] centered at x = 4.05
+    \draw[BookBlue, line width=2.4pt] (3.65, 2.58) -- (4.45, 2.58);
+    \foreach \x in {3.65, 3.85, 4.05, 4.25, 4.45} {
+      \node[dot blue, inner sep=1.5pt] at (\x, 2.58) {};
+    }
+    \node[below=1pt, font=\scriptsize, text=BookBlue] at (4.05, 1.78) {$[-M_1, M_1]$};
+    \draw[BookBlue!65, thin] (4.05, 2.20) -- (4.05, 1.82);
+
+    % Positive and negative ladder rungs (generous spacing, zero collision)
+    \foreach \x/\lab in {5.15/$3M_1$, 6.32/$3M_1 B$, 7.52/$3M_1 B^2$} {
+      \node[dot blue] at (\x, 2.58) {};
+      \node[below=5pt, font=\scriptsize, text=BookBlue] at (\x, 2.15) {\lab};
+    }
+    \foreach \x/\lab in {2.95/$-3M_1$, 1.78/$-3M_1 B$, 0.58/$-3M_1 B^2$} {
+      \node[dot blue] at (\x, 2.58) {};
+      \node[below=5pt, font=\scriptsize, text=BookBlue] at (\x, 2.15) {\lab};
+    }
+
+    % Curved short-equation arcs above (showing why universal lift cannot split)
+    \draw[->, >=Stealth, BookForest, semithick] (4.40, 2.82) to[bend left=42]
+      node[above, font=\scriptsize, text=BookForest] {$\times 3$} (5.12, 2.82);
+    \draw[->, >=Stealth, BookForest, semithick] (5.20, 2.82) to[bend left=40]
+      node[above, font=\scriptsize, text=BookForest] {$\times B$} (6.28, 2.82);
+    \draw[->, >=Stealth, BookForest, semithick] (6.36, 2.82) to[bend left=40]
+      node[above, font=\scriptsize, text=BookForest] {$\times B$} (7.48, 2.82);
+
+    \node[font=\scriptsize, text=BookForest, align=center] at (4.05, 4.30)
+      {Every rung obeys a short rule $B \cdot x_j = x_{j+1}$ ($B < H$),\\[-1pt]
+       so the universal lift keeps all rungs on $\Z^1$};
+
+    % Empty gaps label
+    \node[font=\scriptsize, text=BookCrimson, align=center] at (4.05, 0.72)
+      {Convex hull swallows $[-3M_1 B^L,\, 3M_1 B^L]$:\\[-1pt]
+       mostly empty space between rungs};
+
+    % Bottom verdict strip
+    \node[draw=BookCrimson!75, fill=BookFillRed, rounded corners=3pt, text width=7.25cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (4.05, -0.25)
+      {\thickmuskip=3mu plus 1mu minus 1mu Universal lattice stays $1$-dimensional ($\Lambda = \Z^1$), yet\\[-1pt]
+       $|\conv(X_0)\cap\Z| / |X_0| > (3r)^{\lfloor r/8 \rfloor} = 2^{\Omega(r\log r)}$};
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Two traps for raw convex hulls. (a)~Reeve's tetrahedron $T_H$ contains only its four vertices while its volume $H/6$ and its dilate $2T_H$ grow arbitrarily large. (b)~On a geometric ladder, every step $B \cdot x_j = x_{j+1}$ is a short additive rule, so even the universal Freiman-$H$ lift keeps the set one-dimensional while its convex hull blows up super-exponentially.}
+\label{fig:reeve-ladder}
+\end{figure}
+
+\puzbeat{The Ladder That Escapes Even the Best Lift.}
+Wait: in Puzzle~\ref{sec:puz-gap}, lifting worked because the big jump $102$ obeyed no short equation. What if you chain a sequence of big jumps together using short equations? Start on the line with a solid base block $[-M_1, M_1]$ and add a geometric ladder of rungs $\pm 3 M_1, \pm 3 M_1 B, \pm 3 M_1 B^2, \dots, \pm 3 M_1 B^L$ (Figure~\ref{fig:reeve-ladder}(b)).
+
+Because $M_1 + M_1 + M_1 = 3 M_1$ uses only three terms, and each step $B \cdot (3 M_1 B^j) = 3 M_1 B^{j+1}$ uses only $B$ terms, every rung is welded to the base by a genuine short rule whenever $B < H$. The universal Freiman-$H$ lift is therefore forbidden from opening a new dimension: the lifted lattice stays one-dimensional, $\Lambda = \Z^1$. Meanwhile, the $L + 1$ rungs are so sparse that $h$-fold sums stay small, yet the interval from $-3 M_1 B^L$ to $3 M_1 B^L$ swallows an enormous expanse of empty integers.
+
+\puzbeat{What Happens in Dimension $r$?}
+Taking $B = 3r$, $h = 3r + 1$, and $L = \lfloor r/8 \rfloor$ rungs forces the raw convex hull of the universal lift to inflate by more than $(3r)^{\lfloor r/8 \rfloor} = 2^{\Omega(r\log r)}$ (exceeding $2^{2445}$ at $r = 1{,}600$), proving that even inside the universal lattice one cannot take raw convex hulls without first pruning sparse ladders or passing to a dense subset~\cite[Theorem~4.7(ii)]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{The Three-to-One Slice Cliff on a Grid Diamond}
+\label{sec:puz-cliff}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Take the classic five-dot lattice diamond $\{(0,0), (\pm 1, 0), (0, \pm 1)\}$ on graph paper: it has $3$ dots on the middle row $y = 0$, and $1$ dot each on rows $y = 1$ and $y = -1$. Now pull its top and bottom vertices vertically out to $(0, 4)$ and $(0, -4)$, keeping the left and right corners anchored at $(-1, 0)$ and $(1, 0)$.
+
+How many grid dots lie inside this stretched diamond $D_4 = \conv\{(\pm 1, 0), (0, \pm 4)\}$? Count them row by row with your finger (Figure~\ref{fig:slice-cliff}(a)). On the equator $y = 0$, the diamond spans $[-1, 1]$ and catches all $3$ dots $(-1, 0)$, $(0, 0)$, $(1, 0)$. Step one row up to $y = 1$: the continuous horizontal slice shrinks gently from $[-1, 1]$ to $[-3/4, 3/4]$, a width of $3/2$. Because $3/4 < 1$, both $(-1, 1)$ and $(1, 1)$ fall just outside the slanted edges, so row $y = 1$ catches only the single spine dot $(0, 1)$. Rows $y = 2, 3, 4$ likewise catch $1$ dot each, giving $11$ grid dots in total and row counts
+\[
+  1,\; 1,\; 1,\; 1,\; 3,\; 1,\; 1,\; 1,\; 1.
+\]
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== LEFT PANEL: 2D STRETCHED DIAMOND D_4 ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (3.25, 5.85)
+      {(a) Stretched diamond $D_4$: $11$ dots on the grid};
+
+    % Background lattice {-2..2} x {-4..4} centered at (2.45, 2.55)
+    \foreach \ix in {-2,-1,0,1,2} {
+      \foreach \iy in {-4,-3,-2,-1,0,1,2,3,4} {
+        \node[dot faint] at ({2.45 + \ix*0.88}, {2.55 + \iy*0.54}) {};
+      }
+    }
+
+    % Continuous diamond polygon
+    \fill[BookFillBlue] (1.57, 2.55) -- (2.45, 4.71) -- (3.33, 2.55) -- (2.45, 0.39) -- cycle;
+    \draw[BookBlue, thick] (1.57, 2.55) -- (2.45, 4.71) -- (3.33, 2.55) -- (2.45, 0.39) -- cycle;
+
+    % Axes
+    \draw[grid axis] (0.45, 2.55) -- (4.55, 2.55) node[right, font=\scriptsize] {$x$};
+    \draw[grid axis] (2.45, 0.10) -- (2.45, 5.05) node[above, font=\scriptsize] {$y$};
+
+    % 11 solid grid dots inside D_4
+    \foreach \ix in {-1,0,1} {
+      \node[dot blue] at ({2.45 + \ix*0.88}, 2.55) {};
+    }
+    \foreach \iy in {-4,-3,-2,-1,1,2,3,4} {
+      \node[dot blue] at (2.45, {2.55 + \iy*0.54}) {};
+    }
+
+    % Missed dots at (+-1, +-1)
+    \foreach \ix in {-1,1} {
+      \foreach \iy in {-1,1} {
+        \node[dot hollow] at ({2.45 + \ix*0.88}, {2.55 + \iy*0.54}) {};
+      }
+    }
+
+    % Crisp callout for missed corner
+    \node[halo, text=BookCrimson, font=\scriptsize, align=center] at (0.95, 3.85)
+      {$|x| \le \frac{3}{4} < 1$\\[-1pt]misses $(-1,1)$};
+    \draw[->, >=Stealth, BookCrimson, semithick] (1.28, 3.45) -- (1.50, 3.16);
+
+    % Row count column on right of grid
+    \node[font=\scriptsize, text=BookSlate, anchor=south] at (5.38, 4.75) {dots $f(y)$};
+    \foreach \iy/\cnt/\col in {4/1/BookSlate, 3/1/BookSlate, 2/1/BookSlate, 1/1/BookCrimson, 0/3/BookBlue, -1/1/BookCrimson, -2/1/BookSlate, -3/1/BookSlate, -4/1/BookSlate} {
+      \node[font=\scriptsize, text=\col] at (5.38, {2.55 + \iy*0.54}) {$\cnt$};
+    }
+    \draw[BookCrimson, semithick, ->] (4.85, 2.66) to[bend left=25] (4.85, 3.00);
+    \node[anchor=west, font=\scriptsize, text=BookCrimson] at (5.68, 2.82) {$3 \to 1$};
+  \end{scope}
+
+  % ==================== DIVIDER ====================
+  \draw[dashed, BookGrid, thick] (6.80, 5.95) -- (6.80, 0.05);
+
+  % ==================== RIGHT PANEL: SMOOTH WIDTH VS. GRID CLIFF ====================
+  \begin{scope}[xshift=7.45cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (3.45, 5.85)
+      {(b) Smooth width $w(t)$ vs.\ grid count $f(t)$};
+
+    \begin{scope}[xshift=0.65cm, yshift=0.72cm]
+      % Axes
+      \draw[grid axis] (0, 0) -- (5.85, 0) node[right, font=\scriptsize] {row $t$};
+      \draw[grid axis] (0, 0) -- (0, 4.10) node[above, font=\scriptsize] {size};
+
+      % Y-ticks: 1 unit = 1.15 cm (so 3 -> 3.45 cm)
+      \foreach \val in {1, 2, 3} {
+        \draw[BookSlate, thin] (-0.08, {\val*1.15}) -- (0.08, {\val*1.15});
+        \node[left=3pt, font=\scriptsize, text=BookSlate] at (-0.05, {\val*1.15}) {$\val$};
+      }
+
+      % Discrete dot-count bars f(t): 3, 1, 1, 1, 1
+      % Centers at x = 0.65, 1.75, 2.85, 3.95, 5.05
+      \fill[BookFillBlue, draw=BookBlue, semithick] (0.35, 0) rectangle (0.95, 3.45);
+      \foreach \t/\cx in {1/1.75, 2/2.85, 3/3.95, 4/5.05} {
+        \fill[BookFillAmber, draw=BookAmber, semithick] ({\cx - 0.30}, 0) rectangle ({\cx + 0.30}, 1.15);
+      }
+
+      % X-tick labels
+      \foreach \t/\cx in {0/0.65, 1/1.75, 2/2.85, 3/3.95, 4/5.05} {
+        \node[below=3pt, font=\scriptsize, text=BookSlate] at (\cx, 0) {$\t$};
+      }
+
+      % Smooth continuous slice width w(t) = 2(1 - t/4) -> heights 2.30, 1.725, 1.15, 0.575, 0
+      \draw[BookForest, very thick, dashed]
+        (0.65, 2.30) -- (1.75, 1.725) -- (2.85, 1.15) -- (3.95, 0.575) -- (5.05, 0.00);
+      \foreach \cx/\hy in {0.65/2.30, 1.75/1.725, 2.85/1.15, 3.95/0.575, 5.05/0.00} {
+        \node[dot green, inner sep=1.7pt] at (\cx, \hy) {};
+      }
+
+      % Legend and cliff annotation
+      \node[font=\scriptsize, text=BookForest, anchor=west] at (2.45, 3.40)
+        {smooth width $w(t)$:};
+      \node[font=\scriptsize, text=BookForest, anchor=west] at (2.45, 3.00)
+        {$w(1)^2 = \frac{9}{4} \ge 2 = w(0)w(2)$};
+
+      \draw[->, >=Stealth, BookCrimson, thick] (1.10, 2.95) -- (1.60, 1.40);
+      \node[halo, text=BookCrimson, font=\scriptsize, align=center] at (3.85, 2.15)
+        {grid cliff at $t = 1$:\\[-1pt]
+         $f(1)^2 = 1 < 3 = f(0)f(2)$};
+    \end{scope}
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{How rounding breaks log-concavity in one step. (a)~On the stretched diamond $D_4$, the continuous cross-section narrows smoothly from width $2$ at $y=0$ to width $3/2$ at $y=1$, but integer rounding drops the dot count from $3$ straight to $1$. (b)~The continuous widths satisfy $w(1)^2 \ge w(0)w(2)$, whereas the grid counts drop by a factor of $3$.}
+\label{fig:slice-cliff}
+\end{figure}
+
+\puzbeat{Why the Drop Matters.}
+In continuous geometry, the cross-sections of any convex body are log-concave: the middle slice is always at least the geometric mean of its neighbors, $w(t)^2 \ge w(t-1)w(t+1)$. Check $D_4$ at $t = 1$: the continuous widths $(2, 3/2, 1)$ obey $(3/2)^2 = 9/4 \ge 2 \cdot 1$ with room to spare. That smooth log-concavity drives Borell's inequalities $\E[y^4] \le 6 \sigma^4$ and $\sigma^2 \le 2\mu^2$~\cite{Borell74} as well as continuous slicing~\cite{KL24}.
+
+On the grid, however, the three consecutive counts $(3, 1, 1)$ violate log-concavity right at the first step: $f(1)^2 = 1 < 3 = f(0)f(2)$. Even more starkly, once the equator holds $3^{r-1}$ dots in dimension $r$ and the needle rises to height $L \approx 3^{(r-1)/2}$, the average height $\mu = \E[|y|]$ stays near $L^2 / 3^{r-1} \approx 1$ while the variance $\sigma^2 = \E[y^2]$ climbs to roughly $L^3 / 3^{r-1} \approx 3^{(r-1)/2}$, letting $\sigma^2 / \mu^2$ explode exponentially.
+
+\puzbeat{What Happens in Dimension $r$?}
+In $\Z^r$, replacing the equator $[-1,1]$ by the $(r-1)$-dimensional cube $[-1,1]^{r-1}$ gives $3^{r-1}$ dots at $t = 0$ and only $1$ dot at every height $1 \le t \le L$, hitting the universal lower bound $f_i(t)^2 \ge 3^{-(r-1)} f_i(t-1) f_i(t+1)$ with exact equality and refuting $\sigma^2 \le 2\mu^2$ by an exponential factor $\Theta(3^{(r-1)/2})$~\cite[Theorems~6.1 and~6.2]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Chopping the Cliff into Calm Pieces}
+\label{sec:puz-chop}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Look back at the eleven-dot diamond $D_4$ from Puzzle~\ref{sec:puz-cliff}. If you wrap $D_4$ in a single axis-aligned box $[-1, 1] \times [-4, 4]$, the box swallows $3 \times 9 = 27$ grid dots, wasting $16$ empty spots along the thin upper and lower spikes. Make the spike taller, up to height $L = 100$, and the single box grabs $603$ dots to cover $203$ dots; in $r$ dimensions, the single box wastes a factor proportional to $3^{r-1} L / (3^{r-1} + 2L)$.
+
+How do you repair a shape that has a sharp cliff? Pick up a pair of scissors and cut right across the cliff.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== LEFT PANEL: SINGLE BOX + SCISSOR CUTS ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (2.80, 5.45)
+      {(a) One box wastes $16$ empty dots};
+
+    % Single bounding box [-1,1] x [-4,4] centered at (2.80, 2.55)
+    % x-step = 0.90, y-step = 0.52 -> x in [1.90, 3.70], y in [0.47, 4.63]
+    \fill[BookFillRed, rounded corners=2pt] (1.60, 0.23) rectangle (4.00, 4.87);
+    \draw[BookCrimson, thick, dashed, rounded corners=2pt] (1.60, 0.23) rectangle (4.00, 4.87);
+
+    % 16 wasted empty dots in the bounding box
+    \foreach \ix in {-1, 1} {
+      \foreach \iy in {-4,-3,-2,-1,1,2,3,4} {
+        \node[dot hollow] at ({2.80 + \ix*0.90}, {2.55 + \iy*0.52}) {};
+      }
+    }
+
+    % 11 actual dots of D_4
+    \foreach \ix in {-1,0,1} {
+      \node[dot blue] at ({2.80 + \ix*0.90}, 2.55) {};
+    }
+    \foreach \iy in {-4,-3,-2,-1,1,2,3,4} {
+      \node[dot blue] at (2.80, {2.55 + \iy*0.52}) {};
+    }
+
+    % Scissor cut lines at y = +- 0.5
+    \draw[BookCrimson, very thick, dotted] (0.75, 2.81) -- (4.85, 2.81);
+    \draw[BookCrimson, very thick, dotted] (0.75, 2.29) -- (4.85, 2.29);
+    \node[anchor=east, font=\scriptsize, text=BookCrimson] at (0.70, 2.81) {cut};
+    \node[anchor=east, font=\scriptsize, text=BookCrimson] at (0.70, 2.29) {cut};
+
+    \node[draw=BookCrimson!75, fill=BookFillRed, rounded corners=3pt, text width=4.85cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (2.80, -0.35)
+      {$11$ dots of $D_4$ + $16$ empty dots = $27$ dots};
+  \end{scope}
+
+  % ==================== CENTER ARROW ====================
+  \draw[->, >=Stealth, very thick, BookForest] (5.30, 2.55) -- (6.75, 2.55);
+  \node[above=3pt, font=\scriptsize, text=BookForest, align=center] at (6.02, 2.55)
+    {chop at\\[-1pt]the cliff};
+
+  % ==================== RIGHT PANEL: THREE CALM DISJOINT BOXES ====================
+  \begin{scope}[xshift=7.10cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (3.55, 5.45)
+      {(b) Three calm disjoint pieces: zero waste};
+
+    % Upper tip box +Q_2 (1 <= y <= 4)
+    \fill[BookFillGreen, rounded corners=2.5pt] (1.35, 2.87) rectangle (2.25, 4.87);
+    \draw[BookForest, thick, rounded corners=2.5pt] (1.35, 2.87) rectangle (2.25, 4.87);
+
+    % Central fat core box S_1 (y = 0)
+    \fill[BookFillBlue, rounded corners=2.5pt] (0.60, 2.31) rectangle (3.00, 2.79);
+    \draw[BookBlue, thick, rounded corners=2.5pt] (0.60, 2.31) rectangle (3.00, 2.79);
+
+    % Lower tip box -Q_2 (-4 <= y <= -1)
+    \fill[BookFillGreen, rounded corners=2.5pt] (1.35, 0.23) rectangle (2.25, 2.23);
+    \draw[BookForest, thick, rounded corners=2.5pt] (1.35, 0.23) rectangle (2.25, 2.23);
+
+    % Dots inside pieces
+    \foreach \ix in {-1,0,1} {
+      \node[dot blue] at ({1.80 + \ix*0.90}, 2.55) {};
+    }
+    \foreach \iy in {-4,-3,-2,-1,1,2,3,4} {
+      \node[dot green] at (1.80, {2.55 + \iy*0.52}) {};
+    }
+
+    % Non-crossing horizontal callouts aligned strictly to each piece
+    \node[draw=BookForest, fill=BookFillGreen, rounded corners=3pt, text width=3.20cm, align=left, inner sep=4pt, font=\scriptsize] (topbox) at (5.35, 3.90)
+      {Upper tip $+Q_2$:\\[-1pt]
+       $4$ dots, flat counts $1,1,1,1$};
+    \draw[->, >=Stealth, BookForest, semithick] (2.30, 3.90) -- (topbox.west);
+
+    \node[draw=BookBlue, fill=BookFillBlue, rounded corners=3pt, text width=3.20cm, align=left, inner sep=4pt, font=\scriptsize] (midbox) at (5.35, 2.55)
+      {Fat core $S_1$:\\[-1pt]
+       $3$ dots on row $y = 0$};
+    \draw[->, >=Stealth, BookBlue, semithick] (3.05, 2.55) -- (midbox.west);
+
+    \node[draw=BookForest, fill=BookFillGreen, rounded corners=3pt, text width=3.20cm, align=left, inner sep=4pt, font=\scriptsize] (botbox) at (5.35, 1.20)
+      {Lower tip $-Q_2$:\\[-1pt]
+       mirror copy of $+Q_2$\\[-1pt]
+       ($4$ dots)};
+    \draw[->, >=Stealth, BookForest, semithick] (2.30, 1.20) -- (botbox.west);
+
+    \node[draw=BookForest, fill=BookFillGreen, rounded corners=3pt, text width=6.10cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (3.55, -0.35)
+      {\thickmuskip=3mu plus 1mu minus 1mu Total covered dots $= 3 + 4 + 4 = 11 = |D_4|$\\[-1pt]
+       (and at most $64^r |S|$ in $\Z^r$)};
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Repairing a cliff with coordinate cuts. (a)~A single box around $D_4$ wastes $16$ empty dots. (b)~Slicing between $y = 0$ and $|y| = 1$ yields a fat core $S_1$ and two mirror-image tips $\pm Q_2$, each completely flat and regular, covering all $11$ dots with zero waste.}
+\label{fig:chop-cliff}
+\end{figure}
+
+\puzbeat{Why the Piece Count Cancels Out.}
+Slice $D_4$ horizontally between $y = 0$ and $y = \pm 1$ (Figure~\ref{fig:chop-cliff}(b)). Three disjoint pieces fall out: the fat core $S_1 = \{(-1,0), (0,0), (1,0)\}$ ($3$ dots), the upper needle $+Q_2$ ($4$ dots), and its mirror copy $-Q_2$ ($4$ dots). Every piece is now completely free of cliffs: the slice counts along $+Q_2$ are $1, 1, 1, 1$, which are trivially discretely log-concave ($1^2 \ge 1 \cdot 1$). Covering the three pieces separately uses $3 + 4 + 4 = 11$ dots, zero waste.
+
+What if a higher-dimensional shape has dozens of nested cliffs along different axes, so cutting recursively creates a million pieces $S_1, \dots, S_T$? Remarkably, the total covering budget does not care how big $T$ is. Because every cut is symmetric across signs, each piece $S_\ell$ splits into $2^{|A_\ell|}$ identical mirror copies of one calm convex core $Q_\ell$ with $|S_\ell| = 2^{|A_\ell|} |Q_\ell|$. Once a core $Q_\ell$ has no cliffs left, its discrete slice counts obey $\E[x^4] \le 6\sigma^4 + \sigma^2$ and $\sigma^2 \le 2\mu^2 + \mu \le 3\max(1, \mu)^2$. Pairing that regularity with the triangular ($LDL^\top$) integer rounding of Puzzle~\ref{puz:round} traps each mirror copy inside an ellipsoid of at most $64^r |Q_\ell|$ grid dots (since $36^2 \cdot 3 = 3{,}888 < 4{,}096 = 64^2$).
+
+\begin{puzzlebox}
+Because the pieces $S_1, \dots, S_T$ are pairwise disjoint, summing their covering ellipsoids cancels $T$ identically:
+\[
+  \sum_{\ell=1}^{T} 2^{|A_\ell|}\,\bigl|E_{Q_\ell}(2r) \cap \Z^r\bigr|
+  \;\le\; \sum_{\ell=1}^{T} 2^{|A_\ell|} \cdot 64^r |Q_\ell|
+  \;=\; 64^r \sum_{\ell=1}^{T} |S_\ell|
+  \;=\; 64^r |S|.
+\]
+\end{puzzlebox}
+
+\puzbeat{What Happens in Dimension $r$?}
+For every coordinate-sign-invariant lattice convex body $S = C \cap \Z^r$, this recursive coordinate decomposition covers $S$ by ellipsoids of total lattice size at most $64^r |S|$ regardless of how many cuts are made; dropping sign-invariance altogether and combining LLL reduction~\cite{LLL82}, triangular ($LDL^\top$) integer rounding, and discrete Blichfeldt packing~\cite{Blichfeldt21} still gives $|E_\Sigma^{\mathrm{cov}}(2r) \cap \Z^r| \le (72 r^2)^r |S|$ for every full-rank $0$-symmetric lattice body~\cite[Theorems~6.8, 6.10, and~6.15]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{When Every Shape Loses: The Hidden Checkerboard}
+\label{sec:puz-checkerboard}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+By now you might think that choosing the right convex shape (maybe an ellipse, maybe an octagon, maybe a custom $100$-gon) can always hug a small-doubling set on $\Z^r$ without wasting too many empty dots. Puzzle~\ref{sec:puz-checkerboard} shows why that fails, and why you sometimes must change the grid itself.
+
+Take the $8 \times 8$ square of $64$ dots $[0, 7]^2 \cap \Z^2$. First keep only the sparse subgrid $\Delta = 4\Z^2$, which leaves just four base dots: $(0,0)$, $(4,0)$, $(0,4)$, and $(4,4)$. Now sprinkle three tiny shifted dots around each base dot by adding $(1,0)$, $(0,1)$, and $(1,1)$, producing four tight $2 \times 2$ clusters:
+\[
+  X \;=\; \{0, 4\}^2 + \{0, 1\}^2 \;\subset\; \Z^2,
+  \qquad |X| \;=\; 4 \times 4 \;=\; 16.
+\]
+Look at the parities of those $16$ dots modulo $2$. Each $2 \times 2$ cluster contributes one dot of every parity $(0,0)$, $(1,0)$, $(0,1)$, and $(1,1)$, so across all of $X$ every single mod-$2$ parity appears exactly $4$ times. To a checkerboard detector that only checks even and odd coordinates, $X$ looks completely uniform across $\Z^2$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % Step = 0.56 cm -> 7*0.56 = 3.92 cm
+  % ==================== LEFT PANEL: EVERY AMBIENT SHAPE GRABS HOLES ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (2.85, 4.95)
+      {(a) Ambient shapes in $\Z^2$ trap empty holes};
+
+    % Grid [0,7]^2 anchored at (0.35, 0.35)
+    \foreach \k in {0,...,7} {
+      \draw[grid line] ({0.35 + \k*0.56}, 0.35) -- ({0.35 + \k*0.56}, 4.27);
+      \draw[grid line] (0.35, {0.35 + \k*0.56}) -- (4.27, {0.35 + \k*0.56});
+    }
+
+    % Tight square hull [0,5]^2 -> [0.35, 3.15] x [0.35, 3.15]
+    \fill[BookFillRed] (0.23, 0.23) rectangle (3.27, 3.27);
+    \draw[BookCrimson, thick, dashed] (0.23, 0.23) rectangle (3.27, 3.27);
+
+    % Smallest enclosing circle centered at (2.5, 2.5) -> (1.75, 1.75), radius sqrt(12.5)*0.56 = 1.98 cm
+    \draw[BookAmber, thick, densely dotted] (1.75, 1.75) circle (1.98cm);
+
+    % Background faint dots outside [0,5]^2
+    \foreach \ix in {0,...,7} {
+      \foreach \iy in {0,...,7} {
+        \node[dot faint] at ({0.35 + \ix*0.56}, {0.35 + \iy*0.56}) {};
+      }
+    }
+
+    % Hollow crimson holes inside [0,5]^2
+    \foreach \ix in {0,...,5} {
+      \foreach \iy in {0,...,5} {
+        \node[dot hollow, inner sep=1.45pt] at ({0.35 + \ix*0.56}, {0.35 + \iy*0.56}) {};
+      }
+    }
+
+    % Overdraw the 16 solid blue dots of X = {0,4}^2 + {0,1}^2
+    \foreach \bx in {0, 4} {
+      \foreach \by in {0, 4} {
+        \foreach \qx in {0, 1} {
+          \foreach \qy in {0, 1} {
+            \node[dot blue, inner sep=1.95pt] at ({0.35 + (\bx+\qx)*0.56}, {0.35 + (\by+\qy)*0.56}) {};
+          }
+        }
+      }
+    }
+
+    % Legend beside grid
+    \node[dot blue] at (4.62, 3.85) {};
+    \node[anchor=west, font=\scriptsize, align=left] at (4.82, 3.85) {$16$ dots of $X$};
+    \node[dot hollow] at (4.62, 3.18) {};
+    \node[anchor=west, font=\scriptsize, align=left, text=BookCrimson] at (4.82, 3.18) {$20$ holes in $[0,5]^2$};
+    \draw[BookAmber, thick, densely dotted] (4.48, 2.48) -- (4.78, 2.48);
+    \node[anchor=west, font=\scriptsize, align=left, text=BookAmber] at (4.82, 2.48) {circle: $44$ dots};
+
+    \node[draw=BookSlate!70, fill=BookFillGray, rounded corners=2.5pt, text width=2.20cm, align=left, inner sep=3.5pt, font=\scriptsize, anchor=west]
+      at (4.50, 1.18)
+      {Mod $2\Z^2$:\\[-1pt]
+       all $4$ parities\\[-1pt]
+       appear $4\times$ each};
+
+    \node[draw=BookCrimson!75, fill=BookFillRed, rounded corners=3pt, text width=6.60cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (3.55, -0.62)
+      {\thickmuskip=3mu plus 1mu minus 1mu Even the tightest ambient hull $[0,5]^2$ traps $20$ empty holes ($2.25\times$);\\[-1pt]
+       on $\BW_m$, every convex shape wastes $K^{\Omega(\log\log K)}$};
+  \end{scope}
+
+  % ==================== DIVIDER ====================
+  \draw[dashed, BookGrid, thick] (7.48, 5.15) -- (7.48, -1.05);
+
+  % ==================== RIGHT PANEL: SUBLATTICE SIEVE ====================
+  \begin{scope}[xshift=7.85cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (3.55, 4.95)
+      {(b) Sublattice sieve $Q + (C \cap 4\Z^2)$: exact ratio $1$};
+
+    % Same [0,7]^2 outline
+    \fill[BookFillGreen!55] (0.23, 0.23) rectangle (4.39, 4.39);
+    \draw[BookForest, thick] (0.23, 0.23) rectangle (4.39, 4.39);
+
+    % Coarse sublattice lines 4Z^2
+    \foreach \k in {0, 4} {
+      \draw[BookForest, thick, dashed] ({0.35 + \k*0.56}, 0.23) -- ({0.35 + \k*0.56}, 4.39);
+      \draw[BookForest, thick, dashed] (0.23, {0.35 + \k*0.56}) -- (4.39, {0.35 + \k*0.56});
+    }
+
+    % Sieved-out ambient dots (faint)
+    \foreach \ix in {0,...,7} {
+      \foreach \iy in {0,...,7} {
+        \node[dot faint] at ({0.35 + \ix*0.56}, {0.35 + \iy*0.56}) {};
+      }
+    }
+
+    % 4 clusters: base point in green + 3 shift arrows
+    \foreach \bx in {0, 4} {
+      \foreach \by in {0, 4} {
+        \draw[BookBlue!65, fill=BookFillBlue, rounded corners=2pt, thin]
+          ({0.35 + \bx*0.56 - 0.14}, {0.35 + \by*0.56 - 0.14}) rectangle
+          ({0.35 + (\bx+1)*0.56 + 0.14}, {0.35 + (\by+1)*0.56 + 0.14});
+        \draw[->, >=Stealth, BookBlue, semithick]
+          ({0.35 + \bx*0.56}, {0.35 + \by*0.56}) -- ({0.35 + (\bx+1)*0.56 - 0.08}, {0.35 + \by*0.56});
+        \draw[->, >=Stealth, BookBlue, semithick]
+          ({0.35 + \bx*0.56}, {0.35 + \by*0.56}) -- ({0.35 + \bx*0.56}, {0.35 + (\by+1)*0.56 - 0.08});
+        \draw[->, >=Stealth, BookBlue, semithick]
+          ({0.35 + \bx*0.56}, {0.35 + \by*0.56}) -- ({0.35 + (\bx+1)*0.56 - 0.06}, {0.35 + (\by+1)*0.56 - 0.06});
+        \foreach \qx in {0, 1} {
+          \foreach \qy in {0, 1} {
+            \node[dot blue, inner sep=1.85pt] at ({0.35 + (\bx+\qx)*0.56}, {0.35 + (\by+\qy)*0.56}) {};
+          }
+        }
+        \node[dot green, inner sep=2.2pt] at ({0.35 + \bx*0.56}, {0.35 + \by*0.56}) {};
+        \draw[BookForest, thick] ({0.35 + \bx*0.56}, {0.35 + \by*0.56}) circle (3.6pt);
+      }
+    }
+
+    % Legend beside grid
+    \node[dot green, inner sep=2.1pt] at (4.72, 3.85) {};
+    \draw[BookForest, thick] (4.72, 3.85) circle (3.5pt);
+    \node[anchor=west, font=\scriptsize, align=left] at (4.94, 3.85) {$C \cap 4\Z^2$ ($4$ dots)};
+    \draw[->, >=Stealth, BookBlue, thick] (4.56, 3.18) -- (4.88, 3.18);
+    \node[anchor=west, font=\scriptsize, align=left] at (4.94, 3.18) {$4$ shifts $\{0,1\}^2$};
+
+    \node[draw=BookForest, fill=BookFillGreen, rounded corners=2.5pt, text width=2.25cm, align=left, inner sep=3.5pt, font=\scriptsize, anchor=west]
+      at (4.55, 1.48)
+      {Zero holes trapped:\\[-1pt]
+       $|Q|\cdot|C\cap 4\Z^2|$\\[-1pt]
+       $= 4 \times 4 = 16$\\[-1pt]
+       $= 1 \cdot |X|$};
+
+    \node[draw=BookForest, fill=BookFillGreen, rounded corners=3pt, text width=6.60cm, align=center, inner sep=4pt, font=\scriptsize]
+      at (3.55, -0.62)
+      {Lay down the sublattice sieve $4\Z^2$ (or $\BW_m$):\\[-1pt]
+       waste drops straight to exact $1$};
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{The hidden checkerboard. (a)~Adding $Q = \{0,1\}^2$ to four dots of $4\Z^2$ makes all four parities modulo $2$ appear equally often, while every ambient convex shape in $\Z^2$ (square $[0,5]^2$, circle, or polygon) grabs the empty holes in between. (b)~Intersecting the same box with the sublattice $4\Z^2$ sieves out every hole and hits ratio $1$.}
+\label{fig:hidden-checkerboard}
+\end{figure}
+
+\puzbeat{Why Every Shape Loses, and How the Sieve Wins.}
+Now try to cover $X$ with any single convex shape in $\Z^2$. The tightest square $[0, 5]^2$ contains $36$ grid dots ($20$ empty holes); the full periodic box $[0, 7]^2$ contains $64$ dots ($48$ empty holes); the smallest enclosing circle around $(2.5, 2.5)$ contains $44$ dots ($28$ empty holes). Because the four corners of $X$ force any convex body to span $[0, 5]^2$, every ambient shape pays for the empty channel along $x = 2, 3$ and $y = 2, 3$ (Figure~\ref{fig:hidden-checkerboard}(a)).
+
+Yet lay down the matching sublattice sieve $\Delta = 4\Z^2$ over the exact same box $C = [0, 7]^2$ (Figure~\ref{fig:hidden-checkerboard}(b)). Now $C \cap \Delta$ holds only the $4$ base dots, and shifting by the $4$ vectors of $Q = \{0, 1\}^2$ recovers all $16$ dots of $X$ with zero wasted holes: $|Q| \cdot |C \cap \Delta| = 16 = 1 \cdot |X|$.
+
+\puzbeat{What Happens in Dimension $r$?}
+In dimension $m = 2^s$, replacing $4\Z^2$ by the Barnes--Wall lattice $\BW_m$~\cite{BW59} of index $(m/2)^{m/4}$ and sprinkling a binary transversal of size $2^{m-s-1}$ produces Barnes--Wall subsets equidistributed modulo $2\Z^m$ whose doubling is $K < 3^m$: every covering $X \subseteq T + (C \cap \Z^m)$ by any $0$-symmetric convex body $C$ wastes at least $2m(m/2592)^{m/4} = K^{\Omega(\log\log K)}$ times too many dots (exceeding $2^{688}$ at $m = 4{,}096$), whereas intersecting the very same box with $\BW_m$ drops the waste to exact $1$, sharpening the box barrier of~\cite{LR17,Manners17} to all ambient convex bodies~\cite[Theorems~8.1 and~8.3]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Finding a Hidden Sublattice Without a Map}
+\label{sec:puz-sublattice}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Puzzle~\ref{sec:puz-checkerboard} leaves an urgent practical question: if someone hands you a cloud of dots drawn from a secret sublattice $\Delta < \Z^2$ (with several grid points deleted and stray noise dots tossed in), how can you rediscover the hidden grid without a map?
+
+Look at the nine-dot cloud in Figure~\ref{fig:difference-peaks}(a):
+\[
+  X \;=\; \bigl\{(0,0),\; (3,0),\; (6,0),\; (0,3),\; (3,3),\; (6,3),\; (3,6),\; (1,1),\; (2,7)\bigr\}.
+\]
+Seven of these dots survive from a $3 \times 3$ patch of the hidden sublattice $3\Z^2$ (two corners were deleted), and two stray dots $(1,1)$ and $(2,7)$ were mixed in to blur the picture. Pretend you do not know which dots belong to the grid and which are noise.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== LEFT PANEL: UNLABELED 9-DOT CLOUD ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (2.55, 5.55)
+      {(a) Unlabeled cloud $X$ ($9$ dots)};
+
+    % Unit grid [0,6] x [0,7], step = 0.62 cm -> width 3.72, height 4.34
+    \begin{scope}[xshift=0.68cm, yshift=0.32cm]
+      \foreach \ix in {0,...,6} {
+        \draw[grid line] ({\ix*0.62}, 0) -- ({\ix*0.62}, 4.34);
+      }
+      \foreach \iy in {0,...,7} {
+        \draw[grid line] (0, {\iy*0.62}) -- (3.72, {\iy*0.62});
+      }
+
+      % Faint axes labels
+      \foreach \ix in {0,3,6} {
+        \node[below=2pt, font=\scriptsize, text=BookSlate] at ({\ix*0.62}, 0) {$\ix$};
+      }
+      \foreach \iy in {0,3,6} {
+        \node[left=2pt, font=\scriptsize, text=BookSlate] at (0, {\iy*0.62}) {$\iy$};
+      }
+
+      % Subtle example parallel arrows for (3,0) and (0,3)
+      \draw[->, >=Stealth, BookForest, semithick] (0.04, 0) -- (1.76, 0);
+      \draw[->, >=Stealth, BookForest, semithick] (1.90, 0) -- (3.62, 0);
+      \draw[->, >=Stealth, BookForest, semithick] (0.04, 1.86) -- (1.76, 1.86);
+      \draw[->, >=Stealth, BookForest, semithick] (1.90, 1.86) -- (3.62, 1.86);
+
+      \draw[->, >=Stealth, BookForest!80, semithick] (0, 0.04) -- (0, 1.76);
+      \draw[->, >=Stealth, BookForest!80, semithick] (1.86, 0.04) -- (1.86, 1.76);
+      \draw[->, >=Stealth, BookForest!80, semithick] (3.72, 0.04) -- (3.72, 1.76);
+      \draw[->, >=Stealth, BookForest!80, semithick] (1.86, 1.90) -- (1.86, 3.62);
+
+      % All 9 dots in uniform navy (unlabeled!)
+      \foreach \px/\py in {0/0, 3/0, 6/0, 0/3, 3/3, 6/3, 3/6, 1/1, 2/7} {
+        \node[dot blue, inner sep=2.2pt] at ({\px*0.62}, {\py*0.62}) {};
+      }
+    \end{scope}
+
+    \node[font=\scriptsize, text=BookSlate, align=center] at (2.55, -0.25)
+      {$7$ dots from $3\Z^2$ + $2$ stray dots $(1,1), (2,7)$};
+  \end{scope}
+
+  % ==================== CENTER ARROW ====================
+  \draw[->, >=Stealth, very thick, BookBlue] (4.85, 2.55) -- (6.05, 2.55);
+  \node[above=3pt, font=\scriptsize, text=BookBlue, align=center] at (5.45, 2.55)
+    {count all\\[-1pt]$x - y$};
+
+  % ==================== RIGHT PANEL: DIFFERENCE HISTOGRAM ====================
+  \begin{scope}[xshift=6.55cm, yshift=0cm]
+    \node[font=\small, text=BookBlue, align=center] at (4.10, 5.55)
+      {(b) Pairwise difference counts (up to sign $\pm v$)};
+
+    \begin{scope}[xshift=0.55cm, yshift=0.72cm]
+      % Axes: y-scale 1 unit = 0.85 cm (height 4 -> 3.40 cm)
+      \draw[grid axis] (0, 0) -- (7.65, 0) node[right, font=\scriptsize] {step $v$};
+      \draw[grid axis] (0, 0) -- (0, 3.95) node[above, font=\scriptsize] {count};
+
+      \foreach \c in {1, 2, 3, 4} {
+        \draw[BookSlate, thin] (-0.08, {\c*0.85}) -- (0.08, {\c*0.85});
+        \node[left=3pt, font=\scriptsize, text=BookSlate] at (-0.05, {\c*0.85}) {$\c$};
+      }
+
+      % Peak bars: (3,0):4, (0,3):4, (3,3):3, (3,-3):3, (6,0):2
+      \fill[BookFillGreen, draw=BookForest, thick] (0.28, 0) rectangle (0.86, 3.40);
+      \node[above=1pt, font=\scriptsize, text=BookForest] at (0.57, 3.40) {$4$};
+      \node[below=2pt, font=\scriptsize, text=BookForest] at (0.57, 0) {$(3,0)$};
+
+      \fill[BookFillGreen, draw=BookForest, thick] (1.06, 0) rectangle (1.64, 3.40);
+      \node[above=1pt, font=\scriptsize, text=BookForest] at (1.35, 3.40) {$4$};
+      \node[below=2pt, font=\scriptsize, text=BookForest] at (1.35, 0) {$(0,3)$};
+
+      \fill[BookFillBlue, draw=BookBlue, semithick] (1.84, 0) rectangle (2.42, 2.55);
+      \node[above=1pt, font=\scriptsize, text=BookBlue] at (2.13, 2.55) {$3$};
+      \node[below=2pt, font=\scriptsize, text=BookBlue] at (2.13, 0) {$(3,3)$};
+
+      \fill[BookFillBlue, draw=BookBlue, semithick] (2.62, 0) rectangle (3.20, 2.55);
+      \node[above=1pt, font=\scriptsize, text=BookBlue] at (2.91, 2.55) {$3$};
+      \node[below=2pt, font=\scriptsize, text=BookBlue] at (2.91, 0) {$(3,\!-3)$};
+
+      \fill[BookFillBlue, draw=BookBlue, semithick] (3.40, 0) rectangle (3.98, 1.70);
+      \node[above=1pt, font=\scriptsize, text=BookBlue] at (3.69, 1.70) {$2$};
+      \node[below=2pt, font=\scriptsize, text=BookBlue] at (3.69, 0) {$(6,0)$};
+
+      % Stray noise bars (all count 1) shifted right for clean label separation
+      \foreach \cx in {4.68, 5.10, 5.52, 5.94, 6.36} {
+        \fill[BookFillRed, draw=BookCrimson, semithick] (\cx, 0) rectangle ({\cx + 0.30}, 0.85);
+      }
+      \node[font=\scriptsize, text=BookCrimson] at (7.05, 0.42) {$\cdots$};
+      \node[below=3pt, font=\scriptsize, text=BookCrimson, align=center] at (6.00, 0)
+        {$15$ stray steps (all count $1$)};
+
+      % Horizontal threshold separating grid peaks from stray noise
+      \draw[BookAmber, thick, dashed] (0.05, 1.32) -- (7.40, 1.32);
+      \node[halo, text=BookAmber, font=\scriptsize, anchor=east] at (7.38, 1.66)
+        {threshold cuts out all noise};
+
+      % Sublattice recovery callout
+      \node[draw=BookForest, fill=BookFillGreen, rounded corners=2.5pt, text width=2.85cm, align=center, inner sep=3.5pt, font=\scriptsize]
+        at (5.75, 3.05)
+        {Top peaks $(3,0), (0,3)$\\[-1pt]
+         generate $\Delta = 3\Z^2$};
+    \end{scope}
+
+    \node[font=\scriptsize, text=BookSlate, align=center] at (4.10, -0.25)
+      {Every sublattice step repeats across pairs; stray differences appear once};
+  \end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Discovering a hidden grid from pairwise differences. (a)~Nine unlabeled dots: seven from $3\Z^2$ and two stray points $(1,1)$ and $(2,7)$. (b)~Counting every difference $x - y$ lifts the true sublattice steps $(3,0)$ and $(0,3)$ cleanly to height $4$, while all fifteen stray differences stay flat at height $1$.}
+\label{fig:difference-peaks}
+\end{figure}
+
+\puzbeat{Why Differences Expose the Grid.}
+Take every pair of distinct dots $x, y \in X$ and record the difference vector $v = x - y$. A true sublattice step such as $(3, 0)$ links $(0,0) \to (3,0)$, $(3,0) \to (6,0)$, $(0,3) \to (3,3)$, and $(3,3) \to (6,3)$, so it repeats four times even after deletions. The vertical step $(0, 3)$ also repeats four times, the diagonals $(3, 3)$ and $(3, -3)$ repeat three times each, and the double step $(6, 0)$ repeats twice.
+
+By contrast, every difference involving either stray dot $(1, 1)$ or $(2, 7)$ misses the grid alignment and hits a unique vector: all fifteen stray differences (up to sign) appear with exact multiplicity $1$ (Figure~\ref{fig:difference-peaks}(b)). Simply keeping the vectors above the noise floor and taking their integer span (via Hermite normal form) hands back the hidden sublattice $\Delta = 3\Z^2$ on the first try.
+
+\puzbeat{What Happens in Dimension $r$?}
+In general dimension $r$, sublattice recovery from difference multiplicities extracts a hidden sublattice $\Delta < \Z^r$ even under heavy deletion; and when a carefully chosen shift set pushes stray basis vectors up to the same difference count as sublattice vectors, counting additive triangles $u + w = v$ among the peak vectors (sublattice recovery from additive neighborhoods) still separates $\Delta$ from the disguise, distinguishing $280$ triangles per minimal vector of $\BW_{16}$ from at most $1$ triangle per stray basis shift~\cite[Lemma~8.5, Proposition~8.6, and Theorem~8.8]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Counting Entropy Without a Single Logarithm}
+\label{sec:puz-entropy}
+% =============================================================================
+
+\puzbeat{The Puzzle.}
+Modern proofs of polynomial and quasipolynomial Freiman--Ruzsa theorems~\cite{GGMT25,Raghavan26} measure how spread out a random point is using Shannon's entropy $H_2(X) = -\sum_i p_i \log_2 p_i$. Logarithms are irrational almost everywhere, which drags real numbers and limits into a purely discrete counting problem. Can we measure spread using nothing but exact fractions?
+
+Toss $N = 4$ identical balls into two bins. Up to swapping the bins, there are only three ways the four balls can land: all four in one bin $(4, 0)$, a lopsided split $(3, 1)$, or an even split $(2, 2)$. Instead of taking a logarithm, form the single exact fraction
+\[
+  \Psi_N(c_1, \dots, c_s) \;:=\; \frac{N^N}{\prod_{c_i > 0} c_i^{c_i}} \;\in\; \Q_{\ge 1}.
+\]
+Plug in our three splits of $N = 4$ balls:
+\begin{itemize}
+  \item All in one bin $(4, 0)$: $\Psi_4 = 4^4 / 4^4 = 1$ (zero spread).
+  \item Lopsided split $(3, 1)$: $\Psi_4 = 4^4 / (3^3 \cdot 1^1) = 256 / 27 \approx 9.48$.
+  \item Even split $(2, 2)$: $\Psi_4 = 4^4 / (2^2 \cdot 2^2) = 256 / 16 = 16 = 2^4$ (maximum spread).
+\end{itemize}
+Notice what $\Psi_N$ is doing quietly behind the curtain: over the real numbers, $\frac{1}{N}\log_2 \Psi_N$ equals Shannon's $H_2$ on the nose, yet $\Psi_N$ itself never computes a logarithm at all (Figure~\ref{fig:rational-entropy}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[grid fig]
+
+  % ==================== THREE COLUMNS AT X = 2.1, 6.9, 11.7 ====================
+  % ---------- TOP ROW: BALLS IN TWO BINS (generous clearance above bars) ----------
+  \node[font=\small, text=BookBlue, anchor=west] at (0.0, 7.05)
+    {Three ways to place $N = 4$ balls into two bins, and their exact rational spread $\Psi_4$};
+
+  % Column 1: (4, 0) at x = 2.10
+  \begin{scope}[xshift=2.10cm, yshift=5.15cm]
+    % Left bin (4 balls)
+    \draw[BookSlate, thick] (-1.05, 1.25) -- (-1.05, 0) -- (-0.15, 0) -- (-0.15, 1.25);
+    \foreach \bx/\by in {-0.78/0.25, -0.42/0.25, -0.78/0.62, -0.42/0.62} {
+      \node[dot blue, inner sep=2.6pt] at (\bx, \by) {};
+    }
+    % Right bin (0 balls)
+    \draw[BookSlate, thick] (0.15, 1.25) -- (0.15, 0) -- (1.05, 0) -- (1.05, 1.25);
+    \node[font=\scriptsize, text=BookSlate] at (0.60, 0.55) {empty};
+    \node[below=3pt, font=\scriptsize, text=BookSlate] at (0, 0) {split $(4, 0)$};
+  \end{scope}
+
+  % Column 2: (3, 1) at x = 6.90
+  \begin{scope}[xshift=6.90cm, yshift=5.15cm]
+    % Left bin (3 balls)
+    \draw[BookSlate, thick] (-1.05, 1.25) -- (-1.05, 0) -- (-0.15, 0) -- (-0.15, 1.25);
+    \foreach \bx/\by in {-0.78/0.25, -0.42/0.25, -0.60/0.60} {
+      \node[dot amber, inner sep=2.6pt] at (\bx, \by) {};
+    }
+    % Right bin (1 ball)
+    \draw[BookSlate, thick] (0.15, 1.25) -- (0.15, 0) -- (1.05, 0) -- (1.05, 1.25);
+    \node[dot amber, inner sep=2.6pt] at (0.60, 0.25) {};
+    \node[below=3pt, font=\scriptsize, text=BookAmber] at (0, 0) {split $(3, 1)$};
+  \end{scope}
+
+  % Column 3: (2, 2) at x = 11.70
+  \begin{scope}[xshift=11.70cm, yshift=5.15cm]
+    % Left bin (2 balls)
+    \draw[BookSlate, thick] (-1.05, 1.25) -- (-1.05, 0) -- (-0.15, 0) -- (-0.15, 1.25);
+    \foreach \bx/\by in {-0.78/0.25, -0.42/0.25} {
+      \node[dot green, inner sep=2.6pt] at (\bx, \by) {};
+    }
+    % Right bin (2 balls)
+    \draw[BookSlate, thick] (0.15, 1.25) -- (0.15, 0) -- (1.05, 0) -- (1.05, 1.25);
+    \foreach \bx/\by in {0.42/0.25, 0.78/0.25} {
+      \node[dot green, inner sep=2.6pt] at (\bx, \by) {};
+    }
+    \node[below=3pt, font=\scriptsize, text=BookForest] at (0, 0) {split $(2, 2)$};
+  \end{scope}
+
+  % ---------- BOTTOM ROW: 3-BAR DIAGRAM OF PSI_4 ----------
+  % Y-axis at x = 0.65, baseline y = 0.65, scale: 16 -> 2.72 cm (0.17 cm per unit)
+  \draw[grid axis] (0.65, 0.65) -- (13.65, 0.65);
+  \draw[grid axis] (0.65, 0.65) -- (0.65, 3.85) node[above, font=\scriptsize] {$\Psi_4$};
+
+  \foreach \val/\lab in {1/1, 8/8, 16/16} {
+    \draw[BookSlate, thin] (0.57, {0.65 + \val*0.17}) -- (0.73, {0.65 + \val*0.17});
+    \node[left=3pt, font=\scriptsize, text=BookSlate] at (0.58, {0.65 + \val*0.17}) {$\lab$};
+  }
+
+  % Bar 1: height 1 -> 0.17 cm
+  \fill[BookFillBlue, draw=BookBlue, thick] (1.35, 0.65) rectangle (2.85, {0.65 + 1*0.17});
+  \node[above=3pt, font=\scriptsize, text=BookBlue, align=center] at (2.10, {0.65 + 1*0.17})
+    {$\Psi_4 = 1$\\[-1pt](zero spread)};
+
+  % Bar 2: height 256/27 = 9.4815 -> 1.612 cm
+  \fill[BookFillAmber, draw=BookAmber, thick] (6.15, 0.65) rectangle (7.65, {0.65 + 9.4815*0.17});
+  \node[above=3pt, font=\scriptsize, text=BookAmber, align=center] at (6.90, {0.65 + 9.4815*0.17})
+    {$\Psi_4 = \dfrac{256}{27} \approx 9.48$};
+
+  % Bar 3: height 16 -> 2.72 cm
+  \fill[BookFillGreen, draw=BookForest, thick] (10.95, 0.65) rectangle (12.45, {0.65 + 16*0.17});
+  \node[above=3pt, font=\scriptsize, text=BookForest, align=center] at (11.70, {0.65 + 16*0.17})
+    {$\Psi_4 = 16 = 2^4$\\[-1pt](maximum spread)};
+
+  % Bottom multiplication law callout
+  \node[draw=BookBlue!65, fill=BookFillBlue, rounded corners=3pt, text width=12.6cm, align=center, inner sep=4.5pt, font=\scriptsize]
+    at (7.10, -0.15)
+    {\thickmuskip=3mu plus 1mu minus 1mu Independence multiplies on the nose: for two fair coins at $N = 4$, $(1,1,1,1)$ gives\\[-1pt]
+     $\Psi_4(X, Y) = 4^4 / 1^4 = 256 = 16 \times 16 = \Psi_4(X)\,\Psi_4(Y)$};
+
+\end{tikzpicture}%
+}
+\caption{Rational multiplicative entropy $\Psi_4 = 4^4 / \prod c_i^{c_i}$ on the three splits of four balls into two bins. Exact fractions track spread from $1$ (no spread) through $256/27$ to $16 = 2^4$ (full spread), without ever invoking a logarithm.}
+\label{fig:rational-entropy}
+\end{figure}
+
+\puzbeat{Why Independent Events Multiply.}
+Why use $N^N / \prod c_i^{c_i}$ instead of the familiar multinomial count $\Phi_N = N! / \prod c_i!$? Check two independent fair coins realized together at weight $N = 4$: each coin has counts $(2, 2)$ and the joint pair has counts $(1, 1, 1, 1)$. For factorials, $\Phi_4(X, Y) = 4! = 24$ falls short of $\Phi_4(X)\,\Phi_4(Y) = 6 \times 6 = 36$. For $\Psi_4$, however, $\Psi_4(X, Y) = 256 = 16 \times 16 = \Psi_4(X)\,\Psi_4(Y)$ matches on the nose.
+
+In fact, for any two independent count tables $(a_x)$ summing to $A$ and $(b_y)$ summing to $B$, the joint counts $c_{x,y} = a_x b_y$ sum to $N = A B$, and three lines of exponent arithmetic prove exact multiplication:
+\begin{align*}
+  \Psi_N(X, Y)
+  &\;=\; \prod_{x, y} \left(\frac{A B}{a_x b_y}\right)^{a_x b_y}
+   \;=\; \left(\prod_x \left(\frac{A}{a_x}\right)^{a_x}\right)^{\sum_y b_y}
+         \left(\prod_y \left(\frac{B}{b_y}\right)^{b_y}\right)^{\sum_x a_x} \\
+  &\;=\; \Psi_A(X)^B\,\Psi_B(Y)^A
+   \;=\; \Psi_N(X)\,\Psi_N(Y).
+\end{align*}
+Here the last step uses homogeneity, $\Psi_{mA}(m a) = \Psi_A(a)^m$, which scales both marginals to the common weight $N = A B$.
+
+\puzbeat{What Happens in Dimension $r$?}
+Driven solely by this rational multiplicative entropy $\Psi_N$ and the arithmetic--geometric mean inequality, the entire toolkit of additive-combinatorial information theory (chain rule, subadditivity, Ruzsa triangle inequality, Madiman submodularity, and iterative descent on Raghavan's $\tau$-functional~\cite{Raghavan26,TV06}) runs in exact fractions over $\Q_{>0}$, establishing a covering of any $K$-doubling set $A \subset \Z$ by $2^{O(k\log(2k))}$ translates of a symmetric convex progression of strictly linear dimension $d_{\Z} \le 2000 k$~\cite[Section~3 and Theorem~A]{Vostrak26}.
+
+\FloatBarrier
+
+% =============================================================================
+\section{Four Open Puzzles Still Waiting on the Grid}
+\label{sec:puz-open}
+% =============================================================================
+
+Across these sixteen puzzles, a single theme keeps resurfacing. Moving from continuous shapes in $\R^r$ to grid dots in $\Z^r$ breaks smooth habits in concrete, countable ways, yet almost every break has a clean geometric or rational repair. Four sharp borders remain open at the edge of what we know (Figure~\ref{fig:frontier-map}), corresponding directly to the four open problems in~\cite[Section~9.2]{Vostrak26}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  grid fig,
+  solved/.style={rectangle, rounded corners=3pt, draw=BookForest, fill=BookFillGreen, thick, text width=6.15cm, minimum height=1.18cm, align=left, inner sep=5pt, font=\scriptsize, execute at begin node={\thickmuskip=3mu plus 1mu minus 1mu}},
+  openbox/.style={rectangle, rounded corners=3pt, draw=BookAmber, fill=BookFillAmber, thick, text width=6.15cm, minimum height=1.18cm, align=left, inner sep=5pt, font=\scriptsize, execute at begin node={\thickmuskip=3mu plus 1mu minus 1mu}},
+  bridge/.style={->, >=Stealth, thick, BookBlue}
+]
+
+  % Column headers
+  \node[font=\small, text=BookForest] at (3.20, 6.20) {Solved Terrain on the Grid};
+  \node[font=\small, text=BookAmber] at (11.55, 6.20) {Four Open Borders};
+
+  % Row 1: Universal lifts
+  \node[solved] (S1) at (3.20, 5.05)
+    {\emph{Linear universal lifts (Puzzles~\ref{sec:puz-gap}--\ref{sec:puz-reeve}):}\\
+     Rank $d' < 1050 k$; Fourier-free covers for bounded-diameter quotients and dense subsets};
+  \node[openbox] (O1) at (11.55, 5.05)
+    {\emph{Open Puzzle 1 (Fourier-free covers):}\\
+     Cover every universal lift in the large-diameter quotient case without Bohr sets};
+  \draw[bridge] (S1.east) -- node[above, font=\scriptsize, text=BookBlue] {$\Delta_{\mathrm{Cay}} \gg H$} (O1.west);
+
+  % Row 2: Linear-dimension PFR over Z
+  \node[solved] (S2) at (3.20, 3.45)
+    {\emph{Linear dimension over $\Z$ (Puzzle~\ref{sec:puz-entropy}):}\\
+     $d_{\Z} \le 2000 k$ via rational $\Psi_N$ descent, with overhead $2^{O(k\log(2k))}$};
+  \node[openbox] (O2) at (11.55, 3.45)
+    {\emph{Open Puzzle 2 (Polynomial PFR over $\Z$):}\\
+     Shrink $2^{O(k\log(2k))}$ down to $K^{O(1)}$, overcoming $x \mapsto 2x$ and $\BW_m$};
+  \draw[bridge] (S2.east) -- node[above, font=\scriptsize, text=BookBlue] {close gap} (O2.west);
+
+  % Row 3: Discrete slicing & Reverse Minkowski
+  \node[solved] (S3) at (3.20, 1.85)
+    {\emph{Discrete convex control (Puzzles~\ref{sec:puz-cliff}--\ref{sec:puz-chop}):}\\
+     $64^r |S|$ (sign-invariant), $(72r^2)^r |S|$ (general), and block-factorial Reverse Minkowski};
+  \node[openbox] (O3) at (11.55, 1.85)
+    {\emph{Open Puzzle 3 (Single-exponential $C^r$):}\\
+     Reach $C^r |S|$ for all $0$-symmetric grid bodies and $C^r$ Reverse Minkowski over $(\Z,\Q)$};
+  \draw[bridge] (S3.east) -- node[above, font=\scriptsize, text=BookBlue] {remove $r^r$} (O3.west);
+
+  % Row 4: Hidden sublattices
+  \node[solved] (S4) at (3.20, 0.25)
+    {\emph{Sublattice sieves (Puzzles~\ref{sec:puz-checkerboard}--\ref{sec:puz-sublattice}):}\\
+     Exact ratio $1$ on $\BW_m$; blind recovery from differences and additive triangles};
+  \node[openbox] (O4) at (11.55, 0.25)
+    {\emph{Open Puzzle 4 (Camouflaged quotients):}\\
+     Recover $\Delta$ when a large quotient mimics $\Delta$ in both differences and triangles};
+  \draw[bridge] (S4.east) -- node[above, font=\scriptsize, text=BookBlue] {matched $Q$} (O4.west);
+
+\end{tikzpicture}%
+}
+\caption{A map of the grid frontier. Each solved region on the left leads straight across to one of the four open borders on the right, surveyed in detail in~\cite[Section~9.2]{Vostrak26}.}
+\label{fig:frontier-map}
+\end{figure}
+
+\puzbeat{1. Covering Universal Lifts Without Fourier Analysis.}
+In Puzzles~\ref{sec:puz-gap} and~\ref{sec:puz-reeve}, lifting into the universal Freiman-$H$ lattice pins down a linear dimension $d' < 1050 k$ without touching Fourier analysis, and pruning ladders already yields convex covers whenever the maximal-determinant quotient has bounded Cayley diameter. Can we cover the remaining large-diameter quotient case directly by lattice geometry, obtaining a completely Fourier-free analogue of Sanders's Bohr-to-convex-progression lemma~\cite{Sanders13}?
+
+\puzbeat{2. Closing the Gap to Polynomial Freiman--Ruzsa over $\Z$.}
+Over $\F_2^n$ and bounded-torsion groups, Gowers, Green, Manners, and Tao~\cite{GGMT25} proved polynomial $K^{O(1)}$ covering bounds. Over $\Z$, rational $\Psi_N$ descent now achieves the conjectured linear dimension $d_{\Z} \le 2000 k$, matching~\cite{Raghavan26} in leaving a quasipolynomial size and translate factor $2^{O(k\log(2k))} = K^{O(\log\log(3K))}$. Shrinking that factor to $K^{O(1)}$ means clearing both the strict excess under $x \mapsto 2x$ from Puzzle~\ref{puz:mod2} and the Barnes--Wall sublattice barrier of Puzzle~\ref{sec:puz-checkerboard}~\cite{Manners17}.
+
+\puzbeat{3. Single-Exponential Discrete Slicing on the Grid.}
+Continuous convex bodies obey Bourgain's slicing theorem with a single-exponential factor $C^r$~\cite{KL24,Brazitikos26}, and Puzzle~\ref{sec:puz-chop} already gives $64^r |S|$ for coordinate-sign-invariant lattice bodies. For arbitrary $0$-symmetric lattice bodies, our finitary ellipsoid bound stands at $(72 r^2)^r |S|$, and Reverse Minkowski bounds without Gaussian theta functions~\cite{RSD24} carry a factorial factor over large semistable blocks. Does an absolute constant $C$ govern every lattice convex body and every lattice directly on $(\Z, \Q)$?
+
+\puzbeat{4. Detecting Perfectly Camouflaged Sublattices.}
+In Puzzle~\ref{sec:puz-sublattice}, pairwise differences and additive triangles pull a hidden sublattice cleanly out of deleted and noisy point clouds whenever the quotient is small or structurally distinct from the sublattice. What if a huge quotient mimics the hidden sublattice in both difference counts and additive triangles? Finding a fast, map-free test that sees through even a perfectly matched disguise remains an inviting puzzle for the next trip onto the grid~\cite{Vostrak26}.
+
+\FloatBarrier

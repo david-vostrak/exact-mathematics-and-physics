@@ -5,7 +5,7 @@
 
 **Author:** David Vostřák · **Release:** `v3.1.0` · **Zenodo Preprint (v2):** [`10.5281/zenodo.25204723`](https://doi.org/10.5281/zenodo.25204723) *(v1: [`10.5281/zenodo.25159588`](https://doi.org/10.5281/zenodo.25159588))* · **License:** [Apache-2.0](../LICENSE)
 
-This directory contains the complete unified monograph (`91 pp.`), **eight self-contained single-problem papers (`11–22 pp.` each)** extracted from it for fast reading, **two visual and expository guides** (`59 pp.` illustrated miniature booklet + `29 pp.` technical survey), all LaTeX sources (`tex/`), `10` standalone `Init`-only Lean `4.34.1` proof modules + reading-order index (`666` public theorems, `0` `Classical.choice`/`sorryAx`), and `8` exact integer/rational Python verification scripts.
+This directory contains the complete unified monograph (`92 pp.`), **eight self-contained single-problem papers (`11–17 pp.` each)** extracted from it for fast reading, **two visual and expository guides** (`60 pp.` illustrated miniature booklet + `29 pp.` technical survey), all LaTeX sources (`tex/`), `10` standalone `Init`-only Lean `4.34.1` proof modules + reading-order index (`666` public theorems, `0` `Classical.choice`/`sorryAx`), and `8` exact integer/rational Python verification scripts.
 
 ---
 
@@ -15,34 +15,34 @@ This directory contains the complete unified monograph (`91 pp.`), **eight self-
 
 | Document | Pages | Style & Audience |
 | :--- | :---: | :--- |
-| [**`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`**](Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) | **59 pp.** | **Visual storybook** (`20` illustrated miniatures, `31` TikZ diagrams) — small hand-counted grid examples for anyone with linear algebra |
+| [**`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`**](Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) | **60 pp.** | **Visual storybook** (`20` illustrated miniatures, `31` TikZ diagrams) — small hand-counted grid examples for anyone with linear algebra |
 | [**`Guide_Field_Guide_Price_of_Discretization_2026.pdf`**](Guide_Field_Guide_Price_of_Discretization_2026.pdf) | **29 pp.** | **Technical survey** (`8` TikZ diagrams) — concise overview of obstructions and repair costs over $`\mathbb{Z}^r`$ for mathematicians |
 
-### 2. Eight Self-Contained Single-Problem Papers (`11–22 pp.` Each)
+### 2. Eight Self-Contained Single-Problem Papers (`11–17 pp.` Each)
 
 | # | Standalone Paper PDF | Pages | Single Core Result |
 | :---: | :--- | :---: | :--- |
-| **1** | [**`01_Linear_Dimension_PFR_Integers_2026.pdf`**](01_Linear_Dimension_PFR_Integers_2026.pdf) | 16 pp. | Improves ambient dimension in Raghavan's quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ from $`O(\log K\log\log K)`$ to linear $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$ |
-| **2** | [**`02_Fourier_Free_Lattice_Embeddings_2026.pdf`**](02_Fourier_Free_Lattice_Embeddings_2026.pdf) | 16 pp. | Fourier-free linear-rank universal Freiman $`O(k^2)`$ lattice embeddings ($`d' < 1050k`$), bounded-diameter covers, and sharp $`2^{\Omega(r\log r)}`$ hull barriers |
-| **3** | [**`03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf`**](03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf) | 16 pp. | Sharp $`(2m-1)^r`$ lattice dilation, $`3^{-(r-1)}`$ slice log-concavity failure, $`64^r`$ recursive coordinate decomposition, and general $`(72r^2)^r`$ ellipsoid bounds |
-| **4** | [**`04_Reverse_Minkowski_Barnes_Wall_2026.pdf`**](04_Reverse_Minkowski_Barnes_Wall_2026.pdf) | 22 pp. | Reverse Minkowski bounds without Gaussian theta functions ($`256^r(\prod k_m!)D_{\mathrm{covol}}^2`$, $`(35B_\sharp)^r D_{\mathrm{covol}}`$) and Barnes–Wall $`K^{\Omega(\log\log K)}`$ ambient cover barrier |
-| **5** | [**`05_Sublattice_Recovery_From_Differences_2026.pdf`**](05_Sublattice_Recovery_From_Differences_2026.pdf) | 14 pp. | Sublattice recovery from difference multiplicities and additive neighborhoods up to $`\mathrm{BW}_{32}`$ under 75% random deletion |
+| **1** | [**`01_Linear_Dimension_PFR_Integers_2026.pdf`**](01_Linear_Dimension_PFR_Integers_2026.pdf) | 15 pp. | Improves ambient dimension in Raghavan's quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ from $`O(\log K\log\log K)`$ to linear $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$ |
+| **2** | [**`02_Fourier_Free_Lattice_Embeddings_2026.pdf`**](02_Fourier_Free_Lattice_Embeddings_2026.pdf) | 17 pp. | Fourier-free linear-rank universal Freiman $`O(k^2)`$ lattice embeddings ($`d' < 1050k`$), bounded-diameter covers, and sharp $`2^{\Omega(r\log r)}`$ hull barriers |
+| **3** | [**`03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf`**](03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf) | 14 pp. | Sharp $`(2m-1)^r`$ lattice dilation, $`3^{-(r-1)}`$ slice log-concavity failure, $`64^r`$ recursive coordinate decomposition, and general $`(72r^2)^r`$ ellipsoid bounds |
+| **4** | [**`04_Reverse_Minkowski_Barnes_Wall_2026.pdf`**](04_Reverse_Minkowski_Barnes_Wall_2026.pdf) | 17 pp. | Reverse Minkowski bounds without Gaussian theta functions ($`256^r(\prod k_m!)D_{\mathrm{covol}}^2`$, $`(35B_\sharp)^r D_{\mathrm{covol}}`$) and Barnes–Wall $`K^{\Omega(\log\log K)}`$ ambient cover barrier |
+| **5** | [**`05_Sublattice_Recovery_From_Differences_2026.pdf`**](05_Sublattice_Recovery_From_Differences_2026.pdf) | 13 pp. | Sublattice recovery from difference multiplicities and additive neighborhoods up to $`\mathrm{BW}_{32}`$ under 75% random deletion |
 | **6** | [**`06_Rational_Multiplicative_Entropy_2026.pdf`**](06_Rational_Multiplicative_Entropy_2026.pdf) | 16 pp. | Additive-combinatorial information theory without logarithms ($`\Psi_N = N^N/\prod c_x^{c_x}`$), algebraic Pinsker/Fannes, and the strict $`x \mapsto 2x`$ excess over $`\mathbb{Z}`$ |
 | **7** | [**`07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf`**](07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf) | 11 pp. | Rational Padé tilts, sharp discrete fourth-moment bound $`\mathbb{E}[x^4] \le 6\sigma^4+\sigma^2`$, and thin-polytope obstructions to discrete slicing |
-| **8** | [**`08_WrapFree_Compression_L2p_Bounds_2026.pdf`**](08_WrapFree_Compression_L2p_Bounds_2026.pdf) | 15 pp. | Wrap-free power-of-2 compression ($`Q=2^q`$), centered modular reduction, and lower bounds for non-entropic $`L^{2p}`$ methods over $`\mathbb{Z}`$ |
+| **8** | [**`08_WrapFree_Compression_L2p_Bounds_2026.pdf`**](08_WrapFree_Compression_L2p_Bounds_2026.pdf) | 14 pp. | Wrap-free power-of-2 compression ($`Q=2^q`$), centered modular reduction, and lower bounds for non-entropic $`L^{2p}`$ methods over $`\mathbb{Z}`$ |
 
-### 3. Complete Unified Monograph (`91 pp.`)
+### 3. Complete Unified Monograph (`92 pp.`)
 
-- [**`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`**](00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) (`91 pp.`, Version 2.0 — the complete unified monograph assembling Papers 1–8 with full proofs, dependency diagram, and Appendix A verification tables; revised throughout for standard mathematical terminology with all theorems, constants, and bounds unchanged).
+- [**`00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf`**](00_Complete_Monograph_PFR_Integers_and_Discrete_Convex_Geometry_2026.pdf) (`92 pp.`, Version 2.0 — the complete unified monograph assembling Papers 1–8 with full proofs, dependency diagram, and Appendix A verification tables; revised throughout for standard mathematical terminology with all theorems, constants, and bounds unchanged).
 
 ---
 
 ## Directory Layout
 
-- `00_Complete_Monograph_...pdf`, `01_...pdf` through `08_...pdf`, `Guide_*.pdf` — All `11` compiled PDFs (`305 pp.` total) side by side.
+- `00_Complete_Monograph_...pdf`, `01_...pdf` through `08_...pdf`, `Guide_*.pdf` — All `11` compiled PDFs (`298 pp.` total) side by side.
 - `tex/` — Complete LaTeX sources: the `14`-file unified monograph (`tex/*.tex`), all `8` standalone papers (`tex/papers/`), and both guides (`tex/guides/field-guide/`, `tex/guides/shapes-on-a-grid/`).
-- `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` re-exports), and `lean-toolchain` (`leanprover/lean4:v4.34.1`).
-- `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (full SHA-256 digests and scope recorded in Appendix A of the monograph).
+- `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` re-exports), `verify_lean4.py`, and `lean-toolchain` (`leanprover/lean4:v4.34.1`). *(Scope: the Lean modules machine-check core algebraic inequalities, discrete kernels, rational DFT/Bohr bounds, and explicit witness theorems; end-to-end existential combinatorics and asymptotic steps are proved in the prose manuscripts and detailed in Appendix A.)*
+- `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (filenames retain their original release identifiers for exact Zenodo/SHA-256 continuity; full digests and scope are recorded in Appendix A of the complete monograph).
 
 ---
 
@@ -51,17 +51,10 @@ This directory contains the complete unified monograph (`91 pp.`), **eight self-
 On any offline workstation with Lean `4.34.1` and Python `3.10+` (standard library only, no third-party packages):
 
 ```bash
-# 1. Check all 10 standalone Init-only Lean 4.34.1 modules and reading-order index (from inside lean4/):
-cd lean4
-for f in FinitaryPrimitives SymmetryCenterZeroWrap FreimanQuotientLift ZeroWrapAndReductionCore \
-         TypeLikelihoodAndLift RationalDFTBohrPFRZ StepConcavePeelVolume DiscreteConvexRigidity \
-         BarnesWallMinimalNorm SublatticePeeling; do
-  lean -o "${f}.olean" "${f}.lean"
-done
-LEAN_PATH=. lean MonographReadingOrderIndex.lean
+# 1. Build all 10 standalone Init-only Lean 4.34.1 modules and check MonographReadingOrderIndex.lean:
+python -I -B lean4/verify_lean4.py
 
 # 2. Run all 8 exact-arithmetic verification scripts (isolated mode, no bytecode):
-cd ..
 python -I -B -u verifiers/sec04_mary_universal_lift_klogk_verify.py
 python -I -B -u verifiers/sec04_universal_lift_hull_walls_verify.py
 python -I -B -u verifiers/sec05_rational_dft_bohr_closure_verify.py

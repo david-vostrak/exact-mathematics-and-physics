@@ -7,7 +7,7 @@ Checks:
   1. SHA-256 integrity of 00-pfr-integers-and-discrete-convex-geometry/ against SHA256SUMS.txt
      (or every tracked file in SHA256SUMS.txt when --full-hash is passed).
   2. Five fast exact-arithmetic Python verifiers for the flagship PFR(Z)
-     and discrete convex rigidity monograph (Sections 4-8).
+     and discrete convex geometry monograph (Sections 4-8).
   3. The eight-domain exact rational physics certifier suite (8/8 domains).
 """
 from __future__ import annotations
@@ -142,7 +142,7 @@ def main() -> int:
         return 1
 
     print("\nAdditional full offline verification commands:")
-    print("  Flagship Lean 4 index:    (cd 00-pfr-integers-and-discrete-convex-geometry/lean4 && lean MonographReadingOrderIndex.lean)")
+    print("  Flagship Lean 4 index:    python -I -B 00-pfr-integers-and-discrete-convex-geometry/lean4/verify_lean4.py")
     print("  Atomic Lean 4 seed (406): python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only")
     print("  Quantum physics (10/10):  python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py")
     print("  Full SHA-256 manifest:    python -I -B -u verify_quickstart.py --full-hash")
