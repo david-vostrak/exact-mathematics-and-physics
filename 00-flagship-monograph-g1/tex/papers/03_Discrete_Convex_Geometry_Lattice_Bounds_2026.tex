@@ -1,0 +1,1153 @@
+% =============================================================================
+% Discrete_Convex_Geometry_Lattice_Bounds_2026.tex
+% Standalone Short Paper #3: Discrete Convex Geometry over Z^r
+% Author: David Vostrak (December 2026)
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[top=0.66in, bottom=0.66in, left=0.76in, right=0.76in, headheight=13pt, footskip=16pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{mathrsfs}
+\usepackage{bm}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{needspace}
+
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc, shapes.geometric}
+
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={Discrete Convex Geometry over the Integer Lattice: Sharp Dilations, Log-Concavity Failures, and Covariance-Ellipsoid Bounds}
+]{hyperref}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{2pt plus 2pt}%
+  \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}%
+  \setlength{\intextsep}{9pt plus 2pt minus 2pt}%
+  \setlength{\floatsep}{8pt plus 2pt minus 2pt}%
+}
+
+% -----------------------------------------------------------------------------
+% Layout, Float Discipline & Typography
+% -----------------------------------------------------------------------------
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+\setlist[enumerate]{label=(\roman*), topsep=2pt, itemsep=1pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=2pt, itemsep=1pt, leftmargin=1.6em}
+
+% Palette for vector diagrams
+\definecolor{PaperBlue}{RGB}{24, 62, 118}
+\definecolor{PaperLightBlue}{RGB}{238, 244, 252}
+\definecolor{PaperRed}{RGB}{153, 27, 27}
+\definecolor{PaperLightRed}{RGB}{254, 242, 242}
+\definecolor{PaperSlate}{RGB}{71, 85, 105}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments (Section-Numbered, Uniform Counter)
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Bibliography volume helper
+\newcommand{\jvol}[1]{{\bfseries #1}}
+
+% -----------------------------------------------------------------------------
+% Shared Mathematical Notation
+% -----------------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+
+\DeclareMathOperator{\bitlen}{bitlen}
+\DeclareMathOperator{\isqrt}{isqrt}
+\DeclareMathOperator{\num}{num}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\vol}{vol}
+
+\newcommand{\Dcovol}{D_{\mathrm{covol}}}
+\newcommand{\Ecov}{E_\Sigma^{\mathrm{cov}}}
+\DeclareRobustCommand{\Zr}{\texorpdfstring{$\Z^r$}{Zr}}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Classification & Abstract
+% -----------------------------------------------------------------------------
+\title[Discrete Convex Geometry over \Zr]{%
+  Discrete Convex Geometry over \Zr: Sharp Dilations,\\
+  Log-Concavity Failures, and Covariance-Ellipsoid Bounds}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 52C07, 11H06; Secondary 52A23, 52A40, 11P21}
+\keywords{discrete convex geometry, integer lattices, Bourgain slicing problem,
+discrete log-concavity, covariance ellipsoid, LLL reduction}
+
+\begin{document}
+
+\begin{abstract}
+Following the resolution of Bourgain's slicing conjecture in $\R^r$, we study convex dilation, marginal log-concavity, quadratic tilting, and covariance-ellipsoid covering purely over the integer lattice $\Z^r$ using lattice-point cardinality $|C \cap \Z^r|$ in place of Lebesgue volume. For coordinate-sign-invariant convex sets $K \subset \Q^r$, we prove the sharp dilation bound $|(mK) \cap \Z^r| \le (2m - 1)^r |K \cap \Z^r|$ ($3^r$ at $m = 2$) and the sharp $3^{-(r-1)}$ lower bound on one-dimensional slice log-concavity, with matching counterexamples at every slice level and $\Theta(r\log r)$ factor-$2$ drops along one axis. For finite symmetric discretely log-concave lattice laws we prove the sharp fourth-moment bound $\E[x^4] \le 6\sigma^4 + \sigma^2$, analyze rational Pad\'e covariance tilts alongside thin cross-polytopes where $r - 1$ tilted eigenvalues collapse to~$0$, and construct a recursive coordinate decomposition whose covering ellipsoids hold at most $64^r |S|$ lattice points in total, independent of the number of pieces. Dropping coordinate-sign-invariance, an injective triangular ($\mathrm{LDL}^\top$) integer rounding map yields $|\Ecov(2r) \cap \Z^r|^2 \le 36^{2r} \prod_{i=1}^r \max(1, d_i(U))$ for every $U \in \GL_r(\Z)$ and arbitrary rational center, giving $|\Ecov(2r) \cap \Z^r| \le (72 r^2)^r |C \cap \Z^r|$ for every full-rank $0$-symmetric convex body $C = -C \subset \Q^r$ ($36^r$ for parallelepipeds with reduced pivots $d_i \ge 1$ and $7^r$ for cross-polytopes). All positive proofs are elementary and finitary over $(\Z, \Q)$.
+\end{abstract}
+
+\maketitle
+\enlargethispage{3pt}
+
+% =============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+In Euclidean convex geometry, two classical principles govern how the covariance matrix $\Sigma(K)$ of a $0$-symmetric convex body $K \subset \R^r$ compares with its volume $\vol(K)$ (alongside the Rogers--Shephard difference-body inequality~\cite{RS57}). First, by the Pr\'ekopa--Leindler inequality, every one-dimensional marginal of $K$ is symmetric and log-concave, yielding Borell's sharp reverse H\"older bounds $\E[x^4] \le 6\sigma^4$ and $\sigma^2 \le 2\mu^2$ ($\mu = \E[|x|]$)~\cite{Borell74}. Second, Bourgain's slicing conjecture asked whether the isotropic constant $L_K := \det(\Sigma(K))^{1/(2r)} / \vol(K)^{1/r}$ is bounded by a universal constant $C > 0$ (equivalently, $\det(\Sigma(K))^{1/2} \le C^r \vol(K)$); it was recently resolved via Guan's bound~\cite{Guan24} by Klartag and Lehec~\cite{KL24} and Bizeul~\cite{Bizeul25}, simplified to $L_K \le \sqrt{5/\pi}$~\cite{KlartagLehec26b}, given a deterministic quadratic-tilt proof by Brazitikos~\cite{Brazitikos26} (see also~\cite{BM26}), and given a short Gaussian-transport proof by Kipp and Milman~\cite{KippMilman26}. On the integer lattice, Freyer and Henk~\cite{FH24} obtained polynomial bounds on the hyperplane factor in Koldobsky's discrete slicing problem (complementing successive-minima lattice-point inequalities~\cite{BHW93,Henk02}).
+
+What happens to convex slicing, dilation, log-concavity, and covariance-ellipsoid covering purely over $\Z^r$ without Lebesgue volume? Given a finite affinely full-rank set $S \subset \Z^r$ ($N = |S|$) with mean $\mu := \frac{1}{N}\sum_{x \in S} x \in \Q^r$ and covariance $\Sigma := \frac{1}{N}\sum_{x \in S}(x - \mu)(x - \mu)^\top \succ 0$, its covariance ellipsoid at squared radius $\rho \in \Q_{>0}$ is $\Ecov(\rho) := \{x \in \Q^r : (x - \mu)^\top \Sigma^{-1} (x - \mu) \le \rho\}$; Markov's inequality on $\E_S[(x-\mu)^\top\Sigma^{-1}(x-\mu)] = r$ ensures $|\Ecov(2r) \cap S| \ge \frac{1}{2}|S|$. Two quantization phenomena separate $\Z^r$ from $\R^r$: for a $0$-symmetric convex body $C \subset \Q^r$ with lattice set $S = C \cap \Z^r$, integer rounding breaks $1$D slice log-concavity of $f_i(t) := |\{x \in S : x_i = t\}|$ at every integer step by up to $3^{-(r-1)}$, and $\GL_r(\Z)$ cannot rescale thin axes (coordinate variance $\sigma_i^2 < 1$) to unit variance, imposing a kurtosis floor $\E_S[x_i^4]/\sigma_i^4 \ge 1/\sigma_i^2$. All positive proofs below are elementary and finitary over $(\Z, \Q)$, using no Lebesgue volume, real limits, or compactness.
+
+\subsection{Main Results}
+\label{subsec:summary}
+
+We establish four results directly over $\Z^r$:
+\begin{enumerate}
+  \item \emph{Sharp discrete dilations, slice log-concavity failures, and shear distortion (Example~\ref{ex:shear-distortion}, Theorems~\ref{thm:bm1}--\ref{thm:ref-tail-lc}).}
+  For every coordinate-sign-invariant convex set $K \subset \Q^r$ and integer $m \ge 1$, $|(m K) \cap \Z^r| \le (2m - 1)^r |K \cap \Z^r|$ (sharp $3^r$ at $m = 2$), and every $1$D slice count obeys $f_i(t)^2 \ge 3^{-(r-1)} f_i(t - 1) f_i(t + 1)$ ($t \ge 1$). Explicit convex bodies attain $3^{-(r-1)}$ at every slice level $t \ge 1$ (and hence every interior positive-tail slice $t \ge 2$, or $(3/5)^{r-1}$ with full coordinate support) and exhibit $\Theta(r \log r)$ factor-$2$ drops along one axis. Moreover, unimodularly shearing a $57$-point lattice triangle inflates any enclosing Euclidean disk past $1.6 \times 10^{101}$ lattice points while keeping its minimal enclosing covariance ellipse fixed at $132$ points.
+
+  \item \emph{Discrete log-concave fourth-moment bound and $64^r |S|$ recursive coordinate decomposition (Theorems~\ref{thm:p2-cthin}, \ref{thm:p4}, \ref{thm:p1-peel}, and~\ref{thm:p2-windowed-cliff}).}
+  Every symmetric finite discretely log-concave law on $\Z$ obeys the sharp inequality $\E[x^4] \le 6 \sigma^4 + \sigma^2$, ensuring uniform survival of all $r$ eigenvalues under rational Pad\'e covariance tilts whenever variances are bounded below (Corollary~\ref{cor:p4-nonthin}), whereas on thin cross-polytopes $C_{\mathrm{thin}}(r, L)$, $r - 1$ tilted eigenvalues collapse to~$0$. For general coordinate-sign-invariant convex bodies, windowed log-concavity splitting partitions $S$ into finitely many disjoint coordinate-interval pieces whose shifted covering ellipsoids (Theorem~\ref{thm:p1-peel}) hold at most $64^r |S|$ lattice points in total, independent of the number of pieces and the recursion depth.
+
+  \item \emph{Triangular ($\mathrm{LDL}^\top$) integer rounding and general $0$-symmetric bounds (Theorems~\ref{thm:g1}--\ref{thm:g2b}).}
+  For every finite affinely full-rank set $S \subset \Z^r$ with rational mean $\mu \in \Q^r$, covariance $\Sigma \succ 0$, and any $U \in \GL_r(\Z)$ yielding $\mathrm{LDL}^\top$ pivots $d_1(U), \dots, d_r(U)$ of $U \Sigma U^\top$,
+  \[
+    \bigl|\Ecov(2r) \cap \Z^r\bigr|^2 \;\le\; 36^{2r} \prod_{i=1}^r \max\!\bigl(1,\, d_i(U)\bigr).
+  \]
+  Combining this with discrete Blichfeldt bounds and a covolume-minimizing sublattice split proves unconditionally that every full-rank $0$-symmetric convex body $C = -C \subset \Q^r$ satisfies $|\Ecov(2r) \cap \Z^r| \le (72 r^2)^r |C \cap \Z^r|$, tightening to $36^r$ for parallelepipeds whose reduced covariance pivots satisfy $d_i \ge 1$ and $7^r$ for $\GL_r(\Z)$-images of $\ell_1$-cross-polytopes $B_1^r(R) \cap \Z^r$.
+
+  \item \emph{Discrete Bourgain slicing over $\Z^r$ (Open Problem~\ref{op:discrete-slicing}).}
+  Does $|\Ecov(2r) \cap \Z^r| \le C^r |C \cap \Z^r|$ hold with an absolute constant $C > 0$ purely over $\Z^r$ without Lebesgue volume, and can the $64^r |S|$ decomposition be achieved with $2^{O(r)}$ pieces?
+\end{enumerate}
+
+\subsection{Motivating Example: Metric Distortion Under Unimodular Shear}
+\label{subsec:shear-example}
+
+Before developing general bounds, we record an elementary planar example showing why fixed Euclidean balls fail arbitrarily badly over $\Z^r$ while covariance ellipsoids remain invariant under $\GL_r(\Z)$. For a finite set $S \subset \Z^r$, let $E_4(S)$ denote its ordered additive energy, the number of quadruples $(a, b, c, d) \in S^4$ satisfying $a + b = c + d$.
+
+\begin{example}[Unimodularly sheared triangle: Disk $> 1.6 \times 10^{101}$ vs.\ Ellipse $= 132$]
+\label{ex:shear-distortion}
+Consider the $57$-point filled lattice triangle $T_0 := T(12, 8, 6) \subset \Z^2$ with vertices $(0,0)$, $(12,0)$, and $(6,8)$, and for any integer $k \ge 0$ apply the unimodular shear $S_k(x, y) := (x + k y, y) \in \SL_2(\Z)$ to form $T_k := T(12, 8, 6 + 8k) = S_k(T_0)$. Because $S_k$ is an invertible linear bijection of $\Z^2$, the cardinality ($57$), the sumset size ($209$), the multiset of sum multiplicities, and the ordered additive energy ($E_4(T_k) = 73{,}305$) remain identical for every $k \in \Z$.
+
+By contrast, any enclosing Euclidean disk $D \cap \Z^2$ grows quadratically in $k$: at $k = 0$ the minimal enclosing disk holds $127$ lattice points versus $132$ for the minimal enclosing covariance ellipse $\{(x-\mu)^\top \Sigma^{-1}(x-\mu) \le R_{\max}^2\}$ with $R_{\max}^2 = 2560/347$; at $k = 100$ the disk holds $510{,}277$ lattice points ($3{,}866\times$ the ellipse); and at $k = H := 10^{50}$, the diameter between $(0,0)$ and $(8H + 6, 8)$ forces squared radius at least $(4H + 3)^2$, hence strictly more than $(4H + 2)^2 > 1.6 \times 10^{101}$ lattice points, whereas the sheared minimal enclosing covariance ellipse still contains exactly $132$ lattice points. Figure~\ref{fig:shear-distortion} illustrates this contrast.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.84, font=\footnotesize\sffamily]
+  % Left panel: Unsheared k=0
+  \begin{scope}[shift={(0,0)}]
+    \draw[step=0.35cm, gray!25, very thin] (-1.5,-1.2) grid (2.5,2.2);
+    \draw[->, gray!70] (-1.5,0) -- (2.6,0) node[right, black] {$x$};
+    \draw[->, gray!70] (0,-1.2) -- (0,2.3) node[above, black] {$y$};
+    \draw[PaperRed, dashed, thick] (0.65,0.55) circle (1.35cm);
+    \draw[PaperBlue, thick, fill=PaperLightBlue, fill opacity=0.45] (0.65,0.52) ellipse (1.12cm and 0.88cm);
+    \filldraw[PaperBlue!80!black, fill=PaperBlue!30, thick] (0,0) -- (1.3,0) -- (0.65,1.35) -- cycle;
+    \node[align=center, below=3mm] at (0.5,-1.25) {(a) Unsheared $T_0 = T(12,8,6)$\\$|T_0|=57$, $E_4=73{,}305$\\Disk $= 127$, Ellipse $= 132$};
+  \end{scope}
+
+  % Arrow between panels
+  \draw[-{Stealth[length=2.6mm]}, very thick, PaperSlate] (3.20,0.55) -- (5.20,0.55)
+    node[midway, above, align=center] {$S_k \in \SL_2(\Z)$\\$(x,y)\mapsto(x+ky,y)$}
+    node[midway, below, align=center, font=\scriptsize] {sumset \& energy\\invariant};
+
+  % Right panel: Sheared k >> 1
+  \begin{scope}[shift={(6.85,0)}]
+    \draw[step=0.35cm, gray!25, very thin] (-0.8,-1.2) grid (5.8,2.2);
+    \draw[->, gray!70] (-0.8,0) -- (5.9,0) node[right, black] {$x$};
+    \draw[->, gray!70] (0,-1.2) -- (0,2.3) node[above, black] {$y$};
+    \begin{scope}
+      \clip (-0.8,-1.2) rectangle (5.8,2.2);
+      \draw[PaperRed, dashed, thick, fill=PaperLightRed, fill opacity=0.22] (2.55,0.45) circle (2.85cm);
+    \end{scope}
+    \begin{scope}[shift={(2.55,0.45)}, rotate=18]
+      \draw[PaperBlue, thick, fill=PaperLightBlue, fill opacity=0.65] (0,0) ellipse (2.68cm and 0.42cm);
+    \end{scope}
+    \filldraw[PaperBlue!80!black, fill=PaperBlue!35, thick] (0,0) -- (1.1,0) -- (4.95,1.35) -- cycle;
+    \node[PaperRed, font=\scriptsize\sffamily, align=center, fill=white, fill opacity=0.90, text opacity=1, inner sep=1.5pt, rounded corners=1pt] at (2.15,1.72) {Fixed disk:\\$>1.6{\times}10^{101}$ pts ($k=10^{50}$)};
+    \node[PaperBlue!90!black, font=\scriptsize\sffamily, align=center, fill=white, fill opacity=0.90, text opacity=1, inner sep=1.5pt, rounded corners=1pt] at (4.35,-0.78) {Sheared ellipse:\\$132$ points};
+    \node[align=center, below=3mm] at (2.5,-1.25) {(b) Sheared $T_k = T(12,8,6+8k)$\\Identical $E_4 = 73{,}305$ \& doubling\\Disk $= \Theta(k^2)$, Ellipse $\equiv 132$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Metric distortion under $\SL_2(\Z)$ shear. Applying $(x,y) \mapsto (x+ky, y)$ to the $57$-point triangle $T(12,8,6)$ preserves all additive statistics while inflating the minimal enclosing Euclidean disk from $127$ points ($k=0$) to $510{,}277$ ($k=100$) and $> 1.6 \times 10^{101}$ ($k=10^{50}$), whereas the minimal enclosing covariance ellipse ($R_{\max}^2 = 2560/347$) stays fixed at $132$ lattice points.}
+\label{fig:shear-distortion}
+\end{figure}
+
+\subsection{Notation and Three Elementary Preliminaries}
+\label{subsec:preliminaries}
+
+For every integer $m \ge 1$, let $\bitlen(m)$ denote the unique integer $b \ge 1$ satisfying $2^{b-1} \le m < 2^b$ (so $\bitlen(m) = \lfloor \log_2 m \rfloor + 1$). For $n \in \Z_{\ge 0}$, write $\isqrt(n) := \max\{j \in \Z_{\ge 0} : j^2 \le n\}$, and for $q \in \Q_{>0}$, write $\num(q) \in \Z_{\ge 1}$ for the numerator of $q$ in lowest terms. For a squared radius $R^2 \in \Q_{\ge 0}$, let $B_2^r(R^2) := \{x \in \Q^r : \|x\|_2^2 \le R^2\}$ denote the Euclidean ball of squared radius $R^2$, and for $R \in \Z_{\ge 1}$ let $B_1^r(R) := \{x \in \Q^r : \|x\|_1 \le R\}$ denote the coordinate cross-polytope.
+
+To keep this paper completely self-contained, we record the three elementary tools invoked in later proofs: the finite binomial bound $(1 + 1/a)^a < 3$, Ruzsa's covering lemma, and a grid-pigeonhole proof of Minkowski's First Theorem over $\Q$.
+
+\begin{lemma}[Elementary Preliminaries]
+\label{lem:preliminaries}
+The following hold over $(\Z, \Q)$:
+\begin{enumerate}
+  \item \emph{Binomial bound.} For every integer $a \ge 1$,
+  \begin{equation}
+    \label{eq:bernoulli-3}
+    \left(1 + \frac{1}{a}\right)^a \;<\; 3.
+  \end{equation}
+  \item \emph{Ruzsa covering~\cite{Ruzsa94}.} For any finite nonempty subsets $A, B \subset \Z^r$, there exists $T \subseteq A$ with $|T| \le |A + B| / |B|$ and $A \subseteq T + (B - B)$.
+  \item \emph{Minkowski's First Theorem over $\Q$~\cite{Minkowski96}.} Let $Q \cong \Z^k$ ($k \ge 1$) be a rank-$k$ lattice equipped with a symmetric positive definite rational Gram matrix $G_Q \in \Q^{k \times k}$, and write $\|v\|_{G_Q}^2 := v^\top G_Q v$. Then there exists a nonzero vector $v \in Q \setminus \{0\}$ satisfying
+  \begin{equation}
+    \label{eq:minkowski-q}
+    \|v\|_{G_Q}^{2k} \;\le\; k^k \cdot \det(G_Q).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+  \item For $a = 1$, $(1 + 1)^1 = 2 < 3$. For $a \ge 2$, each term $j \ge 1$ in the binomial expansion satisfies $\binom{a}{j} a^{-j} \le 1/j! \le 2^{-(j-1)}$, so
+  \[
+    \left(1 + \frac{1}{a}\right)^a
+    \;\le\; 1 + \sum_{j=1}^{a} 2^{-(j-1)}
+    \;=\; 1 + \bigl(2 - 2^{-(a-1)}\bigr)
+    \;<\; 3.
+  \]
+  \item Choose a maximal subset $T \subseteq A$ whose translates $\{t + B : t \in T\}$ are pairwise disjoint. Because these translates lie inside $A + B$, $|T| \cdot |B| \le |A + B|$. By maximality, every $a \in A$ satisfies $(a + B) \cap (t + B) \neq \emptyset$ for some $t \in T$, whence $a \in t + (B - B)$.
+  \item Let $\lambda_1^2 := \min_{v \in Q \setminus \{0\}} \|v\|_{G_Q}^2 \in \Q_{>0}$ (attained because positive definiteness restricts short vectors to a finite box), and suppose for contradiction that $\lambda_1^{2k} > k^k \det(G_Q)$. Factor $G_Q = L D L^\top$ over $\Q$ with $L$ unit lower-triangular and $D = \operatorname{diag}(d_1, \dots, d_k)$ ($d_i > 0$, $\prod_{i=1}^k d_i = \det(G_Q)$), writing $\|x\|_{G_Q}^2 = \sum_{i=1}^k d_i y_i(x)^2$ where $y_i(x) := x_i + \sum_{j > i} L_{ji} x_j$. Put $u_i := \lambda_1^2 / (4 k d_i) \in \Q_{>0}$, so $\prod_{i=1}^k (4 u_i) = \lambda_1^{2k} / (k^k \det(G_Q)) > 1$. Choose an integer $q \ge 1$ large enough that $a_i := \isqrt(\lfloor q^2 u_i \rfloor)$ satisfies $\prod_{i=1}^k (2 a_i) > q^k$. Choosing $x_k, x_{k-1}, \dots, x_1 \in \frac{1}{q}\Z$ in reverse order so that $y_i(x) \in [-a_i/q, a_i/q)$ gives exactly $2 a_i$ choices at step $i$ (since every half-open interval of length $2 a_i / q$ contains exactly $2 a_i$ points of $\frac{1}{q}\Z$), producing $\prod_{i=1}^k (2 a_i) > q^k$ distinct points of $(\frac{1}{q}\Z)^k$. By the pigeonhole principle modulo $\Z^k$, two distinct points $x, x'$ satisfy $v := x - x' \in \Z^k \setminus \{0\}$ and $|y_i(v)| < 2 a_i / q$, whence $y_i(v)^2 < 4 a_i^2 / q^2 \le 4 u_i$ and $\|v\|_{G_Q}^2 < \sum_{i=1}^k 4 d_i u_i = \lambda_1^2$, a contradiction. \qedhere
+\end{enumerate}
+\end{proof}
+
+\smallskip\noindent\emph{Organization.}
+Section~\ref{sec:bm-refute} proves the sharp $(2m-1)^d$ dilation bound, the sharp $3^{-(r-1)}$ discrete slice log-concavity bound and its matching counterexamples, and factor-$2$ band partitioning. Section~\ref{sec:pade} analyzes rational Pad\'e covariance tilts, establishes the thin cross-polytope obstruction, and proves the sharp fourth-moment bound $\E[x^4] \le 6\sigma^4 + \sigma^2$ for discretely log-concave sequences. Section~\ref{sec:peel} builds the recursive coordinate decomposition of total covering size at most $64^r |S|$. Section~\ref{sec:general-sym} drops coordinate-sign-invariance completely, proving the $36^{2r}$ triangular ($\mathrm{LDL}^\top$) integer rounding bound, discrete Blichfeldt lower bounds, and the unconditional $(72 r^2)^r |C \cap \Z^r|$ estimate for arbitrary $0$-symmetric convex bodies. Section~\ref{sec:open-problems} states the discrete Bourgain slicing problem over $\Z^r$ and records the accompanying formal verification.
+
+% =============================================================================
+\section{Sharp Discrete Dilations, Log-Concavity Counterexamples, and Band Partitioning}
+\label{sec:bm-refute}
+% =============================================================================
+
+A convex set $K \subset \Q^d$ is \emph{coordinate-sign-invariant} (or \emph{unconditional}) if $(\varepsilon_1 x_1, \dots, \varepsilon_d x_d) \in K$ whenever $x \in K$ and $\varepsilon \in \{\pm 1\}^d$. By convexity, every coordinate-sign-invariant convex set is \emph{downward-closed} in absolute value: if $x \in K$ and $|y_j| \le |x_j|$ for all $j$, then $y \in K$. For a coordinate-sign-invariant convex set $C \subset \Q^r$, an axis $i \in \{1, \dots, r\}$, and $t \in \Z_{\ge 0}$, define the slice $C_t := \{y \in \Q^{r-1} : (y, t) \in C\}$ (placing coordinate~$i$ last). Write $f_i(t) := |C_t \cap \Z^{r-1}|$ for its lattice-point count and $M := \max\{t \ge 0 : f_i(t) \ge 1\}$ for the half-height.
+
+The basic counting estimates for coordinate-sign-invariant convex bodies rest on a single geometric observation: truncating each coordinate of an integer point in $m K$ toward zero by division by $m$ always lands back in $K \cap \Z^d$, with at most $2m - 1$ preimages per coordinate. Combining this dilation bound with the midpoint inclusion $C_{t-1} + C_{t+1} \subseteq 2 C_t$ yields a sharp lower bound on discrete slice log-concavity.
+
+\begin{theorem}[Sharp Discrete Dilation, Padding, and Slice Log-Concavity Bounds]
+  \label{thm:bm1}
+  Let $K \subset \Q^d$ and $C \subset \Q^r$ be coordinate-sign-invariant convex sets with finite lattice intersections. Then:
+  \begin{enumerate}
+    \item \emph{Slice monotonicity.} $C_{t+1} \subseteq C_t$ for all $t \ge 0$, so $f_i(0) \ge f_i(1) \ge \dots \ge f_i(M) \ge 1$.
+    \item \emph{Sharp $m$-dilation bound.} For every integer $m \ge 1$,
+    \begin{equation}
+      \label{eq:bm1-dilation}
+      \bigl|(m K) \cap \Z^d\bigr| \;\le\; (2m - 1)^d \, |K \cap \Z^d|
+      \qquad \bigl(\text{at } m = 2:\; |(2K) \cap \Z^d| \le 3^d |K \cap \Z^d|\bigr),
+    \end{equation}
+    with equality on $K = [-\frac{m-1}{m}, \frac{m-1}{m}]^d$ for every $m \ge 1$ (in particular $K = [-\frac{1}{2}, \frac{1}{2}]^d$ at $m = 2$).
+    \item \emph{Sharp $3^{-(r-1)}$ lower bound on discrete slice log-concavity.} For every $t \ge 1$,
+    \begin{equation}
+      \label{eq:bm1-lc-floor}
+      f_i(t)^2 \;\ge\; 3^{-(r-1)} \, f_i(t - 1) f_i(t + 1).
+    \end{equation}
+    \item \emph{Additive-padding and dilated-padding bounds.} For every integer $m \ge 1$,
+    \begin{equation}
+      \label{eq:bm1-padding}
+      \bigl|(K + [-m, m]^d) \cap \Z^d\bigr| \;\le\; (2m + 1)^d |K \cap \Z^d|,
+      \qquad
+      \bigl|(2m K + [-m, m]^d) \cap \Z^d\bigr| \;\le\; (6m)^d |K \cap \Z^d|.
+    \end{equation}
+    \item \emph{Dimension $r = 2$ near-concavity.} When $r = 2$, $2 f_i(t) \ge f_i(t - 1) + f_i(t + 1) - 2$ for every $1 \le t < M$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}
+    \item If $(y, t + 1) \in C$, then $(y, -(t + 1)) \in C$ by sign-invariance, so $(y, t) = \frac{2t+1}{2t+2}(y, t+1) + \frac{1}{2t+2}(y, -(t+1)) \in C$ by convexity.
+    \item For every $y \in (m K) \cap \Z^d$, we have $y/m \in K$. Define $q(y) \in \Z^d$ by $q_j(y) := \operatorname{sgn}(y_j)\lfloor |y_j|/m \rfloor$ (with $\operatorname{sgn}(0) := 0$). Since $|q_j(y)| \le |y_j|/m$, downward-closedness gives $q(y) \in K \cap \Z^d$. For $q_j = 0$, the fiber has $|y_j| \le m - 1$ ($2m - 1$ integer choices); for $q_j \neq 0$, there are $m \le 2m - 1$ choices. Multiplying over $j = 1, \dots, d$ yields~\eqref{eq:bm1-dilation}.
+    \item If $f_i(t + 1) = 0$, then~\eqref{eq:bm1-lc-floor} is immediate. Otherwise $0 \in C_{t+1} \cap \Z^{r-1}$ by downward-closedness, and convexity gives $C_{t-1} + C_{t+1} \subseteq 2 C_t$. Therefore
+    \[
+      f_i(t - 1) \;\le\; \bigl|(C_{t-1} \cap \Z^{r-1}) + (C_{t+1} \cap \Z^{r-1})\bigr|
+      \;\le\; \bigl|(2 C_t) \cap \Z^{r-1}\bigr|
+      \;\le\; 3^{r-1} f_i(t)
+    \]
+    by~\eqref{eq:bm1-dilation} at $m = 2$ and $d = r - 1$. Multiplying by $f_i(t + 1) \le f_i(t)$ (Part~(i)) gives~\eqref{eq:bm1-lc-floor}.
+    \item For $z \in (K + [-m, m]^d) \cap \Z^d$, write $z = x + u$ with $x \in K$ and $\|u\|_\infty \le m$, and set $\phi(z)_j := \operatorname{sgn}(z_j)\max(0, |z_j| - m) \in \Z$. Then $|\phi(z)_j| \le |x_j|$, so $\phi(z) \in K \cap \Z^d$, and each coordinate fiber has size $2m + 1$ at $0$ and $1$ elsewhere. Similarly, for $z \in (2m K + [-m, m]^d) \cap \Z^d$, write $z = 2m x + u$ ($x \in K, \|u\|_\infty \le m$) and put $q_j := \operatorname{sgn}(z_j)\max\bigl(0, \lfloor (|z_j| + m)/(2m) \rfloor - 1\bigr)$. Since $|z_j| \le 2m|x_j| + m$, we have $|q_j| \le |x_j|$, so $q \in K \cap \Z^d$; the fiber at $q_j = 0$ consists of $|z_j| \le 3m - 1$ ($6m - 1 < 6m$ integers) and for $q_j \neq 0$ of $2m$ integers.
+    \item When $r = 2$, $C_t = [-g(t), g(t)]$ for a concave non-increasing rational function $g : \{0, \dots, M\} \to \Q_{\ge 0}$, with $f_i(t) = 2\lfloor g(t) \rfloor + 1$. Concavity gives $2 g(t) \ge g(t-1) + g(t+1) \ge \lfloor g(t-1) \rfloor + \lfloor g(t+1) \rfloor$, so $2\lfloor g(t) \rfloor \ge \lfloor g(t-1) \rfloor + \lfloor g(t+1) \rfloor - 1$, and multiplying by $2$ and adding $2$ gives $2 f_i(t) \ge f_i(t-1) + f_i(t+1) - 2$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+On the strictly positive tail $t \ge 1$, discrete slice counts of coordinate-sign-invariant convex bodies need not be log-concave: neither pointwise $f_i(t)^2 \ge c\, f_i(t-1)f_i(t+1)$ nor the tail factorial-moment ratios $S_0^+ S_2^+ / (S_1^+)^2 \le 2$ and $U_0 U_2 / U_1^2 \le 2$ hold universally, where
+\[
+  S_0^+ \;:=\; \sum_{t \ge 1} f_i(t),
+  \qquad
+  S_1^+ \;:=\; \sum_{t \ge 1} t f_i(t),
+  \qquad
+  S_2^+ \;:=\; \sum_{t \ge 1} t(t - 1) f_i(t),
+\]
+and $U_0 := S_0^+$, $U_1 := \sum_{t \ge 1} (t - 1) f_i(t)$, $U_2 := \sum_{t \ge 1} (t - 1)(t - 2) f_i(t)$ shift $t \mapsto t - 1$ on $t \ge 1$. Write $\mu_i := \E_S[|x_i|]$, $\sigma_i^2 := \E_S[x_i^2]$, and $\kappa_i^2 := \sigma_i^2 / \max(1, \mu_i)^2$. The next theorem shows that neither pointwise log-concavity on $t \ge 1$ (for $r \ge 3$) nor the moment bounds $\kappa_r^2 \le 3$, $S_0^+ S_2^+ / (S_1^+)^2 \le 2$, and $U_0 U_2 / U_1^2 \le 2$ (for $r \ge 4$) hold in general, and that the sharp $3^{-(r-1)}$ failure of discrete slice log-concavity in~\eqref{eq:bm1-lc-floor} is attained at every integer level $t \ge 1$ (and in particular every interior positive-tail level $t \ge 2$). Geometrically, taking the convex hull of a wide integer slab at height $k$ together with a thin needle of height $L$ forces every horizontal slice above height $k$ to shrink strictly inside the open unit cube, snapping its lattice count instantaneously from $3^{r-1}$ down to $1$.
+
+\begin{theorem}[Counterexamples to Discrete Slice Log-Concavity]
+  \label{thm:ref-tail-lc}
+  Positive-tail log-concavity fails exponentially in dimension $r$ for coordinate-sign-invariant convex lattice bodies, even when $\mu_r$ is arbitrarily large and all coordinates remain active:
+  \begin{enumerate}
+    \item \emph{Sharp drop at an arbitrary slice level.} For integers $r \ge 3$, $k \ge 0$, and $L \ge k + 2$, define
+    \[
+      C_{k, L}^{(r)} \;:=\; \conv\!\Bigl(\bigl([-1, 1]^{r-1} \times [-k, k]\bigr) \cup \bigl(\{0\}^{r-1} \times [-L, L]\bigr)\Bigr).
+    \]
+    Its lattice slices are $f_r(t) = 3^{r-1}$ for $0 \le t \le k$ and $f_r(t) = 1$ for $k + 1 \le t \le L$, attaining~\eqref{eq:bm1-lc-floor} with equality $f_r(k + 1)^2 / (f_r(k) f_r(k + 2)) = 3^{-(r-1)}$ at any level $t = k + 1 \ge 1$ (in particular, at every interior positive-tail level $t \ge 2$ when $k \ge 1$). Whenever $3^{r-1} > 4k(k+1)$, choosing $L = \isqrt(\max(1, k(k+1)) \cdot 3^{r-1})$ satisfies $L \ge k + 2$ and forces $\mu_r > k$ while $\kappa_r^2$, $S_0^+ S_2^+ / (S_1^+)^2$, and $U_0 U_2 / U_1^2$ all diverge as $\Theta(3^{(r-1)/2})$.
+    \item \emph{Sharp drop with full coordinate support.} For $C_{2, k, L}^{(r)} := \conv\bigl(([-2, 2]^{r-1} \times [-k, k]) \cup ([-1, 1]^{r-1} \times [-L, L])\bigr)$ ($L \ge k + 2$), every slice $0 \le t \le L$ has full active support $\{1, \dots, r-1\}$, yet $f_r(t)$ drops from $5^{r-1}$ ($t \le k$) to $3^{r-1}$ ($k+1 \le t \le L$); taking $L = \isqrt\bigl(\lfloor \max(1, k(k+1))(5/3)^{r-1} \rfloor\bigr) = \Theta((5/3)^{(r-1)/2})$ for $r$ sufficiently large forces $\kappa_r^2, S_0^+ S_2^+/(S_1^+)^2, U_0 U_2/U_1^2 = \Theta((5/3)^{(r-1)/2})$.
+    \item \emph{Multi-step staircases.} For $C_{\mathrm{stair}} := \conv\bigl(\bigcup_{j=0}^m ([-1, 1]^{D_j} \times \{0\}^{r-1-D_j} \times [-k_j, k_j])\bigr)$ with $r - 1 = D_0 > \dots > D_m = 0$ and $0 \le k_0 < \dots < k_m = L$:
+    \begin{itemize}
+      \item The three-tier staircase ($m = 2$, $D = (2d, d, 0)$) cannot be regularized by a single coordinate cut (for $r = 13, k_0 = 1, k_1 = 38, k_2 = L = 1026$, removing the first drop leaves residual $\kappa_r^2 = 9.22 > 3$ and recentered tail $S_0^+ S_2^+ / (S_1^+)^2 = 9.86 > 2$; see Table~\ref{tab:sec6-refutations}).
+      \item The geometric staircase ($m = r - 1$, $D_j = r - 1 - j$, $k_j = 2^j$) produces $r - 1$ sharp drops with $\kappa_r^2 = \Theta((3/2)^{r-1})$; splitting once at $t_* = 2\lceil \mu_r \rceil$ leaves large $\kappa_r^2$ on both halves simultaneously (Table~\ref{tab:sec6-refutations}).
+    \end{itemize}
+    \item \emph{Super-linear $\Theta(r \log r)$ factor-$2$ drops along one axis.} Intersecting $d = r - 1$ strictly concave piecewise-linear slabs $|x_j| \le \rho_j(|x_r|)$ that schedule groups of size $g_u := \min\{g \in \Z_{\ge 1} : (2u+1)^g \ge 2(2u-1)^g\}$ inside exponentially separated windows $W_u = 2^{u+2}(d + 2)$ produces $q = \sum_{u=1}^{u_{\max}} \lfloor (r-1)/g_u \rfloor = \Theta(r \log r)$ distinct factor-$2$ drops $f_r(t + 1) \le f_r(t)/2$ along one axis, where $u_{\max} := \max\{u \ge 1 : g_u \le r - 1\}$ ($q = 28, 76, 196, 474$ for $r = 10, 20, 40, 80$), refuting any $O(r)$ bound on the number of factor-$2$ drops along a single axis.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  For $C_{k, L}^{(r)}$, any $(y, t) \in C_{k, L}^{(r)}$ with $t > k$ is a convex combination $\lambda(y', t') + (1 - \lambda)(0, t'')$ with $\|y'\|_\infty \le 1$, $|t'| \le k$, and $|t''| \le L$. Thus $t \le \lambda k + (1 - \lambda) L$ implies $\lambda \le \frac{L - t}{L - k} < 1$, whence $\|y\|_\infty \le \lambda < 1$; on $\Z^{r-1}$ this forces $y = 0$, giving $f_r(t) = 1$ for $k + 1 \le t \le L$, while $f_r(t) = 3^{r-1}$ for $0 \le t \le k$. Setting $N_0 := (2k + 1) 3^{r-1} + 2(L - k)$ and choosing $L = \isqrt(\max(1, k(k+1)) 3^{r-1})$ gives $\sum_{t=k+1}^L t = \Theta(L^2)$ and $\sum_{t=k+1}^L t^2 = \Theta(L^3) = \Theta(3^{3(r-1)/2})$, so for fixed $k \ge 0$ one has $\mu_r = \Theta(\max(1, k))$ and $\sigma_r^2 = \Theta_k(3^{(r-1)/2})$.
+
+  The same convex-combination argument gives $f_r(t) = 5^{r-1}$ ($t \le k$) and $f_r(t) = 3^{r-1}$ ($k+1 \le t \le L$) for $C_{2, k, L}^{(r)}$ (since $\|y\|_\infty \le 2\lambda + (1-\lambda) < 2$ forces $\|y\|_\infty \le 1$ on $\Z^{r-1}$), and yields the tiered slice counts for the staircase bodies. For Part~(iv), scheduling the integer drop from radius $u$ to $u - 1$ for group $j$ across window $W_u = 2^{u+2}(d + 2)$ keeps consecutive negative slopes non-decreasing (concavity over $\Z$), while each group drop multiplies $f_r$ by $((2u-1)/(2u+1))^{g_u} \le \frac{1}{2}$; since $g_u = \Theta(u)$, summing $\lfloor (r-1)/g_u \rfloor$ over $1 \le u \le u_{\max}$ yields $q = \Theta(r \log r)$. Representative evaluations are listed in Table~\ref{tab:sec6-refutations}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exact-arithmetic metrics (rounded to displayed digits) for the discrete log-concavity counterexamples of Theorem~\ref{thm:ref-tail-lc}.}
+\label{tab:sec6-refutations}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Convex Body Family & $\mu_r$ & $\kappa_r^2$ & $S_0^+ S_2^+/(S_1^+)^2$ & $U_0 U_2/U_1^2$ & \makecell[r]{$\min_{t \ge 2} \frac{f(t)^2}{f(t-1)f(t+1)}$\\or residual $\kappa^2$} \\
+\midrule
+Two-tier slab $C_{1,22}^{(6)}$ & $1.284$ & $6.35$ & $3.82$ & $15.24$ & $1/243$ \\
+Two-tier slab $C_{1,66}^{(8)}$ & $1.314$ & $17.34$ & $11.16$ & $44.80$ & $1/2{,}187$ \\
+Two-tier slab $C_{1,595}^{(12)}$ & $1.331$ & $149.58$ & $99.33$ & $397.63$ & $1/177{,}147$ \\
+Two-tier slab $C_{3,1458}^{(12)}$ & $3.422$ & $142.47$ & $121.92$ & $216.42$ & $1/177{,}147$ \\
+Full-support slab $C_{2,2,40}^{(12)}$ & $2.261$ & $6.33$ & $4.77$ & $10.47$ & $(3/5)^{11}$ \\
+Three-tier staircase ($r=13$; $k_0=1, k_1=38$) & -- & $121.29$ & -- & -- & residual $\kappa^2 = 9.22$ \\
+Geometric staircase ($r=16$; $L=32{,}768$) & $44.94$ & $226.88$ & -- & -- & core $6.92$, tail $7.94$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Although positive-tail log-concavity fails globally, greedy factor-$2$ band partitioning restores a universal variance-to-mean bound on every band: because $f$ varies by at most a factor of $2$ on each band, its slice distribution is comparable to the uniform distribution, allowing Chebyshev's sum inequality to bound $\sigma^2/\mu^2$ by an absolute constant.
+
+\begin{theorem}[Factor-$2$ Band Partition and Chebyshev Moment Bound]
+  \label{thm:res1-bands}
+  Let $f(0) \ge f(1) \ge \dots \ge f(M) \ge 1$ be any non-increasing positive integer slice sequence along axis $i$ of $C \cap \Z^r$. Partition $\{0, \dots, M\}$ greedily into maximal factor-$2$ intervals $I_s = [a_s, b_s]$ ($s = 1, \dots, p$) determined by $2 f(b_s) \ge f(a_s)$ and $2 f(b_s + 1) < f(a_s)$ (for $s < p$). Then:
+  \begin{enumerate}
+    \item $p \le \bitlen(f(0))$ unconditionally (and $p = 2$ on two-tier and full-support slabs, $p = 3$ on three-tier staircases, and $p = r$ on geometric staircases).
+    \item On the core symmetric band $I_1 = [0, b]$ (representing $C \cap \{|x_i| \le b\}$), the second moment $\sigma^2 := \E[x_i^2]$ satisfies $\sigma^2 \le 6 \max(1, \mu)^2$; on every positive tail band $I_s = [a, b]$ with $1 \le a \le b$ (representing $C \cap \{a \le x_i \le b\}$), $\sigma^2 := \E[x_i^2] \le 8 \mu^2$ (and hence also $\operatorname{Var}(x_i) \le 8\mu^2$).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Since $f(a_{s+1}) = f(b_s + 1) < f(a_s)/2$, the count $f(a_s)$ halves at each transition, forcing $p \le \bitlen(f(0))$. Put $c := f(b_s) \ge 1$, so $c \le f(t) \le 2c$ on $I_s$.
+  \begin{itemize}
+    \item \emph{Core band ($a_1 = 0$, symmetric on $[-b, b]$):} For $b \le 1$, $\sigma^2 \le 1 < 6\max(1,\mu)^2$. For $b \ge 2$, Chebyshev's sum inequality for non-increasing $f(|t|)$ and increasing $t^2$ gives
+    \[
+      \sigma^2 \;\le\; \frac{1}{2b + 1}\sum_{t=-b}^{b} t^2 \;=\; \frac{b(b + 1)}{3}.
+    \]
+    Using $f(t) \ge c$ in the numerator and $f(t) \le 2c$ in the denominator yields
+    \[
+      \mu \;=\; \frac{2\sum_{t=1}^b t f(t)}{f(0) + 2\sum_{t=1}^b f(t)} \;\ge\; \frac{c\, b(b + 1)}{2c(2b + 1)} \;=\; \frac{b(b + 1)}{2(2b + 1)}.
+    \]
+    Hence $\sigma^2 / \mu^2 \le \frac{4(2b + 1)^2}{3 b(b + 1)} \le \frac{4 \cdot 25}{3 \cdot 6} = \frac{50}{9} < 6$ for all $b \ge 2$.
+    \item \emph{Positive tail band ($1 \le a \le b$, $m := b - a + 1$):} By Chebyshev's sum inequality,
+    \[
+      \sigma^2 \;\le\; \frac{1}{m}\sum_{t=a}^b t^2 \;=\; \frac{2a^2 + 2ab + 2b^2 + b - a}{6} \;\le\; \frac{1}{2}(a + b)^2
+    \]
+    (since $3(a+b)^2 - (2a^2 + 2ab + 2b^2 + b - a) = a^2 + 4ab + b^2 - b + a > 0$ for $a \ge 1$). Meanwhile $\mu \ge \frac{c \sum_{t=a}^b t}{2 c m} = \frac{a + b}{4}$, giving $\sigma^2 \le 8 \mu^2$. \qedhere
+  \end{itemize}
+\end{proof}
+
+\begin{remark}[Smoothing via Dilation and Box Padding]
+  \label{rem:sec6-padding-bridge}
+  Applying Theorem~\ref{thm:bm1}(iv) to $T_m := (2m C + [-m, m]^r) \cap \Z^r$ at $m = 2r$ gives $|T_m| \le (6m)^r |C \cap \Z^r|$ and smooths sharp drops in slice counts (on the two-tier slab $C_{1,66}^{(8)}$, $\kappa_r^2$ drops from $17.34$ to $1.797 \le 3$ while $\sigma_r(S)^2 / (\sigma_r(T_m)/(2m))^2 = 0.1378 < 1$). Establishing a universal variance comparison $\prod_{i=1}^r \max(1, m \sigma_i(S)) \le C_1^r \prod_{i=1}^r \max(m, \sigma_i(T_m))$ would yield a single-exponential bound $|\Ecov(2r) \cap \Z^r| \le C^r |C \cap \Z^r|$ directly.
+\end{remark}
+
+% =============================================================================
+\section{Discrete Log-Concave Fourth-Moment Bounds and Rational Pad\'e Tilts}
+\label{sec:pade}
+% =============================================================================
+
+Among continuum proofs of Bourgain's slicing theorem, Brazitikos's deterministic argument~\cite{Brazitikos26} avoids stochastic localization and $M$-ellipsoids, using a quadratic tilt $d\mu_t = Z_t^{-1} e^{-t|x|^2/2}\, d\mu$ and a covariance-survival principle~\cite[Theorem~3.2]{Brazitikos26}. To pinpoint what transfers to $(\Z, \Q)$ and where direct discretization fails because of lattice quantization, we replace the Gaussian weight $e^{-\lambda q_0(x)/2}$ by the $M$-step rational Pad\'e weight $(1 + \frac{\lambda}{M} q_0(x))^{-M}$, which decays algebraically in the covariance quadratic form $q_0(x) = x^\top \Sigma_0^{-1} x$ while staying entirely inside $\Q$.
+
+Let $S \subset \Z^r$ be a finite $0$-symmetric full-rank set ($N = |S|$, $\Sigma_0 := \frac{1}{N}\sum_{x \in S} x x^\top \succ 0$, $q_0(x) := x^\top \Sigma_0^{-1} x \in \Q_{\ge 0}$). For $\lambda \in \Q_{>0}$ and an integer $M \ge 1$, define
+\[
+  w_{\lambda, M}(x) \;:=\; \left(1 + \frac{\lambda}{M} q_0(x)\right)^{-M},
+  \qquad
+  Z_{\lambda, M} \;:=\; \frac{1}{N}\sum_{x \in S} w_{\lambda, M}(x),
+\]
+\[
+  \Sigma_{\lambda, M} \;:=\; \frac{1}{N Z_{\lambda, M}} \sum_{x \in S} w_{\lambda, M}(x)\, x x^\top,
+  \qquad
+  B_{\lambda, M} \;:=\; \Sigma_0^{-1} \Sigma_{\lambda, M}.
+\]
+
+The rational Pad\'e tilt preserves the three basic monotonicity properties of its Gaussian counterpart: algebraic convexity of $a \mapsto a^{-M}$ keeps the partition function bounded away from zero, monotone weighting lowers the trace of $B_{\lambda, M}$ below $r$, and $\mathrm{LDL}^\top$ whitening plus AM--GM bounds the determinant ratio without computing eigenvalues.
+
+\begin{theorem}[Mass Survival, Trace Identity, and Determinant Contraction for Rational Pad\'e Tilts]
+  \label{thm:p1-pade}
+  For every finite $0$-symmetric full-rank set $S \subset \Z^r$, every $\lambda \in \Q_{>0}$, and every integer $M \ge 1$:
+  \begin{enumerate}
+    \item \emph{Mass survival.} $Z_{\lambda, M} \ge \bigl(1 + \frac{\lambda r}{M}\bigr)^{-M}$. In particular, at $\lambda = 1/r$, $Z_{1/r, M} \ge (1 + 1/M)^{-M} > \frac{1}{3}$ for all $M \ge 1$.
+    \item \emph{Pad\'e trace identity and contraction.} Setting $\widetilde{Z}_{\lambda, M, k} := \frac{1}{N}\sum_{x \in S} \bigl(1 + \frac{\lambda}{M} q_0(x)\bigr)^{-k}$,
+    \[
+      \tr(B_{\lambda, M}) \;=\; \frac{M}{\lambda}\!\left(\frac{\widetilde{Z}_{\lambda, M, M-1}}{\widetilde{Z}_{\lambda, M, M}} - 1\right) \;\le\; r.
+    \]
+    \item \emph{Eigenvalue-free determinant contraction.} $\dfrac{\det(\Sigma_{\lambda, M})}{\det(\Sigma_0)} \le \left(\dfrac{\tr(B_{\lambda, M})}{r}\right)^r \le 1$.
+    \item \emph{$\GL_r(\Z)$-invariance.} $q_0(x)$, $Z_{\lambda, M}$, $\tr(B_{\lambda, M})$, and $\det(\Sigma_{\lambda, M})/\det(\Sigma_0)$ are invariant under $S \mapsto U S$ for every $U \in \GL_r(\Z)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}
+    \item For any $a, b \in \Q_{>0}$ and integer $M \ge 1$, expanding the right-hand side verifies
+    \[
+      b^{M+1} + M a^{M+1} - (M + 1) a^M b \;=\; (a - b)^2 \sum_{j=0}^{M-1} (j + 1) a^j b^{M - 1 - j} \;\ge\; 0.
+    \]
+    Dividing by $a^M b^{M+1} > 0$ gives $a^{-M} - b^{-M} + M b^{-M-1}(a - b) \ge 0$. Set $a_x := 1 + \frac{\lambda}{M} q_0(x)$ and $b := \frac{1}{N}\sum_{x \in S} a_x = 1 + \frac{\lambda r}{M}$ (using $\frac{1}{N}\sum_{x \in S} q_0(x) = \tr(\Sigma_0^{-1}\Sigma_0) = r$). Averaging over $x \in S$ cancels $\sum_{x \in S}(a_x - b) = 0$ and yields $Z_{\lambda, M} \ge b^{-M}$. At $\lambda = 1/r$, $(1 + 1/M)^M < 3$ by~\eqref{eq:bernoulli-3}.
+    \item Summing $\frac{\lambda}{M} q_0(x)\bigl(1 + \frac{\lambda}{M} q_0(x)\bigr)^{-M} = \bigl(1 + \frac{\lambda}{M} q_0(x)\bigr)^{-(M-1)} - \bigl(1 + \frac{\lambda}{M} q_0(x)\bigr)^{-M}$ over $x \in S$ and dividing by $\frac{\lambda}{M} N Z_{\lambda, M}$ gives the trace formula. Because $w_{\lambda, M}(x)$ decreases strictly in $q_0(x)$, the finite Chebyshev sum $\sum_{x, y \in S} (q_0(x) - q_0(y))(w_{\lambda, M}(x) - w_{\lambda, M}(y)) \le 0$ implies $\tr(B_{\lambda, M}) \le r$.
+    \item Factor $\Sigma_0 = L D L^\top$ over $\Q$ ($L$ unit lower-triangular, $D = \operatorname{diag}(d_1, \dots, d_r)$, $d_i > 0$) and put $M_{\mathrm{wh}} := L^{-1} \Sigma_{\lambda, M} L^{-\top} \succ 0$. In the $\mathrm{LDL}^\top$ factorization of $M_{\mathrm{wh}}$, every pivot obeys $d'_i \le (M_{\mathrm{wh}})_{ii}$ (Hadamard's bound from subtracting nonnegative squares). By AM--GM,
+    \[
+      \frac{\det(\Sigma_{\lambda, M})}{\det(\Sigma_0)}
+      \;=\; \prod_{i=1}^r \frac{d'_i}{d_i}
+      \;\le\; \prod_{i=1}^r \frac{(M_{\mathrm{wh}})_{ii}}{d_i}
+      \;\le\; \left(\frac{1}{r}\sum_{i=1}^r \frac{(M_{\mathrm{wh}})_{ii}}{d_i}\right)^r
+      \;=\; \left(\frac{\tr(B_{\lambda, M})}{r}\right)^r \;\le\; 1.
+    \]
+    \item Immediate from $(U \Sigma_0 U^\top)^{-1} = U^{-\top} \Sigma_0^{-1} U^{-1}$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+While mass survival and trace contraction transfer to $\Z^r$, the discrete analogue of proportional-subspace covariance survival~\cite[Theorem~3.2]{Brazitikos26} encounters an obstruction on thin convex polytopes. Geometrically, if almost all lattice points lie on a single long axis while the remaining $r - 1$ directions are represented only by the unit vectors $\pm e_i$, then the thin directions have variance $O(1/N)$ and normalized quadratic form $q_0(\pm e_i) = N/2$, so any positive tilt crushes all $r - 1$ transverse variances simultaneously.
+
+\begin{theorem}[Discrete Kurtosis Lower Bound and the Thin Cross-Polytope $C_{\mathrm{thin}}(r, L)$]
+  \label{thm:p2-cthin}
+  The following kurtosis floor and thin-polytope obstruction hold:
+  \begin{enumerate}
+    \item \emph{Discrete kurtosis floor.} For every centered finite lattice set $S \subset \Z^r$ and every coordinate $i$ with $\sigma_{0, i}^2 > 0$,
+    \[
+      \mathcal{K}_i \;:=\; \frac{\E_0[x_i^4]}{\sigma_{0, i}^4} \;\ge\; \max\!\left(\frac{1}{\sigma_{0, i}^2},\;\; \frac{1}{1 - \PP_0(x_i = 0)}\right).
+    \]
+    \item \emph{Convex counterexample $C_{\mathrm{thin}}(r, L)$.} For integers $r \ge 2$ and $L \ge 1$, the stretched integer cross-polytope
+    \[
+      C_{\mathrm{thin}}(r, L) \;:=\; \left\{x \in \Z^r \;:\; \sum_{i=1}^{r-1} |x_i| + \frac{|x_r|}{L} \le 1\right\}
+      \;=\; \{\pm e_1, \dots, \pm e_{r-1}\} \cup \bigl(\{0\}^{r-1} \times [-L, L]\bigr)
+    \]
+    is a $0$-symmetric, coordinate-sign-invariant, full-rank lattice intersection of a convex polytope of size $N = 2L + 2r - 1$, yet for every $\lambda \in \Q_{>0}$ and integer $M \ge 1$, $r - 1$ of the $r$ eigenvalues of $B_{\lambda, M}$ collapse to $0$ as $L \to \infty$:
+    \[
+      \lambda_i(B_{\lambda, M}) \;=\; \frac{\bigl(1 + \frac{\lambda}{M}\frac{N}{2}\bigr)^{-M}}{Z_{\lambda, M}} \;=\; O_{\lambda, M}(L^{-M}) \quad (1 \le i < r),
+      \qquad
+      \frac{\det(\Sigma_{\lambda, M})}{\det(\Sigma_0)} \;=\; O_{\lambda, M}\bigl(L^{-M(r-1)}\bigr),
+    \]
+    ruling out any direct discrete analogue of proportional-subspace covariance survival of dimension at least $2$ (at $r = 8, L = 1000, \lambda = 1, M = 8$: $\det(\Sigma_{\lambda, M})/\det(\Sigma_0) = 8.028 \times 10^{-117}$).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  For Part~(i), integrality of $x_i \in \Z$ gives $x_i^4 \ge x_i^2$, so $\E_0[x_i^4] \ge \sigma_{0, i}^2 \implies \mathcal{K}_i \ge 1/\sigma_{0, i}^2$. Putting $\varepsilon := 1 - \PP_0(x_i = 0) > 0$, Cauchy--Schwarz on $\{x \in S : x_i \neq 0\}$ gives $\sigma_{0, i}^4 = \varepsilon^2 (\E[x_i^2 \mid x_i \neq 0])^2 \le \varepsilon \E_0[x_i^4]$, so $\mathcal{K}_i \ge 1/\varepsilon$.
+
+  For Part~(ii), $C_{\mathrm{thin}}(r, L)$ has diagonal covariance with $\sigma_{0, i}^2 = 2/N$ ($i < r$) and $\sigma_{0, r}^2 = \frac{L(L+1)(2L+1)}{3N} > \frac{L^2}{3(1 + r/L)}$. Consequently $q_0(\pm e_i) = N/2 = L + r - \frac{1}{2}$ for $i < r$, whereas every point $(0, \dots, 0, t)$ on the long axis ($|t| \le L$) obeys $q_0(0, \dots, 0, t) = t^2 / \sigma_{0, r}^2 < 3(1 + r/L)$. Therefore $Z_{\lambda, M} \ge \frac{2L + 1}{N}\bigl(1 + \frac{3\lambda}{M}(1 + r/L)\bigr)^{-M} = \Theta_{\lambda, M}(1)$, while $\sigma_{\lambda, M, i}^2 / \sigma_{0, i}^2 = w_{\lambda, M}(e_i) / Z_{\lambda, M} = O_{\lambda, M}(L^{-M})$ for every $i = 1, \dots, r - 1$.
+\end{proof}
+
+We now show that this kurtosis floor marks the boundary between failure and unconditional survival. Define $Q_4(S) := \frac{1}{N r}\sum_{x \in S} q_0(x)\, x x^\top \in \Q^{r \times r}$, the directional coupling $\Gamma(v) := \frac{v^\top Q_4(S) v}{v^\top \Sigma_0 v} \in \Q_{>0}$, and the radial kurtosis $\bar{\Gamma} := \frac{1}{r}\tr(\Sigma_0^{-1} Q_4(S)) = \frac{\E_0[q_0(x)^2]}{r^2} \ge 1$. Along any direction $v$, Markov's inequality bounds the variance contributed by points with large $q_0(x)$ in terms of $\Gamma(v)$, while the remaining points receive a uniform positive Pad\'e weight; globally, Lagrange congruence diagonalization over $\Q$ extracts a subspace of dimension at least $r/2$ where $\Gamma(v)$ is at most twice its average $\bar{\Gamma}$.
+
+\begin{theorem}[Covariance Survival Along Directions and Large Subspaces]
+  \label{thm:p3-directional}
+  \mbox{}
+  \begin{enumerate}
+    \item \emph{Directional survival.} For every nonzero $v \in \Q^r$, $\lambda \in \Q_{>0}$, integer $M \ge 1$, and $t \in \Q_{>0}$ with $t > \Gamma(v)$,
+    \[
+      \frac{v^\top \Sigma_{\lambda, M} v}{v^\top \Sigma_0 v}
+      \;\ge\; \frac{1 - \Gamma(v)/t}{Z_{\lambda, M} \bigl(1 + \frac{\lambda t r}{M}\bigr)^M}
+      \;\ge\; \left(1 - \frac{\Gamma(v)}{t}\right)\left(1 + \frac{\lambda t r}{M}\right)^{-M}.
+    \]
+    \item \emph{Proportional-subspace dichotomy.} Whenever $\bar{\Gamma} \le C_0$, there exists an explicit rational subspace $F \subseteq \Q^r$ ($\dim F \ge \lceil (r+1)/2 \rceil \ge r/2$) on which $\Gamma(v) \le 2 C_0$ for all $v \in F \setminus \{0\}$, yielding $\Sigma_{\lambda, M}|_F \succeq \frac{1}{2}\bigl(1 + \frac{4 C_0 \lambda r}{M}\bigr)^{-M} \Sigma_0|_F$ (at $\lambda = \frac{1}{4 C_0 r}$, factor $> 1/6$). Contrapositively, if no rational subspace $F \subseteq \Q^r$ of dimension at least $\lceil (r+1)/2 \rceil$ satisfies $\Sigma_{\lambda, M}|_F \succeq \frac{1}{2}\bigl(1 + \frac{4 C_0 \lambda r}{M}\bigr)^{-M}\Sigma_0|_F$, then necessarily $\bar{\Gamma} > C_0$, and every point in the outlier tail $S_{>} := \{x \in S : q_0(x) > 4 C_0 r\}$ (of cardinality $|S_{>}| < N / (4 C_0)$ by Markov's inequality) receives weight $w_{1/r, M}(x) < (1 + 4 C_0 / M)^{-M}$ under the tilt $\lambda = 1/r$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Split $S = S_{\le} \sqcup S_{>}$ according to $q_0(x) \le t r$ versus $q_0(x) > t r$. On $S_{>}$, $1 < q_0(x)/(tr)$ gives
+  \[
+    \frac{1}{N}\sum_{x \in S_{>}} (v^\top x)^2
+    \;<\; \frac{1}{t r N}\sum_{x \in S} q_0(x) (v^\top x)^2
+    \;=\; \frac{\Gamma(v)}{t} (v^\top \Sigma_0 v),
+  \]
+  so $\frac{1}{N}\sum_{x \in S_{\le}} (v^\top x)^2 \ge (1 - \Gamma(v)/t)(v^\top \Sigma_0 v)$. Multiplying by $\min_{S_{\le}} w_{\lambda, M}(x) \ge (1 + \frac{\lambda t r}{M})^{-M}$ and dividing by $Z_{\lambda, M} \le 1$ proves Part~(i). For Part~(ii), apply rational Lagrange congruence diagonalization over $\Q$ to the symmetric matrix $H := 2 C_0 \Sigma_0 - Q_4$, obtaining $P \in \GL_r(\Q)$ with $P H P^\top = \operatorname{diag}(\alpha_1, \dots, \alpha_r)$. Put $J_- := \{j : \alpha_j < 0\}$, $k := |J_-|$, and $W := \operatorname{span}_{\Q}\{P^\top e_j : j \in J_-\}$; every nonzero $w \in W$ satisfies $w^\top H w < 0$, i.e., $w^\top Q_4 w > 2 C_0 w^\top \Sigma_0 w$. If $k = 0$, then $k < r/2$ immediately; if $k \ge 1$, applying rational Gram--Schmidt with respect to the positive definite form $\Sigma_0$ extends a basis of $W$ to a $\Sigma_0$-orthogonal basis $\{w_1, \dots, w_k, u_{k+1}, \dots, u_r\}$ of $\Q^r$, and evaluating the basis-invariant trace in this basis using $Q_4 \succeq 0$ yields
+  \[
+    C_0 r \;\ge\; r \bar{\Gamma} \;=\; \tr(\Sigma_0^{-1} Q_4)
+    \;=\; \sum_{j=1}^k \frac{w_j^\top Q_4 w_j}{w_j^\top \Sigma_0 w_j} + \sum_{j=k+1}^r \frac{u_j^\top Q_4 u_j}{u_j^\top \Sigma_0 u_j}
+    \;>\; 2 C_0 k,
+  \]
+  forcing $k < r/2$. Hence the rational subspace $F := \operatorname{span}_{\Q}\{P^\top e_j : \alpha_j \ge 0\}$ has dimension $r - k \ge \lceil (r+1)/2 \rceil \ge r/2$, and every nonzero $v = P^\top y \in F$ obeys $v^\top H v = \sum_{\alpha_j \ge 0} \alpha_j y_j^2 \ge 0$, i.e., $\Gamma(v) \le 2 C_0$. Applying Part~(i) at $t = 4 C_0$ to every nonzero $v \in F$ yields the Loewner bound $\Sigma_{\lambda, M}|_F \succeq \frac{1}{2}\bigl(1 + \frac{4 C_0 \lambda r}{M}\bigr)^{-M} \Sigma_0|_F$.
+\end{proof}
+
+The next theorem establishes the sharp discrete fourth-moment inequality for finite discretely log-concave sequences with contiguous positive support, giving the discrete analogue of Borell's fourth-moment bound with its irreducible $+\sigma^2$ finite-difference term. The proof expands $6\sigma^4 + \sigma^2 - \E[x^4]$ along anti-diagonals $a + b = s$, pairing each product $f_a f_{s-a}$ with a symmetric degree-$4$ kernel $K_s(a)$ whose trapezoidal sum vanishes and which increases strictly toward the midpoint $a = \lfloor s/2 \rfloor$; discrete log-concavity forces $f_a f_{s-a}$ to increase inward as well, so summation by parts yields nonnegativity term by term.
+
+\begin{theorem}[Fourth-Moment Bound for Discretely Log-Concave Sequences]
+  \label{thm:p4}
+  Let $f_0, f_1, \dots, f_M \in \Q_{>0}$ be any finite strictly positive discretely log-concave sequence ($f_t^2 \ge f_{t-1} f_{t+1}$ for all $1 \le t \le M - 1$, extended by $f_t := 0$ outside $[0, M]$) defining the symmetric probability law $p(0) = f_0 / N$, $p(\pm t) = f_t / N$ ($N := f_0 + 2\sum_{t=1}^M f_t > 0$, $\sigma^2 := \E[x^2]$). Then
+  \begin{equation}
+    \label{eq:thm-p4-kurtosis}
+    \E[x^4] \;\le\; 6 \sigma^4 + \sigma^2,
+  \end{equation}
+  with asymptotic equality for truncated symmetric geometric sequences $f_t = q^t$ ($0 \le t \le M$) as $M \to \infty$ and $q \to 1^-$ with $q^M \to 0$.
+\end{theorem}
+
+\begin{proof}
+  Define trapezoidal weights $\eta(0) := \frac{1}{2}$ and $\eta(a) := 1$ for $a \ge 1$. Then $N = 2\sum_{a=0}^M \eta(a) f_a$, $N \sigma^2 = 2\sum_{a=0}^M \eta(a) a^2 f_a$, and $N(\E[x^4] - \sigma^2) = 2\sum_{a=0}^M \eta(a)(a^4 - a^2) f_a$. Expanding $\frac{N^2}{4}(6\sigma^4 + \sigma^2 - \E[x^4])$ by anti-diagonals $s = a + b$ gives
+  \[
+    \frac{N^2}{4}\bigl(6\sigma^4 + \sigma^2 - \E[x^4]\bigr) \;=\; \frac{1}{2}\sum_{s=2}^{2M} D_s,
+    \qquad
+    D_s \;:=\; \sum_{a=0}^s \eta(a)\eta(s - a)\, f_a f_{s - a}\, K_s(a),
+  \]
+  where the symmetric polynomial kernel is
+  \[
+    K_s(a) \;:=\; 12 a^2 (s - a)^2 - a^4 - (s - a)^4 + a^2 + (s - a)^2
+  \]
+  (the terms $s = 0, 1$ vanish since $K_0(0) = K_1(0) = K_1(1) = 0$). For every integer $s \ge 2$:
+  \begin{enumerate}
+    \item \emph{Trapezoidal zero-sum identity.} Using $\sum_{a=0}^s a^2(s - a)^2 = \frac{s(s^4 - 1)}{30}$ together with the standard power sums for $\sum a^2$ and $\sum a^4$,
+    \[
+      \sum_{a=0}^s K_s(a)
+      \;=\; \frac{s}{30}\Bigl(12(s^4 - 1) - 2(6s^4 + 15s^3 + 10s^2 - 1) + 10(2s^2 + 3s + 1)\Bigr)
+      \;=\; -s^4 + s^2 \;=\; K_s(0).
+    \]
+    Since $\eta(0)\eta(s) = \eta(s)\eta(0) = \frac{1}{2}$ and $K_s(0) = K_s(s)$, subtracting $\frac{1}{2}(K_s(0) + K_s(s)) = K_s(0)$ yields $\sum_{a=0}^s \eta(a)\eta(s - a) K_s(a) = 0$ identically.
+    \item \emph{Inward monotonicity.} Setting $u := s - 2a$ and $v := u^2 \in [0, s^2]$ gives
+    \[
+      16 K_s(a) \;=\; 12(s^2 - v)^2 - \bigl((s-u)^4 + (s+u)^4\bigr) + 4\bigl((s-u)^2 + (s+u)^2\bigr)
+      \;=\; 10 v^2 - (36 s^2 - 8) v + (10 s^4 + 8 s^2).
+    \]
+    For any $0 \le v_1 < v_2 \le s^2$,
+    \[
+      16\bigl(K_s(a_1) - K_s(a_2)\bigr) \;=\; (v_2 - v_1)\bigl(36 s^2 - 8 - 10(v_1 + v_2)\bigr) \;\ge\; (v_2 - v_1)(16 s^2 - 8) \;>\; 0,
+    \]
+    so $K_s(a) = K_s(s - a)$ increases strictly as $a$ moves inward from $0$ to $\lfloor s/2 \rfloor$. Combined with the zero-sum identity, every central partial sum $T_s^{(4)}(k) := \sum_{a=k}^{s-k} \eta(a)\eta(s-a) K_s(a)$ satisfies $T_s^{(4)}(0) = 0$ and $T_s^{(4)}(k) \ge 0$ for every $0 \le k \le \lfloor s/2 \rfloor$.
+  \end{enumerate}
+  Finally, put $g_s(a) := f_a f_{s - a}$ (with $g_s(-1) := 0$). For $1 \le k \le \lfloor s/2 \rfloor$, if $s - k + 1 > M$ then $g_s(k - 1) = 0 \le g_s(k)$; otherwise $k - 1 < k \le s - k < s - k + 1 \le M$, so multiplying $f_j^2 \ge f_{j-1} f_{j+1}$ over $k \le j \le s - k$ and canceling the strictly positive intermediate factors $f_j > 0$ yields $g_s(k) \ge g_s(k - 1)$. Summing by parts gives
+  \[
+    D_s \;=\; \sum_{k=0}^{\lfloor s/2 \rfloor} \bigl(g_s(k) - g_s(k - 1)\bigr)\, T_s^{(4)}(k) \;\ge\; 0
+  \]
+  for every $s \ge 2$, proving~\eqref{eq:thm-p4-kurtosis}.
+\end{proof}
+
+\begin{corollary}[Covariance Survival Under Log-Concave Marginals and Lower-Bounded Variance]
+  \label{cor:p4-nonthin}
+  For every coordinate-sign-invariant convex lattice body $S = C \cap \Z^r$ with discretely log-concave $1$D marginals and variance floor $\sigma_{0, i}^2 \ge \tau_0 > 0$ for all $i = 1, \dots, r$, we have $\mathcal{K}_i \le 6 + 1/\tau_0$ and $\Gamma(e_i) \le 6 + 1/\tau_0$ (hence $\bar{\Gamma} \le 6 + 1/\tau_0$). Consequently, at $\lambda = \frac{1}{2(6 + 1/\tau_0) r}$ (for $\tau_0 = 1$, $\lambda = \frac{1}{14 r}$), Theorem~\ref{thm:p3-directional} guarantees that all $r$ eigenvalues survive:
+  \[
+    \frac{\sigma_{\lambda, M, i}^2}{\sigma_{0, i}^2} \;\ge\; \frac{1}{2}\left(1 + \frac{1}{M}\right)^{-M} \;>\; \frac{1}{6} \quad (\text{for all } i = 1, \dots, r)
+    \qquad\Longrightarrow\qquad
+    \frac{\det(\Sigma_{\lambda, M})}{\det(\Sigma_0)} \;>\; 6^{-r}.
+  \]
+\end{corollary}
+
+\begin{proof}
+  Dividing~\eqref{eq:thm-p4-kurtosis} by $\sigma_{0, i}^4$ gives $\mathcal{K}_i \le 6 + 1/\sigma_{0, i}^2 \le 6 + 1/\tau_0$. By AM--GM ($2ab \le a^2 + b^2$),
+  \[
+    \frac{\E_0[q_0(x) x_i^2]}{\sigma_{0,i}^2}
+    \;=\; \sum_{j=1}^r \E_0\!\left[\frac{x_j^2}{\sigma_{0,j}^2}\cdot \frac{x_i^2}{\sigma_{0,i}^2}\right]
+    \;\le\; \frac{1}{2}\sum_{j=1}^r (\mathcal{K}_j + \mathcal{K}_i)
+    \;\le\; r\bigl(6 + 1/\tau_0\bigr),
+  \]
+  so $\Gamma(e_i) \le 6 + 1/\tau_0$ for all $i$. Substituting $t = 2(6 + 1/\tau_0)$ and $\lambda = \frac{1}{t r}$ into Theorem~\ref{thm:p3-directional}(i) gives $\sigma_{\lambda, M, i}^2 / \sigma_{0, i}^2 \ge \frac{1}{2}(1 + 1/M)^{-M} > \frac{1}{6}$ by~\eqref{eq:bernoulli-3}, and multiplying over $i = 1, \dots, r$ yields $\det(\Sigma_{\lambda, M})/\det(\Sigma_0) > 6^{-r}$.
+\end{proof}
+
+% =============================================================================
+\section{Recursive Coordinate Decomposition of Total Covering Size at Most \texorpdfstring{$64^r |S|$}{64r |S|}}
+\label{sec:peel}
+% =============================================================================
+
+When a coordinate-sign-invariant convex body $S = C \cap \Z^r$ fails global discrete log-concavity, we partition $S$ recursively along axes with large second moment ($d_i^2 > 3\max(1, \mu_i)^2$) into disjoint coordinate-interval pieces $S_\ell$. Cutting into shifted half-spaces $|x_i| \ge a_i \ge 1$ breaks central symmetry, which might threaten growth proportional to the number of pieces $T$. Geometrically, however, each piece $S_\ell$ splits by coordinate signs into $2^{|A_\ell|}$ congruent copies of a shifted convex set $Q_\ell$ whose mean vector lies inside $Q_\ell$; downward closure then embeds a coordinate box of size $\prod_k \max(1, \mu_{\ell, k})$ into $Q_\ell$, so summing the covering ellipsoid cardinalities over all pieces telescopes back to $64^r |S|$, completely independent of $T$ and the recursion depth.
+
+\begin{theorem}[Recursive Coordinate Decomposition of Total Covering Size at Most $64^r |S|$]
+  \label{thm:p1-peel}
+  Let $C \subset \Q^r$ be any coordinate-sign-invariant convex body with finite $S := C \cap \Z^r$, and let $S = \bigsqcup_{\ell=1}^T S_\ell$ be any disjoint partition into coordinate-interval pieces
+  \[
+    S_\ell \;:=\; \bigl\{x \in S \;:\; a_{\ell, i} \le |x_i| \le b_{\ell, i} \text{ for all } i \in \{1, \dots, r\}\bigr\}
+    \qquad (0 \le a_{\ell, i} \le b_{\ell, i} \in \Z_{\ge 0}).
+  \]
+  For each piece $\ell$, put $A_\ell := \{i \in \{1, \dots, r\} : a_{\ell, i} \ge 1\}$ and define the shifted representative piece
+  \[
+    Q_\ell \;:=\; \bigl\{u \in \Z^r \;:\; u_i \ge 0 \text{ for all } i \in A_\ell,\;\; (u_i + a_{\ell, i}\text{ for } i \in A_\ell,\; u_i \text{ for } i \notin A_\ell)_{i=1}^r \in S_\ell\bigr\}.
+  \]
+  Set $\mu_{\ell, k} := \E_{Q_\ell}[|u_k|]$, $d_{\ell, k}^2 := \E_{Q_\ell}[u_k^2]$, and $E_{Q_\ell}(2r) := \{u \in \Q^r : \sum_{k : d_{\ell, k} > 0} u_k^2 / d_{\ell, k}^2 \le 2r,\; u_k = 0 \text{ if } d_{\ell, k} = 0\}$. Then:
+  \begin{enumerate}
+    \item \emph{Orthant factorization and convex preservation.} $S_\ell \cong \{\pm 1\}^{A_\ell} \times Q_\ell$ via $x_i = \varepsilon_i(a_{\ell, i} + u_i)$ ($i \in A_\ell$), so $|S_\ell| = 2^{|A_\ell|} |Q_\ell|$. Here $Q_\ell = C_\ell \cap \Z^r$ for a convex set $C_\ell \subset \Q^r$ symmetric on $\{1, \dots, r\} \setminus A_\ell$ and downward-closed on $A_\ell$, and its reflection $\widetilde{C}_\ell := \{(\varepsilon_i u_i) : u \in C_\ell, \varepsilon_i \in \{\pm 1\} \text{ on } A_\ell\}$ is coordinate-sign-invariant convex with $|\widetilde{C}_\ell \cap \Z^r| \le |S_\ell|$.
+    \item \emph{Coordinate-box lower bound.}
+    \[
+      \prod_{i \in A_\ell} \bigl[0, \lfloor \mu_{\ell, i} \rfloor\bigr]
+      \times
+      \prod_{j \notin A_\ell} \bigl[-\lfloor \mu_{\ell, j} \rfloor, \lfloor \mu_{\ell, j} \rfloor\bigr]
+      \;\subseteq\; Q_\ell
+      \qquad\Longrightarrow\qquad
+      |Q_\ell| \;\ge\; \prod_{k=1}^r \max(1, \mu_{\ell, k}).
+    \]
+    \item \emph{Variance bound for discretely log-concave slices.} On any axis $k$ whose contiguous positive slice sequence $f(u) := |\{w \in Q_\ell : w_k = u\}|$ ($0 \le u \le M$) is discretely log-concave ($f(u)^2 \ge f(u-1)f(u+1)$ for $1 \le u \le M - 1$),
+    \begin{equation}
+      \label{eq:p1-log-concave-var}
+      d_{\ell, k}^2 \;\le\; 2 \mu_{\ell, k}^2 + \mu_{\ell, k} \;\le\; 3 \max(1, \mu_{\ell, k})^2.
+    \end{equation}
+    \item \emph{Total covering size at most $64^r |S|$, independent of the number of pieces.} Whenever every piece $\ell \in \{1, \dots, T\}$ is regular ($d_{\ell, k}^2 \le 3 \max(1, \mu_{\ell, k})^2$ for all $k$), the $\sum_{\ell=1}^T 2^{|A_\ell|}$ shifted ellipsoids $a_\ell^{(\varepsilon)} + E_{Q_\ell}(2r)$ (where $a_\ell^{(\varepsilon)} := \sum_{i \in A_\ell} \varepsilon_i a_{\ell, i} e_i$) cover at least $\frac{1}{2}|S|$ points of $S$ by Markov's inequality and satisfy
+    \begin{equation}
+      \label{eq:p1-64r-volume}
+      \sum_{\ell=1}^T \sum_{\varepsilon \in \{\pm 1\}^{A_\ell}} \bigl|\bigl(a_\ell^{(\varepsilon)} + E_{Q_\ell}(2r)\bigr) \cap \Z^r\bigr|
+      \;=\; \sum_{\ell=1}^T 2^{|A_\ell|} \bigl|E_{Q_\ell}(2r) \cap \Z^r\bigr|
+      \;\le\; \sum_{\ell=1}^T 2^{|A_\ell|} \cdot 64^r |Q_\ell|
+      \;=\; 64^r |S|.
+    \end{equation}
+    On each piece $Q_\ell$, Theorem~\ref{thm:bm1}(ii) gives $|Q_\ell + Q_\ell| \le 6^r |Q_\ell|$, so Ruzsa covering yields complete coverage of $Q_\ell$ by at most $2 \cdot 6^r$ translates of $E_{Q_\ell}(8r)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}
+    \item Because $a_{\ell, i} \ge 1$ for $i \in A_\ell$, the signs $\varepsilon_i = \operatorname{sgn}(x_i) \in \{\pm 1\}$ never collide at $0$, giving $S_\ell \cong \{\pm 1\}^{A_\ell} \times Q_\ell$. Convexity of $C_\ell$ follows by intersecting $C - \sum_{i \in A_\ell} a_{\ell, i} e_i$ with $\prod_{i \in A_\ell} [0, b_{\ell,i} - a_{\ell,i}] \times \prod_{j \notin A_\ell} [-b_{\ell,j}, b_{\ell,j}]$. Downward-closedness of $C$ gives downward-closedness of $C_\ell$ on $A_\ell$, and convexity of $\widetilde{C}_\ell$ follows from $|\lambda x_i + (1-\lambda)y_i| \le \lambda|x_i| + (1-\lambda)|y_i|$.
+    \item Every $u \in Q_\ell$ has $(u_i \text{ on } A_\ell,\; |u_j| \text{ on } \{1,\dots,r\}\setminus A_\ell) \in Q_\ell \subseteq C_\ell$. Averaging over $Q_\ell$ places $(\mu_{\ell, 1}, \dots, \mu_{\ell, r}) \in C_\ell$; downward-closedness on $A_\ell$ and symmetry on $\{1,\dots,r\}\setminus A_\ell$ embed the box into $Q_\ell$. Since $\lfloor \mu \rfloor + 1 \ge \max(1, \mu)$ for every $\mu \in \Q_{\ge 0}$, we obtain $|Q_\ell| \ge \prod_{i \in A_\ell} (\lfloor \mu_{\ell, i} \rfloor + 1) \prod_{j \notin A_\ell} (2\lfloor \mu_{\ell, j} \rfloor + 1) \ge \prod_{k=1}^r \max(1, \mu_{\ell, k})$.
+    \item On a one-sided axis $i \in A_\ell$, set $S_0 := \sum_{a=0}^M f(a)$, $S_1 := \sum_{a=0}^M a f(a)$, and $S_2 := \sum_{a=0}^M \binom{a}{2} f(a)$. Expanding by anti-diagonals $s = a + b$ gives
+    \[
+      2\bigl(S_1^2 - S_0 S_2\bigr) \;=\; \sum_{s=0}^{2M} \sum_{a=0}^s f(a) f(s - a) L_s(a),
+      \qquad
+      L_s(a) \;:=\; \frac{6 a(s - a) - s^2 + s}{2}.
+    \]
+    Since $\sum_{a=0}^s a(s - a) = \frac{s(s^2 - 1)}{6}$, we have $\sum_{a=0}^s L_s(a) = 0$ identically, and $L_s(a) = L_s(s - a)$ increases strictly inward toward $\lfloor s/2 \rfloor$. Abel summation with discrete log-concavity (and positivity on $[0, M]$) proves $S_1^2 \ge S_0 S_2$, giving $d_{\ell, i}^2 = 2 S_2 / S_0 + \mu_{\ell, i} \le 2 \mu_{\ell, i}^2 + \mu_{\ell, i} \le 3\max(1, \mu_{\ell, i})^2$. On a two-sided symmetric axis $j \notin A_\ell$, the trapezoidal kernel with $\eta(0) = \frac{1}{2}$ yields $S_1^2 \ge S_0 S_2$ as well (since $\sum_{a=0}^s \eta(a)\eta(s-a) L_s(a) = \frac{1}{2}(s^2 - s) \ge 0$ for all $s \ge 1$).
+    \item On a regular piece $Q_\ell$, perturb any zero variance $d_{\ell,k} = 0$ to $\tilde{d}_{\ell,k}^2 := 1/(4r)$ (keeping $\tilde{d}_{\ell,k}^2 := d_{\ell,k}^2$ when $d_{\ell,k} > 0$), forming the positive definite diagonal matrix $\widetilde{\Sigma} := \operatorname{diag}(\tilde{d}_{\ell, 1}^2, \dots, \tilde{d}_{\ell, r}^2) \succ 0$ centered at $0$. For any $u \in \Z^r$ with $u^\top \widetilde{\Sigma}^{-1} u \le 2r$, every coordinate with $d_{\ell, k} = 0$ satisfies $4 r u_k^2 \le 2r$, hence $u_k = 0$; therefore $E_{\widetilde{\Sigma}}^{\mathrm{cov}}(2r) \cap \Z^r = E_{Q_\ell}(2r) \cap \Z^r$, while $\max(1, \tilde{d}_{\ell, k}^2) = 1 = \max(1, d_{\ell, k}^2)$. Applying Theorem~\ref{thm:g1}(ii) below (proved independently of this section) to $\widetilde{\Sigma}$ and using $36^2 \cdot 3 = 3888 < 4096 = 64^2$ yields
+    \[
+      \bigl|E_{Q_\ell}(2r) \cap \Z^r\bigr|^2
+      \;\le\; 36^{2r} \prod_{k=1}^r \max(1, d_{\ell, k}^2)
+      \;\le\; (36^2 \cdot 3)^r \prod_{k=1}^r \max(1, \mu_{\ell, k})^2
+      \;<\; 64^{2r} |Q_\ell|^2,
+    \]
+    so $|E_{Q_\ell}(2r) \cap \Z^r| \le 64^r |Q_\ell|$. Setting $B := Q_\ell \cap E_{Q_\ell}(2r)$, Markov's inequality gives $|B| \ge \frac{1}{2}|Q_\ell|$ (since $\E_{Q_\ell}[\sum_{k : d_{\ell,k}>0} u_k^2/d_{\ell,k}^2] \le r$). Multiplying by $2^{|A_\ell|}$ and summing over $\sum_\ell 2^{|A_\ell|} |Q_\ell| = |S|$ proves~\eqref{eq:p1-64r-volume}. Finally, Theorem~\ref{thm:bm1}(ii) gives $|Q_\ell + Q_\ell| \le |(2\widetilde{C}_\ell) \cap \Z^r| \le 3^r |\widetilde{C}_\ell \cap \Z^r| \le 6^r |Q_\ell| \le 2 \cdot 6^r |B|$ (since each reflected coordinate in $A_\ell$ doubles at most by $2$). By Ruzsa covering (Lemma~\ref{lem:preliminaries}(ii)), $Q_\ell$ is covered by at most $2 \cdot 6^r$ translates of $B - B \subseteq E_{Q_\ell}(8r)$ (as $(u - v)_k^2 \le 2 u_k^2 + 2 v_k^2$). \qedhere
+  \end{enumerate}
+\end{proof}
+
+To turn Theorem~\ref{thm:p1-peel} into a finite decomposition algorithm, the splitting rule must avoid two failure modes:
+\begin{itemize}
+  \item \emph{Zero-slice splitting ($u_i = 0$ vs.\ $u_i \ge 1$) and partitioning by coordinate support:} On $C = \conv\bigl(([-2,2]^{r-1} \times [-1,1]) \cup ([-1,1]^{r-1} \times [-L, L])\bigr)$, the all-nonzero stratum retains an exponential drop between $x_r = 1$ and $x_r = 2$. Iterating zero-slice splitting across the cylindrical bipyramid $C_{B,L}^{(r)} := \conv\bigl(([-1,1]^{r-1} \times [-B, B]) \cup (\{0\}^{r-1} \times [-L, L])\bigr)$ removes one slice at a time, generating $\Omega(B)$ pieces (and $\Omega(B^m)$ pieces on an $m$-fold Cartesian product; see Table~\ref{tab:sec6-peel}).
+  \item \emph{Global maximum-ratio splitting ($\arg\max_t f(t-1)f(t+1)/f(t)^2$):} On the lattice cone given by the convex hull of $[-M, M]^{r-1} \times \{0\}$ and $\{0\}^{r-1} \times [-L, L]$, whose slices satisfy $f_r(t) = (2\lfloor M(1 - t/L)\rfloor + 1)^{r-1}$, the variance-driving drop sits at $t = 0 \to 1$, whereas far-tail rounding steps reach local ratio $3^{r-1}$, forcing global maximum-ratio splitting to split off all $M$ tail steps (Table~\ref{tab:sec6-peel}).
+\end{itemize}
+
+The \emph{windowed log-concavity splitting} rule avoids both failure modes by first looking for a log-concavity violation near the mean (within $2\mu_i + 1$) before searching the far tail. At any non-regular node $Q_\ell$ with heavy axis $i$ ($d_i^2 > 3\max(1, \mu_i)^2$) and contiguous histogram $f(0), \dots, f(M) \ge 1$:
+\begin{enumerate}
+  \item Search the core window $1 \le t \le W := \min(M - 1, \max(1, \lfloor 2\mu_i \rfloor + 1))$ for the least maximizer $t^* \in [1, W]$ of $f(t-1)f(t+1)/f(t)^2$ among indices with $f(t-1)f(t+1) > f(t)^2$; if found, split into $\{u_i \le t^* - 1\}$ and $\{u_i \ge t^*\}$.
+  \item Otherwise, choose the least $t^* \in \{W + 1, \dots, M - 1\}$ with $f(t^*-1)f(t^*+1) > f(t^*)^2$ and split into $\{u_i \le t^* - 1\}$ and $\{u_i \ge t^*\}$.
+\end{enumerate}
+
+\begin{theorem}[Termination of Windowed Log-Concavity Splitting]
+  \label{thm:p2-windowed-cliff}
+  \mbox{}
+  \begin{enumerate}
+    \item Whenever $d_i^2 > 3 \max(1, \mu_i)^2$ on a contiguous positive histogram $f(0), \dots, f(M) \ge 1$, necessarily $M \ge 2$ and there exists $t^* \in \{1, \dots, M - 1\}$ with $f(t^* - 1)f(t^* + 1) > f(t^*)^2$.
+    \item Hence windowed log-concavity splitting always finds a valid split index $t^* \in \{1, \dots, M - 1\}$, strictly reduces $|Q_\ell|$ and $\max_i M_i$ on both children, and terminates on every finite coordinate-sign-invariant convex body with total covering ellipsoid size at most $64^r |S|$ (Theorem~\ref{thm:p1-peel}).
+    \item Whenever Case~(ii) triggers, the inner child $[0, t^* - 1]$ is discretely log-concave along axis $i$ (immediately regular on axis $i$), while the outer child carries Markov mass at most $\frac{1}{2}$.
+    \item On the cylinder, staircase (Theorem~\ref{thm:ref-tail-lc}(iii)), cone, slab, and product families of Table~\ref{tab:sec6-peel}, windowed log-concavity splitting attains $T \le 2$ on single-drop bodies and cones, $T \le s + 1$ on $s$-tier staircases, and $T = 8$ on the threefold product of cylindrical bipyramids. For axis-aligned concave box envelopes $\{|x_j| \le M_j(|x_r|)\}$, concavity of $M_j$ limits each coordinate $j < r$ to at most one super-geometric drop (a step where consecutive unit-drop spacings fail to decrease).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  If $M \le 1$, then $u_i^2 = u_i$ everywhere on $Q_\ell$, so $d_i^2 = \mu_i \le 3\max(1, \mu_i)^2$, contradicting heaviness. By the contrapositive of Theorem~\ref{thm:p1-peel}(iii), heaviness forces some $t^* \in \{1, \dots, M - 1\}$ to violate $f(t^*)^2 \ge f(t^*-1)f(t^*+1)$. Because $1 \le t^* \le M - 1$, both children $[0, t^* - 1]$ and $[t^*, M]$ are nonempty and strictly smaller, proving Parts~(i) and~(ii). In Case~(ii), minimality of $t^* > W \ge 2\mu_i$ ensures that every $1 \le t \le t^* - 1$ satisfies $f(t)^2 \ge f(t-1)f(t+1)$, while Markov's inequality on $|u_i| \ge t^* > 2\mu_i$ bounds the outer mass by $\frac{1}{2}$. For concave box envelopes $M_j(t)$, concavity forces $\frac{M_j(T_1) - M_j(T_2)}{T_2 - T_1} \le \frac{M_j(T_2) - M_j(T_3)}{T_3 - T_2}$, so unit integer drops occur at non-increasing spacing $T_3 - T_2 \le T_2 - T_1$, preventing more than one super-geometric drop per axis $j$.
+\end{proof}
+
+\begin{remark}[Non-Convex Multi-Needle Unions]
+  \label{rem:sec6-multineedle}
+  The non-convex union $[-1, 1]^8 \cup \bigcup_{j=1}^8 \{t e_j : |t| \le 60\}$ ($N = 7{,}505$) exhibits single-ellipsoid ratio $\prod_{i=1}^8 \max(1, \sigma_i)^2 / N^2 = 502.41 \gg 1$ solely because it is non-convex: its convex hull contains the cross-polytope $B_1^8(60)$, which has Delannoy cardinality $|B_1^8(60)| = 1{,}150{,}545{,}969{,}985$ and ratio $1.4 \times 10^{-9}$. On the union itself, windowed log-concavity splitting partitions it into $9$ pieces ($17$ ellipsoids, covering ratio $6.959\times$, covering at least half the points of each piece), and a Pad\'e tilt (Theorem~\ref{thm:p1-pade}) at $\lambda = 1/8, M = 8$ retains $86.8\%$ of the mass while reducing $\prod \max(1, \sigma_i)^2 / (N Z)^2$ from $502.41$ to $2.56 \times 10^{-8}$. Whether $T \le 2^{O(r)}$ holds for arbitrary coupled coordinate-sign-invariant convex bodies remains open (Open Problem~\ref{op:discrete-slicing}).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\caption{Exact piece counts (P) and ellipsoid counts (E, listed where all orthants were explicitly enumerated) comparing zero-slice and global maximum-ratio splitting against the windowed log-concavity splitting rule of Theorem~\ref{thm:p2-windowed-cliff} (multi-tier and banded staircases are multi-step staircase bodies as in Theorem~\ref{thm:ref-tail-lc}(iii); the final column lists exact enumeration for $r \le 8$ and the unconditional $64^r$ upper bound of Theorem~\ref{thm:p1-peel} for $r \ge 12$).}
+\label{tab:sec6-peel}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Body Family & Convex & $r$ & \makecell[r]{Root\\$\kappa^2$} & \makecell[r]{Zero-\\slice} & \makecell[r]{Global-\\ratio} & \makecell[r]{Windowed\\split} & \makecell[r]{$\sum |E_\ell|/N$\\(exact / bd.)} \\
+\midrule
+Bipyramid ($r=4, L=6$) & Yes & $4$ & $4.02$ & $2$P & $2$P & $2$P / $3$E & $2.333\times$ \\
+Cylindrical bipyramid ($r=6, B=10, L=250$) & Yes & $6$ & $7.46$ & $11$P & $2$P & $2$P / $3$E & $3.925\times$ \\
+Three-tier staircase ($r=7$) & Yes & $7$ & $4.91$ & $8$P & $3$P & $3$P / $5$E & $11.205\times$ \\
+Product bipyramid ($r=4+4$) & Yes & $8$ & $4.02$ & $4$P & $4$P & $4$P / $9$E & $10.549\times$ \\
+Multi-needle union ($r=8, L=60$) & No & $8$ & $17.68$ & $11$P & $9$P & $9$P / $17$E & $6.959\times$ \\
+Banded staircase ($r=12, B=200, L=4{,}000$) & Yes & $12$ & $7.13$ & $185$P & $2$P & $2$P & $\le 64^{12}$ \\
+Five-tier staircase ($r=16, L=15{,}000$) & Yes & $16$ & $268.64$ & $1{,}000$P & $6$P & $6$P & $\le 64^{16}$ \\
+Triple cylindrical bipyramid ($r=18$) & Yes & $18$ & $13.54$ & $74{,}088$P & $8$P & $8$P / $27$E & $\le 64^{18}$ \\
+Lattice cone ($r=200, M=20, L=20{,}000$) & Yes & $200$ & $15.32$ & $2$P & $21$P & $2$P & $\le 64^{200}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{General \texorpdfstring{$0$}{0}-Symmetric Convex Bodies Without Coordinate-Sign-Invariance}
+\label{sec:general-sym}
+% =============================================================================
+
+We now drop coordinate-sign-invariance completely. Let $S \subset \Z^r$ be any finite affinely full-rank lattice set with mean $\mu \in \Q^r$ and positive definite covariance matrix $\Sigma := \frac{1}{N}\sum_{x \in S}(x - \mu)(x - \mu)^\top \in \Q^{r \times r}$ ($G := \Sigma^{-1}$), and recall $\Ecov(\rho) := \{x \in \Q^r : (x - \mu)^\top \Sigma^{-1} (x - \mu) \le \rho\}$. To bound $|\Ecov(\rho) \cap \Z^r|$ without coordinate-sign-invariance or lower floors on variances, we exploit the triangular structure of the $\mathrm{LDL}^\top$ factorization of $\Sigma$. In triangular coordinates, an arbitrarily sheared, off-center ellipsoid becomes a cascade of shifted one-dimensional intervals whose width at coordinate $i$ scales as $\sqrt{d_i}$. Rounding each integer coordinate modulo $2\isqrt(\lfloor d_i \rfloor) + 1$ relative to its triangular shift absorbs every wide axis ($d_i \ge 1$) into a bounded remainder box while leaving thin axes ($d_i < 1$) unrounded (contributing $1$ rather than $d_i < 1$). Because each shift depends only on coordinates with index strictly greater than $i$, back-substitution makes this triangular ($\mathrm{LDL}^\top$) integer rounding map globally injective, reducing any sheared ellipsoid to a standard Euclidean ball $B_2^r(4\rho) \cap \Z^r$.
+
+\begin{theorem}[Ellipsoid Lattice-Point Bound via Triangular ($\mathrm{LDL}^\top$) Integer Rounding]
+  \label{thm:g1}
+  Let $\Sigma \in \Q^{r \times r}$ be any symmetric positive definite matrix, let $\mu \in \Q^r$ be any rational center (in particular, the covariance and mean of any finite affinely full-rank set $S \subset \Z^r$), and let $U, V \in \GL_r(\Z)$ be any unimodular integer matrices yielding either dual factorization $U \Sigma U^\top = L_0 \operatorname{diag}(d_1, \dots, d_r) L_0^\top$ ($L_0$ unit lower-triangular) or primal factorization $V^\top \Sigma^{-1} V = R^\top \operatorname{diag}(d_1^{-1}, \dots, d_r^{-1}) R$ ($R$ unit upper-triangular) with pivots $d_i \in \Q_{>0}$. Put $s_i := \isqrt(\lfloor d_i \rfloor) \in \Z_{\ge 0}$ and $M_i := 2 s_i + 1$. Then for every $\rho \in \Q_{>0}$:
+  \begin{enumerate}
+    \item
+    \begin{equation}
+      \label{eq:g1-general-rho}
+      \bigl|\Ecov(\rho) \cap \Z^r\bigr| \;\le\; \bigl|B_2^r(4\rho) \cap \Z^r\bigr| \cdot \prod_{i=1}^r (2 s_i + 1),
+      \qquad
+      \bigl|\Ecov(\rho) \cap \Z^r\bigr|^2 \;\le\; \bigl|B_2^r(4\rho) \cap \Z^r\bigr|^2 \cdot 9^r \prod_{i=1}^r \max(1, d_i).
+    \end{equation}
+    \item At $\rho = 2r$, since $|B_2^r(8r) \cap \Z^r| \le 12^r$,
+    \begin{equation}
+      \label{eq:g1-36-2r}
+      \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; 12^r \prod_{i=1}^r \bigl(2 \isqrt(\lfloor d_i \rfloor) + 1\bigr),
+      \qquad
+      \bigl|\Ecov(2r) \cap \Z^r\bigr|^2 \;\le\; 36^{2r} \prod_{i=1}^r \max(1, d_i).
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  By $\GL_r(\Z)$-invariance of $\Z^r$, change integer coordinates $x = V z$ (with transformed center $\mu' := V^{-1}\mu \in \Q^r$) so that $\widetilde{G} = R^\top \operatorname{diag}(d_1^{-1}, \dots, d_r^{-1}) R$ with $R$ unit upper-triangular (for the dual $\mathrm{LDL}^\top$ form, $\widetilde{G} = L_0^{-\top} D_0^{-1} L_0^{-1}$ is lower-triangular with transformed center $U\mu$ and the recursion runs $i = 1 \to r$ instead of $r \to 1$). Writing $\tilde{\mu} := R \mu' \in \Q^r$, every $z \in E_{\widetilde{\Sigma}}^{\mathrm{cov}}(\rho) \cap \Z^r$ satisfies
+  \[
+    \sum_{i=1}^r \frac{1}{d_i}\bigl(z_i + \alpha_i(z_{i+1}, \dots, z_r)\bigr)^2 \;\le\; \rho,
+    \qquad
+    \alpha_i \;:=\; \sum_{j=i+1}^r R_{ij} z_j - \tilde{\mu}_i \;\in\; \Q.
+  \]
+  Define the \emph{triangular ($\mathrm{LDL}^\top$) integer rounding map}
+  \[
+    \Phi_{\mathrm{quant}}(z) \;:=\; (q_1, \dots, q_r;\; c_1, \dots, c_r)
+    \;\in\; \Z^r \times \prod_{i=1}^r \{-s_i, \dots, s_i\}
+  \]
+  sequentially for $i = r, r - 1, \dots, 1$: given $z_{i+1}, \dots, z_r$, the rational shift $\alpha_i$ is fixed; put $m_i := \lfloor -\alpha_i + \frac{1}{2} \rfloor \in \Z$, so $\delta_i := \alpha_i + m_i \in (-\frac{1}{2}, \frac{1}{2}]$ satisfies $|\delta_i| \le \frac{1}{2}$; set $u_i := z_i - m_i \in \Z$ (so $z_i + \alpha_i = u_i + \delta_i$) and decompose $u_i$ uniquely modulo $M_i = 2 s_i + 1$ as $u_i = M_i q_i + c_i$ with $q_i \in \Z$ and $c_i \in \{-s_i, \dots, s_i\}$.
+
+  \emph{Step~1 (Injectivity).}
+  Given $(q, c)$, recover $z_r, z_{r-1}, \dots, z_1$ uniquely by back-substitution: once $z_{i+1}, \dots, z_r$ are known, $\alpha_i$ and $m_i$ are determined, whence $z_i = m_i + M_i q_i + c_i$.
+
+  \emph{Step~2 (Bound $q_i^2 \le 4(z_i + \alpha_i)^2 / d_i$).}
+  Fix $i \in \{1, \dots, r\}$:
+  \begin{itemize}
+    \item If $q_i = 0$, the inequality holds trivially.
+    \item If $q_i \neq 0$ and $d_i < 1$, then $s_i = 0$, $M_i = 1$, $c_i = 0$, $u_i = q_i$, and $|u_i + \delta_i| \ge |q_i| - \frac{1}{2} \ge \frac{1}{2}|q_i|$, giving $q_i^2 \le 4(u_i + \delta_i)^2 < 4(u_i + \delta_i)^2 / d_i$.
+    \item If $q_i \neq 0$ and $d_i \ge 1$, then $s_i \ge 1$ and $|c_i + \delta_i| \le s_i + \frac{1}{2} = M_i/2$, so $|u_i + \delta_i| \ge M_i |q_i| - M_i/2 \ge (s_i + \frac{1}{2})|q_i|$. Since $d_i < (s_i + 1)^2$ and $16(s_i + \frac{1}{2})^2 - 9(s_i + 1)^2 = (7 s_i + 5)(s_i - 1) \ge 0$ for $s_i \ge 1$,
+    \[
+      q_i^2 \;\le\; \frac{(u_i + \delta_i)^2}{(s_i + 1/2)^2} \;\le\; \frac{16}{9}\cdot \frac{(u_i + \delta_i)^2}{d_i} \;<\; 4 \cdot \frac{(u_i + \delta_i)^2}{d_i}.
+    \]
+  \end{itemize}
+  Summing over $i = 1, \dots, r$ yields $\|q\|_2^2 \le 4\rho$, so $q \in B_2^r(4\rho) \cap \Z^r$. Multiplying by the $\prod_{i=1}^r (2 s_i + 1)$ choices of $c$ proves the first inequality of~\eqref{eq:g1-general-rho}. Since $(2s_i + 1)^2 = 1 = \max(1, d_i)$ when $d_i < 1$ and $(2s_i + 1)^2 \le (3 s_i)^2 = 9 s_i^2 \le 9 d_i$ when $d_i \ge 1$, squaring gives the second inequality.
+
+  \emph{Step~3 (Ball bound $|B_2^r(8r) \cap \Z^r| \le 12^r$).}
+  Set $b := \frac{16}{15}$, $K_0 := 16$, and $M_0 := 3r$ (so every $q \in B_2^r(8r) \cap \Z^r$ satisfies $|q_i| \le M_0$). Since $k^2 \ge K_0^2 + 2 K_0(k - K_0)$ for $k \ge K_0$ and the finite geometric partial sum obeys $\sum_{j=0}^{M_0} b^{-32 j} = (1 - b^{-32(M_0+1)})/(1 - b^{-32}) < (1 - b^{-32})^{-1}$, we have
+  \begin{equation}
+    \label{eq:g1-sb-def}
+    \bigl|B_2^r(8r) \cap \Z^r\bigr|
+    \;\le\; b^{8r} \sum_{q \in [-M_0, M_0]^r \cap \Z^r} b^{-\|q\|_2^2}
+    \;\le\; (b^8 S_b)^r,
+    \qquad
+    S_b \;:=\; 1 + 2\sum_{k=1}^{15} b^{-k^2} + \frac{2 b^{-256}}{1 - b^{-32}}.
+  \end{equation}
+  Direct evaluation gives $b^8 S_b = 11.692172\ldots < 12$, so $|B_2^r(8r) \cap \Z^r| \le 12^r$ and $12^2 \cdot 9 = 1296 = 36^2$, proving~\eqref{eq:g1-36-2r}.
+\end{proof}
+
+Theorem~\ref{thm:g1} requires neither coordinate-sign-invariance nor any lower floor on the pivots $d_i$, and holds for arbitrary center $\mu \in \Q^r$. Although $\prod_{i=1}^r d_i = \det(\Sigma)$ is $\GL_r(\Z)$-invariant, the clamped product $\prod_{i=1}^r \max(1, d_i(U))$ depends strongly on the choice of unimodular frame $U \in \GL_r(\Z)$. Running exact $\delta = 3/4$ LLL reduction~\cite{LLL82} on both $G = \Sigma^{-1}$ (primal covariance LLL) and $\Sigma$ (dual covariance LLL) and picking the smaller $\prod_{i=1}^r \max(1, d_i)$ aligns the pivots with the body geometry without introducing any LLL approximation factor into the constant $36^r$ (Table~\ref{tab:sec6-general-sym}).
+
+Theorem~\ref{thm:g1} bounds $|\Ecov(2r) \cap \Z^r|$ from above in terms of the pivots $d_i$; to compare this with $|C \cap \Z^r|$ without coordinate-sign-invariance or continuous volume, we establish discrete Blichfeldt lower bounds using only finite rational grids and pigeonholing modulo $\Z^r$.
+
+\begin{theorem}[Discrete Blichfeldt Lower Bounds; after Blichfeldt~{\cite{Blichfeldt21}}]
+  \label{thm:g2a-blichfeldt}
+  Let $C = -C \subset \Q^r$ be any $0$-symmetric convex body whose lattice set $S = C \cap \Z^r$ has full rank $r$. Then:
+  \begin{enumerate}
+    \item \emph{Grid pigeonhole.} For every integer $Q \ge 1$, $|C \cap \Z^r| \ge \bigl\lceil |(\frac{1}{2}C) \cap \frac{1}{Q}\Z^r| / Q^r \bigr\rceil$.
+    \item \emph{Parallelepiped bound and bodies with pivots at least~$1$.} If $P(W) := W[-1, 1]^r \subseteq C$ for invertible $W \in \Q^{r \times r}$, then $|C \cap \Z^r| \ge \lceil |\det W| \rceil$. In particular, for any rational parallelepiped $P(W)$ whose reduced covariance pivots satisfy $d_i \ge 1$, Theorem~\ref{thm:g1} yields $|\Ecov(2r) \cap \Z^r| \le 36^r |P(W) \cap \Z^r|$.
+    \item \emph{Finite-grid cross-polytope bound.} If $v_1, \dots, v_r \in C \cap \Q^r$ are linearly independent, then $|C \cap \Z^r| \ge \bigl\lceil |\det(v_1, \dots, v_r)| / r! \bigr\rceil$.
+    \item \emph{Zonotope and $L_1$-centroid zonotope bounds.} If $\sum_{j=1}^m [-1, 1] u_j \subseteq C$, then
+    \[
+      |C \cap \Z^r|
+      \;\ge\; \Bigl\lceil \sum_{1 \le j_1 < \dots < j_r \le m} |\det(u_{j_1}, \dots, u_{j_r})| \Bigr\rceil.
+    \]
+    Applying this to the $L_1$-centroid zonotope $Z_1(S) := \{\frac{1}{N}\sum_{x \in S} \varepsilon_x x : \varepsilon_x \in [-1, 1]\} \subseteq C$ yields
+    \[
+      |C \cap \Z^r| \;\ge\; \Bigl\lceil \frac{1}{r!}\E_{S^r}\bigl[|\det(x_1, \dots, x_r)|\bigr] \Bigr\rceil.
+    \]
+    \item \emph{Transfer to $\GL_r(\Z)$-images of coordinate-sign-invariant bodies.} If $U C$ is coordinate-sign-invariant for some $U \in \GL_r(\Z)$, then $\GL_r(\Z)$-invariance transfers the $64^r$ decomposition bound of Theorem~\ref{thm:p1-peel} verbatim, and whenever $U C = B_1^r(R)$ ($R \in \Z_{\ge 1}$) is a coordinate $\ell_1$-ball one has the sharpened bound $|E_{B_1^r(R)}^{\mathrm{cov}}(2r) \cap \Z^r| \le 7^r |B_1^r(R) \cap \Z^r|$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}
+    \item Partition $(\frac{1}{2}C) \cap \frac{1}{Q}\Z^r$ modulo $\Z^r$ into $Q^r$ residue classes; the largest class $B$ has size at least $\lceil |(\frac{1}{2}C) \cap \frac{1}{Q}\Z^r|/Q^r \rceil$, and fixing $x_0 \in B$, every $x \in B$ satisfies $x - x_0 \in \Z^r$ and $x - x_0 = \frac{1}{2}(2x) + \frac{1}{2}(-2x_0) \in C$ by central symmetry and convexity.
+    \item Pick $Q \in \Z_{\ge 1}$ with $Q W \in 2\Z^{r \times r}$. By Hermite normal form (HNF), the half-open parallelepiped $\Pi(Q W) := Q W[0, 1)^r$ contains $[\Z^r : Q W \Z^r] = Q^r |\det W|$ integer points, so $|(\frac{1}{2} P(W)) \cap \frac{1}{Q}\Z^r| \ge |W[0, 1)^r \cap \frac{1}{Q}\Z^r| = Q^r |\det W|$ after shifting $\frac{1}{2} P(W) = W[-1/2, 1/2]^r$ by $W(\frac{1}{2}, \dots, \frac{1}{2})^\top \in \frac{1}{Q}\Z^r$. Part~(i) gives $|C \cap \Z^r| \ge \lceil |\det W| \rceil$. On $P(W)$ itself, every $x \in P(W)$ obeys $W^{-1} x \in [-1, 1]^r$, so every diagonal entry of $W^{-1}\Sigma W^{-\top}$ is at most $1$; by Hadamard's inequality, $\det(\Sigma) \le (\det W)^2 \le |P(W) \cap \Z^r|^2$, and Theorem~\ref{thm:g1}(ii) yields $|\Ecov(2r) \cap \Z^r| \le 36^r |P(W) \cap \Z^r|$ whenever $d_i \ge 1$.
+    \item Put $V := [v_1, \dots, v_r]$, choose $m \in \Z_{\ge 1}$ with $m V \in \Z^{r \times r}$, and set $Q := 2 m k$ for an integer $k \ge r$. Inside the closed cross-polytope $\mathcal{P}(V) = \conv(\{\pm v_1, \dots, \pm v_r\}) \subseteq C$, place $2^r \binom{k}{r}$ pairwise disjoint half-open cells of $\Lambda_{\mathrm{coarse}} := \frac{1}{k} V \Z^r$, indexed by $\varepsilon \in \{\pm 1\}^r$ and tuples $(a_1, \dots, a_r) \in \Z_{\ge 0}^r$ obeying $\sum_{i=1}^r (a_i + 1) \le k$, namely
+    \[
+      I_{\varepsilon, a} \;:=\; V \prod_{i=1}^r J(\varepsilon_i, a_i),
+      \qquad
+      J(+1, a_i) \;:=\; \left[\frac{a_i}{k},\; \frac{a_i + 1}{k}\right),
+      \qquad
+      J(-1, a_i) \;:=\; \left[-\frac{a_i + 1}{k},\; -\frac{a_i}{k}\right).
+    \]
+    Because $J(+1, a_i) \subset [0, 1)$ and $J(-1, a_i) \subset [-1, 0)$ are strictly disjoint across $0$, all $2^r \binom{k}{r}$ cells are pairwise disjoint translates of $\frac{1}{k} V[0, 1)^r$ by vectors of $\Lambda_{\mathrm{coarse}}$, and every $V y \in I_{\varepsilon, a}$ satisfies $\sum_{i=1}^r |y_i| \le \frac{1}{k}\sum_{i=1}^r (a_i + 1) \le 1$, so $I_{\varepsilon, a} \subseteq \mathcal{P}(V)$. Each cell contains $[\frac{2}{Q}\Z^r : \Lambda_{\mathrm{coarse}}] = m^r |\det V|$ points of $\frac{2}{Q}\Z^r$; scaling by $\frac{1}{2}$ places $2^r \binom{k}{r} m^r |\det V|$ points of $\frac{1}{Q}\Z^r$ inside $\frac{1}{2}C$. Part~(i) gives $|C \cap \Z^r| \ge \frac{\binom{k}{r}}{k^r} |\det V|$ for all $k \ge r$. Choosing $k_0 := r^2 \num(|\det V|) + 1$ ensures $1 - \frac{\binom{k_0}{r} r!}{k_0^r} < \frac{r^2}{k_0} < \frac{1}{\num(|\det V|)}$, forcing the integer $|C \cap \Z^r|$ to be at least $\lceil |\det V| / r! \rceil$.
+    \item By Shephard's finite paving~\cite{Shephard74}, a translate of the zonotope $\frac{1}{2} Z(u_1, \dots, u_m)$ decomposes into pairwise interior-disjoint parallelepipeds $c_J + W_J [0, 1]^r$ ($J = \{j_1 < \dots < j_r\}$, $W_J = [u_{j_1}, \dots, u_{j_r}]$). Choose a common integer denominator $Q \ge 1$ with $Q c_J \in \Z^r$ and $Q W_J \in \Z^{r \times r}$ for all $J$. For any integer $k \ge 3$, the shrunk sub-tiles $c_J + W_J [\frac{1}{k}, 1 - \frac{1}{k})^r$ lie strictly inside the open tile interiors, so they are pairwise disjoint; by the HNF count of Part~(ii) on the refined grid $\frac{1}{k Q}\Z^r$, each shrunk tile contains $(k - 2)^r Q^r |\det W_J|$ points of $\frac{1}{k Q}\Z^r$. Summing over $J$ and applying Part~(i) yields $|C \cap \Z^r| \ge (1 - 2/k)^r V_Z$ with $V_Z := \sum_J |\det W_J|$. If $V_Z = 0$ the bound is trivial; otherwise taking $k_0 := 2 r \num(V_Z) + 1 \ge 3$ gives $1 - (1 - 2/k_0)^r \le 2r / k_0 < 1/\num(V_Z)$, forcing the integer $|C \cap \Z^r|$ to be at least $\lceil V_Z \rceil$. Substituting $u_x = \frac{1}{N} x$ ($x \in S$) yields the $L_1$-centroid bound.
+    \item The $64^r$ transfer is immediate from $\GL_r(\Z)$-invariance of covariance ellipsoids. For $S = B_1^r(R) \cap \Z^r$ ($R \in \Z_{\ge 1}$), the $1$D slice sequence $f(t) = |B_1^{r-1}(R - t) \cap \Z^{r-1}|$ ($0 \le t \le R$) is discretely log-concave (by induction on $d = r - 1$, since $h_d(u) := |B_1^d(u) \cap \Z^d|$ satisfies $h_0 = \mathbf{1}_{\Z_{\ge 0}}$ and $h_d = h_{d-1} * g_1$ with $g_1(0) = 1$, $g_1(k) = 2$ for $k \ge 1$, and discrete convolution of nonnegative log-concave sequences on $\Z$ preserves log-concavity). By Theorem~\ref{thm:p1-peel}(iii) and $\mu = \frac{1}{r}\E_S[\|y\|_1] \le R/r$, each coordinate variance obeys $\sigma^2 \le 2\mu^2 + \mu \le 2 R^2 / r^2 + R/r$. Every $x \in E_{B_1^r(R)}^{\mathrm{cov}}(2r) \cap \Z^r$ therefore satisfies $\|x\|_2^2 \le 2 r \sigma^2 \le 4 R^2 / r + 2 R$. If $R \le r/2$, integrality yields $\|x\|_1 \le \|x\|_2^2 \le 4 R$; if $R > r/2$, Cauchy--Schwarz yields $\|x\|_1^2 \le r \|x\|_2^2 < 8 R^2 < 16 R^2$, so $\|x\|_1 < 4 R$. Thus $E_{B_1^r(R)}^{\mathrm{cov}}(2r) \cap \Z^r \subseteq (4 B_1^r(R)) \cap \Z^r$, and Theorem~\ref{thm:bm1}(ii) at $m = 4$ gives $|E_{B_1^r(R)}^{\mathrm{cov}}(2r) \cap \Z^r| \le 7^r |B_1^r(R) \cap \Z^r|$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+Combining Theorems~\ref{thm:g1} and~\ref{thm:g2a-blichfeldt} with a covolume-minimizing sublattice split bounds $|\Ecov(2r) \cap \Z^r| \le (72 r^2)^r |C \cap \Z^r|$ unconditionally for every $0$-symmetric convex body $C = -C \subset \Q^r$. The argument proceeds in two steps: first, a maximal-determinant integer basis inside $S$ dominates the covariance matrix by Cramer's rule and bounds the maximal inverse subdeterminant $\Dcovol^2(\Z^r, \Sigma^{-1})$ via Blichfeldt's cross-polytope bound; second, splitting $\Z^r$ along a sublattice $\Delta^*$ minimizing $\det(\Sigma^{-1}|_\Delta)$ lets us bound the quotient by a packing argument and each fiber by Hermite--Korkine--Zolotarev (HKZ) reduction together with Theorem~\ref{thm:g1}.
+
+\begin{theorem}[Unconditional Ellipsoid Bound for Arbitrary $0$-Symmetric Convex Bodies]
+  \label{thm:g2b}
+  For every $0$-symmetric convex body $C = -C \subset \Q^r$ whose lattice intersection $S = C \cap \Z^r$ has full rank $r$, letting $\Sigma := \frac{1}{N}\sum_{x \in S} x x^\top$ ($N = |S|$) and $\Dcovol^2(\Z^r, \Sigma^{-1}) := \max_{\Delta \le \Z^r} \det(\Sigma^{-1}|_\Delta)^{-1}$ (with $\det(\Sigma^{-1}|_{\{0\}}) := 1$), one has
+  \begin{equation}
+    \label{eq:g2b-main}
+    \begin{aligned}
+      \Dcovol^2(\Z^r, \Sigma^{-1}) &\;\le\; r^r (r!)^2 \, |C \cap \Z^r|^2, \\
+      \bigl|\Ecov(2r) \cap \Z^r\bigr|^2
+      &\;\le\; (5184 r)^r \, \Dcovol^2(\Z^r, \Sigma^{-1})
+      \;\le\; (72 r^2)^{2r} \, |C \cap \Z^r|^2.
+    \end{aligned}
+  \end{equation}
+\end{theorem}
+
+\needspace{4\baselineskip}
+\begin{proof}
+  \emph{Step~1 (Local maximal-determinant basis and Jacobi sublattice covolume bound).}
+  Recall that for symmetric positive definite matrices $0 \prec A \preceq B$ in $\Q^{r \times r}$, L\"owner monotonicity gives $B^{-1} \preceq A^{-1}$ and $\det(A) \le \det(B)$ (algebraically via $w^\top(A^{-1} - B^{-1})w = (v - u)^\top A (v - u) + u^\top (B - A) u \ge 0$ for $u = B^{-1} w$, $v = A^{-1} w$, and Schur complements). Among all $r$-tuples $V = [v_1, \dots, v_r] \in S^r$ with $\det V \neq 0$, select a local maximal-determinant basis (the discrete analogue of an Auerbach basis, where no single-column replacement $v_j \leftarrow x \in S$ increases $|\det V|$; attained in finitely many steps because $|\det V| \in \Z_{\ge 1}$ is bounded above by $(r \max_{x \in S}\|x\|_\infty)^r$). By Cramer's rule, $y := V^{-1} x \in [-1, 1]^r$ for every $x \in S$, so $\|y\|_2^2 \le r$ and $u^\top (V^{-1}\Sigma V^{-\top}) u = \frac{1}{N}\sum_{x \in S}(u^\top y)^2 \le r \|u\|_2^2$, meaning $\Sigma \preceq r V V^\top$. By L\"owner monotonicity, $G := \Sigma^{-1} \succeq \frac{1}{r} B^{-1}$ where $B := V V^\top \in \Z^{r \times r}$ has $\det(B) = D_V^2 := (\det V)^2$.
+
+  For any nonzero sublattice $\Delta = Z \Z^k \le \Z^r$, extend a $\Z$-basis $U_1$ of its primitive saturation $\overline{\Delta}$ to $U = [U_1 \mid U_2] \in \GL_r(\Z)$ with dual basis $W = U^{-\top} = [W_1 \mid W_2] \in \GL_r(\Z)$. By L\"owner monotonicity, Jacobi's complementary-minor identity, and integrality of $W_2^\top B W_2 \succ 0$ ($\det(W_2^\top B W_2) \in \Z_{\ge 1}$),
+  \[
+    \det(Z^\top G Z) \;\ge\; r^{-k} \det(Z^\top B^{-1} Z) \;\ge\; r^{-k} \det(U_1^\top B^{-1} U_1)
+    \;=\; \frac{\det(W_2^\top B W_2)}{r^k \det(B)} \;\ge\; \frac{1}{r^k D_V^2}.
+  \]
+  Combining this with Theorem~\ref{thm:g2a-blichfeldt}(iii) ($D_V \le r! |C \cap \Z^r|$) proves $\Dcovol^2(\Z^r, G) \le r^r D_V^2 \le r^r (r!)^2 |C \cap \Z^r|^2$.
+
+  \emph{Step~2 (Splitting along a covolume-minimizing sublattice: quotient packing and HKZ fiber bound).}
+  Choosing a common integer denominator $M_G \in \Z_{\ge 1}$ for the entries of $G$, every subdeterminant $\det(G|_\Delta)$ lies in $M_G^{-r} \Z_{\ge 1}$, so the minimum of $\det(G|_\Delta)$ is attained on a primitive sublattice $\Delta^* \le \Z^r$ of some rank $k^* \in \{0, \dots, r\}$ with $\det(G|_{\Delta^*})^{-1} = \Dcovol^2(\Z^r, G)$. Split $\Z^r$ along $\Delta^*$ into the orthogonal projected quotient lattice $\Lambda_\perp := \pi_{\Delta^*}(\Z^r)$ of rank $m := r - k^*$ (with projected Gram form $G_\perp$) and coset fibers $F_u \subset \Delta^*$ ($u \in \Lambda_\perp$):
+  \begin{itemize}
+    \item \emph{Quotient bound:} By minimality of $\det(G|_{\Delta^*})$, every lift $\tilde{u} \in \Z^r$ of a nonzero $u \in \Lambda_\perp$ obeys $\det(G|_{\Delta^* + \Z \tilde{u}}) = \det(G|_{\Delta^*})\|u\|_{G_\perp}^2 \ge \det(G|_{\Delta^*})$, so $\|u\|_{G_\perp}^2 \ge 1$. Put $t := \isqrt(8r) + 1 \in \Z_{\ge 1}$ and $E_{G_\perp}(2r) := \{w : \|w\|_{G_\perp}^2 \le 2r\}$. Then $t^2 > 8r$, so $\bigl(\frac{1}{t} E_{G_\perp}(2r)\bigr) \cap \Lambda_\perp = \{0\}$ (as $\|u\|_{G_\perp}^2 \le 2r/t^2 < 1/4 < 1$). Distinct points $u, v \in E_{G_\perp}(2r) \cap \Lambda_\perp$ cannot be congruent modulo $2t \Lambda_\perp$ (else $\frac{u - v}{2t} \in \Lambda_\perp \setminus \{0\}$ would satisfy $\|\frac{u-v}{2t}\|_{G_\perp}^2 \le \frac{8r}{4 t^2} < 1$), forcing $|E_{G_\perp}(2r) \cap \Lambda_\perp| \le (2t)^m$. Since $(t - 1)^2 \le 8r$, we have $t^2 \le 16r$ for all $r \ge 1$, whence $(2t)^2 \le 64 r$ and $|E_{G_\perp}(2r) \cap \Lambda_\perp|^2 \le (64 r)^{r - k^*}$.
+    \item \emph{HKZ fiber bound:} Construct a Hermite--Korkine--Zolotarev (HKZ)-reduced basis $b_1, \dots, b_{k^*}$ of $\Delta^*$, so that letting $\Delta_{i-1} := \operatorname{span}_\Z(b_1, \dots, b_{i-1})$ and $\pi_{i-1}$ denote orthogonal projection onto $\Delta_{i-1}^\perp$ with respect to $G$, each projected vector $b_i^* := \pi_{i-1}(b_i)$ attains the discrete minimum of $G$ in $\pi_{i-1}(\Delta^*)$. By minimality of $\det(G|_{\Delta^*})$, every projected suffix lattice of rank $k^* - i + 1$ satisfies $\det(G|_{\pi_{i-1}(\Delta^*)}) = \det(G|_{\Delta^*}) / \det(G|_{\Delta_{i-1}}) \le 1$, so Minkowski's First Theorem (Lemma~\ref{lem:preliminaries}(iii)) gives $\lambda_i := \|b_i^*\|_G^2 \le k^* - i + 1 < 4r$, i.e., $d_i := 1/\lambda_i > \frac{1}{4r}$ for $1 \le i \le k^*$. Therefore $\max(1, d_i) \le 4r d_i$, whence $\prod_{i=1}^{k^*} \max(1, d_i) \le (4r)^{k^*} \prod_{i=1}^{k^*} d_i = (4r)^{k^*} \Dcovol^2$. Applying Theorem~\ref{thm:g1}(i) at $\rho = 2r$ on rank $k^*$ together with the base-$b = 16/15$ ball estimate $|B_2^{k^*}(8r) \cap \Z^{k^*}| \le b^{8r} S_b^{k^*}$ from~\eqref{eq:g1-sb-def} gives, for every shifted fiber $F_u$ (contained in a shifted ellipsoid of squared radius $\le 2r$ for $G|_{\Delta^*}$ in $\Delta^*$),
+    \[
+      |F_u|^2
+      \;\le\; b^{16 r} S_b^{2 k^*} \cdot 9^{k^*} (4r)^{k^*} \Dcovol^2
+      \;=\; b^{16(r - k^*)} \bigl(36 (b^8 S_b)^2 r\bigr)^{k^*} \Dcovol^2.
+    \]
+  \end{itemize}
+  Multiplying the quotient count by the fiber bound, and noting that $b = 16/15$ satisfies $64 b^{16} < 205 < 5184$ (since $(16/15)^{16} < 3 \cdot \frac{16}{15} = \frac{16}{5}$ by~\eqref{eq:bernoulli-3}, giving $64 \cdot \frac{16}{5} = 204.8 < 205$) and $36 (b^8 S_b)^2 < 36 \cdot 12^2 = 5184$ (approximately $4921.45 < 5184$), we obtain
+  \begin{align*}
+    \bigl|\Ecov(2r) \cap \Z^r\bigr|^2
+    &\;\le\; \bigl(64 b^{16} r\bigr)^{r - k^*} \bigl(36 (b^8 S_b)^2 r\bigr)^{k^*} \Dcovol^2 \\
+    &\;\le\; (5184 r)^r \Dcovol^2
+    \;\le\; (5184 r)^r \cdot r^r (r!)^2 |C \cap \Z^r|^2
+    \;\le\; (72 r^2)^{2r} |C \cap \Z^r|^2,
+  \end{align*}
+  using $5184 = 72^2$ and $(r!)^2 \le r^{2r}$.
+\end{proof}
+
+\begin{remark}[Connection to Bourgain Slicing and Reverse Minkowski]
+  \label{rem:sec6-slicing-bridge}
+  Theorem~\ref{thm:g2b} shows why a universal single-exponential bound $|\Ecov(2r) \cap \Z^r| \le C^r |C \cap \Z^r|$ for arbitrary $0$-symmetric convex bodies $C = -C$ is linked to two problems in the geometry of numbers. First, if $\prod_{i=1}^r \max(1, d_i) \le C^{2r} |C \cap \Z^r|^2$ held for every $0$-symmetric convex body $C \subset \Q^r$, rescaling $C \mapsto t C$ as $t \to \infty$ would recover $\det(\Sigma(K))^{1/2} \le C^r \vol(K)$, i.e., Bourgain's slicing theorem~\cite{KL24,KlartagLehec26b,Brazitikos26,KippMilman26}. Second, tightening $(5184 r)^r \Dcovol^2$ to $C^{2r} \Dcovol^2$ is the discrete counterpart of the Regev--Stephens-Davidowitz Reverse Minkowski theorem~\cite{RSD24} (studied over $(\Z, \Q)$ in~\cite{Vostrak26}).
+\end{remark}
+
+Figure~\ref{fig:discrete-convex-hierarchy} summarizes the three geometric mechanisms developed across Sections~\ref{sec:bm-refute}--\ref{sec:general-sym}, and Table~\ref{tab:sec6-general-sym} records exact-arithmetic tests of Theorems~\ref{thm:g1}--\ref{thm:g2b} across sheared strips, cross-polytopes, non-unimodular parallelepipeds, zonotopes, and root-lattice Voronoi cells.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.88\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80},
+  ptitle/.style={font=\small\bfseries\sffamily, align=center},
+  hhead/.style={font=\footnotesize\bfseries\sffamily, align=center},
+  hsub/.style={font=\scriptsize\sffamily, align=center}
+]
+% ---------------- PANEL (a): Hierarchy of Ellipsoid Bounds ----------------
+\begin{scope}[xshift=0cm]
+  \node[ptitle] at (3.4, 5.45) {(a) Hierarchy of\\Ellipsoid Bounds};
+  \draw[rounded corners=6pt, fill=black!5, draw=black!65, thick] (0, 0) rectangle (6.8, 4.85);
+  \node[hhead, anchor=north] at (3.4, 4.78) {General $0$-Symmetric $C = -C$};
+  \node[hsub, anchor=north] at (3.4, 4.38) {Thm.~\ref{thm:g2b}: $(72 r^2)^r N$ $\cdot$ Thm.~\ref{thm:g1}: $36^{2r}$ $\mathrm{LDL}^\top$};
+
+  \draw[rounded corners=5pt, fill=blue!7, draw=blue!65!black, thick] (0.25, 0.22) rectangle (6.55, 3.68);
+  \node[hhead, anchor=north] at (3.4, 3.60) {$\GL_r(\Z)$-Sheared \& Parallelepipeds ($d_i \ge 1$)};
+  \node[hsub, anchor=north] at (3.4, 3.22) {LLL alignment $\cdot$ Thm.~\ref{thm:g2a-blichfeldt}: $36^r$ / $64^r$};
+
+  \draw[rounded corners=4pt, fill=green!9, draw=green!55!black, thick] (0.50, 0.44) rectangle (6.30, 2.58);
+  \node[hhead, anchor=north] at (3.4, 2.50) {Coordinate-Sign-Invariant Convex};
+  \node[hsub, anchor=north] at (3.4, 2.12) {Thm.~\ref{thm:bm1} ($3^d$, $3^{-(r-1)}$) $\cdot$ Thm.~\ref{thm:p1-peel} ($64^r$ decomp.)};
+
+  \draw[rounded corners=3pt, fill=orange!14, draw=orange!75!black, thick] (0.75, 0.66) rectangle (6.05, 1.62);
+  \node[hhead] at (3.4, 1.32) {Log-Concave Sign-Invariant};
+  \node[hsub] at (3.4, 0.94) {$64^r N$ $\cdot$ Thm.~\ref{thm:p4}: $\E[x^4] \le 6\sigma^4 + \sigma^2$};
+\end{scope}
+
+% ---------------- PANEL (b): Slice Drop & Windowed Splitting ----------------
+\begin{scope}[xshift=7.4cm]
+  \node[ptitle] at (2.85, 5.45) {(b) Slice Drop ($3^{-(r-1)}$)\\\& Windowed Split};
+  \draw[->, thick] (0.4, 0.5) -- (5.25, 0.5) node[right, font=\scriptsize] {$t = |x_r|$};
+  \draw[->, thick] (0.4, 0.5) -- (0.4, 4.65) node[left, font=\scriptsize] {$f_r(t)$};
+
+  % High plateau 0..k
+  \fill[blue!18, draw=blue!70!black, thick] (0.4, 0.5) rectangle (2.10, 4.05);
+  \node[font=\scriptsize, blue!60!black, align=center] at (1.25, 2.35) {Piece 1\\$f_r = 3^{r-1}$\\(log-conc.)};
+
+  % Low tail k+1..L
+  \fill[orange!25, draw=orange!75!black, thick] (2.10, 0.5) rectangle (4.85, 1.05);
+  \node[font=\scriptsize, orange!65!black, align=center] at (3.48, 1.60) {Piece 2 ($f_r = 1$)\\$k + 1 \le t \le L$};
+
+  % Cut line at t = k -> k+1
+  \draw[red!75!black, very thick, dashed] (2.10, 0.35) -- (2.10, 4.45);
+  \node[red!75!black, font=\scriptsize\bfseries, align=center] at (3.70, 4.05) {Drop $3^{-(r-1)}$\\Cut at $t = k$};
+  \draw[->, red!75!black, thick] (2.80, 3.70) -- (2.18, 3.25);
+
+  % Ticks
+  \node[below, font=\scriptsize] at (0.4, 0.45) {$0$};
+  \node[below, font=\scriptsize] at (2.10, 0.45) {$k$};
+  \node[below, font=\scriptsize] at (4.85, 0.45) {$L$};
+  \node[left, font=\scriptsize] at (0.38, 4.05) {$3^{r-1}$};
+  \node[left, font=\scriptsize] at (0.38, 1.05) {$1$};
+
+  \node[box, fill=green!8, draw=green!55!black, font=\scriptsize] at (3.70, 2.75) {Total size $\le 64^r |S|$\\(Thm.~\ref{thm:p1-peel})};
+\end{scope}
+
+% ---------------- PANEL (c): Triangular Integer Rounding (Theorem~\ref{thm:g1}) ----------------
+\begin{scope}[xshift=14.1cm]
+  \node[ptitle] at (2.95, 5.45) {(c) Triangular Rounding\\(Thm.~\ref{thm:g1})};
+  % Sheared ellipsoid
+  \draw[rotate around={28:(1.30,2.55)}, fill=blue!12, draw=blue!70!black, thick] (1.30, 2.55) ellipse (1.50cm and 0.60cm);
+  \foreach \y in {1.65, 2.15, 2.65, 3.15, 3.65} {
+    \draw[black!40, dashed] (0.05, \y) -- (2.55, \y);
+  }
+  \node[font=\scriptsize, align=center] at (1.30, 0.95) {Sheared $\Ecov(\rho) \cap \Z^r$\\fiber shift $\alpha_i(z_{>i})$};
+
+  % Arrow for Phi_quant
+  \draw[arr, very thick, blue!75!black] (2.85, 2.75) -- (3.80, 2.75)
+    node[midway, above, font=\scriptsize\bfseries] {$\Phi_{\mathrm{quant}}(z)$}
+    node[midway, below, font=\scriptsize] {injective};
+
+  % Target ball B_2^r(4 rho)
+  \draw[fill=green!14, draw=green!55!black, thick] (4.95, 2.85) ellipse (1.05cm and 0.68cm);
+  \node[font=\scriptsize, align=center] at (4.95, 2.85) {$q \in B_2^r(4\rho)$\\$\|q\|_2^2 \le 4\rho$};
+
+  % Remainder box
+  \node[box, fill=orange!12, draw=orange!75!black, font=\scriptsize] at (4.95, 1.25) {$c_i \in [-s_i, s_i]$\\$u_i = (2s_i+1)q_i + c_i$\\$q_i^2 \le 4(z_i+\alpha_i)^2 / d_i$};
+  \node[font=\scriptsize, align=center] at (3.25, 4.45) {Arbitrary pivots $d_i > 0$ and center $\mu \in \Q^r$\\$|\Ecov(2r) \cap \Z^r|^2 \le 36^{2r}\prod \max(1, d_i)$};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Three components of discrete convex lattice geometry. (a)~Nested hierarchy from discretely log-concave bodies up to arbitrary $0$-symmetric convex bodies $C = -C \subset \Q^r$. (b)~The sharp $3^{-(r-1)}$ failure of discrete slice log-concavity on a two-tier slab and its two-piece recursive coordinate decomposition of total covering size $\le 64^r |S|$. (c)~The injective triangular ($\mathrm{LDL}^\top$) integer rounding map $\Phi_{\mathrm{quant}}(z) = (q, c)$ of Theorem~\ref{thm:g1}, controlling arbitrary sheared ellipsoids without coordinate-sign-invariance or lower floors on pivots $d_i$.}
+\label{fig:discrete-convex-hierarchy}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.96}
+\caption{Verification of Theorems~\ref{thm:g1}--\ref{thm:g2b} and dual and primal covariance LLL pivot alignment across sheared, non-unimodular, and non-sign-invariant convex bodies (point-by-point injectivity of $\Phi_{\mathrm{quant}}$ verified; $E(2r) := \Ecov(2r) \cap \Z^r$; Sign-Inv.\ records coordinate-sign-invariance as presented and in a unimodularly reduced basis; $\mathrm{Raw}/N^2$ and $\mathrm{LLL}/N^2$ report $\prod_{i=1}^r \max(1, d_i)/N^2$ before and after $\delta = 3/4$ LLL reduction of $\Sigma$ and $\Sigma^{-1}$, and Ratio is their quotient).}
+\label{tab:sec6-general-sym}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Body / Lattice Family & $r$ & $N$ & Sign-Inv. & $\mathrm{Raw}/N^2$ & $\mathrm{LLL}/N^2$ & $|E(2r)|/N$ & Ratio \\
+\midrule
+Sheared strip $(10^4 x + e, x)$ & $2$ & $603$ & (No, Yes) & $925{,}903.0$ & $0.00926$ & $0.993\times$ & $10^8\times$ \\
+Sheared $4$D strip (worst order) & $4$ & $567$ & (No, Yes) & $14.138$ & $0.000114$ & $1.847\times$ & $1.24 \cdot 10^5{\times}$ \\
+Ultra-thin sheared diamond & $2$ & $103$ & (No, Yes) & $196.412$ & $0.07857$ & $1.117\times$ & $2{,}500\times$ \\
+$\SL_4(\Z)$-sheared $B_1^4(8)$ & $4$ & $3{,}649$ & (No, Yes) & $0.9573$ & $0.000047$ & $2.140\times$ & $20{,}368\times$ \\
+$\SL_4(\Z)$-sheared $[-4,4]^4$ & $4$ & $6{,}561$ & (No, Yes) & $0.7052$ & $0.000046$ & $2.122\times$ & $15{,}330\times$ \\
+$\SL_3(\Z)$-sheared parallelepiped ($\det=31$) & $3$ & $267$ & (No, No) & $3.1278$ & $0.000640$ & $1.577\times$ & $4{,}887\times$ \\
+$\SL_3(\Z)$-sheared zonotope $Z_3$ & $3$ & $507$ & (No, No) & $1.4844$ & $0.000518$ & $1.410\times$ & $2{,}866\times$ \\
+$\SL_4(\Z)$-sheared $D_4$ Voronoi ($M=3$) & $4$ & $305$ & (No, Yes) & $2.4107$ & $0.000031$ & $1.866\times$ & $77{,}764\times$ \\
+$A_3$ root-lattice Voronoi ($M=4$) & $3$ & $93$ & (No, No) & $0.0028$ & $0.0028$ & $1.452\times$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Discrete Bourgain Slicing and Formal Verification}
+\label{sec:open-problems}
+% =============================================================================
+
+\subsection{The Discrete Bourgain Slicing Problem over \texorpdfstring{$\Z^r$}{Zr}}
+\label{subsec:open-slicing}
+
+The gap between the single-exponential bounds achieved for parallelepipeds with reduced pivots $d_i \ge 1$ ($36^r$, Theorem~\ref{thm:g2a-blichfeldt}(ii)), cross-polytopes ($7^r$, Theorem~\ref{thm:g2a-blichfeldt}(v)), and piecewise coordinate decompositions ($64^r$, Theorem~\ref{thm:p1-peel}) and the general $(72 r^2)^r$ bound of Theorem~\ref{thm:g2b} isolates a clean discrete slicing question over $\Z^r$.
+
+\begin{openproblem}[Single-Exponential Discrete Bourgain Slicing over $\Z^r$]
+  \label{op:discrete-slicing}
+  \mbox{}
+  \begin{enumerate}
+    \item Does there exist an absolute constant $C > 0$, ideally with an elementary finitary proof over $(\Z, \Q)$ avoiding Lebesgue volume and continuous slicing~\cite{KL24,KlartagLehec26b,Brazitikos26,KippMilman26}, such that every $0$-symmetric convex body $C = -C \subset \Q^r$ with full-rank lattice intersection $S = C \cap \Z^r$ satisfies
+    \[
+      \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; C^r \, |C \cap \Z^r|\,?
+    \]
+    \item For coordinate-sign-invariant convex bodies $C \subset \Q^r$, can the recursive coordinate decomposition of Theorem~\ref{thm:p1-peel} (whose covering ellipsoids already satisfy $\sum_\ell 2^{|A_\ell|} |E_{Q_\ell}(2r) \cap \Z^r| \le 64^r |S|$) always be carried out with at most $2^{O(r)}$ pieces?
+  \end{enumerate}
+\end{openproblem}
+
+Theorem~\ref{thm:g2b} establishes Part~(i) with $(72 r^2)^r$, mirroring the polynomial hyperplane factor obtained by Freyer and Henk~\cite{FH24} for Koldobsky's discrete slicing problem (whose $r$-fold iteration likewise scales as $r^{O(r)}$). As noted in Remark~\ref{rem:sec6-padding-bridge}, even for coordinate-sign-invariant bodies, proving a single-exponential variance comparison between $S = C \cap \Z^r$ and its padded dilation $T_m = (2m C + [-m, m]^r) \cap \Z^r$ would directly eliminate the $r^{2r}$ factor.
+
+\subsection{Companion Monograph and Formal Verification}
+\label{subsec:verification}
+
+This paper is a self-contained presentation of the discrete convex lattice geometry developed in~\cite{Vostrak26}, where Theorems~\ref{thm:bm1}--\ref{thm:g2b} serve as the geometric foundation for linear-dimension convex coverings in additive combinatorics over $\Z$. All supporting formal proofs and exact-arithmetic verification scripts are archived with~\cite{Vostrak26} (Zenodo DOI \href{https://doi.org/10.5281/zenodo.25159588}{10.5281/zenodo.25159588}):
+\begin{itemize}
+  \item \emph{Lean~4.34.1 formalization (\texttt{Init}-only, without Mathlib, \texttt{Classical.choice}, \texttt{sorryAx}, or \texttt{native\_decide}).} Two standalone modules cover the algebraic core of this paper: \texttt{StepConcavePeelVolume.lean} ($34$ public theorems, covering the one-dimensional discrete log-concave variance bound~\eqref{eq:p1-log-concave-var} and the $64^r$ recursive coordinate decomposition step of Theorem~\ref{thm:p1-peel}) and \texttt{DiscreteConvexRigidity.lean} ($94$ public theorems, formalizing Faulhaber power sums of degrees $1$--$4$, Theorem~\ref{thm:p4}, and the positive tail band of Theorem~\ref{thm:res1-bands} end-to-end, together with the core algebraic inequalities of Theorems~\ref{thm:bm1}, \ref{thm:p1-pade}, \ref{thm:p1-peel}, \ref{thm:g1}, and~\ref{thm:g2b}).
+  \item \emph{Exact-arithmetic Python verification.} The deterministic script \texttt{sec06\_general\_symmetric\_covlll\_verify.py} uses exact integer and \texttt{fractions.Fraction} arithmetic with no floating-point operations to verify point-by-point injectivity of $\Phi_{\mathrm{quant}}$, primal and dual covariance LLL pivot alignment, and the exact lattice counts reported in Table~\ref{tab:sec6-general-sym} (archived under SHA-256 digest \texttt{\footnotesize 296186FD\allowbreak 159BB4AE\allowbreak 81ABFAAC\allowbreak B99B2B06\allowbreak DE2C77A9\allowbreak 730368CB\allowbreak 1C77B5F0\allowbreak 667F526F}).
+\end{itemize}
+
+% =============================================================================
+% Bibliography
+% =============================================================================
+{\footnotesize
+\enlargethispage{10pt}
+\vspace{-4pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BHW93}
+U.~Betke, M.~Henk, and J.~M.~Wills,
+\emph{Successive-minima-type inequalities},
+Discrete Comput.\ Geom.\ \jvol{9} (1993), 165--175.
+
+\bibitem{Bizeul25}
+P.~Bizeul,
+\emph{The slicing conjecture via small ball estimates},
+Ann.\ Probab.\ (to appear), arXiv:2501.06854 (2025).
+
+\bibitem{Blichfeldt21}
+H.~F.~Blichfeldt,
+\emph{Notes on geometry of numbers},
+Bull.\ Amer.\ Math.\ Soc.\ \jvol{27} (1921), 150--153.
+
+\bibitem{Borell74}
+C.~Borell,
+\emph{Convex measures on locally convex spaces},
+Ark.\ Mat.\ \jvol{12} (1974), 239--252.
+
+\bibitem{Brazitikos26}
+S.~Brazitikos,
+\emph{A deterministic proof of the slicing theorem},
+arXiv:2608.14342 (2026).
+
+\bibitem{BM26}
+S.~Brazitikos and E.~Milman,
+\emph{Thin-shell implies small-ball deviation via Gaussian tilts},
+arXiv:2608.20816 (2026).
+
+\bibitem{FH24}
+A.~Freyer and M.~Henk,
+\emph{Polynomial bounds in Koldobsky's discrete slicing problem},
+Proc.\ Amer.\ Math.\ Soc.\ \jvol{152} (2024), no.~7, 3063--3074, arXiv:2303.15976.
+
+\bibitem{Guan24}
+Q.~Guan,
+\emph{A note on Bourgain's slicing problem},
+arXiv:2412.09075 (2024).
+
+\bibitem{Henk02}
+M.~Henk,
+\emph{Successive minima and lattice points},
+Rend.\ Circ.\ Mat.\ Palermo (2) Suppl.\ \jvol{70} (2002), 377--384.
+
+\bibitem{KippMilman26}
+C.~Kipp and E.~Milman,
+\emph{A simple proof of the Slicing Theorem via Gaussian transport},
+arXiv:2611.41211 (2026).
+
+\bibitem{KL24}
+B.~Klartag and J.~Lehec,
+\emph{Affirmative resolution of Bourgain's slicing problem using Guan's bound},
+arXiv:2412.15044 (2024).
+
+\bibitem{KlartagLehec26b}
+B.~Klartag and J.~Lehec,
+\emph{A note on slicing},
+arXiv:2611.32328 (2026).
+
+\bibitem{LLL82}
+A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lov\'asz,
+\emph{Factoring polynomials with rational coefficients},
+Math.\ Ann.\ \jvol{261} (1982), 515--534.
+
+\bibitem{Minkowski96}
+H.~Minkowski,
+\emph{Geometrie der Zahlen},
+B.~G.~Teubner, Leipzig (1896).
+
+\bibitem{RSD24}
+O.~Regev and N.~Stephens-Davidowitz,
+\emph{A reverse Minkowski theorem},
+Ann.\ of Math.\ (2) \jvol{199} (2024), no.~1, 1--49, arXiv:1611.05979 (prelim.\ STOC 2017).
+
+\bibitem{RS57}
+C.~A.~Rogers and G.~C.~Shephard,
+\emph{The difference body of a convex body},
+Arch.\ Math.\ (Basel) \jvol{8} (1957), no.~3, 220--233.
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Shephard74}
+G.~C.~Shephard,
+\emph{Combinatorial properties of associated zonotopes},
+Canad.\ J.\ Math.\ \jvol{26} (1974), 302--321.
+
+\bibitem{Vostrak26}
+D.~Vost\v{r}\'ak,
+\emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Geometry},
+monograph and companion verification archive (December 2026),
+Zenodo, doi:\href{https://doi.org/10.5281/zenodo.25159588}{10.5281/zenodo.25159588}.
+
+\end{thebibliography}
+}
+
+\end{document}

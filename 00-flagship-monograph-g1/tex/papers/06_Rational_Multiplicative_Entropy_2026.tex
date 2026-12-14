@@ -1,0 +1,1070 @@
+% =============================================================================
+% Standalone Short Paper #6 (Candidate 5A)
+% Additive-Combinatorial Information Theory Without Logarithms:
+% Exact Rational Multiplicative Entropy and the Torsion-Free Doubling Excess
+% Author: David Vostrak (December 2026)
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[top=0.64in, bottom=0.64in, left=0.72in, right=0.72in, headheight=13pt, footskip=16pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{placeins}
+
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc, shapes.geometric}
+
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={Additive-Combinatorial Information Theory Without Logarithms: Exact Rational Multiplicative Entropy and the Torsion-Free Doubling Excess}
+]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Typography and Layout
+% -----------------------------------------------------------------------------
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{2.5pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{2.5pt plus 2pt}%
+  \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}%
+  \setlength{\intextsep}{9pt plus 2pt minus 2pt}%
+  \setlength{\floatsep}{8pt plus 2pt minus 2pt}%
+}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+\setlist[enumerate]{label=(\roman*), topsep=2pt, itemsep=1pt, leftmargin=2.3em}
+\setlist[itemize]{topsep=2pt, itemsep=1pt, leftmargin=1.6em}
+
+% Palette for vector diagrams
+\definecolor{PaperBlue}{RGB}{24, 62, 118}
+\definecolor{PaperLightBlue}{RGB}{238, 244, 252}
+\definecolor{PaperGreen}{RGB}{24, 106, 59}
+\definecolor{PaperLightGreen}{RGB}{236, 249, 240}
+\definecolor{PaperRed}{RGB}{153, 27, 27}
+\definecolor{PaperLightRed}{RGB}{254, 242, 242}
+\definecolor{PaperSlate}{RGB}{71, 85, 105}
+\definecolor{PaperLightGray}{RGB}{246, 248, 250}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Bibliography volume helper
+\newcommand{\jvol}[1]{{\bfseries #1}}
+
+% -----------------------------------------------------------------------------
+% Mathematical Notation
+% -----------------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HH}{\mathbb{H}}
+
+\DeclareMathOperator{\bitlen}{bitlen}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\lcm}{lcm}
+
+\newcommand{\PsiN}{\Psi_N}
+\newcommand{\PhiN}{\Phi_N}
+\newcommand{\OmegaPsi}{\Omega_2^\Psi}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Classification, and Abstract
+% -----------------------------------------------------------------------------
+\title[Additive-Combinatorial Information Theory Without Logarithms]{%
+  Additive-Combinatorial Information Theory Without Logarithms:\\
+  Exact Rational Multiplicative Entropy\\
+  and the Torsion-Free Doubling Excess}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 94A17, 11B30; Secondary 11B13, 05A20, 68V15}
+\keywords{multiplicative entropy, entropic Ruzsa distance, Pinsker inequality, Fannes inequality, Marton conjecture, additive combinatorics, finite-step descent}
+
+\begin{document}
+
+\begin{abstract}
+Entropic proofs in additive combinatorics rely on real-valued Shannon entropy $H_2(X) = -\sum p_x \log_2 p_x$, calculus-based Pinsker and Fannes inequalities, and compactness of the probability simplex to locate minimizers of an entropic $\tau$-functional. We develop this calculus directly over $(\Z, \Q)$ by replacing Shannon entropy with the homogeneous multiplicative entropy potential $\PsiN(X) := N^N / \prod_{c_x > 0} c_x^{c_x} \in \Q_{\ge 1}$ on finite count tables of weight $N$. First, we compare $\PsiN$ with Csisz\'ar's multinomial type-class count $\PhiN(X) = N! / \prod c_x!$: seven basic entropy inequalities hold for $\PhiN$ in $\N_{>0}$, yet exact witnesses ($\Phi_4(X, Y) = 24 < 36$ and a fibring factor $104{,}976 / 1{,}500{,}625 < 1$ on $\F_2^2$) show that factorial non-homogeneity breaks independence equality and the fibring inequality, whereas passing to $\PsiN$ recovers the Ruzsa--Madiman--Tao--GGMT--BSG toolkit in $\Q_{>0}$ from the arithmetic--geometric mean inequality alone. Second, in the four-variable matching identity of Gowers, Green, Manners, and Tao, we isolate the exact doubling excess factor $\OmegaPsi \in \Q_{\ge 1}$ arising from the determinant-$\pm 2$ relation $I_1 + J_1 + K_1 - S = 2 X_1$, proving $\OmegaPsi \equiv 1$ on $\F_2^n$ and $\OmegaPsi > 1$ strictly on $\Z$ whenever $(\supp(X) - \supp(X)) \cap (\supp(Y) - \supp(Y)) \neq \{0\}$, accompanied by exact numerical benchmarks. Third, we prove calculus-free algebraic Pinsker and Fannes inequalities in $\Q_{>0}$ and establish a deterministic finite-step descent on Raghavan's $\tau$-functional governed by explicit step-size thresholds $L(n) = \sum_{m=2}^n 1/m$, with polynomial-grid rounding that bounds every intermediate denominator polynomially while eliminating simplex compactness. All positive constructions and proofs are elementary and finitary over $(\Z, \Q)$.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+Over the past two decades, Shannon entropy has become one of the central engines of additive combinatorics. Building on Ruzsa's entropic sumset calculus~\cite{Ruzsa09}, Madiman's submodularity inequality for sums of independent random variables~\cite{Madiman08}, and Tao's entropic Pl\"unnecke--Ruzsa and Balog--Szemer\'edi--Gowers theorems~\cite{Tao10} (see also~\cite{GK24,GK25} for discrete central limit and stability phenomena), Gowers, Green, Manners, and Tao~\cite{GGMT25,GGMT24b,GMT25} settled Marton's conjecture in abelian groups of bounded torsion by minimizing an entropic $\tau$-functional built from the entropic Ruzsa distance $d[X; Y] := H(X - Y) - \frac{1}{2}H(X) - \frac{1}{2}H(Y)$. Over the torsion-free group $\Z$, Raghavan~\cite{Raghavan26} (incorporating a penalty optimization due to F.~Yip) adapted this $\tau$-functional framework to obtain quasipolynomial Freiman--Ruzsa bounds of the form $2^{O(k \log k)}$ at ambient dimension $O(k \log k)$.
+
+In its standard formulation, this machinery rests on three analytic ingredients over $\R$: real logarithms in $H_2(X) = -\sum p_x \log_2 p_x$, calculus-based continuity and divergence inequalities such as those of Pinsker~\cite{Pinsker64,Csiszar67} and Fannes~\cite{Fannes73}, and compactness of the probability simplex to assert the existence of a global minimizer of the $\tau$-functional. For constructive combinatorics, exact-arithmetic computation, and formal verification in proof assistants, each of these analytic layers introduces substantial overhead that is extraneous to the underlying finite combinatorial identities.
+
+In this paper we carry out the additive-combinatorial information theory toolkit directly in exact rational arithmetic over $(\Z, \Q)$, with no logarithms, no derivatives, and no compactness arguments. Given a finite count table $X$ of total weight $N \in \N_{>0}$ encoding the rational distribution $p_X(x) = c_x / N \in \Q_{\ge 0}$, we replace Shannon entropy by the \emph{multiplicative entropy potential}
+\[
+  \PsiN(X) \;:=\; \frac{N^N}{\prod_{x : c_x > 0} c_x^{c_x}} \;\in\; \Q_{\ge 1},
+\]
+which over $\R$ equals $2^{N H_2(X)}$ without invoking any transcendental function. Because $\PsiN$ is strictly homogeneous under integer refinement ($\Psi_{mN}(mc) = \PsiN(c)^m$), every linear Shannon-entropy inequality becomes an exact homogeneous multiplicative inequality in $\Q_{>0}$.
+
+\subsection{Overview of Main Results}
+\label{subsec:overview}
+
+Our results fall into four parts, summarized schematically in Figure~\ref{fig:translation-map}.
+
+\begin{enumerate}
+  \item \emph{Multinomial type-class counting versus homogeneous multiplicative entropy (Sections~\ref{sec:phi-potential}--\ref{sec:psi-calculus}).}
+  A natural integer candidate for logarithm-free entropy is Csisz\'ar's multinomial type-class cardinality $\PhiN(X) := N! / \prod_x c_x! \in \N_{>0}$. In Theorem~\ref{thm:phi-core} we verify that seven basic properties hold for $\PhiN$ directly in $\N_{>0}$: the chain rule, data-processing divisibility, subadditivity, strong subadditivity and three-variable Shearer, the conditional Ruzsa triangle inequality, convolution monotonicity via discrete Schur-convexity, and a Stirling-free method-of-types sandwich $\binom{N+s-1}{s-1}^{-1}\PsiN(X) \le \PhiN(X) \le \PsiN(X)$. Nevertheless, Proposition~\ref{ex:w-ind-fib} exhibits two explicit finite witnesses showing that factorial non-homogeneity breaks independence equality and the fibring inequality: for independent uniform distributions on $\{0, 1\}$ at weight $N = 4$, $\Phi_4(X, Y) = 24 < 36 = \Phi_4(X)\,\Phi_4(Y)$, and on $G = \F_2^2$ with $\pi(u, x) = u$ at weight $N = 16$, the factorial fibring factor equals $\mathcal{F}_{16}^{\Phi} = 104{,}976 / 1{,}500{,}625 < 1$. Passing to the homogeneous upper envelope $\PsiN$ restores both identities exactly ($\Psi_4(X, Y) = 256 = 16 \cdot 16$ and $\mathcal{F}_{16}^{\Psi} = 1$). From the rational arithmetic--geometric mean inequality (Lemma~\ref{lem:psi-amgm}), Theorem~\ref{thm:psi-calculus} establishes the complete multiplicative Ruzsa--Madiman--Tao--GGMT--BSG calculus in $\Q_{>0}$, followed by $m$-adic dilation-fibring and the $2^t$-dilation bound (Corollary~\ref{thm:dilation-2t}).
+
+  \item \emph{The torsion-free doubling excess in the four-variable matching identity (Section~\ref{sec:z-obs}).}
+  In the bounded-torsion proof of Marton's conjecture~\cite{GGMT25}, four independent draws $X_1, X_2 \sim X$ and $Y_1, Y_2 \sim Y$ form the three pairwise sums $I_1 := X_1 + Y_1$, $J_1 := X_1 + X_2$, $K_1 := X_1 + Y_2$ and total sum $S := X_1 + X_2 + Y_1 + Y_2$. Over $\F_2^n$, $I_1 + J_1 + K_1 = S$ because $2 X_1 = 0$; over $\Z$, the minimal integer relation is $I_1 + J_1 + K_1 - S = 2 X_1$ (determinant $\pm 2$). Theorem~\ref{thm:z-obs} records the exact conditional-entropy factorization in $\Q_{>0}$ isolating the \emph{doubling excess factor} $\OmegaPsi := \Psi_M(2 X_1 \mid I_1, J_1, S)\,\Psi_M(2 X_1 \mid J_1, K_1, S)\,\Psi_M(2 X_1 \mid K_1, I_1, S) \in \Q_{\ge 1}$, proving $\OmegaPsi \equiv 1$ on $\F_2^n$ and $\OmegaPsi > 1$ strictly on $\Z$ whenever $(\supp(X) - \supp(X)) \cap (\supp(Y) - \supp(Y)) \neq \{0\}$ (with exact value $\OmegaPsi = 64$ on $\mathrm{Unif}(\{0, 1\})$, Example~\ref{ex:z-obs-bit}). Exact rational benchmarks in Table~\ref{tab:z-obs-benchmarks} quantify how $\OmegaPsi = 1$ drives contraction on $\F_2^3$ while $\OmegaPsi > 1$ and the uniform-box floor stall four-variable descent on progressions and Bohr cores in $\Z$.
+
+  \item \emph{Algebraic Pinsker and Fannes inequalities in $\Q_{>0}$ (Section~\ref{sec:pinsker-fannes}).}
+  Replacing derivatives of $(1+u)\ln(1+u)-u$ by the rational factorization $q_x/p_x = \bigl(\frac{p_x+q_x}{2p_x}\bigr)^2\bigl(1 - \bigl(\frac{p_x-q_x}{p_x+q_x}\bigr)^2\bigr)$, AM--GM and Cauchy--Schwarz yield the algebraic Pinsker bound $\mathcal{K}_M(p \| q)^{-1} \le (1 - \|p - q\|_1^2 / 16)^M$ (Lemma~\ref{lem:alg-pinsker}), giving $\|p - q\|_1^2 < 16 \varepsilon$ whenever $\mathcal{K}_M(p \| q) \le 2^{M \varepsilon}$. Similarly, the elementary Bernoulli bound $(1 + 1/a)^a < 3$ and AM--GM yield the algebraic Fannes bound $\Psi_M(p)/\Psi_M(q) \le (S/\delta_1)^{M \delta_1}$ for $0 \le \|p - q\|_1 \le \delta_1 \le 1/4$ on a common $S$-element support (Lemma~\ref{lem:alg-fannes}).
+
+  \item \emph{Finite-step descent on Raghavan's $\tau$-functional and polynomial-grid rounding (Section~\ref{sec:tau-descent}).}
+  Using dyadic rational brackets $\HH_{\Q}(X)$ of precision $2^{-B}$ and the explicit step-size threshold $L(n) := \sum_{m=2}^n 1/m$ (Lemma~\ref{lem:harmonic}, which avoids the zero-step degeneracy of integer bit-length at non-powers of $2$), Proposition~\ref{prop:w2a} proves that deterministic finite-step conditioning on Raghavan's $\tau$-functional halts in at most $80 k N_{\max} L_{\max}$ steps without invoking simplex compactness, while Madiman's submodularity sharpens the reference-distance drift doubling factor from $6$ to $2$. Finally, Theorem~\ref{thm:poly-grid-snapping} uses the algebraic Fannes inequality to round every iterate onto a fixed grid of polynomial denominator $M_0 = \operatorname{poly}(|A|, N_{\max}, k)$, perturbing $\tau_{\Q}$ by at most one eighth of the per-step decrement floor and preventing exponential denominator blowup.
+\end{enumerate}
+
+All positive constructions and proofs in this paper are elementary and finitary over $(\Z, \Q)$, using no logarithms, real limits, simplex compactness, or Axiom of Choice. Section~\ref{sec:concluding} connects this framework to its downstream role in linear-dimension Freiman--Ruzsa theorems over $\Z$ in the companion monograph~\cite{Vostrak26} and summarizes the accompanying Lean~4 formal verification.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  >=Stealth,
+  colbox/.style={
+    rectangle, rounded corners=3pt, thick,
+    align=center, inner sep=3.5pt, text width=6.45cm, minimum height=9.0mm
+  },
+  litbox/.style={colbox, draw=PaperSlate, fill=PaperLightGray},
+  ratbox/.style={colbox, draw=PaperBlue, fill=PaperLightBlue},
+  warnbox/.style={colbox, draw=PaperRed, fill=PaperLightRed},
+  okbox/.style={colbox, draw=PaperGreen, fill=PaperLightGreen}
+]
+  % Column titles
+  \node[font=\small\sffamily\bfseries, text=PaperSlate] at (0, 5.50) {Classical Real-Valued Framework ($\R$)};
+  \node[font=\small\sffamily\bfseries, text=PaperBlue] at (8.0, 5.50) {Exact Rational Multiplicative Framework ($\Q_{>0}$)};
+
+  % Row 1: Entropy potential
+  \node[litbox] (l1) at (0, 4.65) {%
+    Shannon entropy \& type classes\\
+    {\scriptsize $H_2(X) = -\sum p_x \log_2 p_x$,\; $\PhiN(X) = N!/\prod c_x!$}
+  };
+  \node[ratbox] (r1) at (8.0, 4.65) {%
+    Homogeneous potential $\PsiN(X) = N^N/\prod c_x^{c_x}$\\
+    {\scriptsize Fixes $\Phi_4(X,Y)=24<36$ and $\mathcal{F}_{16}^\Phi < 1$ (Prop.~\ref{ex:w-ind-fib})}
+  };
+
+  % Row 2: Calculus
+  \node[litbox] (l2) at (0, 3.40) {%
+    Ruzsa--Madiman--Tao--GGMT--BSG\\
+    {\scriptsize Linear inequalities via $\log$ concavity \& Jensen}
+  };
+  \node[ratbox] (r2) at (8.0, 3.40) {%
+    Multiplicative calculus in $\Q_{>0}$ (Thm.~\ref{thm:psi-calculus})\\
+    {\scriptsize Exact $\Delta_M^-$, fibring, BSG, $2^t$-dilation via AM--GM}
+  };
+
+  % Row 3: 4-variable matching
+  \node[warnbox] (l3) at (0, 2.15) {%
+    Torsion ($\F_2^n$) vs.\ torsion-free ($\Z$)\\
+    {\scriptsize $I_1+J_1+K_1-S = 2X_1$ ($\det = \pm 2$)}
+  };
+  \node[warnbox] (r3) at (8.0, 2.15) {%
+    Doubling excess $\OmegaPsi$ (Thm.~\ref{thm:z-obs}, Table~\ref{tab:z-obs-benchmarks})\\
+    {\scriptsize $\OmegaPsi \equiv 1$ on $\F_2^n$;\; $\OmegaPsi > 1$ on $\Z$ ($64$ on $\{0,1\}$)}
+  };
+
+  % Row 4: Pinsker & Fannes
+  \node[litbox] (l4) at (0, 0.90) {%
+    Analytic Pinsker \& Fannes bounds\\
+    {\scriptsize Calculus on $(1+u)\ln(1+u)-u$ and $-t\log t$}
+  };
+  \node[okbox] (r4) at (8.0, 0.90) {%
+    Algebraic Pinsker \& Fannes (Lems.~\ref{lem:alg-pinsker}, \ref{lem:alg-fannes})\\
+    {\scriptsize $\mathcal{K}_M^{-1} \le (1-\|p-q\|_1^2/16)^M$;\; $\Psi_M(p)/\Psi_M(q) \le (S/\delta_1)^{M\delta_1}$}
+  };
+
+  % Row 5: tau-descent
+  \node[litbox] (l5) at (0, -0.35) {%
+    Global minimizer of $\tau[X;Y]$\\
+    {\scriptsize Simplex compactness \& real $\log n$ threshold}
+  };
+  \node[okbox] (r5) at (8.0, -0.35) {%
+    Finite-step descent on $\tau_{\Q}$ (Prop.~\ref{prop:w2a}, Thm.~\ref{thm:poly-grid-snapping})\\
+    {\scriptsize Threshold $L(n) = \sum_{m=2}^n 1/m$, polynomial grid $M_0$}
+  };
+
+  % Horizontal translation arrows
+  \foreach \i in {1,2,3,4,5} {
+    \draw[->, thick, PaperBlue!80] (l\i.east) -- (r\i.west);
+  }
+  % Vertical flow arrows on right column
+  \draw[->, thick, PaperBlue!70] (r1.south) -- (r2.north);
+  \draw[->, thick, PaperBlue!70] (r2.south) -- (r3.north);
+  \draw[->, thick, PaperGreen!75] (r4.south) -- (r5.north);
+\end{tikzpicture}
+\caption{Translation from classical real-valued entropic additive combinatorics (left) to exact rational multiplicative entropy over $(\Z, \Q)$ (right), highlighting the homogeneity repair $\PhiN \to \PsiN$, the doubling excess $\OmegaPsi$ separating $\Z$ from $\F_2^n$, calculus-free Pinsker and Fannes bounds, and finite-step descent on Raghavan's $\tau$-functional.}
+\label{fig:translation-map}
+\end{figure}
+
+% =============================================================================
+\section{Multinomial Type-Class Counting \texorpdfstring{$\PhiN$}{Phi\_N} and Its Limitations}
+\label{sec:phi-potential}
+% =============================================================================
+
+Throughout this paper, $G$ denotes an abelian group (primarily $G = \Z$ or a finite abelian group such as $\F_2^n$ or $\Z/m\Z$). A \emph{finite count table} of total weight $N \in \N_{>0}$ on a finite set $\mathcal{X}$ is a function $c_X : \mathcal{X} \to \N$ with finite support $\supp(X) := \{x \in \mathcal{X} : c_x > 0\}$ and $\sum_x c_x = N$, encoding the rational probability distribution $p_X(x) := c_x / N \in \Q_{\ge 0}$. Joint count tables $(X, Y)$ or $(X, Y, Z)$ of weight $N$ are nonnegative integer arrays $c_{x,y}$ or $c_{x,y,z}$ summing to $N$, with marginals obtained by integer summation. Two count tables $X$ (weight $N_X$, counts $a_x$) and $Y$ (weight $N_Y$, counts $b_y$) are \emph{independent} when represented by their product table $c_{x,y} := a_x b_y$ of weight $N = N_X N_Y$.
+
+\begin{definition}[Multinomial Counting and Multiplicative Entropy Potentials]
+\label{def:phi-potential}
+For a finite count table $X$ of weight $N \in \N_{>0}$ with counts $c_x$, define the \emph{multinomial counting potential} and the \emph{multiplicative entropy potential} by
+\[
+  \PhiN(X) \;:=\; \frac{N!}{\prod_{x \in \supp(X)} c_x!} \;=\; \bigl|T_N(c_X)\bigr| \;\in\; \N_{>0}, \qquad
+  \PsiN(X) \;:=\; \frac{N^N}{\prod_{x : c_x > 0} c_x^{c_x}} \;\in\; \Q_{\ge 1},
+\]
+where $T_N(c_X) \subset \mathcal{X}^N$ is the type class of length-$N$ words with empirical histogram $c_X$. For a joint count table $(X, Y)$ of weight $N$ with $X$-marginals $c_x = \sum_y c_{x,y}$, define the conditional potentials
+\[
+  \PhiN(Y \mid X) \;:=\; \prod_{x : c_x > 0} \frac{c_x!}{\prod_{y} c_{x,y}!} \;\in\; \N_{>0}, \qquad
+  \PsiN(Y \mid X) \;:=\; \prod_{x : c_x > 0} \frac{c_x^{c_x}}{\prod_{y : c_{x,y} > 0} c_{x,y}^{c_{x,y}}} \;\in\; \Q_{\ge 1}.
+\]
+\end{definition}
+
+Viewing $\PhiN(X)$ as the cardinality of the finite word set $T_N(c_X)$ yields seven fundamental entropy identities and inequalities directly in $\N_{>0}$. The idea of the proof is purely combinatorial: the chain rule telescopes the factorials, subadditivity comes from injecting joint words into pairs of marginal words, convolution monotonicity follows from discrete Schur-convexity of $\prod c_i!$, and the comparison bound comes from identifying the largest term in the multinomial expansion of $N^N$.
+
+\begin{theorem}[Properties of the Multinomial Counting Potential]
+\label{thm:phi-core}
+Let $(X, Y, Z)$ be any finite joint count table of weight $N \in \N_{>0}$, and let $s := |\supp(X)|$. Then:
+\begin{enumerate}
+  \item \emph{Chain rule.} $\PhiN(X, Y) = \PhiN(X) \cdot \PhiN(Y \mid X)$ in $\N_{>0}$.
+  \item \emph{Data-processing divisibility and bijection invariance.} For any function $f$ on $\supp(X)$, $\PhiN(X) = \PhiN(f(X)) \cdot \PhiN(X \mid f(X))$; in particular $\PhiN(f(X)) \mid \PhiN(X)$ and $\PhiN(f(X)) \le \PhiN(X)$, with equality if and only if $f$ is injective on $\supp(X)$. Consequently, $\PhiN(X, Y) = \PhiN(X, X - Y) = \PhiN(X, X + Y)$.
+  \item \emph{Subadditivity.} $\PhiN(X, Y) \le \PhiN(X)\,\PhiN(Y)$, and equivalently $\PhiN(Y \mid X) \le \PhiN(Y)$.
+  \item \emph{Strong subadditivity and three-variable Shearer.}
+  \[
+    \PhiN(X, Y, Z)\,\PhiN(Z) \;\le\; \PhiN(X, Z)\,\PhiN(Y, Z), \qquad
+    \PhiN(X, Y, Z)^2 \;\le\; \PhiN(X, Y)\,\PhiN(Y, Z)\,\PhiN(Z, X).
+  \]
+  \item \emph{Conditional Ruzsa triangle inequality.} If $X, Y, Z$ take values in an abelian group $G$, then
+  \[
+    \PhiN(Y \mid X, Z)\,\PhiN(X - Z) \;\le\; \PhiN(X - Y)\,\PhiN(Y - Z).
+  \]
+  \item \emph{Convolution monotonicity via discrete Schur-convexity.} If $X$ (weight $N_X$) and $Y$ (weight $N_Y$) are independent on an abelian group $G$ and $M := N_X N_Y$, then
+  \[
+    \Phi_M(X) \;\le\; \Phi_M(X - Y), \qquad \Phi_M(Y) \;\le\; \Phi_M(X - Y), \qquad \Phi_M(X)\,\Phi_M(Y) \;\le\; \Phi_M(X - Y)^2,
+  \]
+  where $\Phi_M(X)$ denotes the potential of the scaled histogram $N_Y c_X$.
+  \item \emph{Method-of-types comparison bound.}
+  \[
+    \binom{N + s - 1}{s - 1}^{-1} \PsiN(X) \;\le\; \PhiN(X) \;\le\; \PsiN(X).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Multiplying $\PhiN(X) = N! / \prod_{c_x > 0} c_x!$ by $\PhiN(Y \mid X) = \prod_{c_x > 0} (c_x! / \prod_y c_{x,y}!)$ cancels every $c_x!$, leaving $N! / \prod_{x,y} c_{x,y}! = \PhiN(X, Y)$.
+
+(ii) Since $(X, f(X))$ is in bijection with $X$, we have $\PhiN(X) = \PhiN(f(X), X) = \PhiN(f(X))\,\PhiN(X \mid f(X))$ by~(i). Each factor $\PhiN(X \mid f(X)) \in \N_{>0}$ is at least $1$, equaling $1$ if and only if for every $u \in f(\supp(X))$ there is a unique $x \in \supp(X)$ with $f(x) = u$, i.e., $f$ is injective on $\supp(X)$. The maps $(x, y) \mapsto (x, x \mp y)$ are bijections on $G \times G$.
+
+(iii) Projecting a length-$N$ word $((x_1, y_1), \dots, (x_N, y_N)) \in T_N(c_{X,Y})$ onto its two coordinate words $(x_1, \dots, x_N) \in T_N(c_X)$ and $(y_1, \dots, y_N) \in T_N(c_Y)$ is an injection $T_N(c_{X,Y}) \hookrightarrow T_N(c_X) \times T_N(c_Y)$, so $\PhiN(X, Y) \le \PhiN(X)\,\PhiN(Y)$. Dividing by $\PhiN(X)$ using~(i) gives $\PhiN(Y \mid X) \le \PhiN(Y)$.
+
+(iv) On each fiber $Z = z$ of weight $c_z > 0$, part~(iii) applied to the fiber joint table $(X, Y \mid Z = z)$ gives $\Phi_{c_z}(X, Y \mid Z = z) \le \Phi_{c_z}(X \mid Z = z)\,\Phi_{c_z}(Y \mid Z = z)$. Multiplying over all $z$ with $c_z > 0$ gives $\PhiN(X, Y \mid Z) \le \PhiN(X \mid Z)\,\PhiN(Y \mid Z)$; multiplying both sides by $\PhiN(Z)^2$ and applying~(i) yields $\PhiN(X, Y, Z)\,\PhiN(Z) \le \PhiN(X, Z)\,\PhiN(Y, Z)$. For three-variable Shearer, combine $\PhiN(X, Y, Z)\,\PhiN(Z) \le \PhiN(X, Z)\,\PhiN(Y, Z)$ with $\PhiN(X, Y, Z) \le \PhiN(X, Y)\,\PhiN(Z)$ (from~(i) and~(iii) applied to $((X, Y), Z)$) and cancel $\PhiN(Z) > 0$.
+
+(v) Apply strong subadditivity~(iv) to the triple $(U, V, W) := (X - Y,\, (X, Z),\, X - Z)$. Because $(U, V, W)$ determines $(X, Y, Z)$ bijectively, $(U, W) = (X - Y, X - Z)$ is in bijection with $(X - Y, Y - Z)$, and $(V, W)$ is in bijection with $(X, Z)$, parts~(ii), (iii), and~(iv) give
+\[
+  \PhiN(X, Y, Z)\,\PhiN(X - Z) \;\le\; \PhiN(X - Y, Y - Z)\,\PhiN(X, Z) \;\le\; \PhiN(X - Y)\,\PhiN(Y - Z)\,\PhiN(X, Z).
+\]
+Dividing both sides by $\PhiN(X, Z) > 0$ via~(i) yields $\PhiN(Y \mid X, Z)\,\PhiN(X - Z) \le \PhiN(X - Y)\,\PhiN(Y - Z)$.
+
+(vi) For any two integers $u \ge v + 2$, a Robin Hood transfer $(u, v) \mapsto (u - 1, v + 1)$ reduces the factorial product strictly: $(u - 1)!(v + 1)! / (u!\,v!) = (v + 1)/u < 1$. Hence $c \mapsto \prod_i c_i!$ is strictly Schur-convex on nonnegative integer vectors of fixed sum $M$. Write the convolution histogram $c_{X - Y}(z) = \sum_{y} b_y a_{z + y}$ as the integer sum over $y$ of the shifted histograms $v^{(y)}(z) := b_y a_{z + y}$, each of which is a permutation of $b_y c_X$. For any $r \ge 1$, the sum of the $r$ largest entries of $c_{X - Y}$ is at most the sum over $y$ of the sums of the $r$ largest entries of $v^{(y)}$, which equals $N_Y$ times the sum of the $r$ largest entries of $c_X$. Thus $c_{X - Y}$ is integer-majorized by $N_Y c_X$, so it can be obtained from a permutation of $N_Y c_X$ by a finite sequence of Robin Hood transfers. Consequently $\prod_z c_{X - Y}(z)! \le \prod_x (N_Y a_x)!$, i.e., $\Phi_M(X) \le \Phi_M(X - Y)$. By symmetry (using $\Phi_M(-Y) = \Phi_M(Y)$), $\Phi_M(Y) \le \Phi_M(X - Y)$, and multiplying gives $\Phi_M(X)\,\Phi_M(Y) \le \Phi_M(X - Y)^2$.
+
+(vii) Write $\supp(X) = \{x_1, \dots, x_s\}$ and expand $N^N = \bigl(\sum_{i=1}^s c_{x_i}\bigr)^N$ by the multinomial theorem:
+\[
+  N^N \;=\; \sum_{k_1 + \cdots + k_s = N} \frac{N!}{k_1! \cdots k_s!} \prod_{i=1}^s c_{x_i}^{k_i}.
+\]
+Each summand $w(k)$ is positive, and the term $k = c_X$ equals $\PhiN(X) \prod_{i=1}^s c_{x_i}^{c_{x_i}}$, which immediately gives $\PhiN(X) \le \PsiN(X)$. Moreover, if $k \neq c_X$, there exist indices $i, j$ with $k_i > c_{x_i}$ and $k_j < c_{x_j}$ (hence $k_i \ge c_{x_i} + 1$ and $k_j + 1 \le c_{x_j}$). Replacing $(k_i, k_j)$ by $(k_i - 1, k_j + 1)$ multiplies $w(k)$ by $\frac{k_i}{k_j + 1} \cdot \frac{c_{x_j}}{c_{x_i}} > 1$. Repeating this strictly increasing step reaches $k = c_X$, so $w(c_X)$ is the unique maximum among the $\binom{N + s - 1}{s - 1}$ weak compositions of $N$ into $s$ parts. Therefore $N^N \le \binom{N + s - 1}{s - 1} w(c_X)$, which rearranges to $\binom{N + s - 1}{s - 1}^{-1} \PsiN(X) \le \PhiN(X)$.
+\end{proof}
+
+Despite Theorem~\ref{thm:phi-core}, $\PhiN$ fails to be homogeneous under scaling: for any non-degenerate count table $c$ and integer $m \ge 2$, one has $\Phi_{mN}(mc) > \PhiN(c)^m$ (for instance, $\binom{4}{2} = 6 > 4 = \binom{2}{1}^2$). As the next proposition demonstrates, this factorial non-homogeneity breaks two exact identities essential to the Gowers--Green--Manners--Tao framework~\cite{GGMT25}.
+
+\begin{proposition}[Failure of Factorial Independence and Fibring]
+\label{ex:w-ind-fib}
+For the multinomial counting potential $\PhiN$:
+\begin{enumerate}
+  \item \emph{Failure of independence equality.} Let $X, Y$ be independent uniform count tables on $\{0, 1\}$ with weights $N_X = N_Y = 2$, realized jointly at $N = 4$ with $c_{x,y} = 1$ for all $(x, y) \in \{0, 1\}^2$. Then
+  \[
+    \Phi_4(X, Y) \;=\; 4! \;=\; 24 \;<\; 36 \;=\; \binom{4}{2} \cdot \binom{4}{2} \;=\; \Phi_4(X)\,\Phi_4(Y),
+  \]
+  whereas $\Psi_4(X, Y) = 4^4 / 1^4 = 256 = 16 \cdot 16 = \Psi_4(X)\,\Psi_4(Y)$.
+  \item \emph{Failure of the factorial fibring inequality.} For any homomorphism $\pi : G \to H$ and independent $(X, Y)$ at weight $N = N_X N_Y$, Theorem~\ref{thm:phi-core}(i) and~(iv) give the exact factorization
+  \[
+    \frac{\PhiN(X - Y)^2}{\PhiN(X)\,\PhiN(Y)} \;=\; \frac{\PhiN(\pi X - \pi Y)^2}{\PhiN(\pi X)\,\PhiN(\pi Y)} \;\cdot\; \mathcal{F}_N^{\Phi} \;\cdot\; \bigl(\mathcal{I}_N^{\Phi}\bigr)^2,
+  \]
+  where
+  \[
+    \mathcal{I}_N^{\Phi} \;:=\; \frac{\PhiN(X - Y, \pi(X - Y))\,\PhiN(\pi X, \pi(X - Y))}{\PhiN(X - Y, \pi X, \pi(X - Y))\,\PhiN(\pi(X - Y))} \;\ge\; 1,
+    \qquad
+    \mathcal{F}_N^{\Phi} \;:=\; \frac{\PhiN(X - Y \mid \pi X, \pi Y)^2}{\PhiN(X \mid \pi X)\,\PhiN(Y \mid \pi Y)}.
+  \]
+  On $G = \F_2^2$, $\pi(u, x) = u$, with $X, Y$ independent uniform on $G$ ($N = 16$), we have $\Phi_{16}(X \mid \pi X) = \Phi_{16}(Y \mid \pi Y) = \binom{8}{4}^2 = 70^2$ and $\Phi_{16}(X - Y \mid \pi X, \pi Y) = \binom{4}{2}^4 = 6^4$, whence
+  \[
+    \mathcal{F}_{16}^{\Phi} \;=\; \frac{(6^4)^2}{(70^2)^2} \;=\; \frac{1{,}679{,}616}{24{,}010{,}000} \;=\; \frac{104{,}976}{1{,}500{,}625} \;<\; 1,
+  \]
+  whereas the corresponding multiplicative entropy fibring factor obeys $\mathcal{F}_{16}^{\Psi} = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is direct arithmetic: the scaled marginals of $X$ and $Y$ at weight $4$ have histograms $(2, 2)$, so $\Phi_4(X) = \Phi_4(Y) = 4!/(2!\,2!) = 6$ and $\Psi_4(X) = \Psi_4(Y) = 4^4/(2^2 \cdot 2^2) = 16$.
+
+For~(ii), the factorization follows from Theorem~\ref{thm:phi-core}(i) and~(ii) by writing $\PhiN(X) = \PhiN(\pi X)\,\PhiN(X \mid \pi X)$, $\PhiN(Y) = \PhiN(\pi Y)\,\PhiN(Y \mid \pi Y)$, and
+\[
+  \PhiN(X - Y) \;=\; \PhiN(\pi X - \pi Y)\,\PhiN(X - Y \mid \pi X, \pi Y)\,\mathcal{I}_N^{\Phi},
+\]
+using the bijection $(\pi X, \pi(X - Y)) \leftrightarrow (\pi X, \pi Y)$; Theorem~\ref{thm:phi-core}(iv) gives $\mathcal{I}_N^{\Phi} \ge 1$. On $G = \F_2^2$ with $\pi(u, x) = u$, each fiber $\pi^{-1}(u)$ has $2$ elements. At joint weight $N = 16$, each marginal fiber $\pi X = u$ has weight $8$ split $(4, 4)$, yielding $\Phi_8(X \mid \pi X = u) = \binom{8}{4} = 70$ and $\Phi_{16}(X \mid \pi X) = 70^2$. Conditioned on $(\pi X, \pi Y) = (u, v)$, the distribution of $X - Y$ has weight $4$ split $(2, 2)$ on the two fiber differences, yielding $\Phi_4(X - Y \mid \pi X = u, \pi Y = v) = \binom{4}{2} = 6$ for each of the four pairs $(u, v)$, hence $\Phi_{16}(X - Y \mid \pi X, \pi Y) = 6^4$. Evaluating the ratio gives $\mathcal{F}_{16}^{\Phi} = 6^8 / 70^4 = 104{,}976 / 1{,}500{,}625 < 1$. By contrast, $\Psi_8(X \mid \pi X = u) = 8^8 / (4^4 \cdot 4^4) = 2^8$ and $\Psi_4(X - Y \mid \pi X = u, \pi Y = v) = 4^4 / (2^2 \cdot 2^2) = 2^4$, so $\mathcal{F}_{16}^{\Psi} = (2^{16})^2 / (2^{16} \cdot 2^{16}) = 1$.
+\end{proof}
+
+\begin{remark}[Why we pass from $\PhiN$ to $\PsiN$]
+Because $\Phi_M(Y \mid X, Z)$ can be strictly smaller than $\Phi_M(Y)$ for independent triples $(X, Y, Z)$, Theorem~\ref{thm:phi-core}(v) does not imply an unconditional factorial Ruzsa triangle inequality $\Phi_M(Y)\,\Phi_M(X - Z) \le \Phi_M(X - Y)\,\Phi_M(Y - Z)$, and Proposition~\ref{ex:w-ind-fib}(ii) shows that the factorial fibring term can drop below $1$ even on uniform subgroups. Rather than carrying polynomial error factors from Theorem~\ref{thm:phi-core}(vii), we work directly with the homogeneous upper envelope $\PsiN \in \Q_{\ge 1}$.
+\end{remark}
+
+% =============================================================================
+\section{The Homogeneous Multiplicative Entropy Calculus \texorpdfstring{$\PsiN$}{Psi\_N}}
+\label{sec:psi-calculus}
+% =============================================================================
+
+Unlike $\PhiN$, the multiplicative entropy potential $\PsiN(X) = N^N / \prod_{c_x > 0} c_x^{c_x}$ is strictly homogeneous under scaling every count by an integer $m \ge 1$:
+\[
+  \Psi_{mN}(mc) \;=\; \frac{(mN)^{mN}}{\prod_{c_x > 0} (m c_x)^{m c_x}} \;=\; \frac{m^{mN} N^{mN}}{m^{m \sum c_x} \prod_{c_x > 0} c_x^{m c_x}} \;=\; \PsiN(c)^m.
+\]
+Given any finite family of rational distributions $p_1, \dots, p_k$, we may therefore lift them to any common integer weight $M$, and every homogeneous ratio of $\Psi_M$-powers is invariant under refining $M \mapsto m M$. At common resolution $M$, define the \emph{multiplicative Ruzsa distances}, \emph{multiplicative conditional mutual information}, and \emph{multiplicative Kullback--Leibler ratio} (for $\supp(p) \subseteq \supp(q)$, with counts $c_x = M p_x$):
+\begin{align*}
+  \Delta_M^-(X; Y) &\;:=\; \frac{\Psi_M(X - Y)^2}{\Psi_M(X)\,\Psi_M(Y)}, &
+  \Delta_M^+(X; Y) &\;:=\; \frac{\Psi_M(X + Y)^2}{\Psi_M(X)\,\Psi_M(Y)}, \\
+  \mathcal{I}_M^{\Psi}(U; V \mid W) &\;:=\; \frac{\Psi_M(U, W)\,\Psi_M(V, W)}{\Psi_M(U, V, W)\,\Psi_M(W)}, &
+  \mathcal{K}_M(p \| q) &\;:=\; \prod_{x : c_x > 0} \left(\frac{p_x}{q_x}\right)^{c_x} \;\in\; \Q_{>0},
+\end{align*}
+with unconditional multiplicative mutual information $\mathcal{I}_M^{\Psi}(U; V) := \Psi_M(U)\,\Psi_M(V)/\Psi_M(U, V)$ when $W$ is trivial.
+For comparison with the external real-valued setting, over $\R$ the quantities $\frac{1}{M}\log_2 \Psi_M(X)$, $\frac{1}{2M}\log_2 \Delta_M^-(X; Y)$, $\frac{1}{M}\log_2 \mathcal{I}_M^{\Psi}(U; V \mid W)$, and $\frac{1}{M}\log_2 \mathcal{K}_M(p \| q)$ coincide with binary Shannon entropy $H_2(X)$, entropic Ruzsa distance $d_2[X; Y]$, conditional mutual information $I_2(U; V \mid W)$, and Kullback--Leibler divergence $D_2(p \| q)$.
+
+All inequalities in the $\PsiN$ calculus flow from a single rational primitive: the arithmetic--geometric mean inequality $\prod_{i=1}^N r_i \le \bigl(\frac{1}{N}\sum_{i=1}^N r_i\bigr)^N$ for $r_1, \dots, r_N \in \Q_{>0}$ (proved elementarily in $\Q_{>0}$ by Cauchy's forward--backward induction without real roots or logarithms).
+
+\begin{lemma}[AM--GM Inequalities for Multiplicative Entropy]
+\label{lem:psi-amgm}
+Let $X$ be a count table of weight $N \ge 1$ with distribution $p_x = c_x / N$, and let $q$ be any distribution on $\mathcal{X}$ with $\supp(p) \subseteq \supp(q)$. Then:
+\begin{enumerate}
+  \item \emph{Uniform upper bound.} $\PsiN(X) \le |\supp(X)|^N$.
+  \item \emph{Multiplicative KL nonnegativity.} $\mathcal{K}_N(p \| q) \ge 1$, i.e., $\prod_{c_x > 0} (q_x / p_x)^{c_x} \le 1$.
+  \item \emph{R\'enyi-$2$ bound.} $\|p\|_2^{2N}\,\PsiN(X) \ge 1$, where $\|p\|_2^2 := \sum_x p_x^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply the rational AM--GM inequality to $c_x$ copies of $N / c_x$, $q_x / p_x$, and $c_x / N$, respectively:
+\begin{align*}
+  \PsiN(X) &= \prod_{c_x > 0} \left(\frac{N}{c_x}\right)^{c_x} \;\le\; \left(\frac{1}{N} \sum_{c_x > 0} c_x \cdot \frac{N}{c_x}\right)^N \;=\; |\supp(X)|^N, \\
+  \mathcal{K}_N(p \| q)^{-1} &= \prod_{c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x} \;\le\; \left(\frac{1}{N} \sum_{c_x > 0} N p_x \cdot \frac{q_x}{p_x}\right)^N \;=\; \left(\sum_{c_x > 0} q_x\right)^N \;\le\; 1, \\
+  \PsiN(X)^{-1} &= \prod_{c_x > 0} \left(\frac{c_x}{N}\right)^{c_x} \;\le\; \left(\frac{1}{N} \sum_{c_x > 0} c_x \cdot \frac{c_x}{N}\right)^N \;=\; \left(\sum_x p_x^2\right)^N \;=\; \|p\|_2^{2N}. \qedhere
+\end{align*}
+\end{proof}
+
+Because $\Psi_M$ is homogeneous and satisfies $\Psi_M(X, Y) = \Psi_M(X)\,\Psi_M(Y)$ on independent tables, every identity and inequality of the entropic additive-combinatorics calculus of Ruzsa~\cite{Ruzsa09}, Madiman~\cite{Madiman08}, Tao~\cite{Tao10}, Balog--Szemer\'edi~\cite{BS94}, and Gowers--Green--Manners--Tao~\cite{GGMT25,GGMT24b,GMT25} translates into an exact identity or inequality in $\Q_{>0}$. We provide complete self-contained proofs of all seven parts below.
+
+\begin{theorem}[Multiplicative Entropy Calculus; after~\cite{Ruzsa09,Madiman08,Tao10,GGMT25,GMT25}]
+\label{thm:psi-calculus}
+At any common integer resolution $M$, the following identities and inequalities hold in $\Q_{>0}$:
+\begin{enumerate}
+  \item \emph{Chain rule, homogeneity, independence, and data-processing.} For any joint table $(X, Y)$ of weight $M$, $\Psi_M(X, Y) = \Psi_M(X)\,\Psi_M(Y \mid X)$ and $\Psi_{mM}(mc) = \Psi_M(c)^m$; if $X$ (weight $N_X$) and $Y$ (weight $N_Y$) are independent at $M = N_X N_Y$, then $\Psi_M(X, Y) = \Psi_M(X)\,\Psi_M(Y)$. For any function $f$ on $\supp(X)$, $\Psi_M(X) = \Psi_M(f(X))\,\Psi_M(X \mid f(X)) \ge \Psi_M(f(X))$, with equality if and only if $f$ is injective on $\supp(X)$.
+  \item \emph{Subadditivity, strong subadditivity, Shearer, and convolution monotonicity.} For any joint $(X, Y, Z)$ of weight $M$,
+  \begin{gather*}
+    \Psi_M(X, Y) \;\le\; \Psi_M(X)\,\Psi_M(Y), \qquad
+    \mathcal{I}_M^{\Psi}(X; Y \mid Z) \;\ge\; 1, \\
+    \Psi_M(X, Y, Z)^2 \;\le\; \Psi_M(X, Y)\,\Psi_M(Y, Z)\,\Psi_M(Z, X).
+  \end{gather*}
+  For independent $X, Y$ on an abelian group $G$, $\Psi_M(X) \le \Psi_M(X - Y)$ and $\Delta_M^-(X; Y) \ge 1$.
+  \item \emph{Ruzsa triangle and Madiman submodularity.} For independent $X, Y, Z$ on $G$,
+  \[
+    \Delta_M^-(X; Z) \;\le\; \Delta_M^-(X; Y)\,\Delta_M^-(Y; Z), \qquad
+    \Psi_M(Y)\,\Psi_M(X + Y + Z) \;\le\; \Psi_M(X + Y)\,\Psi_M(Y + Z).
+  \]
+  \item \emph{GGMT fibring identity.} For any homomorphism $\pi : G \to H$ and independent $X, Y$ ($M = N_X N_Y$, fiber weights $A_u := \sum_{\pi x = u} a_x$ and $B_v := \sum_{\pi y = v} b_y$, conditioned fibers $X_u$ and $Y_v$),
+  \[
+    \Delta_M^-(X; Y) \;=\; \Delta_M^-\bigl(\pi(X); \pi(Y)\bigr) \cdot \left(\prod_{u, v : A_u B_v > 0} \Delta_{A_u B_v}^-(X_u; Y_v)\right) \cdot \bigl(\mathcal{I}_M^{\Psi}(X - Y;\; \pi(X) \mid \pi(X - Y))\bigr)^2,
+  \]
+  with every factor on the right-hand side at least $1$.
+  \item \emph{Multinomial splitting fibring and reference-distance drift.} Let $X_1, \dots, X_n$ be independent copies of $X$ and $Y_1, \dots, Y_n$ independent copies of $Y$ ($n \ge 2$), with partial sums $S_j := X_1 + \cdots + X_j$ and $T_j := Y_1 + \cdots + Y_j$. For any $M$ divisible by $N_X^n N_Y^n$, put $M_{s,t} := M p_{S_n}(s) p_{T_n}(t)$; for any independent $U$ of weight $N_U$ and any $M$ divisible by $N_X^n N_U$, put $M_s := M p_{S_n}(s)$. Then
+  \begin{align}
+    \MoveEqLeft[1] \prod_{s, t : c_{S_n}(s) c_{T_n}(t) > 0} \Delta_{M_{s,t}}^-(X_1 \mid S_n = s;\; Y_1 \mid T_n = t) \notag \\
+    &\;\le\; \frac{\Delta_M^-(X_1; Y_1)\,\Delta_M^-(S_{n-1}; T_{n-1})}{\Delta_M^-(S_n; T_n)}, \label{eq:multinomial-fibring} \\
+    \prod_{s : c_{S_n}(s) > 0} \Delta_{M_s}^-(X_1 \mid S_n = s;\; U) &\;\le\; \frac{\Psi_M(S_n)}{\Psi_M(S_{n-1})}\,\Delta_M^-(X_1; U). \label{eq:anchor-drift}
+  \end{align}
+  \item \emph{Sum-difference and Pl\"unnecke--Ruzsa.} For independent $X, Y$ and independent copies $X_1, \dots, X_k$ of $X$ on $G$,
+  \begin{gather*}
+    \Psi_M(Y)\,\Psi_M(X_1 + X_2) \;\le\; \Psi_M(X - Y)^2, \qquad
+    \Delta_M^+(X; X) \;\le\; \Delta_M^-(X; Y)^2, \\
+    \Delta_M^+(X; Y) \;\le\; \Delta_M^-(X; Y)^3, \qquad
+    \left(\frac{\Psi_M(X_1 + \cdots + X_k)}{\Psi_M(X)}\right)^2 \;\le\; \Delta_M^+(X; X)^{k - 1} \quad (\forall\, k \ge 1).
+  \end{gather*}
+  \item \emph{Entropic Balog--Szemer\'edi--Gowers.} For any coupled count table $(A, B)$ of weight $N$ on $G$ with sum $Z := A + B$ having marginal counts $c_z$, $L := \lcm\{c_z : c_z > 0\}$, $M := N L$, and independent fiber copies $A_z, A'_z \sim (A \mid A + B = z)$,
+  \[
+    \prod_{z : c_z > 0} \Delta_{L c_z}^-(A_z; A'_z) \;\le\; \mathcal{I}_M^{\Psi}(A; B)^6 \cdot \left(\frac{\Psi_M(A + B)^2}{\Psi_M(A)\,\Psi_M(B)}\right)^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Multiplying $\Psi_M(X) = M^M / \prod_{c_x > 0} c_x^{c_x}$ by $\Psi_M(Y \mid X) = \prod_{c_x > 0} (c_x^{c_x} / \prod_{c_{x,y} > 0} c_{x,y}^{c_{x,y}})$ telescopes $\prod c_x^{c_x}$ and gives $\Psi_M(X, Y)$. Homogeneity was verified above. For independent $(X, Y)$ with counts $c_{x,y} = a_x b_y$ and $M = N_X N_Y$,
+\[
+  \prod_{a_x b_y > 0} (a_x b_y)^{a_x b_y}
+  \;=\; \left(\prod_{a_x > 0} a_x^{a_x}\right)^{\sum_y b_y} \left(\prod_{b_y > 0} b_y^{b_y}\right)^{\sum_x a_x}
+  \;=\; \left(\prod_{a_x > 0} a_x^{a_x}\right)^{N_Y} \left(\prod_{b_y > 0} b_y^{b_y}\right)^{N_X},
+\]
+and dividing $M^M = N_X^{N_X N_Y} N_Y^{N_X N_Y}$ by this product yields $\Psi_M(X, Y) = \Psi_{N_X}(X)^{N_Y} \Psi_{N_Y}(Y)^{N_X} = \Psi_M(X)\,\Psi_M(Y)$. Data-processing follows from the bijection $X \leftrightarrow (f(X), X)$ and $\Psi_M(X \mid f(X)) \ge 1$ (since $C_u^{C_u} \ge \prod_{f(x) = u} c_x^{c_x}$ for the fiber weight $C_u := \sum_{f(x)=u} c_x$), with equality if and only if each fiber has a single point of positive count.
+
+(ii) Writing $p_{x,y} = c_{x,y}/M$, $p_x = c_x/M$, and $q_y = d_y/M$, we have
+\[
+  \frac{\Psi_M(X, Y)}{\Psi_M(X)\,\Psi_M(Y)}
+  \;=\; \prod_{c_{x,y} > 0} \left(\frac{p_x q_y}{p_{x,y}}\right)^{c_{x,y}}
+  \;=\; \mathcal{K}_M(p_{X,Y} \| p_X \otimes p_Y)^{-1} \;\le\; 1
+\]
+by Lemma~\ref{lem:psi-amgm}(ii). Applying subadditivity on each fiber $Z = z$ of weight $c_z > 0$ and multiplying over $z$ yields $\Psi_M(X, Y \mid Z) \le \Psi_M(X \mid Z)\,\Psi_M(Y \mid Z)$, which by~(i) is $\mathcal{I}_M^{\Psi}(X; Y \mid Z) \ge 1$. Three-variable Shearer follows by multiplying $\Psi_M(X, Y, Z)\,\Psi_M(Z) \le \Psi_M(X, Z)\,\Psi_M(Y, Z)$ and $\Psi_M(X, Y, Z) \le \Psi_M(X, Y)\,\Psi_M(Z)$ and canceling $\Psi_M(Z)$. For independent $X, Y$ on $G$, bijection invariance $(X, Y) \leftrightarrow (X - Y, Y)$ and subadditivity give $\Psi_M(X)\,\Psi_M(Y) = \Psi_M(X, Y) = \Psi_M(X - Y, Y) \le \Psi_M(X - Y)\,\Psi_M(Y)$, so $\Psi_M(X) \le \Psi_M(X - Y)$; symmetrically $\Psi_M(Y) \le \Psi_M(X - Y)$, and multiplying gives $\Delta_M^-(X; Y) \ge 1$.
+
+(iii) For the Ruzsa triangle inequality, apply strong subadditivity~(ii) to $(U, V, W) := (X - Y,\, (X, Z),\, X - Z)$. As in Theorem~\ref{thm:phi-core}(v), $(U, V, W) \leftrightarrow (X, Y, Z)$, $(U, W) \leftrightarrow (X - Y, Y - Z)$, and $(V, W) \leftrightarrow (X, Z)$. Using independence~(i) and subadditivity~(ii) on $(X - Y, Y - Z)$,
+\[
+  \Psi_M(X)\,\Psi_M(Y)\,\Psi_M(Z)\,\Psi_M(X - Z)
+  \;\le\; \Psi_M(X - Y)\,\Psi_M(Y - Z)\,\Psi_M(X)\,\Psi_M(Z).
+\]
+Canceling $\Psi_M(X)\,\Psi_M(Z)$, squaring, and dividing by $\Psi_M(X)\,\Psi_M(Y)^2\,\Psi_M(Z)$ gives
+\[
+  \Delta_M^-(X; Z) \;\le\; \Delta_M^-(X; Y)\,\Delta_M^-(Y; Z).
+\]
+For Madiman's submodularity, apply strong subadditivity~(ii) to $(A, B, C) := (X + Y,\, Y + Z,\, X + Y + Z)$. Here $(A, B, C) \leftrightarrow (X, Y, Z)$ (since $Z = C - A$, $X = C - B$, and $Y = A - X$), $(A, C) \leftrightarrow (X + Y, Z)$, and $(B, C) \leftrightarrow (Y + Z, X)$. By independence~(i),
+\[
+  \Psi_M(X)\,\Psi_M(Y)\,\Psi_M(Z)\,\Psi_M(X + Y + Z)
+  \;\le\; \Psi_M(X + Y)\,\Psi_M(Z)\,\Psi_M(Y + Z)\,\Psi_M(X);
+\]
+canceling $\Psi_M(X)\,\Psi_M(Z)$ yields $\Psi_M(Y)\,\Psi_M(X + Y + Z) \le \Psi_M(X + Y)\,\Psi_M(Y + Z)$.
+
+(iv) Exactly as in Proposition~\ref{ex:w-ind-fib}(ii), the chain rule and the bijection $(\pi X, \pi(X - Y)) \leftrightarrow (\pi X, \pi Y)$ yield
+\[
+  \Delta_M^-(X; Y) \;=\; \Delta_M^-(\pi X; \pi Y) \cdot \frac{\Psi_M(X - Y \mid \pi X, \pi Y)^2}{\Psi_M(X \mid \pi X)\,\Psi_M(Y \mid \pi Y)} \cdot \bigl(\mathcal{I}_M^{\Psi}(X - Y;\; \pi X \mid \pi(X - Y))\bigr)^2.
+\]
+Here homogeneity repairs what failed for $\PhiN$: on each fiber $\pi X = u$ of marginal weight $A_u N_Y$, the scaled histogram $N_Y c_{X_u}$ satisfies $\Psi_{A_u N_Y}(N_Y c_{X_u}) = \Psi_{A_u}(X_u)^{N_Y} = \prod_{B_v > 0} \Psi_{A_u}(X_u)^{B_v} = \prod_{B_v > 0} \Psi_{A_u B_v}(X_u)$ because $\sum_v B_v = N_Y$. Symmetrically $\Psi_M(Y \mid \pi Y) = \prod_{A_u B_v > 0} \Psi_{A_u B_v}(Y_v)$, while conditioned on $(\pi X, \pi Y) = (u, v)$ the pair $(X, Y)$ is the independent product $(X_u, Y_v)$ of weight $A_u B_v$, so $\Psi_M(X - Y \mid \pi X, \pi Y) = \prod_{A_u B_v > 0} \Psi_{A_u B_v}(X_u - Y_v)$. Hence the middle ratio equals $\prod_{A_u B_v > 0} \Delta_{A_u B_v}^-(X_u; Y_v)$, and every factor is at least $1$ by~(ii).
+
+(v) Introduce the independent tail sums $S'_{n-1} := X_2 + \cdots + X_n$ and $T'_{n-1} := Y_2 + \cdots + Y_n$, which are identically distributed with $S_{n-1}$ and $T_{n-1}$, independent of $X_1$ and $Y_1$ respectively, and satisfy $X_1 + S'_{n-1} = S_n$ and $Y_1 + T'_{n-1} = T_n$. For~\eqref{eq:multinomial-fibring}, apply~(iv) on $G \times G$ with the addition homomorphism $\pi(a, b) = a + b$ to the independent pairs $\widetilde{X} := (X_1, S'_{n-1})$ and $\widetilde{Y} := (Y_1, T'_{n-1})$. By independence of $(X_1, Y_1)$ and $(S'_{n-1}, T'_{n-1})$, the left-hand side of~(iv) is $\Delta_M^-(\widetilde{X}; \widetilde{Y}) = \Delta_M^-(X_1; Y_1)\,\Delta_M^-(S'_{n-1}; T'_{n-1}) = \Delta_M^-(X_1; Y_1)\,\Delta_M^-(S_{n-1}; T_{n-1})$. On the right-hand side, $\pi(\widetilde{X}) = S_n$, $\pi(\widetilde{Y}) = T_n$, the mutual information factor is at least $1$, and on each fiber $(S_n, T_n) = (s, t)$ the first-coordinate projection is a bijection on $\widetilde{X}_s = (X_1, s - X_1)$, on $\widetilde{Y}_t = (Y_1, t - Y_1)$, and on $\widetilde{X}_s - \widetilde{Y}_t = (X_1 - Y_1, (s - t) - (X_1 - Y_1))$, so the fiber factor is $\Delta_{M_{s,t}}^-(X_1 \mid S_n = s;\, Y_1 \mid T_n = t)$ (by homogeneity from base resolution $N_X^n N_Y^n$ to $M$). Dividing by $\Delta_M^-(S_n; T_n)$ yields~\eqref{eq:multinomial-fibring}.
+
+For~\eqref{eq:anchor-drift}, since $U$ is independent of $(X_1, S_n)$ and $\sum_s M_s = M$ with each $M_s$ divisible by $N_U$, homogeneity and the definition of conditional potential give
+\[
+  \prod_{s : c_{S_n}(s) > 0} \Delta_{M_s}^-(X_1 \mid S_n = s;\; U)
+  \;=\; \frac{\Psi_M(X_1 - U \mid S_n)^2}{\Psi_M(X_1 \mid S_n)\,\Psi_M(U)}.
+\]
+Subadditivity~(ii) gives $\Psi_M(X_1 - U \mid S_n) \le \Psi_M(X_1 - U)$, while the chain rule~(i), the bijection $(X_1, S_n) \leftrightarrow (X_1, S'_{n-1})$, and independence of $X_1$ and $S'_{n-1}$ yield
+\[
+  \Psi_M(X_1 \mid S_n)
+  \;=\; \frac{\Psi_M(X_1, S_n)}{\Psi_M(S_n)}
+  \;=\; \frac{\Psi_M(X_1, S'_{n-1})}{\Psi_M(S_n)}
+  \;=\; \frac{\Psi_M(X_1)\,\Psi_M(S_{n-1})}{\Psi_M(S_n)}.
+\]
+Substituting both relations into the preceding identity gives~\eqref{eq:anchor-drift}.
+
+(vi) Applying Madiman's submodularity~(iii) to the independent triple $(X_1, -Y, X_2)$ and using convolution monotonicity~(ii) ($\Psi_M(X_1 + X_2) \le \Psi_M(X_1 + X_2 - Y)$) together with $\Psi_M(-Y) = \Psi_M(Y)$ yields
+\[
+  \Psi_M(Y)\,\Psi_M(X_1 + X_2) \;\le\; \Psi_M(-Y)\,\Psi_M(X_1 - Y + X_2) \;\le\; \Psi_M(X_1 - Y)\,\Psi_M(X_2 - Y) \;=\; \Psi_M(X - Y)^2.
+\]
+Squaring and dividing by $\Psi_M(X)^2 \Psi_M(Y)^2$ gives $\Delta_M^+(X; X) \le \Delta_M^-(X; Y)^2$. Next, the Ruzsa triangle inequality~(iii) on $(X, -X, -Y)$ (using $\Delta_M^-(U; -V) = \Delta_M^+(U; V)$ and sign invariance) gives
+\[
+  \Delta_M^+(X; Y) \;=\; \Delta_M^-(X; -Y) \;\le\; \Delta_M^-(X; -X)\,\Delta_M^-(-X; -Y) \;=\; \Delta_M^+(X; X)\,\Delta_M^-(X; Y) \;\le\; \Delta_M^-(X; Y)^3.
+\]
+Finally, for every $j \ge 2$, applying Madiman's submodularity~(iii) to the independent triple $(X_1,\, X_2 + \cdots + X_j,\, X_{j+1})$ gives $\Psi_M(S_{j-1})\,\Psi_M(S_{j+1}) \le \Psi_M(S_j)^2$, so the ratios $\Psi_M(S_{j+1}) / \Psi_M(S_j)$ are non-increasing in $j \ge 1$. Telescoping gives $\Psi_M(S_k) / \Psi_M(X) \le (\Psi_M(X_1 + X_2) / \Psi_M(X))^{k - 1}$ for all $k \ge 1$; squaring yields $(\Psi_M(S_k) / \Psi_M(X))^2 \le \Delta_M^+(X; X)^{k - 1}$.
+
+(vii) Realize the conditionally independent fiber coupling $(A_1, B_1, A_2, B_2)$ on $A_1 + B_1 = A_2 + B_2 = Z$ at integer weight $M = N L$ by setting $w(a_1, b_1, a_2, b_2) := (L / c_z)\, c_{a_1, b_1} c_{a_2, b_2} \in \N$ whenever $a_1 + b_1 = a_2 + b_2 = z$ (with $c_z > 0$), and $0$ otherwise. Conditioned on $Z = z$, $(A_1, A_2)$ are independent copies of $A_z$ of total weight $L c_z$, and $A_1 - A_2 = B_2 - B_1$. Moreover, $(A_1, B_2, A_1 - A_2)$ determines $(A_1, B_1, A_2, B_2)$ bijectively, while $(A_1, B_1)$ and $(A_2, B_2)$ are conditionally independent given $Z$ with $\Psi_M(A_1, B_1 \mid Z) = \Psi_M(A \mid Z)$, so $\Psi_M(A_1, B_1, A_2, B_2) = \Psi_M(Z)\,\Psi_M(A \mid Z)^2$. Applying strong subadditivity~(ii) to $(A_1, B_2)$ conditioned on $A_1 - A_2$ yields
+\begin{align*}
+  \Psi_M(Z)\,\Psi_M(A \mid Z)^2\,\Psi_M(A_1 - A_2)
+  &\;\le\; \Psi_M(A_1, A_1 - A_2)\,\Psi_M(B_2, A_1 - A_2) \\
+  &\;=\; \Psi_M(A_1, A_2)\,\Psi_M(B_1, B_2)
+  \;\le\; \Psi_M(A)^2\,\Psi_M(B)^2,
+\end{align*}
+using the bijections $(A_1, A_1 - A_2) \leftrightarrow (A_1, A_2)$ and $(B_2, B_2 - B_1) \leftrightarrow (B_1, B_2)$ together with subadditivity~(ii). Substituting $\Psi_M(A \mid Z) = \Psi_M(A, B)/\Psi_M(Z) = \Psi_M(A)\,\Psi_M(B) / (\Psi_M(Z)\,\mathcal{I}_M^{\Psi}(A; B))$ into the ratio $\Psi_M(A_1 - A_2)/\Psi_M(A \mid Z)$ gives
+\[
+  \frac{\Psi_M(A_1 - A_2 \mid Z)}{\Psi_M(A \mid Z)}
+  \;\le\; \frac{\Psi_M(A_1 - A_2)}{\Psi_M(A \mid Z)}
+  \;\le\; \frac{\Psi_M(A)^2\,\Psi_M(B)^2}{\Psi_M(Z)\,\Psi_M(A \mid Z)^3}
+  \;=\; \mathcal{I}_M^{\Psi}(A; B)^3 \cdot \frac{\Psi_M(Z)^2}{\Psi_M(A)\,\Psi_M(B)}.
+\]
+Squaring both sides and noting that $\prod_{c_z > 0} \Delta_{L c_z}^-(A_z; A'_z) = \Psi_M(A_1 - A_2 \mid Z)^2 / \Psi_M(A \mid Z)^2$ completes the proof.
+\end{proof}
+
+Applying the fibring identity (Theorem~\ref{thm:psi-calculus}(iv)) to the reduction homomorphism $\pi_m : \Z \to \Z/m\Z$ splits $X - m X'$ into its residue class modulo $m$ and independent quotient fibers. Adapting~\cite{Tao10,GGMT25}, this controls $2^t$-dilations inductively by telescoping $m = 2$ steps.
+
+\begin{corollary}[$m$-Adic Dilation-Fibring and $2^t$-Dilation Bound; after~\cite{Tao10,GGMT25}]
+\label{thm:dilation-2t}
+Let $X, X'$ be independent copies of a finite count table of weight $N_X$ on $\Z$ ($M := N_X^2$). For every integer $m \ge 2$, writing $N_r := \sum_{x \equiv r \pmod m} c_x$ and $X_r = m B_r + r$, we have
+\[
+  \Delta_M^-(X; m X') \;=\; \Psi_M\bigl(\pi_m(X)\bigr) \prod_{r : N_r > 0} \Delta_{N_r N_X}^-(B_r; X').
+\]
+In particular, for every integer $t \ge 1$,
+\begin{gather*}
+  \Delta_M^-(X;\; 2 X') \;\le\; \Delta_M^-(X; X')^2\,\Delta_M^+(X; X') \;\le\; \Delta_M^-(X; X')^4, \\
+  \Psi_M\bigl(\pi_{2^t}(X)\bigr) \;\le\; \Delta_M^-(X;\; 2^t X') \;\le\; \Delta_M^-(X; X')^{4 t}.
+\end{gather*}
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:psi-calculus}(iv) to $(X, m X')$ along $\pi_m : \Z \to \Z/m\Z$. Because $\pi_m(m X') \equiv 0$, we have $\Delta_M^-(\pi_m(X); 0) = \Psi_M(\pi_m(X))$, and $\pi_m(X - m X') = \pi_m(X)$, so the conditional mutual information factor $\mathcal{I}_M^{\Psi}(X - m X';\, \pi_m(X) \mid \pi_m(X))$ equals $1$. On each fiber $\pi_m(X) = r$, the affine map $b \mapsto m b + r$ is injective on $\Z$, so $\Delta_{N_r N_X}^-(X_r; m X') = \Delta_{N_r N_X}^-(B_r; X')$, establishing the $m$-adic identity.
+
+For $m = 2$, let $X_1, X_2, X_3$ be independent copies of $X$ at common weight $M' = N_X^3$. Apply strong subadditivity (Theorem~\ref{thm:psi-calculus}(ii)) to $U := (X_1 - X_2, X_3 - X_2)$, $V := (X_1 + X_3, X_2)$, and $W := X_1 - 2 X_2 + X_3$. Since $W$ is determined by $U$ and by $V$, and $(U, V)$ determines $(X_1, X_2, X_3)$ bijectively, we obtain
+\begin{align*}
+  \Psi_{M'}(X)^3\,\Psi_{M'}(X_1 - 2 X_2 + X_3)
+  &\;\le\; \Psi_{M'}(X_1 - X_2, X_3 - X_2)\,\Psi_{M'}(X_1 + X_3, X_2) \\
+  &\;\le\; \Psi_{M'}(X - X')^2\,\Psi_{M'}(X + X')\,\Psi_{M'}(X).
+\end{align*}
+By convolution monotonicity, $\Psi_{M'}(X_1 - 2 X_2) \le \Psi_{M'}(X_1 - 2 X_2 + X_3)$. Canceling $\Psi_{M'}(X)$, squaring, and dividing by $\Psi_{M'}(X)^6$ (using $\Psi_{M'}(2 X') = \Psi_{M'}(X)$) yields $\Delta_{M'}^-(X; 2 X') \le \Delta_{M'}^-(X; X')^2\,\Delta_{M'}^+(X; X')$, and homogeneity brings this back to resolution $M = N_X^2$. Theorem~\ref{thm:psi-calculus}(vi) gives $\Delta_M^+(X; X') \le \Delta_M^-(X; X')^2$, hence $\Delta_M^-(X; 2 X') \le \Delta_M^-(X; X')^4$. Finally, by injectivity of $x \mapsto 2^j x$ on $\Z$, $\Delta_M^-(2^j X; 2^{j+1} X') = \Delta_M^-(X; 2 X')$; telescoping via the Ruzsa triangle inequality (Theorem~\ref{thm:psi-calculus}(iii)) gives $\Delta_M^-(X; 2^t X') \le \Delta_M^-(X; 2 X')^t \le \Delta_M^-(X; X')^{4t}$, and $\Psi_M(\pi_{2^t}(X)) \le \Delta_M^-(X; 2^t X')$ follows from the $m$-adic identity since every fiber factor is at least $1$.
+\end{proof}
+
+% =============================================================================
+\section{The Torsion-Free Doubling Excess under \texorpdfstring{$x \mapsto 2x$}{x -> 2x}}
+\label{sec:z-obs}
+% =============================================================================
+
+With Theorem~\ref{thm:psi-calculus} established, the bounded-torsion proof of Marton's conjecture~\cite{GGMT25} transfers verbatim into $(\Z, \Q)$. Over $\Z$, however, four-variable entropic descent cannot drive $d[X; Y]$ to $0$. The algebraic mechanism is transparent: in the four-variable matching identity of Gowers, Green, Manners, and Tao~\cite{GGMT25}, one forms three pairwise sums $I_1, J_1, K_1$ and the total sum $S$. In $\F_2^n$, these four sums obey $I_1 + J_1 + K_1 = S$ because $2 X_1 = 0$, so any two of $(I_1, J_1, K_1)$ determine the third given $S$. Over $\Z$, the discrepancy $I_1 + J_1 + K_1 - S = 2 X_1$ does not vanish. The next theorem records the exact conditional-entropy factorization of this discrepancy in $\Q_{>0}$.
+
+Let $X_1, X_2 \sim X$ and $Y_1, Y_2 \sim Y$ be independent count tables on an abelian group $G$ at common weight $M = N_X^2 N_Y^2$. Form the three pairwise sums across the three perfect matchings of $K_4$ and the total sum:
+\[
+  I_1 := X_1 + Y_1, \qquad J_1 := X_1 + X_2, \qquad K_1 := X_1 + Y_2, \qquad S := X_1 + X_2 + Y_1 + Y_2.
+\]
+
+\begin{theorem}[Excess under the Doubling Map $x \mapsto 2x$]
+\label{thm:z-obs}
+Define the \emph{doubling excess factor}
+\[
+  \OmegaPsi \;:=\; \Psi_M(2 X_1 \mid I_1, J_1, S)\,\Psi_M(2 X_1 \mid J_1, K_1, S)\,\Psi_M(2 X_1 \mid K_1, I_1, S) \;\in\; \Q_{\ge 1}.
+\]
+Then:
+\begin{enumerate}
+  \item The four linear forms $(I_1, J_1, K_1, S)$ satisfy the identity $I_1 + J_1 + K_1 - S = 2 X_1$ (the unique primitive integer relation among $(I_1, J_1, K_1, S)$ modulo $2 G$), and the $4 \times 4$ coefficient matrix mapping $(X_1, X_2, Y_1, Y_2)$ to $(I_1, J_1, K_1, S)$ has determinant $-2$.
+  \item The product of the three pairwise conditional mutual informations satisfies the exact identity in $\Q_{>0}$:
+  \begin{equation}
+  \label{eq:z-obs-identity}
+    \mathcal{I}_M^{\Psi}(I_1; J_1 \mid S)\,\mathcal{I}_M^{\Psi}(J_1; K_1 \mid S)\,\mathcal{I}_M^{\Psi}(K_1; I_1 \mid S)
+    \;=\; \frac{\Psi_M(I_1 \mid S)^2\,\Psi_M(J_1 \mid S)^2\,\Psi_M(K_1 \mid S)^2}{\Psi_M(I_1, J_1, K_1 \mid S)^3} \cdot \OmegaPsi.
+  \end{equation}
+  \item In $G = \F_2^n$, $2 X_1 = 0$ identically, so $\OmegaPsi \equiv 1$ and any two of $(I_1, J_1, K_1)$ determine the third given $S$. In $G = \Z$, multiplication by $2$ is injective, so $(I_1, J_1, K_1, S)$ determines $(X_1, X_2, Y_1, Y_2)$ uniquely, and $\OmegaPsi > 1$ strictly whenever $(\supp(X) - \supp(X)) \cap (\supp(Y) - \supp(Y)) \neq \{0\}$ (in particular, for every non-degenerate $X = Y$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Direct addition gives $I_1 + J_1 + K_1 - S = 2 X_1$. The $4 \times 4$ matrix mapping $(X_1, X_2, Y_1, Y_2)$ to $(I_1, J_1, K_1, S)$ has rows $(1, 0, 1, 0)$, $(1, 1, 0, 0)$, $(1, 0, 0, 1)$, and $(1, 1, 1, 1)$. Subtracting the first three rows from the fourth yields $(-2, 0, 0, 0)$, and expanding along this row shows that the determinant has absolute value $2$.
+
+(ii) By~(i), knowing $(I_1, J_1, S)$ together with $2 X_1$ determines $K_1 = S + 2 X_1 - I_1 - J_1$, and conversely knowing $(I_1, J_1, K_1, S)$ determines $2 X_1$. By the chain rule (Theorem~\ref{thm:psi-calculus}(i)),
+\[
+  \Psi_M(I_1, J_1, K_1 \mid S) \;=\; \Psi_M(I_1, J_1, 2 X_1 \mid S) \;=\; \Psi_M(I_1, J_1 \mid S)\,\Psi_M(2 X_1 \mid I_1, J_1, S),
+\]
+and analogously for $(J_1, K_1)$ and $(K_1, I_1)$. Substituting $\Psi_M(I_1, J_1 \mid S) = \Psi_M(I_1, J_1, K_1 \mid S) / \Psi_M(2 X_1 \mid I_1, J_1, S)$ and its two cyclic permutations into
+\[
+  \mathcal{I}_M^{\Psi}(I_1; J_1 \mid S) \;=\; \frac{\Psi_M(I_1 \mid S)\,\Psi_M(J_1 \mid S)}{\Psi_M(I_1, J_1 \mid S)}
+\]
+yields~\eqref{eq:z-obs-identity}.
+
+(iii) If $G = \F_2^n$, then $2 X_1 = 0$, so each conditional potential in $\OmegaPsi$ equals $1$. If $G = \Z$, multiplication by $2$ is injective, so $2 X_1 = I_1 + J_1 + K_1 - S$ uniquely determines $X_1$, and hence $X_2 = J_1 - X_1$, $Y_1 = I_1 - X_1$, and $Y_2 = K_1 - X_1$. Whenever $(\supp(X) - \supp(X)) \cap (\supp(Y) - \supp(Y)) \neq \{0\}$, choose $a, a' \in \supp(X)$ and $b, b' \in \supp(Y)$ with $a' - a = b' - b \neq 0$. Then the two distinct quadruples $(a, a', b', b)$ and $(a', a, b, b')$ lie in $\supp(X)^2 \times \supp(Y)^2$, share identical values $(I_1, J_1, S) = (a + b',\, a + a',\, a + a' + b + b')$, and yield distinct values $2 X_1 = 2a \neq 2a'$. Hence $\Psi_M(2 X_1 \mid I_1, J_1, S) > 1$ and therefore $\OmegaPsi > 1$.
+\end{proof}
+
+\begin{example}[Exact evaluation on the two-point uniform law in $\Z$]
+\label{ex:z-obs-bit}
+Let $X = Y$ be uniform on $\{0, 1\} \subset \Z$ ($N_X = N_Y = 2$, $M = 16$, with every quadruple in $\{0, 1\}^4$ carrying weight $1$). For the conditioning triple $(I_1, J_1, S)$, two distinct quadruples $(x_1, x_2, y_1, y_2)$ and $(x'_1, x'_2, y'_1, y'_2)$ share $(I_1, J_1, S)$ if and only if $x'_1 - x_1 = y'_2 - y_2 = -(x'_2 - x_2) = -(y'_1 - y_1) \neq 0$. Inside $\{0, 1\}^4$, this happens for a single unordered pair: $(0, 1, 1, 0)$ and $(1, 0, 0, 1)$, both mapping to $(I_1, J_1, S) = (1, 1, 2)$ with $2 X_1 \in \{0, 2\}$. That fiber carries weight $2$ split $(1, 1)$, contributing $\Psi_2(2 X_1 \mid (1, 1, 2)) = 2^2 / (1^1 \cdot 1^1) = 4$, while every other fiber is a singleton contributing $1$. By symmetry across $(I_1, J_1, K_1)$, each of the three conditional factors equals $4$, giving the exact rational witness $\OmegaPsi = 4^3 = 64 > 1$ (so $\frac{1}{M}\log_2 \OmegaPsi = \frac{6}{16} = 0.375$).
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Comparison of one four-variable descent step on the $\tau$-functional ($\eta = 1/9$, reporting $\tau$ or $\E_S[d_2[I_1 \mid S; J_1 \mid S]]$ in the top five rows) and single-step internal sum-fibring ($X_1 + X_2 = s^*$, with fiber support $A_{s^*} := \{a \in A : s^* - a \in A\}$ in the bottom four rows) for uniform distributions $X = Y$ on canonical sets; here $d_2[X; Y]$ denotes the base-$2$ entropic Ruzsa distance (shown for comparison via rational brackets) and $H_4 := \operatorname{span}_{\F_2}\{e_1, e_2\} \subset \F_2^3$. In $\F_2^3$, $\OmegaPsi = 1$ drives contraction toward $d_2 = 0$; in $\Z$, $\OmegaPsi > 1$ (strictly positive in the bottom four rows by Theorem~\ref{thm:z-obs}(iii), exact values omitted for compactness) and the uniform-box entropy floor stall descent on low-rank progressions and Bohr cores, whereas single-step sum-fibring strips unstructured noise.}
+\label{tab:z-obs-benchmarks}
+\begin{tabularx}{\textwidth}{@{}lrrr>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Distribution & $N$ & $d_2[X;Y]$ & $\frac{1}{M}\log_2 \OmegaPsi$ & Descent / Fiber Result & Structural Diagnosis \\
+\midrule
+$\F_2^3$: subgroup $H_4$ & $4$ & $0.000$ & $0.000$ & $\tau: 0.000 \to 0.000$ & Subgroup fixed point \\
+$\F_2^3$: $H_4 \cup \{e_3\}$ & $5$ & $0.578$ & $0.000$ & $\tau: 0.706 \to 0.202$ & $3.5\times$ expected $\tau$-drop \\
+$\F_2^3$: $\{0, e_1, e_2, e_3\}$ & $4$ & $0.750$ & $0.000$ & $\tau: 0.917 \to 0.550$ & Strict contraction ($\OmegaPsi = 1$) \\
+$\Z$: progression $\{0,1,2,3\}$ & $4$ & $0.656$ & $2.046$ & $\E[d_2]: 0.534$ & $\OmegaPsi > 1$; 1D Gaussian floor \\
+$\Z$: progression $\{0,1,2,3,4\}$ & $5$ & $0.677$ & $2.790$ & $\E[d_2]: 0.536$ & $\OmegaPsi$ grows; floor at $0.536$ \\
+\midrule
+4D Bohr ($\rho = 2/3, P=4999$) & $987$ & $2.869$ & $>0$ & $|A_{s^*}|=986,\; d_2 = 2.869$ & Uniform-box floor ($4 \times 0.721$) \\
+Binary-carry ladder ($r=3,L=4$) & $832$ & $4.627$ & $>0$ & $|A_{s^*}|=192,\; d_2 = 2.024$ & $\Delta d_2 = -2.603$; strips carries \\
+4D Bohr $+$ $75\%$ Sidon perturbation & $596$ & $8.063$ & $>0$ & $|A_{s^*}|=148,\; d_2 = 3.480$ & $148/148$ core ($\Delta d_2 = -4.583$) \\
+$100$ cubes at $0$, $C(100,9)$ & $1{,}968{,}201$ & $20.820$ & $>0$ & $|A_{s^*}|=19{,}683,\, d_2=5.512$ & $\Delta d_2 = -15.308$; isolates $\{0,1,2\}^9$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:z-obs-benchmarks} illustrates the quantitative behavior behind Theorem~\ref{thm:z-obs}. On $\Z$, conditioning on sums rapidly strips unstructured perturbations: it removes the entire $75\%$ Sidon contamination from a $4$-dimensional Bohr set (recovering all $148$ core elements and reducing $d_2$ by $4.583$) and reduces the union of $100$ disjoint cubes meeting at $0$, $C(100, 9)$, to a single $9$-dimensional cube (reducing $d_2$ by $15.308$). Once $X$ reaches a smooth rank-$r$ progression or Bohr set, however, descent stalls on the uniform-box entropy floor ($d_2[X; X] \approx 2.869$ on the $4$-dimensional Bohr set, close to $4 / (2 \ln 2) \approx 2.885$, above the $4$-dimensional Gaussian floor of $2.000$). Over $\Z$, one therefore does not seek $d_2[X; Y] = 0$; following Raghavan~\cite{Raghavan26}, one drives the $\tau$-functional to a distribution whose iterated sumsets exhibit polynomial entropy growth, meaning that the dyadic entropy bracket $\HH_{\Q}$ and integer bit-length $\bitlen(n)$ (defined in Section~\ref{sec:tau-descent}) satisfy $\HH_{\Q}(n X) - \HH_{\Q}(X) \le 6 k \bitlen(n)$ for all $n \le N_{\max} / 2$.
+
+% =============================================================================
+\section{Algebraic Pinsker and Fannes Inequalities in \texorpdfstring{$\Q_{>0}$}{Q\_>0}}
+\label{sec:pinsker-fannes}
+% =============================================================================
+
+Two continuity inequalities bridge entropy and $\ell^1$ distance in additive combinatorics: Pinsker's inequality~\cite{Pinsker64,Csiszar67}, which converts small Kullback--Leibler divergence into $\ell^1$ closeness (used to transfer polynomial entropy growth into approximate $\ell^1$ shift-invariance), and Fannes's inequality~\cite{Fannes73}, which controls how much entropy can change under small $\ell^1$ perturbations (used to round distributions onto a polynomial-denominator grid). Standard proofs rely on calculus for $(1 + u)\ln(1 + u) - u$ and $-t\log_2 t$. We replace both by short algebraic proofs derived solely from AM--GM and Cauchy--Schwarz in $\Q_{>0}$.
+
+\subsection{Algebraic Pinsker Inequality}
+\label{subsec:alg-pinsker}
+
+The key step in the algebraic Pinsker bound is the exact rational factorization
+\[
+  \frac{q_x}{p_x} \;=\; \left(\frac{p_x + q_x}{2 p_x}\right)^2 \cdot \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right),
+\]
+which lets AM--GM split $\mathcal{K}_M(p \| q)^{-1}$ into a factor bounded by $1$ and a quadratic $\ell^1$ deficit controlled by Cauchy--Schwarz.
+
+\begin{lemma}[Algebraic Pinsker Inequality]
+\label{lem:alg-pinsker}
+Let $p$ and $q$ be distributions on a finite set $\mathcal{X}$ with $\supp(p) \subseteq \supp(q)$, realized at common integer weight $M \in \N_{>0}$ with counts $c_x = M p_x$. Then
+\begin{equation}
+\label{eq:alg-pinsker}
+  \mathcal{K}_M(p \| q)^{-1} \;=\; \prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x}
+  \;\le\; \left(1 - \frac{\|p - q\|_1^2}{16}\right)^M.
+\end{equation}
+Consequently, if $\mathcal{K}_M(p \| q) \le 2^{M \varepsilon}$ for a rational $\varepsilon = a/b \in \Q \cap (0, 1]$ (meaning $\mathcal{K}_M(p \| q)^b \le 2^{M a}$), then
+\begin{equation}
+\label{eq:alg-pinsker-cor}
+  \|p - q\|_1^2 \;<\; 16\,\varepsilon.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $x \in \supp(p)$, we have $p_x > 0$ and $q_x > 0$, and direct expansion verifies the identity
+\[
+  \frac{q_x}{p_x} \;=\; \left(\frac{p_x + q_x}{2 p_x}\right)^2 \cdot \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right).
+\]
+Raising both sides to the integer power $c_x = M p_x$, multiplying over $x \in \supp(p)$, and applying the rational AM--GM inequality separately to the two resulting products of $M$ positive terms yields
+\[
+  \prod_{x : c_x > 0} \left(\frac{p_x + q_x}{2 p_x}\right)^{2 c_x}
+  \;\le\; \left(\frac{1}{M} \sum_{x : c_x > 0} c_x \cdot \frac{p_x + q_x}{2 p_x}\right)^{2 M}
+  \;=\; \left(\frac{1}{2} \sum_{x : c_x > 0} (p_x + q_x)\right)^{2 M} \;\le\; 1,
+\]
+and
+\[
+  \prod_{x : c_x > 0} \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^{c_x}
+  \;\le\; \left(1 - \sum_{x : c_x > 0} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^M.
+\]
+Let $S_+ := \{x \in \supp(p) : p_x > q_x\}$. Since $\sum_x (p_x - q_x) = 0$, we have $\sum_{x \in S_+} (p_x - q_x) = \frac{1}{2}\|p - q\|_1$. On $S_+$, $p_x + q_x < 2 p_x$, hence $(p_x + q_x)^2 / p_x < 4 p_x$. By Cauchy--Schwarz on $S_+$,
+\begin{align*}
+  \frac{\|p - q\|_1^2}{4}
+  \;=\; \left(\sum_{x \in S_+} (p_x - q_x)\right)^2
+  &\;\le\; \left(\sum_{x \in S_+} p_x \frac{(p_x - q_x)^2}{(p_x + q_x)^2}\right) \left(\sum_{x \in S_+} \frac{(p_x + q_x)^2}{p_x}\right) \\
+  &\;\le\; 4 \sum_{x \in S_+} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2,
+\end{align*}
+so $\sum_{x : c_x > 0} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2 \ge \frac{1}{16}\|p - q\|_1^2$ (with equality when $p = q$), proving~\eqref{eq:alg-pinsker}.
+
+For~\eqref{eq:alg-pinsker-cor}, set $t := \|p - q\|_1^2 / 16 \in \Q \cap [0, 1/4]$. By~\eqref{eq:alg-pinsker} and $\mathcal{K}_M(p \| q)^b \le 2^{M a}$, we have $2^{M a} (1 - t)^{M b} \ge 1$, hence $2^a (1 - t)^b \ge 1$. Suppose for contradiction that $t \ge \varepsilon = a/b$ ($1 \le a \le b$). Applying the rational AM--GM inequality to $a$ copies of $2(1 - t)$ and $b - a$ copies of $(1 - t)$ gives
+\begin{align*}
+  2^a (1 - t)^b
+  &\;=\; \bigl(2(1 - t)\bigr)^a (1 - t)^{b - a}
+  \;\le\; \left(\frac{2 a (1 - t) + (b - a)(1 - t)}{b}\right)^b \\
+  &\;=\; \left(\left(1 + \frac{a}{b}\right)(1 - t)\right)^b
+  \;\le\; (1 - t^2)^b \;<\; 1,
+\end{align*}
+a contradiction. Thus $t < \varepsilon$, i.e., $\|p - q\|_1^2 < 16\,\varepsilon$.
+\end{proof}
+
+\begin{remark}[Comparison with the classical Pinsker constant]
+Over $\R$, the classical Pinsker inequality states $\|p - q\|_1^2 \le (2 \ln 2)\, D_2(p \| q) \approx 1.386\, D_2(p \| q)$. Equation~\eqref{eq:alg-pinsker-cor} trades the sharp constant $2 \ln 2$ for the integer constant $16$ in exchange for a ten-line proof in $\Q_{>0}$ that eliminates all logarithms and derivatives.
+\end{remark}
+
+\subsection{Algebraic Fannes Inequality}
+\label{subsec:alg-fannes}
+
+We next prove an algebraic counterpart of Fannes's continuity inequality~\cite{Fannes73} for $\Psi_M$. The idea is to bound each coordinate ratio $(b_i/M)^{b_i} / (a_i/M)^{a_i}$ individually by $(M / d_i)^{d_i}$ using the elementary Bernoulli bound $(1 + 1/a)^a < 3$, and then aggregate all $S$ coordinates by a single application of AM--GM.
+
+\begin{lemma}[Algebraic Fannes Inequality]
+\label{lem:alg-fannes}
+Let $p$ and $q$ be distributions supported on a common finite set of cardinality $S \ge 1$, realized at common integer denominator $M \in \N_{>0}$ with counts $a_i = M p_i$ and $b_i = M q_i$. Suppose $0 \le \|p - q\|_1 \le \delta_1 \le \frac{1}{4}$ for a rational $\delta_1 \in \Q_{>0}$ such that $K_1 := M \delta_1 \in \N_{>0}$. Then
+\[
+  \frac{\Psi_M(p)}{\Psi_M(q)} \;\le\; \left(\frac{S}{\delta_1}\right)^{M \delta_1} \qquad\text{and}\qquad \frac{\Psi_M(q)}{\Psi_M(p)} \;\le\; \left(\frac{S}{\delta_1}\right)^{M \delta_1}.
+\]
+\end{lemma}
+
+\begin{proof}
+We first record the elementary rational Bernoulli bounds for all integers $a \ge 1$ and $d \ge 0$:
+\begin{align}
+  \left(1 + \frac{1}{a}\right)^a &\;<\; 3, \label{eq:bernoulli-3} \\
+  \left(1 + \frac{d}{a}\right)^a &\;\le\; \left(\left(1 + \frac{1}{a}\right)^a\right)^d \;\le\; 3^d \label{eq:bernoulli-ad}
+\end{align}
+(strictly in~\eqref{eq:bernoulli-ad} for $d \ge 1$). Indeed, $(1 + 1)^1 = 2 < 3$ at $a = 1$, and for $a \ge 2$ the binomial expansion gives $\binom{a}{j} a^{-j} = \frac{1}{j!}\prod_{r=0}^{j-1}(1 - r/a) < 1/j! \le 2^{-(j-1)}$ for every $j \ge 2$, whence $(1 + 1/a)^a < 2 + \sum_{j=2}^a 2^{-(j-1)} = 3 - 2^{-(a-1)} < 3$. Moreover, $(1 + 1/a)^d \ge 1 + d/a$ by dropping nonnegative terms of the binomial expansion; raising to the $a$-th power gives~\eqref{eq:bernoulli-ad}.
+
+Put $d_i := |a_i - b_i|$ for each $i \in \{1, \dots, S\}$ and $D := \sum_{i=1}^S d_i = M \|p - q\|_1 \le K_1 \le M/4$. If $p = q$, then $D = 0$ and the bound $1 \le (S/\delta_1)^{M\delta_1}$ is trivial; assume therefore $D \ge 1$. Adopting $0^0 := 1$, we claim that for every $i$ with $d_i > 0$,
+\[
+  \frac{(b_i / M)^{b_i}}{(a_i / M)^{a_i}} \;\le\; \left(\frac{M}{d_i}\right)^{d_i}.
+\]
+Since $d_i \le D \le M/4$, we have $M/d_i \ge 4 > 3$. Checking the three cases:
+\begin{itemize}
+  \item If $b_i > a_i \ge 1$ ($b_i = a_i + d_i$), then by~\eqref{eq:bernoulli-ad} and $b_i \le M$,
+  \[
+    \frac{(b_i / M)^{b_i}}{(a_i / M)^{a_i}} \;=\; \left(1 + \frac{d_i}{a_i}\right)^{a_i} \left(\frac{b_i}{M}\right)^{d_i} \;<\; 3^{d_i} \cdot 1 \;<\; \left(\frac{M}{d_i}\right)^{d_i}.
+  \]
+  \item If $b_i > a_i = 0$ ($b_i = d_i$), then $(d_i / M)^{d_i} \le 1 < (M / d_i)^{d_i}$.
+  \item If $a_i > b_i \ge 0$ ($a_i = b_i + d_i \ge d_i$), then
+  \[
+    \frac{(b_i / M)^{b_i}}{(a_i / M)^{a_i}} \;=\; \left(\frac{b_i}{a_i}\right)^{b_i} \left(\frac{M}{a_i}\right)^{d_i} \;\le\; 1 \cdot \left(\frac{M}{d_i}\right)^{d_i}.
+  \]
+\end{itemize}
+Multiplying over all $i$ with $d_i > 0$ (using $\sum_{i=1}^S a_i = \sum_{i=1}^S b_i = M$) and applying the rational AM--GM inequality to the $D$ positive rationals consisting of $d_i$ copies of $M / d_i$ gives
+\[
+  \frac{\Psi_M(p)}{\Psi_M(q)} \;=\; \prod_{i=1}^{S} \frac{(b_i / M)^{b_i}}{(a_i / M)^{a_i}} \;\le\; \prod_{i : d_i > 0} \left(\frac{M}{d_i}\right)^{d_i} \;\le\; \left(\frac{1}{D} \sum_{i : d_i > 0} d_i \cdot \frac{M}{d_i}\right)^D \;\le\; \left(\frac{S M}{D}\right)^D.
+\]
+Finally, since $1 \le D \le K_1 \le M/4$ and $S \ge 1$, we have $\frac{S M}{K_1} = \frac{S}{\delta_1} \ge 4 > 3$. Applying~\eqref{eq:bernoulli-ad} with $a = D$ and $d = K_1 - D \ge 0$ yields
+\[
+  \left(\frac{S M}{D}\right)^D \;=\; \left(1 + \frac{K_1 - D}{D}\right)^D \left(\frac{S M}{K_1}\right)^D \;\le\; 3^{K_1 - D} \left(\frac{S M}{K_1}\right)^D \;\le\; \left(\frac{S M}{K_1}\right)^{K_1} \;=\; \left(\frac{S}{\delta_1}\right)^{M \delta_1}.
+\]
+Swapping $p$ and $q$ yields the second inequality.
+\end{proof}
+
+% =============================================================================
+\section{Finite-Step Descent on Raghavan's \texorpdfstring{$\tau$}{tau}-Functional and Polynomial-Grid Rounding}
+\label{sec:tau-descent}
+% =============================================================================
+
+We now combine the multiplicative calculus of Section~\ref{sec:psi-calculus} with the algebraic Fannes bound of Section~\ref{sec:pinsker-fannes} to carry out iterative descent on Raghavan's $\tau$-functional~\cite{Raghavan26} in finitely many deterministic steps over $(\Z, \Q)$, without invoking compactness of the probability simplex.
+
+\subsection{Dyadic Entropy Brackets and Explicit Step-Size Thresholds}
+\label{subsec:brackets-thresholds}
+
+For every integer $m \ge 1$, let $\bitlen(m)$ denote the unique positive integer $b \ge 1$ such that $2^{b-1} \le m < 2^b$ (so $\bitlen(m) = \lfloor \log_2 m \rfloor + 1$ over $\R$). We also recall Ruzsa's elementary set-addition triangle inequality~\cite{Ruzsa94}: for any finite nonempty subset $A$ of an abelian group $G$ with $|A + A| \le K |A|$, choosing one pair $(a_d, a'_d) \in A \times A$ with $a_d - a'_d = d$ for each $d \in A - A$ injects $A \times (A - A)$ into $(A + A) \times (A + A)$ via $(x, d) \mapsto (x + a_d, x + a'_d)$, whence $|A - A| \le K^2 |A|$.
+
+To compare multiplicative potentials $\Psi_M$ additively without logarithms, fix an integer precision $B \in \N_{>0}$ and define the \emph{dyadic entropy bracket} $\HH_{\Q}(X) := a / 2^B \in \Q_{\ge 0}$, where $a \in \N$ is the unique nonnegative integer satisfying
+\begin{equation}
+\label{eq:dyadic-bracket}
+  2^{a M} \;\le\; \Psi_M(X)^{2^B} \;<\; 2^{(a + 1) M}.
+\end{equation}
+Because $\Psi_M(X) \in \Q_{\ge 1}$ is homogeneous of degree $M$, the integer $a$ depends only on the distribution $p_X$ and not on the common denominator $M$. We similarly define the bracketed Ruzsa distance
+\[
+  d_{\Q}[X; Y] \;:=\; \HH_{\Q}(X - Y) - \frac{1}{2}\,\HH_{\Q}(X) - \frac{1}{2}\,\HH_{\Q}(Y) \;\in\; \frac{1}{2^{B+1}}\Z.
+\]
+Every homogeneous multiplicative inequality $\prod_{i=1}^p \Psi_M(U_i)^{w_i} \le \prod_{j=1}^q \Psi_M(V_j)^{u_j}$ with $w_i, u_j \in \N$ raises to the $2^B$-th power to give
+\[
+  2^{(\sum w_i a_i) M} \;\le\; \prod_{i=1}^p \Psi_M(U_i)^{w_i 2^B} \;\le\; \prod_{j=1}^q \Psi_M(V_j)^{u_j 2^B} \;<\; 2^{(\sum u_j (b_j + 1)) M},
+\]
+and hence
+\begin{equation}
+\label{eq:bracket-transfer}
+  \sum_{i=1}^p w_i \HH_{\Q}(U_i) \;\le\; \sum_{j=1}^q u_j \HH_{\Q}(V_j) + \left(\sum_{j=1}^q u_j\right) 2^{-B}.
+\end{equation}
+
+A subtle obstruction arises when replacing $\log n$ in Raghavan's descent threshold for $\tau$~\cite[Proposition~3.1]{Raghavan26} by a rational function of $n \in \N_{\ge 1}$. Using the integer bit-length $\bitlen(n)$ fails: whenever $n$ is not a power of $2$, one has $\bitlen(n) - \bitlen(n - 1) = 0$, so the negative fibring increment vanishes while the positive drift in reference distance to $U_A$ persists, allowing $\tau_{\Q}$ to increase. Using the rational harmonic sum $L(n) = \sum_{m=2}^n 1/m$ as the explicit step-size threshold eliminates this degeneracy, since $L(n)$ grows by exactly $1/n$ at every integer $n \ge 2$ while remaining bounded above by $\bitlen(n)$.
+
+\begin{lemma}[Explicit Step-Size Threshold $L(n)$]
+\label{lem:harmonic}
+Define $L(1) := 0$ and $L(n) := \sum_{m=2}^{n} \frac{1}{m} \in \Q_{\ge 0}$ for every integer $n \ge 2$. Then:
+\begin{enumerate}
+  \item $L(n) - L(n - 1) = \frac{1}{n}$ for every $n \ge 2$.
+  \item $L(n) < \bitlen(n) - 1 < \bitlen(n)$ for every integer $n \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) is immediate from the definition. For~(ii), partition $\{2, \dots, n\}$ into $\bitlen(n) - 1$ dyadic blocks $B_j := \{2^j, \dots, \min(n, 2^{j+1} - 1)\}$ for $1 \le j \le \bitlen(n) - 1$. Each block $B_j$ contains at most $2^j$ integers, with the first equal to $2^j$ and all others strictly larger than $2^j$ (or the single term $2^{-j} < 1$ when $n = 2^j$), so $\sum_{m \in B_j} 1/m < 2^j \cdot 2^{-j} = 1$. Summing over $j$ gives $L(n) < \bitlen(n) - 1 < \bitlen(n)$.
+\end{proof}
+
+\subsection{Deterministic Finite-Step Descent on Raghavan's \texorpdfstring{$\tau$}{tau}-Functional}
+\label{subsec:w2a}
+
+Adapting~\cite[Propositions~2.11 and~3.1]{Raghavan26} (incorporating F.~Yip's penalty optimization) to our multiplicative calculus, and sharpening the doubling factor in the reference-distance drift from $6$ to $2$ via Madiman's submodularity~\cite{Madiman08} (Theorem~\ref{thm:psi-calculus}(vi)), we obtain an iterative descent that terminates in finitely many steps without compactness of the probability simplex. The mechanism is straightforward: at each iteration we test whether $d_{\Q}[n X_j; n Y_j]$ stays below $\kappa_j + \alpha \kappa_j L(n)$ for all $n \le N_{\max}$. If this bound fails at a minimal $n$, conditioning on $(n X_j, n Y_j)$ drops $d_{\Q}[X_j; Y_j]$ on average by at least $10 \lambda \kappa_j / n$ via multinomial splitting fibring, while Madiman's submodularity bounds the combined drift of the two reference distances to $U_A$ by at most $9 \lambda \kappa_j / n$. Selecting a fiber achieving at least the average yields a strict decrement of $\lambda \kappa_j / (2 N_{\max})$ at every iteration.
+
+\begin{proposition}[Finite-Step Descent on Raghavan's $\tau$-Functional]
+\label{prop:w2a}
+Let $A \subset \Z$ be finite and nonempty with $|A + A| \le K |A|$ ($K \ge 1$), let $k := \bitlen(3\lceil K \rceil) \ge 2$, and let $N_{\max} \ge 4$ be any integer scale. Put
+\[
+  L_{\max} \;:=\; \bitlen(N_{\max}), \qquad
+  \lambda \;:=\; \frac{1}{20 L_{\max}} \in \Q_{>0}, \qquad
+  \alpha \;:=\; 10 \lambda \;=\; \frac{1}{2 L_{\max}} \in \Q_{>0},
+\]
+and set dyadic bracket precision $B := 20 + L_{\max} + \bitlen(L_{\max})$. On pairs of finite distributions $(X, Y)$ with $X$ supported on $A$ and $Y$ supported on $-A$, define
+\[
+  \tau_{\Q}[X; Y] \;:=\; d_{\Q}[X; Y] \;+\; \lambda \bigl(d_{\Q}[X; U_A] + d_{\Q}[Y; U_A]\bigr),
+\]
+where $U_A$ is the uniform count table on $A$. Starting from $(X_0, Y_0) := (U_A, -U_A)$, deterministic finite-step conditioning halts in at most $J \le 80 k N_{\max} L_{\max}$ iterations and outputs an explicit distribution $X$ supported on $A$ satisfying
+\begin{align}
+  \HH_{\Q}(n X) - \HH_{\Q}(X) &\;\le\; 6 k \bitlen(n) \qquad (\forall\, 1 \le n \le N_{\max}/2), \label{eq:w2a-growth} \\
+  d_{\Q}[X; U_A] &\;\le\; 40 k L_{\max}. \label{eq:w2a-anchor}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1 (Initialization).} Since $X_0 - Y_0 = U_A + U_A$ is supported on $A + A$ with $|A + A| \le \lceil K \rceil |A|$ and $\Psi_{|A|}(U_A) = \Psi_{|A|}(-U_A) = |A|^{|A|}$, Lemma~\ref{lem:psi-amgm}(i) gives $\Psi_{|A|^2}(U_A + U_A) \le (\lceil K \rceil |A|)^{|A|^2}$, hence $\Delta_{|A|^2}^-(U_A; -U_A) \le \lceil K \rceil^{2 |A|^2}$. Passing to $2^{-B}$-brackets via~\eqref{eq:bracket-transfer}, sign invariance $\Psi_M(-(U_A + U_A)) = \Psi_M(U_A + U_A)$ yields
+\[
+  d_{\Q}[U_A; -U_A] \;=\; d_{\Q}[-U_A; U_A] \;\le\; \bitlen(\lceil K \rceil) + 2^{-B} \;\le\; k - 1 + 2^{-B},
+\]
+since $\bitlen(3\lceil K \rceil) \ge \bitlen(\lceil K \rceil) + 1$. Likewise, $|A - A| \le K^2 |A|$ by Ruzsa's triangle inequality gives $\Delta_{|A|^2}^-(U_A; U_A) \le \lceil K \rceil^{4 |A|^2}$ and $d_{\Q}[U_A; U_A] \le 2\bitlen(\lceil K \rceil) + 2^{-B} \le 2(k - 1) + 2^{-B}$. Because $N_{\max} \ge 4$ implies $L_{\max} \ge 3$ and $\lambda = 1/(20 L_{\max}) \le 1/60$, we obtain for every $k \ge 2$:
+\[
+  \tau_{\Q}[X_0; Y_0]
+  \;=\; \tau_{\Q}[U_A; -U_A]
+  \;\le\; (1 + 3\lambda)(k - 1) + (1 + 2\lambda) 2^{-B}
+  \;\le\; \frac{21}{20}(k - 1) + 2 \cdot 2^{-B}
+  \;\le\; 2 k - \frac{1}{2}.
+\]
+
+\emph{Step~2 (Iterative step and strict contraction).} At iteration $j \ge 0$, given $(X_j, Y_j)$ with $X_j$ supported on $A$ and $Y_j$ supported on $-A$, put $\kappa_j := \max(1, d_{\Q}[X_j; Y_j])$ and test whether
+\begin{equation}
+\label{eq:w2a-test}
+  d_{\Q}[n X_j; n Y_j] \;\le\; \kappa_j + \alpha \kappa_j L(n) \qquad (\forall\, 2 \le n \le N_{\max}),
+\end{equation}
+where $L(n) = \sum_{m=2}^n 1/m$ is the step-size threshold of Lemma~\ref{lem:harmonic}. If~\eqref{eq:w2a-test} holds for all $2 \le n \le N_{\max}$, halt and output $(X, Y) := (X_j, Y_j)$.
+
+Otherwise, let $n \in \{2, \dots, N_{\max}\}$ be the minimal integer for which~\eqref{eq:w2a-test} fails. Because~\eqref{eq:w2a-test} holds automatically at $n = 1$ ($L(1) = 0$ and $d_{\Q}[X_j; Y_j] \le \kappa_j$),
+\[
+  d_{\Q}[(n - 1) X_j; (n - 1) Y_j] \;\le\; \kappa_j + \alpha \kappa_j L(n - 1) \qquad\text{and}\qquad d_{\Q}[n X_j; n Y_j] \;>\; \kappa_j + \alpha \kappa_j L(n).
+\]
+Notice that $\kappa_j$ cancels upon subtracting, even when $d_{\Q}[X_j; Y_j] < 1$. By~\eqref{eq:multinomial-fibring} in Theorem~\ref{thm:psi-calculus}(v) and Lemma~\ref{lem:harmonic}(i), passing to $2^{-B}$-brackets yields, for the expectation over $(s, t) \sim (n X_j, n Y_j)$,
+\begin{align}
+  \MoveEqLeft[2] \E_{s, t}\bigl[d_{\Q}[X_j \mid n X_j = s;\; Y_j \mid n Y_j = t]\bigr] - d_{\Q}[X_j; Y_j] \nonumber \\
+  &\;\le\; d_{\Q}[(n - 1) X_j; (n - 1) Y_j] - d_{\Q}[n X_j; n Y_j] + 4 \cdot 2^{-B} \nonumber \\
+  &\;<\; -\alpha \kappa_j \bigl(L(n) - L(n - 1)\bigr) + 4 \cdot 2^{-B} \;=\; -\frac{10 \lambda \kappa_j}{n} + 4 \cdot 2^{-B}. \label{eq:w2a-fib-drop}
+\end{align}
+
+Next we bound the drift relative to $U_A$. Let $m := n$ if $n$ is even and $m := n - 1$ if $n$ is odd; then $m \ge 2$ is even and satisfies $m \ge \frac{2}{3} n$ for every $n \ge 2$. By Madiman's sumset submodularity (Theorem~\ref{thm:psi-calculus}(iii)), the ratios $r_\ell := \Psi_M(\ell X_j) / \Psi_M((\ell - 1) X_j)$ are non-increasing in $\ell \ge 2$, whence
+\[
+  r_n^{m/2} \;\le\; r_m^{m/2} \;\le\; \prod_{\ell = m/2 + 1}^{m} r_\ell \;=\; \frac{\Psi_M(m X_j)}{\Psi_M((m/2) X_j)}.
+\]
+Applying Theorem~\ref{thm:psi-calculus}(vi) to $U := (m/2) X_j$ and $V := (m/2) Y_j$ yields $\Psi_M(V)\,\Psi_M(U_1 + U_2) \le \Psi_M(U - V)^2$, i.e., $\Psi_M(m X_j) / \Psi_M((m/2) X_j) \le \Delta_M^-((m/2) X_j;\, (m/2) Y_j)$ (tightening the doubling factor $6$ in Raghavan~\cite{Raghavan26} to $2$ via Madiman's submodularity~\cite{Madiman08}). Combining this with~\eqref{eq:anchor-drift} in Theorem~\ref{thm:psi-calculus}(v) yields the denominator-free multiplicative bound
+\[
+  \left(\prod_{s : c_{n X_j}(s) > 0} \Delta_{M_s}^-(X_j \mid n X_j = s;\; U_A)\right)^m
+  \;\le\; \Delta_M^-\bigl((m/2) X_j;\; (m/2) Y_j\bigr)^2 \, \Delta_M^-(X_j; U_A)^m.
+\]
+Raising to the $2^B$-th power and passing to $2^{-B}$-brackets via~\eqref{eq:bracket-transfer} gives
+\begin{align*}
+  \E_{s}\bigl[d_{\Q}[X_j \mid n X_j = s;\; U_A]\bigr] - d_{\Q}[X_j; U_A]
+  &\;\le\; \frac{2}{m}\, d_{\Q}[(m/2) X_j;\; (m/2) Y_j] + \left(2 + \frac{2}{m}\right) 2^{-B} \\
+  &\;\le\; \frac{2}{m}\, d_{\Q}[(m/2) X_j;\; (m/2) Y_j] + 5 \cdot 2^{-B}.
+\end{align*}
+Because $1 \le m/2 < n$, the minimality of $n$ and Lemma~\ref{lem:harmonic}(ii) imply
+\[
+  d_{\Q}[(m/2) X_j;\; (m/2) Y_j] \;\le\; \kappa_j + \alpha \kappa_j L(m/2) \;<\; \kappa_j + \alpha \kappa_j L_{\max} \;=\; \frac{3}{2}\,\kappa_j.
+\]
+Using $2/m \le 3/n$, we obtain $\E_s[d_{\Q}[X_j \mid n X_j = s;\, U_A]] - d_{\Q}[X_j; U_A] < \frac{9 \kappa_j}{2 n} + 5 \cdot 2^{-B}$, and symmetrically for $Y_j$. Combining with~\eqref{eq:w2a-fib-drop} and noting $\lambda < 1/20$,
+\begin{align*}
+  \E_{s, t}\bigl[\tau_{\Q}[X_j \mid n X_j = s;\; Y_j \mid n Y_j = t]\bigr] - \tau_{\Q}[X_j; Y_j]
+  &\;<\; -\frac{10 \lambda \kappa_j}{n} + \lambda \cdot \frac{9 \kappa_j}{n} + 5 \cdot 2^{-B} \\
+  &\;=\; -\frac{\lambda \kappa_j}{n} + 5 \cdot 2^{-B} \;\le\; -\frac{\lambda}{N_{\max}} + 5 \cdot 2^{-B}.
+\end{align*}
+Our choice $B = 20 + L_{\max} + \bitlen(L_{\max})$ satisfies $2^B > 2^{20} N_{\max} L_{\max}$, so $5 \cdot 2^{-B} < \frac{1}{2}\frac{\lambda}{N_{\max}} = \frac{1}{40 N_{\max} L_{\max}}$. By finite pigeonhole over the support of $(n X_j, n Y_j)$, a deterministic lexicographic scan selects a pair $(s, t)$ such that $(X_{j+1}, Y_{j+1}) := (X_j \mid n X_j = s,\; Y_j \mid n Y_j = t)$ satisfies
+\[
+  \tau_{\Q}[X_{j+1}; Y_{j+1}] \;\le\; \tau_{\Q}[X_j; Y_j] - \frac{\lambda}{2 N_{\max}} \;=\; \tau_{\Q}[X_j; Y_j] - \frac{1}{40 N_{\max} L_{\max}}.
+\]
+Since $\tau_{\Q}[X_j; Y_j] \ge -2 \cdot 2^{-B}$ (from $\Delta^- \ge 1$) and $\tau_{\Q}[X_0; Y_0] \le 2 k - \frac{1}{2}$, the loop must halt in at most $J \le 80 k N_{\max} L_{\max}$ steps.
+
+\emph{Step~3 (Output bounds).} At the halting pair $(X, Y)$, we have $\tau_{\Q}[X; Y] \le \tau_{\Q}[X_0; Y_0] \le 2 k - \frac{1}{2}$. Since $d_{\Q}[U; V] \ge -2^{-B}$ for all $U, V$, it follows that $\lambda d_{\Q}[X; U_A] \le \tau_{\Q}[X; Y] + (1 + \lambda) 2^{-B} \le 2 k$, which gives~\eqref{eq:w2a-anchor}: $d_{\Q}[X; U_A] \le 2 k / \lambda = 40 k L_{\max}$. Also, $d_{\Q}[X; Y] \le \tau_{\Q}[X; Y] + 2\lambda 2^{-B} \le 2 k - \frac{1}{4}$, so $\kappa := \max(1, d_{\Q}[X; Y]) \le 2 k - \frac{1}{4}$, and~\eqref{eq:w2a-test} together with Lemma~\ref{lem:harmonic}(ii) yields $d_{\Q}[n X; n Y] \le \frac{3}{2}\kappa$ for all $1 \le n \le N_{\max}$. For any $\ell \ge 1$ with $2^\ell \le N_{\max}$, telescoping Theorem~\ref{thm:psi-calculus}(vi) ($\Psi_M(2^{j+1} X) / \Psi_M(2^j X) \le \Delta_M^-(2^j X; 2^j Y)$) in $2^{-B}$-brackets gives
+\begin{align*}
+  \HH_{\Q}(2^\ell X) - \HH_{\Q}(X)
+  &\;=\; \sum_{j=0}^{\ell-1} \bigl(\HH_{\Q}(2^{j+1} X) - \HH_{\Q}(2^j X)\bigr) \\
+  &\;\le\; \sum_{j=0}^{\ell-1} \bigl(2 d_{\Q}[2^j X; 2^j Y] + 3 \cdot 2^{-B}\bigr)
+  \;\le\; \ell \bigl(3 \kappa + 3 \cdot 2^{-B}\bigr) \;\le\; 6 k \ell - \frac{1}{2}\ell,
+\end{align*}
+since $3 \kappa \le 6 k - \frac{3}{4}$. Finally,~\eqref{eq:w2a-growth} is immediate at $n = 1$, and for any $2 \le n \le N_{\max}/2$, pick $\ell \ge 1$ with $2^{\ell-1} < n \le 2^\ell < 2 n \le N_{\max}$, so $\ell \le \bitlen(n)$. By convolution monotonicity (Theorem~\ref{thm:psi-calculus}(ii)), $\HH_{\Q}(n X) \le \HH_{\Q}(2^\ell X) + 2^{-B}$, and the $2^{-B}$ rounding term is absorbed into $-\frac{1}{2}\ell$, proving~\eqref{eq:w2a-growth}.
+\end{proof}
+
+\subsection{Rounding onto a Polynomial-Denominator Grid}
+\label{subsec:poly-grid}
+
+Without rounding, conditioning on $n$-fold sums multiplies count-table denominators as $M_{j+1} \le M_j^{N_{\max}}$. Proposition~\ref{prop:w2a} already terminates in finitely many steps, and rounding each iterate onto a fixed grid of polynomial denominator $M_0$ via the algebraic Fannes inequality (Lemma~\ref{lem:alg-fannes}) keeps the denominator bit-complexity polynomial throughout the descent while disturbing $\tau_{\Q}$ by at most one eighth of the per-step decrement floor.
+
+\begin{theorem}[Rounding onto a Polynomial-Denominator Grid]
+\label{thm:poly-grid-snapping}
+Under the hypotheses of Proposition~\ref{prop:w2a} with $N := |A|$, set
+\[
+  T \;:=\; \bitlen\bigl(4 N \lceil K \rceil^2\bigr) + L_{\max} + 30, \qquad
+  M_0 \;:=\; 2^{20}\, N\, N_{\max}\, L_{\max}\, T \;=\; \operatorname{poly}(N, N_{\max}, k).
+\]
+At each iteration $j$ of Proposition~\ref{prop:w2a}, after selecting the fiber $(X_{j+1}, Y_{j+1})$, replace $p_{X_{j+1}}$ and $p_{Y_{j+1}}$ by their deterministic largest-remainder approximations $\tilde{X}_{j+1}$ on $\frac{1}{M_0}\Z^A$ and $\tilde{Y}_{j+1}$ on $\frac{1}{M_0}\Z^{-A}$ (satisfying $|\tilde{p}_X(a) - p_X(a)| < 1/M_0$ for all $a \in A$, $|\tilde{p}_Y(b) - p_Y(b)| < 1/M_0$ for all $b \in -A$, and $\sum \tilde{p}_X = \sum \tilde{p}_Y = 1$). Then:
+\begin{enumerate}
+  \item Every intermediate distribution has denominator $M_0 = \operatorname{poly}(N, N_{\max}, k)$.
+  \item Each rounding perturbation satisfies $|\tau_{\Q}[\tilde{X}_{j+1}; \tilde{Y}_{j+1}] - \tau_{\Q}[X_{j+1}; Y_{j+1}]| \le \frac{1}{8}\Delta_{\mathrm{drop}}$, where $\Delta_{\mathrm{drop}} := \frac{1}{40 N_{\max} L_{\max}}$ is the per-step decrement floor, so the rounded descent halts in at most $160 k N_{\max} L_{\max}$ steps and preserves~\eqref{eq:w2a-growth}--\eqref{eq:w2a-anchor}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The proof tracks how rounding error propagates through the five marginal and difference distributions entering $\tau_{\Q}$. Changing each entry by less than $1/M_0$ moves $X$, $Y$, $X - Y$, $X - U_A$, and $Y - U_A$ by less than $2 N / M_0$ in $\ell^1$, which the algebraic Fannes inequality (Lemma~\ref{lem:alg-fannes}) translates into a bracket perturbation smaller than one eighth of the per-step decrement $\Delta_{\mathrm{drop}}$.
+
+Because $|\tilde{p}_X(a) - p_X(a)| < 1/M_0$ for every $a \in A$, we have $\|p_{\tilde{X}} - p_X\|_1 < N / M_0$ and similarly $\|p_{\tilde{Y}} - p_Y\|_1 < N / M_0$. By the triangle inequality for convolution in $\ell^1$,
+\[
+  \|p_{\tilde{X} - \tilde{Y}} - p_{X - Y}\|_1 \;\le\; \|p_{\tilde{X}} - p_X\|_1 + \|p_{\tilde{Y}} - p_Y\|_1 \;<\; \frac{2 N}{M_0} \;=:\; \delta_1 \;\le\; \frac{1}{4},
+\]
+and likewise $\|p_{\tilde{X} - U_A} - p_{X - U_A}\|_1 < \delta_1 / 2$ and $\|p_{\tilde{Y} - U_A} - p_{Y - U_A}\|_1 < \delta_1 / 2$. The five distributions ($X$, $Y$, $X - Y$, $X - U_A$, $Y - U_A$) are supported respectively on $A$, $-A$, $A + A$, $A - A$, and $-(A + A)$, each of cardinality at most $S := \max(|A + A|, |A - A|) \le \lceil K \rceil^2 N$ by Ruzsa's triangle inequality. Applying Lemma~\ref{lem:alg-fannes} to each of the five terms defining $\tau_{\Q}$ (lifting each pair to a common integer denominator $M$ divisible by $M_0$ so that $M \delta_1 \in \N_{>0}$, using $\lambda \le 1/60$, and passing to $2^{-B}$-brackets via~\eqref{eq:bracket-transfer}), the total bracketed perturbation satisfies
+\[
+  \bigl|\tau_{\Q}[\tilde{X}; \tilde{Y}] - \tau_{\Q}[X; Y]\bigr|
+  \;\le\; 4\,\delta_1 \bitlen\!\left(\left\lceil \frac{S}{\delta_1} \right\rceil\right) + 8 \cdot 2^{-B}.
+\]
+Now $S / \delta_1 = 2^{19}\, S\, N_{\max}\, L_{\max}\, T$ is a positive integer bounded above by $\frac{\lceil K \rceil^2 N M_0}{2 N} = 2^{17}\,(4 N \lceil K \rceil^2)\, N_{\max}\, L_{\max}\, T$. Using $m < 2^{\bitlen(m)}$ on each factor gives $\lceil S / \delta_1 \rceil = S / \delta_1 < 2^{17 + \bitlen(4 N \lceil K \rceil^2) + L_{\max} + \bitlen(L_{\max}) + \bitlen(T)}$, whence
+\begin{align*}
+  \bitlen\!\left(\left\lceil \frac{S}{\delta_1} \right\rceil\right)
+  &\;\le\; 17 + \bitlen\bigl(4 N \lceil K \rceil^2\bigr) + L_{\max} + \bitlen(L_{\max}) + \bitlen(T) \\
+  &\;=\; T - 13 + \bitlen(L_{\max}) + \bitlen(T) \;<\; 2 T,
+\end{align*}
+since $L_{\max} < T$ and $2 \bitlen(T) \le T$ for all $T \ge 30$. Consequently,
+\[
+  4\,\delta_1 \bitlen\!\left(\left\lceil \frac{S}{\delta_1} \right\rceil\right) \;<\; \frac{16 N T}{2^{20}\, N\, N_{\max}\, L_{\max}\, T} \;=\; \frac{1}{2^{16}\, N_{\max}\, L_{\max}} \;<\; \frac{1}{16}\,\Delta_{\mathrm{drop}}.
+\]
+Adding $8 \cdot 2^{-B} < \frac{1}{16}\Delta_{\mathrm{drop}}$ yields $|\tau_{\Q}[\tilde{X}; \tilde{Y}] - \tau_{\Q}[X; Y]| \le \frac{1}{8}\Delta_{\mathrm{drop}}$. Thus each rounded iteration decreases $\tau_{\Q}$ by at least $\frac{7}{8}\Delta_{\mathrm{drop}} > \frac{1}{2}\Delta_{\mathrm{drop}}$, guaranteeing termination in at most $160 k N_{\max} L_{\max}$ steps while preserving~\eqref{eq:w2a-growth}--\eqref{eq:w2a-anchor}.
+\end{proof}
+
+% =============================================================================
+\section{Concluding Remarks and Formal Verification}
+\label{sec:concluding}
+% =============================================================================
+
+This paper isolates the logarithm-free entropic foundation of the companion monograph~\cite{Vostrak26} (Zenodo DOI~\texttt{10.5281/\allowbreak zenodo.\allowbreak 25159588}). In~\cite{Vostrak26}, the halting distribution $X$ of Proposition~\ref{prop:w2a} and Theorem~\ref{thm:poly-grid-snapping} feeds directly into two downstream structural results over $\Z$: combining the algebraic Pinsker inequality (Lemma~\ref{lem:alg-pinsker}) with the difference-set overlap $W = \ell' X - U_A$ yields a Fourier-free universal Freiman-$H$ lattice embedding of linear rank $d' < 1050 k$, and pairing the same halting distribution with a polynomial discrete Fourier transform and $M$-ary Bohr-set dissociation yields a linear-dimension quasipolynomial Freiman--Ruzsa theorem over $\Z$ with $d_{\Z} \le 2000 k$.
+
+In the companion verification archive of~\cite{Vostrak26}, the algebraic core of Sections~\ref{sec:phi-potential}--\ref{sec:tau-descent} is formalized in the standalone Lean~4.34.1 module \texttt{TypeLikelihoodAndLift.lean} ($70$ public theorems across Sections~\ref{sec:phi-potential}--\ref{sec:tau-descent} and the downstream lattice-embedding inequalities of~\cite{Vostrak26}). The module imports only core \texttt{Init} (no Mathlib) and is checked with \texttt{\#print axioms} to confirm zero occurrences of \texttt{Classical.choice}, \texttt{sorryAx}, or \texttt{native\_decide} ($3$ declarations strictly axiom-free, and the remaining $67$ depending at most on \texttt{propext} and \texttt{Quot.sound}). Table~\ref{tab:lean-scope} records the exact verification level of every main result in this paper.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Verification scope of the results in this paper within the Lean~4.34.1 (\texttt{Init}-only) module \texttt{TypeLikelihoodAndLift.lean} of~\cite{Vostrak26}.}
+\label{tab:lean-scope}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{6.25cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Result in This Paper & Verbatim Lean~4.34.1 Declarations (\texttt{TypeLikelihoodAndLift.lean}) & Verification Level \\
+\midrule
+Thm.~\ref{thm:phi-core} ($\PhiN$ core) & \texttt{\scriptsize thm\_phi\_chain\_rule}, \texttt{\scriptsize thm\_phi\_data\_processing\_div},\newline\texttt{\scriptsize thm\_phi\_robin\_hood\_step}, \texttt{\scriptsize thm\_phi\_upper\_psi} & Core identities in Lean~4.34.1; full proof in text \\
+Prop.~\ref{ex:w-ind-fib} ($\PhiN$ witnesses) & \texttt{\scriptsize thm\_phi\_counterexample\_wind},\newline\texttt{\scriptsize thm\_phi\_counterexample\_wfib} & Formalized end-to-end in Lean~4.34.1 (axiom-free) \\
+Lem.~\ref{lem:psi-amgm} (AM--GM) & \texttt{\scriptsize thm\_psi\_amgm\_nat},\newline\texttt{\scriptsize thm\_psi\_amgm\_weighted\_nat} & Formalized end-to-end in Lean~4.34.1 \\
+Thm.~\ref{thm:psi-calculus}(i)--(iii), (vi) & \texttt{\scriptsize thm\_psi\_homogeneity}, \texttt{\scriptsize thm\_psi\_chain\_rule},\newline\texttt{\scriptsize thm\_psi\_independence\_eq}, \texttt{\scriptsize thm\_psi\_subadditivity},\newline\texttt{\scriptsize thm\_psi\_ssa\_and\_shearer}, \texttt{\scriptsize thm\_psi\_ruzsa\_triangle\_and\_sumdiff} & Formalized end-to-end in Lean~4.34.1 \\
+Thm.~\ref{thm:psi-calculus}(iv)--(v), (vii), Cor.~\ref{thm:dilation-2t} & \texttt{\scriptsize thm\_psi\_ggmt\_fibring\_and\_dilation2} & Fibring and $2$-dilation in Lean~4.34.1; full proof in text \\
+Thm.~\ref{thm:z-obs}, Ex.~\ref{ex:z-obs-bit} ($\OmegaPsi$) & \texttt{\scriptsize thm\_psi\_z\_obstruction\_identity} (incl.\ $\OmegaPsi = 64 > 1$) & Formalized end-to-end in Lean~4.34.1 \\
+Lem.~\ref{lem:alg-pinsker} (Pinsker) & \texttt{\scriptsize thm\_w3\_pinsker\_algebraic\_identity},\newline\texttt{\scriptsize thm\_w3\_pinsker\_cauchy\_schwarz\_step}, \texttt{\scriptsize thm\_w3\_pinsker\_pure\_q} & Formalized end-to-end in Lean~4.34.1 \\
+Lem.~\ref{lem:alg-fannes} (Fannes) & \texttt{\scriptsize thm\_w3\_bernoulli\_pow\_lt\_three},\newline\texttt{\scriptsize thm\_w3\_fannes\_pure\_q} & Formalized end-to-end in Lean~4.34.1 \\
+Lem.~\ref{lem:harmonic} ($L(n)$) & \texttt{\scriptsize thm\_w3\_harmonic\_strict\_step},\newline\texttt{\scriptsize thm\_w3\_harmonic\_lt\_bitlen}, \texttt{\scriptsize thm\_w3\_bitlen\_zero\_step\_witness} & Formalized end-to-end in Lean~4.34.1 \\
+Prop.~\ref{prop:w2a} ($\tau$-descent) & \texttt{\scriptsize thm\_w3\_tau\_kappa\_cancellation},\newline\texttt{\scriptsize thm\_w2\_tau\_descent\_tight\_3x} & Core algebraic step in Lean~4.34.1; full proof in text \\
+Table~\ref{tab:z-obs-benchmarks}, Thm.~\ref{thm:poly-grid-snapping} & Exact-rational computation; proof in Section~\ref{sec:tau-descent} & Text proof and exact-rational verification \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+% =============================================================================
+% Bibliography
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{BS94}
+A.~Balog and E.~Szemer\'edi,
+\emph{A statistical theorem of set addition},
+Combinatorica \jvol{14} (1994), no.~3, 263--268.
+
+\bibitem{Csiszar67}
+I.~Csisz\'ar,
+\emph{Information-type measures of difference of probability distributions and indirect observations},
+Studia Sci.\ Math.\ Hungar.\ \jvol{2} (1967), 299--318.
+
+\bibitem{Fannes73}
+M.~Fannes,
+\emph{A continuity property of the entropy density for spin lattice systems},
+Comm.\ Math.\ Phys.\ \jvol{31} (1973), no.~4, 291--294.
+
+\bibitem{GK24}
+L.~Gavalakis and I.~Kontoyiannis,
+\emph{Entropy and the discrete central limit theorem},
+Stochastic Process.\ Appl.\ \jvol{170} (2024), 104294.
+
+\bibitem{GK25}
+L.~Gavalakis and I.~Kontoyiannis,
+\emph{Conditions for equality and stability in Shannon's and Tao's entropy power inequalities},
+arXiv:2509.14021 (2025).
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+
+\bibitem{GGMT24b}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \jvol{35} (2026), no.~1, 1--33, arXiv:2404.02244.
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, e21252.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+Proc.\ IEEE Information Theory Workshop (2008), 303--307.
+
+\bibitem{Pinsker64}
+M.~S.~Pinsker,
+\emph{Information and Information Stability of Random Variables and Processes},
+transl.\ and annot.\ by A.~Feinstein, Holden-Day, San Francisco (1964).
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217 (December 2025; revised February 2026).
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms \jvol{34} (2009), no.~1, 1--10.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\bibitem{Vostrak26}
+D.~Vost\v{r}\'ak,
+\emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Geometry},
+Zenodo (December 2026), doi:10.5281/zenodo.25159588.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,40 +1,48 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright (c) 2026 David Vostřák -->
 
-# Quasipolynomial Freiman–Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Rigidity
+# Linear-Dimension Freiman–Ruzsa Structure over the Integers and Discrete Convex Geometry
 
-**Author:** David Vostřák · **Document:** [`Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf`](Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`85 pp.`) · **License:** [Apache-2.0](../LICENSE)
+**Author:** David Vostřák · **Release:** `v3.1.0` · **Zenodo Preprint (v2):** [`10.5281/zenodo.25204723`](https://doi.org/10.5281/zenodo.25204723) *(v1: [`10.5281/zenodo.25159588`](https://doi.org/10.5281/zenodo.25159588))* · **License:** [Apache-2.0](../LICENSE)
 
-This directory contains the flagship 2026 monograph (compiled PDF and complete 14-file LaTeX source), its companion standalone Lean `4.34.1` (`Init`-only) formalization suite (`10` proof modules + reading-order index, `666` public theorems, `0` occurrences of `Classical.choice`, `sorryAx`, or `native_decide`), and `8` exact integer/rational Python verification scripts matching Appendix A of the monograph.
-
----
-
-## Main Results
-
-Let $`A \subset \mathbb{Z}`$ be a finite nonempty set with $`\lvert A + A \rvert \le K \lvert A \rvert`$ ($`K \in \mathbb{Q}_{\ge 1}`$), and set $`k := \mathrm{bitlen}(3\lceil K \rceil)`$ and $`b_k := \mathrm{bitlen}_{\mathrm{std}}(k)`$ (so $`k = \Theta(\log(3K))`$ and $`2^{O(k b_k)} = 2^{O(\log(3K)\log\log(3K))}`$). Every definition, construction, and positive proof operates strictly within finite integer and rational arithmetic $`(\mathbb{Z}, \mathbb{Q})`$ without real or complex numbers, compactness, transcendental functions, continuous volume, or the Axiom of Choice.
-
-1. **Theorem A — Unconditional Quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ at Linear Dimension (§1, §3–§5):**
-   $`A`$ is covered by $`\lvert T \rvert \le 4K \cdot 2^{160 k L_{\max}} = 2^{O(k b_k)}`$ translates of a proper centered convex progression $`P_{\mathrm{conv}} = \Phi(\widehat{C}_{\mathbb{Q}} \cap \mathbb{Z}^{d_{\mathbb{Z}}})`$ of size $`\lvert P_{\mathrm{conv}} \rvert \le 16\lvert A \rvert \cdot 2^{46 k L_{\max} + 2} = 2^{O(k b_k)} \lvert A \rvert`$ and **linear dimension** $`d_{\mathbb{Z}} \le 2000 k = O(\log(3K))`$, improving the $`O(k \log k)`$ dimension of earlier quasipolynomial bounds via $`M`$-ary dissociation at $`M = 2^{b_k + 16} = \Theta(k)`$, a homogeneous type-likelihood potential $`\Psi_N`$, and a finite-polynomial DFT on $`\mathbb{Z}/P\mathbb{Z}`$.
-2. **Theorem B — Fourier-Free Linear-Rank Freiman $`H`$ Lifting & Bounded-Diameter Closure (§4):**
-   Without Fourier analysis or Bohr sets, constructs a dense symmetric covering core $`X_0 = S - S`$ and an injective universal Freiman $`H`$ lattice lift $`\pi : X_0 \hookrightarrow \Lambda \cong \mathbb{Z}^{d'}`$ ($`H = O(k^2)`$) of linear rank $`d' < 1050 k`$, achieving unconditional Fourier-free convex closure across bounded-quotient-diameter and dense-subset regimes (Regimes A, B, B', and C), and isolating the large-diameter regime $`\Delta_{\mathrm{Cay}} \gg H`$ as an explicit open problem (§9).
-3. **Theorem C — Discrete Convex Lattice Rigidity, Reverse Minkowski Bounds, and Sublattice Peeling (§6–§8):**
-   - General 0-symmetric convex body closure: $`\lvert \mathcal{E}_{\mathrm{cov}}(2r) \cap \mathbb{Z}^r \rvert^2 \le 36^{2r} \prod_{i=1}^r \max(1, d_i(U))`$ for every $`U \in \mathrm{GL}_r(\mathbb{Z})`$, yielding $`\lvert \mathcal{E}_{\mathrm{cov}}(2r) \cap \mathbb{Z}^r \rvert \le (72 r^2)^r \lvert C \cap \mathbb{Z}^r \rvert`$ for every full-rank $`C = -C \subset \mathbb{Q}^r`$.
-   - Sharp $`(2m-1)^r`$ ($`3^r`$ at $`m=2`$) discrete Brunn–Minkowski dilation, sharp $`3^{-(r-1)}`$ slice-cliff floor, step-concave fourth-moment bound $`\mathbb{E}[x^4] \le 6\sigma^4 + \sigma^2`$, and leaf-independent $`64^r \lvert S \rvert`$ windowed cliff peeling.
-   - Logarithm-free multiplicative Harder–Narasimhan filtration and discrete Reverse Minkowski bounds $`\lvert B_2^r(2r) \cap \Lambda \rvert^2 \le 256^r (\prod_m k_m!) D_{\mathrm{covol}}(\Lambda)^2`$ and $`\lvert X \rvert^2 \le (35 B_\sharp)^{2r} D_{\mathrm{covol}}(\Lambda)^2`$ without continuous volume or theta functions.
-   - Four-branch sublattice–quotient dichotomy and blind Plateau-HNF + 2-hop additive-closure recovery of hidden sublattices without prior sublattice metadata.
-4. **Theorem D — Matching Obstructions and Lower Bounds (§2, §4–§8):**
-   Includes an explicit Barnes–Wall family $`X_m^{\mathrm{Q}\circ}(M) \subset \mathbb{Z}^m`$ uniform modulo $`2\mathbb{Z}^m`$ forcing $`K^{\Omega(\log\log K)}`$ overhead on every ambient symmetric cover (whereas passing to $`\Delta = \mathrm{BW}_m`$ achieves cover ratio 1), universal convex-hull $`2^{\Omega(r b_r)}`$ and Bohr-pullback rank-jump witnesses, sharp $`3^{-(r-1)}`$ discrete convex cliffs, the torsion-free $`2X_1`$ type-likelihood defect $`\Omega^\Psi > 1`$, the binary Chang $`\Omega(d \,\mathrm{bitlen}\, d)`$ barrier, and $`\Omega(h^2 k^2)`$ single-shot $`L^{2p}`$ walls.
-
-**Scope and Open Frontier (§9):** Theorem A uses finite rational-bracket harmonic analysis on $`\mathbb{Z}/P\mathbb{Z}`$; both the polynomial $`K^{O(1)}`$ covering exponent for unrestricted $`\mathrm{PFR}(\mathbb{Z})`$ and the fully Fourier-free closure of the large-quotient-diameter regime ($`\Delta_{\mathrm{Cay}} \gg H`$) remain explicitly open.
+This directory contains the complete unified monograph (`91 pp.`), **eight self-contained single-problem papers (`11–22 pp.` each)** extracted from it for fast reading, **two visual and expository guides** (`59 pp.` illustrated miniature booklet + `29 pp.` technical survey), all LaTeX sources (`tex/`), `10` standalone `Init`-only Lean `4.34.1` proof modules + reading-order index (`666` public theorems, `0` `Classical.choice`/`sorryAx`), and `8` exact integer/rational Python verification scripts.
 
 ---
 
-## Directory Contents
+## Where to Start (All 11 PDFs Side by Side)
 
-- `Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf` — Complete monograph (`85 pp.`).
-- `tex/` — Complete `14`-file LaTeX source (`Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.tex`, `00_preamble.tex`, `sec01`–`sec09`, `appA`, `appB`, `bibliography.tex`).
-- `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` capstone re-exports), and `lean-toolchain` (`leanprover/lean4:v4.34.1`).
-- `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (full SHA-256 digests and scope recorded in Appendix A, Table 2).
+### 1. Visual & Expository Guides (Best Entry Points)
+
+| Document | Pages | Style & Audience |
+| :--- | :---: | :--- |
+| [**`Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf`**](Guide_Shapes_on_a_Grid_Visual_Booklet_2026.pdf) | **59 pp.** | **Visual storybook** (`20` illustrated miniatures, `31` TikZ diagrams) — small hand-counted grid examples for anyone with linear algebra |
+| [**`Guide_Field_Guide_Price_of_Discretization_2026.pdf`**](Guide_Field_Guide_Price_of_Discretization_2026.pdf) | **29 pp.** | **Technical survey** (`8` TikZ diagrams) — concise overview of obstructions and repair costs over $`\mathbb{Z}^r`$ for mathematicians |
+
+### 2. Eight Self-Contained Single-Problem Papers (`11–22 pp.` Each)
+
+| # | Standalone Paper PDF | Pages | Single Core Result |
+| :---: | :--- | :---: | :--- |
+| **1** | [**`01_Linear_Dimension_PFR_Integers_2026.pdf`**](01_Linear_Dimension_PFR_Integers_2026.pdf) | 16 pp. | Improves ambient dimension in Raghavan's quasipolynomial $`\mathrm{PFR}(\mathbb{Z})`$ from $`O(\log K\log\log K)`$ to linear $`d_{\mathbb{Z}} \le 2000k = O(\log(3K))`$ |
+| **2** | [**`02_Fourier_Free_Lattice_Embeddings_2026.pdf`**](02_Fourier_Free_Lattice_Embeddings_2026.pdf) | 16 pp. | Fourier-free linear-rank universal Freiman $`O(k^2)`$ lattice embeddings ($`d' < 1050k`$), bounded-diameter covers, and sharp $`2^{\Omega(r\log r)}`$ hull barriers |
+| **3** | [**`03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf`**](03_Discrete_Convex_Geometry_Lattice_Bounds_2026.pdf) | 16 pp. | Sharp $`(2m-1)^r`$ lattice dilation, $`3^{-(r-1)}`$ slice log-concavity failure, $`64^r`$ recursive coordinate decomposition, and general $`(72r^2)^r`$ ellipsoid bounds |
+| **4** | [**`04_Reverse_Minkowski_Barnes_Wall_2026.pdf`**](04_Reverse_Minkowski_Barnes_Wall_2026.pdf) | 22 pp. | Reverse Minkowski bounds without Gaussian theta functions ($`256^r(\prod k_m!)D_{\mathrm{covol}}^2`$, $`(35B_\sharp)^r D_{\mathrm{covol}}`$) and Barnes–Wall $`K^{\Omega(\log\log K)}`$ ambient cover barrier |
+| **5** | [**`05_Sublattice_Recovery_From_Differences_2026.pdf`**](05_Sublattice_Recovery_From_Differences_2026.pdf) | 14 pp. | Sublattice recovery from difference multiplicities and additive neighborhoods up to $`\mathrm{BW}_{32}`$ under 75% random deletion |
+| **6** | [**`06_Rational_Multiplicative_Entropy_2026.pdf`**](06_Rational_Multiplicative_Entropy_2026.pdf) | 16 pp. | Additive-combinatorial information theory without logarithms ($`\Psi_N = N^N/\prod c_x^{c_x}`$), algebraic Pinsker/Fannes, and the strict $`x \mapsto 2x`$ excess over $`\mathbb{Z}`$ |
+| **7** | [**`07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf`**](07_Pade_Tilts_Fourth_Moment_Discrete_Slicing_2026.pdf) | 11 pp. | Rational Padé tilts, sharp discrete fourth-moment bound $`\mathbb{E}[x^4] \le 6\sigma^4+\sigma^2`$, and thin-polytope obstructions to discrete slicing |
+| **8** | [**`08_WrapFree_Compression_L2p_Bounds_2026.pdf`**](08_WrapFree_Compression_L2p_Bounds_2026.pdf) | 15 pp. | Wrap-free power-of-2 compression ($`Q=2^q`$), centered modular reduction, and lower bounds for non-entropic $`L^{2p}`$ methods over $`\mathbb{Z}`$ |
+
+### 3. Complete Unified Monograph (`91 pp.`)
+
+- [**`Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf`**](Monograph_G1_ChoiceFree_Convex_PFR_Integers_2026.pdf) (`91 pp.`, Version 2.0 — revised throughout for standard mathematical terminology; all theorems, constants, and bounds unchanged, assembling Papers 1–8 with full proofs, dependency diagram, and Appendix A verification tables).
+
+---
+
+## Directory Layout
+
+- `01_...pdf` through `08_...pdf`, `Guide_*.pdf`, `Monograph_G1_...pdf` — All `11` compiled PDFs (`305 pp.` total) side by side.
+- `tex/` — Complete LaTeX sources: the `14`-file unified monograph (`tex/*.tex`), all `8` standalone papers (`tex/papers/`), and both guides (`tex/guides/field-guide/`, `tex/guides/shapes-on-a-grid/`).
+- `lean4/` — `10` standalone `Init`-only Lean `4.34.1` proof modules (`666` public theorems: `54` strictly axiom-free, `612` using at most `propext` and `Quot.sound`), the reading-order entrypoint `MonographReadingOrderIndex.lean` (`119` re-exports), and `lean-toolchain` (`leanprover/lean4:v4.34.1`).
+- `verifiers/` — `8` exact integer/rational Python 3 verification scripts covering Sections 4–8 (full SHA-256 digests and scope recorded in Appendix A of the monograph).
 
 ---
 
@@ -43,12 +51,14 @@ Let $`A \subset \mathbb{Z}`$ be a finite nonempty set with $`\lvert A + A \rvert
 On any offline workstation with Lean `4.34.1` and Python `3.10+` (standard library only, no third-party packages):
 
 ```bash
-# 1. Check standalone Init-only Lean 4.34.1 modules (from inside lean4/):
+# 1. Check all 10 standalone Init-only Lean 4.34.1 modules and reading-order index (from inside lean4/):
 cd lean4
-lean TypeLikelihoodAndLift.lean
-lean RationalDFTBohrPFRZ.lean
-lean DiscreteConvexRigidity.lean
-lean MonographReadingOrderIndex.lean
+for f in FinitaryPrimitives SymmetryCenterZeroWrap FreimanQuotientLift ZeroWrapAndReductionCore \
+         TypeLikelihoodAndLift RationalDFTBohrPFRZ StepConcavePeelVolume DiscreteConvexRigidity \
+         BarnesWallMinimalNorm SublatticePeeling; do
+  lean -o "${f}.olean" "${f}.lean"
+done
+LEAN_PATH=. lean MonographReadingOrderIndex.lean
 
 # 2. Run all 8 exact-arithmetic verification scripts (isolated mode, no bytecode):
 cd ..
@@ -62,19 +72,19 @@ python -I -B -u verifiers/sec08_blind_plateau_hnf_coset_verify.py
 python -I -B -u verifiers/sec08_adversarial_tie_deg2hop_audit.py
 ```
 
-### Lean 4.34.1 Module Inventory (Appendix A, Table 1)
+### Lean 4.34.1 Module Inventory (Appendix A, Table 13)
 
 | # | Module (`lean4/`) | Scope | Theorems | Axiom-Free | `sorry`/`choice` |
 |---:|---|---|---:|---:|---:|
 | 1 | `FinitaryPrimitives.lean` | List Cauchy–Schwarz & discrete tent kernels (§2) | 34 | 3 | 0 |
-| 2 | `SymmetryCenterZeroWrap.lean` | Quarter-arc Freiman-2 rounding & zero-wrap lift (§2) | 19 | 2 | 0 |
+| 2 | `SymmetryCenterZeroWrap.lean` | Centered quarter-interval rounding & wrap-free lift (§2) | 19 | 2 | 0 |
 | 3 | `FreimanQuotientLift.lean` | Freiman $`k`$ quotient preservation & rigidity (§2) | 24 | 0 | 0 |
-| 4 | `ZeroWrapAndReductionCore.lean` | Zero-wrap cut witnesses, Ruzsa kernels & reductions (§2) | 211 | 22 | 0 |
-| 5 | `TypeLikelihoodAndLift.lean` | Kelley–Meka all $`m`$, $`\Phi_N/\Psi_N`$, $`2X_1`$ defect, $`L(n)`$, Fannes, Pinsker, $`M`$-ary lift, Regimes A–C (§2–§4) | 70 | 3 | 0 |
+| 4 | `ZeroWrapAndReductionCore.lean` | Wrap-free cut witnesses, Ruzsa kernels & reductions (§2) | 211 | 22 | 0 |
+| 5 | `TypeLikelihoodAndLift.lean` | Kelley–Meka all $`m`$, $`\Phi_N/\Psi_N`$, $`x \mapsto 2x`$ excess, $`L(n)`$, Fannes, Pinsker, $`M`$-ary lift (§2–§4) | 70 | 3 | 0 |
 | 6 | `RationalDFTBohrPFRZ.lean` | Polynomial DFT, Bohr sets, rank-jump witnesses, $`d_{\mathbb{Z}} \le 2000k`$ (§5) | 59 | 1 | 0 |
-| 7 | `StepConcavePeelVolume.lean` | Step-concave variance & $`64^r`$ peel-tree closure (§6) | 34 | 5 | 0 |
-| 8 | `DiscreteConvexRigidity.lean` | Hölder, Stirling, Faulhaber 1–4, BM, $`\mathbb{E}[x^4]`$, $`36^{2r}`$ $`\mathrm{LDL}^\top`$, Reverse Minkowski, cosets (§2, §6–§8) | 94 | 4 | 0 |
+| 7 | `StepConcavePeelVolume.lean` | Discretely log-concave variance & $`64^r`$ recursive cover (§6) | 34 | 5 | 0 |
+| 8 | `DiscreteConvexRigidity.lean` | Hölder, Stirling, Faulhaber 1–4, Brunn–Minkowski, $`\mathbb{E}[x^4]`$, $`36^{2r}`$ $`\mathrm{LDL}^\top`$, Reverse Minkowski, cosets (§2, §6–§8) | 94 | 4 | 0 |
 | 9 | `BarnesWallMinimalNorm.lean` | $`\mathrm{BW}_{16}`$ minimal norm 8 & discrete Rogers–Shephard shells (§8) | 62 | 10 | 0 |
 | 10 | `SublatticePeeling.lean` | Sublattice coset counts, $`D_{\mathrm{covol}}`$, & parity-mesh cancellation (§8) | 59 | 4 | 0 |
 | — | **Total (10 modules)** | **Sections 1–8** | **666** | **54** | **0** |
-| Index | `MonographReadingOrderIndex.lean` | Reading-order re-export & live `#print axioms` check of 119 capstones | 119 | 4 | 0 |
+| Index | `MonographReadingOrderIndex.lean` | Reading-order re-export & live `#print axioms` check of 119 results | 119 | 4 | 0 |

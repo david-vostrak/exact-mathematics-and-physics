@@ -1,0 +1,994 @@
+% =============================================================================
+% Standalone Short Paper #1
+% Quasipolynomial Freiman--Ruzsa Structure over Z with Linear Dimension
+% Author: David Vostrak (December 2026)
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[margin=0.95in, headheight=13pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={Quasipolynomial Freiman-Ruzsa Structure over Z with Linear Dimension}
+]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Typography and Layout
+% -----------------------------------------------------------------------------
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=1.5pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=1.5pt, leftmargin=1.7em}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Bibliography volume helper
+\newcommand{\jvol}[1]{{\bfseries #1}}
+
+% -----------------------------------------------------------------------------
+% Mathematical Notation
+% -----------------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\HH}{\mathbb{H}}
+
+\DeclareMathOperator{\bitlen}{bitlen}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\lift}{lift}
+\DeclareMathOperator{\LSpec}{LSpec}
+\DeclareMathOperator{\Cos}{Cos}
+\DeclareMathOperator{\Sin}{Sin}
+
+\newcommand{\Lbohr}{\Lambda_{\mathrm{Bohr}}}
+\newcommand{\BZ}{B_{\Z}}
+\newcommand{\PsiN}{\Psi_N}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Classification, and Abstract
+% -----------------------------------------------------------------------------
+\title[Linear-Dimension Freiman--Ruzsa Structure over \texorpdfstring{$\Z$}{Z}]{%
+  Quasipolynomial Freiman--Ruzsa Structure over \texorpdfstring{$\Z$}{Z}\\
+  with Linear Dimension}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30, 11B13; Secondary 11H06, 94A17}
+\keywords{Freiman--Ruzsa theorem, convex progressions, Bohr sets, additive combinatorics}
+
+\begin{document}
+
+\begin{abstract}
+Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$ ($K \ge 1$), and let $k \ge 2$ satisfy $2^{k-1} \le 3\lceil K \rceil < 2^k$. We prove that $A$ is covered by at most $2^{O(k \log(2k))}$ translates of a proper centered convex progression of size at most $2^{O(k \log(2k))} |A|$ and strictly linear dimension $d_{\Z} \le 2000\, k = O(\log(3K))$, with explicit constants. This improves the $O(k \log k)$ ambient dimension in Raghavan's quasipolynomial Freiman--Ruzsa theorem over $\Z$ while retaining the $2^{O(k \log(2k))}$ translate and size bounds, by replacing binary dissociation in Sanders's Bohr-set argument with $M$-ary dissociation at $M = \Theta(k)$ and lifting the defining polytope from $\Z/P\Z$ to $\Z$ via one extra linear inequality. All steps are elementary and finitary over $(\Z, \Q)$.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+% =============================================================================
+
+A central problem in additive combinatorics is to describe finite subsets $A$ of an abelian group $G$ satisfying $|A + A| \le K |A|$. Over $G = \Z$, Freiman's theorem~\cite{Freiman66} places $A$ inside a generalized arithmetic progression whose dimension and size depend only on $K$. Following Ruzsa's proof~\cite{Ruzsa94}, Chang's spectral covering lemma~\cite{Chang02}, and Green--Ruzsa~\cite{GR07}, Sanders~\cite{Sanders12,Sanders13} covered $A$ by $\exp(O(\log^3(2K)))$ translates of a symmetric convex progression of dimension $O(\log^3(2K))$ and size at most $\exp(O(\log^3(2K))) |A|$.
+
+The Polynomial Freiman--Ruzsa (PFR) conjecture over $\Z$~\cite{GT06,TV08,Manners17,LR17} asks for $K^{O(1)}$ translates of a symmetric convex progression of size $K^{O(1)} |A|$ and linear dimension $O(\log(2K))$. In bounded-torsion groups, Gowers, Green, Manners, and Tao~\cite{GGMT25,GGMT24b} proved Marton's conjecture via an entropic Ruzsa distance functional and multinomial fibring~\cite{GMT25}. Over $\Z$, where nontrivial finite subgroups are absent, Raghavan~\cite{Raghavan26} (February 2026 revision, incorporating a penalty optimization due to F.~Yip) adapted the entropic $\tau$-functional to cover $A$ by at most $2^{O(k \log(2k))}$ translates of a symmetric convex progression of size $2^{O(k \log(2k))} |A|$ and dimension $O(k \log k)$, where $k = \Theta(\log(3K))$.
+
+Here we improve the dimension in Raghavan's theorem from $O(k \log k)$ to the linear bound $d_{\Z} \le 2000\, k = O(\log(3K))$, with explicit constants and an elementary proof over $(\Z, \Q)$. For every integer $m \ge 1$, let $b_m := \bitlen(m)$ be the unique integer $b \ge 1$ with $2^{b-1} \le m < 2^b$ (so $b_m = \lfloor \log_2 m \rfloor + 1$). Given a finite nonempty $A \subset \Z$ with $|A + A| \le K |A|$ ($K \in \Q_{\ge 1}$), fix
+\begin{equation}
+  \label{eq:intro-params}
+  k \;:=\; \bitlen\bigl(3\lceil K \rceil\bigr) \;\ge\; 2, \qquad
+  b_k \;:=\; \bitlen(k) \;\ge\; 2, \qquad
+  L_{\max} \;:=\; \bitlen\bigl(2^{108} k^7\bigr) \;\le\; 108 + 7 b_k.
+\end{equation}
+Since $k = \Theta(\log(3K))$ and $b_k = \Theta(\log(2k))$, $2^{O(k L_{\max})} = 2^{O(k b_k)}$ is the exact integer-arithmetic form of $2^{O(k \log(2k))}$.
+
+\begin{theorem}[Linear-Dimension Quasipolynomial Freiman--Ruzsa Theorem over $\Z$]
+  \label{thm:main}
+  Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$ ($K \in \Q_{\ge 1}$), and let $k$, $b_k$, and $L_{\max}$ be given by~\eqref{eq:intro-params}. Then there exist an explicit integer dimension $d_{\Z}$ satisfying
+  \begin{equation}
+    \label{eq:main-linear-dim}
+    d_{\Z} \;\le\; 2000\, k \;=\; O\bigl(\log(3K)\bigr),
+  \end{equation}
+  an explicit bounded, centrally symmetric convex polytope $\widehat{C}_{\Q} \subset \Q^{d_{\Z}}$ defined by a finite system of integer linear inequalities, an explicit linear map $\Phi : \Z^{d_{\Z}} \to \Z$ injective on $\widehat{C}_{\Q} \cap \Z^{d_{\Z}}$ (so $P_{\mathrm{conv}} := \Phi(\widehat{C}_{\Q} \cap \Z^{d_{\Z}}) \subset \Z$ is a proper centered convex progression), and an explicit finite translate set $T \subseteq A$ such that:
+  \begin{enumerate}
+    \item \emph{Exact cover.} $A \subseteq T + P_{\mathrm{conv}}$;
+    \item \emph{Translate count.} $|T| \le 4 K \cdot 2^{160 k L_{\max}} = 2^{O(k b_k)}$;
+    \item \emph{Progression size.} $|P_{\mathrm{conv}}| \le 16 |A| \cdot 2^{46 k L_{\max} + 2} = 2^{O(k b_k)} |A|$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{remark}[Attribution and mechanism of the linear-dimension improvement]
+  \label{rem:attribution}
+  The quasipolynomial exponent $2^{O(k b_k)}$ in Theorem~\ref{thm:main} follows Raghavan~\cite[Theorem~1.4]{Raghavan26} (building on~\cite{GGMT25,GGMT24b,GMT25,Madiman08,Sanders13}). The linear dimension bound $d_{\Z} \le 2000\, k$ in~\eqref{eq:main-linear-dim} is new and removes the $\log k$ factor from the $O(k \log k)$ dimension of~\cite[Theorem~1.4]{Raghavan26}.
+
+  The $O(k \log k)$ bottleneck in Sanders~\cite[Lemma~5.2, Corollary~5.3, and Proposition~9.2]{Sanders13} and Raghavan~\cite{Raghavan26} stems from binary dissociation: packing $2^r$ disjoint translates of a Bohr set of radius $\delta$ inside one of radius $(3r + 1)\delta$ compares the fixed base $2^r$ against a volume ratio of size $2^{O(k \log k)}$ (or even $(3r)^d$ on a $d$-dimensional box $[-L, L]^d$), forcing $r = \Omega(k \log k)$. Replacing binary coefficients in $\{0, 1\}^T$ by $M$-ary coefficients in $\{0, \dots, M - 1\}^T$ raises the packing budget to $M^r$ while tightening the Bohr radius only linearly in $M$, from $\Theta(r^{-1})$ to $\Theta((Mr)^{-1})$. Taking $M = 2^{b_k + 16} = \Theta(k)$ absorbs the $\log k$ factor into the base at linear rank $r = 2000\, k$, at the mild cost of shrinking the Bohr radius from $\Theta(k^{-1})$ to $\Theta(k^{-2})$. Expressing the Bohr inequalities in a $\Z$-basis of the integer phase lattice yields a proper convex progression in $\Z/P\Z$ of dimension $d_{\mathrm{Bohr}} \le r - 1$, and adjoining one wrap-counting coordinate lifts the progression bijectively to $\Z$ with dimension $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le 2000\, k$ and unchanged cardinality.
+\end{remark}
+
+All positive constructions and proofs in this paper are elementary and finitary over $(\Z, \Q)$, using only integer and rational arithmetic without real numbers, compactness, or complex characters.
+
+\smallskip\noindent\emph{Organization.}
+Section~\ref{sec:psi-descent} develops a rational multiplicative entropy potential $\PsiN$, proves the algebraic Fannes and Pinsker bounds, and establishes finite-step descent on Raghavan's $\tau$-functional (including polynomial-grid rounding). Section~\ref{sec:dft-bohr} builds the finite-polynomial DFT on $\Z/P\Z$ and proves the inclusion and Plancherel size bounds for rational Bohr sets. Section~\ref{sec:mary-proof} isolates the binary dissociation overhead on $[-L, L]^d$, proves the $M$-ary upgrade of Sanders's Proposition~9.2 and its cardinality-preserving lift to $\Z$, and completes the proof of Theorem~\ref{thm:main}. Section~\ref{sec:concluding} gives brief concluding remarks and pointers to the companion monograph and verification artifacts.
+
+% =============================================================================
+\section{Rational Multiplicative Entropy and Finite-Step Descent on \texorpdfstring{$\tau$}{tau}}
+\label{sec:psi-descent}
+% =============================================================================
+
+Over $\mathbb{R}$, the entropic proofs of~\cite{GGMT25,GGMT24b,Raghavan26} use Shannon entropy $H_2(X)$, Pinsker's inequality, and compactness of the probability simplex to locate a minimizer of the $\tau$-functional. In this section we carry out the entropic descent directly in $(\Z, \Q)$. Replacing $2^{N H_2(X)}$ by the rational potential $\PsiN(X) := N^N / \prod_{c_x > 0} c_x^{c_x} \in \Q_{\ge 1}$ converts every linear inequality of Shannon entropy into a homogeneous multiplicative inequality over $\Q_{>0}$ derived from AM--GM. Using the partial harmonic sums $L(n) = \sum_{m=2}^n 1/m$ as step-size thresholds, we obtain an iterative descent on Raghavan's $\tau$-functional that halts in finitely many steps without compactness.
+
+% -----------------------------------------------------------------------------
+\subsection{Ruzsa Primitives and the Multiplicative Entropy Potential \texorpdfstring{$\PsiN$}{Psi\_N}}
+\label{subsec:psi-calculus}
+
+We recall two standard set-addition inequalities of Ruzsa~\cite{Ruzsa94}.
+
+\begin{lemma}[Ruzsa Covering and Triangle Inequality~\cite{Ruzsa94}]
+  \label{lem:ruzsa-basic}
+  Let $A, B, C$ be finite nonempty subsets of an abelian group $G$.
+  \begin{enumerate}
+    \item \emph{Ruzsa covering.} There exists $T \subseteq A$ with $|T| \le |A + B| / |B|$ and $A \subseteq T + (B - B)$.
+    \item \emph{Ruzsa triangle inequality.} $|A| \cdot |B - C| \le |A - B| \cdot |A - C|$; in particular, $|A + A| \le K |A|$ implies $|A - A| \le K^2 |A|$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  For~(i), fix any enumeration of the finite set $A$ and greedily choose a maximal $T \subseteq A$ with the translates $\{t + B : t \in T\}$ pairwise disjoint; disjointness in $A + B$ gives $|T| \cdot |B| \le |A + B|$, and maximality forces $A \subseteq T + (B - B)$. For~(ii), choose one $(b_d, c_d) \in B \times C$ with $b_d - c_d = d$ for each $d \in B - C$; then $(a, d) \mapsto (a - b_d, a - c_d)$ injects $A \times (B - C)$ into $(A - B) \times (A - C)$ since $(a - c_d) - (a - b_d) = d$. Applying this to $(-A, A, A)$ gives $|A - A| \le K^2 |A|$.
+\end{proof}
+
+Throughout this section, $G$ denotes an abelian group (primarily $\Z$ or $\Z/P\Z$). A \emph{finite count table} of weight $N \in \N_{>0}$ on a finite set $\mathcal{X}$ is a function $c_X : \mathcal{X} \to \N$ with finite support $\supp(X) := \{x \in \mathcal{X} : c_x > 0\}$ and $\sum_x c_x = N$, representing the rational distribution $p_X(x) := c_x / N \in \Q_{\ge 0}$. Joint count tables $(X, Y)$ or $(X, Y, Z)$ of weight $N$ are nonnegative integer arrays $c_{x,y}$ or $c_{x,y,z}$ summing to $N$, with marginals given by integer summation. Count tables $X$ (weight $N_X$, counts $a_x$) and $Y$ (weight $N_Y$, counts $b_y$) are \emph{independent} when represented by the product table $c_{x,y} := a_x b_y$ of weight $N = N_X N_Y$.
+
+\begin{definition}[Multiplicative Entropy Potential]
+  \label{def:psi-potential}
+  For a count table $X$ of weight $N \in \N_{>0}$ with counts $c_x$ and a joint table $(X, Y)$ with $X$-marginals $c_x = \sum_y c_{x,y}$, define
+  \[
+    \PsiN(X) \;:=\; \frac{N^N}{\prod_{x : c_x > 0} c_x^{c_x}} \;\in\; \Q_{\ge 1}, \qquad
+    \PsiN(Y \mid X) \;:=\; \prod_{x : c_x > 0} \frac{c_x^{c_x}}{\prod_{y : c_{x,y} > 0} c_{x,y}^{c_{x,y}}} \;\in\; \Q_{\ge 1}.
+  \]
+\end{definition}
+
+Note that $\PsiN$ is strictly homogeneous under integer refinement: $\Psi_{mN}(mc) = \PsiN(c)^m$ for every integer $m \ge 1$. Hence any finite family of rational distributions can be lifted to a common integer weight $M$, and every homogeneous ratio of $\Psi_M$-powers is invariant under refining $M \mapsto m M$. At common weight $M$, define the \emph{multiplicative Ruzsa distances} (for independent $X, Y$), \emph{multiplicative conditional mutual information}, and \emph{multiplicative Kullback--Leibler ratio} (for $\supp(p) \subseteq \supp(q)$, $c_x = M p_x$):
+\begin{align*}
+  \Delta_M^-(X; Y) &\;:=\; \frac{\Psi_M(X - Y)^2}{\Psi_M(X)\,\Psi_M(Y)}, &
+  \Delta_M^+(X; Y) &\;:=\; \frac{\Psi_M(X + Y)^2}{\Psi_M(X)\,\Psi_M(Y)}, \\
+  \mathcal{I}_M^{\Psi}(U; V \mid W) &\;:=\; \frac{\Psi_M(U, W)\,\Psi_M(V, W)}{\Psi_M(U, V, W)\,\Psi_M(W)}, &
+  \mathcal{K}_M(p \| q) &\;:=\; \prod_{x : c_x > 0} \left(\frac{p_x}{q_x}\right)^{c_x} \;\in\; \Q_{>0},
+\end{align*}
+writing $\mathcal{I}_M^{\Psi}(U; V) := \Psi_M(U)\,\Psi_M(V)/\Psi_M(U, V)$ when $W$ is trivial. Over $\mathbb{R}$, the quantities $\frac{1}{M}\log_2 \Psi_M(X)$, $\frac{1}{2M}\log_2 \Delta_M^-(X; Y)$, and $\frac{1}{M}\log_2 \mathcal{K}_M(p \| q)$ correspond to binary Shannon entropy $H_2(X)$, entropic Ruzsa distance $d_2[X; Y]$, and Kullback--Leibler divergence $D_2(p \| q)$.
+
+\begin{lemma}[AM--GM Inequalities for Multiplicative Entropy]
+  \label{lem:psi-amgm}
+  Let $X$ be a count table of weight $N \ge 1$ with distribution $p_x = c_x / N$, and let $q$ be any distribution on $\mathcal{X}$ with $\supp(p) \subseteq \supp(q)$. Then:
+  \begin{enumerate}
+    \item \emph{Uniform upper bound.} $\PsiN(X) \le |\supp(X)|^N$.
+    \item \emph{Multiplicative KL nonnegativity.} $\mathcal{K}_N(p \| q) \ge 1$, i.e., $\prod_{c_x > 0} (q_x / p_x)^{c_x} \le 1$.
+    \item \emph{R\'enyi-$2$ bound.} $\|p\|_2^{2N}\,\PsiN(X) \ge 1$, where $\|p\|_2^2 := \sum_x p_x^2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Apply the rational AM--GM inequality $\prod_{i=1}^N r_i \le \bigl(\frac{1}{N}\sum_{i=1}^N r_i\bigr)^N$ ($r_i \in \Q_{>0}$) to $c_x$ copies of $N/c_x$, $q_x/p_x$, and $c_x/N$, respectively:
+  \begin{align*}
+    \PsiN(X) &= \prod_{c_x > 0} \left(\frac{N}{c_x}\right)^{c_x} \le \left(\frac{1}{N} \sum_{c_x > 0} c_x \cdot \frac{N}{c_x}\right)^N = |\supp(X)|^N, \\
+    \mathcal{K}_N(p \| q)^{-1} &= \prod_{c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x} \le \left(\frac{1}{N} \sum_{c_x > 0} N p_x \cdot \frac{q_x}{p_x}\right)^N = \left(\sum_{c_x > 0} q_x\right)^N \le 1, \\
+    \PsiN(X)^{-1} &= \prod_{c_x > 0} \left(\frac{c_x}{N}\right)^{c_x} \le \left(\frac{1}{N} \sum_{c_x > 0} c_x \cdot \frac{c_x}{N}\right)^N = \left(\sum_x p_x^2\right)^N = \|p\|_2^{2N}. \qedhere
+  \end{align*}
+\end{proof}
+
+Because $\Psi_M$ is homogeneous and multiplicative on independent tables, every linear Shannon-entropy inequality translates directly into a multiplicative inequality in $\Q_{>0}$. The next theorem records the rational counterparts of the entropic calculus of Ruzsa~\cite{Ruzsa09}, Madiman~\cite{Madiman08}, Tao~\cite{Tao10}, and Gowers, Green, Manners, and Tao~\cite{GGMT25,GGMT24b,GMT25}.
+
+\begin{theorem}[Multiplicative Entropy Calculus; after~\cite{Ruzsa09,Madiman08,Tao10,GGMT25,GMT25}]
+  \label{thm:psi-calculus}
+  At any common integer weight $M$, the following hold in $\Q_{>0}$:
+  \begin{enumerate}
+    \item \emph{Chain rule, homogeneity, independence, and data-processing.} For any joint table $(X, Y)$ of weight $M$, $\Psi_M(X, Y) = \Psi_M(X)\,\Psi_M(Y \mid X)$ and $\Psi_{mM}(mc) = \Psi_M(c)^m$; if $X$ (weight $N_X$) and $Y$ (weight $N_Y$) are independent at $M = N_X N_Y$, then $\Psi_M(X, Y) = \Psi_M(X)\,\Psi_M(Y)$. For any map $f$ on $\supp(X)$, $\Psi_M(X) = \Psi_M(f(X))\,\Psi_M(X \mid f(X)) \ge \Psi_M(f(X))$, with equality if $f$ is injective on $\supp(X)$.
+    \item \emph{Subadditivity, strong subadditivity, and convolution monotonicity.} For any joint $(X, Y, Z)$ of weight $M$, $\Psi_M(X, Y) \le \Psi_M(X)\,\Psi_M(Y)$ and $\mathcal{I}_M^{\Psi}(X; Y \mid Z) \ge 1$. For independent $X, Y$ on $G$, $\Psi_M(X) \le \Psi_M(X - Y)$ and $\Delta_M^-(X; Y) \ge 1$.
+    \item \emph{Ruzsa triangle and Madiman submodularity.} For independent $X, Y, Z$ on $G$,
+    \[
+      \Delta_M^-(X; Z) \;\le\; \Delta_M^-(X; Y)\,\Delta_M^-(Y; Z), \qquad
+      \Psi_M(Y)\,\Psi_M(X + Y + Z) \;\le\; \Psi_M(X + Y)\,\Psi_M(Y + Z).
+    \]
+    \item \emph{GGMT fibring identity.} For any homomorphism $\pi : G \to H$ and independent $X, Y$ ($M = N_X N_Y$, fiber weights $A_u, B_v$, conditioned fibers $X_u, Y_v$),
+    \[
+      \Delta_M^-(X; Y) \;=\; \Delta_M^-\bigl(\pi(X); \pi(Y)\bigr) \cdot \left(\prod_{u, v : A_u B_v > 0} \Delta_{A_u B_v}^-(X_u; Y_v)\right) \cdot \bigl(\mathcal{I}_M^{\Psi}(X - Y;\; \pi(X) \mid \pi(X - Y))\bigr)^2,
+    \]
+    with every factor on the right-hand side at least $1$.
+    \item \emph{Multinomial splitting fibring and reference-distance drift.} Let $X_1, \dots, X_n$ be independent copies of $X$ and $Y_1, \dots, Y_n$ independent copies of $Y$ ($n \ge 2$), with partial sums $S_j := X_1 + \cdots + X_j$ and $T_j := Y_1 + \cdots + Y_j$. For any $M$ divisible by $N_X^n N_Y^n$, put $M_{s,t} := M p_{S_n}(s) p_{T_n}(t)$; for any independent $U$ of weight $N_U$ and $M$ divisible by $N_X^n N_U$, put $M_s := M p_{S_n}(s)$. Then
+    \begin{align}
+      \prod_{s, t : c_{S_n}(s) c_{T_n}(t) > 0} \Delta_{M_{s,t}}^-(X_1 \mid S_n = s;\; Y_1 \mid T_n = t)
+      &\;\le\; \frac{\Delta_M^-(X_1; Y_1)\,\Delta_M^-(S_{n-1}; T_{n-1})}{\Delta_M^-(S_n; T_n)}, \label{eq:multinomial-fibring} \\
+      \prod_{s : c_{S_n}(s) > 0} \Delta_{M_s}^-(X_1 \mid S_n = s;\; U)
+      &\;\le\; \frac{\Psi_M(S_n)}{\Psi_M(S_{n-1})}\,\Delta_M^-(X_1; U). \label{eq:anchor-drift}
+    \end{align}
+    \item \emph{Sum-difference and Pl\"unnecke--Ruzsa.} For independent $X, Y$ and independent copies $X_1, \dots, X_k$ of $X$ on $G$, $\Psi_M(Y)\,\Psi_M(X_1 + X_2) \le \Psi_M(X - Y)^2$, $\Delta_M^+(X; X) \le \Delta_M^-(X; Y)^2$, $\Delta_M^+(X; Y) \le \Delta_M^-(X; Y)^3$, and $(\Psi_M(X_1 + \cdots + X_k)/\Psi_M(X))^2 \le \Delta_M^+(X; X)^{k-1}$ for all $k \ge 1$.
+    \item \emph{Entropic Balog--Szemer\'edi--Gowers.} For any coupled table $(A, B)$ of weight $N$ on $G$ with $Z := A + B$ having counts $c_z$, $L := \operatorname{lcm}\{c_z : c_z > 0\}$, $M := N L$, and independent fiber copies $A_z, A'_z \sim (A \mid A + B = z)$,
+    \[
+      \prod_{z : c_z > 0} \Delta_{L c_z}^-(A_z; A'_z) \;\le\; \mathcal{I}_M^{\Psi}(A; B)^6 \cdot \left(\frac{\Psi_M(A + B)^2}{\Psi_M(A)\,\Psi_M(B)}\right)^2.
+    \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Verification sketch]
+  Part~(i) follows by telescoping $\prod c_x^{c_x}$ and factoring $\prod (a_x b_y)^{a_x b_y}$. Part~(ii) writes $\Psi_M(X, Y)/(\Psi_M(X)\Psi_M(Y)) = \mathcal{K}_M(p_{X,Y} \| p_X \otimes p_Y)^{-1} \le 1$ via Lemma~\ref{lem:psi-amgm}(ii); conditioning on $Z$ yields $\mathcal{I}_M^\Psi \ge 1$, and bijection invariance $(X, Y) \leftrightarrow (X - Y, Y)$ gives $\Psi_M(X) = \Psi_M(X - Y \mid Y) \le \Psi_M(X - Y)$. Parts~(iii)--(vii) are the exact exponentiated counterparts of~\cite{Ruzsa09,Madiman08,Tao10,BS94} and~\cite[Lemma~2.5 and Proposition~A.1]{GGMT25}, \cite{GMT25}, verified identically in $\Q_{>0}$ using only~(i)--(ii) and homogeneity $\Psi_{mM}(mc) = \Psi_M(c)^m$: for~(iv), expand $\Psi_M(X - Y)$ along $\pi(X - Y)$ and apply $\mathcal{I}_M^\Psi \ge 1$; for~\eqref{eq:multinomial-fibring}, put $S'_{n-1} := X_2 + \cdots + X_n$ and $T'_{n-1} := Y_2 + \cdots + Y_n$ (independent of $X_1, Y_1$ and identically distributed to $S_{n-1}, T_{n-1}$) and apply~(iv) along $\pi(u, v) = u + v$ to $((X_1, S'_{n-1}), (Y_1, T'_{n-1}))$; for~\eqref{eq:anchor-drift}, expand the product as $\Psi_M(X_1 - U \mid S_n)^2 / (\Psi_M(X_1 \mid S_n)\,\Psi_M(U))$, apply subadditivity $\Psi_M(X_1 - U \mid S_n) \le \Psi_M(X_1 - U)$, and substitute $\Psi_M(X_1 \mid S_n) = \Psi_M(X_1, S'_{n-1})/\Psi_M(S_n) = \Psi_M(X_1)\,\Psi_M(S_{n-1})/\Psi_M(S_n)$; for~(vi), combine convolution monotonicity $\Psi_M(X_1 + X_2) \le \Psi_M(X_1 - Y + X_2)$ with Madiman submodularity on $(X_1, -Y, X_2)$ and telescope; for~(vii), realize fiber squaring at weight $M = NL$ via $w(a_1, b_1, a_2, b_2) := (L/c_z) c_{a_1, b_1} c_{a_2, b_2} \in \N$ on $a_1 + b_1 = a_2 + b_2 = z$.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Dyadic Brackets, Step-Size Thresholds, and Algebraic Fannes and Pinsker Bounds}
+\label{subsec:fannes-pinsker}
+
+To compare multiplicative potentials $\Psi_M$ additively without logarithms, fix an integer precision $B \in \N_{>0}$ and define the \emph{dyadic entropy bracket} $\HH_{\Q}(X) := a / 2^B \in \Q_{\ge 0}$, where $a \in \N$ is the unique nonnegative integer satisfying
+\begin{equation}
+  \label{eq:dyadic-bracket}
+  2^{a M} \;\le\; \Psi_M(X)^{2^B} \;<\; 2^{(a + 1) M}.
+\end{equation}
+By homogeneity of $\Psi_M$, $a$ depends only on $p_X$ and not on $M$. Put
+\[
+  d_{\Q}[X; Y] \;:=\; \HH_{\Q}(X - Y) - \frac{1}{2}\,\HH_{\Q}(X) - \frac{1}{2}\,\HH_{\Q}(Y) \;\in\; \frac{1}{2^{B+1}}\Z.
+\]
+Raising any multiplicative bound $\prod_{i=1}^p \Psi_M(U_i)^{w_i} \le \prod_{j=1}^q \Psi_M(V_j)^{u_j}$ ($w_i, u_j \in \N$) to the $2^B$-th power yields $\sum_{i=1}^p w_i \HH_{\Q}(U_i) \le \sum_{j=1}^q u_j \HH_{\Q}(V_j) + \bigl(\sum_{j=1}^q u_j\bigr) 2^{-B}$. In particular, $\Delta_M^-(X; Y) \ge 1$ gives $d_{\Q}[X; Y] \ge -2^{-B}$, and~\eqref{eq:dyadic-bracket} gives $\Delta_M^-(X; Y)^{2^B} < 2^{(2 d_{\Q}[X; Y] + 2 \cdot 2^{-B}) M \cdot 2^B}$.
+
+When replacing $\log n$ in Raghavan's descent threshold~\cite[Proposition~3.1]{Raghavan26} by a rational function, $\bitlen(n)$ fails because $\bitlen(n) - \bitlen(n - 1) = 0$ off powers of $2$, erasing the negative descent increment while reference drift persists. The harmonic sum $L(n) = \sum_{m=2}^n 1/m$ avoids this degeneracy by increasing strictly by $1/n$ at every $n \ge 2$ while remaining below $\bitlen(n)$.
+
+\begin{lemma}[Explicit Step-Size Thresholds $L(n)$]
+  \label{lem:harmonic}
+  Define $L(1) := 0$ and $L(n) := \sum_{m=2}^n \frac{1}{m} \in \Q_{\ge 0}$ for $n \ge 2$. Then for every integer $n \ge 2$, $L(n) - L(n - 1) = \frac{1}{n}$ and $L(n) < \bitlen(n) - 1 < \bitlen(n)$.
+\end{lemma}
+
+\begin{proof}
+  The difference $L(n) - L(n - 1) = 1/n$ is immediate. Grouping $\{2, \dots, n\}$ into the $\bitlen(n) - 1$ dyadic blocks $\{2^j, \dots, \min(n, 2^{j+1} - 1)\}$ ($1 \le j \le \bitlen(n) - 1$) shows each block sums to strictly less than $1$, yielding $L(n) < \bitlen(n) - 1$.
+\end{proof}
+
+We next establish elementary rational counterparts of Fannes's continuity inequality~\cite{Fannes73} (for polynomial-grid rounding) and Pinsker's inequality~\cite{Pinsker64,Csiszar67} (for Bohr inclusion in Section~\ref{sec:dft-bohr}). In Lemma~\ref{lem:alg-fannes}, each coordinate factor $(b_i/M)^{b_i}/(a_i/M)^{a_i}$ is bounded by $(M/d_i)^{d_i}$ via $(1 + 1/a)^a < 3$ and combined by AM--GM.
+
+\begin{lemma}[Algebraic Fannes Inequality]
+  \label{lem:alg-fannes}
+  Let $p$ and $q$ be distributions on a common finite set of size $S \ge 1$, realized at common integer weight $M \in \N_{>0}$ with counts $a_i = M p_i$ and $b_i = M q_i$. Suppose $0 \le \|p - q\|_1 \le \delta_1 \le \frac{1}{4}$ for $\delta_1 \in \Q_{>0}$ with $K_1 := M \delta_1 \in \N_{>0}$. Then
+  \[
+    \frac{\Psi_M(p)}{\Psi_M(q)} \;\le\; \left(\frac{S}{\delta_1}\right)^{M \delta_1}
+    \qquad\text{and}\qquad
+    \frac{\Psi_M(q)}{\Psi_M(p)} \;\le\; \left(\frac{S}{\delta_1}\right)^{M \delta_1}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  For all integers $a \ge 1$ and $d \ge 0$, binomial expansion and Bernoulli's inequality give
+  \begin{equation}
+    \label{eq:bernoulli-ad}
+    \left(1 + \frac{1}{a}\right)^a \;\le\; 2 + \sum_{j=2}^a \frac{1}{2^{j-1}} \;<\; 3,
+    \qquad
+    \left(1 + \frac{d}{a}\right)^a \;\le\; \left(\left(1 + \frac{1}{a}\right)^a\right)^d \;\le\; 3^d
+  \end{equation}
+  (strictly for $d \ge 1$). Put $d_i := |a_i - b_i|$ and $D := \sum_{i=1}^S d_i = M \|p - q\|_1 \le K_1 \le M/4$. The case $D = 0$ is trivial; assume $D \ge 1$. Adopting $0^0 := 1$, we claim that for every $i$ with $d_i > 0$, $(b_i / M)^{b_i} / (a_i / M)^{a_i} \le (M / d_i)^{d_i}$. Indeed, $M/d_i \ge 4 > 3$, and:
+  \begin{itemize}
+    \item if $b_i > a_i \ge 1$ ($b_i = a_i + d_i$), then~\eqref{eq:bernoulli-ad} and $b_i \le M$ give $(1 + d_i/a_i)^{a_i}(b_i/M)^{d_i} < 3^{d_i} < (M/d_i)^{d_i}$;
+    \item if $b_i > a_i = 0$ ($b_i = d_i$), then $(d_i/M)^{d_i} \le 1 < (M/d_i)^{d_i}$;
+    \item if $a_i > b_i \ge 0$ ($a_i = b_i + d_i \ge d_i$), then $(b_i/a_i)^{b_i}(M/a_i)^{d_i} \le (M/d_i)^{d_i}$.
+  \end{itemize}
+  Multiplying over $d_i > 0$ and applying AM--GM to $d_i$ copies of $M/d_i$ yields
+  \[
+    \frac{\Psi_M(p)}{\Psi_M(q)} \;=\; \prod_{i=1}^S \frac{(b_i / M)^{b_i}}{(a_i / M)^{a_i}} \;\le\; \prod_{i : d_i > 0} \left(\frac{M}{d_i}\right)^{d_i} \;\le\; \left(\frac{1}{D} \sum_{i : d_i > 0} d_i \cdot \frac{M}{d_i}\right)^D \;\le\; \left(\frac{S M}{D}\right)^D.
+  \]
+  Since $1 \le D \le K_1 \le M/4$ and $S \ge 1$, we have $SM/K_1 = S/\delta_1 \ge 4 > 3$; applying~\eqref{eq:bernoulli-ad} with $a = D$ and $d = K_1 - D \ge 0$ gives
+  \[
+    \left(\frac{S M}{D}\right)^D \;=\; \left(1 + \frac{K_1 - D}{D}\right)^D \left(\frac{S M}{K_1}\right)^D \;\le\; 3^{K_1 - D} \left(\frac{S M}{K_1}\right)^D \;\le\; \left(\frac{S M}{K_1}\right)^{K_1} \;=\; \left(\frac{S}{\delta_1}\right)^{M \delta_1}.
+  \]
+  Swapping $p$ and $q$ yields the second inequality.
+\end{proof}
+
+For the algebraic Pinsker bound, the identity $q_x/p_x = \bigl(\frac{p_x+q_x}{2p_x}\bigr)^2 \bigl(1 - \bigl(\frac{p_x-q_x}{p_x+q_x}\bigr)^2\bigr)$ splits the product via AM--GM into a factor at most $1$ and a quadratic $\ell^1$ deficit controlled by Cauchy--Schwarz.
+
+\begin{lemma}[Algebraic Pinsker Inequality]
+  \label{lem:alg-pinsker}
+  Let $p$ and $q$ be distributions on a finite set $\mathcal{X}$ with $\supp(p) \subseteq \supp(q)$, realized at common weight $M \in \N_{>0}$ with counts $c_x = M p_x$. Then
+  \begin{equation}
+    \label{eq:alg-pinsker}
+    \mathcal{K}_M(p \| q)^{-1} \;=\; \prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x}
+    \;\le\; \left(1 - \frac{\|p - q\|_1^2}{16}\right)^M.
+  \end{equation}
+  Consequently, if $\mathcal{K}_M(p \| q)^b \le 2^{M a}$ for integers $1 \le a \le b$ ($\theta := a/b \in (0, 1] \cap \Q$), then
+  \begin{equation}
+    \label{eq:alg-pinsker-cor}
+    \|p - q\|_1^2 \;<\; 16\,\theta.
+  \end{equation}
+\end{lemma}
+
+\begin{proof}
+  For $x \in \supp(p)$, expanding verifies $q_x/p_x = \bigl(\frac{p_x + q_x}{2 p_x}\bigr)^2 \bigl(1 - \bigl(\frac{p_x - q_x}{p_x + q_x}\bigr)^2\bigr)$. Raising to the power $c_x = M p_x$, multiplying over $\supp(p)$, and applying AM--GM separately to the two products of $M$ positive terms gives
+  \begin{align*}
+    \prod_{x : c_x > 0} \left(\frac{p_x + q_x}{2 p_x}\right)^{2 c_x}
+    &\;\le\; \left(\frac{1}{2} \sum_{x : c_x > 0} (p_x + q_x)\right)^{2M} \;\le\; 1, \\
+    \prod_{x : c_x > 0} \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^{c_x}
+    &\;\le\; \left(1 - \sum_{x : c_x > 0} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^M.
+  \end{align*}
+  Put $S_+ := \{x \in \supp(p) : p_x > q_x\}$. Since $\sum_x (p_x - q_x) = 0$, we have $\sum_{x \in S_+} (p_x - q_x) = \frac{1}{2}\|p - q\|_1$. On $S_+$, $p_x + q_x < 2 p_x$, so $(p_x + q_x)^2 / p_x < 4 p_x$. By Cauchy--Schwarz on $S_+$,
+  \[
+    \frac{\|p - q\|_1^2}{4}
+    \;=\; \left(\sum_{x \in S_+} (p_x - q_x)\right)^2
+    \;\le\; \left(\sum_{x \in S_+} p_x \frac{(p_x - q_x)^2}{(p_x + q_x)^2}\right) \left(\sum_{x \in S_+} \frac{(p_x + q_x)^2}{p_x}\right)
+    \;\le\; 4 \sum_{x \in S_+} p_x \left(\frac{p_x - q_x}{p_x + q_x}\right)^2,
+  \]
+  which proves~\eqref{eq:alg-pinsker}. For~\eqref{eq:alg-pinsker-cor}, set $t := \|p - q\|_1^2 / 16 \in [0, 1/4] \cap \Q$. Then $2^{Ma}(1 - t)^{Mb} \ge 1$, so $2^a(1 - t)^b \ge 1$. If $t \ge \theta = a/b$, applying AM--GM to $a$ copies of $2(1 - t)$ and $b - a$ copies of $1 - t$ yields
+  \begin{align*}
+    2^a (1 - t)^b
+    \;=\; \bigl(2(1 - t)\bigr)^a (1 - t)^{b - a}
+    &\;\le\; \left(\frac{2a(1 - t) + (b - a)(1 - t)}{b}\right)^b \\
+    &\;=\; \left(\left(1 + \frac{a}{b}\right)(1 - t)\right)^b
+    \;\le\; (1 - t^2)^b \;<\; 1,
+  \end{align*}
+  a contradiction. Hence $t < \theta$, giving $\|p - q\|_1^2 < 16\,\theta$.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Finite-Step Descent on Raghavan's \texorpdfstring{$\tau$}{tau}-Functional and Grid Rounding}
+\label{subsec:tau-descent}
+
+Adapting~\cite[Propositions~2.11 and~3.1]{Raghavan26} (with F.~Yip's penalty optimization) to our multiplicative calculus, and tightening the doubling factor from $6$ to $2$ via Madiman's submodularity~\cite{Madiman08}, we obtain an iterative descent on Raghavan's $\tau$-functional that halts finitely without compactness. At each step we test whether $d_{\Q}[n X_j; n Y_j] \le \kappa_j + \alpha \kappa_j L(n)$ for all $2 \le n \le N_{\max}$. If this fails at a minimal $n$, conditioning on $(n X_j, n Y_j)$ lowers $d_{\Q}[X_j; Y_j]$ on average by at least $10\lambda \kappa_j / n$ via multinomial fibring, while Madiman's submodularity limits the combined reference drift to $U_A$ by $9\lambda \kappa_j / n$, leaving a strict decrement of $\lambda / (2 N_{\max})$ per step.
+
+\begin{proposition}[Finite-Step Descent on Raghavan's $\tau$-Functional]
+  \label{prop:tau-descent}
+  Let $A \subset \Z$ be finite and nonempty with $|A + A| \le K |A|$ ($K \ge 1$), let $k := \bitlen(3\lceil K \rceil) \ge 2$, and let $N_{\max} \ge 4$ be an integer scale. Put
+  \[
+    L_{\max} \;:=\; \bitlen(N_{\max}), \qquad
+    \lambda \;:=\; \frac{1}{20 L_{\max}} \in \Q_{>0}, \qquad
+    \alpha \;:=\; 10 \lambda \;=\; \frac{1}{2 L_{\max}} \in \Q_{>0},
+  \]
+  and $B := 20 + L_{\max} + \bitlen(L_{\max})$. On pairs $(X, Y)$ with $X$ supported on $A$ and $Y$ supported on $-A$, define
+  \[
+    \tau_{\Q}[X; Y] \;:=\; d_{\Q}[X; Y] \;+\; \lambda \bigl(d_{\Q}[X; U_A] + d_{\Q}[Y; U_A]\bigr),
+  \]
+  where $U_A$ is uniform on $A$. Starting from $(X_0, Y_0) := (U_A, -U_A)$, deterministic finite-step conditioning halts in at most $J \le 80 k N_{\max} L_{\max}$ iterations and outputs an explicit distribution $X$ supported on $A$ satisfying
+  \begin{align}
+    \HH_{\Q}(n X) - \HH_{\Q}(X) &\;\le\; 6 k \bitlen(n) \qquad (\forall\, 1 \le n \le N_{\max}/2), \label{eq:tau-growth} \\
+    d_{\Q}[X; U_A] &\;\le\; 40 k L_{\max} - 5 L_{\max}. \label{eq:tau-anchor}
+  \end{align}
+\end{proposition}
+
+\begin{proof}
+  \emph{Step~1 (Initialization).}
+  Since $X_0 - Y_0 = U_A + U_A$ is supported on $A + A$ with $|A + A| \le \lceil K \rceil |A|$, Lemma~\ref{lem:psi-amgm}(i) gives $\Psi_{|A|^2}(U_A + U_A) \le (\lceil K \rceil |A|)^{|A|^2}$, whence $\Delta_{|A|^2}^-(U_A; -U_A) \le \lceil K \rceil^{2|A|^2}$. In $2^{-B}$-brackets, sign-invariance yields $d_{\Q}[U_A; -U_A] = d_{\Q}[-U_A; U_A] \le \bitlen(\lceil K \rceil) + 2^{-B} \le k - 1 + 2^{-B}$. Likewise, $|A - A| \le K^2 |A|$ (Lemma~\ref{lem:ruzsa-basic}(ii)) gives $d_{\Q}[U_A; U_A] \le 2(k - 1) + 2^{-B}$. Since $L_{\max} \ge 3$ implies $\lambda \le 1/60$, we obtain for every $k \ge 2$:
+  \[
+    \tau_{\Q}[X_0; Y_0] \;\le\; (1 + 3\lambda)(k - 1) + (1 + 2\lambda) 2^{-B} \;\le\; \frac{21}{20}(k - 1) + 2 \cdot 2^{-B} \;\le\; 2k - \frac{1}{2}.
+  \]
+
+  \emph{Step~2 (Iterative step and strict contraction).}
+  At iteration $j \ge 0$, put $\kappa_j := \max(1, d_{\Q}[X_j; Y_j])$ and test whether
+  \begin{equation}
+    \label{eq:tau-test}
+    d_{\Q}[n X_j; n Y_j] \;\le\; \kappa_j + \alpha \kappa_j L(n) \qquad (\forall\, 2 \le n \le N_{\max}).
+  \end{equation}
+  If~\eqref{eq:tau-test} holds for all $2 \le n \le N_{\max}$, halt and output $(X, Y) := (X_j, Y_j)$. Otherwise let $n \in \{2, \dots, N_{\max}\}$ be minimal such that~\eqref{eq:tau-test} fails. Since~\eqref{eq:tau-test} holds at $n = 1$, subtracting cancels $\kappa_j$ even if $d_{\Q}[X_j; Y_j] < 1$. By~\eqref{eq:multinomial-fibring} in Theorem~\ref{thm:psi-calculus}(v) and Lemma~\ref{lem:harmonic},
+  \begin{align}
+    \MoveEqLeft[2] \E_{s, t}\bigl[d_{\Q}[X_j \mid n X_j = s;\; Y_j \mid n Y_j = t]\bigr] - d_{\Q}[X_j; Y_j] \notag \\
+    &\;\le\; d_{\Q}[(n - 1) X_j; (n - 1) Y_j] - d_{\Q}[n X_j; n Y_j] + 4 \cdot 2^{-B} \notag \\
+    &\;<\; -\alpha \kappa_j\bigl(L(n) - L(n - 1)\bigr) + 4 \cdot 2^{-B} \;=\; -\frac{10 \lambda \kappa_j}{n} + 4 \cdot 2^{-B}. \label{eq:tau-fib-drop}
+  \end{align}
+
+  For the drift relative to $U_A$, put $m := n$ if $n$ is even and $m := n - 1$ if $n$ is odd; then $m \ge 2$ is even and $m \ge \frac{2}{3} n$. By Madiman's submodularity (Theorem~\ref{thm:psi-calculus}(iii)), the ratios $r_\ell := \Psi_M(\ell X_j) / \Psi_M((\ell - 1) X_j)$ are non-increasing in $\ell \ge 2$, so $r_n^{m/2} \le \prod_{\ell = m/2 + 1}^m r_\ell = \Psi_M(m X_j)/\Psi_M((m/2) X_j)$. Applying Theorem~\ref{thm:psi-calculus}(vi) to $((m/2)X_j, (m/2)Y_j)$ gives $\Psi_M(m X_j)/\Psi_M((m/2) X_j) \le \Delta_M^-((m/2)X_j; (m/2)Y_j)$. Combining with~\eqref{eq:anchor-drift} yields
+  \[
+    \left(\prod_{s : c_{n X_j}(s) > 0} \Delta_{M_s}^-(X_j \mid n X_j = s;\; U_A)\right)^m
+    \;\le\; \Delta_M^-\bigl((m/2) X_j;\; (m/2) Y_j\bigr)^2 \, \Delta_M^-(X_j; U_A)^m.
+  \]
+  Passing to $2^{-B}$-brackets gives
+  \[
+    \E_s\bigl[d_{\Q}[X_j \mid n X_j = s;\; U_A]\bigr] - d_{\Q}[X_j; U_A]
+    \;\le\; \frac{2}{m}\, d_{\Q}[(m/2) X_j;\; (m/2) Y_j] + 5 \cdot 2^{-B}.
+  \]
+  Since $1 \le m/2 < n$, minimality of $n$ and Lemma~\ref{lem:harmonic} give $d_{\Q}[(m/2) X_j; (m/2) Y_j] < \kappa_j + \alpha \kappa_j L_{\max} = \frac{3}{2}\kappa_j$. With $2/m \le 3/n$, this bounds the $X_j$-drift (and symmetrically the $Y_j$-drift) by $\frac{9 \kappa_j}{2n} + 5 \cdot 2^{-B}$. Combining with~\eqref{eq:tau-fib-drop} and $\lambda < 1/20$,
+  \[
+    \E_{s, t}\bigl[\tau_{\Q}[X_j \mid n X_j = s;\; Y_j \mid n Y_j = t]\bigr] - \tau_{\Q}[X_j; Y_j]
+    \;<\; -\frac{\lambda \kappa_j}{n} + 5 \cdot 2^{-B} \;\le\; -\frac{\lambda}{N_{\max}} + 5 \cdot 2^{-B}.
+  \]
+  Because $2^B > 2^{20} N_{\max} L_{\max}$, we have $5 \cdot 2^{-B} < \frac{\lambda}{2 N_{\max}} = \frac{1}{40 N_{\max} L_{\max}}$. A lexicographic scan selects $(s, t)$ with $(X_{j+1}, Y_{j+1}) := (X_j \mid n X_j = s,\; Y_j \mid n Y_j = t)$ satisfying $\tau_{\Q}[X_{j+1}; Y_{j+1}] \le \tau_{\Q}[X_j; Y_j] - \frac{1}{40 N_{\max} L_{\max}}$. Since $\tau_{\Q} \ge -2 \cdot 2^{-B}$ and $\tau_{\Q}[X_0; Y_0] \le 2k - \frac{1}{2}$, the loop halts in at most $J \le 80 k N_{\max} L_{\max}$ steps.
+
+  \emph{Step~3 (Output bounds).}
+  At the halting pair $(X, Y)$, $\tau_{\Q}[X; Y] \le 2k - \frac{1}{2}$ and $d_{\Q} \ge -2^{-B}$ yield $\lambda d_{\Q}[X; U_A] \le 2k - \frac{1}{4}$, giving~\eqref{eq:tau-anchor}: $d_{\Q}[X; U_A] \le 40 k L_{\max} - 5 L_{\max}$. Likewise $d_{\Q}[X; Y] \le 2k - \frac{1}{4}$, so $\kappa := \max(1, d_{\Q}[X; Y]) \le 2k - \frac{1}{4}$ and~\eqref{eq:tau-test} gives $d_{\Q}[n X; n Y] \le \frac{3}{2}\kappa$ for all $1 \le n \le N_{\max}$. Telescoping Theorem~\ref{thm:psi-calculus}(vi) for $2^\ell \le N_{\max}$ gives
+  \[
+    \HH_{\Q}(2^\ell X) - \HH_{\Q}(X)
+    \;\le\; \sum_{j=0}^{\ell - 1} \bigl(2 d_{\Q}[2^j X; 2^j Y] + 3 \cdot 2^{-B}\bigr)
+    \;\le\; \ell \bigl(3 \kappa + 3 \cdot 2^{-B}\bigr) \;\le\; 6 k \ell - \frac{1}{2}\ell.
+  \]
+  Equation~\eqref{eq:tau-growth} is trivial at $n = 1$; for $2 \le n \le N_{\max}/2$, choose $\ell \le \bitlen(n)$ with $2^{\ell-1} < n \le 2^\ell \le N_{\max}$. By convolution monotonicity (Theorem~\ref{thm:psi-calculus}(ii)), $\HH_{\Q}(n X) \le \HH_{\Q}(2^\ell X) + 2^{-B}$, and $2^{-B}$ is absorbed into $-\frac{1}{2}\ell$.
+\end{proof}
+
+Without rounding, conditioning on $n$-fold sums grows denominators as $M_{j+1} \le M_j^{N_{\max}}$. Rounding each iterate onto a fixed grid of polynomial denominator $M_0$ via Lemma~\ref{lem:alg-fannes} keeps all denominators bounded by $M_0$ (polynomial in $|A|$, $N_{\max}$, and $k$) at every iteration while perturbing $\tau_{\Q}$ by at most one eighth of the per-step decrement.
+
+\begin{theorem}[Rounding onto a Polynomial-Denominator Grid]
+  \label{thm:poly-grid-rounding}
+  Under the hypotheses of Proposition~\ref{prop:tau-descent} with $N := |A|$, set
+  \[
+    T_0 \;:=\; \bitlen\bigl(4 N \lceil K \rceil^2\bigr) + L_{\max} + 30, \qquad
+    M_0 \;:=\; 2^{20}\, N\, N_{\max}\, L_{\max}\, T_0.
+  \]
+  At each iteration $j$ of Proposition~\ref{prop:tau-descent}, after selecting $(X_{j+1}, Y_{j+1})$, replace $p_{X_{j+1}}$ and $p_{Y_{j+1}}$ by their deterministic largest-remainder approximations $\tilde{X}_{j+1}$ on $\frac{1}{M_0}\Z^A$ and $\tilde{Y}_{j+1}$ on $\frac{1}{M_0}\Z^{-A}$ (obeying $|\tilde{p}_X(a) - p_X(a)| < 1/M_0$, $|\tilde{p}_Y(b) - p_Y(b)| < 1/M_0$, and $\sum \tilde{p}_X = \sum \tilde{p}_Y = 1$). Then every intermediate distribution has denominator $M_0 = \operatorname{poly}(N, N_{\max}, k)$, each rounding step satisfies $|\tau_{\Q}[\tilde{X}_{j+1}; \tilde{Y}_{j+1}] - \tau_{\Q}[X_{j+1}; Y_{j+1}]| \le \frac{1}{8}\Delta_{\mathrm{drop}}$ ($\Delta_{\mathrm{drop}} := \frac{1}{40 N_{\max} L_{\max}}$), and the rounded descent halts in at most $160 k N_{\max} L_{\max}$ steps while preserving~\eqref{eq:tau-growth}--\eqref{eq:tau-anchor}.
+\end{theorem}
+
+\begin{proof}
+  By construction $\|p_{\tilde{X}} - p_X\|_1 < N/M_0$ and $\|p_{\tilde{Y}} - p_Y\|_1 < N/M_0$, so the $\ell^1$ convolution triangle inequality gives $\|p_{\tilde{X} - \tilde{Y}} - p_{X - Y}\|_1 < \frac{2N}{M_0} =: \delta_1 \le \frac{1}{4}$, and similarly $\|p_{\tilde{X} - U_A} - p_{X - U_A}\|_1 < \delta_1/2$ and $\|p_{\tilde{Y} - U_A} - p_{Y - U_A}\|_1 < \delta_1/2$. The five distributions ($X$, $Y$, $X - Y$, $X - U_A$, $Y - U_A$) are supported on sets of size at most $S := \max(|A + A|, |A - A|) \le \lceil K \rceil^2 N$ (Lemma~\ref{lem:ruzsa-basic}(ii)). Applying Lemma~\ref{lem:alg-fannes} to all five terms of $\tau_{\Q}$ (at a common weight $M$ divisible by the denominator of $\delta_1$ and the distribution denominators) yields
+  \[
+    \bigl|\tau_{\Q}[\tilde{X}; \tilde{Y}] - \tau_{\Q}[X; Y]\bigr|
+    \;\le\; 4\, \delta_1 \bitlen\!\left(\left\lceil \frac{S}{\delta_1} \right\rceil\right) + 8 \cdot 2^{-B}.
+  \]
+  Since $S/\delta_1 \le 2^{17} (4 N \lceil K \rceil^2) N_{\max} L_{\max} T_0$, we have $\bitlen(\lceil S/\delta_1 \rceil) \le 17 + \bitlen(4 N \lceil K \rceil^2) + L_{\max} + \bitlen(L_{\max}) + \bitlen(T_0) = T_0 - 13 + \bitlen(L_{\max}) + \bitlen(T_0) < 2 T_0$ (as $L_{\max} < T_0$ and $2\bitlen(T_0) \le T_0$ for $T_0 \ge 30$). Thus
+  \[
+    4\, \delta_1 \bitlen\!\left(\left\lceil \frac{S}{\delta_1} \right\rceil\right)
+    \;<\; \frac{16 N T_0}{2^{20}\, N\, N_{\max}\, L_{\max}\, T_0}
+    \;=\; \frac{1}{2^{16}\, N_{\max}\, L_{\max}}
+    \;<\; \frac{1}{16}\,\Delta_{\mathrm{drop}}.
+  \]
+  Adding $8 \cdot 2^{-B} < \frac{1}{16}\Delta_{\mathrm{drop}}$ yields $|\tau_{\Q}[\tilde{X}; \tilde{Y}] - \tau_{\Q}[X; Y]| \le \frac{1}{8}\Delta_{\mathrm{drop}}$. Hence each rounded step decreases $\tau_{\Q}$ by at least $\frac{1}{2}\Delta_{\mathrm{drop}}$, halting in at most $160 k N_{\max} L_{\max}$ steps.
+\end{proof}
+
+% =============================================================================
+\section{Finite-Polynomial DFT on \texorpdfstring{$\Z/P\Z$}{Z/PZ} and Rational Bohr Sets}
+\label{sec:dft-bohr}
+% =============================================================================
+
+We now fix the quantitative parameters for Theorem~\ref{thm:main}, construct a discrete Fourier transform on $\Z/P\Z$ purely from rational Taylor polynomials, and establish the inclusion and Plancherel size bounds for large-spectrum integer Bohr sets.
+
+% -----------------------------------------------------------------------------
+\subsection{Parameter Choices and Output of the Descent on \texorpdfstring{$\tau$}{tau}}
+\label{subsec:r2-params}
+
+Fix a finite nonempty $A \subset \Z$ with $|A + A| \le K |A|$ ($K \ge 1$). Translating $A$ by $-\min A$ leaves $|A + A|$ unchanged and shifts any convex progression cover by $+\min A$, so assume $0 = \min A \le a \le D := \max A$ for all $a \in A$. With $k := \bitlen(3\lceil K \rceil) \ge 2$ and $b_k := \bitlen(k) \ge 2$ as in~\eqref{eq:intro-params}, for an odd prime $P \ge 3$ and $u \in \Z/P\Z$ let $\lift_P(u)$ denote the unique integer representative of $u$ in $\bigl[-\frac{P-1}{2}, \frac{P-1}{2}\bigr] \cap \Z$. Define
+\begin{align}
+  d &\;:=\; 6k, &
+  M &\;:=\; 2^{b_k + 16}, \notag \\
+  r &\;:=\; 2000\, k, &
+  H &\;:=\; 3(M - 1) r + 1, \label{eq:r2-params-1} \\
+  N_{\max} &\;:=\; 2^{108} k^7, &
+  L_{\max} &\;:=\; \bitlen(N_{\max}) \;\le\; 108 + 7 b_k, \label{eq:r2-params-2} \\
+  \varepsilon &\;:=\; \delta \;:=\; \frac{1}{32 H}, &
+  \ell &\;:=\; 12288\, k\, \bigl(\bitlen(d) + 20\bigr), \notag \\
+  E_1 &\;:=\; 46 k L_{\max} + 2, &
+  m &\;:=\; 2048\, H^2\, (E_1 + 2). \label{eq:r2-params-3}
+\end{align}
+Let $P$ be the least odd prime strictly exceeding $\max\bigl(2D + 1,\; 32 |A| \cdot 2^{E_1}\bigr)$. Since $P > 2D + 1$ and $A - A \subseteq [-D, D]$, reduction modulo $P$ is injective on $A$ and satisfies $\lift_P(x \bmod P) = x$ for every $x \in A - A$.
+
+\begin{lemma}[Explicit Parameter Bounds]
+  \label{lem:r2-params}
+  For every integer $k \ge 1$ (in particular $k = \bitlen(3\lceil K \rceil) \ge 2$), the parameters~\eqref{eq:r2-params-1}--\eqref{eq:r2-params-3} satisfy:
+  \begin{enumerate}
+    \item \emph{Scale containment.} $2 \ell m \le N_{\max}$, hence $\ell + 1 \le N_{\max}/2$ and $\ell m \le N_{\max}/2$.
+    \item \emph{Almost-periodicity margin.} $(d \bitlen(\ell + 1) + 1)/\ell \le 1/128$.
+    \item \emph{$M$-ary volume-ratio bound.} $64 \cdot 2^{E_1 + 160 k L_{\max}} < M^r$.
+    \item \emph{Wrap-free condition at order $H$.} $H \delta = 1/32 < 1/16$ and $2 H \delta = 1/16 < 1/2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  First note that $b_k^2 \le 4k$ for all $k \ge 1$: since $2^{b_k - 1} \le k$, this follows from $b^2 \le 2^{b + 1}$, immediate for $b \in \{1, 2, 3\}$ and by induction for $b \ge 3$ as $(b + 1)^2 \le 2 b^2$. Also $N_{\max} = 2^{108} k^7 < 2^{108 + 7 b_k}$ confirms $L_{\max} \le 108 + 7 b_k$.
+  \begin{enumerate}
+    \item Since $M \le 2^{17} k$ and $r < 2^{11} k$, we have $H < 3 \cdot 2^{28} k^2 < 2^{30} k^2$, so $H^2 < 2^{60} k^4$. Also $L_{\max} \le 115 b_k$ gives $E_1 + 2 = 46 k L_{\max} + 4 \le 5294 k b_k < 2^{13} k b_k$, whence $m < 2^{11} \cdot 2^{60} k^4 \cdot 2^{13} k b_k = 2^{84} k^5 b_k$. For $\ell$, $6k < 2^{b_k + 3}$ gives $\bitlen(6k) + 20 \le 24 b_k$ and $\ell < 2^{14} k \cdot 24 b_k < 2^{19} k b_k$. Using $b_k^2 \le 4k$ yields $2 \ell m < 2^{104} k^6 b_k^2 \le 2^{106} k^7 < 2^{108} k^7 = N_{\max}$.
+    \item Using $k < 2^{b_k}$ and $b_k \le 2^{b_k - 1}$ gives $\ell < 2^{19} k b_k < 2^{18 + 2 b_k}$, so $\bitlen(\ell + 1) \le 19 + 2 b_k$. Conversely, $6k \ge 3 \cdot 2^{b_k} > 2^{b_k + 1}$ forces $\bitlen(6k) \ge b_k + 2$. Since $\ell = 128 \cdot 16 d (\bitlen(6k) + 20)$, we have $16(\bitlen(6k) + 20) \ge 16 b_k + 352 > 20 + 2 b_k \ge \bitlen(\ell + 1) + 1$, and multiplying by $d = 6k \ge 6$ yields $d \bitlen(\ell + 1) + 1 \le \ell / 128$.
+    \item Comparing exponents of $2$, $6 + E_1 + 160 k L_{\max} = 8 + 206 k L_{\max} \le 1442 k b_k + 22248 k + 8$, whereas $M^r = 2^{2000 k b_k + 32000 k}$. Their difference is $558 k b_k + 9752 k - 8 \ge 10302 > 0$ for all $k \ge 1$.
+    \item Immediate from $\delta = \frac{1}{32 H}$. \qedhere
+  \end{enumerate}
+\end{proof}
+
+Applying Proposition~\ref{prop:tau-descent} (or Theorem~\ref{thm:poly-grid-rounding}) at scale $N_{\max} = 2^{108} k^7$ and precision $B := 20 + L_{\max} + \bitlen(L_{\max})$ outputs an explicit distribution $X$ supported on $A$ (denominator $M_X$) satisfying
+\begin{equation}
+  \label{eq:r2-tau-output}
+  \HH_{\Q}(n X) - \HH_{\Q}(X) \;\le\; 6 k \bitlen(n) \quad (\forall\, 1 \le n \le N_{\max}/2),
+  \qquad
+  d_{\Q}[X; U_A] \;\le\; 40 k L_{\max} - 5 L_{\max}.
+\end{equation}
+
+% -----------------------------------------------------------------------------
+\subsection{The Rational Trigonometric DFT Calculus on \texorpdfstring{$\Z/P\Z$}{Z/PZ}}
+\label{subsec:r2-dft}
+
+We construct a discrete Fourier transform on $\Z/P\Z$ from truncated Taylor polynomials $\Cos_T, \Sin_T \in \Q[t]$ and deterministic dyadic bisection for a rational period $\varpi \in [3, 13/4] \cap \Q$. Polynomial multiplication gives the addition law up to a geometric tail; bisecting $\Cos_T$ on $[3/2, 13/8]$ locates $\varpi$ with $\Cos_T(2\varpi) \approx 1$; alternating-series grouping yields the quadratic cosine bounds and orthogonality; and summing pairwise character products gives convolution and Parseval.
+
+\begin{theorem}[Rational Trigonometric DFT Calculus on $\Z/P\Z$]
+  \label{thm:r2-dft}
+  Let $P \ge 3$ be an odd prime, let $N_{\max} \ge 1$ be an integer, and define
+  \[
+    B_{\mathrm{err}} \;:=\; 8 \bitlen(P) + 4 \bitlen(N_{\max}) + 48,
+    \qquad
+    T \;:=\; 28 + 2 \lceil B_{\mathrm{err}}/4 \rceil \;\;(\text{even}),
+    \qquad
+    B_\varpi \;:=\; B_{\mathrm{err}} + 12,
+  \]
+  and $\eta := 2^{-B_{\mathrm{err}} + 8} \in \Q_{>0}$. Then $\eta \le \frac{1}{1000 P^8 N_{\max}^4}$. Define the polynomials
+  \[
+    \Cos_T(t) \;:=\; \sum_{j=0}^{T} (-1)^j \frac{t^{2j}}{(2j)!} \;\in\; \Q[t],
+    \qquad
+    \Sin_T(t) \;:=\; \sum_{j=0}^{T-1} (-1)^j \frac{t^{2j+1}}{(2j+1)!} \;\in\; \Q[t].
+  \]
+  Then:
+  \begin{enumerate}
+    \item \emph{Finite polynomial addition law.} For all $x, y \in \Q$ with $|x|, |y| \le 7$,
+    \begin{align}
+      \bigl|\Cos_T(x)\Cos_T(y) - \Sin_T(x)\Sin_T(y) - \Cos_T(x + y)\bigr| &\;\le\; 2^{-B_{\mathrm{err}}}, \label{eq:r2-add-cos} \\
+      \bigl|\Sin_T(x)\Cos_T(y) + \Cos_T(x)\Sin_T(y) - \Sin_T(x + y)\bigr| &\;\le\; 2^{-B_{\mathrm{err}}}. \label{eq:r2-add-sin}
+    \end{align}
+    \item \emph{Dyadic rational period $\varpi$.} One has $\Cos_T(3/2) \ge \frac{3231}{46080} > \frac{1}{15}$ and $\Cos_T(13/8) < -\frac{1}{20}$. Running $B_\varpi$ deterministic dyadic bisection steps on $[3/2, 13/8]$ produces $q_* \in [3/2, 13/8] \cap \Q$ and $\varpi := 2 q_* \in [3, 13/4] \cap \Q$ satisfying $|\Cos_T(2\varpi) - 1| \le 2^{-B_{\mathrm{err}} + 4}$ and $|\Sin_T(2\varpi)| \le 2^{-B_{\mathrm{err}} + 4}$.
+    \item \emph{Character table and quadratic cosine bounds.} For $u \in \Z/P\Z$, set $\tilde{u} := \lift_P(u)$, $t_u := \frac{2\varpi \tilde{u}}{P} \in [-\varpi, \varpi] \cap \Q$, $C(u) := \Cos_T(t_u)$, and $S(u) := \Sin_T(t_u)$. Then for all $u, v \in \Z/P\Z$:
+    \begin{itemize}
+      \item \emph{Symmetry and unit-circle:} $C(0) = 1$, $S(0) = 0$, $C(-u) = C(u)$, $S(-u) = -S(u)$, and $|C(u)^2 + S(u)^2 - 1| \le \eta$.
+      \item \emph{Approximate homomorphism:} $|C(u + v) - (C(u)C(v) - S(u)S(v))| \le \eta$ and $|S(u + v) - (S(u)C(v) + C(u)S(v))| \le \eta$.
+      \item \emph{Quadratic cosine bounds:}
+      \begin{equation}
+        \label{eq:r2-cos-sandwich}
+        6 \cdot \frac{\tilde{u}^2}{P^2} \;\le\; 1 - C(u) \;\le\; 22 \cdot \frac{\tilde{u}^2}{P^2},
+      \end{equation}
+      with strict inequality on the left whenever $u \not\equiv 0 \pmod P$.
+      \item \emph{Orthogonality:} For every $u \not\equiv 0 \pmod P$,
+      \begin{equation}
+        \label{eq:r2-ortho}
+        \sum_{x=0}^{P-1} S(u x) \;=\; 0,
+        \qquad
+        \left|\sum_{x=0}^{P-1} C(u x)\right| \;\le\; \frac{P^3 \eta}{6} \;\le\; \frac{1}{P^4}.
+      \end{equation}
+    \end{itemize}
+    \item \emph{Convolution and Parseval estimates.} For any distribution $p : \Z/P\Z \to \Q_{\ge 0}$, define $\widehat{p}_C(\gamma) := \sum_{x=0}^{P-1} p(x) C(\gamma x)$, $\widehat{p}_S(\gamma) := -\sum_{x=0}^{P-1} p(x) S(\gamma x)$, and $N_p(\gamma) := \widehat{p}_C(\gamma)^2 + \widehat{p}_S(\gamma)^2$. Then for all distributions $p, q$ on $\Z/P\Z$ and all $\gamma \in \Z/P\Z$,
+    \begin{equation}
+      \label{eq:r2-conv-parseval}
+      \bigl|N_{p * q}(\gamma) - N_p(\gamma) N_q(\gamma)\bigr| \;\le\; 10 \eta,
+      \qquad
+      \left|\frac{1}{P}\sum_{\gamma=0}^{P-1} N_p(\gamma) \;-\; \sum_{x=0}^{P-1} p(x)^2\right| \;\le\; P^2 \eta \;\le\; \frac{1}{P^4}.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Since $2^{\bitlen(n)} > n$, we have $2^{B_{\mathrm{err}} - 8} = 2^{40} \cdot 2^{8\bitlen(P)} \cdot 2^{4\bitlen(N_{\max})} > 2^{40} P^8 N_{\max}^4 > 1000 P^8 N_{\max}^4$, establishing $\eta \le \frac{1}{1000 P^8 N_{\max}^4}$.
+
+  \emph{Part~(i).}
+  Expanding $\Cos_T(x)\Cos_T(y) - \Sin_T(x)\Sin_T(y)$ collects monomials by even degree $2j$. For $0 \le j \le T$, all pairs $(a, b)$ of matching parity with $a + b = 2j$ satisfy $a, b \le 2T$ (and $\le 2T - 1$ when odd), so the finite binomial theorem cancels $\Cos_T(x + y)$ identically:
+  \[
+    \sum_{\substack{a + b = 2j \\ a, b \text{ even}}} (-1)^{\frac{a+b}{2}} \frac{x^a y^b}{a!\,b!}
+    \;-\;
+    \sum_{\substack{a + b = 2j \\ a, b \text{ odd}}} (-1)^{\frac{a+b-2}{2}} \frac{x^a y^b}{a!\,b!}
+    \;=\; (-1)^j \frac{(x + y)^{2j}}{(2j)!}.
+  \]
+  Every remaining term has even degree $n \in [2T + 2, 4T]$, and $|x| + |y| \le 14$, bounding the remainder by $\sum_{n = 2T + 2}^{4T} 14^n / n!$. Since $2T + 1 = 57 + 4\lceil B_{\mathrm{err}}/4 \rceil \ge 57 + B_{\mathrm{err}}$, consecutive ratios obey $14/(n + 1) \le 14/58 < 1/4 < 1/2$, so the geometric tail is at most $2 \cdot \frac{14^{2T + 1}}{(2T + 1)!} \le \bigl(2 \cdot \frac{14^{57}}{57!}\bigr) 2^{-B_{\mathrm{err}}}$. Pairing $j$ with $58 - j$ verifies $57! > 2 \cdot 14^{57}$: for $1 \le j \le 5$, $\prod_{j=1}^5 j(58 - j) = 60{,}294{,}326{,}400 > \frac{1}{5} \cdot 14^{10}$; each of the $23$ pairs $6 \le j \le 28$ obeys $j(58 - j) \ge 312 > \frac{3}{2} \cdot 14^2$ with $(3/2)^{23} = (81/16)^5(27/8) > 9375$; and $29/14 > 2$ gives $57!/14^{57} > 3750 > 2$. This proves~\eqref{eq:r2-add-cos}, and the matching odd-degree identity starting at $2T + 1$ proves~\eqref{eq:r2-add-sin}.
+
+  \emph{Part~(ii).}
+  For $t \in [3/2, 13/8]$, $t^2 \le 169/64 < 3$, so $t^{2j}/(2j)!$ decreases strictly for $j \ge 1$ as $(2j+1)(2j+2) \ge 12 > 3$. Grouping alternating pairs gives $\Cos_T(3/2) \ge 1 - \frac{9}{8} + \frac{81}{384} - \frac{729}{46080} = \frac{3231}{46080} > \frac{1}{15}$ and
+  \[
+    \Cos_T\!\left(\frac{13}{8}\right)
+    \;\le\; 1 - \frac{169}{128} + \frac{169^2}{24 \cdot 64^2} - \frac{169^3}{720 \cdot 64^3} + \frac{169^4}{40320 \cdot 64^4}
+    \;<\; -\frac{1}{20}.
+  \]
+  Bisecting $[3/2, 13/8]$ for $B_\varpi$ steps maintains $[a_i, b_i]$ with $\Cos_T(a_i) \ge 0 > \Cos_T(b_i)$ and $b_i - a_i = 2^{-i - 3}$. Set $q_* := a_{B_\varpi}$, $h := 2^{-B_\varpi - 3}$, and $\varepsilon_0 := 2^{-B_{\mathrm{err}}}$. By~\eqref{eq:r2-add-cos} at $(q_*, h)$,
+  \[
+    \bigl|\Cos_T(b_{B_\varpi}) - \Cos_T(q_*)\bigr|
+    \;\le\; \bigl|\Cos_T(q_*)\bigr|\bigl|1 - \Cos_T(h)\bigr| + \bigl|\Sin_T(q_*)\bigr|\bigl|\Sin_T(h)\bigr| + \varepsilon_0.
+  \]
+  Alternating-series grouping gives $0 \le 1 - \Cos_T(h) \le h^2/2 \le h/16$, $|\Sin_T(h)| \le h$, $|\Cos_T(q_*)| \le 1$, and $|\Sin_T(q_*)| \le 13/8$, so $0 \le \Cos_T(q_*) < \Cos_T(q_*) - \Cos_T(b_{B_\varpi}) \le 2h + \varepsilon_0 < 2\varepsilon_0$. Put $c := \Cos_T(q_*)$ and $s := \Sin_T(q_*)$. Then $s \ge q_*(1 - q_*^2/6) > 3/4$, and~\eqref{eq:r2-add-cos} at $(q_*, -q_*)$ gives $|c^2 + s^2 - 1| \le \varepsilon_0$, whence $|s - 1| = |s^2 - 1|/(s + 1) \le 2\varepsilon_0$. Applying~\eqref{eq:r2-add-cos}--\eqref{eq:r2-add-sin} to $(q_*, q_*)$ gives $|\Cos_T(\varpi) + 1| \le 4\varepsilon_0$ and $|\Sin_T(\varpi)| \le 6\varepsilon_0$; applying them again to $(\varpi, \varpi)$ yields $|\Cos_T(2\varpi) - 1| \le 11\varepsilon_0 < 2^{-B_{\mathrm{err}} + 4}$ and $|\Sin_T(2\varpi)| \le 14\varepsilon_0 < 2^{-B_{\mathrm{err}} + 4}$.
+
+  \emph{Part~(iii).}
+  Oddness of $P$ gives $\lift_P(-u) = -\lift_P(u)$, hence $C(-u) = C(u)$, $S(-u) = -S(u)$, $C(0) = 1$, $S(0) = 0$. Setting $(x, y) = (t_u, -t_u)$ in~\eqref{eq:r2-add-cos} gives $|C(u)^2 + S(u)^2 - 1| \le \varepsilon_0 < \eta$. For $u, v \in \Z/P\Z$, $|t_u|, |t_v| \le \varpi \le 13/4 < 7$ and $t_{u+v} = t_u + t_v - \sigma(2\varpi)$ for $\sigma \in \{-1, 0, 1\}$. Applying Part~(i) to $(t_u, t_v)$ and (if $\sigma \neq 0$) to $(t_{u+v}, \sigma \cdot 2\varpi)$, using Part~(ii) and $|C(w)|, |S(w)| \le 2$, bounds both homomorphism errors by $66\varepsilon_0 < 256\varepsilon_0 = \eta$.
+
+  For~\eqref{eq:r2-cos-sandwich}, put $s := t_u^2 \le \varpi^2 \le 169/16 < 11$. Since $T \ge 28$ is even:
+  \begin{itemize}
+    \item \emph{Upper bound:} $1 - \Cos_T(t_u) = \frac{s}{2} - \sum_{j=1}^{T/2 - 1}\bigl(\frac{s^{2j}}{(4j)!} - \frac{s^{2j+1}}{(4j+2)!}\bigr) - \frac{s^T}{(2T)!}$. Because $(4j+1)(4j+2) \ge 30 > 11 \ge s$ for $j \ge 1$, every bracketed term is nonnegative, so $1 - C(u) \le \frac{s}{2} = 2\varpi^2(\tilde{u}/P)^2 \le \frac{169}{8}(\tilde{u}/P)^2 < 22(\tilde{u}/P)^2$.
+    \item \emph{Lower bound:} Writing $1 - \Cos_T(t_u) = s \cdot p(s) + \sum_{j=3}^{T/2}\bigl(\frac{s^{2j-1}}{(4j-2)!} - \frac{s^{2j}}{(4j)!}\bigr)$ with $p(s) := \frac{1}{2} - \frac{s}{24} + \frac{s^2}{720} - \frac{s^3}{40320}$, every tail pair is nonnegative since $(4j-1)(4j) \ge 132 > s$, so $1 - C(u) \ge s \cdot p(s)$. For $0 \le s_1 < s_2 \le 11$,
+    \[
+      p(s_1) - p(s_2) \;=\; (s_2 - s_1)\!\left[\frac{1}{24} - \frac{s_1 + s_2}{720} + \frac{s_1^2 + s_1 s_2 + s_2^2}{40320}\right] \;>\; 0
+    \]
+    as $(s_1 + s_2)/720 \le 22/720 < 1/24$. Thus $p(s) \ge p(11) = \frac{7125}{40320} = \frac{475}{2688} > \frac{1}{6}$. Since $\varpi \ge 3$, whenever $u \not\equiv 0 \pmod P$ ($s > 0$) we obtain $1 - C(u) > \frac{s}{6} = \frac{4\varpi^2}{6}(\tilde{u}/P)^2 \ge 6(\tilde{u}/P)^2$.
+  \end{itemize}
+
+  For~\eqref{eq:r2-ortho}, fix $u \not\equiv 0 \pmod P$ and put $\Sigma_C := \sum_{x=0}^{P-1} C(ux)$ and $\Sigma_S := \sum_{x=0}^{P-1} S(ux)$. Pairing $x$ with $-x$ gives $\Sigma_S = 0$. Reindexing $x \mapsto x + 1 \bmod P$ and invoking the approximate homomorphism gives
+  \[
+    \bigl|(1 - C(u)) \Sigma_C\bigr|
+    \;=\; \left|\sum_{x=0}^{P-1} \Bigl(C(u(x + 1)) - \bigl(C(u)C(ux) - S(u)S(ux)\bigr)\Bigr)\right|
+    \;\le\; P \eta.
+  \]
+  Since $|\tilde{u}| \ge 1$,~\eqref{eq:r2-cos-sandwich} gives $1 - C(u) > 6/P^2$, whence $|\Sigma_C| \le P^3 \eta / 6 < 1/P^4$.
+
+  \emph{Part~(iv).}
+  Expanding $\widehat{(p * q)}_C(\gamma)$ and $\widehat{(p * q)}_S(\gamma)$ via the approximate homomorphism gives $\widehat{(p * q)}_C(\gamma) = U + \Delta_C$ and $\widehat{(p * q)}_S(\gamma) = V + \Delta_S$ with $|\Delta_C|, |\Delta_S| \le \eta$, where $U := \widehat{p}_C\widehat{q}_C - \widehat{p}_S\widehat{q}_S$ and $V := \widehat{p}_S\widehat{q}_C + \widehat{p}_C\widehat{q}_S$ satisfy $U^2 + V^2 = N_p(\gamma) N_q(\gamma)$. By Cauchy--Schwarz and $C^2 + S^2 \le 1 + \eta$, $N_p(\gamma), N_q(\gamma) \le 1 + \eta$, so $|U|, |V| \le 1 + \eta$ and
+  \[
+    \bigl|N_{p * q}(\gamma) - N_p(\gamma) N_q(\gamma)\bigr|
+    \;=\; \bigl|2 U \Delta_C + 2 V \Delta_S + \Delta_C^2 + \Delta_S^2\bigr|
+    \;\le\; 4(1 + \eta)\eta + 2\eta^2 \;\le\; 10\eta.
+  \]
+  For Parseval, expanding $\frac{1}{P}\sum_{\gamma=0}^{P-1} N_p(\gamma) = \sum_{x, y} p(x) p(y) \cdot \frac{1}{P}\sum_{\gamma=0}^{P-1} (C(\gamma x)C(\gamma y) + S(\gamma x)S(\gamma y))$, approximating each summand by $C(\gamma(x - y))$ within $\eta$ via Part~(iii) at $(\gamma x, -\gamma y)$, and applying $C(0) = 1$ (for $x = y$) and~\eqref{eq:r2-ortho} (for $x \neq y$) yields
+  \[
+    \left|\frac{1}{P}\sum_{\gamma=0}^{P-1} N_p(\gamma) - \sum_{x=0}^{P-1} p(x)^2\right|
+    \;\le\; \eta + \frac{P^2 \eta}{6} \;\le\; P^2 \eta \;\le\; \frac{1}{P^4}. \qedhere
+  \]
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Integer Bohr Sets: Inclusion and Plancherel Size Bound}
+\label{subsec:r2-bohr-props}
+
+We now follow Raghavan's scheme~\cite[Propositions~4.1--4.3]{Raghavan26} in $(\Z, \Q)$, replacing complex phase estimates by a two-dimensional variance bound over $\Q^2$ and using the difference-set convolution $W_m := (\ell m X - U_A) \bmod P$.
+
+\begin{definition}[Integer Bohr Set and Large Spectrum]
+  \label{def:r2-bohr}
+  Let $P \ge 3$ be an odd prime. For $\Gamma \subseteq \Z/P\Z$ and $\rho = p/q \in (0, 1/2) \cap \Q$ ($p, q \in \Z_{\ge 1}$), the \emph{integer Bohr set} of radius $\rho$ is
+  \[
+    \BZ(\Gamma, p/q) \;:=\; \bigl\{x \in \Z/P\Z \;:\; q\,\bigl|\lift_P(\gamma x)\bigr| \le p P \;\;\forall\, \gamma \in \Gamma\bigr\}.
+  \]
+  For a distribution $Y$ on $\Z/P\Z$ and $\varepsilon \in (0, 1) \cap \Q$, the \emph{large spectrum} is $\LSpec_{\Q}(Y, \varepsilon) := \{\gamma \in \Z/P\Z : N_{p_Y}(\gamma) \ge 1 - \varepsilon^2/2\}$.
+\end{definition}
+
+\begin{proposition}[Entropy Almost-Periodicity; after Raghavan~{\cite[Proposition~4.1]{Raghavan26}}]
+  \label{prop:r2-almost-period}
+  Let $X$ be the distribution from~\eqref{eq:r2-tau-output} (denominator $M_X$, counts $a_x$), put $\ell = 12288\, k(\bitlen(6k) + 20)$, and let $Y_{\Z} := \ell X$ ($N_Y = M_X^\ell$, $N_1 = M_X N_Y$). Then
+  \begin{equation}
+    \label{eq:r2-almost-period}
+    \left(\prod_{x : a_x > 0} \mathcal{K}_{N_Y}\bigl(p_{x + \ell X} \,\|\, p_{(\ell + 1)X}\bigr)^{a_x}\right)^{128}
+    \;\le\; 2^{N_1}.
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  Let $b_y$ and $d_z = \sum_x a_x b_{z - x}$ be the integer counts of $Y_{\Z} = \ell X$ and $X + Y_{\Z} = (\ell + 1)X$. Direct expansion gives
+  \[
+    \prod_{x : a_x > 0} \mathcal{K}_{N_Y}\bigl(p_{x + Y_{\Z}} \,\|\, p_{X + Y_{\Z}}\bigr)^{a_x}
+    \;=\; \prod_{x, z : a_x b_{z - x} > 0} \left(\frac{b_{z - x} / N_Y}{d_z / N_1}\right)^{a_x b_{z - x}}
+    \;=\; \frac{M_X^{N_1} \bigl(\prod_y b_y^{b_y}\bigr)^{M_X}}{\prod_z d_z^{d_z}}
+    \;=\; \frac{\Psi_{N_1}((\ell + 1) X)}{\Psi_{N_1}(\ell X)}.
+  \]
+  By Madiman's submodularity (Theorem~\ref{thm:psi-calculus}(iii)) and~\eqref{eq:r2-tau-output} (with $\ell + 1 \le N_{\max}/2$ by Lemma~\ref{lem:r2-params}(i)),
+  \[
+    \left(\frac{\Psi_{N_1}((\ell + 1)X)}{\Psi_{N_1}(\ell X)}\right)^{\ell}
+    \;\le\; \frac{\Psi_{N_1}((\ell + 1)X)}{\Psi_{N_1}(X)}
+    \;<\; 2^{N_1 (d \bitlen(\ell + 1) + 2 \cdot 2^{-B})}.
+  \]
+  Since $d \bitlen(\ell + 1) + 2 \cdot 2^{-B} \le \ell / 128$ by Lemma~\ref{lem:r2-params}(ii), raising to the $128$-th power and canceling the $\ell$-th power yields~\eqref{eq:r2-almost-period}.
+\end{proof}
+
+Next we turn~\eqref{eq:r2-almost-period} into containment of $S - S$ inside $\BZ(\Gamma, \varepsilon)$. For each $\gamma \in \Gamma$, the vectors $v_\gamma(y) = (C(\gamma y), -S(\gamma y)) \in \Q^2$ cluster around their mean $\mu_\gamma$ with variance at most $\varepsilon^2/2$. Because $x_1 + Y$ and $x_2 + Y$ overlap on mass greater than $1/2$ for all $x_1, x_2 \in S$, the rotated means $R(\gamma x_1)\mu_\gamma$ and $R(\gamma x_2)\mu_\gamma$ must be close in $\Q^2$, forcing $1 - C(\gamma(x_1 - x_2))$ and hence $|\lift_P(\gamma(x_1 - x_2))|/P$ to be at most $\varepsilon$.
+
+\begin{proposition}[Integer Bohr Inclusion via Two-Dimensional Variance; after Raghavan~{\cite[Proposition~4.2]{Raghavan26}}]
+  \label{prop:r2-bohr-inclusion}
+  Let $Y := \ell X \bmod P$ and $\Gamma := \LSpec_{\Q}(Y, \varepsilon)$ with $\varepsilon = \delta = \frac{1}{32 H}$. Then there exists an explicit subset $S \subseteq \supp(X) \subseteq A$ satisfying
+  \begin{equation}
+    \label{eq:r2-bohr-inc}
+    |S| \;\ge\; \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}
+    \qquad\text{and}\qquad
+    (S - S) \bmod P \;\subseteq\; \BZ(\Gamma, \varepsilon) \;=\; \BZ(\Gamma, \delta).
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  Put $S := \{x \in \supp(X) : \mathcal{K}_{N_Y}(p_{x + \ell X} \| p_{(\ell + 1)X})^{64} \le 2^{N_Y}\}$ and $M_S := \sum_{x \in S} a_x$. If $M_X - M_S > \frac{1}{2} M_X$, then dropping factors $x \in S$ (each $\ge 1$ by Lemma~\ref{lem:psi-amgm}(ii)) from~\eqref{eq:r2-almost-period} gives $2^{N_1} > 2^{2 N_Y (M_X - M_S)} > 2^{N_1}$, a contradiction; thus $M_S \ge \frac{1}{2} M_X$. Setting $I := \mathbf{1}_S(X) \in \{0, 1\}$, Theorem~\ref{thm:psi-calculus}(i) and Lemma~\ref{lem:psi-amgm}(i) yield
+  \[
+    \Psi_{M_X}(X) \;=\; \Psi_{M_X}(I)\,\Psi_{M_S}(X \mid X \in S)\,\Psi_{M_X - M_S}(X \mid X \notin S) \;\le\; 2^{M_X}\, |S|^{M_S}\, |A|^{M_X - M_S},
+  \]
+  so $(|A|/|S|)^{M_S} \le 2^{M_X} |A|^{M_X} / \Psi_{M_X}(X)$. By convolution monotonicity (Theorem~\ref{thm:psi-calculus}(ii)), $\Psi_{M_X |A|}(X - U_A) \ge |A|^{M_X |A|}$, so $\Delta_{M_X |A|}^-(X; U_A) \ge (|A|^{M_X}/\Psi_{M_X}(X))^{|A|}$. Using $2 M_S \ge M_X$ gives $(|A|/|S|)^{M_X |A|} \le 2^{2 M_X |A|} \Delta_{M_X |A|}^-(X; U_A)^2$. Passing to $2^{-B}$-brackets and applying~\eqref{eq:r2-tau-output} gives
+  \[
+    \left(\frac{|A|}{|S|}\right)^{M_X |A| \cdot 2^B}
+    \;<\; 2^{\bigl(2 + 4 d_{\Q}[X; U_A] + 4 \cdot 2^{-B}\bigr) M_X |A| \cdot 2^B}
+    \;<\; 2^{(2 + 160 k L_{\max}) M_X |A| \cdot 2^B},
+  \]
+  since $4 d_{\Q}[X; U_A] + 4 \cdot 2^{-B} \le 160 k L_{\max} - 20 L_{\max} + 4 \cdot 2^{-B} < 160 k L_{\max}$. Thus $|S| > \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}$.
+
+  For any $x_1, x_2 \in S$, Lemma~\ref{lem:alg-pinsker} (\eqref{eq:alg-pinsker-cor} at $\theta = 1/64$) gives $\|p_{x_i + \ell X} - p_{(\ell + 1)X}\|_1 < 1/2$, whence $\|p_{x_1 + Y} - p_{x_2 + Y}\|_1 \le \|p_{x_1 + \ell X} - p_{x_2 + \ell X}\|_1 < 1$ and $\sum_{z \in \Z/P\Z} \min(p_{x_1 + Y}(z), p_{x_2 + Y}(z)) = 1 - \frac{1}{2}\|p_{x_1 + Y} - p_{x_2 + Y}\|_1 > \frac{1}{2}$.
+
+  Fix $\gamma \in \Gamma$. Set $v_\gamma(y) := (C(\gamma y), -S(\gamma y)) \in \Q^2$, $\mu_\gamma := \sum_y p_Y(y) v_\gamma(y)$ (with $\|\mu_\gamma\|_2^2 = N_{p_Y}(\gamma) \ge 1 - \varepsilon^2/2$), and $R(u) := \bigl(\begin{smallmatrix} C(u) & S(u) \\ -S(u) & C(u) \end{smallmatrix}\bigr) \in \Q^{2\times 2}$. By Theorem~\ref{thm:r2-dft}(iii), $\|v_\gamma(y)\|_2^2 \le 1 + \eta$, so $\sum_y p_Y(y)\|v_\gamma(y) - \mu_\gamma\|_2^2 \le \frac{\varepsilon^2}{2} + \eta$. Writing $v_\gamma(x_i + y) - R(\gamma x_i)\mu_\gamma = a(y) + b(y)$ with $a(y) := v_\gamma(x_i + y) - R(\gamma x_i) v_\gamma(y)$ ($\|a(y)\|_2^2 \le 2\eta^2$) and $b(y) := R(\gamma x_i)(v_\gamma(y) - \mu_\gamma)$ ($\|b(y)\|_2^2 \le (1 + \eta)\|v_\gamma(y) - \mu_\gamma\|_2^2$), the algebraic inequality $\|a + b\|_2^2 \le (1 + \eta^{-1})\|a\|_2^2 + (1 + \eta)\|b\|_2^2$ gives
+  \[
+    \sum_{z \in \Z/P\Z} p_{x_i + Y}(z)\,\bigl\|v_\gamma(z) - R(\gamma x_i)\mu_\gamma\bigr\|_2^2
+    \;\le\; 2\eta(1 + \eta) + (1 + \eta)^2\left(\frac{\varepsilon^2}{2} + \eta\right)
+    \;\le\; \frac{\varepsilon^2}{2} + 12\eta.
+  \]
+  Weighting $\|u_1 - u_2\|_2^2 \le 2\|v - u_1\|_2^2 + 2\|v - u_2\|_2^2$ by $\min(p_{x_1 + Y}(z), p_{x_2 + Y}(z))$ (whose sum exceeds $1/2$) gives $\|R(\gamma x_1)\mu_\gamma - R(\gamma x_2)\mu_\gamma\|_2^2 \le 4\varepsilon^2 + 96\eta$. Using $(R(u)w)\cdot(R(v)w) = (C(u)C(v) + S(u)S(v))\|w\|_2^2$ and Theorem~\ref{thm:r2-dft}(iii) yields
+  \[
+    \|\mu_\gamma\|_2^2\Bigl(2\bigl(1 - C(\gamma(x_1 - x_2))\bigr) - 4\eta\Bigr) \;\le\; 4\varepsilon^2 + 96\eta.
+  \]
+  Since $\|\mu_\gamma\|_2^2 \ge 15/16$ and $\eta < \varepsilon^2/1000$,~\eqref{eq:r2-cos-sandwich} forces $12 \lift_P(\gamma(x_1 - x_2))^2 / P^2 < 5\varepsilon^2 < 12\varepsilon^2$, proving $(S - S) \bmod P \subseteq \BZ(\Gamma, \varepsilon)$.
+\end{proof}
+
+To upper-bound $|\BZ(\Gamma, 1/16)|$, we test it against $W_m := (\ell m X - U_A) \bmod P$. Madiman's submodularity bounds $\Psi_{M'}(W_m)$, forcing $\|p_{W_m}\|_2^2 \ge 2^{-E_1}/|A|$; choosing $m = 2048 H^2 (E_1 + 2)$ suppresses all frequencies off $\Gamma$, so convolving with uniform $U_{B_{\mathrm{large}}}$ preserves over half the $\ell^2$-energy and forces $|B_{\mathrm{large}}| \le 16 |A| \cdot 2^{E_1}$.
+
+\begin{proposition}[Plancherel Upper Bound on $|\BZ(\Gamma, 1/16)|$; after Raghavan~{\cite[Proposition~4.3]{Raghavan26}}]
+  \label{prop:r2-bohr-size}
+  Let $\Gamma := \LSpec_{\Q}(\ell X \bmod P, \varepsilon)$ and $B_{\mathrm{large}} := \BZ(\Gamma, 1/16)$. Then
+  \begin{equation}
+    \label{eq:r2-bohr-size}
+    |B_{\mathrm{large}}| \;\le\; 16 |A| \cdot 2^{E_1} \;=\; 16 |A| \cdot 2^{46 k L_{\max} + 2}.
+  \end{equation}
+  In particular, since $P > 32 |A| \cdot 2^{E_1}$, we have $B_{\mathrm{large}} \subsetneq \Z/P\Z$, so $\Gamma$ contains at least one nonzero residue $\gamma \not\equiv 0 \pmod P$.
+\end{proposition}
+
+\begin{proof}
+  Applying Madiman's submodularity (Theorem~\ref{thm:psi-calculus}(iii)) to the three independent variables $((\ell m - 1)X,\, X,\, -U_A)$ at common weight $M'$ gives $\Psi_{M'}(X)\,\Psi_{M'}(\ell m X - U_A) \le \Psi_{M'}(\ell m X)\,\Psi_{M'}(X - U_A)$. Dividing by $\Psi_{M'}(X) |A|^{M'}$, squaring, and using $\Psi_{M'}(X) \le |A|^{M'}$ (Lemma~\ref{lem:psi-amgm}(i)) together with data-processing modulo $P$ (Theorem~\ref{thm:psi-calculus}(i)) yields
+  \[
+    \left(\frac{\Psi_{M'}(W_m)}{|A|^{M'}}\right)^2
+    \;\le\; \left(\frac{\Psi_{M'}(\ell m X)}{\Psi_{M'}(X)}\right)^2 \cdot \Delta_{M'}^-(X; U_A).
+  \]
+  Since $\ell m \le N_{\max}/2$ (Lemma~\ref{lem:r2-params}(i)), $\bitlen(\ell m) < L_{\max}$. Passing to $2^{-B}$-brackets and applying~\eqref{eq:r2-tau-output} gives $\Psi_{M'}(W_m) \le (|A| \cdot 2^{E_1})^{M'}$, so Lemma~\ref{lem:psi-amgm}(iii) gives $\|p_{W_m}\|_2^2 \ge 2^{-E_1}/|A|$.
+
+  Write $W_m = (\ell X)^{*m} * (-U_A)$ on $\Z/P\Z$, noting $N_{p_{-U_A}} = N_{p_{U_A}}$. Iterating~\eqref{eq:r2-conv-parseval} $m$ times (using $N_{p_{\ell X}}, N_{p_{U_A}} \le 1 + \eta$ and $(1 + \eta)^m < 3/2$) yields $|N_{p_{W_m}}(\gamma) - N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma)| \le 20 m \eta$. By Parseval~\eqref{eq:r2-conv-parseval} and $(20 m + P^2)\eta \le 2/P^4$,
+  \[
+    \frac{1}{P}\sum_{\gamma=0}^{P-1} N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma) \;\ge\; \frac{2^{-E_1}}{|A|} - \frac{2}{P^4}.
+  \]
+  For $\gamma \notin \Gamma$, $N_{p_{\ell X}}(\gamma) < 1 - \frac{1}{2048 H^2}$; by Bernoulli's inequality $(1 - t)^{2048 H^2} < (1 + 2048 H^2 t)^{-1} = 1/2$ at $t = \frac{1}{2048 H^2}$, so $N_{p_{\ell X}}(\gamma)^m < 2^{-(E_1 + 2)} = \frac{1}{4} 2^{-E_1}$. Subtracting $\Gamma^c$ via $\|p_{U_A}\|_2^2 = 1/|A|$ and $P > 32 |A| \cdot 2^{E_1}$ isolates
+  \begin{equation}
+    \label{eq:r2-gamma-mass}
+    \frac{1}{P}\sum_{\gamma \in \Gamma} N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma) \;\ge\; \frac{1}{2|A|} 2^{-E_1}.
+  \end{equation}
+  For uniform $U_{B_{\mathrm{large}}}$ on $B_{\mathrm{large}} = \BZ(\Gamma, 1/16)$,~\eqref{eq:r2-cos-sandwich} gives $1 - C(\gamma b) \le 22/256 < 1/10$ for all $\gamma \in \Gamma$ and $b \in B_{\mathrm{large}}$, hence $C(\gamma b) > 9/10$ and $N_{p_{U_{B_{\mathrm{large}}}}}(\gamma) > 1/2$. Comparing $\|p_{W_m + U_{B_{\mathrm{large}}}}\|_2^2 \le 1/|B_{\mathrm{large}}|$ with Parseval and~\eqref{eq:r2-conv-parseval} (using $(10 + 40 m + P^2)\eta \le 2/P^4$) against~\eqref{eq:r2-gamma-mass} yields
+  \[
+    \frac{1}{|B_{\mathrm{large}}|} \;\ge\; \frac{1}{2} \cdot \frac{1}{P}\sum_{\gamma \in \Gamma} N_{p_{\ell X}}(\gamma)^m N_{p_{U_A}}(\gamma) - \frac{2}{P^4} \;\ge\; \frac{1}{16|A|} 2^{-E_1},
+  \]
+  proving~\eqref{eq:r2-bohr-size}. Since $P > 32 |A| \cdot 2^{E_1} \ge 2 |B_{\mathrm{large}}|$, $\Gamma$ contains a nonzero residue.
+\end{proof}
+
+% =============================================================================
+\section{\texorpdfstring{$M$}{M}-ary Dissociation in Sanders's Proposition~9.2 and Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1.1}}
+\label{sec:mary-proof}
+% =============================================================================
+
+We now isolate the scaling barrier behind binary dissociation, upgrade Sanders's passage from Bohr sets to convex progressions~\cite[Proposition~9.2]{Sanders13} to linear dimension via $M$-ary dissociation and a cardinality-preserving $\Z$-lift, and complete the proof of Theorem~\ref{thm:main}.
+
+% -----------------------------------------------------------------------------
+\subsection{Why Binary Dissociation Forces \texorpdfstring{$\Omega(k \log k)$}{Omega(k log k)} Dimension}
+\label{subsec:binary-wall}
+
+Classical Bohr-set dissociation~\cite{Bog39,Bourgain90,Ruzsa94,Chang02,GR07,Sanders12} and~\cite[Lemma~5.2, Corollary~5.3, and Proposition~9.2]{Sanders13} packs $2^r$ disjoint translates $\sum_{t \in T} c_t t + B_\delta$ ($c_t \in \{0, 1\}$) inside $(3r + 1) B_\delta$, pitting a fixed base $2^r$ against polynomial volume growth $(3r)^d$. The next proposition exhibits this mismatch on an integer box and shows how $M$-ary dissociation resolves it at linear rank.
+
+\begin{proposition}[Logarithmic Rank Overhead of Binary Dissociation]
+  \label{prop:binary-wall}
+  For any integers $d \ge 2$ and $L \ge 1$, the symmetric box $Q_d(L) := [-L, L]^d \subset \Z^d$ has doubling $K = |2 Q_d(L)|/|Q_d(L)| < 2^d$ ($k = \bitlen(3\lceil K \rceil) \le d + 2$). Any integer $r \ge 1$ obeying $|(3r + 1) Q_d(L)| < 2^r |Q_d(L)|$ satisfies
+  \[
+    2^r \;>\; (2 d)^d \quad (\forall\, L \ge 1),
+    \qquad\text{and}\qquad
+    2^r \;>\; (3 d)^d \quad (\forall\, L \ge 2 r),
+  \]
+  so $r = \Omega(d \bitlen d) = \Omega(k \bitlen k)$. By contrast, at $M := 6d + 1$, the $M$-ary condition $|(3(M - 1)r + 1) Q_d(L)| < M^r |Q_d(L)|$ holds at linear rank $r = 2d$ for every $d \ge 2$ and $L \ge 1$.
+\end{proposition}
+
+\begin{proof}
+  For $h \ge 1$, $|h Q_d(L)|/|Q_d(L)| = \bigl(\frac{2 h L + 1}{2 L + 1}\bigr)^d$. At $h = 3r + 1$, $\frac{2(3r+1)L + 1}{2L + 1} \ge 2r + 1 > 2r$ for all $L \ge 1$, giving $(2r)^d < 2^r$; hence $r > d$ and $2^r > (2d)^d$. If $L \ge 2r$, then $\frac{2(3r+1)L+1}{2L+1} > 3r$, giving $2^r > (3d)^d$. Conversely, at $M = 6d + 1$ and $r = 2d$, $H = 3(6d)(2d) + 1 = 36 d^2 + 1 < M^2$, so $|H Q_d(L)|/|Q_d(L)| < H^d < M^{2d} = M^r$.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{From Integer Bohr Sets to Proper Convex Progressions at Linear Dimension}
+\label{subsec:mary-sanders}
+
+We apply $M$-ary dissociation directly inside the integer phase lattice $\Lbohr \le \Z^\Gamma$ of a Bohr set $\BZ(\Gamma, \delta)$ and lift the resulting progression to $\Z$. Because $2 H \delta < 1/2$, the integer phase map $\tilde{R}_\Gamma$ embeds $\BZ(\Gamma, \delta)$ into $\Z^\Gamma$ as an injective Freiman-$H$ homomorphism without wrap-around. A maximal $(U, M)$-dissociated subset $T \subseteq 3U$ has size at most $r - 1$ by the volume hypothesis, and any linear functional vanishing on $\operatorname{span}_{\Z}(T)$ would violate maximality at $3 u_*$, forcing $d_{\mathrm{Bohr}} = \rank_{\Z}(\Lbohr) \le r - 1$. Writing the Bohr inequalities in a $\Z$-basis of $\Lbohr$ gives a proper convex progression in $\Z/P\Z$, and adjoining a single wrap-counting coordinate lifts the bijection to $\Z$ with dimension $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r$ and identical cardinality.
+
+\begin{theorem}[From Integer Bohr Sets to Proper Convex Progressions at Linear Dimension; upgrading Sanders~{\cite[Proposition~9.2]{Sanders13}}]
+  \label{thm:r2-mary-sanders}
+  Let $P \ge 3$ be an odd prime, let $\Gamma \subseteq \Z/P\Z$ contain at least one nonzero residue, let $M \ge 2$ and $r \ge 1$ be integers, put $H := 3(M - 1) r + 1$, and let $\delta = p/q \in \Q_{>0}$ satisfy $2 H \delta < \frac{1}{2}$ (i.e., $4 H p < q$) and
+  \begin{equation}
+    \label{eq:r2-mary-hyp}
+    \bigl|\BZ(\Gamma, H\delta)\bigr| \;<\; M^r \, \bigl|\BZ(\Gamma, \delta)\bigr|.
+  \end{equation}
+  Then:
+  \begin{enumerate}
+    \item \emph{Ruzsa phase lattice of rank $d_{\mathrm{Bohr}} \le r - 1$.} The map $\tilde{R}_\Gamma : \BZ(\Gamma, \delta) \to \Z^\Gamma$, $(\tilde{R}_\Gamma(x))_\gamma := \lift_P(\gamma x)$, is an injective Freiman-$H$ homomorphism, and $\Lbohr := \operatorname{span}_{\Z}\bigl(\tilde{R}_\Gamma(\BZ(\Gamma, \delta))\bigr) \le \Z^\Gamma$ is free abelian of rank $d_{\mathrm{Bohr}} \le r - 1$.
+    \item \emph{Proper centered convex progression in $\Z/P\Z$.} Let $v_1, \dots, v_{d_{\mathrm{Bohr}}} \in \Z^\Gamma$ be a $\Z$-basis of $\Lbohr$ (computed, e.g., via Hermite normal form) with $v_j = \sum_{x \in B_\delta} z_{j, x} \tilde{R}_\Gamma(x)$ ($B_\delta := \BZ(\Gamma, \delta)$, with empty basis and $C_{\Q} = \{0\}$ if $d_{\mathrm{Bohr}} = 0$, i.e., $B_\delta = \{0\}$), set $h_j := \sum_{x \in B_\delta} z_{j, x} x \in \Z/P\Z$, $\phi(n) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j h_j \bmod P$, and
+    \[
+      C_{\Q} \;:=\; \left\{n \in \Q^{d_{\mathrm{Bohr}}} \;:\; q \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j (v_j)_\gamma\right| \le p P \;\;\forall\, \gamma \in \Gamma\right\}.
+    \]
+    Then $C_{\Q}$ is a bounded, centrally symmetric rational polytope and $\phi$ maps $C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$ bijectively onto $\BZ(\Gamma, \delta)$.
+    \item \emph{Cardinality-preserving lift to $\Z$ of dimension $d_{\Z} \le r$.} Put $\hat{h}_j := \lift_P(h_j) \in \Z$, $\Phi(n, m) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - m P$ on $\Z^{d_{\mathrm{Bohr}} + 1}$, and
+    \begin{equation}
+      \label{eq:r2-z-lift-polytope}
+      \widehat{C}_{\Q} \;:=\; \left\{(n, m) \in \Q^{d_{\mathrm{Bohr}}} \times \Q \;:\; n \in C_{\Q},\;\; \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - m P\right| \le \frac{P - 1}{2}\right\}.
+    \end{equation}
+    Then $\widehat{C}_{\Q}$ is a bounded, centrally symmetric rational polytope and $\Phi$ maps $\widehat{C}_{\Q} \cap \Z^{d_{\mathrm{Bohr}} + 1}$ bijectively onto $\lift_P(\BZ(\Gamma, \delta)) \subset \Z$, with $|\widehat{C}_{\Q} \cap \Z^{d_{\Z}}| = |\BZ(\Gamma, \delta)|$ and $d_{\Z} := d_{\mathrm{Bohr}} + 1 \le r$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Write $B_\delta := \BZ(\Gamma, \delta)$ and $U := \tilde{R}_\Gamma(B_\delta) \subset \Z^\Gamma$. Oddness of $P$ gives $\lift_P(-u) = -\lift_P(u)$, so $0 \in U = -U$.
+
+  \emph{Step~1 (Freiman-$H$ additivity and injectivity).}
+  For $x_1, \dots, x_H \in B_\delta$ and $\gamma \in \Gamma$, $\bigl|\sum_{i=1}^H \lift_P(\gamma x_i)\bigr| \le H \delta P < P/4 < (P - 1)/2$, so no wrap modulo $P$ occurs: $\lift_P(\gamma \sum_i x_i) = \sum_i \lift_P(\gamma x_i)$, giving $H B_\delta \subseteq \BZ(\Gamma, H\delta)$ and Freiman-$H$ additivity of $\tilde{R}_\Gamma$. If $\tilde{R}_\Gamma(x) = \tilde{R}_\Gamma(y)$, then $\gamma(x - y) \equiv 0 \pmod P$ for the nonzero $\gamma \in \Gamma$, forcing $x = y$ since $P$ is prime. Thus $|U| = |B_\delta|$ and $|H U| = |\tilde{R}_\Gamma(H B_\delta)| \le |\BZ(\Gamma, H\delta)| < M^r |U|$ by~\eqref{eq:r2-mary-hyp}.
+
+  \emph{Step~2 (Linear rank $d_{\mathrm{Bohr}} \le r - 1$ via $M$-ary dissociation).}
+  Call $T \subseteq 3 U$ \emph{$(U, M)$-dissociated} if the $M^{|T|}$ translates $\sum_{t \in T} c_t t + U$ ($c \in \{0, \dots, M - 1\}^T$) are pairwise disjoint in $\Z^\Gamma$. A lexicographic scan of $3 U$ selects a maximal $(U, M)$-dissociated subset $T \subseteq 3 U$. If $|T| \ge r$, let $T' \subseteq T$ consist of its first $r$ elements; every point of $\bigsqcup_{c \in \{0, \dots, M - 1\}^{T'}} (\sum_{t \in T'} c_t t + U)$ lies in $(3(M - 1)r + 1) U = H U$ (since $0 \in U$), giving $M^r |U| \le |H U| < M^r |U|$, a contradiction. Hence $|T| \le r - 1$.
+
+  Put $L_T := \operatorname{span}_{\Z}(T) \le \Lbohr$. Being a finitely generated subgroup of $\Z^\Gamma$, $\Lbohr$ is free abelian of finite rank $d_{\mathrm{Bohr}}$, and $Q_{\mathrm{tf}} := (\Lbohr / L_T) / \operatorname{tors}(\Lbohr / L_T) \cong \Z^s$ (via Smith normal form) has rank $s := d_{\mathrm{Bohr}} - \rank_{\Z}(L_T)$. Suppose $s \ge 1$, and let $\psi : \Lbohr \to \Z$ compose $\Lbohr \to Q_{\mathrm{tf}}$ with projection onto the first coordinate. Then $\psi(L_T) = 0$, while $U = -U$ generates $\Lbohr$, so $\psi$ attains a positive integer maximum $B_{\max} := \max_{u \in U} \psi(u) \ge 1$ at some $u_* \in U$ (with $\min_{u \in U} \psi(u) = -B_{\max}$). Consider $3 u_* \in 3 U$:
+  \begin{itemize}
+    \item If $3 u_* \in T$, then $3 B_{\max} = \psi(3 u_*) = 0$, contradicting $B_{\max} \ge 1$.
+    \item If $3 u_* \notin T$, maximality of $T$ gives distinct $(c_0, c) \neq (c'_0, c') \in \{0, \dots, M - 1\} \times \{0, \dots, M - 1\}^T$ and $s_1, s_2 \in U$ with $c_0(3 u_*) + \sum_{t \in T} c_t t + s_1 = c'_0(3 u_*) + \sum_{t \in T} c'_t t + s_2$ in $\Lbohr$. Because $T$ is $(U, M)$-dissociated, $c_0 \neq c'_0$; swapping sides if needed gives $m_0 := c_0 - c'_0 \in \{1, \dots, M - 1\}$. Applying $\psi$ (which vanishes on $T$) yields $3 m_0 B_{\max} = \psi(s_2) - \psi(s_1) \le 2 B_{\max}$, contradicting $m_0, B_{\max} \ge 1$.
+  \end{itemize}
+  Thus $s = 0$, so $d_{\mathrm{Bohr}} = \rank_{\Z}(L_T) \le |T| \le r - 1$.
+
+  \emph{Step~3 (Bijection modulo $P$).}
+  Linear independence of $v_1, \dots, v_{d_{\mathrm{Bohr}}}$ over $\Q$ makes $C_{\Q}$ bounded and centrally symmetric. Since $v_j = \sum_{x \in B_\delta} z_{j, x} \tilde{R}_\Gamma(x)$, reducing coordinate $\gamma$ modulo $P$ gives $(v_j)_\gamma \equiv \gamma h_j \pmod P$ for all $j$ and $\gamma \in \Gamma$.
+  \begin{itemize}
+    \item \emph{Surjectivity:} Any $x_0 \in B_\delta$ satisfies $\tilde{R}_\Gamma(x_0) = \sum_j n_j v_j$ for a unique $n \in \Z^{d_{\mathrm{Bohr}}}$, and $q|(\tilde{R}_\Gamma(x_0))_\gamma| \le p P$ gives $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$. Reducing coordinate $\gamma$ modulo $P$ yields $\gamma x_0 \equiv \sum_j n_j (v_j)_\gamma \equiv \gamma \phi(n) \pmod P$; choosing a nonzero $\gamma \in \Gamma$ forces $x_0 = \phi(n)$.
+    \item \emph{Well-definedness and injectivity:} For $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$, put $v_0 := \sum_j n_j v_j \in \Z^\Gamma$. Then $(v_0)_\gamma \equiv \gamma \phi(n) \pmod P$ and $|(v_0)_\gamma| \le \delta P < (P - 1)/2$, so $(v_0)_\gamma = \lift_P(\gamma \phi(n))$ for all $\gamma \in \Gamma$. Thus $\phi(n) \in B_\delta$ and $\tilde{R}_\Gamma(\phi(n)) = v_0$. If $\phi(n) = \phi(n')$, then $\sum_j n_j v_j = \sum_j n'_j v_j$, forcing $n = n'$.
+  \end{itemize}
+
+  \emph{Step~4 (Cardinality-preserving lift to $\Z$).}
+  Since $C_{\Q}$ is bounded and centrally symmetric and $P \ge 3$, $\widehat{C}_{\Q}$ in~\eqref{eq:r2-z-lift-polytope} is bounded and centrally symmetric in $\Q^{d_{\mathrm{Bohr}} + 1}$. For each $n \in C_{\Q} \cap \Z^{d_{\mathrm{Bohr}}}$, oddness of $P$ determines a unique integer $m(n) \in \Z$ with $\bigl|\sum_j n_j \hat{h}_j - m(n) P\bigr| \le (P - 1)/2$, namely $\Phi(n, m(n)) = \lift_P(\phi(n))$. Hence $\Phi$ maps $\widehat{C}_{\Q} \cap \Z^{d_{\mathrm{Bohr}} + 1}$ bijectively onto $\lift_P(B_\delta)$ with $|\widehat{C}_{\Q} \cap \Z^{d_{\Z}}| = |B_\delta|$ and $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r$.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1.1}}
+\label{subsec:proof-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+  Translate $A$ by $-\min A$ so that $0 = \min A \le \max A = D$, fix the parameters~\eqref{eq:r2-params-1}--\eqref{eq:r2-params-3} and the least odd prime $P > \max(2D + 1,\, 32 |A| \cdot 2^{E_1})$, run Proposition~\ref{prop:tau-descent} (or Theorem~\ref{thm:poly-grid-rounding}) to obtain $X$ satisfying~\eqref{eq:r2-tau-output}, build the rational character table via Theorem~\ref{thm:r2-dft}, put $\Gamma := \LSpec_{\Q}(\ell X \bmod P, \varepsilon)$, and extract $S \subseteq A$ via Propositions~\ref{prop:r2-almost-period} and~\ref{prop:r2-bohr-inclusion}.
+
+  By Lemma~\ref{lem:r2-params}(iv), $H \delta = 1/32 < 1/16$, so $\BZ(\Gamma, H\delta) \subseteq B_{\mathrm{large}} = \BZ(\Gamma, 1/16)$. Fixing any $s_0 \in S$, we have $(S - s_0) \bmod P \subseteq (S - S) \bmod P \subseteq \BZ(\Gamma, \delta)$ and reduction modulo $P$ is injective on $S$, so $|\BZ(\Gamma, \delta)| \ge |S| \ge \frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}$. Combining this with Proposition~\ref{prop:r2-bohr-size} and Lemma~\ref{lem:r2-params}(iii) yields
+  \[
+    \frac{|\BZ(\Gamma, H\delta)|}{|\BZ(\Gamma, \delta)|}
+    \;\le\; \frac{|B_{\mathrm{large}}|}{|S|}
+    \;\le\; \frac{16 |A| \cdot 2^{E_1}}{\frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}}
+    \;=\; 64 \cdot 2^{E_1 + 160 k L_{\max}}
+    \;<\; M^r.
+  \]
+  Since Proposition~\ref{prop:r2-bohr-size} also ensures a nonzero residue in $\Gamma$ and Lemma~\ref{lem:r2-params}(iv) gives $2 H \delta = 1/16 < 1/2$, Theorem~\ref{thm:r2-mary-sanders} yields the proper centered convex progression $P_{\mathrm{conv}} := \lift_P(\BZ(\Gamma, \delta)) = \Phi(\widehat{C}_{\Q} \cap \Z^{d_{\Z}}) \subset \Z$ of linear dimension $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r = 2000\, k$ and size $|P_{\mathrm{conv}}| = |\BZ(\Gamma, \delta)| \le |B_{\mathrm{large}}| \le 16 |A| \cdot 2^{46 k L_{\max} + 2}$.
+
+  Because $S - S \subseteq [-D, D]$ and $P > 2D + 1$, Proposition~\ref{prop:r2-bohr-inclusion} implies $S - S = \lift_P((S - S) \bmod P) \subseteq \lift_P(\BZ(\Gamma, \delta)) = P_{\mathrm{conv}}$ in $\Z$. Finally, Ruzsa's covering lemma (Lemma~\ref{lem:ruzsa-basic}(i)) produces $T \subseteq A$ with $A \subseteq T + (S - S) \subseteq T + P_{\mathrm{conv}}$ and
+  \[
+    |T| \;\le\; \frac{|A + S|}{|S|} \;\le\; \frac{K |A|}{\frac{1}{4}|A| \cdot 2^{-160 k L_{\max}}} \;=\; 4 K \cdot 2^{160 k L_{\max}}.
+  \]
+  Shifting $T$ back by $+\min A$ completes the proof.
+\end{proof}
+
+% =============================================================================
+\section{Concluding Remarks}
+\label{sec:concluding}
+% =============================================================================
+
+This paper extracts the linear-dimension Freiman--Ruzsa theorem over $\Z$ from the companion monograph~\cite{Vostrak26} (Zenodo DOI~\texttt{10.5281/zenodo.25159588}), which develops broader structural and lattice-geometric results alongside the theorem proved here. In the companion archive of~\cite{Vostrak26}, the core algebraic inequalities of Sections~\ref{sec:psi-descent}--\ref{sec:mary-proof} are formalized in two Lean~4.34.1 (\texttt{Init}-only) modules: \texttt{TypeLikelihoodAndLift.lean} ($70$ theorems) and \texttt{RationalDFTBohrPFRZ.lean} ($59$ theorems), checked via \texttt{\#print axioms} to use no \texttt{Classical.choice}, \texttt{sorryAx}, or \texttt{native\_decide}. The parameter inequalities of Lemma~\ref{lem:r2-params} (across $2{,}005$ values of $k$), the rational trigonometric DFT brackets of Theorem~\ref{thm:r2-dft}, and explicit bijectivity of the $\Z$-lift in Theorem~\ref{thm:r2-mary-sanders} on eight finite integer families are also cross-checked in exact rational arithmetic by \texttt{sec05\_\allowbreak rational\_\allowbreak dft\_\allowbreak bohr\_\allowbreak closure\_\allowbreak verify.py}.
+
+% =============================================================================
+% Bibliography
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{BS94}
+A.~Balog and E.~Szemer\'edi,
+\emph{A statistical theorem of set addition},
+Combinatorica \jvol{14} (1994), no.~3, 263--268.
+
+\bibitem{Bog39}
+N.~Bogolio\`uboff,
+\emph{Sur quelques propri\'et\'es arithm\'etiques des presque-p\'eriodes},
+Ann.\ Chaire Phys.\ Math.\ Kiev \jvol{4} (1939), 185--205.
+
+\bibitem{Bourgain90}
+J.~Bourgain,
+\emph{On arithmetic progressions in sums of sets of integers},
+in \emph{A Tribute to Paul Erd\H{o}s}, Cambridge Univ.\ Press (1990), 105--110.
+
+\bibitem{Chang02}
+M.-C.~Chang,
+\emph{A polynomial bound in Freiman's theorem},
+Duke Math.\ J.\ \jvol{113} (2002), no.~3, 399--419.
+
+\bibitem{Csiszar67}
+I.~Csisz\'ar,
+\emph{Information-type measures of difference of probability distributions and indirect observations},
+Studia Sci.\ Math.\ Hungar.\ \jvol{2} (1967), 299--318.
+
+\bibitem{Fannes73}
+M.~Fannes,
+\emph{A continuity property of the entropy density for spin lattice systems},
+Comm.\ Math.\ Phys.\ \jvol{31} (1973), no.~4, 291--294.
+
+\bibitem{Freiman66}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Kazan State Pedagogical Institute (1966); English transl., Transl.\ Math.\ Monogr.\ \jvol{37}, Amer.\ Math.\ Soc.\ (1973).
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+
+\bibitem{GGMT24b}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \jvol{35} (2026), no.~1, 1--33, arXiv:2404.02244.
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, e21252.
+
+\bibitem{GR07}
+B.~Green and I.~Z.~Ruzsa,
+\emph{Freiman's theorem in an arbitrary abelian group},
+J.\ Lond.\ Math.\ Soc.\ (2) \jvol{75} (2007), no.~1, 163--175, arXiv:math/0505198.
+
+\bibitem{GT06}
+B.~Green and T.~Tao,
+\emph{Compressions, convex geometry and the Freiman--Bilu theorem},
+Q.\ J.\ Math.\ \jvol{57} (2006), no.~4, 495--504.
+
+\bibitem{LR17}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the Polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ (2017), doi:10.19086/da.1640.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+Proc.\ IEEE Information Theory Workshop (2008), 303--307.
+
+\bibitem{Manners17}
+F.~Manners,
+\emph{Formulations of the PFR conjecture over $\Z$},
+arXiv:1709.09738 (2017).
+
+\bibitem{Pinsker64}
+M.~S.~Pinsker,
+\emph{Information and Information Stability of Random Variables and Processes},
+transl.\ and annot.\ by A.~Feinstein, Holden-Day, San Francisco (1964).
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217 (December 2025; revised February 2026).
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms \jvol{34} (2009), no.~1, 1--10.
+
+\bibitem{Sanders12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655, arXiv:1011.0107.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\bibitem{TV08}
+T.~Tao and V.~H.~Vu,
+\emph{John-type theorems for generalized arithmetic progressions and iterated sumsets},
+Adv.\ Math.\ \jvol{219} (2008), 428--449, arXiv:math/0701005.
+
+\bibitem{Vostrak26}
+D.~Vost\v{r}\'ak,
+\emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Geometry},
+Zenodo (December 2026), doi:10.5281/zenodo.25159588.
+
+\end{thebibliography}
+
+\end{document}

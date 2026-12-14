@@ -1,0 +1,753 @@
+% =============================================================================
+% part1_sec01_to_sec04.tex
+% Part I (Sections 1--4): The Map of Repair Costs, Translations and Centering,
+% Scaling and the Price of the Integer Grid, Shear and the Battle of Shapes
+% =============================================================================
+
+\section{The Map of Repair Costs}
+\label{sec:map}
+
+In continuous Euclidean space $\R^r$, basic geometric operations behave with reassuring predictability. Translating a region does not change its volume. Dilating a region by an integer factor $m \ge 1$ multiplies its volume by $m^r$. Applying a linear transformation of determinant $\pm 1$ shears a shape without altering its volume at all. Taking parallel slices of a convex body produces a log-concave profile of cross-sectional volumes.
+
+When we pass from $\R^r$ to the integer lattice $\Z^r$, every one of these familiar habits can fail, sometimes mildly and sometimes catastrophically. A tiny centered cube $[-\frac{1}{2}, \frac{1}{2}]^r$ contains a single integer point, yet shifting it by the half-integer vector $(\frac{1}{2}, \dots, \frac{1}{2})$ turns that single point into $2^r$ integer points, and doubling its radius turns it into $3^r$ integer points rather than $2^r$. Shearing a $57$-point lattice triangle in $\Z^2$ leaves its sumset and additive energy untouched, while inflating its smallest enclosing Euclidean disk past $1.6 \times 10^{101}$ integer points. Taking parallel slices of a convex lattice body can drop the slice count by a factor of $3^{r-1}$ in a single integer step. Passing to a dense sublattice inside $\Z^m$, such as a Barnes--Wall lattice, can force any covering convex body in $\Z^m$ to waste a super-polynomial factor $K^{\Omega(\log\log K)}$ of empty lattice points.
+
+This guide is a visual map of those discretization phenomena. It accompanies the monograph \emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Rigidity}~\cite{Vostrak26}, and it is organized around a single recurring question:
+
+\begin{quote}
+\emph{When a finite point set $S \subset \Z^r$ breaks an idealized symmetry (centering, scaling, axis alignment, slice smoothness, interior density, or full-lattice filling), what is the exact obstruction, and what is the quantitative price of repairing the covering shape?}
+\end{quote}
+
+Why does this question matter beyond elementary geometry? Its main engine is additive combinatorics, specifically the Polynomial Freiman--Ruzsa (PFR) problem over the integers~\cite{TV06,Sanders13,LR17,Raghavan26,Vostrak26}. Suppose a finite set $A \subset \Z$ has small doubling, meaning $|A + A| \le K |A|$. Over a bounded-torsion group such as $\F_2^n$, Gowers, Green, Manners, and Tao~\cite{GGMT25} proved that $A$ is efficiently covered by translates of a finite subgroup, with polynomial dependence on $K$. Over $\Z$, there are no nontrivial finite subgroups. The natural replacements for subgroups are intersections of convex bodies with lattices, $C \cap \Lambda$, mapped linearly into $\Z$ as \emph{convex progressions}. Every step of turning small doubling into a compact convex cover encounters one of the lattice obstructions catalogued in this guide.
+
+\begin{table}[htbp]
+\centering
+\caption{Master map of geometric operations on $\Z^r$: when each operation is free, the exact discrete obstruction that arises when symmetry breaks, and the quantitative repair cost established in~\cite{Vostrak26}.}
+\label{tab:master-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Geometric Operation & When It Is Free & Exact Obstruction & Exact Repair Cost \\
+\midrule
+Translation \& centering (\S\ref{sec:translations})
+  & Cardinality, doubling, and covariance under integer shifts
+  & Non-integer centers jump $|C\cap\Z^r|$ by $2^r$; broken $C = -C$ breaks Blichfeldt pigeonhole
+  & Symmetrize via $X_0 = S - S$ ($|X_0| \le K^2|S|$; single translate covers $S$) \\
+\addlinespace[3pt]
+Scaling \& doubling (\S\ref{sec:scaling})
+  & Continuous $\vol(mC) = m^r\vol(C)$; $2X = 0$ in $\F_2^n$
+  & Integer boundary fibers on $[-\frac{1}{2},\frac{1}{2}]^r$; strict excess $\OmegaPsi > 1$ under $x \mapsto 2x$ in $\Z$
+  & Sharp $(2m-1)^r$ dilation ($3^r$ at $m=2$); iterative descent on $\tau$-functional ($2^{O(k\log k)}$) \\
+\addlinespace[3pt]
+Unimodular shear (\S\ref{sec:shear})
+  & Additive structure ($|S+S|$, $E_4$) and covariance ellipses
+  & Euclidean disks ($>1.6\times 10^{101}$ vs.\ $132$) and coordinate boxes explode under $\GL_r(\Z)$
+  & Triangular ($LDL^\top$) integer rounding ($|\Ecov(2r)\cap\Z^r|^2 \le 36^{2r}\prod \max(1,d_i)$); $|\Ecov(2r)\cap\Z^r| \le (72r^2)^r|C\cap\Z^r|$ for general $C=-C$ ($36^r$ boxes, $7^r$ $\ell_1$-balls) \\
+\addlinespace[3pt]
+Gaps, hulls \& lifting (\S\ref{sec:gaps})
+  & Dense arithmetic progressions without missing interior points
+  & Empty interior gaps (Reeve simplices~\cite{Reeve57}, quartet $5\times 10^{99}$ vs.\ $7$); binary dissociation $\Omega(d\log d)$ trap
+  & Universal Freiman-$H$ lattice embedding of linear rank $d' < 1050k$ (or $d_{\Z} \le 2000k$ via $M$-ary Bohr sets) \\
+\addlinespace[3pt]
+Slices \& discrete cliffs (\S\ref{sec:cliffs})
+  & Continuous log-concave marginals; bodies with discretely log-concave slices ($f(t)^2 \ge f(t-1)f(t+1)$)
+  & Sharp $3^{-(r-1)}$ failure of discrete slice log-concavity; $\Theta(r\log r)$ drops on one axis
+  & Recursive coordinate decomposition with total ellipsoid count at most $64^r |S|$ \\
+\addlinespace[3pt]
+Dense sublattices (\S\ref{sec:sublattices})
+  & Lattices with $LDL^\top$ pivots $d_i \ge 1$ ($|B_2^r(2r)\cap\Lambda| \le 8^r$, squared radius $2r$)
+  & Dense sublattices inflate $B_2^r(2r)\cap\Lambda$ via $\Dcovol(\Lambda)$~\cite{RSD24}
+  & Reverse Minkowski without Gaussian theta functions: $|B_2^r(2r)\cap\Lambda|^2 \le 256^r (\prod k_m!)\Dcovol(\Lambda)^2$, or $(35\Bsharp)^{2r}\Dcovol(\Lambda)^2$ under $h_0$-spread \\
+\addlinespace[3pt]
+Ambient vs.\ sublattice covers (\S\ref{sec:sublattices})
+  & Subsets filling $\Z^r$ without hidden modular structure
+  & Barnes--Wall subsets equidistributed mod $2\Z^m$~\cite{BW59} force ambient cover blowup $K^{\Omega(\log\log K)}$
+  & Sublattice recovery from difference multiplicities and additive neighborhoods (cover ratio $1$ on $\BW_m$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:master-map} collects the seven operations studied across this guide. Part~I (Sections~\ref{sec:map}--\ref{sec:shear}) treats the three elementary affine operations: translations and centering, integer scaling and doubling, and unimodular shear. Part~II (Sections~\ref{sec:gaps}--\ref{sec:entropy-open}) moves to higher-dimensional structural obstructions: empty interior gaps and Freiman lifting (\S\ref{sec:gaps}), discrete slice cliffs and recursive coordinate decomposition (\S\ref{sec:cliffs}), dense sublattices, Reverse Minkowski bounds, and the Barnes--Wall barrier (\S\ref{sec:sublattices}), and rational multiplicative entropy alongside four open questions (\S\ref{sec:entropy-open}).
+
+\smallskip
+\noindent\emph{Reading convention and notation.}
+Every positive construction and proof surveyed here works finitarily over the integers $\Z$ and rationals $\Q$, using finite sums and exact arithmetic rather than continuous volume or transcendental functions; comparisons with Euclidean volume in $\R^r$ appear only to highlight where discretization changes the answer. Throughout, for a finite nonempty set $S \subset \Z^r$, we write $|S|$ for its cardinality, $S + S := \{x + y : x, y \in S\}$ for its sumset, $S - S := \{x - y : x, y \in S\}$ for its difference set, and
+\[
+  E_4(S) \;:=\; \bigl|\{(x_1, x_2, x_3, x_4) \in S^4 : x_1 + x_2 = x_3 + x_4\}\bigr|
+\]
+for its additive energy. The discrete mean and covariance matrix of $S$ are
+\[
+  \mu(S) \;:=\; \frac{1}{|S|} \sum_{x \in S} x \;\in\; \Q^r,
+  \qquad
+  \Sigma(S) \;:=\; \frac{1}{|S|} \sum_{x \in S} \bigl(x - \mu(S)\bigr)\bigl(x - \mu(S)\bigr)^\top \;\in\; \Q^{r \times r}.
+\]
+Whenever $S$ is affinely full-rank in $\Q^r$, the matrix $\Sigma(S)$ is symmetric and positive definite, and its rational \emph{covariance ellipsoid} of squared radius $\rho \in \Q_{>0}$ is
+\[
+  \Ecov(\rho) \;:=\; \bigl\{x \in \Q^r : (x - \mu)^\top \Sigma^{-1} (x - \mu) \le \rho\bigr\}.
+\]
+Likewise, for squared radius $\rho \in \Q_{>0}$, we write
+\[
+  B_2^r(\rho) \;:=\; \bigl\{x \in \Q^r : \|x\|_2^2 \le \rho\bigr\}
+\]
+for the rational Euclidean ball of squared radius $\rho$ (Euclidean radius $\sqrt{\rho}$); parameterizing balls by squared radius keeps every definition strictly rational over $\Q$ without square roots. For $m \in \Z_{\ge 1}$, we write $\bitlen(m) := \lfloor \log_2 m \rfloor + 1$ for the binary length of $m$, and for $n \in \Z_{\ge 0}$, $\isqrt(n) := \max\{j \in \Z_{\ge 0} : j^2 \le n\}$. All theorem, section, and table citations to~\cite{Vostrak26} refer to Release~v3.0.0. Each section includes short computations that can be verified by hand in a few lines.
+
+% =============================================================================
+\section{Translations and Centering}
+\label{sec:translations}
+
+At first glance, translation looks like the safest operation in mathematics. If you shift every point of a finite set $S \subset \Z^r$ by a fixed integer vector $v \in \Z^r$, you move the entire picture across the grid without bending or stretching it. Yet two subtleties immediately separate the continuous world from the discrete lattice: the center of mass of an integer set rarely lands on an integer point, and a covering convex body that is not symmetric about the origin loses the basic pigeonhole mechanism that connects volume to lattice point counts.
+
+\subsection{What translation leaves untouched}
+\label{subsec:trans-free}
+
+Fix an integer shift $v \in \Z^r$ and form $S' := S + v$. Every additive and statistical invariant of $S$ is completely blind to $v$:
+\begin{enumerate}
+  \item \emph{Cardinality and sumsets.} $|S'| = |S|$, $S' + S' = (S + S) + 2v$, and $S' - S' = S - S$. In particular, the doubling ratio $K(S) := |S + S|/|S|$ and the additive energy $E_4(S)$ are unchanged.
+  \item \emph{Mean and covariance.} The mean shifts linearly, $\mu(S') = \mu(S) + v$, so the centered displacements $x' - \mu(S') = x - \mu(S)$ are identical. Consequently, $\Sigma(S') = \Sigma(S)$, and the covariance ellipsoid simply translates along with the set: $E_{\Sigma(S')}^{\mathrm{cov}}(\rho) = E_{\Sigma(S)}^{\mathrm{cov}}(\rho) + v$.
+  \item \emph{Integer lattice counts of shifted sets.} Because $v \in \Z^r$, the map $x \mapsto x + v$ is a bijection of $\Z^r$, so $|(C + v) \cap \Z^r| = |C \cap \Z^r|$ for every set $C \subset \Q^r$.
+\end{enumerate}
+
+The catch hides in item~(iii): invariance holds only when the shift $v$ is an \emph{integer} vector. Even if $S$ consists purely of integer points, its barycenter $\mu(S)$ is usually a non-integer rational point in $\Q^r \setminus \Z^r$. The moment a continuous shape $C \subset \Q^r$ is translated by a fractional vector $v \in \Q^r \setminus \Z^r$, its lattice point count $|(C + v) \cap \Z^r|$ can jump exponentially in the dimension $r$.
+
+\begin{example}[A fractional shift jumps the lattice count by $2^r$]
+\label{ex:half-shift}
+Let $C := [-\frac{1}{2}, \frac{1}{2}]^r \subset \Q^r$ be the unit cube centered at the origin, and let $v := (\frac{1}{2}, \dots, \frac{1}{2}) \in \Q^r$. Both $C$ and $C + v = [0, 1]^r$ have Euclidean volume $1$. Yet on the integer lattice,
+\[
+  C \cap \Z^r \;=\; \{0\} \quad (\text{size } 1),
+  \qquad\text{whereas}\qquad
+  (C + v) \cap \Z^r \;=\; \{0, 1\}^r \quad (\text{size } 2^r).
+\]
+In dimension $r = 10$, shifting the exact same unit cube by half a grid step increases its integer point count from $1$ to $1{,}024$.
+\end{example}
+
+This elementary phenomenon already explains why the lattice point count of a covariance ellipsoid $\Ecov(2r) \cap \Z^r$ cannot assume that the center $\mu$ lies in $\Z^r$. Any bound on $|\Ecov(2r) \cap \Z^r|$ that is useful for general sets $S \subset \Z^r$ must hold uniformly for arbitrary rational centers $\mu \in \Q^r$, a point we return to in Section~\ref{sec:shear}.
+
+\subsection{When breaking origin symmetry hurts}
+\label{subsec:trans-obstruction}
+
+A far deeper issue arises when a covering convex body $C \subset \Q^r$ fails to be centrally symmetric about the origin ($C = -C$). In Euclidean geometry, Minkowski's convex body theorem guarantees a nonzero integer point in any $0$-symmetric convex body of volume greater than $2^r$. Drop the hypothesis $C = -C$, and the guarantee evaporates: the open strip $C_M := (0, 1) \times [-M, M] \subset \Q^2$ is convex and has area $2M$ as large as we please, yet $C_M \cap \Z^2 = \emptyset$.
+
+Even when $C$ contains integer points and has full lattice rank, breaking $0$-symmetry breaks the fundamental counting engine of discrete geometry, namely Blichfeldt's pigeonhole lower bound (\cite[Theorem~6.14(i)]{Vostrak26}). Here is the entire argument in three lines so we can see exactly where $C = -C$ is used.
+
+\begin{lemma}[Volume-free discrete Blichfeldt pigeonhole; {\cite[Theorem~6.14(i)]{Vostrak26}}]
+\label{lem:blichfeldt-pigeon}
+Let $C \subset \Q^r$ be a convex set satisfying $C = -C$. Then for every positive integer $Q \ge 1$,
+\begin{equation}
+\label{eq:blichfeldt-pigeon}
+  |C \cap \Z^r| \;\ge\; \left\lceil \frac{\bigl|(\frac{1}{2} C) \cap \frac{1}{Q}\Z^r\bigr|}{Q^r} \right\rceil.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Partition the finite fine-grid set $(\frac{1}{2} C) \cap \frac{1}{Q}\Z^r$ according to residue classes modulo $\Z^r$. There are $Q^r$ residue classes, so by the pigeonhole principle some class $B$ has size at least the right-hand side of~\eqref{eq:blichfeldt-pigeon}. Fix a base point $x_0 \in B$. For every $x \in B$, we have $x - x_0 \in \Z^r$, and because $2x \in C$ and $-2x_0 \in -C = C$, convexity yields
+\[
+  x - x_0 \;=\; \frac{1}{2}(2x) + \frac{1}{2}(-2x_0) \;\in\; C.
+\]
+Hence the map $x \mapsto x - x_0$ injects $B$ into $C \cap \Z^r$.
+\end{proof}
+
+Look closely at the displayed identity $x - x_0 = \frac{1}{2}(2x) + \frac{1}{2}(-2x_0)$. The only place where $C = -C$ enters is turning $2x_0 \in C$ into $-2x_0 \in C$. If $C$ is not $0$-symmetric, the differences $x - x_0$ still lie in the difference body $\frac{1}{2}(C - C)$, not in $C$ itself. For an asymmetric convex set $C$ (such as a narrow shifted triangle or a half-open slab near the boundary of $\Z^r$), $|C \cap \Z^r|$ can be dramatically smaller than $|\frac{1}{2}(C - C) \cap \Z^r|$.
+
+\subsection{The repair: symmetrizing via \texorpdfstring{$X_0 = S - S$}{X0 = S - S}}
+\label{subsec:trans-repair}
+
+How do we repair an asymmetric finite set $S \subset \Z^r$ before trying to cover it with a convex body? We do not try to guess an integer center inside $S$; instead, we pass to its difference set
+\[
+  X_0 \;:=\; S - S \;=\; \{x - y : x, y \in S\}.
+\]
+The set $X_0$ automatically enjoys three properties at once:
+\begin{enumerate}
+  \item \emph{Origin containment and exact symmetry.} $0 \in X_0$ and $-X_0 = X_0$, so $\conv(X_0)$ is automatically $0$-symmetric and $\mu(X_0) = 0 \in \Z^r$.
+  \item \emph{Single-translate cover of $S$.} Pick any element $s_0 \in S$. Then every $s \in S$ satisfies $s = s_0 + (s - s_0) \in s_0 + X_0$, so $S \subseteq s_0 + X_0$.
+  \item \emph{Controlled size under small doubling.} If $|S + S| \le K |S|$, the Ruzsa triangle inequality~\cite{TV06,Vostrak26} bounds the cost of symmetrization by
+  \[
+    |X_0| \;=\; |S - S| \;\le\; \frac{|S + S|^2}{|S|} \;\le\; K^2 |S|.
+  \]
+\end{enumerate}
+
+When $S \subseteq A$ is a dense structured core inside a larger small-doubling set $A$ (as in~\cite[Theorem~B]{Vostrak26}), the same difference set $X_0 = S - S$ covers all of $A$ by a bounded number of translates via Ruzsa's covering lemma: if $T \subseteq A$ is a maximal subset whose translates $t + S$ ($t \in T$) are pairwise disjoint, then $A \subseteq T + (S - S) = T + X_0$ and $|T| \le |A + S|/|S|$.
+
+\begin{example}[Hand check: centering an asymmetric $4$-point set in $\Z^2$]
+\label{ex:four-pt-center}
+Consider the $4$-point L-shaped subset
+\[
+  S \;=\; \bigl\{(1, 1),\; (2, 1),\; (3, 1),\; (1, 2)\bigr\} \;\subset\; \Z^2.
+\]
+Its barycenter is the non-integer point $\mu(S) = (\frac{7}{4}, \frac{5}{4}) \notin \Z^2$, and direct calculation gives the covariance matrix
+\[
+  \Sigma(S) \;=\; \begin{pmatrix} 11/16 & -3/16 \\ -3/16 & 3/16 \end{pmatrix},
+  \qquad |S + S| \;=\; 9.
+\]
+Forming all pairwise differences $x - y$ ($x, y \in S$) produces the $11$-point symmetric core
+\[
+  \begin{aligned}
+    X_0 \;=\; S - S \;=\; \bigl\{
+      &(-2, 0),\, (-2, 1),\, (-1, 0),\, (-1, 1),\, (0, -1),\, (0, 0),\\
+      &(0, 1),\, (1, -1),\, (1, 0),\, (2, -1),\, (2, 0)
+    \bigr\}.
+  \end{aligned}
+\]
+Check directly that $-X_0 = X_0$, $\mu(X_0) = (0, 0) \in \Z^2$, $|X_0| = 11 \le 9^2 / 4 = 20.25$, and shifting $X_0$ by $s_0 = (1, 1)$ recovers every point of $S$ inside $(1, 1) + X_0$. Figure~\ref{fig:trans-center} displays $S$ alongside $X_0 = S - S$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82, font=\footnotesize]
+  % Left panel: Shifted asymmetric set S
+  \begin{scope}[shift={(0,0)}]
+    \draw[guide grid, step=0.8cm] (-0.4,-0.4) grid (3.6,2.8);
+    \draw[guide axis] (-0.5,0) -- (3.85,0) node[right] {$x$};
+    \draw[guide axis] (0,-0.5) -- (0,3.05) node[above] {$y$};
+    % Ticks
+    \foreach \k in {1,2,3} {
+      \node[below, font=\scriptsize, GuideSlate] at (\k*0.8, -0.05) {$\k$};
+    }
+    \foreach \k in {1,2} {
+      \node[left, font=\scriptsize, GuideSlate] at (-0.05, \k*0.8) {$\k$};
+    }
+    \node[below left, font=\scriptsize, GuideSlate] at (-0.02,-0.02) {$0$};
+    % Convex hull of S
+    \filldraw[fill=GuideLightRed, draw=GuideCrimson, thick, fill opacity=0.75]
+      (0.8,0.8) -- (2.4,0.8) -- (0.8,1.6) -- cycle;
+    % Points of S
+    \foreach \pt in {(0.8,0.8), (1.6,0.8), (2.4,0.8), (0.8,1.6)} {
+      \node[guide dot red] at \pt {};
+    }
+    % Non-integer mean mu = (7/4, 5/4) -> (1.4, 1.0)
+    \draw[GuideNavy, thick] (1.4-0.09, 1.0-0.09) -- (1.4+0.09, 1.0+0.09);
+    \draw[GuideNavy, thick] (1.4-0.09, 1.0+0.09) -- (1.4+0.09, 1.0-0.09);
+    \node[GuideNavy, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt] at (2.15, 2.22) {$\mu = (\tfrac{7}{4}, \tfrac{5}{4}) \notin \Z^2$};
+    \draw[->, >=Stealth, thin, GuideNavy] (1.95, 1.98) -- (1.48, 1.14);
+    \node[align=center, below=3mm] at (1.6,-0.55) {(a) Shifted asymmetric set $S \subset \Z^2$\\$|S| = 4$, $0 \notin S$, $S \neq -S$};
+  \end{scope}
+
+  % Center arrow
+  \draw[guide arrow, very thick] (4.55, 1.25) -- (6.45, 1.25)
+    node[midway, above, align=center] {$X_0 = S - S$}
+    node[midway, below, align=center, font=\scriptsize, GuideSlate] {symmetrize\\$|X_0| \le K^2 |S|$};
+
+  % Right panel: Centered symmetric difference set X_0 = S - S
+  \begin{scope}[shift={(9.55, 1.2)}]
+    \draw[guide grid, step=0.8cm] (-2.0,-1.6) grid (2.0,1.6);
+    \draw[guide axis] (-2.15,0) -- (2.25,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.75) -- (0,1.85) node[above] {$y$};
+    % Convex hull of X_0 = S - S
+    \filldraw[fill=GuideLightBlue, draw=GuideNavy, thick, fill opacity=0.75]
+      (-1.6,0) -- (-1.6,0.8) -- (0,0.8) -- (1.6,0) -- (1.6,-0.8) -- (0,-0.8) -- cycle;
+    % Ticks with subtle white halos so they never collide with polygon edges
+    \foreach \k in {-2,-1,1,2} {
+      \node[below, font=\scriptsize, GuideSlate, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt] at (\k*0.8, -0.14) {$\k$};
+    }
+    \foreach \k in {-1,1} {
+      \node[left, font=\scriptsize, GuideSlate, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt] at (-0.14, \k*0.8) {$\k$};
+    }
+    % All 11 points of X_0
+    \foreach \pt in {(-1.6,0), (-1.6,0.8), (-0.8,0), (-0.8,0.8), (0,-0.8), (0,0), (0,0.8), (0.8,-0.8), (0.8,0), (1.6,-0.8), (1.6,0)} {
+      \node[guide dot] at \pt {};
+    }
+    % Highlight origin with ring
+    \draw[GuideForest, thick] (0,0) circle (3.4pt);
+    \node[GuideForest, font=\scriptsize, fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt, above right] at (0.10, 0.12) {$0$};
+    \node[align=center, below=3mm] at (0,-1.75) {(b) Centered symmetric core $X_0 = S - S$\\$|X_0| = 11$, $0 \in X_0 = -X_0$, $\mu = (0,0)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Restoring origin symmetry on $\Z^2$. (a)~The asymmetric $4$-point set $S$ from Example~\ref{ex:four-pt-center} has fractional barycenter $\mu = (7/4, 5/4)$ and is not symmetric about the origin. (b)~Its difference set $X_0 = S - S$ has $11$ integer points, is symmetric about $(0,0)$, satisfies $S \subseteq (1,1) + X_0$, and supports Blichfeldt pigeonhole bounds.}
+\label{fig:trans-center}
+\end{figure}
+
+% =============================================================================
+\section{Scaling and the Price of the Integer Grid}
+\label{sec:scaling}
+
+Scaling a set by a positive integer $m$ behaves in two completely different ways depending on whether we think geometrically (dilating a convex body $C \mapsto mC$) or additively (applying the group endomorphism $x \mapsto 2x$ to a distribution $X$). In both settings, the integer lattice $\Z^r$ imposes a sharp, unavoidable tax that has no counterpart in Euclidean volume or in $\F_2^n$.
+
+\subsection{Continuous dilation versus integer lattice dilation}
+\label{subsec:scaling-dilation}
+
+In $\R^r$, scaling a body $C$ by an integer $m \ge 1$ multiplies its volume by $m^r$:
+\[
+  \vol(m C) \;=\; m^r \vol(C).
+\]
+Doubling a square in the plane multiplies its area by $2^2 = 4$; doubling a box in $\R^r$ multiplies its volume by $2^r$.
+
+On the integer lattice $\Z^r$, a boundary layer of width less than $1$ is invisible before dilation and suddenly captures new integer points after dilation. Take the half-unit cube $K = [-\frac{1}{2}, \frac{1}{2}]^r \subset \Q^r$. Its only integer point is the origin $0$, so $|K \cap \Z^r| = 1$. Dilating by $m = 2$ gives $2K = [-1, 1]^r$, whose integer intersection $\{-1, 0, 1\}^r$ has $3^r$ points, not $2^r$. More generally, for any integer $m \ge 1$, the cube
+\[
+  K_m \;:=\; \left[-\left(1 - \frac{1}{m}\right),\; 1 - \frac{1}{m}\right]^r \;\subset\; \Q^r
+\]
+satisfies $|K_m \cap \Z^r| = 1$ (since $1 - 1/m < 1$), whereas its $m$-fold dilation $m K_m = [-(m-1), m-1]^r$ contains $(2m - 1)^r$ integer points.
+
+Remarkably, for coordinate-sign-invariant convex bodies (sets $K \subset \Q^r$ invariant under flipping the sign of any coordinate, $(\varepsilon_1 x_1, \dots, \varepsilon_r x_r) \in K$ for all $\varepsilon \in \{\pm 1\}^r$), this cube example is the worst possible case across all shapes and all dimensions.
+
+\begin{theorem}[Sharp discrete $m$-dilation bound; {\cite[Theorem~6.1(ii)]{Vostrak26}}]
+\label{thm:sharp-dilation}
+Let $K \subset \Q^r$ be a coordinate-sign-invariant convex set with finite lattice intersection $K \cap \Z^r$. Then for every integer $m \ge 1$,
+\begin{equation}
+\label{eq:sharp-dilation}
+  \bigl|(m K) \cap \Z^r\bigr| \;\le\; (2m - 1)^r \, |K \cap \Z^r|.
+\end{equation}
+In particular, at $m = 2$, $|(2K) \cap \Z^r| \le 3^r |K \cap \Z^r|$, with equality on $K = [-\frac{1}{2}, \frac{1}{2}]^r$ (and equality in~\eqref{eq:sharp-dilation} for every $m \ge 1$ on $K_m = [-(1 - 1/m),\, 1 - 1/m]^r$).
+\end{theorem}
+
+The geometric idea of the proof is simple: divide each integer coordinate of a point in $mK$ by $m$ and round \emph{toward zero}. Because $K$ is convex and sign-invariant, shrinking coordinates toward zero never leaves $K$, so every point of $(mK) \cap \Z^r$ lands inside $K \cap \Z^r$, and we only need to count how many integers round to the same quotient.
+
+\begin{proof}
+First observe that coordinate-sign-invariance and convexity make $K$ downward-closed in absolute value: if $x \in K$ and $|w_j| \le |x_j|$ for all $j$, then $w$ is a convex combination of the sign-flips $(\pm x_1, \dots, \pm x_r) \in K$, so $w \in K$. Now let $y \in (mK) \cap \Z^r$, so $y / m \in K$, and define the rounded integer vector $q(y) \in \Z^r$ by
+\[
+  q_j(y) \;:=\; \sgn(y_j)\,\left\lfloor \frac{|y_j|}{m} \right\rfloor
+  \qquad (j = 1, \dots, r, \text{ with } \sgn(0) := 0).
+\]
+Because $|q_j(y)| \le |y_j|/m$ for every $j$, downward-closedness guarantees $q(y) \in K \cap \Z^r$. How many integers $y_j$ map to a given coordinate $q_j$?
+\begin{itemize}
+  \item If $q_j = 0$, then $|y_j| \le m - 1$, giving exactly $2m - 1$ choices for $y_j$.
+  \item If $q_j > 0$, then $m q_j \le y_j \le m q_j + m - 1$, giving $m \le 2m - 1$ choices (and symmetrically $m$ choices when $q_j < 0$).
+\end{itemize}
+Multiplying the fiber bound $2m - 1$ over all $r$ coordinates yields $|(mK) \cap \Z^r| \le (2m - 1)^r |K \cap \Z^r|$.
+\end{proof}
+
+Look at why the bound is $(2m - 1)^r$ rather than $m^r$: every nonzero quotient $q_j$ has a fiber of size $m$, matching the continuous scaling factor, whereas the origin fiber $q_j = 0$ collects integers on \emph{both} sides of zero, $\{-(m-1), \dots, m-1\}$, of size $2m - 1$. In two dimensions at $m = 2$, continuous dilation multiplies area by $2^2 = 4$, while the discrete origin fiber multiplies the lattice count by $3^2 = 9$ (Figure~\ref{fig:scaling-4-vs-9}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.88, font=\footnotesize]
+  % Left panel: Continuous dilation in R^2 (4x area)
+  \begin{scope}[shift={(0,0)}]
+    \draw[guide grid, step=1.0cm] (-1.6,-1.6) grid (1.6,1.6);
+    % Outer 2C = [-1,1]^2 subdivided into 4 unit squares
+    \filldraw[fill=GuideLightBlue, draw=GuideNavy, thick] (-1,-1) rectangle (1,1);
+    \draw[GuideNavy, dashed, thin] (-1,0) -- (1,0);
+    \draw[GuideNavy, dashed, thin] (0,-1) -- (0,1);
+    % Inner C = [-1/2, 1/2]^2
+    \filldraw[fill=GuideNavy!28, draw=GuideNavy, very thick] (-0.5,-0.5) rectangle (0.5,0.5);
+    \draw[guide axis] (-1.75,0) -- (1.9,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.75) -- (0,1.9) node[above] {$y$};
+    % Ticks
+    \node[below left, font=\scriptsize, GuideSlate] at (-1, -0.02) {$-1$};
+    \node[below right, font=\scriptsize, GuideSlate] at (1, -0.02) {$1$};
+    \node[above left, font=\scriptsize, GuideSlate] at (-0.02, 1) {$1$};
+    \node[below left, font=\scriptsize, GuideSlate] at (-0.02, -1) {$-1$};
+    % Labels
+    \node[GuideNavy, font=\scriptsize, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (0.0, 0.22) {$C$};
+    \node[GuideNavy, font=\scriptsize, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (0.76, 0.76) {$2C$};
+    \node[align=center, below=3mm] at (0,-1.75) {(a) Continuous $\R^2$: $C = [-\tfrac{1}{2},\tfrac{1}{2}]^2$\\$\vol(C) = 1 \;\longrightarrow\; \vol(2C) = 4 = 2^2$};
+  \end{scope}
+
+  % Center separator arrow
+  \draw[guide arrow, very thick] (2.6, 0.0) -- (4.3, 0.0)
+    node[midway, above, align=center] {restrict to $\Z^2$}
+    node[midway, below, align=center, font=\scriptsize, GuideSlate] {boundary\\capture};
+
+  % Right panel: Discrete dilation in Z^2 (9x = 3^2 points)
+  \begin{scope}[shift={(6.9,0)}]
+    \draw[guide grid, step=1.0cm] (-1.6,-1.6) grid (1.6,1.6);
+    % Outer 2C = [-1,1]^2
+    \filldraw[fill=GuideLightRed, draw=GuideCrimson, thick, fill opacity=0.65] (-1,-1) rectangle (1,1);
+    % Inner C = [-1/2, 1/2]^2
+    \filldraw[fill=GuideLightBlue, draw=GuideNavy, thick, fill opacity=0.9] (-0.5,-0.5) rectangle (0.5,0.5);
+    \draw[guide axis] (-1.75,0) -- (1.9,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.75) -- (0,1.9) node[above] {$y$};
+    % 8 new boundary lattice points in crimson
+    \foreach \x in {-1,0,1} {
+      \foreach \y in {-1,0,1} {
+        \ifnum\x=0 \ifnum\y=0 \else \node[guide dot red, inner sep=2.0pt] at (\x,\y) {}; \fi
+        \else \node[guide dot red, inner sep=2.0pt] at (\x,\y) {}; \fi
+      }
+    }
+    % Original single center point in navy
+    \node[guide dot, inner sep=2.2pt] at (0,0) {};
+    \draw[GuideNavy, thick] (0,0) circle (4.0pt);
+    % Callouts cleanly placed outside box
+    \node[GuideCrimson, font=\scriptsize, right] at (1.15, 1.32) {$8$ new boundary pts};
+    \draw[->, >=Stealth, thin, GuideCrimson] (1.12, 1.24) -- (1.03, 1.04);
+    \node[GuideNavy, font=\scriptsize, right] at (1.15, -1.32) {$1$ center pt in $C$};
+    \draw[->, >=Stealth, thin, GuideNavy] (1.12, -1.24) -- (0.14, -0.14);
+    \node[align=center, below=3mm] at (0,-1.75) {(b) Discrete $\Z^2$: $C \cap \Z^2 = \{(0,0)\}$\\$|C \cap \Z^2| = 1 \;\longrightarrow\; |(2C) \cap \Z^2| = 9 = 3^2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The integer-grid dilation tax in $\Z^2$. (a)~Dilating $C = [-\frac{1}{2}, \frac{1}{2}]^2$ by $2$ in $\R^2$ multiplies area by $2^2 = 4$. (b)~On the lattice $\Z^2$, $C$ contains only the origin $(0,0)$, while $2C = [-1,1]^2$ captures all $8$ neighboring boundary points, multiplying the lattice count by $3^2 = 9$ (Theorem~\ref{thm:sharp-dilation}).}
+\label{fig:scaling-4-vs-9}
+\end{figure}
+
+The same rounding-toward-zero idea also controls additive padding: for any coordinate-sign-invariant convex set $K \subset \Q^r$ and integer $m \ge 1$, mapping $z \in (K + [-m, m]^r) \cap \Z^r$ to $\phi(z)_j := \sgn(z_j)\max(0, |z_j| - m)$ lands inside $K \cap \Z^r$ with origin fiber of size $2m + 1$, giving
+\[
+  \bigl|(K + [-m, m]^r) \cap \Z^r\bigr| \;\le\; (2m + 1)^r |K \cap \Z^r|
+\]
+(\cite[Theorem~6.1(iv)]{Vostrak26}). As we will see in Section~\ref{sec:shear} and in Part~II, the $3^r$ factor at $m = 2$ has two direct downstream consequences: it yields an immediate $7^r$ covariance ellipsoid bound on cross-polytopes (via $m = 4$, since $2 \cdot 4 - 1 = 7$), and it creates the sharp $3^{-(r-1)}$ failure of discrete slice log-concavity in dimension $r$.
+
+\subsection{Scaling by \texorpdfstring{$2$}{2} in additive combinatorics: why \texorpdfstring{$\Z$}{Z} is harder than \texorpdfstring{$\F_2^n$}{F2\textasciicircum n}}
+\label{subsec:scaling-2x}
+
+There is a second, algebraic way in which multiplication by $2$ separates the integers from finite-characteristic groups. Consider the doubling map $x \mapsto 2x$ on an abelian group $G$. Over $G = \F_2^n$, multiplication by $2$ collapses every element to zero: $2x = 0$. Over $G = \Z$, multiplication by $2$ is injective: $2x$ remembers $x$ completely.
+
+This elementary difference is the exact reason why the proof of Marton's conjecture (PFR over $\F_2^n$) by Gowers, Green, Manners, and Tao~\cite{GGMT25} achieves polynomial bounds $K^{O(1)}$, whereas the best known bounds for PFR over $\Z$~\cite{Raghavan26,Vostrak26} sit at the quasipolynomial level $2^{O(\log(3K)\log\log(3K))}$. To see the obstruction cleanly without logarithms or real numbers, we use the \emph{multiplicative entropy potential} of~\cite[Section~3]{Vostrak26}.
+
+For a finite count table $X$ of total weight $M \in \Z_{\ge 1}$ with integer multiplicities $c_x$ ($\sum_x c_x = M$, representing the rational probability law $p_X(x) = c_x / M$), define
+\[
+  \Psi_M(X) \;:=\; \frac{M^M}{\prod_{x : c_x > 0} c_x^{c_x}} \;\in\; \Q_{\ge 1},
+  \qquad
+  \Psi_M(Y \mid X) \;:=\; \prod_{x : c_x > 0} \frac{c_x^{c_x}}{\prod_{y : c_{x,y} > 0} c_{x,y}^{c_{x,y}}} \;\in\; \Q_{\ge 1}.
+\]
+Over $\R$, the quantity $\frac{1}{M}\log_2 \Psi_M(X)$ is simply the binary Shannon entropy $H_2(X)$, and the conditional mutual information ratio
+\[
+  \mathcal{I}_M^{\Psi}(U; V \mid W) \;:=\; \frac{\Psi_M(U, W)\,\Psi_M(V, W)}{\Psi_M(U, V, W)\,\Psi_M(W)} \;\ge\; 1
+\]
+is $2^{M \cdot I_2(U; V \mid W)}$. Unlike the multinomial count $\Phi_M(X) = M!/\prod c_x!$, the potential $\Psi_M$ is strictly homogeneous ($\Psi_{mM}(mc) = \Psi_M(c)^m$), so all chain rules and Ruzsa--Madiman--GGMT identities hold verbatim in $\Q_{>0}$ (\cite[Theorem~3.6]{Vostrak26}).
+
+Now take four independent random variables $X_1, X_2 \sim X$ and $Y_1, Y_2 \sim Y$ on an abelian group $G$ (at common weight $M = N_X^2 N_Y^2$), and form the three pairwise sums across the three perfect matchings of $K_4$ together with the total sum:
+\[
+  I_1 := X_1 + Y_1, \qquad J_1 := X_1 + X_2, \qquad K_1 := X_1 + Y_2, \qquad S := X_1 + X_2 + Y_1 + Y_2.
+\]
+Adding the first three equations and subtracting the fourth gives the single minimal integer relation
+\begin{equation}
+\label{eq:2x1-relation}
+  I_1 + J_1 + K_1 - S \;=\; 2 X_1.
+\end{equation}
+Applying the chain rule for $\Psi_M$ to~\eqref{eq:2x1-relation} isolates the exact gap between $\F_2^n$ and $\Z$.
+
+\begin{theorem}[Strict excess under the doubling map $x \mapsto 2x$; {\cite[Theorem~3.8]{Vostrak26}}]
+\label{thm:2x1-excess}
+Define the $2$-dilation excess factor
+\[
+  \OmegaPsi \;:=\; \Psi_M(2 X_1 \mid I_1, J_1, S)\,\Psi_M(2 X_1 \mid J_1, K_1, S)\,\Psi_M(2 X_1 \mid K_1, I_1, S) \;\in\; \Q_{\ge 1}.
+\]
+Then in $\Q_{>0}$,
+\begin{equation}
+\label{eq:2x1-identity}
+  \mathcal{I}_M^{\Psi}(I_1; J_1 \mid S)\,\mathcal{I}_M^{\Psi}(J_1; K_1 \mid S)\,\mathcal{I}_M^{\Psi}(K_1; I_1 \mid S)
+  \;=\; \frac{\Psi_M(I_1 \mid S)^2\,\Psi_M(J_1 \mid S)^2\,\Psi_M(K_1 \mid S)^2}{\Psi_M(I_1, J_1, K_1 \mid S)^3} \;\cdot\; \OmegaPsi.
+\end{equation}
+Moreover:
+\begin{enumerate}
+  \item In $G = \F_2^n$, we have $2 X_1 = 0$ identically, so $\OmegaPsi \equiv 1$ and any two of $(I_1, J_1, K_1)$ determine the third given $S$.
+  \item In $G = \Z$, multiplication by $2$ is injective, so $\OmegaPsi > 1$ strictly whenever $(\supp(X) - \supp(X)) \cap (\supp(Y) - \supp(Y)) \neq \{0\}$ (in particular, for every non-degenerate distribution with $X = Y$).
+\end{enumerate}
+\end{theorem}
+
+The algebraic mechanism behind part~(ii) can be checked by hand on the smallest possible two-point set.
+
+\begin{example}[Hand check: $\{0, 1\}$ in $\F_2$ versus $\{0, 1\}$ in $\Z$]
+\label{ex:01-excess}
+Let $X$ and $Y$ be independent uniform distributions on $\{0, 1\}$, realized jointly at weight $M = 2^4 = 16$ over the $16$ quadruples $(x_1, x_2, y_1, y_2) \in \{0, 1\}^4$.
+\begin{itemize}
+  \item \emph{Over $G = \F_2$:} Because $2 X_1 = 0$ always, every conditional factor in $\OmegaPsi$ equals $1$, so $\OmegaPsi = 1$ (and $\frac{1}{16}\log_2 \OmegaPsi = 0$). Here $\{0, 1\} = \F_2$ is already a subgroup, and four-variable descent terminates at entropic Ruzsa distance $d_2[X; Y] := H_2(X - Y') - \frac{1}{2}H_2(X) - \frac{1}{2}H_2(Y) = 0$ (for independent $X, Y'$).
+  \item \emph{Over $G = \Z$:} Look at the two distinct quadruples
+  \[
+    (x_1, x_2, y_1, y_2) \;=\; (0, 1, 1, 0)
+    \qquad\text{and}\qquad
+    (x_1, x_2, y_1, y_2) \;=\; (1, 0, 0, 1).
+  \]
+  Both quadruples produce the exact same triple $(I_1, J_1, S) = (1, 1, 2)$, yet they give distinct values $2 X_1 = 0$ and $2 X_1 = 2$. Checking the remaining $14$ quadruples shows that $(1, 1, 2)$ is the unique non-singleton fiber of $(I_1, J_1, S)$, contributing $2^2 / (1^1 \cdot 1^1) = 4$. By symmetry across the three cyclic pairs, all three factors in $\OmegaPsi$ equal $4$, so
+  \[
+    \OmegaPsi \;=\; 4 \cdot 4 \cdot 4 \;=\; 64,
+    \qquad
+    \frac{1}{16}\log_2 \OmegaPsi \;=\; \frac{6}{16} \;=\; 0.375 \;>\; 0.
+  \]
+\end{itemize}
+For slightly larger progressions in $\Z$, the excess grows further: on $\{0, 1, 2, 3\}$ one has $d_2[X; X] = 0.656$ and $\frac{1}{M}\log_2 \OmegaPsi = 2.046$, and on $\{0, 1, 2, 3, 4\}$ one has $d_2[X; X] = 0.677$ and $\frac{1}{M}\log_2 \OmegaPsi = 2.790$ (\cite[Table~2]{Vostrak26}).
+\end{example}
+
+Because $\OmegaPsi > 1$ persists even on a noiseless arithmetic progression, four-variable descent over $\Z$ cannot drive the entropic Ruzsa distance to zero; it stalls near discrete Gaussian or uniform-progression floors. The repair introduced by Raghavan~\cite{Raghavan26} and carried out finitarily over $(\Z, \Q)$ in~\cite[Section~3.4]{Vostrak26} is to abandon the goal $d_2[X; Y] = 0$ and instead run iterative descent on Raghavan's $\tau$-functional governed by explicit step-size thresholds $L(n) := \sum_{m=2}^n \frac{1}{m}$. The descent halts finitely at a polynomial-growth plateau where $\HH_{\Q}(nX) - \HH_{\Q}(X) \le 6 k \bitlen(n)$ ($k := \bitlen(3\lceil K \rceil)$, with $\HH_{\Q}$ denoting the dyadic rational entropy bracket developed in full in Subsection~\ref{subsec:psi-entropy}), paying the quasipolynomial price $2^{O(k\log k)}$ to convert that plateau into a convex progression cover.
+
+% =============================================================================
+\section{Shear and the Battle of Shapes}
+\label{sec:shear}
+
+Translations move a set without changing its shape, and integer dilations expand all directions equally. Linear shear is altogether harsher. Over $\Z^r$, the group of invertible integer linear maps is the unimodular group $\GL_r(\Z)$ (integer $r \times r$ matrices with determinant $\pm 1$). Every $U \in \GL_r(\Z)$ is an exact bijection of $\Z^r$ that leaves every additive statistic untouched: $|U S| = |S|$, $|U S + U S| = |S + S|$, and $E_4(U S) = E_4(S)$. Yet a single unimodular shear can make fixed Euclidean spheres and axis-aligned coordinate boxes explode arbitrarily fast.
+
+\subsection{Why Euclidean spheres fail catastrophically}
+\label{subsec:shear-spheres}
+
+If a covering theorem for small-doubling sets in $\Z^r$ tries to wrap a set $S$ inside a Euclidean ball $B_2^r$, a shear $U \in \GL_r(\Z)$ immediately defeats it. We can see the collapse in $\Z^2$ on a concrete $57$-point triangle (\cite[Section~1.3, Example~1]{Vostrak26}).
+
+\begin{example}[Unimodular shear on the $57$-point triangle $T(12, 8, 6)$]
+\label{ex:sheared-triangle}
+Let $T_0 := T(12, 8, 6) \subset \Z^2$ be the set of all integer points in the closed triangle with vertices $(0, 0)$, $(12, 0)$, and $(6, 8)$. For each row $y \in \{0, 1, \dots, 8\}$, the integer points satisfy $3y/4 \le x \le 12 - 3y/4$, giving row counts $13, 11, 9, 7, 7, 5, 3, 1, 1$ and total cardinality
+\[
+  |T_0| \;=\; 57, \qquad |T_0 + T_0| \;=\; 209, \qquad E_4(T_0) \;=\; 73{,}305.
+\]
+Direct summation yields the mean $\mu(T_0) = (6, \frac{136}{57})$ and diagonal covariance matrix $\Sigma(T_0) = \operatorname{diag}(\frac{140}{19}, \frac{13880}{3249})$. The smallest covariance ellipse containing $T_0$ has squared Mahalanobis radius $R_{\max}^2 = \frac{2560}{347}$ and encloses exactly $132$ integer points (with Euclidean area $\pi \sqrt{\det\Sigma}\, R_{\max}^2 \approx 41.39\pi$). At $k = 0$, the smallest enclosing Euclidean disk is the circumcircle of the three vertices, centered at $(6, \frac{7}{4})$ with radius $\frac{25}{4}$, which encloses $127$ integer points.
+
+Now apply the unimodular shear $S_k(x, y) := (x + k y, y) \in \SL_2(\Z)$ for an integer $k \ge 0$, sending $T_0$ to the sheared triangle $T_k := T(12, 8, 6 + 8k)$ with vertices $(0, 0)$, $(12, 0)$, and $(8k + 6, 8)$:
+\begin{itemize}
+  \item \emph{Invariants.} Because $S_k$ is a linear bijection of $\Z^2$, we still have $|T_k| = 57$, $|T_k + T_k| = 209$, and $E_4(T_k) = 73{,}305$. Moreover, covariance transforms equivariantly as $\Sigma(T_k) = S_k \Sigma(T_0) S_k^\top$, so the sheared minimal enclosing covariance ellipse $S_k(\Ecov(R_{\max}^2))$ still contains \emph{exactly $132$ integer points} for every $k \in \Z$.
+  \item \emph{Euclidean disk explosion.} The diameter of $T_k$ between $(0, 0)$ and $(8k + 6, 8)$ has length strictly greater than $8k + 6$, forcing any enclosing Euclidean disk $D$ to have radius $R \ge 4k + 3$. At $k = 100$, the minimal enclosing disk already holds $510{,}277$ integer points ($3{,}866\times$ the ellipse). At $k = H := 10^{50}$, the disk $D$ contains a square of side length strictly greater than $4H + 2$, hence strictly more than
+  \[
+    (4H + 2)^2 \;>\; 1.6 \times 10^{101} \text{ integer points}
+  \]
+  (exceeding the $132$ points of the covariance ellipse by a factor greater than $1.2 \times 10^{99}$, and exceeding the ellipse's area by a factor greater than $3.8 \times 10^{99}$; pushing one order further to $k = 10^{51}$ sends the area ratio itself past $3.8 \times 10^{101}$).
+\end{itemize}
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82, font=\footnotesize]
+  % Left panel: Unsheared k=0
+  \begin{scope}[shift={(0,0)}]
+    \draw[guide grid, step=0.4cm] (-1.2,-1.0) grid (2.4,2.2);
+    \draw[guide axis] (-1.3,0) -- (2.55,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.1) -- (0,2.35) node[above] {$y$};
+    % Circle around T(12,8,6)
+    \draw[GuideCrimson, dashed, thick] (0.65,0.52) circle (1.30cm);
+    % Covariance ellipse around T(12,8,6)
+    \draw[GuideNavy, thick, fill=GuideLightBlue, fill opacity=0.55] (0.65,0.50) ellipse (1.10cm and 0.86cm);
+    % Triangle T_0
+    \filldraw[draw=GuideNavy, fill=GuideNavy!35, thick] (0,0) -- (1.30,0) -- (0.65,1.32) -- cycle;
+    \node[align=center, below=3mm] at (0.6,-1.15) {(a) Unsheared $T_0 = T(12,8,6)$\\$|T_0|=57$, $E_4 = 73{,}305$\\Disk $= 127$ pts, Ellipse $= 132$ pts};
+  \end{scope}
+
+  % Arrow between panels (widened horizontal channel clears panel (a) x-label)
+  \draw[guide arrow, very thick] (3.45, 0.55) -- (5.55, 0.55)
+    node[midway, above, align=center] {$S_k \in \SL_2(\Z)$\\$(x,y) \mapsto (x+ky, y)$}
+    node[midway, below, align=center, font=\scriptsize, GuideSlate] {$|T_k|$, $|2T_k|$, $E_4$\\all invariant};
+
+  % Right panel: Sheared k >> 1
+  \begin{scope}[shift={(7.05,0)}]
+    \draw[guide grid, step=0.4cm] (-0.8,-1.0) grid (5.6,2.2);
+    \draw[guide axis] (-0.9,0) -- (5.75,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.1) -- (0,2.35) node[above] {$y$};
+    % Giant enclosing disk clipped to frame
+    \begin{scope}
+      \clip (-0.8,-1.0) rectangle (5.6,2.2);
+      \draw[GuideCrimson, dashed, thick, fill=GuideLightRed, fill opacity=0.45] (2.45,0.45) circle (2.82cm);
+    \end{scope}
+    % Tight sheared covariance ellipse
+    \begin{scope}[shift={(2.45,0.45)}, rotate=16.5]
+      \draw[GuideNavy, thick, fill=GuideLightBlue, fill opacity=0.75] (0,0) ellipse (2.66cm and 0.40cm);
+    \end{scope}
+    % Sheared triangle T_k
+    \filldraw[draw=GuideNavy, fill=GuideNavy!40, thick] (0,0) -- (1.05,0) -- (4.85,1.32) -- cycle;
+    % Clean callouts with opaque white halos well inside the disk/frame
+    \node[GuideCrimson, font=\scriptsize, align=center, fill=white, fill opacity=0.95, text opacity=1, inner sep=2.5pt, rounded corners=1.5pt]
+      at (2.45, 1.72) {Euclidean disk:\\$> 1.6 \times 10^{101}$ pts ($k = 10^{50}$)};
+    \node[GuideNavy, font=\scriptsize, align=center, fill=white, fill opacity=0.95, text opacity=1, inner sep=2.5pt, rounded corners=1.5pt]
+      at (3.60, -0.58) {Sheared covariance ellipse:\\exact $132$ pts for all $k$};
+    \node[align=center, below=3mm] at (2.4,-1.15) {(b) Sheared $T_k = T(12,8,6+8k)$\\Identical $E_4 = 73{,}305$ and doubling\\Disk $= \Theta(k^2)$, Ellipse $\equiv 132$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Metric distortion under $\SL_2(\Z)$ shear on the $57$-point triangle $T(12,8,6)$ (Example~\ref{ex:sheared-triangle}; \cite[Section~1.3]{Vostrak26}). Applying $(x, y) \mapsto (x + ky, y)$ leaves every additive statistic unchanged while inflating the minimal enclosing Euclidean disk from $127$ points ($k = 0$) to $510{,}277$ ($k = 100$) and $> 1.6 \times 10^{101}$ ($k = 10^{50}$). The covariance ellipse adapts equivariantly and holds exactly $132$ integer points for every $k$.}
+\label{fig:shear-triangle}
+\end{figure}
+
+Figure~\ref{fig:shear-triangle} makes the lesson visible at a glance: any covering geometry on $\Z^r$ that ignores the $\GL_r(\Z)$-invariant covariance metric can be made arbitrarily wasteful by a single integer shear.
+
+\subsection{Why coordinate boxes also fail under shear}
+\label{subsec:shear-boxes}
+
+One might hope that switching from isotropic spheres to axis-aligned boxes $[-L_1, L_1] \times \cdots \times [-L_r, L_r]$ (or coordinate cross-polytopes $\sum_i |x_i|/R_i \le 1$) avoids the problem, since boxes allow different widths along different axes. They do survive axis-aligned stretching, but they still fail completely under unimodular shear.
+
+\begin{example}[Hand check: a sheared thin strip in $\Z^2$]
+\label{ex:sheared-strip}
+Fix $k = 10^4$ and $m = 100$, and consider the sheared lattice strip (\cite[Table~7]{Vostrak26})
+\[
+  S \;:=\; \bigl\{(k x + e,\; x) \;:\; |x| \le m,\;\; |e| \le 1\bigr\} \;\subset\; \Z^2.
+\]
+Here $S$ is the image of the $3 \times 201$ rectangle $[-1, 1] \times [-100, 100]$ under the unimodular shear $(e, x) \mapsto (kx + e, x)$, so $|S| = 3 \cdot 201 = 603$.
+\begin{itemize}
+  \item \emph{Axis-aligned box failure.} The first coordinate ranges across $[-10^6 - 1, 10^6 + 1]$ and the second across $[-100, 100]$. Thus the smallest axis-aligned box containing $S$ has
+  \[
+    (2 \cdot 10^6 + 3)(201) \;=\; 402{,}000{,}603 \text{ integer points,}
+  \]
+  which is more than $666{,}667$ times larger than $|S| = 603$.
+  \item \emph{Raw versus reduced covariance pivots.} Because $x$ has variance $v_x = m(m+1)/3 = 10{,}100/3$ and $e$ has variance $v_e = 2/3$, the raw covariance matrix $\Sigma = \begin{pmatrix} k^2 v_x + v_e & k v_x \\ k v_x & v_x \end{pmatrix}$ has $LDL^\top$ pivots $d_1 = k^2 v_x + v_e \approx 3.37 \times 10^{11}$ and $d_2 = \det(\Sigma)/d_1 \approx 6.67 \times 10^{-9} < 1$. Applying LLL reduction to $\Sigma$ immediately recovers the unshearing matrix $U = \begin{pmatrix} 1 & -k \\ 0 & 1 \end{pmatrix} \in \SL_2(\Z)$, transforming the pivots to $d'_1 = 2/3$ and $d'_2 = 10{,}100/3$. As a result, the clamped pivot product $\prod_{i=1}^2 \max(1, d_i) / |S|^2$ drops from $925{,}903$ down to $0.00926$, a collapse by a factor of $10^8$, while the covariance ellipsoid $\Ecov(4) \cap \Z^2$ contains $599$ integer points ($0.993 \times |S|$).
+\end{itemize}
+\end{example}
+
+Figure~\ref{fig:battle-shapes} pits the three standard covering shapes directly against one another on a sheared lattice strip: an axis-aligned coordinate box, an axis-aligned cross-polytope ($\ell_1$-ball), and a covariance ellipsoid equipped with triangular ($LDL^\top$) integer fibers. Only the covariance ellipsoid follows the shear without inflating its lattice count.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[scale=0.82, font=\footnotesize]
+  % Shared helper macro-style coordinates for a sheared strip:
+  % Points: (2*t + e, t) for t in {-1, 0, 1}, e in {-0.5, 0, 0.5} scaled to look crisp on grid
+  % Let's use integer grid step 0.65cm and actual integer strip {(2t+e, t) : t in {-1,0,1}, e in {0, 1}} or e in {-1,0,1}
+  % Even cleaner: S = {(2y + e, y) : y in {-1, 0, 1}, e in {-1, 0, 1}} -> 9 points, x in [-3, 3], y in [-1, 1]
+  % Wait: at y=-1, x in {-3,-2,-1}; at y=0, x in {-1,0,1}; at y=1, x in {1,2,3}. Total 9 points!
+  % Bounding box: [-3,3] x [-1,1] = 7 x 3 = 21 points (12 wasted).
+  % Axis-aligned l1-ball covering (3,1): |x|/3 + |y|/1 <= 1 doesn't cover (3,1)! Needs |x|/3 + |y| <= 2 -> |x| + 3|y| <= 6 -> huge!
+
+  % ---------------- PANEL (a): Axis-Aligned Box ----------------
+  \begin{scope}[shift={(0,0)}]
+    \draw[guide grid, step=0.6cm] (-2.1,-1.5) grid (2.1,1.5);
+    \draw[guide axis] (-2.25,0) -- (2.35,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.65) -- (0,1.75) node[above] {$y$};
+    % Bounding box [-3,3] x [-1,1] scaled by 0.6 -> [-1.8, 1.8] x [-0.6, 0.6]
+    \filldraw[fill=GuideLightRed, draw=GuideCrimson, thick, dashed, fill opacity=0.65]
+      (-1.8,-0.6) rectangle (1.8,0.6);
+    % Wasted lattice points in box (hollow)
+    \foreach \x/\y in {-3/0,-3/1,-2/0,-2/1,-1/1,0/-1,0/1,1/-1,2/-1,2/0,3/-1,3/0} {
+      \node[guide dot hollow, draw=GuideCrimson, inner sep=1.35pt] at (\x*0.6, \y*0.6) {};
+    }
+    % Actual strip points (navy)
+    \foreach \x/\y in {-3/-1,-2/-1,-1/-1,-1/0,0/0,1/0,1/1,2/1,3/1} {
+      \node[guide dot, inner sep=1.75pt] at (\x*0.6, \y*0.6) {};
+    }
+    \node[GuideCrimson, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt] at (-1.12, 1.18) {wasted corners};
+    \draw[->, >=Stealth, thin, GuideCrimson] (-1.12, 1.00) -- (-1.20, 0.66);
+    \node[align=center, below=3mm] at (0,-1.7) {(a) Axis-aligned coordinate box\\$|S|=9$, Box $= 21$ pts\\Blows up as $\Theta(k)$ under shear};
+  \end{scope}
+
+  % ---------------- PANEL (b): Axis-Aligned Cross-Polytope (l1-ball) ----------------
+  \begin{scope}[shift={(5.8,0)}]
+    \draw[guide grid, step=0.6cm] (-2.1,-1.5) grid (2.1,1.5);
+    \draw[guide axis] (-2.25,0) -- (2.35,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.65) -- (0,1.75) node[above] {$y$};
+    % Weighted cross-polytope |x|/6 + |y|/2 <= 1 clipped to frame
+    \begin{scope}
+      \clip (-2.1,-1.5) rectangle (2.1,1.5);
+      \filldraw[fill=GuideLightAmber, draw=GuideAmber, thick, dashed, fill opacity=0.65]
+        (3.6,0) -- (0,1.2) -- (-3.6,0) -- (0,-1.2) -- cycle;
+    \end{scope}
+    % Wasted points inside |x| + 3|y| <= 6 within visible window
+    \foreach \x/\y in {-3/0,-3/1,-2/0,-2/1,-1/1,0/-2,0/-1,0/1,0/2,1/-1,2/-1,2/0,3/-1,3/0} {
+      \node[guide dot hollow, draw=GuideAmber, inner sep=1.35pt] at (\x*0.6, \y*0.6) {};
+    }
+    % Actual strip points (navy)
+    \foreach \x/\y in {-3/-1,-2/-1,-1/-1,-1/0,0/0,1/0,1/1,2/1,3/1} {
+      \node[guide dot, inner sep=1.75pt] at (\x*0.6, \y*0.6) {};
+    }
+    \node[GuideAmber, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt] at (-1.08, 1.20) {clipped $\ell_1$-diamond};
+    \draw[->, >=Stealth, thin, GuideAmber] (-1.12, 1.02) -- (-1.22, 0.80);
+    \node[align=center, below=3mm] at (0,-1.7) {(b) Axis-aligned $\ell_1$-ball\\$|x| + 3|y| \le 6$ ($29$ pts; min $27$)\\Misaligned with shear axis};
+  \end{scope}
+
+  % ---------------- PANEL (c): Sheared Covariance Ellipsoid + Triangular Fibers ----------------
+  \begin{scope}[shift={(11.6,0)}]
+    \draw[guide grid, step=0.6cm] (-2.1,-1.5) grid (2.1,1.5);
+    \draw[guide axis] (-2.25,0) -- (2.35,0) node[right] {$x$};
+    \draw[guide axis] (0,-1.65) -- (0,1.75) node[above] {$y$};
+    % Tight sheared covariance ellipse hugging the 9 points of {(2y+e, y)}
+    % Direction of shear: (2, 1) -> angle atan(1/2) = 26.565 deg
+    \begin{scope}[rotate=26.565]
+      \filldraw[fill=GuideLightBlue, draw=GuideNavy, very thick, fill opacity=0.72]
+        (0,0) ellipse (2.15cm and 0.48cm);
+    \end{scope}
+    % Triangular (LDL^T) horizontal slice fibers y = -1, 0, 1
+    \draw[GuideForest, thick] (-1.85,-0.6) -- (-0.55,-0.6);
+    \draw[GuideForest, thick] (-0.65,0.0) -- (0.65,0.0);
+    \draw[GuideForest, thick] (0.55,0.6) -- (1.85,0.6);
+    % Actual strip points (navy)
+    \foreach \x/\y in {-3/-1,-2/-1,-1/-1,-1/0,0/0,1/0,1/1,2/1,3/1} {
+      \node[guide dot, inner sep=1.75pt] at (\x*0.6, \y*0.6) {};
+    }
+    \node[GuideForest, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt] at (-1.10, 1.18) {shifted $LDL^\top$ fibers};
+    \draw[->, >=Stealth, thin, GuideForest] (-0.90, 1.00) -- (-0.28, 0.09);
+    \node[align=center, below=3mm] at (0,-1.7) {(c) Covariance ellipsoid\\Exact $9$ pts ($0$ wasted)\\$\GL_r(\Z)$-equivariant fit};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{The battle of shapes on the $9$-point sheared strip $S = \{(2y + e, y) : |y| \le 1,\, |e| \le 1\} \subset \Z^2$ (filled navy dots; wasted integer points shown hollow). (a)~The minimal axis-aligned box $[-3,3]\times[-1,1]$ contains $21$ integer points ($12$ wasted). (b)~An axis-aligned weighted $\ell_1$-ball matched to the bounding widths, $|x| + 3|y| \le 6$, contains $29$ integer points (optimizing the slope to the exact lattice minimum $2|x| + 5|y| \le 11$ lowers the count only slightly, to $27$, still triple $|S|$). (c)~The covariance ellipsoid aligns with the shear direction $(2, 1)$ and decomposes into shifted one-dimensional triangular ($LDL^\top$) fibers of uniform width, capturing exactly the $9$ points of $S$.}
+\label{fig:battle-shapes}
+\end{figure}
+
+\subsection{Triangular (\texorpdfstring{$LDL^\top$}{LDL\textasciicircum T}) integer rounding and covering bounds}
+\label{subsec:shear-repair}
+
+We have just seen why covariance ellipsoids $\Ecov(2r)$ beat both Euclidean spheres and coordinate boxes: by Markov's inequality on $q_0(x) = (x - \mu)^\top \Sigma^{-1} (x - \mu)$ (whose average over $x \in S$ is $\tr(\Sigma^{-1}\Sigma) = r$), the ellipsoid $\Ecov(2r)$ automatically captures at least half of $S$, and it transforms equivariantly under every unimodular shear $U \in \GL_r(\Z)$.
+
+This raises the central counting question of discrete convex geometry: \emph{how many integer points can lie inside an arbitrarily sheared, possibly off-center covariance ellipsoid $\Ecov(2r) \cap \Z^r$?}
+
+In continuous Euclidean space $\R^r$, the volume of $\Ecov(2r)$ is proportional to $\sqrt{\det\Sigma}$, and passing from volume to lattice points runs into two obstacles: the center $\mu \in \Q^r$ may be fractional (Example~\ref{ex:half-shift}), and some directions may be thinner than one lattice unit ($d_i < 1$), where continuous volume vanishes even though the lattice intersection remains nonempty.
+
+The repair in~\cite[Theorem~6.13]{Vostrak26} bypasses continuous volume and Gaussian theta functions completely by using \emph{triangular ($LDL^\top$) integer rounding}. Here is the idea in three sentences before the formulas. Given any unimodular change of integer coordinates $U, V \in \GL_r(\Z)$, we factor either the covariance matrix in dual form $U \Sigma U^\top = L_0 \operatorname{diag}(d_1, \dots, d_r) L_0^\top$ ($L_0$ unit lower-triangular, so the inverse factors as $L_0^{-\top} \operatorname{diag}(d_1^{-1}, \dots, d_r^{-1}) L_0^{-1}$ with unit lower-triangular $L_0^{-1}$ and forward recursion $i = 1 \to r$) or the precision matrix in primal form $V^\top \Sigma^{-1} V = R^\top \operatorname{diag}(d_1^{-1}, \dots, d_r^{-1}) R$ ($R$ unit upper-triangular, with backward recursion $i = r \to 1$). In these triangular coordinates, the sheared ellipsoid becomes a nested cascade of shifted one-dimensional intervals of width proportional to $\sqrt{d_i}$, where each shift $\alpha_i$ depends only on coordinates already fixed in earlier steps. Rounding each coordinate $z_i$ relative to its shifted center $-\alpha_i$ modulo $M_i := 2\isqrt(\lfloor d_i \rfloor) + 1$ leaves thin directions ($d_i < 1$) unquantized ($M_i = 1$) while folding wide directions ($d_i \ge 1$) into a bounded remainder box, injecting $\Ecov(2r) \cap \Z^r$ into the standard Euclidean ball $B_2^r(8r) \cap \Z^r$ (squared radius $8r$) times the remainder box.
+
+\begin{theorem}[Triangular ($LDL^\top$) integer rounding bound; {\cite[Theorem~6.13]{Vostrak26}}]
+\label{thm:ldlt-rounding}
+Let $\Sigma \in \Q^{r \times r}$ be symmetric and positive definite, let $\mu \in \Q^r$ be any rational center, and let $U, V \in \GL_r(\Z)$ yield either dual $LDL^\top$ pivots $d_1, \dots, d_r \in \Q_{>0}$ of $U \Sigma U^\top$ or primal $R^\top D^{-1} R$ pivots $d_1, \dots, d_r \in \Q_{>0}$ of $V^\top \Sigma^{-1} V$. Put $s_i := \isqrt(\lfloor d_i \rfloor) \in \Z_{\ge 0}$. Then
+\begin{equation}
+\label{eq:ldlt-36}
+  \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; 12^r \prod_{i=1}^r (2 s_i + 1),
+  \qquad
+  \bigl|\Ecov(2r) \cap \Z^r\bigr|^2 \;\le\; 36^{2r} \prod_{i=1}^r \max(1, d_i).
+\end{equation}
+\end{theorem}
+
+The heart of Theorem~\ref{thm:ldlt-rounding} is a four-line arithmetic check that explains both the constant $36 = 12 \cdot 3$ and why the clamp $\max(1, d_i)$ appears automatically:
+\begin{enumerate}
+  \item \emph{Triangular substitution injectivity.} For concreteness we write out the primal upper-triangular form $V^\top \Sigma^{-1} V = R^\top D^{-1} R$ (the dual lower-triangular form $L_0^{-1}$ runs forward from $i = 1$ to $r$). Working from $i = r$ down to $1$, once $(z_{i+1}, \dots, z_r)$ are known, the triangular shift $\alpha_i := \sum_{j > i} R_{ij} z_j - \tilde{\mu}_i \in \Q$ is determined. Rounding to the nearest integer $m_i := \lfloor -\alpha_i + \frac{1}{2} \rfloor$ leaves $|\delta_i| = |\alpha_i + m_i| \le \frac{1}{2}$, and writing $z_i - m_i = M_i q_i + c_i$ with $M_i = 2s_i + 1$ and $c_i \in \{-s_i, \dots, s_i\}$ determines $z_i$ uniquely from $(q, c)$.
+  \item \emph{Pivot-clamped quotient bound.} Check the two cases for $q_i \neq 0$: if $d_i < 1$, then $s_i = 0$, $M_i = 1$, $c_i = 0$, so $|z_i + \alpha_i| = |q_i + \delta_i| \ge \frac{1}{2}|q_i|$, giving $q_i^2 \le 4(z_i + \alpha_i)^2 < 4(z_i + \alpha_i)^2 / d_i$; if $d_i \ge 1$, then $s_i \ge 1$, $d_i < (s_i + 1)^2$, and $|z_i + \alpha_i| \ge (s_i + \frac{1}{2})|q_i|$, giving $q_i^2 \le \frac{16}{9}(z_i + \alpha_i)^2 / d_i < 4(z_i + \alpha_i)^2 / d_i$. Summing over $i$ forces $\|q\|_2^2 \le 4 \cdot (2r) = 8r$, so $q \in B_2^r(8r) \cap \Z^r$ (squared radius $8r$).
+  \item \emph{Multiplying the two constants.} An elementary finite geometric-sum comparison at base $b = 16/15$, with $S_b := 1 + 2\sum_{k=1}^{15} b^{-k^2} + 2 b^{-256}/(1 - b^{-32})$, bounds the standard Euclidean ball by $|B_2^r(8r) \cap \Z^r| \le (b^8 S_b)^r \le 12^r$ (since $(16/15)^8 S_{16/15} \approx 11.69 < 12$). Meanwhile, $(2s_i + 1)^2 = 1 = \max(1, d_i)$ when $d_i < 1$, and $(2s_i + 1)^2 \le (3s_i)^2 = 9 s_i^2 \le 9 d_i$ when $d_i \ge 1$. Squaring gives $12^2 \cdot 9 = 1296 = 36^2$, yielding~\eqref{eq:ldlt-36}.
+\end{enumerate}
+
+Notice that Theorem~\ref{thm:ldlt-rounding} holds for \emph{every} unimodular frame $U \in \GL_r(\Z)$ without any LLL approximation loss in the constant $36^r$: running LLL reduction on $\Sigma$ and $\Sigma^{-1}$ simply picks a favorable $U$ that shrinks the clamped product $\prod_i \max(1, d_i)$ (as we saw in Example~\ref{ex:sheared-strip}, where LLL collapses the product by $10^8$).
+
+Once we control $|\Ecov(2r) \cap \Z^r|$ in terms of the pivots $d_i$, comparing the covariance ellipsoid back to the original convex lattice set $|C \cap \Z^r|$ produces a clean hierarchy of covering costs depending on how much geometric symmetry $C$ retains.
+
+\begin{theorem}[Hierarchy of convex covering bounds; {\cite[Theorems~6.10, 6.14, and~6.15]{Vostrak26}}]
+\label{thm:shape-hierarchy}
+Let $C = -C \subset \Q^r$ be a $0$-symmetric convex body whose lattice intersection $S := C \cap \Z^r$ has full rank $r$, with covariance ellipsoid $\Ecov(2r)$. Then:
+\begin{enumerate}
+  \item \emph{Coordinate $\ell_1$-balls (cross-polytopes).} If $U C = B_1^r(R) := \{x \in \Q^r : \sum_{i=1}^r |x_i| \le R\}$ for some $U \in \GL_r(\Z)$ and $R \in \Z_{\ge 1}$, then
+  \[
+    \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; 7^r \, |C \cap \Z^r|.
+  \]
+  \item \emph{Fat rational parallelepipeds.} If $C = P(W) := W[-1, 1]^r$ for an invertible $W \in \Q^{r \times r}$ whose reduced covariance pivots satisfy $d_i \ge 1$ for all $i$, then
+  \[
+    \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; 36^r \, |C \cap \Z^r|.
+  \]
+  \item \emph{Coordinate-sign-invariant bodies (and their $\GL_r(\Z)$ shears).} If $U C$ is coordinate-sign-invariant for some $U \in \GL_r(\Z)$, then recursive coordinate decomposition partitions $S$ into leaves whose shifted covariance ellipsoids cover at least $\frac{1}{2}|S|$ points with total lattice cardinality at most $64^r |C \cap \Z^r|$ (independently of the number of leaves).
+  \item \emph{General $0$-symmetric convex bodies.} For \emph{every} $0$-symmetric convex body $C = -C \subset \Q^r$ of full lattice rank, with no sign-invariance and no pivot floor,
+  \begin{equation}
+  \label{eq:72r2-general}
+    \bigl|\Ecov(2r) \cap \Z^r\bigr| \;\le\; (72 r^2)^r \, |C \cap \Z^r|.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Parts~(i) and~(ii) admit five-line hand proofs that tie Section~\ref{sec:scaling} directly to Section~\ref{sec:shear}.
+
+\begin{example}[Hand check: why $7^r$ holds for $\ell_1$-balls and $36^r$ for fat parallelepipeds]
+\label{ex:7r-36r-check}
+Both single-exponential bounds follow directly from the elementary tools above.
+\begin{itemize}
+  \item \emph{Cross-polytopes ($7^r$).} On $S = B_1^r(R) \cap \Z^r$, the $1$D slice counts $f(t) = |B_1^{r-1}(R - t) \cap \Z^{r-1}|$ are discretely log-concave (discrete convolution of intervals preserves log-concavity). By the discretely log-concave variance bound $\sigma^2 \le 2\mu^2 + \mu$ (Section~\ref{sec:cliffs}; \cite[Theorem~6.10(iii)]{Vostrak26}) and $\mu = \frac{1}{r}\E_S[\|x\|_1] \le R/r$, every $x \in \Ecov(2r) \cap \Z^r$ obeys
+  \[
+    \|x\|_2^2 \;\le\; 2 r \sigma^2 \;\le\; \frac{4 R^2}{r} + 2 R.
+  \]
+  If $R \le r/2$, integrality gives $\|x\|_1 \le \|x\|_2^2 \le 4R$; if $R > r/2$, Cauchy--Schwarz gives $\|x\|_1^2 \le r \|x\|_2^2 < 8R^2 < 16R^2$, so $\|x\|_1 < 4R$. Hence $\Ecov(2r) \cap \Z^r \subseteq (4 B_1^r(R)) \cap \Z^r$. Applying the sharp discrete dilation bound (Theorem~\ref{thm:sharp-dilation}) at $m = 4$ gives $(2 \cdot 4 - 1)^r = 7^r$, proving $|\Ecov(2r) \cap \Z^r| \le 7^r |B_1^r(R) \cap \Z^r|$.
+  \item \emph{Fat parallelepipeds ($36^r$).} On $P(W) = W[-1, 1]^r$, discrete Blichfeldt pigeonhole (Lemma~\ref{lem:blichfeldt-pigeon}) gives $|P(W) \cap \Z^r| \ge |\det W|$ (\cite[Theorem~6.14(ii)]{Vostrak26}). Meanwhile, every $x \in P(W)$ satisfies $W^{-1} x \in [-1, 1]^r$, so every diagonal entry of $W^{-1} \Sigma W^{-\top}$ is at most $1$; Hadamard's determinant inequality yields $\det(\Sigma) \le (\det W)^2 \le |P(W) \cap \Z^r|^2$. When all reduced pivots satisfy $d_i \ge 1$, Theorem~\ref{thm:ldlt-rounding} immediately reads $|\Ecov(2r) \cap \Z^r|^2 \le 36^{2r} \det(\Sigma) \le 36^{2r} |P(W) \cap \Z^r|^2$.
+\end{itemize}
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of covering shapes on $\Z^r$ under unimodular shear and general symmetry classes (Theorems~\ref{thm:ldlt-rounding} and~\ref{thm:shape-hierarchy}; \cite[Section~6]{Vostrak26}).}
+\label{tab:shape-battle}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Body Class / Covering Shape & $\GL_r(\Z)$-Invariant? & Ellipsoid Cover Bound & Key Mechanism \\
+\midrule
+Fixed Euclidean sphere $B_2^r$
+  & No
+  & Unbounded ($\Theta(k^2)$ in $\Z^2$)
+  & Defeated by $S_k$ on $T(12,8,6)$ ($>1.6\times 10^{101}$ vs.\ $132$) \\
+Axis-aligned coordinate box
+  & No
+  & Unbounded ($\Theta(k)$ in $\Z^2$)
+  & Defeated by sheared strips ($666{,}667\times$ blowup at $k = 10^4$) \\
+$\GL_r(\Z)$-sheared $\ell_1$-ball $B_1^r(R)$
+  & Yes (via $\Ecov$)
+  & $7^r |C \cap \Z^r|$
+  & $\Ecov(2r) \subseteq 4 B_1^r(R)$ + sharp $m=4$ dilation ($2m-1 = 7$) \\
+Fat parallelepiped $W[-1,1]^r$ ($d_i \ge 1$)
+  & Yes (via $\Ecov$)
+  & $36^r |C \cap \Z^r|$
+  & Blichfeldt $|P(W)\cap\Z^r| \ge |\det W|$ + $LDL^\top$ rounding \\
+Sheared sign-invariant convex
+  & Yes (via $\Ecov$)
+  & $64^r |C \cap \Z^r|$ (summed over pieces)
+  & Recursive coordinate decomposition (\S\ref{sec:cliffs}) \\
+General $0$-symmetric $C = -C$
+  & Yes (via $\Ecov$)
+  & $(72 r^2)^r |C \cap \Z^r|$
+  & Local Cramer basis + maximizing sublattice + $LDL^\top$ rounding \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:shape-battle} summarizes the outcome of the battle of shapes. At linear dimension $r = O(\log(3K))$, the general $0$-symmetric closure $(72 r^2)^r$ evaluates to $2^{O(r \log r)} = 2^{O(\log(3K)\log\log(3K))}$, matching the quasipolynomial scale of additive combinatorics over $\Z$. Replacing $(72 r^2)^r$ by a single-exponential bound $C^r$ for arbitrary $0$-symmetric convex bodies $C = -C$ is far deeper: rescaling $C \mapsto t C$ ($t \to \infty$) shows that it implies Bourgain's slicing theorem~\cite{KL24,Brazitikos26}, while removing the factor $r^r$ from the intermediate subdeterminant step is the discrete counterpart of the Regev--Stephens-Davidowitz Reverse Minkowski theorem~\cite{RSD24}.
+
+Those two bridges lead directly into Part~II. Even when a set has tiny additive structure, empty interior gaps can inflate its ambient convex hull by $10^{99}$, forcing us to lift it into its intrinsic Freiman lattice (Section~\ref{sec:gaps}). Even when a body is already centered and axis-aligned, its parallel slices can drop by $3^{-(r-1)}$ in a single integer step, requiring recursive coordinate decomposition (Section~\ref{sec:cliffs}). In high dimensions, dense sublattices force us to separate ambient covers from proper sublattice covers via Reverse Minkowski bounds and the Barnes--Wall barrier (Section~\ref{sec:sublattices}), before we close with rational multiplicative entropy and four open questions (Section~\ref{sec:entropy-open}).

@@ -1,0 +1,784 @@
+% =============================================================================
+% Sublattice_Recovery_From_Differences_2026.tex
+% Standalone Short Paper #5 (Candidate 5C):
+% Sublattice Recovery from Difference Multiplicities and Additive Neighborhoods
+% Under Heavy Deletion
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[margin=0.88in, headheight=13pt, footskip=20pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{needspace}
+
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={Sublattice Recovery from Difference Multiplicities and Additive Neighborhoods Under Heavy Deletion}
+]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Layout, Float Discipline & Typography
+% -----------------------------------------------------------------------------
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=1.5pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=1.5pt, leftmargin=1.6em}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Bibliography volume helper
+\newcommand{\jvol}[1]{{\bfseries #1}}
+
+% -----------------------------------------------------------------------------
+% Notation
+% -----------------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+
+\DeclareMathOperator{\HNF}{HNF}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\RM}{RM}
+\DeclareMathOperator{\BW}{BW}
+
+\newcommand{\Dcovol}{D_{\mathrm{covol}}}
+\newcommand{\Bsharp}{B_{\mathrm{sharp}}}
+\newcommand{\degplus}{\deg_+}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Classification & Abstract
+% -----------------------------------------------------------------------------
+\title[Sublattice Recovery from Difference Multiplicities and Additive Neighborhoods]{%
+  Sublattice Recovery from Difference Multiplicities\\
+  and Additive Neighborhoods Under Heavy Deletion}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11H06, 11Y16; Secondary 11B30, 52C07, 11H71}
+\keywords{Sublattice recovery, Hermite normal form, difference multiplicities,
+additive neighborhoods, Barnes--Wall lattices, small-doubling sets, LLL reduction}
+
+\begin{document}
+
+\begin{abstract}
+Finite sets $X \subset \Z^r$ of small doubling can lie inside unions of cosets of a high-index proper sublattice $\Delta < \Z^r$, such as the Barnes--Wall lattice $\BW_m$, where every ambient convex cover in $\Z^r$ incurs super-polynomial overhead even when $X$ is equidistributed modulo $2\Z^r$. Under explicit additive-separation and progression hypotheses, we give a deterministic procedure over $(\Z, \Q)$ that recovers $\Delta$ from an unordered, unlabeled point set $X \subset \Z^r$ without prior lattice information. Combining Hermite normal forms of difference-multiplicity bands, internal additive representation counts $\degplus(v; P)$ to break near-tied cross-coset multiplicities, and simultaneous boundary differencing $X_{\mathrm{top}} = X \setminus \bigcup_{j=1}^s (X - t_j)$ to collapse arithmetic progressions that wrap modulo $\Delta$, the procedure avoids the exponential $p \mapsto p^{2^j}$ extinction of repeated fiber intersection. We prove a four-case classification of sublattice quotients and test the method across fourteen unlabeled benchmarks in dimensions up to $r = 32$ ($1.32 \times 10^6$ points, determinant $2^{32}$) and $75\%$ independent per-coset deletion, mapping its percolation, incommensurable-union, and indistinguishable-quotient failure boundaries.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+% =============================================================================
+
+Suppose we are given an unordered, unlabeled finite point set $X \subset \Z^r$ of small doubling, $|X + X| \le K |X|$, whose points actually occupy a union of cosets
+\begin{equation}
+  \label{eq:intro-coset}
+  X \;=\; \bigsqcup_{q \in \overline{Q}} (t_q + C_q),
+  \qquad C_q \subseteq \Delta < \Z^r,
+\end{equation}
+of an unknown full-rank proper sublattice $\Delta < \Z^r$ of large index $D = \det(\Delta) = [\Z^r : \Delta]$. Suppose further that the projection $X \bmod 2\Z^r$ may be completely uniform over $\F_2^r$, and that each coset fiber $C_q$ may be corrupted by up to $75\%$ independent random deletion or surrounded by spurious outlier points. How can one recover $\Delta$ deterministically from the raw point set $X$ alone, without prior knowledge of $\Delta$, its index $D$, or the coset shifts $t_q$?
+
+This question arises naturally at the intersection of additive combinatorics and computational lattice geometry. In formulations of the Polynomial Freiman--Ruzsa (PFR) conjecture over $\Z$ and $\Z^r$~\cite{Manners17,LR17,Sanders13}, Lovett and Regev~\cite{LR17} used Reverse Minkowski estimates~\cite{DR16,RSD24} on random lattices to show that generalized arithmetic progressions (parallelepipeds) do not suffice and that general convex bodies $C$ are required. A complementary barrier appears on the Barnes--Wall lattice tower $\BW_m \subset \Z^m$ ($m = 2^s$, index $D = (m/2)^{m/4}$)~\cite{BW59,CS99}: as proved in the companion monograph~\cite{Vostrak26}, adjoining a binary transversal $Q_m$ of the first-order Reed--Muller code $\RM(1, s)$ produces a small-doubling set $X_m^{\mathrm{Q}\circ}(M) \subset \Z^m$ that is equidistributed modulo $2\Z^m$, yet every symmetric ambient cover $T + (C \cap \Z^m)$ loses a super-polynomial factor $K^{\Omega(\log\log K)}$ relative to $|X_m^{\mathrm{Q}\circ}(M)|$. Passing to the hidden sublattice $\Delta = \BW_m$ removes the entire overhead and achieves an exact covering ratio of $1$. Because mod-$2$ parity inspection leaves $\Z^m$ unchanged whenever $X \bmod 2\Z^m$ is uniform (or whenever $\det(\Delta)$ is odd), recovering $\Delta$ requires inspecting the additive structure of $X - X$ directly.
+
+Three concrete obstructions defeat naive frequency-based or intersection-based recovery strategies:
+\begin{enumerate}
+  \item \emph{Cross-coset frequency spikes.} On the $16$-dimensional sumset $\BW_{16}^{(8)} + B_{33}$ ($|X| = 142{,}593$, $\det(\BW_{16}) = 4{,}096$; defined in Section~\ref{sec:benchmarks}), the $32$ coordinate axis shifts $\pm e_i$ attain difference multiplicity $r_{X-X}(\pm e_i) = 3 \cdot 4{,}321 = 12{,}963$, exceeding the multiplicity $33 \cdot 282 = 9{,}306$ of every minimal vector of $\BW_{16}$. Taking the Hermite normal form (HNF) of the highest-multiplicity differences therefore returns $\Z^{16}$ ($\det = 1$) instead of $\BW_{16}$. On the $32$-dimensional instance $\BW_{32}^{(16)} + B_9$ ($|X| = 1{,}321{,}929$, $\det = 2^{32}$), axis shifts exceed minimal lattice vectors by a factor of $39.4$.
+  \item \emph{Exponential extinction under repeated fiber intersection.} A natural alternative is to choose high-multiplicity shifts $t_1, t_2, \dots$ and iterate $X_{j+1} := X_j \cap (X_j - t_{j+1})$ to strip away coset shifts. Under independent retention of each point in each coset with probability $p \in (0, 1)$, however, each intersection squares the survival probability, compounding as $p \mapsto p^{2^j}$. On $\BW_{16}^{(8)} + B_{33}$ at $50\%$ independent per-coset deletion ($p = 1/2$), four coordinate-shift steps ($t_j = e_j$, $1 \le j \le 4$) empty the set completely ($71{,}280 \to 3{,}262 \to 278 \to 0 \to 0$).
+  \item \emph{Near-tied cross-coset multiplicities.} Even if one scans intermediate multiplicity bands rather than the global maximum, cross-coset shifts can be calibrated to match the intra-sublattice multiplicity closely. On the $16$-dimensional witness $\BW_{16}^{(8)} + Q_{77}$ ($|X| = 332{,}717$; Section~\ref{sec:benchmarks}), all $32$ coordinate shifts $\pm e_i$ attain multiplicity $21{,}605$, lying within $0.50\%$ of the minimal $\BW_{16}$ multiplicity $21{,}714$. Consequently, the Hermite normal form of every dyadic band and even of the $\pm 1\%$ window around $21{,}714$ collapses to $\Z^{16}$ ($\det = 1$).
+\end{enumerate}
+
+\subsection{Overview of Results}
+\label{subsec:overview}
+
+All positive constructions, proofs, and numerical benchmarks in this paper are completely finitary over $(\Z, \Q)$, using exact integer and rational arithmetic without floating-point rounding. Our contribution has three parts: deterministic structural recovery criteria under explicit separation hypotheses, a four-case classification of sublattice quotients, and an exact-arithmetic computational study across fourteen high-dimensional witnesses that maps the sharp failure boundaries of single-pass recovery.
+
+\begin{enumerate}
+  \item \emph{Difference multiplicities, additive neighborhoods, and boundary differencing (Section~\ref{sec:recovery-theory}).} For any symmetric candidate multiplicity band $B \subseteq (X - X) \setminus \{0\}$, we form the band difference graph $G(B)$ connecting $d_1, d_2 \in B$ whenever $d_1 + d_2 \in B$ or $d_1 - d_2 \in B$, and count internal additive representations $\degplus(v; P) := |\{(u, w) \in P \times P : u + w = v\}|$. Lemma~\ref{lem:sq1} proves that intra-sublattice multiplicities sum linearly across cosets, scaling as $k p^2 d_{\mathrm{kiss}}$ under independent $p$-retention with no exponentiation of $p$, while non-colliding cross-coset shifts disconnect from the $\Delta$-component of $G(B)$. When cross-coset multiplicities tie intra-sublattice multiplicities, Proposition~\ref{prop:deg-plus-closure} shows that filtering by $\degplus(v; P)$ isolates the sublattice kissing shell identically, separating $\BW_{16}$ from $\pm e_i$ on $\BW_{16}^{(8)} + Q_{77}$ by $280$ versus $0$. When a rank-deficient top frequency band of rank $s < r$ arises from an arithmetic progression (even one that wraps modulo $\Delta$), Lemma~\ref{lem:sq2} shows that the simultaneous boundary face $X_{\mathrm{top}} := \bigcap_{j=1}^s \partial_{t_j} X = X \setminus \bigcup_{j=1}^s (X - t_j)$ is nonempty and lies inside a single coset of $\Delta$ (computed in $s$ passes, independently of the progression lengths), and a four-component lexicographic score $\mathrm{Score}(H)$ uniquely selects $\Delta$ over both the progression-merged superlattice and spurious index-$m$ sublattices.
+  \item \emph{Four-case classification of sublattice quotients (Section~\ref{sec:classification}).} Theorem~\ref{thm:sq3} records the submultiplicative doubling inequality $K_{\Z^r/\Delta}(\overline{Q}) \le (c_{\max}/c_{\min}) K(X)$ and classifies sublattice quotients into four cases: small quotients ($k \le K^{O(1)}$, Case~I), large $2$-primary quotients with bounded parity-covering depth $h_0$ absorbed via dyadic parity meshes without determinant loss (Case~II, using the self-contained Lemma~\ref{lem:parity-mesh-lift}), saturated quotients ($\det(\Delta)/k \le 2^{O(r)}$, Case~III), and odd-primary sublattices where mod-$2$ parity inspection is blind (Case~IV).
+  \item \emph{Algorithm, high-dimensional benchmarks, and failure boundaries (Sections~\ref{sec:algorithm}--\ref{sec:open-repro}).} We specify the full prior-free recovery algorithm (Algorithm~\ref{alg:recovery}), including exact integer vector packing, two-stage anchor-difference screening, multi-band graph and boundary extractors, and post-recovery unimodular LLL reduction~\cite{LLL82} of the inverse covariance Gram form inside $\Delta$. Across fourteen hash-shuffled witnesses in dimensions $r \in \{8, 16, 32\}$ (Tables~\ref{tab:blind-peel-bench} and~\ref{tab:deletion-sweep}), exact sublattice recovery succeeds on all eleven structured instances up to $\BW_{32} + B_9$ ($|X| = 1{,}321{,}929$, $\det = 2^{32}$), $75\%$ independent per-coset deletion, rank-$15$ competing difference cliques, and the $0.50\%$ near-tie witness $\BW_{16} + Q_{77}$. The remaining three witnesses pinpoint three sharp limits of single-pass recovery (Remark~\ref{rem:blind-empirical-limits}): the deletion percolation floor $p \le 1/8$, equal-weight unions of incommensurable lattices, and large or indistinguishable quotients, leading directly to the two-part Open Problem~\ref{op:indistinguishable-quotients}.
+\end{enumerate}
+
+We emphasize upfront that Lemmas~\ref{lem:sq1} and~\ref{lem:sq2} and Proposition~\ref{prop:deg-plus-closure} hold under explicit structural hypotheses (coset sumset or non-collision, kissing-shell additive triangle density, or progression shifts), rather than asserting an unconditional polynomial-time recovery algorithm for arbitrary small-doubling sets. Removing those hypotheses in full generality is closely tied to constructive finite-abelian PFR over unbounded torsion (Open Problem~\ref{op:indistinguishable-quotients}).
+
+% =============================================================================
+\section{Barnes--Wall Sublattice Witnesses and Ambient Obstructions}
+\label{sec:bw-setup}
+% =============================================================================
+
+To ground our algorithms and experiments in concrete, high-index lattices that resist naive parity checks, we recall the monomial-basis Construction~D realization of the Barnes--Wall lattices~\cite{BW59,CS99} and compute the exact internal additive representation count on the $16$-dimensional kissing shell.
+
+\subsection{Construction and Basic Invariants of \texorpdfstring{$\BW_m$}{BW\_m}}
+\label{subsec:bw-def}
+
+Fix an integer $s \ge 3$ and set $m = 2^s$, indexing the coordinates of $\Z^m$ by $\F_2^s$. Let $\RM(d, s) \subseteq \F_2^m$ denote the $d$-th order binary Reed--Muller code, let $\iota : \F_2^m \to \{0, 1\}^m \subset \Z^m$ be the coordinatewise lift, and for each subset $I \subseteq \{1, \dots, s\}$ let $m_I \in \F_2^m$ be the evaluation vector of the monomial $\prod_{i \in I} x_i$ on $\F_2^s$. Because $\{\iota(m_I) : I \subseteq \{1, \dots, s\}\}$ is a unimodular triangular $\Z$-basis of $\Z^m$, the unnormalized integral Barnes--Wall lattice $\BW_m \subset \Z^m$ of minimal squared norm $\mu_m = 2^{s-1} = m/2$ is defined by
+\begin{equation}
+  \label{eq:bw-def}
+  \BW_m \;:=\; \operatorname{span}_{\Z}\bigl\{ 2^{\lfloor |I|/2 \rfloor} \, \iota(m_I) \;:\; I \subseteq \{1, \dots, s\} \bigr\} \;\subset\; \Z^m,
+  \qquad t \;:=\; \lfloor s/2 \rfloor \;=\; \lceil (s - 1)/2 \rceil.
+\end{equation}
+From the triangular basis~\eqref{eq:bw-def}, one immediately reads off three structural properties:
+\begin{equation}
+  \label{eq:bw-params}
+  \BW_m \bmod 2\Z^m = \RM(1, s),
+  \qquad
+  2^t \Z^m \subseteq \BW_m,
+  \qquad
+  D := [\Z^m : \BW_m] = 2^{m(s-1)/4} = \left(\frac{m}{2}\right)^{m/4}.
+\end{equation}
+Indeed, $\lfloor |I|/2 \rfloor = 0$ precisely when $|I| \le 1$, giving $\RM(1, s)$ modulo $2\Z^m$; $\lfloor |I|/2 \rfloor \le t$ for every $I \subseteq \{1, \dots, s\}$, giving $2^t \Z^m \subseteq \BW_m$; and the determinant is the product $\prod_{d=0}^s 2^{\lfloor d/2 \rfloor \binom{s}{d}} = 2^{m(s-1)/4}$.
+
+Write $\BW_m^{(\mu_m)} := \{0\} \cup \{v \in \BW_m : \|v\|_2^2 = \mu_m\}$ for the origin together with the kissing shell of minimal vectors. Its exact cardinality~\cite{BW59,CS99} is
+\begin{equation}
+  \label{eq:bw-kissing}
+  N_m \;:=\; |\BW_m^{(\mu_m)}| \;=\; 1 + \prod_{k=1}^{s} (2^k + 2).
+\end{equation}
+Three dimensions appear in our computational benchmarks:
+\begin{itemize}
+  \item \emph{$s = 3$ ($m = 8$, $\mu_8 = 4$, $t = 1$):} $\BW_8 = \{v \in \Z^8 : v \bmod 2 \in \RM(1, 3)\}$ is isometric to $\sqrt{2} E_8$, with $\det(\BW_8) = 2^4 = 16$, $N_8 = 241$, and quotient $\Z^8 / \BW_8 \cong (\Z/2\Z)^4$.
+  \item \emph{$s = 4$ ($m = 16$, $\mu_{16} = 8$, $t = 2$):} $v \in \BW_{16}$ holds if and only if $v \bmod 2 \in \RM(1, 4)$ and $\sum_{i=1}^{16} v_i \equiv 0 \pmod{4}$. Here $\det(\BW_{16}) = 2^{12} = 4{,}096$, $4\Z^{16} \subseteq \BW_{16}$, $N_{16} = 4{,}321$, and integer Smith normal form gives
+  \[
+    \Z^{16} / \BW_{16} \;\cong\; (\Z/2\Z)^{10} \times (\Z/4\Z).
+  \]
+  The $4{,}320$ minimal vectors of $\BW_{16}^{(8)} \setminus \{0\}$ partition into two orbits:
+  \begin{itemize}
+    \item $S_1$: all $480$ vectors of coordinate type $(\pm 2)^2 0^{14}$;
+    \item $S_2$: all $3{,}840$ vectors of type $(\pm 1)^8 0^8$ supported on one of the $30$ weight-$8$ affine hyperplanes $w \in \RM(1, 4)$ with an even number of minus signs ($2^7 = 128$ sign patterns per hyperplane).
+  \end{itemize}
+  \item \emph{$s = 5$ ($m = 32$, $\mu_{32} = 16$, $t = 2$):} $\det(\BW_{32}) = 2^{32} = 4{,}294{,}967{,}296$ and $N_{32} = 146{,}881$.
+\end{itemize}
+
+\subsection{Exact Internal Additive Count on \texorpdfstring{$\BW_{16}^{(8)}$}{BW\_16\^{}(8)}}
+\label{subsec:bw16-triangles}
+
+A key feature of lattice kissing shells is their dense internal additive structure: a minimal vector $v$ can be written as a sum $u + w = v$ of two other minimal vectors in many ways, whereas isolated cross-coset shifts rarely admit such decompositions. The next elementary lemma computes this count exactly on $\BW_{16}^{(8)}$ by direct combinatorial enumeration on the two orbits $S_1$ and $S_2$.
+
+\begin{lemma}[Internal Additive Pairs on $\BW_{16}^{(8)}$]
+  \label{lem:bw16-280}
+  Let $P_{\BW} := \BW_{16}^{(8)} \setminus \{0\}$. Every minimal vector $v \in P_{\BW}$ admits exactly $280$ ordered pairs $(u, w) \in P_{\BW} \times P_{\BW}$ with $u + w = v$, and therefore
+  \begin{equation}
+    \label{eq:bw16-282}
+    r_{\BW_{16}^{(8)} - \BW_{16}^{(8)}}(v) \;=\; 282
+    \qquad (\text{for all } v \in P_{\BW}).
+  \end{equation}
+\end{lemma}
+
+\begin{proof}
+  For $u, v \in P_{\BW}$, both vectors have squared norm $8$, so $w := v - u$ belongs to $P_{\BW}$ if and only if $\|v - u\|_2^2 = 8$, which is equivalent to $\langle u, v \rangle = 4$ (since $u, v \in \BW_{16}$ already implies $v - u \in \BW_{16}$). We count $u \in P_{\BW}$ satisfying $\langle u, v \rangle = 4$ in each orbit.
+
+  \emph{Case~1 ($v \in S_1$).} Write $v = 2\varepsilon_1 e_{p_1} + 2\varepsilon_2 e_{p_2}$ for distinct points $p_1, p_2 \in \F_2^4$ and signs $\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$. Then $\langle u, v \rangle = 4$ is equivalent to $\varepsilon_1 u_{p_1} + \varepsilon_2 u_{p_2} = 2$. Among $u \in S_1$, either $(u_{p_1}, u_{p_2}) = (2\varepsilon_1, 0)$ or $(u_{p_1}, u_{p_2}) = (0, 2\varepsilon_2)$, with one remaining coordinate equal to $\pm 2$; this gives $2 \cdot 14 \cdot 2 = 56$ vectors. Among $u \in S_2$, we must have $u_{p_1} = \varepsilon_1$ and $u_{p_2} = \varepsilon_2$, so the supporting weight-$8$ affine hyperplane $w \in \RM(1, 4)$ must contain both $p_1$ and $p_2$. An affine hyperplane $\{x \in \F_2^4 : \langle a, x \rangle = c\}$ ($a \neq 0$) contains two distinct points $p_1, p_2 \in \F_2^4$ if and only if $\langle a, p_1 - p_2 \rangle = 0$ and $c = \langle a, p_1 \rangle$, giving $2^3 - 1 = 7$ hyperplanes. On each such hyperplane, fixing $u_{p_1} = \varepsilon_1$ and $u_{p_2} = \varepsilon_2$ fixes the parity of minus signs among the $6$ remaining coordinates of $w$, yielding $2^5 = 32$ sign patterns per hyperplane and $7 \cdot 32 = 224$ vectors in $S_2$. Thus there are $56 + 224 = 280$ pairs.
+
+  \emph{Case~2 ($v \in S_2$).} Write $v = \sum_{i \in w} \varepsilon_i e_i$ on a weight-$8$ affine hyperplane $w \in \RM(1, 4)$, where $\varepsilon_i \in \{\pm 1\}$ and an even number of signs are $-1$. Among $u \in S_1$, $\langle u, v \rangle = 4$ holds if and only if $u$ places entries $2\varepsilon_i$ and $2\varepsilon_j$ on two distinct coordinates $i, j \in w$, giving $\binom{8}{2} = 28$ vectors. Among $u \in S_2$ supported on the same hyperplane $w$, $\langle u, v \rangle = 4$ holds if and only if $u_i = \varepsilon_i$ on $6$ coordinates of $w$ and $u_i = -\varepsilon_i$ on $2$ coordinates of $w$ (flipping two signs preserves evenness of the minus-sign count), giving $\binom{8}{2} = 28$ vectors. Finally, any distinct weight-$8$ hyperplane $w' \neq w$ is either the complement $\bar{w}$ (disjoint from $w$, giving $\langle u, v \rangle = 0$) or intersects $w$ in exactly $4$ coordinates ($30 - 2 = 28$ choices of $w'$). For each such $w'$, attaining $\langle u, v \rangle = 4$ forces $u_i = \varepsilon_i$ on all $4$ coordinates of $w \cap w'$ and fixes the parity of minus signs on the $4$ coordinates of $w' \setminus w$, giving $2^3 = 8$ vectors per hyperplane and $28 \cdot 8 = 224$ vectors in total. Summing gives $28 + 28 + 224 = 280$.
+
+  Finally, writing $v = a - b$ with $a, b \in \BW_{16}^{(8)} = \{0\} \cup P_{\BW}$ gives the $280$ pairs $(u, -w)$ with $u, w \in P_{\BW}$ and $u + w = v$, together with the two pairs $(v, 0)$ and $(0, -v)$, proving $r_{\BW_{16}^{(8)} - \BW_{16}^{(8)}}(v) = 282$.
+\end{proof}
+
+\subsection{Why Proper Sublattices Cannot Be Bypassed}
+\label{subsec:ambient-barrier}
+
+Before developing sublattice recovery algorithms, we briefly recall why ambient convex covers in $\Z^m$ cannot replace proper sublattices $\Delta < \Z^m$, even when $X$ has no mod-$2$ bias. Let $I_s \subset \{1, \dots, m\}$ be an information set of $\RM(1, s)$ ($|I_s| = s + 1$), define the binary transversal cube
+\[
+  Q_m \;:=\; \bigl\{ b \in \{0, 1\}^m : b_i = 0 \text{ for all } i \in I_s \bigr\} \;\cong\; \{0, 1\}^{m - s - 1},
+  \qquad |Q_m| = 2^{m - s - 1},
+\]
+and for any integer $M \ge 2$ set $X_m^\circ(M) := \BW_m \cap [-M 2^t, M 2^t)^m$ and $X_m^{\mathrm{Q}\circ}(M) := X_m^\circ(M) + Q_m$.
+
+\begin{proposition}[Ambient Barrier Under Equidistribution Modulo $2\Z^m$; {\cite[Section~8]{Vostrak26}}]
+  \label{prop:bw-barrier}
+  For every $m = 2^s$ ($s \ge 3$) and $M \ge 2$, the set $X_m^{\mathrm{Q}\circ}(M) \subset \Z^m$ satisfies:
+  \begin{enumerate}
+    \item $(7/4)^m \le K(X_m^{\mathrm{Q}\circ}(M)) < 3^m$, so $m = \Theta(\log K)$;
+    \item $X_m^{\mathrm{Q}\circ}(M) \bmod 2\Z^m$ is equidistributed over all $2^m$ classes of $\F_2^m$, so mod-$2$ parity reduction leaves $\Z^m$ unchanged;
+    \item for every finite translate set $T \subset \Z^m$ and every $0$-symmetric convex body $C = -C \subset \Q^m$ covering $X_m^{\mathrm{Q}\circ}(M) \subseteq T + (C \cap \Z^m)$ with $M > 4 m D |T|$,
+    \[
+      |T| \cdot |C \cap \Z^m|
+      \;\ge\; 2m \left(\frac{m}{2592}\right)^{m/4} |X_m^{\mathrm{Q}\circ}(M)|
+      \;=\; K^{\Omega(\log\log K)} |X_m^{\mathrm{Q}\circ}(M)|;
+    \]
+    \item passing to $\Delta = \BW_m$ recovers the exact covering $X_m^{\mathrm{Q}\circ}(M) = Q_m + ([-M 2^t, M 2^t)^m \cap \BW_m)$ with $|Q_m| \cdot |C \cap \BW_m| = |X_m^{\mathrm{Q}\circ}(M)|$ and $|Q_m| \le K^{O(1)}$.
+  \end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:bw-barrier} explains the algorithmic challenge: $\BW_m$ hides its super-exponential index $D = (m/2)^{m/4}$ inside the deeper $2$-adic quotients between $2\Z^m$ and $2^t \Z^m$, while $Q_m$ masks $\RM(1, s)$ completely modulo $2\Z^m$. Any recovery procedure that detects $\Delta$ must therefore work directly with the additive structure of $X - X$ rather than relying on first-step parity projections.
+
+% =============================================================================
+\section{Difference Multiplicities, Additive Neighborhoods, and Boundary Differencing}
+\label{sec:recovery-theory}
+% =============================================================================
+
+We now establish the three deterministic recovery mechanisms that separate intra-sublattice differences from cross-coset shifts, break multiplicity ties, and isolate single cosets from progressions that wrap modulo $\Delta$.
+
+\subsection{Coset Notation, Band Difference Graphs, and Additive Degrees}
+\label{subsec:notation-recovery}
+
+Let $X \subset \Z^r$ be a finite set of cardinality $N \ge 2$, and let $\Delta \le \Z^r$ be a full-rank sublattice of index $D = \det(\Delta) = [\Z^r : \Delta]$. Write $\pi_\Delta : \Z^r \to G_\Delta := \Z^r / \Delta$ for the quotient projection, $\overline{Q} := \pi_\Delta(X) \subseteq G_\Delta$, and $k := |\overline{Q}|$ for the number of occupied cosets of $\Delta$. Decompose $X$ by cosets as
+\[
+  X \;=\; \bigsqcup_{q \in \overline{Q}} (t_q + C_q),
+  \qquad C_q \subseteq \Delta, \quad \pi_\Delta(t_q) = q.
+\]
+We track three exact combinatorial quantities:
+\begin{itemize}
+  \item the \emph{quotient sparsity} $\rho(X; \Delta) := \det(\Delta) / k \in \Q_{\ge 1}$;
+  \item the \emph{empirical difference multiplicity}
+  \[
+    r_{X-X}(d) \;:=\; \bigl|\{(a, b) \in X \times X : a - b = d\}\bigr| \qquad (d \in \Z^r);
+  \]
+  \item for any symmetric subset $B = -B \subseteq (X - X) \setminus \{0\}$ (in particular, any multiplicity band), the \emph{band difference graph} $G(B)$ on vertex set $B$, with an undirected edge between distinct $d_1, d_2 \in B$ whenever $d_1 + d_2 \in B$ or $d_1 - d_2 \in B$;
+  \item for any candidate band $P \subseteq (X - X) \setminus \{0\}$, the \emph{internal additive representation count}
+  \begin{equation}
+    \label{eq:deg-plus-def}
+    \degplus(v; P) \;:=\; \bigl|\{(u, w) \in P \times P : u + w = v\}\bigr| \qquad (v \in P).
+  \end{equation}
+\end{itemize}
+
+\subsection{Separation of Sublattice Differences from Cross-Coset Shifts}
+\label{subsec:sq1}
+
+The fundamental distinction between differences inside $\Delta$ and cross-coset shifts is additive closure. Every pair of points in the same coset contributes to $r_{X-X}(d)$ for $d \in \Delta$, so intra-sublattice multiplicities sum linearly across all $k$ cosets without compounding deletion probabilities. By contrast, subtracting an intra-sublattice vector $d_1 \in \Delta$ from a cross-coset shift $s \notin \Delta$ scales its multiplicity down by the fraction $m_u / k$ of coset pairs differing by $u = \pi_\Delta(s)$, disconnecting $s$ from the $\Delta$-component in $G(B)$.
+
+\begin{lemma}[Separation of Sublattice Differences from Cross-Coset Shifts]
+  \label{lem:sq1}
+  Assume $X = \bigsqcup_{q \in \overline{Q}} (t_q + C_q)$ with $C_q \subseteq \Delta \le \Z^r$ and $k = |\overline{Q}|$. Then:
+  \begin{enumerate}
+    \item \emph{Intra-sublattice multiplicity invariance.} For every $d \in \Delta$,
+    \begin{equation}
+      \label{eq:intra-sum}
+      r_{X-X}(d) \;=\; \sum_{q \in \overline{Q}} r_{C_q - C_q}(d).
+    \end{equation}
+    In the sumset case $C_q = C_0$ (for all $q \in \overline{Q}$), the normalized multiplicity $r_{X-X}(d) / N = r_{C_0 - C_0}(d) / |C_0|$ is independent of $k$. Under independent $p$-retention ($p = a/b \in \Q \cap (0, 1]$) of a kissing shell in which every minimal vector $d$ has the same representation count $d_{\mathrm{kiss}} := r_{C_0 - C_0}(d)$, the expected intra-sublattice multiplicity scales linearly in $k$ as $k p^2 d_{\mathrm{kiss}}$, with no exponentiation of $p$.
+    \item \emph{Cross-coset edge collapse in $G(B)$.} Let $s \notin \Delta$ satisfy $\pi_\Delta(s) = u \neq 0$, and put $m_u := |\{(q, q') \in \overline{Q}^2 : q - q' = u\}| \le k - 1$. In the sumset case $X = C_0 + Q$ (with $Q = \{t_q : q \in \overline{Q}\}$), let $r_{Q-Q}(s) := |\{(q, q') \in \overline{Q}^2 : t_q - t_{q'} = s\}| \le m_u$. For any nonzero $d_1 \in \Delta$ such that $(s \pm d_1) - (t_q - t_{q'}) \notin C_0 - C_0$ whenever $t_q - t_{q'} \neq s$, we have
+    \begin{equation}
+      \label{eq:edge-collapse}
+      r_{X-X}(s \pm d_1) \;=\; r_{Q-Q}(s) \cdot r_{C_0 - C_0}(\pm d_1) \;=\; \frac{r_{Q-Q}(s)}{k} \cdot r_{X-X}(d_1) \;\le\; \frac{m_u}{k} \cdot r_{X-X}(d_1).
+    \end{equation}
+    Hence whenever $m_u / k < \gamma < 1$, every frequency band $B = \{d \neq 0 : r_{X-X}(d) \in [\tau_{\mathrm{lo}}, \tau_{\mathrm{hi}}]\}$ with $\tau_{\mathrm{lo}} > \gamma \tau_{\mathrm{hi}}$ has no edges between $s \notin \Delta$ and any $d_1 \in B \cap \Delta$ in $G(B)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (i) Suppose $(t_q + x) - (t_{q'} + y) = d \in \Delta$ with $x \in C_q$ and $y \in C_{q'}$. Applying the quotient homomorphism $\pi_\Delta$ gives $q - q' = 0$, so $q = q'$, leaving $x - y = d$ inside $C_q$. Summing the counts over $q \in \overline{Q}$ yields~\eqref{eq:intra-sum}. When $C_q = C_0$ for all $q$, $r_{X-X}(d) = k \, r_{C_0 - C_0}(d)$ and $N = k |C_0|$, so $k$ cancels in the ratio $r_{X-X}(d)/N$. Under independent retention of each element of each coset with probability $p$, each of the $d_{\mathrm{kiss}}$ ordered pairs $(x, y) \in C_0^2$ with $x - y = d \neq 0$ consists of two distinct points (since $d \neq 0$) and therefore survives with probability $p^2$; by linearity of expectation over all $k$ cosets, $\E[r_{X-X}(d)] = k p^2 d_{\mathrm{kiss}}$.
+
+  (ii) Every pair $(q, q') \in \overline{Q}^2$ with $t_q - t_{q'} = s$ satisfies $q - q' = \pi_\Delta(s) = u$, so $r_{Q-Q}(s) \le m_u \le k - 1$ (since $u \neq 0$ excludes $q = q'$). If $(t_q + x) - (t_{q'} + y) = s \pm d_1$ with $x, y \in C_0$, then $x - y = (s \pm d_1) - (t_q - t_{q'})$. By the non-collision hypothesis, no pair $(q, q')$ with $t_q - t_{q'} \neq s$ contributes, so only the $r_{Q-Q}(s)$ pairs with $t_q - t_{q'} = s$ contribute, each with multiplicity $r_{C_0 - C_0}(\pm d_1) = r_{C_0 - C_0}(d_1)$. Using $r_{X-X}(d_1) = k \, r_{C_0 - C_0}(d_1)$ and $r_{Q-Q}(s) \le m_u$ yields~\eqref{eq:edge-collapse}. For every $d_1 \in B \cap \Delta$, we have $r_{X-X}(d_1) \le \tau_{\mathrm{hi}}$, so $m_u / k < \gamma$ implies $r_{X-X}(s \pm d_1) < \gamma \tau_{\mathrm{hi}} < \tau_{\mathrm{lo}}$ and by symmetry $r_{X-X}(d_1 - s) = r_{X-X}(s - d_1) < \tau_{\mathrm{lo}}$. Thus none of $s + d_1$, $s - d_1$, or $d_1 - s$ belongs to $B$, and $s$ has no edges to $d_1$ in $G(B)$.
+\end{proof}
+
+\subsection{Breaking Multiplicity Ties via Internal Additive Representations}
+\label{subsec:deg-plus}
+
+Lemma~\ref{lem:sq1}(ii) separates cross-coset shifts from $\Delta$ whenever they lie in distinct multiplicity bands or disconnect in $G(B)$. If an adversary calibrates a full-rank set of cross-coset shifts $P_{\mathrm{poll}}$ so that $r_{X-X}(P_{\mathrm{poll}})$ ties $r_{X-X}(P_\Delta)$ inside the same narrow multiplicity band $P = P_\Delta \sqcup P_{\mathrm{poll}}$, the raw Hermite normal form $\HNF(P)$ collapses to a superlattice of $\Delta$. Filtering $P$ by the internal additive representation count $\degplus(v; P)$ breaks the tie completely whenever the sublattice shell has higher additive triangle density than the spurious shifts.
+
+\begin{proposition}[Separation via Internal Additive Representations When Multiplicities Tie]
+  \label{prop:deg-plus-closure}
+  Let $P = P_\Delta \sqcup P_{\mathrm{poll}} \subset (X - X) \setminus \{0\}$ be a candidate multiplicity band consisting of a kissing shell $P_\Delta \subset \Delta$ and spurious cross-coset differences $P_{\mathrm{poll}}$ disjoint from $\Delta$. Suppose every $v \in P_\Delta$ lies in at least $\kappa_\Delta$ additive triangles $u + w = v$ ($u, w \in P_\Delta$), while no cross-pair $(u, w) \in P_\Delta \times P_{\mathrm{poll}}$ sums to an element of $P_{\mathrm{poll}}$ (as guaranteed by Lemma~\ref{lem:sq1}(ii)) and $\degplus(s; P_{\mathrm{poll}}) < \kappa_\Delta$ for every $s \in P_{\mathrm{poll}}$. Then
+  \[
+    \bigl\{ v \in P : \degplus(v; P) \ge \kappa_\Delta \bigr\} \;=\; P_\Delta
+  \]
+  identically, regardless of how closely $r_{X-X}(P_{\mathrm{poll}})$ approaches $r_{X-X}(P_\Delta)$.
+
+  In particular, on the witness $\BW_{16}^{(8)} + Q_{77}$ of Section~\ref{sec:benchmarks} with $P = (\BW_{16}^{(8)} \setminus \{0\}) \sqcup \{\pm e_1, \dots, \pm e_{16}\}$, every $v \in \BW_{16}^{(8)} \setminus \{0\}$ satisfies $\degplus(v; P) = 280$, whereas every spurious basis vector $\pm e_i$ satisfies $\degplus(\pm e_i; P) = 0$ (and at most $1$ if the origin $0 \in \BW_{16}^{(8)}$ is included in the lookup table), separating $\BW_{16}$ ($\det = 4{,}096$) cleanly.
+\end{proposition}
+
+\begin{proof}
+  For every $v \in P_\Delta$, restricting the sum $u + w = v$ to pairs $(u, w) \in P_\Delta \times P_\Delta$ gives $\degplus(v; P) \ge \kappa_\Delta$. Conversely, fix $s \in P_{\mathrm{poll}}$ and consider any pair $(u, w) \in P \times P$ with $u + w = s$. We cannot have both $u, w \in P_\Delta$, because $\Delta$ is a subgroup and $s \notin \Delta$. We cannot have one of $u, w$ in $P_\Delta$ and the other in $P_{\mathrm{poll}}$ by hypothesis. Therefore both $u$ and $w$ must belong to $P_{\mathrm{poll}}$, which yields $\degplus(s; P) = \degplus(s; P_{\mathrm{poll}}) < \kappa_\Delta$.
+
+  On $\BW_{16}^{(8)} + Q_{77}$, every $u, w \in P_{\mathrm{poll}} = \{\pm e_1, \dots, \pm e_{16}\}$ satisfy $\|u + w\|_2^2 \in \{0, 2, 4\}$, which equals neither $8$ (the squared norm of $P_{\BW}$) nor $1$ (the squared norm of $P_{\mathrm{poll}}$), and no element of $P_{\BW} + P_{\mathrm{poll}}$ lies in $P_{\BW}$ (as $\pm e_i \notin \BW_{16}$) or in $P_{\mathrm{poll}}$ (as $\|u - s\|_2^2 \le 4 < 8$ for $u, s \in P_{\mathrm{poll}}$). Combining this with Lemma~\ref{lem:bw16-280} gives $\degplus(v; P) = 280$ for every $v \in P_{\BW}$ and $\degplus(\pm e_i; P) = 0$ (or $1$ if $0$ is retained in the lookup set for $\BW_{16}^{(8)}$, as in the verification script of Section~\ref{subsec:repro}), recovering $P_{\BW}$ and hence $\HNF(P_{\BW}) = \BW_{16}$.
+\end{proof}
+
+\subsection{Isolating a Single Coset by Boundary Differencing}
+\label{subsec:sq2}
+
+A different phenomenon arises when the highest-multiplicity difference band spans a proper subspace of rank $s$ ($1 \le s < r$): for example, when $X$ contains a long arithmetic progression $C + \{0, t_1, \dots, (L_1 - 1) t_1\}$ whose step $t_1$ wraps modulo $\Delta$ (as in $\BW_{16}\text{-Dense-AP33}$, where $4 e_1 \in \BW_{16}$ wraps $33$ steps into $4$ cosets), or a low-dimensional binary cube $C + \{0, 1\}^s$. In this regime, every interior point $x$ has a neighbor $x + t_j \in X$ along at least one shift direction $t_j$, so removing $\bigcup_{j=1}^s (X - t_j)$ from $X$ strips away all interior layers in $s$ passes and leaves only the simultaneous top boundary face, independently of the progression lengths $L_j$ and without squaring deletion probabilities (avoiding cross-axis wrap-around artifacts that sequential iteration can introduce when $s \ge 2$).
+
+\begin{lemma}[Isolating a Single Coset by Boundary Differencing]
+  \label{lem:sq2}
+  Suppose $X = C + \sum_{j=1}^s \{0, t_j, \dots, (L_j - 1) t_j\}$ ($1 \le s < r$, $L_j \ge 2$), where $C \subset \Delta$ is nonempty and spans $\Delta$, and $t_1, \dots, t_s$ are linearly independent shifts spanning the highest-multiplicity band of rank $s < r$ with at least one $t_j \notin \Delta$. Define the simultaneous boundary face
+  \begin{equation}
+    \label{eq:boundary-face}
+    X_{\mathrm{top}} \;:=\; \bigcap_{j=1}^s \partial_{t_j} X \;=\; X \setminus \bigcup_{j=1}^s (X - t_j),
+    \qquad \text{where } \partial_t X := X \setminus (X - t).
+  \end{equation}
+  Then $X_{\mathrm{top}}$ is nonempty and satisfies $X_{\mathrm{top}} \subseteq \bigl(\sum_{j=1}^s (L_j - 1) t_j\bigr) + C$ inside a single coset of $\Delta$ (computed in $s$ passes, independent of $L_j$), so $\operatorname{span}_{\Z}(X_{\mathrm{top}} - x_0) \subseteq \Delta$ for every $x_0 \in X_{\mathrm{top}}$, even when nontrivial integer combinations of $t_1, \dots, t_s$ wrap into $\Delta$.
+
+  Moreover, for any candidate full-rank lattice $H \le \Z^r$, call an occupied coset of $H$ \emph{dense} if it carries at least a fixed positive fraction of the largest coset cardinality (in the model above, every occupied coset is dense), and write $k_{\mathrm{dense}}$ for the number of dense cosets and $X_{\mathrm{dense}}$ for their union. Ordering candidate lattices by maximizing the lexicographic tuple
+  \begin{equation}
+    \label{eq:score-tuple}
+    \mathrm{Score}(H) \;:=\; \Bigl(\, \frac{\det(H)}{k_{\mathrm{dense}}},\;\; \mathbf{1}[\exists\, j : t_j \notin H],\;\; -k_{\mathrm{dense}},\;\; |X_{\mathrm{dense}}| \,\Bigr)
+  \end{equation}
+  strictly prefers $\Delta$ over both the progression-merged superlattice $H_1 := \Delta + \operatorname{span}_{\Z}(t_1, \dots, t_s)$ and any proper index-$m$ sublattice $H' < \Delta$ ($m \ge 2$) that splits each dense coset of $\Delta$ into $m$ dense cosets of $H'$.
+\end{lemma}
+
+\begin{proof}
+  Take any $x = c + \sum_{j=1}^s a_j t_j \in X_{\mathrm{top}}$ ($c \in C$, $0 \le a_j \le L_j - 1$). If $a_j \le L_j - 2$ for some $j \in \{1, \dots, s\}$, then $x + t_j = c + (a_j + 1) t_j + \sum_{i \neq j} a_i t_i$ belongs to $X$, whence $x \in X - t_j$, contradicting $x \notin \bigcup_{i=1}^s (X - t_i)$. Therefore $a_j = L_j - 1$ for every $j$, proving $X_{\mathrm{top}} \subseteq \sum_{j=1}^s (L_j - 1) t_j + C$. Since this lies in a single coset of $\Delta$, every difference $x - x_0$ ($x, x_0 \in X_{\mathrm{top}}$) lies in $C - C \subseteq \Delta$. To see that $X_{\mathrm{top}}$ is nonempty, extend the linearly independent shifts $t_1, \dots, t_s$ to a basis of $\Q^r$, choose the dual rational linear functional mapping each $t_j$ to $1$, and clear denominators to obtain $\ell \in \Z^r$ with $\ell(t_j) > 0$ for all $j = 1, \dots, s$. Any $x^* \in X$ maximizing the integer value $\ell(x)$ over the finite nonempty set $X$ satisfies $\ell(x^* + t_j) = \ell(x^*) + \ell(t_j) > \ell(x^*)$, so $x^* + t_j \notin X$ for every $j$ and hence $x^* \in X_{\mathrm{top}}$.
+
+  To check the score comparison~\eqref{eq:score-tuple}, consider first the progression-merged superlattice $H_1 := \Delta + \operatorname{span}_{\Z}(t_1, \dots, t_s)$. Because at least one $t_j \notin \Delta$, the index $m := [H_1 : \Delta]$ satisfies $m \ge 2$ and $\det(\Delta) = m \det(H_1)$. Each coset of $H_1$ is a disjoint union of $m$ cosets of $\Delta$, so merging $t_1, \dots, t_s$ reduces the number of occupied dense cosets from $k$ to $k_1$ with $k \le m k_1$. Hence
+  \[
+    \frac{\det(H_1)}{k_1} \;=\; \frac{\det(\Delta)}{m k_1} \;\le\; \frac{\det(\Delta)}{k}.
+  \]
+  Thus $\Delta$ attains a strictly larger first coordinate whenever $k < m k_1$, and ties in the first coordinate when $k = m k_1$; in the tie case, the second coordinate breaks the tie strictly in favor of $\Delta$ because $\mathbf{1}[\exists\, j : t_j \notin \Delta] = 1 > 0 = \mathbf{1}[\exists\, j : t_j \notin H_1]$. Conversely, for any proper index-$m$ sublattice $H' < \Delta$ ($m \ge 2$) splitting each dense coset of $\Delta$ into $m$ dense cosets of $H'$, we have $\det(H') = m \det(\Delta)$ and $k' = m k$. Then $\det(H') / k' = \det(\Delta) / k$ and both $H'$ and $\Delta$ keep at least one $t_j$ outside the lattice, so they tie in the first two coordinates; the third coordinate then strictly prefers $\Delta$ because $-k > -m k = -k'$.
+\end{proof}
+
+% =============================================================================
+\section{The Four-Case Classification of Sublattice Quotients}
+\label{sec:classification}
+% =============================================================================
+
+Once a sublattice $\Delta \le \Z^r$ has been identified, covering $X = \bigsqcup_{q \in \overline{Q}} (t_q + C_q)$ reduces to controlling both the coset fibers $C_q \subseteq \Delta$ and the quotient projection $\overline{Q} \subseteq G_\Delta = \Z^r / \Delta$. Before stating the four-case classification, we present the self-contained dyadic parity-mesh lemma needed for large $2$-primary quotients (Case~II).
+
+\subsection{Dyadic Parity-Mesh Lifting Without Determinant Loss}
+\label{subsec:parity-mesh}
+
+Whenever a small sumset $h_0 X$ of a symmetric set $X$ inside a rank-$s$ lattice $L$ hits every parity class in $L / 2L$, base-$2$ digit combinations of coset representatives build a direct-sum mesh modulo $q L$ for arbitrarily fine dyadic scales $q = 2^m$.
+
+\begin{lemma}[Dyadic Parity-Mesh Lifting Lemma]
+  \label{lem:parity-mesh-lift}
+  Let $L$ be a rank-$s$ free abelian group, let $X \subseteq L$ satisfy $0 \in X = -X$, and suppose $h_0 X \bmod 2L = L / 2L$ for a power of two $h_0 = 2^c \ge 1$. Put $\Bsharp := \max(1, h_0 / 2)$. Then for every dyadic integer $q = 2^m \ge h_0$, there exists a subset $W_q \subseteq (2q) X \subset L$ of cardinality
+  \begin{equation}
+    \label{eq:parity-mesh-card}
+    |W_q| \;\ge\; \left(\frac{q}{\Bsharp}\right)^s
+  \end{equation}
+  whose elements are pairwise incongruent modulo $q L$.
+\end{lemma}
+
+\begin{proof}
+  Fix a complete system $R_0 \subseteq h_0 X$ of $2^s$ representatives for $L / 2L$. For every integer $j \ge 0$, every vector $w \in 2^j R_0 \subseteq (2^j h_0) X$ belongs to $2^j L$, and as $r_0$ ranges over $R_0$, the vectors $2^j r_0$ represent all $2^s$ cosets of $2^j L / 2^{j+1} L$. When $c \ge 1$ ($h_0 = 2^c \ge 2$), the geometric sum over $j = 0, \dots, m - c$ satisfies $\sum_{j=0}^{m-c} 2^j h_0 = 2q - h_0 < 2q$, so
+  \[
+    W_q \;:=\; \Bigl\{ \sum_{j=0}^{m-c} 2^j r_j : r_0, \dots, r_{m-c} \in R_0 \Bigr\}
+  \]
+  lies inside $(2q - h_0) X \subseteq (2q) X$ (since $0 \in X$). Two tuples $(r_0, \dots, r_{m-c})$ and $(r'_0, \dots, r'_{m-c})$ yielding sums congruent modulo $2^{m-c+1} L$ must agree first modulo $2L$ (forcing $r_0 = r'_0$), then after dividing by $2$ must agree modulo $2L$ (forcing $r_1 = r'_1$), and inductively agree for every $j \le m - c$. Thus $W_q$ has $(2^s)^{m-c+1} = (2q / h_0)^s = (q / \Bsharp)^s$ elements pairwise incongruent modulo $2^{m-c+1} L$, hence pairwise incongruent modulo $q L$ (since $m - c + 1 \le m$). When $c = 0$ ($h_0 = 1$, $\Bsharp = 1$), the same construction over $j = 0, \dots, m - 1$ uses $q - 1 < 2q$ summands and produces $q^s = (q / \Bsharp)^s$ elements pairwise incongruent modulo $q L$.
+\end{proof}
+
+When $L \le \Lambda \subset \Q^r$ is equipped with a positive definite rational Gram form $G$ and $X \subseteq L \cap B_2^r(2r)$ satisfies the hypotheses of Lemma~\ref{lem:parity-mesh-lift} (where $B_2^r(R^2) := \{v : \|v\|_G^2 \le R^2\}$ uses the squared-radius convention), rescaling $W_q$ by $1/q$ makes $X + \frac{1}{q} W_q$ a direct sum inside $\frac{1}{q} L \cap B_2^r(18r)$. Comparing $|X| \cdot (q / \Bsharp)^s$ against an $\mathrm{LDL}^\top$ integer-floor lattice-point bound on $\frac{1}{q} L$ cancels $q^{2s}$ identically and yields the single-exponential Reverse Minkowski bound
+\begin{equation}
+  \label{eq:rm2-ref}
+  |X| \;\le\; (35 \, \Bsharp)^r \, \Dcovol(\Lambda),
+  \qquad
+  \Dcovol(\Lambda)^2 \;:=\; \max_{\Gamma \le \Lambda} \frac{1}{\det(\Gamma)^2}
+  \quad (\det(\{0\}) := 1),
+\end{equation}
+with no division by $\det(L)$~\cite[Theorem~7.6]{Vostrak26}. We use this determinant-free absorption directly in Case~II of the classification below.
+
+\subsection{Submultiplicative Doubling and the Four-Case Classification}
+\label{subsec:sq3}
+
+The next theorem shows that the doubling constant of $X$ splits multiplicatively between the quotient $\overline{Q} \subseteq G_\Delta$ and the coset fibers $C_q \subseteq \Delta$, and partitions all sublattice quotients into four structural cases.
+
+\begin{theorem}[Four-Case Classification of Sublattice Quotients]
+  \label{thm:sq3}
+  Let $X = \bigsqcup_{q \in \overline{Q}} (t_q + C_q) \subset \Z^r$ satisfy $|X + X| \le K N$, with $N = |X|$, $C_q \subseteq \Delta \le \Z^r$, $\det(\Delta) = D$, $k = |\overline{Q}|$, and coset balance $1 \le c_{\min} \le |C_q| \le c_{\max}$ for all $q \in \overline{Q}$. Then:
+  \begin{enumerate}
+    \item \emph{Submultiplicative doubling inequality.} Fixing one pair $(q_1(u), q_2(u)) \in \overline{Q}^2$ with $q_1(u) + q_2(u) = u$ for each $u \in \overline{Q} + \overline{Q} \subseteq G_\Delta$, the sumsets $(t_{q_1(u)} + t_{q_2(u)}) + (C_{q_1(u)} + C_{q_2(u)})$ occupy disjoint cosets $u + \Delta$, yielding
+    \begin{equation}
+      \label{eq:submult-doubling}
+      |X + X|
+      \;\ge\; \sum_{u \in \overline{Q} + \overline{Q}} |C_{q_1(u)} + C_{q_2(u)}|
+      \;\ge\; |\overline{Q} + \overline{Q}|_{G_\Delta} \cdot \min_{q, q'} |C_q + C_{q'}|.
+    \end{equation}
+    In the sumset case $C_q = C_0$, $K(X) \ge K_{G_\Delta}(\overline{Q}) \cdot K_\Delta(C_0)$; in the general balanced case, $K_{G_\Delta}(\overline{Q}) \le \frac{c_{\max}}{c_{\min}} K(X)$.
+    \item \emph{Four-case classification of sublattice quotients.}
+    \begin{itemize}
+      \item \emph{Case~I (Small quotient, $k \le K^{O(1)}$):} Grouping $X$ by cosets modulo $\Delta$ partitions $X$ into $k \le K^{O(1)}$ disjoint translates $t_q + C_q \subset t_q + \Delta$; covering each fiber inside $\Delta$ cancels $D = \det(\Delta)$ completely, achieving covering ratio at most $\max_q |E_{\Sigma, q}^{\mathrm{opt}} \cap \Delta| / |C_q|$, where $E_{\Sigma, q}^{\mathrm{opt}}$ denotes the minimal covering covariance ellipsoid of $C_q$.
+      \item \emph{Case~II (Large $2$-primary quotient with bounded parity-covering depth $h_0$):} Suppose $G_\Delta$ is $2$-primary (as holds for every Barnes--Wall lattice $\BW_m$), and let $H_{\mathrm{quot}} = \Delta' / \Delta \le G_\Delta$ be a subgroup with preimage $\Delta' := \pi_\Delta^{-1}(H_{\mathrm{quot}})$. Grouping $X$ into cosets modulo $\Delta'$, suppose that on each $\Delta'$-fiber $X_u := X \cap (t_u + \Delta')$ ($u \in \overline{Q} \bmod H_{\mathrm{quot}}$), the symmetric core $X_{u, 0} := X_u - X_u \subseteq \Delta'$ (or $X_u$ itself when $0 \in X_u = -X_u \subseteq \Delta'$) satisfies $h_0 X_{u, 0} \bmod 2\Delta' = \Delta' / 2\Delta'$ for some power of two $h_0 = 2^c \ge 1$. Then Lemma~\ref{lem:parity-mesh-lift} and~\eqref{eq:rm2-ref} produce the dyadic parity mesh $|(2q X_{u, 0}) \bmod q \Delta'| \ge (q / \Bsharp)^r$ directly inside $\Delta'$ without dividing by $\det(\Delta)$ or $\det(\Delta')$, absorbing up to $|H_{\mathrm{quot}}|$ cosets per $\Delta'$-fiber at factor $\Bsharp^r$ while reducing the remaining quotient to $\overline{Q} \bmod H_{\mathrm{quot}}$.
+      \item \emph{Case~III (Quotient saturation, $\rho(X; \Delta) = \det(\Delta)/k \le 2^{O(r)}$):} When $k \ge \det(\Delta) / 2^{O(r)}$, the occupied cosets already cancel $D$ down to a single-exponential factor $2^{O(r)}$, so an ambient cover loses at most $\rho(X; \Delta)$ relative to $\Delta$ and no further sublattice reduction is required.
+      \item \emph{Case~IV (Odd-primary sublattice necessity):} When $\gcd(\det(\Delta), 2) = 1$, mod-$2$ parity reduction cannot detect $\Delta$ (since $\Delta / 2\Delta \cong \Z^r / 2\Z^r$ forces $\Bsharp = 1$ on both $\Delta$ and $\Z^r$), so difference-multiplicity and additive-neighborhood recovery (Case~I) must extract $\Delta$ first.
+    \end{itemize}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (i) Distinct sums $u, u' \in \overline{Q} + \overline{Q}$ determine disjoint cosets $u + \Delta$ and $u' + \Delta$ in $\Z^r$. Inside each coset $u + \Delta$, the set $X + X$ contains $(t_{q_1(u)} + t_{q_2(u)}) + (C_{q_1(u)} + C_{q_2(u)})$, which has cardinality $|C_{q_1(u)} + C_{q_2(u)}|$. Summing over all $u \in \overline{Q} + \overline{Q}$ establishes~\eqref{eq:submult-doubling}. When $C_q = C_0$ for all $q$, dividing by $N = k |C_0|$ yields $K(X) \ge (|\overline{Q} + \overline{Q}| / k) \cdot (|C_0 + C_0| / |C_0|) = K_{G_\Delta}(\overline{Q}) \cdot K_\Delta(C_0)$. In the balanced case, $\min_{q, q'} |C_q + C_{q'}| \ge c_{\min}$ and $N \le k c_{\max}$, so $|\overline{Q} + \overline{Q}|_{G_\Delta} \cdot c_{\min} \le |X + X| \le K k c_{\max}$, giving $K_{G_\Delta}(\overline{Q}) \le (c_{\max}/c_{\min}) K$.
+
+  (ii) Case~I follows immediately from disjointness of the $k$ cosets $t_q + C_q \subset t_q + \Delta$. For Case~II, the preimage $\Delta' = \pi_\Delta^{-1}(H_{\mathrm{quot}})$ is a full-rank lattice satisfying $\Delta \le \Delta' \le \Z^r$ and $[\Delta' : \Delta] = |H_{\mathrm{quot}}|$; applying Lemma~\ref{lem:parity-mesh-lift} to each fiber difference set $X_{u, 0} \subseteq \Delta'$ on $L = \Delta'$ yields the dyadic mesh $W_q \subseteq (2q) X_{u, 0}$ of size $(q / \Bsharp)^r$ modulo $q \Delta'$, so~\eqref{eq:rm2-ref} controls lattice-point counts in $\Delta'$ directly with factor $\Bsharp^r$ rather than $\det(\Delta)$ or $\det(\Delta')$, leaving at most $|\overline{Q} \bmod H_{\mathrm{quot}}|$ outer cosets of $\Delta'$. Case~III holds because replacing $\Delta$ by $\Z^r$ scales covolume by $D$, while the $k$ disjoint cosets already account for a factor of $k$, leaving a net factor of at most $D / k = \rho(X; \Delta) \le 2^{O(r)}$. Case~IV holds because multiplication by $2$ is invertible on the finite abelian group $\Z^r / \Delta$ whenever $\gcd(\det(\Delta), 2) = 1$, forcing $\Delta + 2\Z^r = \Z^r$ and $\Delta / 2\Delta \cong \Z^r / 2\Z^r$.
+\end{proof}
+
+Figure~\ref{fig:bw-peeling} illustrates the Barnes--Wall ambient barrier alongside the four-case sublattice recovery pipeline.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize\sffamily,
+  box/.style={rectangle, rounded corners=3pt, draw=blue!70!black, fill=blue!7, thick, align=center, inner sep=4.5pt},
+  warn/.style={rectangle, rounded corners=3pt, draw=red!70!black, fill=red!7, thick, align=center, inner sep=4.5pt},
+  ok/.style={rectangle, rounded corners=3pt, draw=green!55!black, fill=green!8, thick, align=center, inner sep=4.5pt},
+  graybox/.style={rectangle, rounded corners=3pt, draw=black!55, fill=black!4, semithick, align=center, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.3mm]}, thick, draw=black!80},
+  redarr/.style={-{Stealth[length=2.3mm]}, thick, draw=red!70!black}
+]
+
+% ================= LEFT PANEL: BW_m Equidistributed Mod 2 Barrier =================
+\node[font=\small\sffamily\bfseries, text=red!70!black, align=center, text width=6.2cm] (Ltitle) at (0, 4.25)
+  {(a) Ambient Barrier (Prop.~\ref{prop:bw-barrier})\\$X_m^{\mathrm{Q}\circ}(M) = X_m^\circ(M) + Q_m$};
+
+\node[box, minimum width=6.0cm] (Ltop) at (0, 2.95)
+  {Lattice box $X_m^\circ(M) \subset \BW_m$ ($D = (m/2)^{m/4}$)\\
+   $+$ binary transversal $Q_m \cong \{0,1\}^{m-s-1}$ ($K < 3^m$)};
+
+\node[graybox, minimum width=6.0cm] (Lmod2) at (0, 1.45)
+  {Projection mod $2\Z^m$: $\RM(1,s) + Q_m = \F_2^m$\\
+   \emph{Equidistributed mod $2\Z^m$} ($h_0 = 1$, $\Bsharp = 1$)};
+
+\node[warn, minimum width=6.0cm] (Lkill) at (0, -0.25)
+  {\emph{Ambient covers fail super-polynomially:}\\
+   $|T|\cdot|C\cap\Z^m| \ge 2m(m/2592)^{m/4}|X| = K^{\Omega(\log\log K)}|X|$\\
+   {\scriptsize Mod-$2$ reduction leaves $\Z^m$ unchanged; $2$-adic index hides between $2\Z^m$ and $2^t\Z^m$}};
+
+\node[ok, minimum width=6.0cm] (Lsave) at (0, -2.25)
+  {\emph{Exact cover inside $\Delta = \BW_m$:}\\
+   $|Q_m|\cdot|C \cap \BW_m| = 1\cdot |X|$,\quad $|Q_m| \le K^{O(1)}$};
+
+\draw[arr] (Ltop) -- (Lmod2);
+\draw[redarr] (Lmod2) -- node[right, font=\scriptsize, text=red!70!black]{ambient $C\cap\Z^m$} (Lkill);
+\draw[arr] (Lkill) -- node[right, font=\scriptsize]{recover $\Delta = \BW_m$} (Lsave);
+
+% Divider
+\draw[dashed, black!35, thick] (4.35, 4.70) -- (4.35, -3.15);
+
+% ================= RIGHT PANEL: FOUR-CASE SUBLATTICE RECOVERY =================
+\node[font=\small\sffamily\bfseries, text=blue!75!black, align=center, text width=10.0cm] (Rtitle) at (11.1, 4.25)
+  {(b) Sublattice Recovery via Difference Multiplicities\\and Additive Neighborhoods (Thm.~\ref{thm:sq3})};
+
+\node[box, minimum width=8.6cm] (R1) at (11.1, 2.95)
+  {Unlabeled $X \subset \Z^r$ $\longrightarrow$ Multiplicity bands $B \subset X - X$\\
+   $+$ additive degree $\degplus(v; P)$ (Prop.~\ref{prop:deg-plus-closure}) $+$ boundary $X_{\mathrm{top}}$ (Lem.~\ref{lem:sq2})};
+
+\node[box, minimum width=8.6cm] (R2) at (11.1, 1.50)
+  {Recover $\Delta = \HNF(P_\Delta)$ maximizing $\mathrm{Score}(H)$~\eqref{eq:score-tuple}\\
+   Decompose $X = \bigsqcup_{q \in \overline{Q}} (t_q + C_q)$ mod $\Delta$,\quad $k = |\overline{Q}|$, $\rho = \det(\Delta)/k$};
+
+\node[ok, minimum width=2.75cm] (B1) at (6.45, -0.55)
+  {\emph{Case~I}\\Small quotient\\$k \le K^{O(1)}$\\{\scriptsize Exact mod-$\Delta$ split}\\{\scriptsize cancels $\det(\Delta)$}};
+
+\node[ok, minimum width=2.75cm] (B2) at (9.55, -0.55)
+  {\emph{Case~II}\\$2$-primary $H_{\mathrm{quot}}$\\bounded $h_0$\\{\scriptsize $\det$-free lift $\Delta'$}\\{\scriptsize factor $\Bsharp^r$}};
+
+\node[graybox, minimum width=2.55cm] (B3) at (12.60, -0.55)
+  {\emph{Case~III}\\Saturated\\$\rho \le 2^{O(r)}$\\{\scriptsize Ambient $\approx \Delta$}\\{\scriptsize no reduction needed}};
+
+\node[warn, minimum width=2.75cm] (B4) at (15.65, -0.55)
+  {\emph{Case~IV}\\Odd-primary\\$\gcd(D,2)=1$\\{\scriptsize Mod-$2$ insensitive;}\\{\scriptsize recover via I first}};
+
+\node[ok, minimum width=11.4cm] (Rbot) at (11.1, -2.55)
+  {\emph{Intrinsic Unimodular Gram-Matrix LLL Reduction ($|\det U|=1$) inside $\Delta$}\\
+   {\scriptsize Removes arbitrary $\SL_r(\Z)$ shear while preserving $\det(\Delta)$ and the coset partition (Section~\ref{sec:algorithm})}};
+
+\draw[arr] (R1) -- (R2);
+\draw[arr] (R2.south) -- ++(0, -0.26) -| (B1.north);
+\draw[arr] (R2.south) -- ++(0, -0.26) -| (B2.north);
+\draw[arr] (R2.south) -- ++(0, -0.26) -| (B3.north);
+\draw[arr] (R2.south) -- ++(0, -0.26) -| (B4.north);
+\draw[arr] (B1.south) -- (B1.south |- Rbot.north);
+\draw[arr] (B2.south) -- (B2.south |- Rbot.north);
+\draw[arr] (B3.south) -- (B3.south |- Rbot.north);
+\draw[redarr, dashed] (B4.south) -- (B4.south |- Rbot.north) node[midway, right, font=\scriptsize, text=red!70!black]{via Case~I};
+
+\end{tikzpicture}%
+}
+\caption{The Barnes--Wall ambient barrier and four-case sublattice recovery. (a)~Ambient cover growth for Barnes--Wall subsets equidistributed modulo $2\Z^m$ (Proposition~\ref{prop:bw-barrier}) versus exact ratio~$1$ modulo $\Delta = \BW_m$. (b)~Prior-free sublattice recovery procedure of Lemma~\ref{lem:sq1}, Proposition~\ref{prop:deg-plus-closure}, Lemma~\ref{lem:sq2}, and Theorem~\ref{thm:sq3}.}
+\label{fig:bw-peeling}
+\end{figure}
+
+% =============================================================================
+\section{The Deterministic Recovery Algorithm and Unimodular Alignment}
+\label{sec:algorithm}
+% =============================================================================
+
+We now assemble Lemmas~\ref{lem:sq1} and~\ref{lem:sq2} and Proposition~\ref{prop:deg-plus-closure} into a concrete deterministic algorithm over $(\Z, \Q)$ that scales to $N > 10^6$ points in dimension $r = 32$ without forming the $O(N^2)$ full difference table. Every step uses exact integer and rational operations only, and treats the input as an unordered, unlabeled point set.
+
+\begin{algorithm}[Prior-Free Sublattice Recovery via Difference Multiplicities and Additive Neighborhoods]
+  \label{alg:recovery}
+  \mbox{}\\
+  \emph{Input:} An unordered finite set $X \subset \Z^r$ of cardinality $N \ge r + 2$.\\
+  \emph{Output:} An upper-triangular Hermite normal form basis $H$ of a full-rank sublattice $\Delta \le \Z^r$, its dense coset partition $X_{\mathrm{dense}} = \bigsqcup_{q=1}^{k_{\mathrm{dense}}} (t_q + C_q)$, and (optionally) unimodularly LLL-reduced $\Delta$-coordinates for each dense coset.
+
+  \begin{enumerate}
+    \item \emph{Exact integer packing and canonical order-invariant permutation.} Let $M_\infty := \max_{x \in X} \|x\|_\infty$ and set the radix $B := 4 M_\infty + 4$. Map each $x = (x_0, \dots, x_{r-1}) \in X$ injectively to the signed integer $\phi(x) := \sum_{i=0}^{r-1} x_i B^i$. Because every pairwise difference $d = x - y$ obeys $|d_i| \le 2 M_\infty < B/2$, linear arithmetic on $\phi(x)$ agrees identically with vector addition and subtraction in $\Z^r$ without carry overflow across coordinates, and unpacking recovers $d$ uniquely. Order $X$ deterministically by a pure-integer hash key of $\phi(x)$ (removing any dependence on input order) and store $\phi(X)$ in a hash table $\mathcal{T}$.
+    \item \emph{Two-stage anchor-difference screening.} To avoid $O(N^2)$ pair enumeration while keeping linear survival under deletion, select $n_{\mathrm{anc}}$ anchor points $a_1, \dots, a_{n_{\mathrm{anc}}}$ from the canonically ordered set, a scan pool $U \subseteq X$ of size $m_U$, and disjoint probe sets $P_i \subset X$ of size $s_1$ for each anchor $a_i$. For each $\delta = p - a_i$ ($p \in P_i$) and $u \in U$, test membership $u + \delta \in \mathcal{T}$: notice that $u + (p - a_i) \in X$ holds if and only if $p - (a_i - u) \in X$, so under a uniformly random probe set $P_i$ of size $s_1$ (modeled deterministically by the hash-shuffled slice), every difference $d = a_i - u$ of normalized multiplicity $\alpha = r_{X-X}(d) / N$ hits at least one probe with probability approximately $1 - (1 - \alpha)^{s_1}$. Retain the top $20$ raw survivors together with ray-diverse survivors (at most $2$ nonzero vectors per primitive ray $\pm d / \gcd(d_0, \dots, d_{r-1})$, capped at $360$ total survivors for $N \le 3 \times 10^5$ and $300$ for larger $N$), canonicalized up to sign. Score every surviving difference $d$ exactly against a fixed probe subset $W_{\mathrm{chk}} \subseteq X$ of size $m_{\mathrm{chk}}$ by counting $c(d) := |\{w \in W_{\mathrm{chk}} : w - d \in \mathcal{T}\}|$.
+    \item \emph{Multi-band additive-graph and $\degplus$ candidate generation.} Partition the scored differences into dyadic frequency bands $\{d : m_{\mathrm{chk}} / 2^j < c(d) \le m_{\mathrm{chk}} / 2^{j-1}\}$ ($1 \le j \le 10$) as well as narrow frequency windows around density clusters. For each band $B$ with $|B| \ge r$ (and for the full scored list), construct the band difference graph $G(B)$ on up to $320$ vertices by testing $d_1 \pm d_2 \in B \cup (-B)$ in $\mathcal{T}_B$. Generate candidate full-rank upper-triangular HNFs incrementally from:
+    \begin{itemize}
+      \item the entire band $B$;
+      \item the largest connected components of $G(B)$ of size at least $r$ (Lemma~\ref{lem:sq1}(ii));
+      \item the high-degree additive cores $\{v \in B : \deg_{G(B)}(v) \ge \tau\}$ and high-$\degplus$ subsets $\{v \in B : \degplus(v; B) \ge \kappa\}$ (Proposition~\ref{prop:deg-plus-closure});
+      \item closed ego-neighborhoods $N_{G(B)}[v]$ around top-degree vertices $v$ of degree at least $r - 1$.
+    \end{itemize}
+    \item \emph{Rank-deficient top-band boundary differencing.} If the highest-frequency band $\{d : c(d) \ge \beta \, c_{\max}\}$ ($\beta \in \{3/4, 1/2\}$) has rank $s$ satisfying $0 < s < r$ (with $c_{\max} \ge m_{\mathrm{chk}} / 10$), greedily select $s$ linearly independent shift vectors $t_1, \dots, t_s$ from that band (capped at $8$ shifts). Form the simultaneous boundary face $X_{\mathrm{top}} = X \setminus \bigcup_{j=1}^s (X - \varepsilon_j t_j)$ of~\eqref{eq:boundary-face} (or, on rank-$1$ progressions and wrap-free multi-axis shifts as implemented in the archived script, the sequential faces $X_j := \partial_{\pm t_j} X_{j-1}$ choosing the sign $\pm t_j$ that yields the smaller face with at least $r + 2$ points and at most $90\%$ of $|X_{j-1}|$). Whenever the resulting boundary face spans full rank $r$, insert $\HNF(X_{\mathrm{face}} - x_0)$ into the candidate pool (Lemma~\ref{lem:sq2}).
+    \item \emph{Exact modular coset bucketing and lexicographic selection.} For each distinct full-rank candidate HNF $H$ with diagonal entries $h_{0,0}, \dots, h_{r-1,r-1}$, reduce every point $x \in X$ modulo $H$ by exact integer division along the upper-triangular rows to obtain its unique coset representative in $\prod_{i=0}^{r-1} \{0, \dots, h_{i,i} - 1\}$. Let $c_{\max}$ be the largest coset bucket size. Declare a coset \emph{dense} if its size is at least $\max(r + 2, \lfloor c_{\max} / 4 \rfloor)$ and its shifted difference set spans full rank $r$. Require the dense cosets to cover strictly more than $N / 2$ points and satisfy $2 r \, k_{\mathrm{dense}} \le N$ (preventing degenerate over-splitting). Among all valid candidates, select $H$ maximizing the lexicographic score $\mathrm{Score}(H)$ of~\eqref{eq:score-tuple} (when no rank-deficient top shift band is present, the second coordinate checks whether $H$ contains at least $3/4$ of the largest coherent component of $G(B)$).
+    \item \emph{Post-recovery unimodular Gram-matrix LLL alignment inside $\Delta$.} Once $\Delta = \HNF(H)$ is recovered, express each dense coset $C_q \subseteq \Delta$ in integer $\Delta$-coordinates by exact triangular back-substitution $C_q \mapsto H^{-1}(C_q - t_q) \subset \Z^r$. Compute the exact rational covariance matrix $\Sigma_q$ of $C_q$ in $\Delta$-coordinates, invert it over $\Q$ via Gauss--Jordan elimination to obtain the inverse covariance Gram form $G_q = \Sigma_q^{-1}$, and apply exact rational LLL reduction~\cite{LLL82} ($\delta = 3/4$) to $G_q$. The resulting unimodular change of basis $U \in \GL_r(\Z)$ ($|\det U| = 1$) removes arbitrary $\SL_r(\Z)$ shear inside $\Delta$ without altering $\det(\Delta)$ or the coset decomposition.
+  \end{enumerate}
+\end{algorithm}
+
+\begin{remark}[Arithmetic Complexity and Practical Scaling]
+  \label{rem:complexity}
+  Step~(i) runs in $O(r N)$ integer operations and packs each vector into a single arbitrary-precision integer, making hash-table lookups $O(1)$ per difference test. Step~(ii) performs $n_{\mathrm{anc}} s_1 m_U + |S_{\mathrm{cand}}| m_{\mathrm{chk}}$ hash lookups rather than $N^2$: even at $N = 1{,}321{,}929$ in dimension $r = 32$ ($\BW_{32} + B_9$), the parameters $n_{\mathrm{anc}} = 3$, $m_U = 90{,}000$, $s_1 = 48$, $m_{\mathrm{chk}} = 2{,}048$ reduce pair testing from $1.75 \times 10^{12}$ pairs to roughly $1.3 \times 10^7$ integer lookups. Step~(iii) builds graphs on at most $320$ vertices ($O(m^2)$ per band) and inserts vectors incrementally into an $r \times r$ upper-triangular HNF using extended Euclidean column reductions. Step~(iv) runs in $O(s N)$ hash lookups. Step~(v) reduces $N$ points modulo each candidate HNF in $O(r^2 N)$ operations per distinct candidate. In our isolated pure-Python exact-arithmetic implementation (Section~\ref{subsec:repro}), all thirteen benchmarks of \texttt{sec08\_blind\_plateau\_hnf\_coset\_verify.py} together complete in under one minute ($\approx 55$\,s on a single CPU thread).
+\end{remark}
+
+% =============================================================================
+\section{Computational Benchmarks and Empirical Failure Boundaries}
+\label{sec:benchmarks}
+% =============================================================================
+
+We evaluate Algorithm~\ref{alg:recovery} across fourteen explicit witness families in dimensions $r \in \{8, 16, 32\}$. Every witness is presented as a hash-shuffled, unlabeled set of integer vectors, with no sublattice basis, determinant, or coset metadata exposed to the recovery routine.
+
+\subsection{Construction of the Fourteen Witness Families}
+\label{subsec:witnesses}
+
+We organize the fourteen benchmarks into four groups: base and deleted Barnes--Wall sumsets, progression and binary-cube shifts, $32$-dimensional high-index witnesses, and adversarial clique, near-tie, and boundary-stress witnesses.
+
+\begin{enumerate}
+  \item \emph{Sumset-$33$ and deleted shells in $r = 16$.} Define the $33$-element shift set
+  \[
+    B_{33} \;:=\; \{0\} \cup \{e_i : 1 \le i \le 16\} \cup \{e_i + e_{i+1} : 1 \le i \le 16\} \subset \{0, 1\}^{16}
+    \qquad (e_{17} := e_1).
+  \]
+  Every nonzero difference of $B_{33}$ has squared norm at most $4 < 8$, so the $33$ cosets of $\BW_{16}$ are pairwise disjoint and $|\BW_{16}^{(8)} + B_{33}| = 33 \cdot 4{,}321 = 142{,}593$. Each coordinate axis shift $\pm e_i$ arises from three ordered pairs in $B_{33}$ ($(e_i, 0)$, $(e_i + e_{i+1}, e_{i+1})$, and $(e_{i-1} + e_i, e_{i-1})$), producing a full-rank spike $r_{X-X}(\pm e_i) = 12{,}963 > 9{,}306 = r_{X-X}(d_{\BW})$. To test resilience under heavy deletion, we form $\BW_{16}^{(\delta\text{-}\mathrm{sh})} + B_{33}$ and $\BW_{16}^{(\delta\text{-}\mathrm{ind})} + B_{33}$ by deleting fraction $\delta \in \{50\%, 75\%, 87.5\%\}$ of $\BW_{16}^{(8)}$ either identically across all $33$ cosets ($\mathrm{sh}$) or independently per coset ($\mathrm{ind}$), leaving retention $p = 1 - \delta$ and $\lfloor 4{,}321 p \rfloor$ points per coset.
+  \item \emph{Collision-free, arithmetic-progression, and binary-cube shifts in $r = 16$.}
+  \begin{itemize}
+    \item $\BW_{16} + \mathrm{Rand}_{33}$ uses $33$ coset shifts modulo $\BW_{16}$ chosen with zero nontrivial difference collisions in both $\Z^{16}$ and $\Z^{16} / \BW_{16}$ ($|X| = 142{,}593$).
+    \item $\BW_{16}\text{-Dense-AP33} := \BW_{16}^{(8)} + \{0, e_1, \dots, 32 e_1\}$ ($|X| = 141{,}723$). Because $4 e_1 \in \BW_{16}$, the $33$-term arithmetic progression wraps modulo $\BW_{16}$ into exactly $4$ distinct cosets, and the rank-$1$ shift $\pm e_1$ dominates the top frequency band.
+    \item $\BW_{16} + \mathrm{Cube}_6$ uses the $64$-element binary cube $\mathrm{Cube}_6 := \{0, 1\}^6 \times \{0\}^{10}$ ($|X| = 276{,}544$). Every shift $\pm e_i$ ($1 \le i \le 6$) attains multiplicity $32 \cdot 4{,}321 = 138{,}272 = N/2$, testing both boundary differencing and the $-k_{\mathrm{dense}}$ guard against spurious index-$4$ splits.
+  \end{itemize}
+  \item \emph{Rank-$32$ Barnes--Wall witnesses ($\det = 2^{32}$).} Using the $146{,}881$-point kissing shell $\BW_{32}^{(16)}$:
+  \begin{itemize}
+    \item $\BW_{32}\text{-Spiked} := \BW_{32}^{(16)} \cup \{\pm e_1, \dots, \pm e_{32}\}$ ($|X| = 146{,}945$) adjoins $64$ single-point outlier spikes whose ambient hull ratio exceeds $8.52 \times 10^8$.
+    \item $\BW_{32} + B_9$ ($|X| = 9 \cdot 146{,}881 = 1{,}321{,}929$) uses the $9$-element shift set $B_9 := \{0\} \cup \{e_i, e_i + e_{i+1} : 1 \le i \le 4\}$ (cyclic $e_5 := e_1$). Here the axis shifts attain multiplicity $3 \cdot 146{,}881 = 440{,}643$, which is $39.4\times$ larger than the minimal $\BW_{32}$ multiplicity $11{,}178$.
+  \end{itemize}
+  \item \emph{Adversarial clique, $0.50\%$ near-tie, and incommensurable-union witnesses.}
+  \begin{itemize}
+    \item $\BW_{16} + Q_{\mathrm{tri},137}$ ($|X| = 591{,}977$) uses the $137$-element Hamming ball of weight at most $2$, $Q_{\mathrm{tri},137} := \{0\} \cup \{e_i : 1 \le i \le 16\} \cup \{e_i + e_j : 1 \le i < j \le 16\}$. Its differences $\{e_i - e_j\}$ form a rank-$15$ additive clique at multiplicity $15 \cdot 4{,}321 = 64{,}815 \approx 0.1095 N$, strictly above the $\BW_{16}$ minimal plateau at $137 \cdot 282 = 38{,}634 \approx 0.0653 N$.
+    \item $\BW_{16} + Q_{77}$ ($|X| = 332{,}717$) adjoins the $49$ vectors $\{0\} \cup \{e_i, e_i + e_{i+1}, e_i + e_{i+2} : 1 \le i \le 16\}$ (indices modulo $16$) to the $28$ weight-$3$ vectors $\{e_i + e_{i+3} + e_{i+6} : 1 \le i \le 16\} \cup \{e_i + e_{i+3} + e_{i+7} : 1 \le i \le 12\}$. Because no two coordinates in any weight-$3$ vector lie at cyclic distance $1$ or $2$, every axis shift $\pm e_i$ has exact shift multiplicity $r_{Q_{77} - Q_{77}}(\pm e_i) = 5$, yielding $r_{X-X}(\pm e_i) = 5 \cdot 4{,}321 = 21{,}605$ against the minimal $\BW_{16}$ multiplicity $77 \cdot 282 = 21{,}714$ (a relative gap of $109 / 21{,}714 \approx 0.50\%$). Every difference of $Q_{77}$ has squared norm at most $6 < 8$, so all $77$ cosets are disjoint.
+    \item $(\BW_8^{(4)} \cup M(\BW_8^{(4)})) + B_m$ ($m \in \{5, 17\}$, $r = 8$) takes the union of the $241$-point shell $\BW_8^{(4)}$ ($\det = 16$) and its image under the unimodular shear $M(x_1, \dots, x_8) := (x_1 + x_2, x_2, \dots, x_8) \in \SL_8(\Z)$, whose sum $\BW_8 + M(\BW_8)$ has index $8$ in $\Z^8$. We shift by $B_5 := \{0, e_1, e_2, e_3, e_4\}$ ($|X| = 1{,}639$) and by $B_{17} := \{0\} \cup \{e_i, e_i + e_{i+1} : 1 \le i \le 8\}$ ($e_9 := e_1$, $|X| = 4{,}977$), which occupies $12$ of the $16$ cosets of $\Z^8 / \BW_8$ ($\rho = 16/12 = 4/3$).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Benchmark Results and Independent Deletion Sweep}
+\label{subsec:bench-results}
+
+Table~\ref{tab:blind-peel-bench} summarizes the exact outcomes across all fourteen witnesses. On all eleven structured benchmarks above the divider, Algorithm~\ref{alg:recovery} recovers the exact Hermite normal form of $\Delta$ ($\BW_{16}$ or $\BW_{32}$), identifies every dense coset and strips every outlier spike ($64/64$ on $\BW_{32}\text{-Spiked}$), and achieves an intrinsic covariance-ellipsoid covering ratio $E_{\Sigma, q}^{\mathrm{opt}} / |C_q| = 1.0000\times$ on every undeleted coset (and $1.9995\times$ / $1.9977\times$ on the $50\%$-deleted cosets, matching $4{,}319/2{,}160$ and $4{,}315/2{,}160$ respectively).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact-arithmetic sublattice recovery across fourteen hash-shuffled witness instances (unordered inputs, without prior sublattice information).}
+\label{tab:blind-peel-bench}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrr@{\hspace{10pt}}ll@{}}
+\toprule
+Witness ($r$) & $|X|$ & Recovered $\det(H)$ & Cosets (spikes) & Intrinsic Ratio / Outcome \\
+\midrule
+$\BW_{16}$-Sumset-$33$ ($16$) & $142{,}593$ & $4{,}096$ & $33/33$ ($0$) & $1.0000\times$ (overcomes $r(\pm e_i)=12{,}963$) \\
+$\BW_{16}^{(50\%\text{-}\mathrm{sh})}+B_{33}$ ($16$) & $71{,}280$ & $4{,}096$ & $33/33$ ($0$) & $1.9995\times$ ($4{,}319/2{,}160$) \\
+$\BW_{16}^{(50\%\text{-}\mathrm{ind})}+B_{33}$ ($16$) & $71{,}280$ & $4{,}096$ & $33/33$ ($0$) & $1.9977\times$ ($4{,}315/2{,}160$) \\
+$\BW_{16}^{(75\%\text{-}\mathrm{ind})}+B_{33}$ ($16$) & $35{,}640$ & $4{,}096$ & $33/33$ ($0$) & Exact $\BW_{16}$ at $p = 1/4$ \\
+$\BW_{16}+\mathrm{Rand}_{33}$ ($16$) & $142{,}593$ & $4{,}096$ & $33/33$ ($0$) & $1.0000\times$ (zero diff.\ collisions) \\
+$\BW_{16}$-Dense-AP33 ($16$) & $141{,}723$ & $4{,}096$ & $4/4$ ($0$) & Boundary slice $\partial_{e_1} X$ isolates $\BW_{16}$ \\
+$\BW_{32}$-Spiked ($32$) & $146{,}945$ & $2^{32}$ & $1/1$ ($64/64$) & $1.0000\times$ (vs.\ ambient $8.52 \cdot 10^8{\times}$) \\
+$\BW_{32}+B_9$ ($32$) & $1{,}321{,}929$ & $2^{32}$ & $9/9$ ($0$) & $1.0000\times$ (overcomes $39.4\times$ axis spike) \\
+$\BW_{16}+\mathrm{Cube}_6$ ($16$) & $276{,}544$ & $4{,}096$ & $64/64$ ($0$) & $1.0000\times$ ($-k_{\mathrm{dense}}$ rejects index-$4$ split) \\
+$\BW_{16}+Q_{\mathrm{tri},137}$ ($16$) & $591{,}977$ & $4{,}096$ & $137/137$ ($0$) & Exact $\BW_{16}$ separates rk-$15$ clique \\
+$\BW_{16}+Q_{77}$ ($0.50\%$ tie, $16$) & $332{,}717$ & $4{,}096$ & $77/77$ ($0$) & $\degplus$ ($280$ vs.\ $0$) breaks $0.50\%$ tie \\
+\midrule
+$\BW_{16}^{(87.5\%\text{-}\mathrm{ind})}+B_{33}$ ($16$) & $17{,}820$ & $69{,}632$ & $461$ (over-split) & \emph{Boundary~A:} percolation floor $p \le 1/8$ \\
+$(\BW_8 \cup M(\BW_8))+B_5$ ($8$) & $1{,}639$ & $4$ & $2$ (coarsened) & \emph{Boundary~B:} incommensurable union \\
+$(\BW_8 \cup M(\BW_8))+B_{17}$ ($8$) & $4{,}977$ & $16$ & $12/16$ ($M(\BW_8)$) & \emph{Case~III:} quotient saturation ($\rho = 4/3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:deletion-sweep} reports the independent per-coset deletion sweep on the witness $\BW_{16}^{((1-p)\text{-}\mathrm{ind})} + B_{33}$ for $p \in \{1, 1/2, 1/4, 1/8, 1/16\}$. In accordance with Lemma~\ref{lem:sq1}(i), the expected intra-sublattice multiplicity scales as $33 \cdot 282 p^2$ and the expected number of surviving edges per minimal vector inside each coset scales as $282 p^2$. Exact recovery persists down to $p = 1/4$ ($75\%$ deletion, $17.6$ edges per vector per coset) and transitions sharply at $p = 1/8$ ($4.4$ edges per vector per coset).
+
+\begin{table}[htbp]
+\centering
+\caption{Independent per-coset deletion sweep on $\BW_{16}^{((1-p)\text{-}\mathrm{ind})} + B_{33}$ ($r = 16$, $33$ cosets, $\det(\BW_{16}) = 4{,}096$).}
+\label{tab:deletion-sweep}
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+Retention $p$ & Deletion $\delta$ & $|X|$ & $\E[r_{X-X}(d_{\BW})]$ & $282 p^2$ / coset & Recovered $\det(H)$ & Status \\
+\midrule
+$1$ & $0\%$ & $142{,}593$ & $9{,}306.0$ & $282.0$ & $4{,}096$ & Exact $\BW_{16}$ ($33/33$ cosets) \\
+$1/2$ & $50\%$ & $71{,}280$ & $2{,}326.5$ & $70.5$ & $4{,}096$ & Exact $\BW_{16}$ ($33/33$ cosets) \\
+$1/4$ & $75\%$ & $35{,}640$ & $581.6$ & $17.6$ & $4{,}096$ & Exact $\BW_{16}$ ($33/33$ cosets) \\
+$1/8$ & $87.5\%$ & $17{,}820$ & $145.4$ & $4.4$ & $69{,}632$ & \emph{Boundary~A:} over-split ($461$ cosets) \\
+$1/16$ & $93.75\%$ & $8{,}910$ & $36.4$ & $1.1$ & $4$ & \emph{Boundary~A:} collapsed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three Sharp Empirical Boundaries of Single-Pass Recovery}
+\label{subsec:failure-boundaries}
+
+The bottom three rows of Table~\ref{tab:blind-peel-bench} and the lower half of Table~\ref{tab:deletion-sweep} delimit precisely where single-pass sublattice recovery breaks down.
+
+\begin{remark}[Empirical Limits of Single-Pass Recovery]
+  \label{rem:blind-empirical-limits}
+  Three sharp boundaries delimit single-pass sublattice recovery from difference multiplicities and additive neighborhoods:
+  \begin{enumerate}
+    \item \emph{Boundary~A (independent deletion percolation floor, $p \le 1/8$).} On $\BW_{16}^{((1-p)\text{-}\mathrm{ind})} + B_{33}$, recovery succeeds at $p = 1/2$ ($\E[r_{X-X}(d_{\BW})] = 2{,}326.5$) and $p = 1/4$ ($\E[r_{X-X}(d_{\BW})] = 581.6$), then fails at $p = 1/8$ ($4.4$ internal edges per minimal vector per coset, over-splitting to $\det = 69{,}632$) and $p = 1/16$ ($1.1$ edges per coset, collapsing to $\det = 4$). The transition is governed by whether the expected per-coset internal degree $p^2 d_{\mathrm{kiss}}(\Delta)$ of a minimal vector remains comfortably above the percolation threshold~$1$ so that minimal vectors stay connected inside $G(B)$ and survive two-stage anchor screening.
+    \item \emph{Boundary~B (equal-weight union of incommensurable lattices).} On $(\BW_8^{(4)} \cup M(\BW_8^{(4)})) + B_5$, partitioning all points modulo $\BW_8$ scatters $M(\BW_8^{(4)}) + B_5$ across $8$ dense cosets ($\det(\BW_8) / k_{\mathrm{dense}} = 16/8 = 2$), tying both the common superlattice $\BW_8 + M(\BW_8)$ ($\det = 8$, $k = 4$, ratio $2$) and a coarsened index-$4$ lattice ($\det = 4$, $k = 2$, ratio $2$), so the $-k_{\mathrm{dense}}$ tie-breaker selects the coarsened lattice ($-2 > -4 > -8$). A two-pass residual variant (extracting the highest-determinant additive-neighborhood component carrying at least $1/4$ of the points, removing its dense cosets, and recursing on the complement) separates the two lattices cleanly.
+    \item \emph{Boundary~C (unstructured large and indistinguishable quotients).} When $k = |\overline{Q}|$ grows super-polynomially in $K$ without bounded-$h_0$ $2$-primary closure (outside Cases~I--III of Theorem~\ref{thm:sq3}), or when a full-rank quotient $\overline{Q}$ matches $\Delta$ in both difference multiplicity $r_{X-X}$ and internal additive degree $\degplus$, single-pass recovery cannot separate $\overline{Q}$ from $\Delta$. Covering arbitrary small-doubling quotients $\overline{Q} \subset \Z^r / \Delta$ by $K^{O(1)}$ translates of a coset progression $H_{\mathrm{quot}} + P$ of dimension $O(\log(2K))$ and size at most $K^{O(1)} |\overline{Q}|$ is the general finite-abelian PFR problem, recorded in Open Problem~\ref{op:indistinguishable-quotients}.
+  \end{enumerate}
+\end{remark}
+
+On $(\BW_8^{(4)} \cup M(\BW_8^{(4)})) + B_{17}$, by contrast, the $17$ shifts already occupy $12$ of the $16$ cosets of $\Z^8 / \BW_8$ (and the algorithm recovers $M(\BW_8)$ at $\det = 16$ with $12/16$ cosets), placing the instance directly in Case~III of Theorem~\ref{thm:sq3} (quotient saturation, $\rho = 4/3$), where ambient and intrinsic covolumes already agree up to a constant factor.
+
+% =============================================================================
+\section{Open Problems and Reproducibility}
+\label{sec:open-repro}
+% =============================================================================
+
+\subsection{Open Problems}
+\label{subsec:open-problems}
+
+Theorem~\ref{thm:sq3} and Remark~\ref{rem:blind-empirical-limits} resolve all bounded-quotient, bounded-parity-depth $2$-primary, and saturated cases, leaving two sharp open questions at the boundary of single-pass sublattice recovery.
+
+\begin{openproblem}[Sublattice Recovery for Large or Indistinguishable Quotients]
+  \label{op:indistinguishable-quotients}
+  Let $X = \bigsqcup_{q \in \overline{Q}} (t_q + C_q) \subset \Z^r$ have small doubling $|X + X| \le K |X|$ over a proper sublattice $\Delta < \Z^r$ whose quotient projection $\overline{Q} \subset \Z^r / \Delta$ grows super-polynomially in $K$ without bounded parity-covering depth on a $2$-primary quotient.
+  \begin{enumerate}
+    \item \emph{Constructive finite-abelian PFR over unbounded torsion.} Can $\overline{Q}$ be covered constructively by $K^{O(1)}$ translates of a coset progression $H_{\mathrm{quot}} + P$ (with $H_{\mathrm{quot}} \le \Z^r / \Delta$ a subgroup and $P$ a symmetric convex progression of dimension $O(\log(2K))$ satisfying $|H_{\mathrm{quot}} + P| \le K^{O(1)} |\overline{Q}|$), extending Gowers, Green, Manners, and Tao~\cite{GGMT24b} from bounded-torsion groups to unbounded torsion?
+    \item \emph{Algorithmic recovery under indistinguishable quotients.} Is there a polynomial-time deterministic algorithm that recovers $\Delta$ without prior lattice information even when the quotient $\overline{Q}$ matches $\Delta$ in both difference multiplicity $r_{X-X}$ and internal additive representation counts $\degplus$?
+  \end{enumerate}
+\end{openproblem}
+
+\noindent\emph{Context.} Part~(i) connects sublattice quotient absorption directly to Freiman's theorem in general finite abelian groups (cf.\ Green--Ruzsa~\cite{GR07}, Sanders~\cite{Sanders13}, and Manners~\cite{Manners17}) and to the bounded-torsion PFR theorem~\cite{GGMT25,GGMT24b}. Part~(ii) asks whether higher-order additive invariants (such as $3$-step additive neighborhoods, higher-order sumset energy, or spectral clustering on $G(B)$) can break symmetry when both $r_{X-X}$ and $\degplus$ coincide on $P_\Delta$ and $P_{\mathrm{poll}}$.
+
+\subsection{Companion Monograph, Formal Verification, and Exact-Arithmetic Scripts}
+\label{subsec:repro}
+
+The results of this paper form the sublattice-recovery component of the companion monograph~\cite{Vostrak26} (Zenodo DOI \texttt{10.5281/\allowbreak zenodo.\allowbreak 25159588}), which develops a linear-dimension quasipolynomial Freiman--Ruzsa structure theory over $\Z$ together with discrete convex-geometry and Reverse Minkowski bounds over $(\Z, \Q)$.
+
+To state the verification scope accurately, we distinguish between components formalized in Lean~4.34.1 (\texttt{Init}-only, without Mathlib, checked via \texttt{\#print axioms} for zero occurrences of \texttt{Classical.choice}, \texttt{sorryAx}, or \texttt{native\_decide}) and components proved in the text and cross-checked in exact-arithmetic Python:
+\begin{itemize}
+  \item \emph{Formalized in Lean~4.34.1 (archived in \texttt{lean4/} of~\cite{Vostrak26}):}
+  \begin{itemize}
+    \item \texttt{BarnesWallMinimalNorm.lean} ($62$ public theorems): formalizes end-to-end that $\BW_{16}$ has minimal squared norm~$8$ (\texttt{bw16\_\allowbreak rm14\_\allowbreak minimal\_\allowbreak norm\_\allowbreak 8}) along with discrete Rogers--Shephard shell identities used in the ambient barrier analysis of~\cite{Vostrak26}.
+    \item \texttt{SublatticePeeling.lean} ($59$ public theorems): formalizes end-to-end the spike-pair classification and exact separation gaps on $E_8$, $\BW_{16}$, and $\BW_{32}$ (\texttt{thm\_\allowbreak d1a\_\allowbreak spike\_\allowbreak degree\_\allowbreak bound}, \texttt{thm\_\allowbreak d1a\_\allowbreak peel\_\allowbreak witnesses\_\allowbreak and\_\allowbreak cover}), the multi-coset disjoint packing bound $k \le K^{c+1}$ and $0$-coset plateau gap for Case~I of Theorem~\ref{thm:sq3} (\texttt{thm\_\allowbreak d1b\_\allowbreak coset\_\allowbreak count\_\allowbreak bound}, \texttt{thm\_\allowbreak d1b\_\allowbreak zero\_\allowbreak coset\_\allowbreak plateau\_\allowbreak gap}), and the volume-free discrete dilate and parity-mesh $q^d$ cancellation kernel (\texttt{thm\_\allowbreak d2c\_\allowbreak l80\_\allowbreak dilate\_\allowbreak and\_\allowbreak parity\_\allowbreak mesh}) underlying Case~II and~\eqref{eq:rm2-ref}.
+  \end{itemize}
+  \item \emph{Text proof and exact-arithmetic Python verification (archived in \texttt{verifiers/} of~\cite{Vostrak26}):} Lemmas~\ref{lem:bw16-280}, \ref{lem:sq1}, \ref{lem:sq2}, and~\ref{lem:parity-mesh-lift}, Proposition~\ref{prop:deg-plus-closure}, the full assembly of Theorem~\ref{thm:sq3}, and all fourteen benchmarks in Tables~\ref{tab:blind-peel-bench} and~\ref{tab:deletion-sweep} are proved in the text and reproduced offline in isolated mode (\texttt{python -I -B -u}) by two deterministic scripts using only exact integers and \texttt{fractions.Fraction} (verified by an inline syntax-tree self-check in the primary benchmark script for zero floats, zero floating-point divisions, and zero transcendental calls):
+  \begin{itemize}
+    \item \texttt{sec08\_\allowbreak blind\_\allowbreak plateau\_\allowbreak hnf\_\allowbreak coset\_\allowbreak verify.py} ($64{,}557$ bytes, $\approx 55$\,s single-threaded; SHA-256 \texttt{\scriptsize 4851218B\allowbreak 44925CF8\allowbreak 69A7C0AE\allowbreak D53056B0\allowbreak 35F7F65D\allowbreak 4634E79A\allowbreak 1FA0367D\allowbreak 2AAE934A}): runs the first thirteen hash-shuffled witnesses in Table~\ref{tab:blind-peel-bench}, the independent deletion sweep in Table~\ref{tab:deletion-sweep}, and the exact Smith normal forms of $\Z^{16}/\BW_{16}$ and $\Z^8/\BW_8$.
+    \item \texttt{sec08\_\allowbreak adversarial\_\allowbreak tie\_\allowbreak deg2hop\_\allowbreak audit.py} ($45{,}045$ bytes, $\approx 10$\,s single-threaded; SHA-256 \texttt{\scriptsize 5772DA97\allowbreak 953637E5\allowbreak 5B8B2F7F\allowbreak 32174378\allowbreak 3742E48F\allowbreak 9D9FB51B\allowbreak CF66EE41\allowbreak 4A08B2C7}): verifies the fourteenth witness $\BW_{16}^{(8)} + Q_{77}$ ($0.50\%$ multiplicity tie broken $280$ versus $0$ strictly, and $\le 1$ with origin-inclusive lookup, by $\degplus$), together with competing hypercube quotient plateaus and exact rational unimodular Gram-matrix LLL reduction.
+  \end{itemize}
+\end{itemize}
+
+% =============================================================================
+% Bibliography (Only Cited Entries)
+% =============================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{BW59}
+E.~S.~Barnes and G.~E.~Wall,
+\emph{Some extreme forms defined in terms of abelian groups},
+J.\ Austral.\ Math.\ Soc.\ \jvol{1} (1959), 47--63.
+
+\bibitem{CS99}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups},
+3rd ed., Grundlehren der mathematischen Wissenschaften \jvol{290}, Springer-Verlag, New York (1999).
+
+\bibitem{DR16}
+D.~Dadush and O.~Regev,
+\emph{Towards strong reverse Minkowski-type inequalities for lattices},
+Proc.\ 57th IEEE FOCS (2016), 447--456, arXiv:1606.06913.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+
+\bibitem{GGMT24b}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \jvol{35} (2026), no.~1, 1--33, arXiv:2404.02244.
+
+\bibitem{GR07}
+B.~Green and I.~Z.~Ruzsa,
+\emph{Freiman's theorem in an arbitrary abelian group},
+J.\ Lond.\ Math.\ Soc.\ (2) \jvol{75} (2007), no.~1, 163--175, arXiv:math/0505198.
+
+\bibitem{LLL82}
+A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lov\'asz,
+\emph{Factoring polynomials with rational coefficients},
+Math.\ Ann.\ \jvol{261} (1982), 515--534.
+
+\bibitem{LR17}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the Polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ (2017), doi:10.19086/da.1640.
+
+\bibitem{Manners17}
+F.~Manners,
+\emph{Formulations of the PFR conjecture over $\Z$},
+arXiv:1709.09738 (2017).
+
+\bibitem{RSD24}
+O.~Regev and N.~Stephens-Davidowitz,
+\emph{A reverse Minkowski theorem},
+Ann.\ of Math.\ (2) \jvol{199} (2024), no.~1, 1--49, arXiv:1611.05979.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Vostrak26}
+D.~Vost\v{r}\'ak,
+\emph{Quasipolynomial Freiman--Ruzsa Structure over the Integers with Linear Dimension and Discrete Convex Geometry},
+Zenodo preprint (December 2026), doi:10.5281/zenodo.25159588.
+
+\end{thebibliography}
+
+\end{document}
