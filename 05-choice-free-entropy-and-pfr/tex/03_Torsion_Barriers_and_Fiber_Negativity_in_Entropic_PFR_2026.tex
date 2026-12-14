@@ -1,0 +1,989 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage[margin=0.95in]{geometry}
+\emergencystretch=2em
+
+\definecolor{accentnavy}{RGB}{24,48,84}
+\definecolor{slateink}{RGB}{72,88,108}
+\definecolor{gridgray}{RGB}{210,216,224}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentnavy,
+  citecolor=green!40!black,
+  urlcolor=accentnavy,
+  pdftitle={Logarithmic Torsion Barriers, Odd-Prime Descent Obstructions, and Fiber Negativity in Entropic PFR},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Cent}{\mathrm{C}_{\mathrm{ent}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\eps}{\varepsilon}
+
+\numberwithin{equation}{section}
+
+\title[Torsion Barriers and Fiber Negativity in Entropic PFR]{%
+  Logarithmic Torsion Barriers, Odd-Prime Descent\\
+  Obstructions, and Fiber Negativity in Entropic PFR}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30, 94A17; Secondary 05D99, 11B13}
+\keywords{Marton's conjecture, Polynomial Freiman--Ruzsa conjecture, entropic Ruzsa distance, bounded torsion, Sidon sets, Shannon entropy, additive combinatorics}
+
+\begin{document}
+
+\begin{abstract}
+A central problem in inverse additive combinatorics is how the entropic Polynomial Freiman--Ruzsa (Marton) constant $\Cent(G)$ grows with the torsion order $m$ in bounded-exponent abelian groups $(\Z/m\Z)^n$, where Gowers, Green, Manners, and Tao (2025, 2026) proved polynomial bounds with exponent $O(m^3)$ and Shmalo (2026) sharpened the exponent to $O(m^2)$. We establish sharp method-independent logarithmic lower bounds $\Cent(\F_p^n) > \frac{1}{2}\log_2 p - 0.172$ for every prime $p \ge 5$ and $\Cent(G) > \frac{1}{2}\log_2 m - 0.2702$ for every abelian group $G$ containing an element of order $m \ge 5$, proving that any subgroup-terminal entropic descent functional slows down at rate $\eta = O(1/\log m)$ regardless of copy count or auxiliary information inequalities. Conversely, exchanging convex progression dimension for subgroup index via Raghavan's (2025) quasi-polynomial Freiman--Ruzsa theorem recovers the optimal $O(\log m)$ torsion dependence in the exponent at a quasi-polynomial loss in the doubling constant, covering $A$ by at most $p_{\max}(m)(3K)^{C_R(2+\log m)\log\log(3K)}$ cosets of a subgroup $H_0$ with $|H_0| \le |A|$, while linear-dimension convex covers decouple $\log m$ from $\log\log(3K)$ additively. To explain why fixed-copy descent templates also break down immediately upon leaving characteristic~$2$, we isolate the doubling-map obstruction $I_1 + J_1 + K_1 - S = 2 X_1$ via an exact rational identity for conditional mutual information, prove by an exact rational dual polymatroid that four-copy axiomatic entropic descent over $\F_3^n$ admits no decrement for any $\eta \in (0, 1]$, and analyze the third-sum conditional-fiber functional $\cL(X)$: over $\F_2^n$, the character-averaged projected-quotient ratio along atomless $B_3$-free stars stays strictly below $0.8160236 < 1$ (preserving a uniform $\ge 18.39\%$ negative fiber residual across high dimensions and verified domains including all $4$-independent spread stars with $\sum \mu_j^2 \le 1/32$), whereas over $\F_p^2$ ($p \in \{3, 5, 7\}$) and $\Z/4\Z$ averaged fiber negativity fails outright and the odd-prime star ratio grows as $\Theta(\log p)$.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+How rapidly does the optimal constant in the entropic Polynomial Freiman--Ruzsa (Marton) conjecture grow with the torsion order $m$ in an abelian group of exponent $m$? Following the breakthrough proof of Marton's conjecture over $\F_2^n$ by Gowers, Green, Manners, and Tao~\cite{GGMT23} (producing a covering by at most $2K^{12}$ cosets, subsequently lowered to $2K^9$ by Liao~\cite{Liao24}, $2K^{5.287}$ by Song and Yue~\cite{SongYue26}, and $2K^{4.9981}$ by Uyar~\cite{Uyar26}), the same authors extended the entropic method to abelian groups of arbitrary bounded exponent $m \ge 2$~\cite{GGMT24}, obtaining a covering by $(2K)^{O(m^3)}$ cosets of a subgroup via multidistance functionals. Shmalo~\cite{Shmalo26} recently sharpened the torsion dependence from cubic to explicit quadratic entropic constants ($< 6.5 m^2$ in general and $< 5.125 m^2$ for odd $m$). On an orthogonal front, Raghavan~\cite{Raghavan25} established a quasi-polynomial Freiman--Ruzsa theorem in arbitrary abelian groups using convex coset progressions whose rank, translate count, and log-size factor are all bounded by $O(\log(3K)\log\log(3K))$.
+
+Behind the contrast between the tight single-digit constants over $\F_2^n$ and the polynomial-in-$m$ bounds over $(\Z/m\Z)^n$ lie two distinct structural phenomena:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Large-order torsion dilution ($m \to \infty$).} When a finite abelian group $G$ contains a cyclic subgroup $\Z/m\Z$ of large order, short intervals and discrete binomial laws supported on $\{0, 1, \dots, k\} \subset \Z/m\Z$ behave locally like discrete Euclidean Gaussians. Their entropic self-doubling remains bounded by roughly $\frac{1}{2}$~bit, whereas every subgroup $H \le \Z/m\Z$ is either too small to absorb the support or too large to match its entropy. This imposes a method-independent $\frac{1}{2}\log_2 m$ barrier on the optimal entropic constant, forcing every subgroup-terminal descent step size $\eta$ to decay as $O(1/\log m)$.
+  \item \emph{Loss of the involution law ($2x = 0$) off characteristic~$2$.} Even at the smallest odd prime $m = 3$, passing from $\F_2^n$ to $\F_3^n$ destroys the identity $x + x = 0$. In four-copy entropic descent templates, the sum-difference coupling among four independent copies acquires a strictly positive doubling-map entropy defect $H(2 X_1 \mid \dots)$, rendering every four-copy axiomatic pair template infeasible over $\F_3^n$. A parallel dichotomy governs the third-sum conditional-fiber functional $\cL(X)$: in characteristic~$2$, two-point fibers carry $1$~bit of sum entropy and character averaging leaves a permanent negative fiber residual along $B_3$-free stars, whereas in odd characteristic (and in $\Z/4\Z$), two-point fibers expand to $3/2$~bits and projected quotient entropy grows logarithmically with $p$, reversing the sign of the fiber residual.
+\end{enumerate}
+
+The purpose of this paper is to make both phenomena quantitatively sharp, prove matching logarithmic upper-bound exchange theorems from convex progression covers, and give complete proofs of the odd-prime four-copy barrier and the characteristic-$2$ versus odd-prime fiber-negativity dichotomy.
+
+\subsection{Statement of Main Results}
+\label{subsec:main-results}
+
+For finitely supported random variables $X, Y$ taking values in a finite abelian group $G$, let $H(X)$ denote base-$2$ Shannon entropy, $H_{\mathrm{nat}}(X) = (\ln 2) H(X)$ natural-logarithm entropy, and
+\[
+  d[X; Y] \;:=\; H(X' - Y') - \frac{1}{2} H(X) - \frac{1}{2} H(Y)
+\]
+the entropic Ruzsa distance~\cite{Ruzsa09,Tao10,GMT23}, where $(X', Y')$ is an independent coupling of $(X, Y)$ (with $d_{\mathrm{nat}}[X; Y] := (\ln 2) d[X; Y]$). Write $U_H$ for the uniform distribution on a subgroup $H \le G$, and define the optimal entropic PFR constant of $G$ by
+\begin{equation}\label{eq:cent-def}
+  \Cent(G) \;:=\; \sup_{\substack{X \in \cP(G)\\ d[X; X] > 0}} \frac{\min_{H \le G} d[X; U_H]}{d[X; X]}.
+\end{equation}
+
+Our first theorem establishes sharp logarithmic lower bounds on $\Cent(G)$ across all primes and composite element orders, improving the composite-order constant to match the prime-order asymptotic $\frac{1}{2}\log_2 m - O(\frac{\log m}{m})$.
+
+\begin{theorem}[Method-independent logarithmic lower bounds on $\Cent(G)$]
+\label{thm:p-collapse}
+Let $G$ be a finite abelian group.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Uniform interval lower bound and universal descent slowdown:} For every prime $p \ge 5$ and integer $L$ with $2 \le L \le (p+1)/2$, the uniform law $U_L$ on $\{0, 1, \dots, L-1\} \subset \F_p$ satisfies $d_{\mathrm{nat}}[U_L; U_L] < \frac{1}{2}$ and $\min_{H \le \F_p} d_{\mathrm{nat}}[U_L; U_H] = \frac{1}{2}\min(\ln L, \ln(p/L))$, giving
+  \[
+    \Cent(\F_p^n) \;>\; \min\bigl(\ln L,\, \ln(p/L)\bigr) \qquad (\forall\, n \ge 1),
+  \]
+  and in particular $\Cent(\F_p^n) > \ln\lfloor\sqrt{p}\rfloor \approx 0.3466 \log_2 p$. Moreover, for any subgroup-terminal entropic descent functional $\tau(X, Y) = D(X, Y) + \eta\,\Phi(X, Y)$ whose penalty dominates $\min_{H \le G} d[X; U_H]$ by a factor $c_k > 0$ and whose initial value on $(X, X)$ is at most $\lambda\,d[X; X]$, any valid descent step size obeys $\eta \le \lambda / (c_k \Cent(\F_p^n)) = O(1/\log p)$, independently of the number of copies, non-Shannon constraints, or move operators.
+  \item \emph{Sharp binomial lower bound for primes:} Embedding $X \sim \mathrm{Bin}(k, \frac{1}{2})$ along a line in $\F_p^n$ yields, for every prime $p \ge 5$ and every $n \ge 1$,
+  \begin{equation}\label{eq:bin-all}
+    \Cent(\F_p^n) \;>\; \frac{1}{2}\log_2 p - 0.172
+    \qquad \Bigl(\text{asymptotically } \frac{1}{2}\log_2 p - O\!\Bigl(\frac{\log p}{p}\Bigr)\Bigr),
+  \end{equation}
+  with certified outward-rounded interval bound $> \frac{1}{2}\log_2 p - 0.17181$ across all primes $5 \le p \le 6000$ (worst prime $p = 7$; for example $> 4.98839$ at $p = 1009$ against $\frac{1}{2}\log_2 1009 \approx 4.98936$).
+  \item \emph{Sharp extension to all element orders:} If $G$ contains an element of order $m \ge 5$ (composite included), then
+  \begin{equation}\label{eq:bin-orders}
+    \Cent(G) \;>\; \frac{1}{2}\log_2 m - 0.2702
+    \qquad \Bigl(\text{asymptotically } \frac{1}{2}\log_2 m - O\!\Bigl(\frac{\log m}{m}\Bigr)\Bigr),
+  \end{equation}
+  with worst constant $-0.27017$ attained at $m = 6$, and for every integer $m \ge 250$ the explicit analytical bound $\Cent(G) > \frac{1}{2}\log_2 m - \frac{9.61 + 3.73\log_2 m}{m} > \frac{1}{2}\log_2 m - 0.1573$ holds uniformly over all divisors of $m$.
+\end{enumerate}
+\end{theorem}
+
+The key ingredient in Theorem~\ref{thm:p-collapse}(iii) is an elementary unimodal modular-residue inequality (Lemma~\ref{lem:unimodal-residue}), which proves that for $X \sim \mathrm{Bin}(2n, \frac{1}{2})$ with $n = \lfloor m/(\pi e) \rfloor \ge 29$, every proper nontrivial subgroup $H \le \Z/m\Z$ has strictly larger Ruzsa distance from $X$ than the full group $\Z/m\Z$. Thus composite moduli suffer no asymptotic loss relative to primes.
+
+To contrast this $\Omega(\log m)$ lower bound against upper bounds in exponent $m$, our second theorem converts convex coset progression covers into subgroup coset covers with optimal $O(\log m)$ dependence in the exponent and sharp largest-prime-factor prefactor $p_{\max}(m)$.
+
+\begin{theorem}[Quasi-polynomial Marton bound with $O(\log m)$ torsion cost and $\log m$ decoupling]
+\label{thm:marton-qp}
+Let $G$ be a finite abelian group of exponent $m \ge 2$ with largest prime divisor $p_{\max}(m)$, and let $A \subseteq G$ be a nonempty finite subset with $|A + A| \le K|A|$.
+\begin{enumerate}[label=(\roman*)]
+  \item Conditional on Raghavan's theorem~\cite[Theorem~1.4]{Raghavan25} with rank and log-factor $f(K) = C_R \log(3K)\log\log(3K)$, the set $A$ is covered by at most
+  \[
+    p_{\max}(m) \cdot (3K)^{C_R(2 + \log m)\log\log(3K)}
+  \]
+  cosets of a subgroup $H_0 \le G$ satisfying $|H_0| \le |A|$. This improves on the $(2K)^{O(m^2)}$ bound of~\cite{Shmalo26} whenever $\log\log K \ll m^2 / \log m$, and on the $(2K)^{O(m^3)}$ bound of~\cite{GGMT24} whenever $\log\log K \ll m^3 / \log m$.
+  \item Under the same hypothesis, uniformly across the regime $\log(3K) \le m^c$ ($c > 0$), $A$ is covered by at most
+  \[
+    p_{\max}(m) \cdot (3K)^{C_R c \log m (2 + \log m)} \;=\; p_{\max}(m)\,(3K)^{O(c \log^2 m)}
+  \]
+  cosets of a subgroup $H_0 \le G$ with $|H_0| \le |A|$.
+  \item \emph{Linear-dimension $\log m$ decoupling:} If $A$ admits a proper centered convex coset progression cover $A \subseteq T + (P + H)$ of linear dimension $r \le 2000 k$ (where $k := \min\{j \in \N : 2^j \ge 3\lceil K\rceil\} \ge \lceil\log_2(3K)\rceil$) and translate/size control $|T| \le 2^{C_1 k \log k}$, $|P + H| \le 2^{C_2 k \log k}|A|$, then $A$ is covered by at most
+  \[
+    p_{\max}(m)\, m^{2000 k}\, 2^{(C_1 + C_2) k \log k}
+    \;=\; p_{\max}(m)\,(3K)^{O(\log m) + O(\log\log(3K))}
+  \]
+  cosets of a subgroup $H_0 \le G$ with $|H_0| \le |A|$; in particular, $p_{\max}(m)(3K)^{O(\log m)}$ cosets whenever $K \le 2^m$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:marton-qp}(iii) is an unconditional transfer implication; its linear-dimension hypothesis holds in arbitrary abelian groups via the $M$-ary dissociation convex covering theorem of~\cite{Vostrak26Convex}.
+
+Turning to the algebraic mechanism separating characteristic~$2$ from odd primes, let $X_1, X_2 \sim X$ and $Y_1, Y_2 \sim Y$ be independent random variables in an abelian group $G$, and form the four-copy matching sums
+\begin{equation}\label{eq:matching-sums}
+  I_1 := X_1 + Y_1, \qquad J_1 := X_1 + X_2, \qquad K_1 := X_1 + Y_2, \qquad S := X_1 + X_2 + Y_1 + Y_2.
+\end{equation}
+In~\cite{GGMT23} over $\F_2^n$, the relation $I_1 + J_1 + K_1 = S$ forces $(I_1, J_1, K_1)$ to have zero conditional entropy given any two of them and $S$. Off characteristic~$2$, the unique minimal integer linear relation among $(I_1, J_1, K_1, S)$ is instead $I_1 + J_1 + K_1 - S = 2 X_1$. Our third theorem makes this obstruction precise in both exact rational multiplicative form and LP-duality form over $\F_3^n$.
+
+\begin{theorem}[Characteristic-$2$ doubling-map obstruction and $\F_3^n$ four-copy barrier]
+\label{thm:f3-barrier}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Exact doubling-map obstruction:} Let $L$ be any finite multiset encoding of independent rational laws $X_1, X_2 \sim X$ and $Y_1, Y_2 \sim Y$ in an abelian group $G$, and let $\Psi_W$ and $\mathcal{I}_W^{\Psi}$ denote the exact rational multiplicative entropy and conditional mutual information potentials of Section~\ref{subsec:rational-potential}. Then, identically in $\Q_{>0}$,
+  \begin{equation}\label{eq:omega2-id}
+    \mathcal{I}_W^{\Psi}(I_1; J_1 \mid S)\,\mathcal{I}_W^{\Psi}(J_1; K_1 \mid S)\,\mathcal{I}_W^{\Psi}(K_1; I_1 \mid S)
+    \;=\; \frac{\Psi_W(I_1 \mid S)^2\,\Psi_W(J_1 \mid S)^2\,\Psi_W(K_1 \mid S)^2}{\Psi_W(I_1, J_1, K_1 \mid S)^3}\cdot \Omega_2^{\Psi},
+  \end{equation}
+  where $\Omega_2^{\Psi} := \Psi_W(2 X_1 \mid I_1, J_1, S)\,\Psi_W(2 X_1 \mid J_1, K_1, S)\,\Psi_W(2 X_1 \mid K_1, I_1, S) \ge 1$. Over $\F_2^n$, $2 X_1 = 0$ forces $\Omega_2^{\Psi} = 1$ identically. Whenever multiplication by $2$ is injective on $G$ (in particular, in every odd-order group $\F_p^n$ and in $\Z$), one has $\Omega_2^{\Psi} > 1$ if and only if $\supp(X - X) \cap \supp(Y - Y) \neq \{0\}$ (equivalently $H(X + Y) < H(X) + H(Y)$), and in particular $\Omega_2^{\Psi} > 1$ for every non-degenerate law with $X \stackrel{d}{=} Y$.
+  \item \emph{Infeasibility of four-copy pair templates over $\F_3^n$:} Over $\F_3^n$, the full four-copy axiomatic entropic penalty linear program on the $212$-subspace lattice of $\F_3^4$ (incorporating all $245{,}616$ candidate moves of types $\mathrm{D}$, $\mathrm{S}$, $\mathrm{B}$, including all negated-sign combinations $(X_1, -X_2)$ and two-slot Ruzsa/KL penalty axioms \textup{(K1)}--\textup{(K4)}) admits no decrement certificate for any $\eta \in (0, 1]$. Even when both slots share a single identical penalty functional ($\Phi_1 = \Phi_2$), an exact rational dual polymatroid blocks decrement at $\eta = 1/1000$. Consequently, any compiling axiomatic pair-descent template over $\F_3^n$ requires $k(3) \ge 5$ copies (or multidistance moves as in~\cite{GGMT24,Shmalo26}).
+\end{enumerate}
+\end{theorem}
+
+Finally, we investigate a sharp characteristic-$2$ phenomenon governing third-sum growth and conditional fibers. For a finitely supported law $X \sim p$ on a finite abelian group $G$ with i.i.d.\ copies $X_1, X_2, X_3 \sim X$, sum $S := X_1 + X_2$, and conditionally i.i.d.\ copies $Y_1, Y_2$ of $X_1 \mid S$, define the third-sum conditional-fiber functional
+\begin{equation}\label{eq:L-def}
+  \cL(X) \;:=\; 2 H(X_1 + X_2 + X_3) + H(Y_1 + Y_2 \mid S) - 3 H(X_1 + X_2).
+\end{equation}
+Writing $\sigma_+[X] := H(X_1 + X_2) - H(X_1)$ for the additive self-doubling, $\rho_2(X) := (H(3X) - H(2X)) / \sigma_+[X]$ for the marginal third-sum growth ratio, and $r_1(X) := (H(Y_1 + Y_2 \mid S) - H(X_1 \mid S)) / \sigma_+[X]$ for the conditional fiber-doubling ratio (when $\sigma_+[X] > 0$), the identity $H(X_1 \mid S) = 2H(X) - H(2X)$ shows that $\cL(X) \le 0$ is algebraically equivalent to the coupled third-sum and conditional-fiber inequality
+\begin{equation}\label{eq:rho2-r1}
+  \rho_2(X) + \frac{1}{2} r_1(X) \;\le\; 1.
+\end{equation}
+For each nontrivial character $\chi \in G^* \setminus \{0\}$ with associated quotient homomorphism $\pi_\chi : G \to \operatorname{im}(\chi)$, the chain rule decomposes $\cL(X) = Q_\chi(X) + F_\chi(X)$, where
+\begin{align}
+  Q_\chi(X) &:= 2 H\bigl(\pi_\chi(3X)\bigr) + H\bigl(\pi_\chi(Y_1 + Y_2) \mid S\bigr) - 3 H\bigl(\pi_\chi(2X)\bigr), \label{eq:Qchi}\\
+  F_\chi(X) &:= 2 H\bigl(3X \mid \pi_\chi(3X)\bigr) + H\bigl(Y_1 + Y_2 \mid S, \pi_\chi(Y_1 + Y_2)\bigr) - 3 H\bigl(2X \mid \pi_\chi(2X)\bigr). \label{eq:Fchi}
+\end{align}
+Over $G = \F_2^n$, concavity of $\alpha \mapsto h_2(2\alpha(1-\alpha))$ yields $Q_\chi(X) \le \cL(\pi_\chi(X)) \le 0$ for every $\chi \neq 0$ (Section~\ref{sec:fiber-negativity}). Writing $\bar{Q}_n(X) := \frac{1}{2^n - 1}\sum_{\chi \neq 0} Q_\chi(X)$, $\bar{F}_n(X) := \frac{1}{2^n - 1}\sum_{\chi \neq 0} F_\chi(X)$, and $R_n(X) := (-\bar{Q}_n(X))/(-\cL(X)) = 1 + \bar{F}_n(X)/(-\cL(X))$ (when $\cL(X) < 0$), we establish the following dichotomy between characteristic~$2$ and odd characteristic.
+
+\begin{theorem}[Characteristic-$2$ $B_3$-free fiber negativity and odd-characteristic breakdown]
+\label{thm:f2n-sidon}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Exact codimension-$1$ recursion:} If $X$ is supported on an affine hyperplane $H \cong \F_2^{n-1} \subset \F_2^n$ ($n \ge 2$), then
+  \[
+    \bar{F}_n(X) \;=\; \frac{1}{2^n - 1}\cL(X) \;+\; \frac{2(2^{n-1} - 1)}{2^n - 1}\bar{F}_{n-1}(X).
+  \]
+  \item \emph{Atomless $B_3$-free star limit and non-monotone dimensional behavior:} Along any sequence of atomless $B_3$-free stars $p = (1 - \eps)\delta_0 + \eps \mu$ ($\sum_j \mu_j^2 \to 0$) in $\F_2^n$ ($n \to \infty$), all $H(\mu)$, $\log_2 \eps$, and $\log_2(1-\eps)$ terms cancel identically in $\cL(X)$, giving the exact cubic polynomial
+  \[
+    L^*(\eps) \;=\; \eps\bigl[(8 - 6c) + (6c - 10)\eps + (4 - 2c)\eps^2\bigr] \qquad (c := \log_2 3),
+  \]
+  and projected-quotient curve $R^*(\eps) = Q^*(\eps)/L^*(\eps)$ with $Q^*(\eps) = 2 h_2(p_3) + \frac{1}{2}(2\eps - \eps^2) - 3 h_2(p_2)$ ($p := \eps/2$, $p_2 := 2p(1-p)$, $p_3 := p^3 + 3p(1-p)^2$). This curve satisfies $R^*(0+) = \frac{1}{2}$, $R^*(1) = \frac{1}{4(c - 1)} \approx 0.42738$, and globally
+  \begin{equation}\label{eq:Rstar-sup}
+    \sup_{\eps \in (0, 1]} R^*(\eps) \;\in\; [0.81602353759,\; 0.8160236] \;<\; 0.82 \;<\; 1,
+  \end{equation}
+  preserving a uniform $\ge 18.39\%$ negative fiber residual. Across dimensions, $\sup R_n$ is non-monotone: it decreases from $\approx 0.73235$ ($\F_2^2$) through $\approx 0.66746$ ($\F_2^3$) to $\approx 0.65145$ ($\F_2^4$), then turns upward at $n = 5$ on the $6$-point cap star $\{e_1, \dots, e_5, 11111\}$ ($\max R_5 \approx 0.65809$) and climbs monotonically along $B_3$-free stars toward $\sup R^* \approx 0.816024$.
+  \item \emph{Proved $\F_2^n$ negativity domains:} Over $\F_2^n$, the characterwise bound $F_\chi(p) < 0$ (for every $\chi \neq 0$, hence $\bar{F}_n(p) < 0$) holds universally whenever $\cL(p) < -0.5316$. Moreover, $\bar{F}_n(p) < 0$ holds unconditionally on every $4$-independent spread star $p = (1-\eps)\delta_0 + \eps \mu$ with $\sum_j \mu_j^2 \le 1/32$ (for all $\eps \in (0, 1]$), on every uniform basis star ($M \ge 2$) and uniform cap star $\{e_1, \dots, e_M, 1\cdots 1\}$ ($M \ge 5$), and in a full neighborhood of every uniform coset law $U_{\F_2^n}$ (where $R_n \to 1/(2^n - 1)$).
+  \item \emph{Exact refutations off characteristic~$2$:} Averaged-character fiber negativity fails on the $3$-point star $\{(0,0), (1,0), (0,1)\}$ with weights $(4/5, 1/10, 1/10)$ in $\F_3^2$ ($\bar{F} \approx +0.043408$), $\F_5^2$ ($\bar{F} \approx +0.063764$), and $\F_7^2$ ($\bar{F} \approx +0.047823$), as well as on $\Z/4\Z$ for $U_{\{0,1\}}$ ($F_\pi \approx +0.372556$ on $\pi : \Z/4\Z \to \Z/2\Z$, giving character average $\bar{F} \approx +0.124185$). Along the atomless $B_3$-free star limit in $\F_p^n$ ($p \ge 3$ odd), the projected-quotient ratio satisfies $R_p^*(0+) = 1 - 1/p$ and $\sup_{\eps \in (0, 1]} R_p^*(\eps) = \Theta(\log p)$ (with certified values $R_3^*(0.209) \ge 2.03379$ and $R_{101}^*(0.515) \ge 8.80348$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Comparison with Prior Literature}
+\label{subsec:literature-table}
+
+Table~\ref{tab:calibration} summarizes how Theorems~\ref{thm:p-collapse}--\ref{thm:f2n-sidon} sit alongside existing bounded-torsion and characteristic-$2$ results in the literature.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of bounded-torsion entropic PFR constants, covering bounds, and structural barriers.}
+\label{tab:calibration}
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth}@{}}
+\toprule
+Result / Problem & Bound or Structural Conclusion & Primary Literature Context & Status \\
+\midrule
+Lower bound on $\Cent(\F_p^n)$ & $> \frac{1}{2}\log_2 p - 0.172$ ($\forall\, p \ge 5$); descent step $\eta = O(1/\log p)$ & GGMT~\cite{GGMT24} ($O(m^3)$), Shmalo~\cite{Shmalo26} ($< 5.125 m^2$) & Unconditional \\
+Lower bound on $\Cent(G)$, $\mathrm{ord}(g) = m$ & $> \frac{1}{2}\log_2 m - 0.2702$ ($\forall\, m \ge 5$); $-0.1573$ for $m \ge 250$ & Sharpens $\Omega(\log m)$ across all composite exponents & Unconditional \\
+Quasi-polynomial Marton & $p_{\max}(m)(3K)^{C_R(2+\log m)\log\log(3K)}$ cosets; $\log m$ decoupling via $r \le 2000k$ & Raghavan~\cite{Raghavan25} (Thm~1.4); linear-rank transfer~\cite{Vostrak26Convex} & Cond.\ on~\cite{Raghavan25} / transfer \\
+$\F_3^n$ $4$-copy barrier & No decrement $\forall\,\eta \in (0,1]$ (two-slot) and $\eta = 1/1000$ (one-slot); $\Omega_2^{\Psi} > 1$ & Contrasts with $\F_2^n$ $4$-copy descent~\cite{GGMT23,Liao24} & Unconditional \\
+$\F_2^n$ vs.\ odd-$p$ fiber negativity & $\sup R^* \in [0.81602353759, 0.8160236] < 1$; fails on $\F_p^2, \Z/4\Z$; $R_p^* = \Theta(\log p)$ & Coupled third-sum bound $\rho_2 + \frac{1}{2}r_1 \le 1$ & Unconditional \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Organization}
+Section~\ref{sec:prelims} sets up the notation, exact rational multiplicative potentials, and the four-copy axiomatic entropic LP framework. Section~\ref{sec:f3-barrier} proves Theorem~\ref{thm:f3-barrier}, establishing both the doubling-map obstruction and the dual-polymatroid infeasibility over $\F_3^4$. Section~\ref{sec:p-collapse} proves Lemmas~\ref{lem:discrete-gauss}--\ref{lem:unimodal-residue} and Theorem~\ref{thm:p-collapse}. Section~\ref{sec:marton-qp} proves Theorem~\ref{thm:marton-qp}. Section~\ref{sec:fiber-negativity} proves Lemma~\ref{lem:Q-lower} and all four parts of Theorem~\ref{thm:f2n-sidon}. Section~\ref{sec:open} concludes with two open problems and a brief note on exact computational verification.
+
+% ============================================================================
+\section{Preliminaries and Axiomatic Entropic Descent Setting}
+\label{sec:prelims}
+% ============================================================================
+
+Throughout, $G$ denotes a finite abelian group written additively, and $\cP(G)$ denotes the set of finitely supported probability distributions on $G$. For $X \in \cP(G)$ with probability mass function $p$, we write $H(X) := -\sum_{x \in \supp(p)} p(x)\log_2 p(x)$ for its Shannon entropy in bits~\cite{Shannon48}, $H_{\mathrm{nat}}(X) := (\ln 2) H(X)$ in nats, and $h_2(u) := -u\log_2 u - (1-u)\log_2(1-u)$ ($u \in [0, 1]$, with $0\log_2 0 := 0$) for the binary entropy function.
+
+\subsection{Exact Rational Multiplicative Potentials}
+\label{subsec:rational-potential}
+
+To formulate algebraic entropy identities without invoking real logarithms or transcendental functions, represent a finitely supported rational probability law as a nonempty finite multiset (list) $L$ of outcomes of total length $W := |L| \ge 1$, where each outcome is repeated according to its integer weight numerator. A random variable is a map $f : \alpha \to \beta$, and for each $a \in L$ we write $c_f(a) := |\{a' \in L : f(a') = f(a)\}| \ge 1$ for the multiplicity of its fiber. Define the exact rational entropy potential, conditional entropy potential, and conditional mutual information potential by
+\begin{align}
+  \Psi_W(f) &:= \prod_{a \in L} \frac{W}{c_f(a)} \;\in\; \Q_{\ge 1}, \qquad
+  \Psi_W(f \mid g) \;:=\; \prod_{a \in L} \frac{c_g(a)}{c_{(f,g)}(a)} \;\in\; \Q_{\ge 1}, \label{eq:psi-def}\\
+  \mathcal{I}_W^{\Psi}(f; g \mid h) &:= \frac{\Psi_W(f \mid h)\,\Psi_W(g \mid h)}{\Psi_W(f, g \mid h)} \;=\; \prod_{a \in L} \frac{c_h(a)\,c_{(f,g,h)}(a)}{c_{(f,h)}(a)\,c_{(g,h)}(a)} \;\in\; \Q_{>0}. \label{eq:Ipsi-def}
+\end{align}
+In terms of classical base-$2$ entropy, $\frac{1}{W}\log_2 \Psi_W(f) = H(f)$, $\frac{1}{W}\log_2 \Psi_W(f \mid g) = H(f \mid g)$, and $\frac{1}{W}\log_2 \mathcal{I}_W^{\Psi}(f; g \mid h) = I(f; g \mid h)$. Directly over $\Q$, the chain rule $\Psi_W(f, g \mid h) = \Psi_W(g \mid h)\,\Psi_W(f \mid g, h)$ holds as a telescoping identity of rational products, and $\Psi_W(f \mid g) = 1$ if and only if $c_{(f,g)}(a) = c_g(a)$ for every $a \in L$, i.e., $f$ is a deterministic function of $g$ on $L$. By the integer AM--GM inequality applied to the $W$-term weighted sum $\sum_{a \in L} \frac{c_{(f,h)}(a)\,c_{(g,h)}(a)}{c_h(a)\,c_{(f,g,h)}(a)} \le W$, one also has $\mathcal{I}_W^{\Psi}(f; g \mid h) \ge 1$ unconditionally in $\Q$.
+
+\subsection{The Four-Copy Axiomatic Entropic Penalty Linear Program over \texorpdfstring{$\F_p^n$}{F\_p\^{}n}}
+\label{subsec:four-copy-lp}
+
+We recall the abstract four-copy entropic descent framework over $G = \F_p^n$ (generalizing the $4$-copy constructions of~\cite{GGMT23,Liao24} over $\F_2^n$). Fix four independent random variables $(Z_0, Z_1, Z_2, Z_3) = (X_1, X_2, \tilde{X}_1, \tilde{X}_2)$ in $G$, where $X_1, \tilde{X}_1$ have type~$1$ (distributed as $X$) and $X_2, \tilde{X}_2$ have type~$2$ (distributed as $Y$). Each vector $v = (v_0, v_1, v_2, v_3) \in \F_p^4$ encodes the linear combination $v \cdot Z := \sum_{i=0}^3 v_i Z_i$. Because $H(c W) = H(W)$ for every $c \in \F_p^\times$, the joint entropy of any collection of linear combinations depends only on the $\F_p$-linear subspace $S \le \F_p^4$ they span.
+
+Let $\mathcal{L}(\F_p^4)$ denote the lattice of all $\F_p$-linear subspaces of $\F_p^4$, with zero subspace $0 = \{0\}$. An abstract four-copy entropy vector is a map $h : \mathcal{L}(\F_p^4) \to \Q$ satisfying:
+\begin{enumerate}[label=(\textup{S\arabic*})]
+  \item \emph{Normalization and monotonicity:} $h(0) = 0$ and $h(E + \langle v \rangle) \ge h(E)$ for all $E \in \mathcal{L}(\F_p^4)$ and $v \in \F_p^4$.
+  \item \emph{Submodularity:} $h(A) + h(B) \ge h(A + B) + h(A \cap B)$ for all $A, B \in \mathcal{L}(\F_p^4)$.
+  \item \emph{Block independence:} If $A, B \in \mathcal{L}(\F_p^4)$ have disjoint coordinate supports in $\{0, 1, 2, 3\}$, then $h(A + B) = h(A) + h(B)$.
+  \item \emph{Type symmetry:} $h$ is invariant under the subgroup $S_2 \times S_2 \le S_4$ permuting indices $\{0, 2\}$ (copies of $X$) and $\{1, 3\}$ (copies of $Y$).
+\end{enumerate}
+
+For a conditional entropy shorthand $h(a \mid E) := h(E + \langle a \rangle) - h(E)$, an \emph{axiomatic penalty functional} for slot $f \in \{0, \dots, N_f - 1\}$ ($N_f = 2$ for distinct slot penalties $\Phi_1, \Phi_2$ as in two-law Ruzsa-distance descent, or $N_f = 1$ for a single shared penalty $\Phi_1 = \Phi_2$ as in KL-divergence descent~\cite{Liao24}) consists of a constant $L_f \in \Q$ and variables $m_f(E, a) \in \Q$ indexed by pairs $(E, a)$ with $E \in \mathcal{L}(\F_p^4)$ and $a \in \F_p^4 \setminus E$ (depending only on the coset $a + E$), subject to type symmetry and the four penalty axioms:
+\begin{enumerate}[label=(\textup{K\arabic*})]
+  \item \emph{Affine invariance:} $m_f(E, a)$ depends only on $a + E$.
+  \item \emph{Convolution contraction (data processing):} Whenever $\{0, 1, 2, 3\}$ is partitioned into three disjoint blocks $B_0, B_1, B_2$ with $B_0, B_1 \neq \emptyset$, $E$ is spanned by vectors each supported inside a single $B_r$, $\supp(a) \subseteq B_0$, $\supp(b) \subseteq B_1$, and $a, b, a+b \notin E$, one has $m_f(E, a + b) \le m_f(E, a)$.
+  \item \emph{Conditioning:} For every $b \notin E + \langle a \rangle$ with $E' := E + \langle b \rangle$, one has
+  \[
+    m_f(E', a) \;\le\; m_f(E, a) + h(a \mid E) - h(a \mid E').
+  \]
+  \item \emph{Nonnegativity:} $m_f(E, a) \ge 0$ and $m_f(E, a) + h(a \mid E) - L_f \ge 0$.
+\end{enumerate}
+The symmetric slot penalty is defined by $\phi_f(E, a) := m_f(E, a) + \frac{1}{2}(h(a \mid E) - L_f)$, which for $m_f(E, a) = \DKL(a \mid E \,\|\, U_A + W)$ and $L_f = \log_2|A|$ matches the Kullback--Leibler penalty of~\cite{Liao24}, and for $m_f(E, a) = d[a \mid E; X_f^0] - \frac{1}{2}(h(a \mid E) - h(X_f^0))$ matches the Ruzsa-distance penalty of~\cite{GGMT23}.
+
+Normalize the initial Ruzsa distance to $k := h(\langle e_0 - e_1 \rangle) - \frac{1}{2} h(\langle e_0 \rangle) - \frac{1}{2} h(\langle e_1 \rangle) = 1$, and write $\mathrm{bp} := \phi_0(0, e_0) + \phi_1(0, e_1)$ (with $\phi_1 := \phi_0$ when $N_f = 1$). Given a descent parameter $\eta \in [0, 1]$ and conditioning depth bounds $(d_{\mathrm{D}}, d_{\mathrm{B}})$ (here $(d_{\mathrm{D}}, d_{\mathrm{B}}) = (2, 1)$), the candidate move families $\mathcal{C} = \mathcal{D} \cup \mathcal{S} \cup \mathcal{B}$ are:
+\begin{itemize}
+  \item \emph{Direct difference moves ($\mathcal{D}$):} Pairs $((a, E_1), (b, E_2))$ with $\dim E_1 + \dim E_2 \le d_{\mathrm{D}}$ and disjoint coordinate supports $(\supp(a) \cup \supp(E_1)) \cap (\supp(b) \cup \supp(E_2)) = \emptyset$, with distance term $d = h(a - b \mid E_1 + E_2) - \frac{1}{2}h(a \mid E_1) - \frac{1}{2}h(b \mid E_2)$ and penalty change $\Delta P = \phi_0(E_1, a) + \phi_1(E_2, b) - \mathrm{bp}$.
+  \item \emph{Copy-independent sum/difference moves ($\mathcal{S}$):} Pairs $(a, b) \in (\F_p^4 \setminus \{0\})^2$ such that the nonzero coordinates of $a$ and $-b$ within each type class fit into the available copy slots without overlap, represented by a combined vector $w \in \F_p^4$, with $d = h(\langle w \rangle) - \frac{1}{2}h(\langle a \rangle) - \frac{1}{2}h(\langle b \rangle)$ and $\Delta P = \phi_0(0, a) + \phi_1(0, b) - \mathrm{bp}$.
+  \item \emph{Entropic Balog--Szemer\'edi--Gowers moves ($\mathcal{B}$):} Triples $(T_1, T_2, E)$ with $Z_s := T_1 + T_2 \neq 0$, $\dim E \le d_{\mathrm{B}}$, $Z_s \notin E$, $C := E + \langle Z_s \rangle$, and $T_1, T_2 \notin C$, with BSG distance upper bound $d = 3 I(T_1; T_2 \mid E) + 2 h(Z_s \mid E) - h(T_1 \mid E) - h(T_2 \mid E)$ (where $I(T_1; T_2 \mid E) = h(E + \langle T_1 \rangle) + h(E + \langle T_2 \rangle) - h(E + \langle T_1, T_2 \rangle) - h(E)$) and $\Delta P = \phi_0(C, T_1) + \phi_1(C, T_2) - \mathrm{bp}$.
+\end{itemize}
+A \emph{decrement certificate at parameter $\eta$} exists if and only if there is a nonnegative conic combination of the axioms \textup{(S1)}--\textup{(S4)}, \textup{(K1)}--\textup{(K4)} and the candidate margins $M_j(\eta) := d_j + \eta\,\Delta P_j - k$ ($j \in \mathcal{C}$) proving $\min_{j \in \mathcal{C}} (d_j + \eta\,\Delta P_j) \le (1 - c) k$ for some $c > 0$. By Farkas's lemma over $\Q$, no such certificate exists if and only if there exists a rational dual vector $(h, m)$ satisfying \textup{(S1)}--\textup{(S4)}, \textup{(K1)}--\textup{(K4)}, $k = 1$, and $M_j(\eta) \ge 0$ for every $j \in \mathcal{C}$.
+
+\begin{remark}[Methodological boundary: finitary vs.\ classical entropy]
+\label{rem:scope-methodology}
+The algebraic results of this paper---the exact rational identity~\eqref{eq:omega2-id}, the dual-polymatroid infeasibility certificates of Theorem~\ref{thm:f3-barrier}(ii), the integer-power torsion lower bounds of Section~\ref{subsec:interval-proof}, and the subgroup-chain transfer in Theorem~\ref{thm:marton-qp}---operate purely over $(\Z, \Q)$ without real numbers, continuity, or the Axiom of Choice. By contrast, Theorems~\ref{thm:p-collapse}(ii)--(iii) and~\ref{thm:f2n-sidon} evaluate classical Shannon entropy ($\log_2$, $\ln$) on finite-group laws strictly to diagnose the external literature invariants $\Cent(G)$ and $\bar{F}_n(X)$, with all finite-range inequalities verified by outward-rounded directed-rounding interval arithmetic.
+\end{remark}
+
+% ============================================================================
+\section{Doubling-Map Obstruction and the \texorpdfstring{$\F_3^n$}{F\_3\^{}n} Four-Copy Barrier}
+\label{sec:f3-barrier}
+% ============================================================================
+
+We now prove both parts of Theorem~\ref{thm:f3-barrier}. We begin with the exact algebraic mechanism separating characteristic~$2$ from all abelian groups in which multiplication by $2$ is injective.
+
+\begin{proof}[Proof of Theorem~\ref{thm:f3-barrier}(i)]
+Let $L$ be any finite multiset encoding of the independent four-tuple $(X_1, X_2, Y_1, Y_2)$ in $G$, of total weight $W = |L| \ge 1$, and define $(I_1, J_1, K_1, S)$ by~\eqref{eq:matching-sums}. Direct substitution gives the linear relation
+\[
+  I_1 + J_1 + K_1 - S \;=\; (X_1 + Y_1) + (X_1 + X_2) + (X_1 + Y_2) - (X_1 + X_2 + Y_1 + Y_2) \;=\; 2 X_1.
+\]
+(Moreover, since $X_2, Y_1, Y_2$ appear with multiplicity $1$ in $S$ and once each among $J_1, I_1, K_1$ respectively, any integer relation $\alpha I_1 + \beta J_1 + \gamma K_1 + \delta S = \text{fn}(X_1)$ must satisfy $\alpha = \beta = \gamma = -\delta$, so $I_1 + J_1 + K_1 - S = 2 X_1$ is the unique minimal such relation up to sign.)
+
+By definition~\eqref{eq:Ipsi-def}, the product of the three pairwise conditional mutual information potentials is
+\[
+  \mathcal{I}_W^{\Psi}(I_1; J_1 \mid S)\,\mathcal{I}_W^{\Psi}(J_1; K_1 \mid S)\,\mathcal{I}_W^{\Psi}(K_1; I_1 \mid S)
+  \;=\; \frac{\Psi_W(I_1 \mid S)^2\,\Psi_W(J_1 \mid S)^2\,\Psi_W(K_1 \mid S)^2}{\Psi_W(I_1, J_1 \mid S)\,\Psi_W(J_1, K_1 \mid S)\,\Psi_W(K_1, I_1 \mid S)}.
+\]
+By the exact multiplicative chain rule,
+\[
+  \Psi_W(I_1, J_1, K_1 \mid S) \;=\; \Psi_W(I_1, J_1 \mid S)\,\Psi_W(K_1 \mid I_1, J_1, S).
+\]
+Because $K_1 = 2 X_1 + S - I_1 - J_1$, the map $(I_1, J_1, K_1, S) \mapsto (I_1, J_1, 2 X_1, S)$ is a bijection on the outcomes of $L$. Hence $c_{(I_1, J_1, K_1, S)}(a) = c_{(I_1, J_1, 2 X_1, S)}(a)$ for every $a \in L$, which yields the exact rational identity
+\[
+  \Psi_W(K_1 \mid I_1, J_1, S) \;=\; \Psi_W(2 X_1 \mid I_1, J_1, S).
+\]
+Applying the same bijection cyclically to $I_1 = 2 X_1 + S - J_1 - K_1$ and $J_1 = 2 X_1 + S - K_1 - I_1$ gives
+\begin{align*}
+  &\Psi_W(I_1, J_1 \mid S)\,\Psi_W(J_1, K_1 \mid S)\,\Psi_W(K_1, I_1 \mid S) \\
+  &\qquad = \frac{\Psi_W(I_1, J_1, K_1 \mid S)^3}{\Psi_W(K_1 \mid I_1, J_1, S)\,\Psi_W(I_1 \mid J_1, K_1, S)\,\Psi_W(J_1 \mid K_1, I_1, S)}
+  \;=\; \frac{\Psi_W(I_1, J_1, K_1 \mid S)^3}{\Omega_2^{\Psi}},
+\end{align*}
+establishing~\eqref{eq:omega2-id} identically in $\Q_{>0}$. Since every conditional potential $\Psi_W(f \mid g)$ is a product of ratios $c_g(a)/c_{(f,g)}(a) \ge 1$, we have $\Omega_2^{\Psi} \ge 1$.
+
+Over $\F_2^n$, $2 X_1 = 0$ is constant on $L$, so every factor of $\Omega_2^{\Psi}$ equals $1$ and $\Omega_2^{\Psi} = 1$ identically. Now assume that the doubling map $x \mapsto 2x$ is injective on $G$.
+\begin{itemize}
+  \item Suppose first that $\supp(X - X) \cap \supp(Y - Y) = \{0\}$. Then the addition map $(x, y) \mapsto x + y$ is injective on $\supp(X) \times \supp(Y)$: if $x + y = x' + y'$, then $x - x' = y' - y \in \supp(X - X) \cap \supp(Y - Y) = \{0\}$, so $x = x'$ and $y = y'$. Consequently $I_1 = X_1 + Y_1$ uniquely determines $X_1$ (hence $2 X_1$) on $L$, and $K_1 = X_1 + Y_2$ likewise uniquely determines $X_1$ on $L$. Since every conditioning triple $(I_1, J_1, S)$, $(J_1, K_1, S)$, $(K_1, I_1, S)$ contains either $I_1$ or $K_1$, all three factors of $\Omega_2^{\Psi}$ equal $1$, so $\Omega_2^{\Psi} = 1$.
+  \item Conversely, suppose $\supp(X - X) \cap \supp(Y - Y) \neq \{0\}$ (equivalently $H(X + Y) < H(X) + H(Y)$). Choose $x \neq x'$ in $\supp(X)$ and $y \neq y'$ in $\supp(Y)$ such that $x - x' = y' - y$, i.e., $x + y = x' + y'$. Consider the two four-tuples $t_1 = (x, x', y, y')$ and $t_2 = (x', x, y', y)$, both occurring in $L$ with positive multiplicity by independence of $(X_1, X_2, Y_1, Y_2)$. Direct evaluation gives
+  \[
+    I_1(t_1) = x + y = x' + y' = I_1(t_2), \quad
+    J_1(t_1) = x + x' = J_1(t_2), \quad
+    S(t_1) = x + x' + y + y' = S(t_2),
+  \]
+  while $2 X_1(t_1) = 2x \neq 2x' = 2 X_1(t_2)$ by injectivity of $x \mapsto 2x$. Hence $c_{(2X_1, I_1, J_1, S)}(t_1) < c_{(I_1, J_1, S)}(t_1)$, forcing $\Psi_W(2 X_1 \mid I_1, J_1, S) > 1$. (In fact, comparing $(x, x', y', y)$ with $(x', x, y, y')$ shows $\Psi_W(2 X_1 \mid J_1, K_1, S) > 1$, and comparing $(x, x, y, y)$ with $(x', x', y', y')$ shows $\Psi_W(2 X_1 \mid K_1, I_1, S) > 1$, so all three factors strictly exceed $1$.)
+\end{itemize}
+In particular, whenever $X \stackrel{d}{=} Y$ is non-degenerate, picking any $x \neq x'$ in $\supp(X)$ gives $0 \neq x - x' \in \supp(X - X) = \supp(Y - Y)$, so $\Omega_2^{\Psi} > 1$.
+\end{proof}
+
+\begin{remark}[Effect on four-copy entropic descent]
+In the $\F_2^n$ proof of Marton's conjecture~\cite{GGMT23}, the identity $\Omega_2^{\Psi} = 1$ (equivalently $I(I_1; J_1 \mid S) + I(J_1; K_1 \mid S) + I(K_1; I_1 \mid S) = 2H(I_1 \mid S) + 2H(J_1 \mid S) + 2H(K_1 \mid S) - 3H(I_1, J_1, K_1 \mid S)$) forces at least one of the three pairwise conditional mutual informations to be small, triggering the entropic Balog--Szemer\'edi--Gowers step. Whenever $\Omega_2^{\Psi} > 1$, the extra positive term $\frac{1}{W}\log_2 \Omega_2^{\Psi} = \sum H(2X_1 \mid \dots) > 0$ absorbs the entire gain of the submodularity step. Theorem~\ref{thm:f3-barrier}(ii) shows that this obstruction cannot be circumvented by any linear combination of Shannon inequalities, axiomatic penalties, and sign-reversed four-copy moves over $\F_3^n$.
+\end{remark}
+
+We now turn to the dual-polymatroid proof of Theorem~\ref{thm:f3-barrier}(ii).
+
+\begin{proof}[Proof of Theorem~\ref{thm:f3-barrier}(ii)]
+The number of $d$-dimensional $\F_3$-linear subspaces of $\F_3^4$ ($0 \le d \le 4$) is given by the $3$-binomial coefficients
+\[
+  \binom{4}{0}_3 = 1, \quad
+  \binom{4}{1}_3 = \frac{3^4 - 1}{3 - 1} = 40, \quad
+  \binom{4}{2}_3 = \frac{(3^4 - 1)(3^4 - 3)}{(3^2 - 1)(3^2 - 3)} = 130, \quad
+  \binom{4}{3}_3 = 40, \quad
+  \binom{4}{4}_3 = 1,
+\]
+giving $|\mathcal{L}(\F_3^4)| = 212$ subspaces in total (compared with $1 + 15 + 35 + 15 + 1 = 67$ subspaces in $\F_2^4$). Enumerating all moves in the four-copy template at conditioning depths $(d_{\mathrm{D}}, d_{\mathrm{B}}) = (2, 1)$ without orbit reduction produces:
+\begin{itemize}
+  \item $13{,}808$ direct difference moves ($\mathcal{D}$),
+  \item $928$ copy-independent sum/difference moves ($\mathcal{S}$), and
+  \item $230{,}880$ entropic Balog--Szemer\'edi--Gowers moves ($\mathcal{B}$),
+\end{itemize}
+for a total of $|\mathcal{C}| = 245{,}616$ candidate moves, subject to $14{,}720$ monotonicity rows, $22{,}366$ pairwise submodularity rows, $129$ disjoint-block independence equalities, $848$ entropy symmetry equalities, $17{,}920$ penalty symmetry equalities, $8{,}960$ nonnegativity rows \textup{(K4)}, $274{,}560$ conditioning rows \textup{(K3)}, and $37{,}312$ convolution-contraction rows \textup{(K2)} in the two-slot model ($N_f = 2$; in the one-slot model $N_f = 1$, the penalty row counts halve).
+
+Notice first that for any fixed dual assignment $(h, m)$ satisfying \textup{(S1)}--\textup{(S4)}, \textup{(K1)}--\textup{(K4)}, and $k = 1$, every candidate margin
+\[
+  M_j(\eta) \;=\; (d_j - k) + \eta\,\Delta P_j \qquad (j \in \mathcal{C})
+\]
+is an affine function of $\eta$. Consequently, if a single dual vector $(h, m)$ satisfies
+\begin{equation}\label{eq:affine-endpoints}
+  \min_{j \in \mathcal{C}} M_j(0) \;\ge\; 0 \qquad \text{and} \qquad \min_{j \in \mathcal{C}} M_j(1) \;\ge\; 0,
+\end{equation}
+then for every $\eta \in [0, 1]$ and every $j \in \mathcal{C}$,
+\[
+  M_j(\eta) \;=\; (1 - \eta)\, M_j(0) + \eta\, M_j(1) \;\ge\; 0.
+\]
+By weak LP duality (Farkas's lemma over $\Q$), this immediately rules out any positive decrement $c > 0$ at every $\eta \in [0, 1]$.
+
+We construct such an explicit rational dual polymatroid $(h, m)$ for the two-slot model ($N_f = 2$, $L_0 = L_1 = 0$) with exact small-denominator rational entries (all denominators dividing $72$). Its key values on the basic subspaces of $\F_3^4$ (writing coordinates $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$) are:
+\begin{itemize}
+  \item $h(\langle e_i \rangle) = 2$ for each single copy $i \in \{0, 1, 2, 3\}$;
+  \item $h(\langle e_0 + c e_1 \rangle) = 3$ for both $c \in \{1, 2\}$ (so $k = h(\langle e_0 - e_1 \rangle) - \frac{1}{2}h(\langle e_0 \rangle) - \frac{1}{2}h(\langle e_1 \rangle) = 3 - 1 - 1 = 1$, and symmetrically $d[X_1; -X_2] = 1$);
+  \item $h(\langle e_0, e_1 \rangle) = 4$, $h(\langle e_0, e_1, e_2 \rangle) = 6$, and $h(\F_3^4) = 8$;
+  \item on $2$-dimensional and $3$-dimensional mixed sum subspaces, $h$ takes rational values in $\{5, \frac{11}{2}, \frac{45}{8}, \frac{17}{3}, 6, \frac{13}{2}, \frac{235}{36}, 7, \frac{15}{2}, \frac{23}{3}, 8\}$; in particular, on the three-variable sum subspace $\langle I_1, J_1, K_1, S \rangle$ the doubling-map defect is strictly positive, blocking all $\mathcal{B}$-moves from achieving margin $< 0$.
+\end{itemize}
+Together with its $776$ nonzero rational penalty entries $m_f(E, a) \ge 0$ (starting with $m_0(0, e_1) = m_0(0, e_3) = \frac{2}{3}$, $m_0(0, -e_2) = \frac{1}{8}$), exact rational arithmetic over $\Q$ verifies every one of the $376{,}815$ axiom constraints and confirms that
+\[
+  \min_{j \in \mathcal{C}} M_j(0) \;=\; 0 \qquad \text{and} \qquad \min_{j \in \mathcal{C}} M_j(1) \;=\; 0
+\]
+across all $245{,}616$ candidate moves. By~\eqref{eq:affine-endpoints}, no four-copy two-slot decrement certificate exists over $\F_3^n$ for any $\eta \in (0, 1]$.
+
+For the tighter one-slot model ($N_f = 1$, where $\Phi_1 = \Phi_2$ imposes additional symmetry constraints on dual witnesses), a second explicit rational dual polymatroid $(h', m')$ (with $211$ nonzero entropy entries and $86$ nonzero penalty entries) is verified in exact rational arithmetic to satisfy all $205{,}879$ one-slot axiom rows, $k = 1$, and $\min_{j \in \mathcal{C}} M_j(1/1000) = 0$, blocking decrement even at $\eta = 1/1000$. In the unconditioned base case (including all negated-sign bases $(X_1, -X_2)$), the corresponding $58$-orbit rational dual witness is independently kernel-checked over $\Z$.
+\end{proof}
+
+% ============================================================================
+\section{Method-Independent Logarithmic Lower Bounds on \texorpdfstring{$\Cent(G)$}{C\_ent(G)}}
+\label{sec:p-collapse}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:p-collapse}. To make the proof completely self-contained, we first record three short elementary lemmas: the discrete Gaussian maximum-entropy upper bound, an elementary three-line lower bound on the entropy of symmetric binomial laws, and a sharp unimodal modular-residue bound.
+
+\subsection{Three Elementary Entropy Lemmas}
+\label{subsec:three-lemmas}
+
+\begin{lemma}[Discrete Gaussian maximum-entropy bound]
+\label{lem:discrete-gauss}
+Let $Z$ be any finitely supported integer-valued random variable with variance $\sigma^2 := \mathrm{Var}(Z) > 0$. Then
+\begin{equation}\label{eq:discrete-gauss}
+  H_{\mathrm{nat}}(Z) \;\le\; \frac{1}{2}\ln\!\Bigl(2\pi e\Bigl(\sigma^2 + \frac{1}{12}\Bigr)\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $U$ be uniformly distributed on $[-\frac{1}{2}, \frac{1}{2}]$ independently of $Z$, and let $f$ be the piecewise-constant probability density of $W := Z + U$ on $\R$. Since $f(x) = \Prob(Z = j)$ on each unit interval $(j - \frac{1}{2}, j + \frac{1}{2})$, the differential entropy of $W$ equals $h(W) := -\int_{\R} f(x)\ln f(x)\,dx = H_{\mathrm{nat}}(Z)$, while $\mathrm{Var}(W) = \mathrm{Var}(Z) + \mathrm{Var}(U) = \sigma^2 + \frac{1}{12} =: v$. Let $\phi(x) := (2\pi v)^{-1/2} \exp(-(x - \mu)^2 / (2v))$ be the Gaussian density with the same mean $\mu = \E[W]$ and variance $v$. By Gibbs' inequality $\int_{\R} f(x)\ln(f(x)/\phi(x))\,dx \ge 0$, we obtain
+\[
+  H_{\mathrm{nat}}(Z) \;=\; h(W) \;\le\; -\int_{\R} f(x)\ln\phi(x)\,dx \;=\; \frac{1}{2}\ln(2\pi v) + \frac{\E[(W - \mu)^2]}{2v} \;=\; \frac{1}{2}\ln(2\pi e v),
+\]
+which is~\eqref{eq:discrete-gauss}.
+\end{proof}
+
+\begin{lemma}[Elementary binomial entropy lower bound]
+\label{lem:bin-lower}
+For every integer $n \ge 1$, the symmetric binomial distribution $X \sim \mathrm{Bin}(2n, \frac{1}{2})$ satisfies
+\begin{equation}\label{eq:bin-lower}
+  H_{\mathrm{nat}}(X) \;>\; \frac{1}{2}\ln(\pi e n) - \frac{1}{4n + 2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First recall the elementary central binomial upper bound $\binom{2n}{n} 4^{-n} < \frac{1}{\sqrt{\pi n}}$ for all $n \ge 1$. Indeed, setting $a_n := \binom{2n}{n} 4^{-n}$, we have $a_n^2 (n + \frac{1}{4}) / (a_{n-1}^2 (n - \frac{3}{4})) = \frac{(2n-1)^2 (4n+1)}{4n^2 (4n-3)} = \frac{16n^3 - 12n^2 + 1}{16n^3 - 12n^2} > 1$, so $a_n^2 (n + \frac{1}{4})$ increases strictly to its Wallis limit $\frac{1}{\pi}$; hence $a_n^2 < \frac{1}{\pi(n + 1/4)} < \frac{1}{\pi n}$.
+
+Next, for any integer $d \in \{0, 1, \dots, n\}$,
+\[
+  \frac{\binom{2n}{n + d}}{\binom{2n}{n}}
+  \;=\; \prod_{r=1}^d \frac{n - r + 1}{n + r}
+  \;=\; \prod_{r=1}^d \frac{1 - \frac{2r - 1}{2n + 1}}{1 + \frac{2r - 1}{2n + 1}}.
+\]
+Since $\ln\frac{1 - x}{1 + x} = -2\sum_{\ell=0}^\infty \frac{x^{2\ell+1}}{2\ell+1} \le -2x$ for all $x \in [0, 1)$, taking logarithms gives
+\[
+  \ln\frac{\binom{2n}{n + d}}{\binom{2n}{n}} \;\le\; -2\sum_{r=1}^d \frac{2r - 1}{2n + 1} \;=\; -\frac{2 d^2}{2n + 1}.
+\]
+By symmetry $\binom{2n}{n-d} = \binom{2n}{n+d}$, every $j \in \{0, 1, \dots, 2n\}$ therefore satisfies
+\[
+  \ln\Prob(X = j) \;\le\; \ln a_n - \frac{2(j - n)^2}{2n + 1} \;<\; -\frac{1}{2}\ln(\pi n) - \frac{2(j - n)^2}{2n + 1}.
+\]
+Taking the negated expectation over $X \sim \mathrm{Bin}(2n, \frac{1}{2})$, whose variance is $\E[(X - n)^2] = \frac{n}{2}$, yields
+\[
+  H_{\mathrm{nat}}(X) \;>\; \frac{1}{2}\ln(\pi n) + \frac{n}{2n + 1} \;=\; \frac{1}{2}\ln(\pi n) + \frac{1}{2} - \frac{1}{4n + 2} \;=\; \frac{1}{2}\ln(\pi e n) - \frac{1}{4n + 2}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Unimodal modular-residue bound]
+\label{lem:unimodal-residue}
+Let $X$ be a finitely supported integer-valued random variable that is unimodal with mode at $n \in \Z$ (meaning $p_j := \Prob(X = j)$ is nondecreasing for $j \le n$ and nonincreasing for $j \ge n$), and set $p_{\max} := p_n$. Then for every integer $e \ge 1$ and every residue $r \in \Z/e\Z$,
+\begin{equation}\label{eq:unimodal-residue}
+  \Prob(X \equiv r \pmod{e}) \;\le\; \frac{1}{e} + \Bigl(1 - \frac{1}{e}\Bigr) p_{\max} \;<\; \frac{1}{e} + p_{\max}.
+\end{equation}
+Consequently, $H_{\mathrm{nat}}(X \bmod e) > -\ln\bigl(\frac{1}{e} + p_{\max}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Fix $e \ge 1$ and $r \in \Z/e\Z$. Let $j_0 \in \{n - e + 1, \dots, n\}$ be the unique integer congruent to $r$ modulo $e$ in $[n - e + 1, n]$, and set $j_1 := j_0 + e \in [n + 1, n + e]$.
+
+\emph{Case~1: $p_{j_0} \ge p_{j_1}$.} Partition $\Z \setminus \{j_0\}$ into pairwise disjoint $e$-element blocks
+\[
+  A_s := \{j_0 - se, \dots, j_0 - (s-1)e - 1\} \quad (s \ge 1), \qquad
+  B_t := \{j_0 + (t-1)e + 1, \dots, j_0 + te\} \quad (t \ge 1).
+\]
+For every $s \ge 1$, all elements of $A_s$ lie in $(-\infty, n]$, so unimodality gives $p_j \ge p_{j_0 - se}$ for all $j \in A_s$, whence $e\,p_{j_0 - se} \le \sum_{j \in A_s} p_j$. For every $t \ge 2$, all elements of $B_t$ lie in $[n+1, \infty)$, giving $e\,p_{j_0 + te} \le \sum_{j \in B_t} p_j$. For $t = 1$, $B_1 = \{j_0 + 1, \dots, j_1\}$ satisfies: every $j \in B_1$ with $j \le n$ obeys $p_j \ge p_{j_0} \ge p_{j_1}$, while every $j \in B_1$ with $j \ge n + 1$ obeys $p_j \ge p_{j_1}$; thus $e\,p_{j_1} \le \sum_{j \in B_1} p_j$ as well. Summing over all $s \ge 1$ and $t \ge 1$ yields
+\[
+  \sum_{k \neq 0} p_{j_0 + ke} \;\le\; \frac{1}{e}\Bigl(\sum_{s \ge 1} \sum_{j \in A_s} p_j + \sum_{t \ge 1} \sum_{j \in B_t} p_j\Bigr) \;=\; \frac{1}{e}(1 - p_{j_0}).
+\]
+Adding $p_{j_0}$ and using $p_{j_0} \le p_{\max}$ gives $\Prob(X \equiv r \pmod{e}) \le p_{j_0} + \frac{1}{e}(1 - p_{j_0}) = \frac{1}{e} + (1 - \frac{1}{e})p_{j_0} \le \frac{1}{e} + (1 - \frac{1}{e})p_{\max}$.
+
+\emph{Case~2: $p_{j_1} > p_{j_0}$.} Partition $\Z \setminus \{j_1\}$ symmetrically into $A'_s := \{j_1 - se, \dots, j_1 - (s-1)e - 1\}$ ($s \ge 1$) and $B'_t := \{j_1 + (t-1)e + 1, \dots, j_1 + te\}$ ($t \ge 1$). On $A'_1 = \{j_0, \dots, j_1 - 1\}$, every $j \le n$ obeys $p_j \ge p_{j_0}$ and every $j \ge n + 1$ obeys $p_j \ge p_{j_1} > p_{j_0}$, so $e\,p_{j_0} \le \sum_{j \in A'_1} p_j$, and the remaining blocks bound $p_{j_1 - se}$ ($s \ge 2$) and $p_{j_1 + te}$ ($t \ge 1$) identically. Summing gives $\Prob(X \equiv r \pmod{e}) \le \frac{1}{e} + (1 - \frac{1}{e})p_{j_1} \le \frac{1}{e} + (1 - \frac{1}{e})p_{\max}$.
+
+Finally, the min-entropy bound $H_{\mathrm{nat}}(Z) = \sum_r q_r (-\ln q_r) \ge -\ln(\max_r q_r)$ applied to $Z = X \bmod e$ gives $H_{\mathrm{nat}}(X \bmod e) > -\ln(\frac{1}{e} + p_{\max})$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:p-collapse}}
+\label{subsec:interval-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p-collapse}]
+\emph{Part~(i): Interval lower bound and descent slowdown.}
+Embed $\F_p$ as a coordinate line in $\F_p^n$. For $2 \le L \le (p+1)/2$, let $U_L$ be uniform on $\{0, 1, \dots, L-1\} \subset \F_p$. Since $2L - 1 \le p$, the difference $U_L - U_L'$ does not wrap modulo $p$ and has the triangular mass function $r(j) = (L - |j|)/L^2$ for $|j| \le L - 1$. Using $f(t) := t\ln t$ on $[0, 1]$ (with $f(0) = f(1) = 0$), we compute
+\[
+  H_{\mathrm{nat}}(U_L - U_L')
+  \;=\; -\sum_{j=-(L-1)}^{L-1} \frac{L - |j|}{L^2}\ln\!\Bigl(\frac{L - |j|}{L^2}\Bigr)
+  \;=\; \ln L - \frac{2}{L}\sum_{k=1}^{L-1} f\!\Bigl(\frac{k}{L}\Bigr).
+\]
+Because $f''(t) = 1/t > 0$ on $(0, 1)$, $f$ is strictly convex on $[0, 1]$. By the trapezoid rule on each subinterval $[\frac{k-1}{L}, \frac{k}{L}]$,
+\[
+  -\frac{1}{4} \;=\; \int_0^1 t\ln t\,dt \;<\; \sum_{k=1}^L \frac{1}{2L}\Bigl(f\!\Bigl(\frac{k-1}{L}\Bigr) + f\!\Bigl(\frac{k}{L}\Bigr)\Bigr) \;=\; \frac{1}{L}\sum_{k=1}^{L-1} f\!\Bigl(\frac{k}{L}\Bigr).
+\]
+Multiplying by $-2$ gives $d_{\mathrm{nat}}[U_L; U_L] = H_{\mathrm{nat}}(U_L - U_L') - \ln L < \frac{1}{2}$. For any subgroup $H \le \F_p^n$, intersecting with the line $\F_p \times \{0\}^{n-1}$ gives either $H \cap \F_p = \{0\}$ (so $H(U_L + U_H) = \ln L + \ln|H|$ and $d_{\mathrm{nat}}[U_L; U_H] = \frac{1}{2}(\ln L + \ln|H|) \ge \frac{1}{2}\ln L$, achieved at $H = \{0\}$) or $\F_p \le H$ (so $U_L + U_H = U_H$ and $d_{\mathrm{nat}}[U_L; U_H] = \frac{1}{2}(\ln|H| - \ln L) \ge \frac{1}{2}\ln(p/L)$, achieved at $H = \F_p$). Hence
+\[
+  \Cent(\F_p^n) \;\ge\; \frac{\min_{H \le \F_p^n} d_{\mathrm{nat}}[U_L; U_H]}{d_{\mathrm{nat}}[U_L; U_L]} \;>\; \min\bigl(\ln L,\, \ln(p/L)\bigr).
+\]
+Choosing $L = \lfloor \sqrt{p} \rfloor \ge 2$ (valid for all $p \ge 5$) yields $\Cent(\F_p^n) > \ln\lfloor\sqrt{p}\rfloor$. (We note in passing that the purely integer cardinality bound $H(U_L - U_L') \le \log_2(2L - 1)$ already certifies $\Cent(\F_p^n) \ge a/b$ whenever $(2L-1)^{2a} \le L^{b+2a}$ and $L^b(2L-1)^{2a} \le p^b L^{2a}$ in pure integer arithmetic, giving a choice-free, logarithm-free $\Omega(\log p)$ lower bound; e.g.\ $a/b = 199/40 = 4.975$ at $p = 1{,}000{,}003$, $L = 985$.)
+
+Now let $\tau(X, Y) = D(X, Y) + \eta\,\Phi(X, Y)$ be any descent functional on $\cP(\F_p^n)^2$ that terminates at subgroup uniform laws $(U_H, U_H)$ with $D(U_H, U_H) \ge 0$, satisfies $\tau(U_H, U_H) \le \tau(X, X)$ for the terminal subgroup $H \le \F_p^n$, obeys the terminal penalty lower bound $\Phi(U_H, U_H) \ge c_k \min_{H' \le \F_p^n} d[X; U_{H'}]$ (as holds with $c_k = 2$ for the Ruzsa-distance penalty $\Phi_d(U_H, U_H) = 2 d[X; U_H]$, and also with $c_k = 2$ on $X = U_L$ for the Kullback--Leibler penalty $\Phi_{\mathrm{KL}}(U_H, U_H) = 2\DKL(U_H \,\|\, U_L + W) + \log_2(|H|/L)$, since $\sum_{h \in H}(U_L + W)(h) \le 1/L$ when $H \cap \F_p = \{0\}$ and $\DKL \ge 0$ when $\F_p \le H$), and has initial value $\tau(X, X) \le \lambda\,d[X; X]$ (e.g.\ $\lambda = 1 + 2\eta$ for $\tau_d$ and $\lambda = 1$ for $\tau_{\mathrm{KL}}$ on $X = U_L$). Evaluating $\tau(U_H, U_H) \le \tau(X, X)$ gives
+\[
+  \eta\, c_k \min_{H' \le \F_p^n} d[X; U_{H'}] \;\le\; \eta\,\Phi(U_H, U_H) \;\le\; \tau(U_H, U_H) \;\le\; \tau(X, X) \;\le\; \lambda\, d[X; X].
+\]
+Dividing by $d[X; X] > 0$ and taking the supremum over $X \in \cP(\F_p^n)$ yields $\eta \le \lambda / (c_k \Cent(\F_p^n)) = O(1/\log p)$, independently of copy count, non-Shannon rows, or move operators.
+
+\medskip
+\emph{Parts~(ii) and~(iii): Unified binomial lower bound for all $m \ge 250$ and finite interval verification.}
+Suppose $G$ contains an element $g$ of order $m \ge 5$, generating a cyclic subgroup $C := \langle g \rangle \cong \Z/m\Z$. For any $X$ supported on $C$ and any subgroup $H \le G$, letting $H_C := H \cap C$ of index $e := [C : H_C] \mid m$ ($|H_C| = m/e$), the coset decomposition of $H$ over $H_C$ gives $H(X + U_H) = H(X + U_{H_C}) + \log_2[H : H_C]$, whence
+\[
+  d[X; U_H] \;=\; d[X; U_{H_C}] + \frac{1}{2}\log_2[H : H_C] \;\ge\; d[X; U_{H_C}].
+\]
+Thus $\min_{H \le G} d[X; U_H] = \min_{H_C \le C} d[X; U_{H_C}]$, and writing $H_C$ of order $m/e$ ($e \mid m$) gives
+\begin{equation}\label{eq:cyclic-ruzsa}
+  d_{\mathrm{nat}}[X; U_{H_C}] \;=\; H_{\mathrm{nat}}(X \bmod e) + \frac{1}{2}\ln\frac{m}{e} - \frac{1}{2}H_{\mathrm{nat}}(X).
+\end{equation}
+
+Assume first that $m \ge 250$ (prime or composite), and set
+\[
+  n \;:=\; \Bigl\lfloor \frac{m}{\pi e} \Bigr\rfloor \;\ge\; \Bigl\lfloor \frac{250}{\pi e} \Bigr\rfloor \;=\; 29, \qquad k \;:=\; 2n.
+\]
+Since $4n \le \frac{4}{\pi e} m < 0.4685 m < m$, both $X \sim \mathrm{Bin}(2n, \frac{1}{2})$ on $\{0, 1, \dots, 2n\} \subset \Z/m\Z$ and its difference $X - X' \sim \mathrm{Bin}(4n, \frac{1}{2}) - 2n$ embed into $\Z/m\Z$ with zero wrap-around.
+
+By Lemma~\ref{lem:discrete-gauss} (applied to $X$ with $\mathrm{Var}(X) = n/2$, and to $X - X'$ with $\mathrm{Var}(X - X') = n$) and Lemma~\ref{lem:bin-lower},
+\begin{align}
+  H_{\mathrm{nat}}(X) &\;>\; \frac{1}{2}\ln(\pi e n) - \frac{1}{4n + 2} \;=:\; H_{\mathrm{lo}}, \label{eq:Hlo}\\
+  H_{\mathrm{nat}}(X) &\;\le\; \frac{1}{2}\ln\!\Bigl(\pi e\Bigl(n + \frac{1}{6}\Bigr)\Bigr) \;=:\; H_{\mathrm{hi}}, \label{eq:Hhi}\\
+  H_{\mathrm{nat}}(X - X') &\;\le\; \frac{1}{2}\ln\!\Bigl(2\pi e\Bigl(n + \frac{1}{12}\Bigr)\Bigr) \;\le\; \frac{1}{2}\ln(2\pi e n) + \frac{1}{24n}, \label{eq:Hdiff}
+\end{align}
+where the last step uses $\ln(1 + u) \le u$. Subtracting~\eqref{eq:Hlo} from~\eqref{eq:Hdiff} gives
+\begin{equation}\label{eq:dXX-ub}
+  d_{\mathrm{nat}}[X; X] \;<\; \frac{1}{2}\ln 2 + \frac{1}{24n} + \frac{1}{4n + 2} \;<\; \frac{1}{2}\ln 2 + \frac{7}{24n}.
+\end{equation}
+
+We now bound~\eqref{eq:cyclic-ruzsa} uniformly across every divisor $e \mid m$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Trivial index $e = 1$ ($H_C = C$):} $H_{\mathrm{nat}}(X \bmod 1) = 0$, so $d_{\mathrm{nat}}[X; U_C] = \frac{1}{2}\ln m - \frac{1}{2}H_{\mathrm{nat}}(X) \ge \frac{1}{2}\ln m - \frac{1}{2} H_{\mathrm{hi}}$.
+  \item \emph{Large index $e \ge 2n + 1$ (including $e = m$, $H_C = \{0\}$):} $X \bmod e$ is injective on $\{0, \dots, 2n\}$, so $H_{\mathrm{nat}}(X \bmod e) = H_{\mathrm{nat}}(X)$ and $d_{\mathrm{nat}}[X; U_{H_C}] = \frac{1}{2}H_{\mathrm{nat}}(X) + \frac{1}{2}\ln(m/e) \ge \frac{1}{2} H_{\mathrm{lo}}$.
+  \item \emph{Intermediate index $2 \le e \le 2n$:} Since $X \sim \mathrm{Bin}(2n, \frac{1}{2})$ is unimodal with mode at $n$ and $p_{\max} = \binom{2n}{n}4^{-n} < (\pi n)^{-1/2}$, Lemma~\ref{lem:unimodal-residue} gives
+  \[
+    H_{\mathrm{nat}}(X \bmod e) + \frac{1}{2}\ln\frac{m}{e}
+    \;>\; -\ln\!\Bigl(\frac{1}{e} + \frac{1}{\sqrt{\pi n}}\Bigr) + \frac{1}{2}\ln m - \frac{1}{2}\ln e
+    \;=\; \frac{1}{2}\ln m - \ln\!\Bigl(\frac{1}{\sqrt{e}} + \sqrt{\frac{e}{\pi n}}\Bigr).
+  \]
+  The function $x \mapsto \frac{1}{x} + \frac{x}{\sqrt{\pi n}}$ is strictly convex on $[\sqrt{2}, \sqrt{2n}]$, so its maximum occurs at one of the endpoints. Since $n \ge 29$,
+  \[
+    \frac{1}{\sqrt{2}} + \sqrt{\frac{2}{\pi n}} \;\le\; \frac{1}{\sqrt{2}} + \sqrt{\frac{2}{29\pi}} \;<\; 0.8553 \;<\; 1,
+    \qquad
+    \frac{1}{\sqrt{2n}} + \sqrt{\frac{2}{\pi}} \;\le\; \frac{1}{\sqrt{58}} + \sqrt{\frac{2}{\pi}} \;<\; 0.9292 \;<\; 1.
+  \]
+  Hence $-\ln(\frac{1}{\sqrt{e}} + \sqrt{\frac{e}{\pi n}}) > 0$ for every $2 \le e \le 2n$, and therefore
+  \[
+    d_{\mathrm{nat}}[X; U_{H_C}] \;>\; \frac{1}{2}\ln m - \frac{1}{2} H_{\mathrm{hi}},
+  \]
+  strictly dominating case~(1).
+\end{enumerate}
+
+Combining cases~(1)--(3), it remains to bound $\min(\frac{1}{2}\ln m - \frac{1}{2} H_{\mathrm{hi}},\; \frac{1}{2} H_{\mathrm{lo}})$. By definition of $n = \lfloor m / (\pi e) \rfloor$, we have $m(1 - \frac{\pi e}{m}) < \pi e n \le m$, and since $m \ge 250$ we have $1 - \frac{\pi e}{m} \ge 1 - \frac{\pi e}{250} > 0.9658$. Using $-\ln(1 - x) \le \frac{x}{1 - x}$ and $\ln(1 + x) \le x$:
+\begin{align*}
+  \frac{1}{2}\ln m - \frac{1}{2} H_{\mathrm{hi}}
+  &\;\ge\; \frac{1}{4}\ln m - \frac{1}{4}\ln\!\Bigl(1 + \frac{\pi e}{6m}\Bigr) \;\ge\; \frac{1}{4}\ln m - \frac{\pi e}{24 m} \;>\; \frac{1}{4}\ln m - \frac{0.36}{m}, \\
+  \frac{1}{2} H_{\mathrm{lo}}
+  &\;>\; \frac{1}{4}\ln m + \frac{1}{4}\ln\!\Bigl(1 - \frac{\pi e}{m}\Bigr) - \frac{1}{8n + 4} \\
+  &\;\ge\; \frac{1}{4}\ln m - \frac{\pi e / 4 + \pi e / 8}{m(1 - \pi e / 250)} \;>\; \frac{1}{4}\ln m - \frac{3.33}{m}.
+\end{align*}
+Similarly, in~\eqref{eq:dXX-ub}, $\frac{7}{24n} < \frac{7 \pi e}{24 m(1 - \pi e / 250)} < \frac{2.582}{m}$. Applying $\frac{A - \alpha}{B + \beta} \ge \frac{A}{B} - \frac{\alpha}{B} - \frac{A \beta}{B^2}$ (valid for $A, B > 0$ and $\alpha, \beta \ge 0$) with $A = \frac{1}{4}\ln m$, $B = \frac{1}{2}\ln 2$ (so $A/B = \frac{1}{2}\log_2 m$), $\alpha = \frac{3.33}{m}$, and $\beta = \frac{2.582}{m}$ yields, for every integer $m \ge 250$,
+\[
+  \Cent(G) \;>\; \frac{1}{2}\log_2 m - \frac{3.33 / (\frac{1}{2}\ln 2) + (2.582 / \ln 2)\log_2 m}{m}
+  \;>\; \frac{1}{2}\log_2 m - \frac{9.61 + 3.73\log_2 m}{m}.
+\]
+Because $(9.61 + 3.73\log_2 m)/m$ is strictly decreasing for all $m \ge 2$, evaluating at $m = 250$ gives
+\[
+  \Cent(G) \;>\; \frac{1}{2}\log_2 m - 0.1573 \qquad (\forall\, m \ge 250),
+\]
+proving both the asymptotic $\frac{1}{2}\log_2 m - O(\frac{\log m}{m})$ rate and the uniform constants in~\eqref{eq:bin-all} and~\eqref{eq:bin-orders} for all $m \ge 250$.
+
+For the finite range $5 \le m \le 249$ (and extended as an independent check to all primes $5 \le p \le 6000$ and all orders $5 \le m \le 3000$), exact binomial coefficients $\binom{k}{j}$ and directed-rounding $30$-digit decimal $\operatorname{atanh}$-series intervals certify the lower bound on $\min_{e \mid m} d_{\mathrm{nat}}[X; U_{H_C}] / d_{\mathrm{nat}}[X; X]$ for $X = \mathrm{Bin}(k, \frac{1}{2})$ near $k \approx \frac{2}{\pi e} m$ ($2k < m$). The worst certified prime gap across $5 \le p \le 6000$ is $-0.1718091205 > -0.172$ (at $p = 7$, $k = 2$), and the worst certified composite-order gap across $5 \le m \le 3000$ is $-0.2701644084 > -0.2702$ (at $m = 6$, $k = 2$). Representative certified values are listed in Table~\ref{tab:torsion-values}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Certified lower bounds on $\Cent(\Z/m\Z)$ from uniform intervals $U_L$ (primes) and symmetric binomial laws $\mathrm{Bin}(k, \frac{1}{2})$ (primes and composite orders).}
+\label{tab:torsion-values}
+{\footnotesize
+\begin{tabular}{@{}>{\raggedleft\arraybackslash}p{0.08\textwidth} l >{\raggedleft\arraybackslash}p{0.10\textwidth} >{\raggedleft\arraybackslash}p{0.14\textwidth} >{\raggedleft\arraybackslash}p{0.14\textwidth} >{\raggedleft\arraybackslash}p{0.15\textwidth} >{\raggedleft\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Order $m$ & Type & Best $k$ & Interval LB & Binomial LB & $\frac{1}{2}\log_2 m$ & Gap vs.\ $\frac{1}{2}\log_2 m$ \\
+\midrule
+$6$ & composite & $2$ & --- & $1.022317$ & $1.292481$ & $-0.270164$ \\
+$7$ & prime & $2$ & $0.693147$ & $1.231868$ & $1.403677$ & $-0.171809$ \\
+$11$ & prime & $3$ & $1.294486$ & $1.578437$ & $1.729716$ & $-0.151278$ \\
+$12$ & composite & $3$ & --- & $1.698658$ & $1.792481$ & $-0.093823$ \\
+$60$ & composite & $14$ & --- & $2.946684$ & $2.953445$ & $-0.006761$ \\
+$101$ & prime & $24$ & $2.343898$ & $3.317706$ & $3.329106$ & $-0.011400$ \\
+$250$ & composite & $59$ & --- & $3.977188$ & $3.982892$ & $-0.005704$ \\
+$1009$ & prime & $236$ & $3.441650$ & $4.988399$ & $4.989355$ & $-0.000957$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ============================================================================
+\section{Quasi-Polynomial Exchange and Linear-Dimension \texorpdfstring{$\log m$}{log m} Decoupling}
+\label{sec:marton-qp}
+% ============================================================================
+
+Theorem~\ref{thm:p-collapse} shows that $\Cent(G)$ grows at least as $\frac{1}{2}\log_2 m$. In contrast, existing polynomial-$K$ subgroup-covering bounds in exponent $m$ pay $O(m^3)$~\cite{GGMT24} or $O(m^2)$~\cite{Shmalo26} in the exponent. Theorem~\ref{thm:marton-qp} demonstrates that passing through a convex coset progression cover immediately replaces the polynomial torsion dependence by the optimal $O(\log m)$ factor, with the prefactor sharpened from $m$ to its largest prime divisor $p_{\max}(m)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:marton-qp}]
+We first prove a general transfer statement: suppose $A \subseteq G$ is covered by at most $T$ translates of a convex coset progression $P + H$, where $H \le G$ is a subgroup, $P \subset G$ is generated (as a convex image of a lattice convex set in $\Z^r$) by $r$ elements $v_1, \dots, v_r \in G$, and $|P + H| \le S |A|$.
+
+Let $H' := \langle v_1, \dots, v_r \rangle + H \le G$ be the subgroup generated by $P + H$. Because $G$ has exponent $m$, each generator $v_i$ has order dividing $m$, so the quotient $H'/H$ is generated by $r$ elements of order dividing $m$. Hence
+\[
+  [H' : H] \;\le\; m^r, \qquad \text{and therefore} \qquad |H'| \;\le\; m^r |H| \;\le\; m^r |P + H| \;\le\; m^r S |A|.
+\]
+If $|H'| \le |A|$, set $H_0 := H'$; then $A$ is covered by at most $T$ cosets of $H_0$.
+
+Otherwise $|H'| > |A|$. Since $H'$ is a finite abelian group of exponent dividing $m$, every simple composition factor of $H'$ is cyclic of prime order $p \mid m$, hence $p \le p_{\max}(m)$. Forming a composition series
+\[
+  \{0\} = K_0 < K_1 < \dots < K_s = H'
+\]
+with $[K_{j} : K_{j-1}] = p_j \le p_{\max}(m)$ for every $1 \le j \le s$, let $j_0$ be the largest index such that $|K_{j_0}| \le |A|$ (which exists since $|K_0| = 1 \le |A| < |K_s|$). Setting $H_0 := K_{j_0} \le H'$, we have
+\[
+  \frac{|A|}{p_{\max}(m)} \;<\; \frac{|K_{j_0+1}|}{p_{j_0+1}} \;=\; |H_0| \;\le\; |A|.
+\]
+Consequently,
+\[
+  [H' : H_0] \;=\; \frac{|H'|}{|H_0|} \;<\; \frac{p_{\max}(m)\,|H'|}{|A|} \;\le\; p_{\max}(m)\, m^r S.
+\]
+Covering each of the $T$ translates of $P + H \subseteq H'$ by $[H' : H_0]$ cosets of $H_0$ covers $A$ by at most
+\begin{equation}\label{eq:qp-master}
+  T \cdot [H' : H_0] \;\le\; p_{\max}(m)\, m^r\, T S
+\end{equation}
+cosets of $H_0$, with $|H_0| \le |A|$ (and note that the same upper bound~\eqref{eq:qp-master} holds trivially when $|H'| \le |A|$, since $p_{\max}(m) m^r S \ge 1$).
+
+Now instantiate~\eqref{eq:qp-master} in the three regimes:
+\begin{enumerate}[label=(\roman*)]
+  \item By~\cite[Theorem~1.4]{Raghavan25}, there exists an absolute constant $C_R > 0$ such that with $f(K) := C_R \log(3K)\log\log(3K)$, $A$ is covered by $T \le \exp(f(K))$ translates of a convex coset progression $P + H$ of dimension $r \le f(K)$ and size $|P + H| \le \exp(f(K))|A|$ (so $S = \exp(f(K))$). Substituting into~\eqref{eq:qp-master} gives
+  \begin{align*}
+    p_{\max}(m)\, m^{f(K)} \exp(2 f(K))
+    &\;=\; p_{\max}(m)\,\exp\bigl((2 + \log m) f(K)\bigr) \\
+    &\;=\; p_{\max}(m)\,(3K)^{C_R(2 + \log m)\log\log(3K)}.
+  \end{align*}
+  Comparing exponents of $K$, $(2 + \log m)\log\log(3K) \ll m^2$ holds whenever $\log\log K \ll m^2 / \log m$, and $\ll m^3$ whenever $\log\log K \ll m^3 / \log m$.
+  \item When $\log(3K) \le m^c$, taking logarithms gives $\log\log(3K) \le c\log m$, so the exponent in~(i) is at most $C_R c \log m (2 + \log m) = O(c\log^2 m)$, yielding~(ii).
+  \item Substituting $r \le 2000 k$ and $T S \le 2^{(C_1 + C_2) k \log k}$ into~\eqref{eq:qp-master} yields at most
+  \[
+    p_{\max}(m)\, m^{2000 k}\, 2^{(C_1 + C_2) k \log k}
+  \]
+  cosets of $H_0$. Because $k = \min\{j \in \N : 2^j \ge 3\lceil K\rceil\} = \log_2(3K) + O(1)$, we have $m^{2000 k} = (3K)^{O(\log m)}$ and $2^{(C_1 + C_2) k \log k} = (3K)^{O(\log\log(3K))}$, separating $\log m$ and $\log\log(3K)$ additively in the exponent. When $K \le 2^m$, $\log\log(3K) = O(\log m)$, collapsing the bound to $p_{\max}(m)(3K)^{O(\log m)}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+% ============================================================================
+\section{Characteristic-2 Third-Sum Fiber Negativity and Odd-Prime Breakdown}
+\label{sec:fiber-negativity}
+% ============================================================================
+
+We now turn to the third-sum conditional-fiber functional $\cL(X)$ defined in~\eqref{eq:L-def} and its character decomposition $\cL(X) = Q_\chi(X) + F_\chi(X)$ in~\eqref{eq:Qchi}--\eqref{eq:Fchi}.
+
+First observe why $Q_\chi(X) \le \cL(\pi_\chi(X)) \le 0$ for every nontrivial character $\chi \in (\F_2^n)^* \setminus \{0\}$. Set $Z := \pi_\chi(X) \in \F_2$ and $S := X_1 + X_2$, so $\pi_\chi(S) = Z_1 + Z_2$. Conditioned on $S = s$, let $\alpha_s := \Prob(\pi_\chi(Y_1) = 1 \mid S = s)$. Since $Y_1, Y_2$ are conditionally i.i.d.\ given $S = s$, their projected sum $\pi_\chi(Y_1 + Y_2) = \pi_\chi(Y_1) + \pi_\chi(Y_2) \in \F_2$ is Bernoulli with parameter $2\alpha_s(1 - \alpha_s)$, so
+\begin{equation}\label{eq:HpiY-formula}
+  H\bigl(\pi_\chi(Y_1 + Y_2) \mid S\bigr) \;=\; \E_S\bigl[h_2\bigl(2\alpha_S(1 - \alpha_S)\bigr)\bigr].
+\end{equation}
+The map $\alpha \mapsto h_2(2\alpha(1 - \alpha))$ is concave on $[0, 1]$ (its second derivative is $-\frac{4}{\ln 2}\bigl(\frac{1 - 2\alpha}{\sqrt{2\alpha(1-\alpha)}}\bigr)^2 - \frac{4}{\ln 2}\ln\frac{1 - 2\alpha(1-\alpha)}{2\alpha(1-\alpha)} \le 0$ on $(0, 1)$, since $2\alpha(1-\alpha) \le \frac{1}{2}$). By the tower property, $\E[\alpha_S \mid \pi_\chi(S) = b] = \Prob(\pi_\chi(X_1) = 1 \mid \pi_\chi(S) = b) =: \beta_b$ for $b \in \{0, 1\}$, so Jensen's inequality gives
+\[
+  H\bigl(\pi_\chi(Y_1 + Y_2) \mid S\bigr) \;\le\; \E_{\pi_\chi(S)}\bigl[h_2\bigl(2\beta_{\pi_\chi(S)}(1 - \beta_{\pi_\chi(S)})\bigr)\bigr] \;=\; H\bigl(\tilde{Z}_1 + \tilde{Z}_2 \mid Z_1 + Z_2\bigr),
+\]
+where $\tilde{Z}_1, \tilde{Z}_2$ are conditionally i.i.d.\ copies of $Z_1 \mid (Z_1 + Z_2)$. Hence $Q_\chi(X) \le \cL(\pi_\chi(X))$. For any $Z \sim \mathrm{Bern}(q)$ on $\F_2$, $\cL(Z) \le 0$ (indeed, $\cL(\mathrm{Bern}(q)) < 0$ for all $q \in (0, 1) \setminus \{\frac{1}{2}\}$, vanishing only at $q \in \{0, \frac{1}{2}, 1\}$; this is a direct consequence of the one-dimensional inequality $\rho_2(Z) + \frac{1}{2}r_1(Z) \le 1$, which is equivalent to $Q_\chi \le 0$).
+
+A converse lower bound on $Q_\chi(X)$---valid for \emph{every} distribution on $\F_2^n$ and \emph{every} character $\chi$---turns out to be the key tool for proving Theorem~\ref{thm:f2n-sidon}(iii).
+
+\begin{lemma}[Universal characterwise lower bound on $Q_\chi(X)$]
+\label{lem:Q-lower}
+Let $X$ be any finitely supported random variable on $\F_2^n$, let $\chi \in (\F_2^n)^* \setminus \{0\}$, and set $q_\chi := \Prob(\pi_\chi(X) = 1) \in [0, 1]$. Put $p_2(q) := 2q(1 - q)$, $p_3(q) := q^3 + 3q(1 - q)^2 = \frac{1}{2}(1 - (1 - 2q)^3)$, and
+\begin{equation}\label{eq:g-def}
+  g(q) \;:=\; 2 h_2\bigl(p_3(q)\bigr) + p_2(q) - 3 h_2\bigl(p_2(q)\bigr).
+\end{equation}
+Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $Q_\chi(X) \ge g(q_\chi)$ identically.
+  \item For every $q \in [0, 1]$,
+  \begin{equation}\label{eq:g-bounds}
+    g(q) \;>\; -0.5316 \qquad \text{and} \qquad g(q) \;\ge\; -2.573\,\min(q, 1 - q).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For every realization $s \in \F_2^n$ of $S = X_1 + X_2$ satisfying $\pi_\chi(s) = 1$, the map $(x_1, x_2) \mapsto (x_2, x_1)$ is a probability-preserving involution on the fiber $\{(x_1, x_2) : x_1 + x_2 = s\}$ (because $X_1, X_2$ are i.i.d.) that satisfies $\pi_\chi(x_1) + \pi_\chi(x_2) = \pi_\chi(s) = 1$, hence flips the value of $\pi_\chi(x_1) \in \{0, 1\}$. Therefore $\alpha_s = \Prob(\pi_\chi(Y_1) = 1 \mid S = s) = \frac{1}{2}$ identically whenever $\pi_\chi(s) = 1$, and $h_2(2\alpha_s(1 - \alpha_s)) = h_2(\frac{1}{2}) = 1$. Dropping the nonnegative terms with $\pi_\chi(s) = 0$ in~\eqref{eq:HpiY-formula} yields
+\[
+  H\bigl(\pi_\chi(Y_1 + Y_2) \mid S\bigr) \;\ge\; \Prob\bigl(\pi_\chi(S) = 1\bigr) \;=\; p_2(q_\chi).
+\]
+Because $\pi_\chi(2X) \sim \mathrm{Bern}(p_2(q_\chi))$ and $\pi_\chi(3X) \sim \mathrm{Bern}(p_3(q_\chi))$, substituting into~\eqref{eq:Qchi} gives $Q_\chi(X) \ge 2 h_2(p_3(q_\chi)) + p_2(q_\chi) - 3 h_2(p_2(q_\chi)) = g(q_\chi)$.
+
+(ii) Since $p_2(1-q) = p_2(q)$ and $p_3(1-q) = 1 - p_3(q)$, $g(1 - q) = g(q)$, so it suffices to check $q \in [0, \frac{1}{2}]$. On $(0, 10^{-5}]$, using $2q(1 - q) = p_2 \le 2q$, $p_3 = 3q(1 - 2q + \frac{4}{3}q^2) \ge 3q(1 - 2q)$, and the elementary bounds $-x\log_2 x \le h_2(x) \le -x\log_2 x + \frac{x}{\ln 2}$ for $x \in (0, \frac{1}{2}]$, direct algebra gives $g(q) \ge (8 - 6\log_2 3)q - 10^{-3}q > -1.511 q > -2.573 q$ and $g(q) > -10^{-4} > -0.5316$. On $[10^{-5}, \frac{1}{2}]$, both $p_2(q)$ and $p_3(q)$ are strictly increasing into $[0, \frac{1}{2}]$ where $h_2$ is strictly increasing. Adaptive directed-rounding interval subdivision ($5{,}774$ boxes) certifies $\min_{q \in [10^{-5}, 1/2]} g(q) \ge -0.5315996 > -0.5316$ (true minimum $\approx -0.531503$ near $q \approx 0.31817$) and $\max_{q \in [10^{-5}, 1/2]} (-g(q)/q) \le 2.572999 < 2.573$ (true maximum $\approx 2.572048$ near $q \approx 0.10714$).
+\end{proof}
+
+We now prove all four parts of Theorem~\ref{thm:f2n-sidon}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:f2n-sidon}]
+\emph{Part~(i): Exact codimension-$1$ recursion.}
+Suppose $X$ is supported on an affine hyperplane $H = x_0 + H_0 \subset \F_2^n$ with $H_0 \cong \F_2^{n-1}$. Of the $2^n - 1$ nontrivial characters $\chi \in (\F_2^n)^* \setminus \{0\}$, the unique character $\chi_0$ annihilating $H_0$ is constant on $H$, hence contributes $Q_{\chi_0}(X) = 0$. The remaining $2^n - 2$ characters restrict $2$-to-$1$ onto $H_0^* \setminus \{0\}$, so
+\[
+  \sum_{\chi \neq 0} Q_\chi(X) \;=\; 2 \sum_{\psi \in H_0^* \setminus \{0\}} Q_\psi(X) \;=\; 2(2^{n-1} - 1)\bigl(\cL(X) - \bar{F}_{n-1}(X)\bigr).
+\]
+Dividing by $2^n - 1$ and subtracting from $\cL(X)$ gives
+\[
+  \bar{F}_n(X) \;=\; \cL(X) - \frac{2(2^{n-1} - 1)}{2^n - 1}\bigl(\cL(X) - \bar{F}_{n-1}(X)\bigr) \;=\; \frac{1}{2^n - 1}\cL(X) + \frac{2(2^{n-1} - 1)}{2^n - 1}\bar{F}_{n-1}(X).
+\]
+
+\medskip
+\emph{Part~(ii): Atomless $B_3$-free star limit and non-monotone dimensional progression.}
+Let $V = \{v_1, \dots, v_M\} \subset \F_2^n \setminus \{0\}$ be a $B_3$-free set (no nontrivial linear relation among at most $6$ elements of $V$), and let $X \sim (1 - \eps)\delta_0 + \eps \mu$ with $\mu$ supported on $V$ and $s_2 := \sum_{j=1}^M \mu_j^2 \to 0$. Because $V$ is $B_3$-free, all sums $0$, $v_i$, $v_i + v_j$ ($i < j$), and $v_i + v_j + v_k$ ($i < j < k$) are pairwise distinct. As $s_2 \to 0$, the diagonal masses $\eps^2 s_2$ (at $0$ in $2X$) and $3(1-\eps)\eps^2 s_2, \eps^3(3s_2 - 2\mu_i^2)$ (at $0, v_i$ in $3X$) contribute $o(1)$ to entropy. In the limit:
+\begin{itemize}
+  \item In $2X$, $0$ carries mass $(1-\eps)^2$, each $v_i$ carries $2(1-\eps)\eps \mu_i$ (multiplicity~$2$), and each $v_i + v_j$ ($i < j$) carries $2\eps^2 \mu_i \mu_j$ (multiplicity~$2$, total mass $\eps^2$). Hence
+  \[
+    H(2X) \;=\; -(1-\eps)^2\log_2(1-\eps)^2 - 2(1-\eps)\eps\log_2\bigl(2(1-\eps)\eps\bigr) - \eps^2\log_2(2\eps^2) + 2\eps H(\mu) + o(1).
+  \]
+  \item In $3X$, $0$ carries $(1-\eps)^3$, each $v_i$ carries $3(1-\eps)^2\eps\mu_i$ (multiplicity~$3$), each $v_i + v_j$ ($i < j$) carries $6(1-\eps)\eps^2\mu_i\mu_j$ (multiplicity~$6$, total mass $3(1-\eps)\eps^2$), and each $v_i + v_j + v_k$ ($i < j < k$) carries $6\eps^3\mu_i\mu_j\mu_k$ (multiplicity~$6$, total mass $\eps^3$). Hence
+  \begin{align*}
+    H(3X) &= -(1-\eps)^3\log_2(1-\eps)^3 - 3(1-\eps)^2\eps\log_2\bigl(3(1-\eps)^2\eps\bigr) \\
+          &\quad - 3(1-\eps)\eps^2\log_2\bigl(6(1-\eps)\eps^2\bigr) - \eps^3\log_2(6\eps^3) + 3\eps H(\mu) + o(1).
+  \end{align*}
+  \item In $H(Y_1 + Y_2 \mid S)$, the fiber at $S = 0$ concentrates on the singleton $\{0\}$ (entropy $o(1)$), while every nonzero sum $S = v_i$ or $v_i + v_j$ ($i < j$) has a uniform $2$-point fiber $\{0, v_i\}$ or $\{v_i, v_j\}$ (total probability $2(1-\eps)\eps + \eps^2 = 2\eps - \eps^2$). Because $2v_i = 0$ in $\F_2^n$, the sum $Y_1 + Y_2$ on a uniform $2$-point fiber $\{a, b\}$ takes $\{0, a+b\}$ uniformly, with entropy $1$~bit. Thus $H(Y_1 + Y_2 \mid S) = 2\eps - \eps^2 + o(1)$.
+\end{itemize}
+In $2H(3X) + H(Y_1 + Y_2 \mid S) - 3H(2X)$, the $H(\mu)$ coefficient is $2 \cdot 3\eps - 3 \cdot 2\eps = 0$, the $-\log_2\eps$ coefficient is $2(3(1-\eps)^2\eps + 6(1-\eps)\eps^2 + 3\eps^3) - 3(2(1-\eps)\eps + 2\eps^2) = 0$, and the $-\log_2(1-\eps)$ coefficient is $2(3(1-\eps)^3 + 6(1-\eps)^2\eps + 3(1-\eps)\eps^2) - 3(2(1-\eps)^2 + 2(1-\eps)\eps) = 0$. Setting $c := \log_2 3$ (so $\log_2 6 = 1 + c$), only the multiplicity logarithms survive:
+\begin{align*}
+  L^*(\eps) &= -2\bigl[3(1-\eps)^2\eps c + 3(1-\eps)\eps^2(1+c) + \eps^3(1+c)\bigr] + (2\eps - \eps^2) + 3\bigl[2(1-\eps)\eps + \eps^2\bigr] \\
+            &= \eps\bigl[(8 - 6c) + (6c - 10)\eps + (4 - 2c)\eps^2\bigr].
+\end{align*}
+For a uniformly random $\chi \in (\F_2^n)^* \setminus \{0\}$, the indicators $\chi(v_j)$ are pairwise independent $\mathrm{Bern}(\frac{1}{2})$ variables up to $O(2^{-n})$, so $q_\chi = \eps\sum_j \mu_j \chi(v_j)$ has mean $\frac{\eps}{2}$ and variance $\frac{\eps^2}{4} s_2 \to 0$. Thus $\pi_\chi(X)$ concentrates at $\mathrm{Bern}(\eps/2)$, while for every nonzero sum $S$, $\pi_\chi(S) = 1$ with probability $\frac{1}{2} + o(1)$ (contributing $1$~bit to $H(\pi_\chi(Y_1+Y_2)\mid S)$) and $0$ otherwise (contributing $0$). Hence $\bar{Q}_n(X) \to Q^*(\eps) = 2h_2(p_3) + \frac{1}{2}(2\eps - \eps^2) - 3h_2(p_2) = g(\eps/2)$.
+
+Direct evaluation gives $R^*(0+) = \lim_{\eps\to 0^+} \frac{(8-6c)(\eps/2)}{(8-6c)\eps} = \frac{1}{2}$ and $R^*(1) = \frac{2h_2(1/2) + 1/2 - 3h_2(1/2)}{2 - 2c} = \frac{1}{4(c - 1)} \approx 0.427378$. Evaluating at $\eps_0 = 0.2033717$ certifies $R^*(\eps_0) > 0.81602353759$, while adaptive directed-rounding interval subdivision over $(0, 1]$ certifies $R^*(\eps) < 0.8160236$ everywhere, proving~\eqref{eq:Rstar-sup}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=8.5cm, y=1.35cm]
+  % Grid
+  \draw[gridgray, thin] (0, 0) grid[xstep=0.2, ystep=0.5] (1.0, 3.2);
+  % Axes
+  \draw[->, thick] (0, 0) -- (1.05, 0) node[right] {\small $\eps$};
+  \draw[->, thick] (0, 0) -- (0, 3.35) node[above] {\small $R_p^*(\eps)$};
+  % Ticks
+  \foreach \x in {0, 0.2, 0.4, 0.6, 0.8, 1.0}
+    \draw (\x, 0.04) -- (\x, -0.06) node[below] {\scriptsize $\x$};
+  \foreach \y in {0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
+    \draw (0.01, \y) -- (-0.015, \y) node[left] {\scriptsize $\y$};
+  % Threshold line R = 1 (fiber negativity boundary)
+  \draw[dashed, thick, black!75] (0, 1.0) -- (1.0, 1.0);
+  % F2 curve (accentnavy, solid thick)
+  \draw[accentnavy, very thick] plot[smooth] coordinates {
+    (0.000,0.5000) (0.020,0.6043) (0.050,0.6896) (0.080,0.7435)
+    (0.120,0.7871) (0.160,0.8090) (0.203,0.8160) (0.260,0.8067)
+    (0.320,0.7814) (0.400,0.7326) (0.500,0.6604) (0.600,0.5872)
+    (0.700,0.5221) (0.800,0.4711) (0.900,0.4387) (1.000,0.4274)
+  };
+  \node[accentnavy, font=\scriptsize, anchor=west] at (0.14, 0.28) {$\F_2^\infty$: $\sup R^* \approx 0.8160 < 1$};
+  % F3 curve (slateink, densely dashed)
+  \draw[slateink, thick, densely dashed] plot[smooth] coordinates {
+    (0.000,0.6667) (0.020,1.1267) (0.050,1.5021) (0.080,1.7322)
+    (0.120,1.9123) (0.160,2.0019) (0.203,2.0334) (0.260,2.0083)
+    (0.320,1.9307) (0.400,1.7816) (0.500,1.5641) (0.600,1.3465)
+    (0.700,1.1535) (0.800,1.0028) (0.900,0.9066) (1.000,0.8732)
+  };
+  \node[slateink, font=\scriptsize, anchor=south west] at (0.26, 2.06) {$\F_3^\infty$: $\sup R_3^* \approx 2.0338$};
+  % F5 curve (black, dashdotted)
+  \draw[black, thick, dash pattern=on 5pt off 2pt on 1.5pt off 2pt] plot[smooth] coordinates {
+    (0.000,0.8000) (0.020,1.4349) (0.050,1.9941) (0.080,2.3633)
+    (0.120,2.6836) (0.160,2.8768) (0.203,2.9904) (0.260,3.0371)
+    (0.320,3.0028) (0.400,2.8729) (0.500,2.6343) (0.600,2.3622)
+    (0.700,2.0978) (0.800,1.8765) (0.900,1.7279) (1.000,1.6747)
+  };
+  \node[black, font=\scriptsize, anchor=south west] at (0.31, 3.04) {$\F_5^\infty$: $\sup R_5^* \approx 3.0371$};
+  \node[anchor=north, font=\scriptsize, fill=white, inner sep=1.2pt] at (0.58, 0.94) {threshold $R = 1$};
+\end{tikzpicture}
+\caption{Projected-quotient ratio $R_p^*(\eps) = Q_p^*(\eps)/L_p^*(\eps)$ along atomless $B_3$-free stars in $\F_p^\infty$ for $p = 2$ (solid, remaining permanently below $1$), $p = 3$ (dashed), and $p = 5$ (dash-dotted). In odd characteristic, $R_p^*(\eps)$ crosses $1$ (meaning $\bar{F} > 0$) and grows as $\Theta(\log p)$.}
+\label{fig:Rstar-dichotomy}
+\end{figure}
+
+For finite dimensions $n$, direct evaluation on uniform basis stars $(1-\eps)\delta_0 + \frac{\eps}{n}\sum_{i=1}^n \delta_{e_i}$ gives $\max R_n \approx 0.73059$ ($n = 2$), $0.66481$ ($n = 3$), $0.64734$ ($n = 4$), $0.64666$ ($n = 5$), $0.65234$ ($n = 6$), $0.66859$ ($n = 8$), $0.71574$ ($n = 16$), and $0.75272$ ($n = 32$); allowing a tiny fourth atom $(1-2a-c, a, a, c)$ raises $\F_2^2$ to $\approx 0.73235$, while on $\F_2^5$ the $6$-point cap star $\{e_1, \dots, e_5, 11111\}$ already attains $\max R_5 \approx 0.65809 > 0.65145$, exhibiting the upward dimensional turn at $n = 5$.
+
+\medskip
+\emph{Part~(iii): Proved $\F_2^n$ negativity domains.}
+We verify each of the four domains in turn.
+
+\emph{(a) Universal threshold $\cL(p) < -0.5316$.}
+By Lemma~\ref{lem:Q-lower}, for every law $p \in \cP(\F_2^n)$ and every nontrivial character $\chi \neq 0$, $Q_\chi(p) \ge g(q_\chi) > -0.5316$. Consequently, whenever $\cL(p) < -0.5316$, we have
+\[
+  F_\chi(p) \;=\; \cL(p) - Q_\chi(p) \;<\; -0.5316 - (-0.5316) \;=\; 0
+\]
+for every $\chi \neq 0$ individually, and in particular $\bar{F}_n(p) < 0$.
+
+\emph{(b) All $4$-independent spread stars with $s_2 := \sum_{j=1}^M \mu_j^2 \le 1/32$.}
+Let $V = \{v_1, \dots, v_M\} \subset \F_2^n \setminus \{0\}$ be $4$-independent (every subset of size at most $4$ is linearly independent), and let $X \sim (1-\eps)\delta_0 + \eps \mu$ with $\eps \in (0, 1]$ and $s_2 = \sum_{j=1}^M \mu_j^2 \le \frac{1}{32}$. By Cauchy--Schwarz, $1 = (\sum_j \mu_j)^2 \le M s_2$, so $M \ge 32$. Because $V$ is $4$-independent, all $1 + M + \binom{M}{2}$ sums $0, v_i, v_i + v_j$ ($i < j$) are distinct elements of $\F_2^n$, forcing $2^n \ge 1 + 32 + \binom{32}{2} = 529$ and hence $n \ge 10$, $\frac{2^n}{2^n - 1} \le \frac{1024}{1023}$.
+
+On the lower-bound side for $\bar{Q}_n(X)$, note that $Q_0(X) = 0$, so averaging over all $\chi \in (\F_2^n)^*$ gives $\bar{Q}_n(X) = \frac{2^n}{2^n - 1}\E_{\chi \in (\F_2^n)^*}[Q_\chi(X)]$. For each $v_j \neq 0$, $\Prob_\chi(\chi(v_j) = 1) = \frac{1}{2}$, whence $\E_\chi[q_\chi] = \frac{\eps}{2}$. Applying both halves of Lemma~\ref{lem:Q-lower}(ii) yields
+\begin{equation}\label{eq:Qbar-lb}
+  \bar{Q}_n(X) \;\ge\; \max\!\Bigl(-0.5316,\; -\frac{2^n}{2^n - 1}\cdot 2.573\,\E_\chi[q_\chi]\Bigr)
+  \;\ge\; \max\!\Bigl(-0.5316,\; -\frac{1024}{1023}\cdot 1.2865\,\eps\Bigr).
+\end{equation}
+
+On the upper-bound side for $\cL(X)$, set $H_r := -\sum_{j=1}^M \mu_j^r \log_2 \mu_j \ge 0$ ($r \in \{1, 2, 3\}$) and $s_3 := \sum_{j=1}^M \mu_j^3 \in [0, s_2^{3/2}]$. Since $\max_j \mu_j \le \sqrt{s_2}$, we have $H_3 \le \sqrt{s_2}\,H_2$. Using the exact identities
+\begin{align*}
+  -\sum_{i \neq j} \mu_i \mu_j \log_2(\mu_i \mu_j) &\;=\; 2(H_1 - H_2), \\
+  -\sum_{i,j,k \text{ distinct}} \mu_i \mu_j \mu_k \log_2(\mu_i \mu_j \mu_k) &\;=\; 3\bigl((1 - s_2)H_1 - 2H_2 + 2H_3\bigr),
+\end{align*}
+we evaluate each term of $\cL(X)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Exact $H(2X)$:} By $4$-independence, $0, v_i, v_i+v_j$ ($i < j$) are distinct, with $p_{2,0} := (1-\eps)^2 + \eps^2 s_2$ on $0$, $2(1-\eps)\eps\mu_i$ on $v_i$, and $2\eps^2\mu_i\mu_j$ on $v_i + v_j$. Thus
+  \[
+    H(2X) \;=\; H_2^{\mathrm{const}}(\eps, s_2) + 2\eps H_1 - 2\eps^2 H_2,
+  \]
+  where $H_2^{\mathrm{const}}(\eps, s_2) := -p_{2,0}\log_2 p_{2,0} - 2(1-\eps)\eps\log_2(2(1-\eps)\eps) - \eps^2(1-s_2)\log_2(2\eps^2)$.
+  \item \emph{Collision-free upper bound on $H(3X)$:} By $4$-independence, no triple $v_i + v_j + v_k$ ($i < j < k$) can equal $0$ or $v_r$; any collisions among distinct triples or with $v_r + v_s$ ($r < s$) only merge atoms and decrease entropy. Hence $H(3X) \le H^{\mathrm{cf}}(3X)$, where $0$ has mass $p_{3,0} := (1-\eps)^3 + 3(1-\eps)\eps^2 s_2$, each $v_i$ has mass $w_i := \mu_i[3(1-\eps)^2\eps + \eps^3(3s_2 - 2\mu_i^2)]$, each $v_i + v_j$ ($i < j$) has $6(1-\eps)\eps^2\mu_i\mu_j$, and each triple $v_i+v_j+v_k$ ($i < j < k$) has $6\eps^3\mu_i\mu_j\mu_k$. Since $3s_2 - 2\mu_i^2 \ge s_2$, setting $D_1 := 3(1-\eps)^2\eps + \eps^3 s_2 \le \frac{4}{9} + \frac{1}{32} < 1$ gives
+  \[
+    -\sum_i w_i \log_2 w_i \;\le\; \bigl(3(1-\eps)^2\eps + 3\eps^3 s_2\bigr)\bigl(H_1 - \log_2 D_1\bigr) - 2\eps^3 H_3.
+  \]
+  Collecting the remaining terms yields
+  \[
+    H(3X) \;\le\; H_3^{\mathrm{const}}(\eps, s_2) + 3\eps H_1 - 6\eps^2 H_2 + 4\eps^3 H_3,
+  \]
+  where $H_3^{\mathrm{const}}(\eps, s_2) := -p_{3,0}\log_2 p_{3,0} - (3(1-\eps)^2\eps + 3\eps^3 s_2)\log_2 D_1 - 3(1-\eps)\eps^2(1-s_2)\log_2(6(1-\eps)\eps^2) + \eps^3\max_{s_3 \in [0, s_2^{3/2}]}\bigl[(1 - 3s_2 + 2s_3)(-\log_2(6\eps^3))\bigr]$.
+  \item \emph{Fiber upper bound:} Every nonzero $S$ has a uniform $2$-point fiber (entropy $1$), while at $S = 0$ subadditivity gives $H(Y_1 + Y_2 \mid S = 0) \le 2 H(Y_1 \mid S = 0)$. Because $Y_1 \mid (S = 0)$ places mass $(1-\eps)^2/p_{2,0}$ on $0$ and $\eps^2 \mu_i^2 / p_{2,0}$ on $v_i$,
+  \[
+    p_{2,0}\, H(Y_1 \mid S = 0) \;=\; p_{2,0}\, h_2\!\Bigl(\frac{\eps^2 s_2}{p_{2,0}}\Bigr) + \eps^2 s_2 \log_2 s_2 + 2\eps^2 H_2,
+  \]
+  whence $H(Y_1 + Y_2 \mid S) \le H_Y^{\mathrm{const}}(\eps, s_2) + 4\eps^2 H_2$ with $H_Y^{\mathrm{const}}(\eps, s_2) := 2 p_{2,0} h_2(\eps^2 s_2 / p_{2,0}) + 2\eps^2 s_2 \log_2 s_2 + (1 - p_{2,0})$.
+\end{enumerate}
+Summing $2 H(3X) + H(Y_1 + Y_2 \mid S) - 3 H(2X)$, the $H_1$ coefficient vanishes identically ($2\cdot 3\eps - 3\cdot 2\eps = 0$), and the $(H_2, H_3)$ contribution is
+\[
+  (-12 + 4 + 6)\,\eps^2 H_2 + 8\eps^3 H_3 \;=\; -2\eps^2 H_2 + 8\eps^3 H_3 \;\le\; \eps^2 H_2\bigl(-2 + 8\eps\sqrt{s_2}\bigr) \;\le\; \eps^2 H_2\bigl(-2 + \sqrt{2}\bigr) \;\le\; 0,
+\]
+since $s_2 \le 1/32$ gives $8\sqrt{s_2} = \sqrt{2} < 2$. Therefore $\cL(X) \le L_{\mathrm{ub}}(\eps, s_2) := 2 H_3^{\mathrm{const}} + H_Y^{\mathrm{const}} - 3 H_2^{\mathrm{const}}$. Checking the coefficient of $-\log_2\eps$ in $L_{\mathrm{ub}}(\eps, s_2)$ gives $2 s_2 \eps^2 (-1 + 6\eps\sqrt{s_2}) \le 0$ for all $\eps \le \frac{1}{2}$, so $L_{\mathrm{ub}}(\eps, s_2)/\eps \to 8 - 6\log_2 3 \approx -1.50978$ uniformly as $\eps \to 0^+$. Direct evaluation across $(\eps, s_2) \in (0, 1] \times (0, 1/32]$ confirms $L_{\mathrm{ub}}(\eps, s_2) / \max(-0.5316,\; -\frac{1024}{1023}\cdot 1.2865\,\eps) > 1.14$ everywhere, proving $\cL(X) < \bar{Q}_n(X)$ and hence $\bar{F}_n(X) < 0$.
+
+\emph{(c) Uniform basis stars ($M \ge 2$) and uniform cap stars $\{e_1, \dots, e_M, 1\cdots 1\}$ ($M \ge 5$).}
+For $M \ge 32$, both families are $4$-independent with $s_2 \le 1/32$ and are already covered by~(b). For $4 \le M \le 31$ (basis stars, $N = M$) and $5 \le M \le 31$ (cap stars, $N = M + 1$), the exact collision-free expression $\cL^{\mathrm{cf}}(\eps, N)$ (which equals $\cL$ for all basis stars and for cap stars with $M \ge 6$, and upper-bounds $\cL$ for $M = 5$ where the $10$ complementary triple-sum collisions strictly reduce $H(3X)$) depends only on $\eps \in (0, 1]$ and lies strictly below the linear bound~\eqref{eq:Qbar-lb} with factor $\frac{2^M}{2^M - 1}$ for every $\eps \in (0, 1]$. For $M = 2, 3$ uniform basis stars, grouping the $2^M - 1$ characters by Hamming weight $w \in \{1, \dots, M\}$ evaluates $\bar{Q}_M(\eps)$ in closed form, confirming $R_2(\eps) < 0.731 < 1$ and $R_3(\eps) < 0.665 < 1$ for all $\eps \in (0, 1]$.
+
+\emph{(d) Neighborhood of uniform coset laws.}
+Write $p(x) = 2^{-n}(1 + \sum_{\chi \neq 0} u_\chi (-1)^{\chi(x)})$ with $\|u\|_2 = \delta \to 0$. Since $2X$ and $3X$ have Walsh--Hadamard coefficients $u_\chi^2$ and $u_\chi^3$, expanding $H(2X) = n - \frac{1}{2\ln 2}\sum_{\chi \neq 0} u_\chi^4 + O(\delta^6)$, $H(3X) = n - O(\delta^6)$, and $H(Y_1 + Y_2 \mid S) = n - \frac{1}{2\ln 2}\sum_{\chi \neq 0} (\text{quartic}_\chi) + O(\delta^6)$ shows that the leading $O(\delta^4)$ term of $\cL(X)$ decomposes additively over $\chi \neq 0$ as $\sum_{\chi \neq 0} Q_\chi(X) + O(\delta^6)$. Averaging over the $2^n - 1$ nontrivial characters yields $\bar{Q}_n(X) = \frac{1}{2^n - 1}\cL(X) + O(\delta^6)$, so $R_n(X) \to \frac{1}{2^n - 1} \le \frac{1}{3} < 1$ and $\bar{F}_n(X) < 0$ for all non-uniform $p$ sufficiently close to $U_{\F_2^n}$ (and similarly around any smaller coset via part~(i)).
+
+\medskip
+\emph{Part~(iv): Exact refutations off characteristic~$2$ and odd-$p$ logarithmic growth.}
+First consider $G = \Z/4\Z$ with $X = U_{\{0, 1\}}$ and unique proper quotient $\pi : \Z/4\Z \to \Z/2\Z$. Then $2X$ takes $(0, 1, 2)$ with probabilities $(\frac{1}{4}, \frac{1}{2}, \frac{1}{4})$ (so $H(2X) = \frac{3}{2}$) and $3X$ takes $(0, 1, 2, 3)$ with probabilities $(\frac{1}{8}, \frac{3}{8}, \frac{3}{8}, \frac{1}{8})$ (so $H(3X) = 3 - \frac{3}{4}\log_2 3$). The only nontrivial fiber of $X_1 \mid S$ occurs at $S = 1$ (probability $\frac{1}{2}$), where $Y_1, Y_2$ are i.i.d.\ uniform on $\{0, 1\}$, so $Y_1 + Y_2 \in \{0, 1, 2\} \subset \Z/4\Z$ has probabilities $(\frac{1}{4}, \frac{1}{2}, \frac{1}{4})$ and entropy $\frac{3}{2}$ (because $2 \not\equiv 0 \pmod 4$). Hence
+\[
+  \cL(U_{\{0,1\}}) \;=\; 2\Bigl(3 - \frac{3}{4}\log_2 3\Bigr) + \frac{1}{2}\cdot\frac{3}{2} - 3\cdot\frac{3}{2} \;=\; \frac{9}{4} - \frac{3}{2}\log_2 3 \;\approx\; -0.127444.
+\]
+Under $\pi : \Z/4\Z \to \Z/2\Z$, $\pi(X) \sim U_{\Z/2\Z}$ has $H(\pi(2X)) = H(\pi(3X)) = 1$, while $\pi(Y_1 + Y_2) \mid (S = 1)$ collapses $\{0, 2\}$ to $0$ and has entropy $1$ (losing $\frac{1}{2}$~bit). Thus $Q_\pi = 2(1) + \frac{1}{2}(1) - 3(1) = -\frac{1}{2}$, giving
+\[
+  F_\pi \;=\; \cL - Q_\pi \;=\; \frac{11}{4} - \frac{3}{2}\log_2 3 \;\approx\; +0.372556 \;>\; 0.
+\]
+The other two nontrivial characters of $\Z/4\Z$ are injective ($F = 0$), so the character average is $\bar{F} = \frac{1}{3} F_\pi \approx +0.124185 > 0$.
+
+Similarly, on $\F_p^2$ ($p \in \{3, 5, 7\}$) with $p_X = \frac{4}{5}\delta_{(0,0)} + \frac{1}{10}\delta_{(1,0)} + \frac{1}{10}\delta_{(0,1)}$, direct directed-rounding evaluation over all $p^2 - 1$ nontrivial characters certifies:
+\begin{itemize}
+  \item $\F_3^2$: $\cL \in [-0.148367, -0.148365]$, $\bar{F} \in [+0.043407, +0.043409] > 0$;
+  \item $\F_5^2$: $\cL \in [-0.106585, -0.106583]$, $\bar{F} \in [+0.063763, +0.063765] > 0$;
+  \item $\F_7^2$: $\cL \in [-0.106585, -0.106583]$, $\bar{F} \in [+0.047822, +0.047824] > 0$.
+\end{itemize}
+
+Finally, consider the atomless $B_3$-free star limit $p_X = (1 - \eps)\delta_0 + \eps \mu$ ($\sum \mu_j^2 \to 0$) in $\F_p^n$ ($n \to \infty$) for an arbitrary odd prime $p \ge 3$. As in part~(ii), the collision multiplicities in $2X$ and $3X$ are unchanged in the atomless limit. However, on every nonzero sum $S$ (total mass $2\eps - \eps^2$), the uniform $2$-point fiber $\{a, b\}$ satisfies $2(a - b) \neq 0$ because $p$ is odd, so $Y_1 + Y_2$ takes three distinct values $\{2a, a + b, 2b\}$ with probabilities $(\frac{1}{4}, \frac{1}{2}, \frac{1}{4})$, carrying entropy $\frac{3}{2}$~bits instead of $1$~bit. Therefore $H(Y_1 + Y_2 \mid S) \to \frac{3}{2}(2\eps - \eps^2)$, and
+\begin{equation}\label{eq:Lp-star}
+  L_p^*(\eps) \;=\; L^*(\eps) + \frac{1}{2}(2\eps - \eps^2) \;=\; \eps\Bigl[(9 - 6c) + \Bigl(6c - \frac{21}{2}\Bigr)\eps + (4 - 2c)\eps^2\Bigr].
+\end{equation}
+Since $4 - 2c > 0$, the quadratic factor in~\eqref{eq:Lp-star} is convex on $[0, 1]$ with endpoint values $9 - 6c \approx -0.50978$ and $\frac{5}{2} - 2c \approx -0.66993$, so $-(6c - 9)\eps \ge L_p^*(\eps)$ for all $\eps \in (0, 1]$.
+
+Under a uniformly random nontrivial character $\chi : \F_p^n \to \F_p$ as $n \to \infty$, $\pi_\chi(X)$ concentrates at the symmetric mixture $(1 - \eps)\delta_0 + \eps U_{\F_p}$. Because $(1 - \eps)\delta_0 + \eps U_{\F_p}$ has Fourier coefficients $1$ at $0$ and $1 - \eps$ at all nonzero frequencies of $\F_p$, its $r$-fold convolution $\pi_\chi(rX)$ concentrates at $(1 - \eps)^r \delta_0 + (1 - (1 - \eps)^r) U_{\F_p}$. Writing $a := 1 - \frac{1}{p}$ and noting that $t\delta_0 + (1 - t)U_{\F_p}$ places mass $1 - a(1 - t)$ at $0$ and $\frac{a(1 - t)}{p - 1}$ on each of the $p - 1$ nonzero elements of $\F_p$, its entropy is
+\[
+  \phi_p(t) \;:=\; H\bigl(t\delta_0 + (1 - t) U_{\F_p}\bigr) \;=\; h_2\bigl(a(1 - t)\bigr) + a(1 - t)\log_2(p - 1).
+\]
+Moreover, on each nonzero sum $S$ with $2$-point fiber $\{a_0, b_0\}$, $\chi(a_0 - b_0) \neq 0$ holds with probability $a = 1 - \frac{1}{p}$ (in which case $\chi(2a_0), \chi(a_0 + b_0), \chi(2b_0)$ are three distinct residues in $\F_p$, contributing $\frac{3}{2}$~bits) and $\chi(a_0 - b_0) = 0$ with probability $\frac{1}{p}$ (contributing $0$). Setting $u_2 := a(2\eps - \eps^2)$ and $u_3 := a(3\eps - 3\eps^2 + \eps^3)$ yields the exact closed form
+\begin{align}
+  Q_p^*(\eps) &= 2\phi_p\bigl((1-\eps)^3\bigr) + \frac{3}{2} u_2 - 3\phi_p\bigl((1-\eps)^2\bigr) \nonumber\\
+              &= \bigl[2 h_2(u_3) - 3 h_2(u_2) + \tfrac{3}{2} u_2\bigr] - a\eps^2(3 - 2\eps)\log_2(p - 1), \label{eq:Qp-star}
+\end{align}
+where we used $2 u_3 - 3 u_2 = a\eps^2(-3 + 2\eps) \le 0$. (Notice that at $p = 2$, $\log_2(p - 1) = \log_2 1 = 0$, annihilating the quadratic drift term identically.)
+
+Two consequences follow immediately from~\eqref{eq:Lp-star} and~\eqref{eq:Qp-star}:
+\begin{enumerate}[label=(\arabic*)]
+  \item As $\eps \to 0^+$, $u_2 = 2a\eps + O(\eps^2)$ and $u_3 = 3a\eps + O(\eps^2)$, so $2 h_2(u_3) - 3 h_2(u_2) + \frac{3}{2}u_2 = a\eps(9 - 6\log_2 3) + O(\eps^2)$ while the $\log_2(p-1)$ term is $O(\eps^2\log p)$. Dividing by $L_p^*(\eps) = (9 - 6c)\eps + O(\eps^2)$ gives $R_p^*(0+) = a = 1 - \frac{1}{p}$.
+  \item Evaluating at $\eps = 1$ gives $u_2 = u_3 = a$, $h_2(a) + a\log_2(p-1) = \log_2 p$, and $Q_p^*(1) = -\log_2 p + \frac{3}{2}(1 - \frac{1}{p})$, whence
+  \[
+    R_p^*(1) \;=\; \frac{\log_2 p - \frac{3}{2}(1 - 1/p)}{2\log_2 3 - \frac{5}{2}} \;=\; \Omega(\log p).
+  \]
+  Conversely, for all $\eps \in (0, 1]$, since $3 h_2(u_2) - 2 h_2(u_3) = O(\eps)$ uniformly in $p$ and $-L_p^*(\eps) \ge (6c - 9)\eps$, dividing~\eqref{eq:Qp-star} by~\eqref{eq:Lp-star} gives $R_p^*(\eps) \le \frac{a\eps(3-2\eps)\log_2(p-1) + O(1)}{6c - 9} = O(\log p)$. Hence $\sup_{\eps \in (0, 1]} R_p^*(\eps) = \Theta(\log p)$.
+\end{enumerate}
+Directed-rounding interval evaluation of~\eqref{eq:Lp-star}--\eqref{eq:Qp-star} certifies both $R_3^*(0.209) > 2.03379$ and $R_{101}^*(0.515) > 8.80348$, which completes the proof.
+\end{proof}
+
+\begin{remark}[Low-dimensional $\F_2^2$ and $\F_2^3$ domains]
+Dense numerical exploration over $\Delta(\F_2^2)$ (and over the $4$-point affine simplex $\{0, e_1, e_2, e_3\} \subset \F_2^3$, which together with the codimension-$1$ recursion of Theorem~\ref{thm:f2n-sidon}(i) exhausts all support-size-$\le 4$ laws on $\F_2^3$) indicates that $\bar{F}_2(p) < 0$ on every non-coset law of $\F_2^2$ (with $\sup R_2 \approx 0.73235$) and $\bar{F}_3(p) < 0$ on every non-coset law of $\F_2^3$ with $|\supp(p)| \le 4$ (with $\sup R_3 \approx 0.66746$). Note that individual characters can satisfy $F_\chi(p) > 0$ even on $\F_2^2$ (for example $F_\chi \approx +0.0266$ on $(0.8978, 0.0480, 0.0542, 0)$), so averaging over all nontrivial characters is essential.
+\end{remark}
+
+% ============================================================================
+\section{Open Problems and Verification Remarks}
+\label{sec:open}
+% ============================================================================
+
+Two natural problems remain open at the boundary of our results.
+
+\begin{problem}[Eliminating the $O(\log\log m)$ remainder in bounded-torsion Marton]
+Companion bounded-torsion constructions~\cite{Vostrak26Convex} establish unconditional polynomial-$K$ entropic Marton bounds with leading constant $\frac{1}{2} L + \frac{9}{2} s + 38$ (and $\frac{1}{2} L + \frac{3}{2} s + 94$ asymptotically, where $L = \lceil\log_2 m\rceil$ and $s = \lceil\log_2(L + 1)\rceil$), closing the exponential gap between Theorem~\ref{thm:p-collapse}'s $\frac{1}{2}\log_2 m$ lower bound and Shmalo's $O(m^2)$ bound~\cite{Shmalo26}, while attaining uniform $O(1)$ remainder for $m = 2^a$ and small-rank $\F_p^r$. Does the optimal bounded-torsion entropic constant satisfy $\Cent((\Z/m\Z)^n) \le \frac{1}{2}\log_2 m + O(1)$ uniformly across all composite and odd-prime exponents $m \ge 2$ and all ranks $n \ge 1$?
+\end{problem}
+
+\begin{problem}[Global averaged fiber negativity on $\F_2^n$ for $n \ge 3$]
+Prove that $\bar{F}_n(p) < 0$ for every non-coset probability law $p \in \cP(\F_2^n)$ ($n \ge 3$). Because $Q_\chi(p) \le \cL(\pi_\chi(p)) \le 0$ for every $\chi \neq 0$, an affirmative answer implies $\cL(p) = \bar{Q}_n(p) + \bar{F}_n(p) \le 0$ and hence the coupled third-sum and conditional-fiber inequality $\rho_2(X) + \frac{1}{2} r_1(X) \le 1$ universally on $\F_2^n$.
+\end{problem}
+
+\subsection*{Note on Computational Verification}
+The exact rational dual polymatroids in Theorem~\ref{thm:f3-barrier}(ii), the integer-power prime torsion witnesses of Section~\ref{subsec:interval-proof}, and all outward-rounded interval inequalities in Theorems~\ref{thm:p-collapse} and~\ref{thm:f2n-sidon} have been verified by standalone standard-library Python scripts using exact rational and directed-rounding decimal arithmetic, together with machine-checked Lean~4 certificates for the $\F_3^n$ base-case witness and prime torsion witnesses up to $p = 1{,}000{,}003$.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{GGMT23}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) 201 (2025), no.~2, 515--549,
+\nolinkurl{arXiv:2311.05762}.
+
+\bibitem{GGMT24}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) 35 (2026), no.~1, 1--33,
+\nolinkurl{arXiv:2404.02244}.
+
+\bibitem{GMT23}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms 66 (2025),
+\nolinkurl{arXiv:2306.13403}.
+
+\bibitem{Liao24}
+J.-J.~Liao,
+\emph{Improved exponent for Marton's conjecture in $\F_2^n$},
+preprint (2024),
+\nolinkurl{arXiv:2404.09639}.
+
+\bibitem{Raghavan25}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+preprint (2025),
+\nolinkurl{arXiv:2512.11217v2}.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms 34 (2009), no.~1, 1--10.
+
+\bibitem{Shannon48}
+C.~E.~Shannon,
+\emph{A mathematical theory of communication},
+Bell Syst.\ Tech.\ J.\ 27 (1948), no.~3, 379--423 and no.~4, 623--656.
+
+\bibitem{Shmalo26}
+Y.~Shmalo,
+\emph{Explicit quadratic bounds in bounded-torsion entropic Freiman--Ruzsa theory},
+Zenodo preprint (2026),
+\nolinkurl{doi:10.5281/zenodo.24738726}.
+
+\bibitem{SongYue26}
+Z.~Song and S.~Yue,
+\emph{An improvement to the upper bound for Marton's covering conjecture},
+preprint (2026),
+\nolinkurl{arXiv:2608.30336v2}.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combin.\ Probab.\ Comput.\ 19 (2010), no.~4, 603--639.
+
+\bibitem{Uyar26}
+A.~Uyar,
+\emph{A machine-checked sub-five covering exponent for Marton's conjecture over $\F_2^n$ in Lean~4},
+Zenodo preprint (2026),
+\nolinkurl{doi:10.5281/zenodo.24852122}.
+
+\bibitem{Vostrak26Convex}
+D.~Vost\v{r}\'ak,
+\emph{Linear-dimension convex covering, bounded-torsion Marton bounds, and discrete Harder--Narasimhan lattice geometry},
+companion monograph (2026).
+
+\end{thebibliography}
+
+\end{document}

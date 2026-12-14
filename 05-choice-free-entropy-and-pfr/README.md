@@ -1,46 +1,39 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright (c) 2026 David Vostřák. All rights reserved. -->
+<!-- Copyright (c) 2026 David Vostřák -->
 
-# Finitary Entropic Additive Combinatorics and PFR (`05-choice-free-entropy-and-pfr`)
+# Finitary Entropic Additive Combinatorics and Polynomial Freiman–Ruzsa (`05-choice-free-entropy-and-pfr`)
 
-Standalone `Init`-only Lean 4.34.1 formalizations (zero `Mathlib`, zero `Real`, zero `Classical.choice`, zero `sorry`, zero `native_decide`), exact rational Python verification scripts, and the full mathematical manuscript.
+Complete unified monograph (`46 pp.`) accompanied by **five disjoint, self-contained single-problem papers (`20–23 pp.` each)**, LaTeX sources (`tex/`), `7` standalone Lean `4.34.1` packages (`1,169` verified theorems, `0` `Classical.choice`/`sorry`), and `14` exact rational Python verification scripts.
 
-## Contents
+## All 6 PDFs Side by Side (`152 pp.` Total)
 
-| Directory | Contents | Verification |
-|---|---|---|
-| [`paper/`](./paper/) | [`choice_free_entropy_and_pfr.pdf`](./paper/choice_free_entropy_and_pfr.pdf), [`choice_free_entropy_and_pfr.tex`](./paper/choice_free_entropy_and_pfr.tex) | Compiles cleanly (`EXIT 0`, zero overfull `\hbox`) with `tectonic` / `xelatex` / `pdflatex` |
-| [`lean4/`](./lean4/) | 7 standalone `Init`-only Lean 4.34.1 packages (`w8_abelian_tower`, `w10_entropy_bridge`, `w11_zero_defect_shannon`, `matus_nonpolyhedral`, `pair_decrement_certs`, `kl_split_certs`, `nonabelian_farkas`) | **`1,169 / 1,169` public theorems** (`205` `[]`, `328` `{propext}`, `636` `{propext, Quot.sound}`, `0` `Classical.choice`), **`8 / 8` negative tests rejected** |
-| [`verifiers/`](./verifiers/) | Elementary Python 3 standard-library exact-integer / `Fraction` / directed-rounding `Decimal` verifiers + JSON certificates | `14 / 14` master suite PASS + $\mathbb{Z}^d$ / $\tau$-duality verifier PASS (`0` third-party packages) |
-| [`docs/`](./docs/) | [`COEFFICIENTS_AND_LITERATURE_AUDIT.md`](./docs/COEFFICIENTS_AND_LITERATURE_AUDIT.md) — exact DFZ (2006/2011) Eqs. (19)–(24), Matúš (2007) $E_s$ vs. DFZ Rule [2] $G_s$ attribution, and unpacked arXiv `.tex` verification | Cross-checked in exact `Fraction` arithmetic |
+| # | Manuscript PDF | Pages | Single Core Result |
+| :---: | :--- | :---: | :--- |
+| **0** | [**`00_Complete_Monograph_Finitary_Entropy_and_PFR_2026.pdf`**](./00_Complete_Monograph_Finitary_Entropy_and_PFR_2026.pdf) | **46 pp.** | Complete unified monograph assembling Papers 1–5 with full proofs and Appendix A verification tables |
+| **1** | [**`01_Finitary_Shannon_Calculus_and_Nonpolyhedrality_of_Gamma4_2026.pdf`**](./01_Finitary_Shannon_Calculus_and_Nonpolyhedrality_of_Gamma4_2026.pdf) | **22 pp.** | Constructive non-polyhedrality of $`\overline{\Gamma}_4^*`$, Zhang–Yeung, DFZ Eqs. (19)–(24), and infinite families $`E_s, G_s`$ over $`(\mathbb{Z}, \mathbb{Q})`$ |
+| **2** | [**`02_Minimizer_Free_Marton_Conjecture_Over_F2_2026.pdf`**](./02_Minimizer_Free_Marton_Conjecture_Over_F2_2026.pdf) | **20 pp.** | Minimizer-free Marton covering bounds $`2K^{8.528}`$ (4-copy) and $`2K^{8.3029}`$ (5-copy), refutation of $`4 - \sqrt{15}`$, and $`66^4 = 18{,}974{,}736`$-tuple non-Shannon barrier |
+| **3** | [**`03_Torsion_Barriers_and_Fiber_Negativity_in_Entropic_PFR_2026.pdf`**](./03_Torsion_Barriers_and_Fiber_Negativity_in_Entropic_PFR_2026.pdf) | **20 pp.** | Logarithmic torsion lower bounds $`\mathrm{C}_{\mathrm{ent}}(\mathbb{F}_p^n) > \frac{1}{2}\log_2 p - 0.172`$ & $`\mathrm{C}_{\mathrm{ent}}(G) > \frac{1}{2}\log_2 m - 0.2702`$ ($`m \ge 5`$), $`\mathbb{F}_3^n`$ / doubling obstruction, and $`\mathbb{F}_2^n`$ fiber negativity |
+| **4** | [**`04_Entropic_Quotient_Contraction_and_Linear_PFR_in_Finite_2_Groups_2026.pdf`**](./04_Entropic_Quotient_Contraction_and_Linear_PFR_in_Finite_2_Groups_2026.pdf) | **21 pp.** | Sharp quotient contraction, non-abelian fiber rigidity, and group-independent linear PFR ($`3577\,\sigma_+[X]`$) in finite $`2`$-groups with $`\lvert \Phi(G) \rvert \le 2`$ |
+| **5** | [**`05_Max_Convolution_and_Polynomial_Convex_Covering_in_Zd_2026.pdf`**](./05_Max_Convolution_and_Polynomial_Convex_Covering_in_Zd_2026.pdf) | **23 pp.** | Sharp 1D max-convolution, unconditional polynomial convex covering across 10 classes in $`\mathbb{Z}^d`$, Rogers ellipsoids, two-scale Gaussian-smoothing dichotomy, and sharp $`4\times 4`$ box optimality ($`1.238613`$) |
 
-## Main Results & Verification Scope
+## Directory Layout
 
-To maintain a clean boundary between machine-checked proofs and classical analytic proofs, every result in the manuscript falls into one of three explicit tiers:
-
-1. **Full semantic `Init`-only Lean 4 formalizations** (Sections 2–4, core Section 5 `PairDecrementCoreW11`, and Section 8 Theorem 8.3 `Top8Top9ColAW10`):
-   - Dyadic floor-logarithm $`\mathrm{flog}_M(n, d)`$, pure $`\mathbb{N}`$ AM–GM, zero-defect Gibbs at every resolution $`M \ge 1`$, Bishop constructive order equivalence $`\mathrm{LimLe}`$, and exact integer-power decidability of rational entropy inequalities (`w10_entropy_bridge`, `w11_zero_defect_shannon`).
-   - Sharp abelian and central-kernel quotient contraction ($`\sigma_+[X] \ge \sigma_+[\pi(X)] + \frac{1}{2}\mathbb{E}[\sigma_+[X \mid \pi(X)]]`$) and universal non-abelian fibre rigidity ($`r_{L\text{-quot}} \le 2`$) (`w8_abelian_tower`, `w10_entropy_bridge`, `w11_zero_defect_shannon`, `nonabelian_farkas`).
-   - Zhang–Yeung, three mutually independent DFZ two-copy inequalities (all six DFZ 2011 Eqs. (19)–(24) exact-LP certified), full $`S_4`$-irredundancy and cross-independence of Matúš's family $`E_s`$ and the DFZ Rule [2] family $`G_s`$, and constructive Bishop real-facet non-polyhedrality of $`\overline{\Gamma}_4^*`$ (`w11_zero_defect_shannon`, `matus_nonpolyhedral`).
-   - Pure $`\mathbb{N}`$ curved-tube floor sum $`6\sum_{s=0}^{2R-2}\Delta_s^+ + 21R \ge R^2`$ (`w10_entropy_bridge/Top8Top9ColAW10`).
-2. **Kernel-checked zero-axiom Farkas and integer certificates in Lean 4** (Sections 5–6; `pair_decrement_certs`, `kl_split_certs`):
-   - Minimiser-free Marton descent over $\mathbb{F}_2^n$ (swapped-start $40834/4033 \approx 10.125$, covering $2K^{44867/4033} < 2K^{11.125}$); split-penalty KL certificates refuting $4 - \sqrt{15}$ as the 4-copy ceiling with covering bounds $2K^{8.528}$ (4 copies) and $2K^{8.3029}$ (5 copies, exact rational exponent $1136933739/136933739 \approx 8.3028021$), calibrated transparently against Zhao Song and Song Yue's classical $2K^{5.287}$ (`arXiv:2608.30336v2`).
-   - $\mathbb{F}_3^n$ 4-copy pair-template barrier and prime-torsion collapse witnesses up to $p = 1{,}000{,}003$.
-3. **Classical analytic proofs in the manuscript + exact rational Python verifiers** (Sections 5–8; `verifiers/`):
-   - Final Ruzsa covering step $2K^C$; $18{,}974{,}736$-tuple non-Shannon 4-copy barrier; template-free collapse $\mathrm{C}_{\mathrm{ent}}(\mathbb{F}_p^n) > \frac{1}{2}\log_2 p - 0.172$ ($p \ge 5$, interval-verified $p \le 6000$) and $\mathrm{C}_{\mathrm{ent}}(G) > \frac{1}{2}\log_2 m - 1.64$ ($m \ge 5$, interval-verified $m \le 3000$), juxtaposed with the quasi-polynomial upper bound $m(3K)^{C_R(2+\log m)\log\log(3K)}$ conditional on Rushil Raghavan (`arXiv:2512.11217v2`, Theorem 1.4).
-   - Zero-group-factor linear PFR in finite $2$-groups with $\lvert \Phi(G) \rvert \le 2$: $\min_{H \le G} d[X; U_H] \le 3577\,\sigma_+[X]$ ($2K^{7155}$ left cosets), and $m$-independent $28.4\,\sigma_+[X]$ for small doubling in central extensions $1 \to \mathbb{F}_2^m \to G \to \mathbb{F}_2^d \to 1$.
-   - Sharp 1D max-convolution, unconditional polynomial proper convex covering across ten classes in $\mathbb{Z}^d$, Haar-random Lovett–Regev ellipsoids (conditional on Rogers 1955), deterministic smooth-or-slice dichotomy, and universal $\tau$-duality with exact $4 \times 4$ box bound $\frac{\log 4}{\log(49/16)} \approx 1.2386$.
+- `00_...pdf` through `05_...pdf` — All `6` compiled PDFs (`152 pp.` total) side by side.
+- [`tex/`](./tex/) — Complete LaTeX sources for all `6` manuscripts.
+- [`lean4/`](./lean4/) — `7` standalone Lean `4.34.1` packages (`1,169 / 1,169` public theorems, `0` `Classical.choice`/`sorry`, `8/8` negative tests rejected).
+- [`verifiers/`](./verifiers/) — Exact integer / `Fraction` / directed-rounding Python 3 verifiers (`14/14` master suite PASS + $`\mathbb{Z}^d`$ verifier PASS, zero third-party packages).
+- [`docs/`](./docs/) — [`COEFFICIENTS_AND_LITERATURE_AUDIT.md`](./docs/COEFFICIENTS_AND_LITERATURE_AUDIT.md) — exact DFZ (2006/2011) Eqs. (19)–(24) and Matúš (2007) $`E_s`$ vs. DFZ $`G_s`$ attribution audit.
 
 ## Independent Verification (3 Commands)
 
 ```bash
-# 1. Verify all 7 Init-only Lean 4.34.1 packages (1,169 theorems + 8/8 negative tests)
+# 1. Verify all 7 standalone Lean 4.34.1 packages (1,169 theorems + 8/8 negative tests)
 python3 lean4/verify_all_lean4.py --clean
 
 # 2. Verify all 14 elementary Python exact-rational / interval suites
 python3 -I verifiers/verify_all_elementary_certificates.py
 
-# 3. Verify Z^d max-convolution, convex covering, box optimality, and tau-duality certificates
+# 3. Verify Z^d max-convolution, convex covering, and box optimality certificates
 python3 -I -O verifiers/verify_unc_plus_and_tau_elementary.py
 ```
 

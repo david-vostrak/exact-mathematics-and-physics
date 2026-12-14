@@ -1,0 +1,1181 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[10pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage[margin=0.92in]{geometry}
+\emergencystretch=2em
+\raggedbottom
+
+\definecolor{accentnavy}{RGB}{24,48,84}
+\definecolor{slategrey}{RGB}{90,104,122}
+\definecolor{lightslate}{RGB}{236,240,246}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentnavy,
+  citecolor=green!40!black,
+  urlcolor=accentnavy,
+  pdftitle={Sharp Discrete Max-Convolution, Unconditional Polynomial Convex Covering in Z\textasciicircum d, and Lattice-Ball Dichotomies},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\Por}{\operatorname{Por}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\convQ}{\operatorname{conv}_{\Q}}
+\newcommand{\spanZ}{\operatorname{span}_{\Z}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\eps}{\varepsilon}
+
+\numberwithin{equation}{section}
+
+\title[Max-Convolution and Polynomial Convex Covering in $\Z^d$]{%
+  Sharp Discrete Max-Convolution, Unconditional Polynomial\\
+  Convex Covering in $\Z^d$, and Lattice-Ball Dichotomies}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30, 52C07; Secondary 05D99, 11H06, 52C17}
+\keywords{Polynomial Freiman--Ruzsa conjecture, proper convex progressions, discrete max-convolution, additive energy, lattice-convex sets, Veronese tubes, Rogers mean value theorem, Banaszczyk transference}
+
+\begin{document}
+
+\begin{abstract}
+The Polynomial Freiman--Ruzsa conjecture over the integers asks whether every finite subset $A \subset \Z^D$ with doubling $|A+A| \le K|A|$ can be covered by $K^{O(1)}$ translates of a \emph{proper convex progression} of rank $O(\log K)$ and size at most $K^{O(1)}|A|$---the canonical torsion-free formulation following Lovett and Regev's refutation of the generalized arithmetic progression variant. We develop five quantitative tools toward this problem. First, we prove a sharp rectangular discrete max-convolution inequality for nonnegative rational vectors via uniform random monotone lattice paths and exchangeable compositions, yielding the exact dense-box sumset bound $|U+V| \ge \frac{|U|\,|V|}{|P_1|\,|P_2|}\,|P_1+P_2|$ in every dimension $d \ge 1$. Second, we establish an exact natural-number floor-sum inequality $6\sum_{s=0}^{2R-2}\Delta_s^+ + 21R \ge R^2$, closing first-slab polynomial covering for $1$-dimensional curved tubes (universal density constant $1/30$), coupled $m$-dimensional Veronese tubes (density exponent $21/5$, porosity exponent $29/20$), degree-$k$ Veronese tubes (corner flatness threshold $w < 2K_0$ and density exponent $187/100$), cross-polytopes (doubling at least $(21/20)^r$), and all $\ell_1$-balls (exponent triple $(2,2,2)$). Third, we prove unconditional polynomial proper convex covering across ten explicit geometric and algebraic classes in $\Z^D$, supported by a universal lattice-centered symmetrization lemma for asymmetric lattice-convex sets. Fourth, working in the classical Euclidean lattice model $\R^n$, we show conditionally on Rogers' mean value theorem that Haar-random Lovett--Regev ellipsoids satisfy polynomial convex covering with no lifting required (exponent $\le 6.2 + o(1)$ in the Lovett--Regev volume regime), and prove a deterministic Gaussian-smoothing versus hyperplane-slice dichotomy for arbitrary lattice balls via Poisson summation and Banaszczyk's transference bound. Finally, we establish an exact equivalence between covering and lifted dense-core exponents, derive the closed-form box invariant $\tau_L(B)$ showing that the $4 \times 4$ box uniquely maximizes $\tau_L$ in $d \ge 2$ with sides $\ge 4$ to force $\max(c_1, c_2, c_0) \ge \frac{\log 4}{\log(49/16)} \approx 1.2386$, and isolate atypical structured lattice-convex sets as the remaining obstruction.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+Following the resolution of Marton's conjecture over elementary abelian $2$-groups and abelian groups of bounded torsion~\cite{GGMT23,GGMT24}, the central open problem of inverse additive combinatorics is the Polynomial Freiman--Ruzsa (PFR) conjecture over the integers $\Z$ (and equivalently $\Z^D$). Because Lovett and Regev~\cite{LR17} refuted the generalized arithmetic progression (GAP) formulation in Euclidean space---showing that Haar-random unimodular lattice balls of doubling $K$ can have intersection at most $K^{-\Omega(\log\log K)}|A|$ with any GAP of rank $O(\log K)$---the canonical torsion-free formulation replaces GAPs by \emph{proper convex progressions} (see also~\cite{Sanders12,Raghavan25}). Specifically, one asks whether every finite set $A \subset \Z^D$ with doubling $K := |A+A|/|A| \ge 2$ is contained in $X + P$, where $P = \phi(C \cap \Z^r)$ is the injective image of a lattice-convex set of rank $r = O(\log K)$ and size $|P| \le K^{O(1)}|A|$, and $|X| \le K^{O(1)}$. At present, the sharpest general bound is due to Raghavan~\cite{Raghavan25}, who obtained a quasi-polynomial convex progression cover in which the rank, $\log|X|$, and $\log(|P|/|A|)$ are all bounded by $O(\log(3K)\log\log(3K))$.
+
+The purpose of this paper is to establish unconditional polynomial proper convex covering across a broad spectrum of discrete geometric and algebraic structures in $\Z^D$, to show that random Lovett--Regev ellipsoids pose no obstruction to convex progressions, and to narrow the remaining open core of PFR over $\Z$ to a sharp quantitative lattice dichotomy.
+
+\subsection{Definitions and Notation}
+\label{subsec:defs}
+
+Let $G$ be a torsion-free abelian group (in practice $G = \Z^D$). For a finite nonempty set $A \subset G$, its \emph{doubling constant} is $K(A) := |A+A|/|A|$ and its \emph{additive energy} is
+\[
+  E(A) \;:=\; \bigl|\{(a_1, a_2, a_3, a_4) \in A^4 : a_1 + a_2 = a_3 + a_4\}\bigr|.
+\]
+By Cauchy--Schwarz on the representation function $r_{A+A}(s) := |\{(a_1,a_2) \in A^2 : a_1 + a_2 = s\}|$, one has $|A|^4 = (\sum_s r_{A+A}(s))^2 \le |A+A|\,E(A)$, and therefore
+\begin{equation}\label{eq:energy-doubling}
+  K(A) \;\ge\; \frac{|A|^3}{E(A)}.
+\end{equation}
+For a finite nonempty set $B \subset \Z^r$, we denote by $\convQ(B) \subset \Q^r$ its rational convex hull, by $\spanZ(B - B) \le \Z^r$ the lattice generated by its differences, and by
+\begin{equation}\label{eq:porosity-def}
+  \Por(B) \;:=\; \frac{\bigl|\convQ(B - B) \cap \spanZ(B - B)\bigr|}{|B|}
+\end{equation}
+its \emph{intrinsic difference-body porosity}. A \emph{lattice-convex set} in a lattice $\Lambda \cong \Z^r$ is a finite set of the form $X = C \cap \Lambda$, where $C \subset \Q \otimes_{\Z} \Lambda$ is convex; it is \emph{lattice-centered centrally symmetric} if $2c_0 - C = C$ for some $c_0 \in \Lambda$. A \emph{proper convex progression of rank $r$} in $G$ is a set $P = \phi(C \cap \Lambda)$ where $\Lambda \cong \Z^r$, $C \subset \Q \otimes_{\Z} \Lambda$ is convex, and $\phi : \Lambda \to G$ is a group homomorphism injective on $C \cap \Lambda$.
+
+To compare covering and dense-core exponents across target families, let $\cT \in \{\mathrm{SUB},\allowbreak \mathrm{GAP},\allowbreak \mathrm{CVX}\}$ denote the class of finite subgroups (rank $0$), $2$-proper generalized arithmetic progressions (rank $r$), or proper convex progressions (rank $r$) in an abelian group $G$.
+
+\begin{definition}[Covering/dense-core exponent $\tau_{\cT}$ and lifted dense-core exponent $\tau_L$]
+\label{def:tau}
+Let $A \subset G$ be a finite nonempty set with doubling $K = K(A) > 1$.
+\begin{enumerate}[label=(\roman*)]
+  \item For $t \ge 0$, we write $\tau_{\cT}(A) \le t$ if there exist a target $P \in \cT$ of rank $r$ and a subset $A' \subseteq A \cap P$ such that
+  \begin{equation}\label{eq:tau-T-ineqs}
+    \frac{|A|}{|A'|} \;\le\; K^t, \qquad \frac{|P|}{|A|} \;\le\; K^t, \qquad 2^r \;\le\; K^t.
+  \end{equation}
+  We denote by $\tau_{\cT}(A)$ the infimum of all such $t$ (when comparing rational bounds in $\Z^D$, inequalities~\eqref{eq:tau-T-ineqs} are evaluated directly as cleared-denominator rational power inequalities without invoking real logarithms).
+  \item A triple $(c_1, c_2, c_0) \in \Q_{\ge 0}^3$ is a \emph{valid lifted dense-core exponent vector} for $A$ if there exist a subset $A' \subseteq A$, a rank-$r$ lattice $\Lambda \cong \Z^r$, a subset $B \subset \Lambda$, and a homomorphism $\phi : \Lambda \to G$ that maps $B$ bijectively onto $A'$ and is injective on $\convQ(B - B) \cap \spanZ(B - B)$, satisfying
+  \begin{equation}\label{eq:tau-L-ineqs}
+    \frac{|A|}{|A'|} \;\le\; K^{c_1}, \qquad \Por(B) \;\le\; K^{c_2}, \qquad 2^r \;\le\; K^{c_0}.
+  \end{equation}
+  We write $\tau_L(A) \le t$ if $(t, t, t)$ is valid for $A$, and let $\tau_L(A)$ be the infimum of such $t$.
+\end{enumerate}
+\end{definition}
+
+Note how the rank constraint $r \le t\log_2 K$ is written multiplicatively as $2^r \le K^t$. In particular, for any finite set $A$ admitting a valid triple $(c_1, c_2, c_0)$, Ruzsa's covering lemma applied to $A' \subseteq A$ yields a translate set $X \subseteq A$ of size $|X| \le |A + A'|/|A'| \le K^{1 + c_1}$ such that $A \subseteq X + (A' - A') \subseteq X + P$, where $P := \phi\bigl(\convQ(B - B) \cap \spanZ(B - B)\bigr)$ is a proper convex progression of rank $r \le c_0 \log_2 K$ and size $|P| = \Por(B)|A'| \le K^{c_2}|A|$.
+
+\subsection{Overview of Main Results}
+\label{subsec:main-results}
+
+Sections~\ref{sec:maxconv}, \ref{sec:curved-tubes}, \ref{sec:ten-classes}, and~\ref{sec:tau-box} operate purely in finite discrete arithmetic over $(\Z, \Q)$---using integer floor sums, finite lattice paths, rational convex hulls, and cleared-denominator power inequalities, without the Axiom of Choice, real numbers, or topological compactness. Section~\ref{sec:typical-atypical} works explicitly in the classical real Euclidean lattice setting $\R^n$ (using Haar measure on $\mathrm{SL}_n(\R)/\mathrm{SL}_n(\Z)$ via Rogers~\cite{Rogers55} and Euclidean Gaussian measures via Banaszczyk~\cite{Banaszczyk93} and Micciancio--Regev~\cite{MR04}) to analyze Lovett--Regev's continuous lattice model.
+
+Our five principal contributions are organized as follows:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
+  \item \emph{Sharp rectangular discrete max-convolution and dense-box doubling (Section~\ref{sec:maxconv}):} In Theorem~\ref{thm:maxconv}, we prove that all nonnegative rational vectors $a \in \Q_{\ge 0}^N$, $b \in \Q_{\ge 0}^M$ satisfy
+  \[
+    \sum_{z=0}^{N+M-2} \max_{\substack{0 \le x < N,\; 0 \le y < M\\ x + y = z}} a_x b_y
+    \;\ge\; \frac{N + M - 1}{N M} \Bigl(\sum_{x=0}^{N-1} a_x\Bigr)\Bigl(\sum_{y=0}^{M-1} b_y\Bigr),
+  \]
+  sharp on constant vectors, by averaging over uniform monotone lattice paths and establishing discrete separate concavity via exchangeable compositions (with explicit bilinear surplus $\frac{(N-p)(M-q)}{NM}$). Inducting on dimension yields the exact $d$-dimensional dense-box sumset bound $|U+V| \ge \frac{|U|\,|V|}{|P_1|\,|P_2|}\,|P_1+P_2|$ and doubling bound $K(U) \ge \frac{|U|}{|P_1|} K(P_1)$ (Corollary~\ref{cor:dense-box}).
+
+  \item \emph{Curved tubes, Veronese submanifolds, cross-polytopes, and $\ell_1$-balls (Section~\ref{sec:curved-tubes}):} We prove the exact natural-number floor-sum inequality $6\sum_{s=0}^{2R-2}\Delta_s^+ + 21 R \ge R^2$ for all $R \ge 1$ (Lemma~\ref{lem:floor-sum}). This closes first-slab polynomial proper convex covering for $1$-dimensional curved tubes $T_{d,w,K_0}$ with universal density $> 1/(30 K_+)$, porosity $< 3K_+$, and rank $< 1.52\log_2 K_+$ (Theorem~\ref{thm:curved-tube-floor}); for coupled $m$-dimensional Veronese tubes with exponent triple $(21/5,\; 29/20,\; 1.52)$; and for degree-$k$ Veronese tubes with exact corner flatness threshold $w \le 2K_0$ and above-threshold density exponent $C_1 \le 187/100$ (Theorem~\ref{thm:veronese-tubes}). We also establish exponential energy doubling $|O_r|^3/E(O_r) \ge (21/20)^r$ for every integer cross-polytope $O_r = \{x \in \Z^r : \|x\|_1 \le r\}$ and the uniform exponent triple $(2, 2, 2)$ for every discrete $\ell_1$-ball $B_1(r, R)$ ($r, R \ge 1$) via a sign-matched doubling injection and Delannoy bounds (Proposition~\ref{prop:cross-polytope-l1}).
+
+  \item \emph{Unconditional polynomial proper convex covering across ten structural classes (Section~\ref{sec:ten-classes}):} Combining a $4^n$ difference-body bound and universal lattice-centered symmetrization lemma (Lemma~\ref{lem:symmetrization}, whose necessity for asymmetric lattice-convex sets is demonstrated by a $5$-point family in $\Z^3$ in Remark~\ref{rem:asymmetric-reeve}) with an exact quotient-energy factorization (Lemma~\ref{lem:quotient-energy}), we prove Theorem~\ref{thm:ten-class-covering}: whenever $A \subset \Z^D$ ($K \ge 2$) contains a $K^{-a}$-dense subset in any of ten explicit geometric and algebraic classes (Table~\ref{tab:ten-classes}), $A$ is covered by $K^{O(1+a)}$ translates of a proper convex progression of rank $O((1+a)\log K)$ and size $K^{O(1+a)}|A|$.
+
+  \item \emph{Typical versus deterministic lattice balls in $\R^n$ (Section~\ref{sec:typical-atypical}):} In the classical Euclidean lattice model $\R^n$, we prove conditionally on Rogers' mean value theorem~\cite{Rogers55} that for any origin-centered ellipsoid $E \subset \R^n$ ($n \ge 4$) of volume $c_0^n$ ($c_0 > 1$) and $\lambda > 4$, a Haar-random unimodular lattice $\Lambda$ satisfies $\tau_{\mathrm{CVX}}(\Lambda \cap E) \le \frac{\log 5}{\log \min(c_0, \sqrt{27/16})} + o(1)$ with probability at least $1 - 4/\lambda$ and no lifting required---in particular $\le 6.2 + o(1)$ throughout the Lovett--Regev volume regime $c_0 \ge \sqrt{27/16} \approx 1.2991$ (Theorem~\ref{thm:rogers-ellipsoids}). For arbitrary deterministic lattices $\Lambda \subset \R^n$ ($n \ge 26$), Poisson summation and Banaszczyk's Gaussian tail bound~\cite{Banaszczyk93} yield a sharp dichotomy: either $|X|^3/E(X) \ge 1.1137^n / (6(\pi n)^{3/2})$, or $X = \Lambda \cap B_2^n(c, r)$ admits a hyperplane slice of density at least $1/(20n + 1)$ (Theorem~\ref{thm:lattice-ball-dichotomy}).
+
+  \item \emph{Covering/core equivalence, sharp $4 \times 4$ box optimality, and canonical lift reduction (Section~\ref{sec:tau-box}):} Theorem~\ref{thm:covering-core-equiv} establishes that polynomial PFR holds on a target class $\cT$ if and only if $\sup \tau_{\cT} < \infty$, proves the rank--torsion exchange $\tau_{\mathrm{CVX}} \le \tau_{\mathrm{SUB}} \le (1+\log_2 m)\tau_{\mathrm{CVX}}$ in exponent $m$, derives the exact box formula
+  \[
+    \tau_L\Bigl(\prod_{i=1}^d [0, a_i)\Bigr) \;=\; \frac{\log \min_{0 \le r \le d} \max(a_{r+1}\cdots a_d,\; 2^r)}{\log \prod_{i=1}^d (2 - 1/a_i)} \qquad (a_1 \ge \dots \ge a_d \ge 2),
+  \]
+  and shows that the $4 \times 4$ box $[0, 4)^2$ is the unique maximizer across all $d \ge 2$ boxes with sides $\ge 4$, forcing every valid lifted dense-core constant vector over $\Z$ to satisfy $\max(c_1, c_2, c_0) \ge \frac{\log 4}{\log(49/16)} \approx 1.238613$. Finally, the canonical universal torsion-free Freiman-$2$ lift $\Z^r := U(A)/T$ isolates atypical structured lattice-convex sets ($\sup \tau_L < \infty$, Problem~\ref{prob:open-core}) as the remaining obstruction to polynomial PFR over $\Z$.
+\end{enumerate}
+
+Table~\ref{tab:calibration} calibrates these results against the primary literature.
+
+\begin{table}[ht]
+\centering
+\caption{Calibration of main results against primary literature in additive combinatorics and lattice geometry.}
+\label{tab:calibration}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.35\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+Topic & Result in This Paper & Primary Reference & Status \\
+\midrule
+Dense-box sumsets & Sharp rectangular max-convolution $\frac{N+M-1}{NM}$ and $|U+V| \ge \frac{|U|\,|V|}{|P_1|\,|P_2|}|P_1+P_2|$ & Cauchy--Davenport in $\Z$; Freiman box geometry & Unconditional ($\Z, \Q$) \\
+Curved \& Veronese tubes, $\ell_1$-balls & Floor sum $6\sum\Delta_s^+ + 21R \ge R^2$; $1/30$ slab, $(21/5, 29/20)$ Veronese, $(21/20)^r$ cross-polytope, $(2,2,2)$ $\ell_1$-balls & Discrete convex geometry; Freiman--Ruzsa over $\Z^d$ & Unconditional ($\Z, \Q$) \\
+Ten structural classes & Unconditional polynomial proper convex covering across 10 explicit classes in $\Z^D$ & Raghavan~\cite{Raghavan25} ($O(\log K\log\log K)$ general) & Unconditional ($\Z, \Q$) \\
+Haar-random ellipsoids & $\tau_{\mathrm{CVX}}(\Lambda \cap E) \le 6.2 + o(1)$ for $c_0 \ge \sqrt{27/16}$ with no lift & Lovett--Regev~\cite{LR17} (GAP refutation); Rogers~\cite{Rogers55} & Cond.\ on~\cite{Rogers55} ($\R^n$) \\
+Arbitrary lattice balls & $|X|^3/E(X) \ge \frac{1.1137^n}{6(\pi n)^{3/2}}$ or hyperplane slice of density $\ge \frac{1}{20n+1}$ & Banaszczyk~\cite{Banaszczyk93}; Micciancio--Regev~\cite{MR04} & Unconditional ($\R^n$) \\
+Box optimality \& lift reduction & Closed-form $\tau_L(B)$, unique $4\times 4$ maximizer $\approx 1.2386$, canonical lift $\Z^r = U(A)/T$ & Regev--Stephens-Davidowitz~\cite{RSD17}; Raghavan~\cite{Raghavan25} & Box uncond.; ellip.\ cond.\ on~\cite{RSD17} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ============================================================================
+\section{Sharp Discrete Max-Convolution and Dense Subsets of Boxes}
+\label{sec:maxconv}
+% ============================================================================
+
+We begin with the sharp rectangular max-convolution inequality and its $d$-dimensional dense-box consequence. Every step of the proof is finite and rational over $\Q$.
+
+\begin{theorem}[Sharp rectangular max-convolution]
+\label{thm:maxconv}
+For all integers $N, M \ge 1$ and all nonnegative rational vectors $a \in \Q_{\ge 0}^N$, $b \in \Q_{\ge 0}^M$,
+\begin{equation}\label{eq:maxconv-rect}
+  \sum_{z=0}^{N+M-2} \max_{\substack{0 \le x < N,\; 0 \le y < M\\ x + y = z}} a_x b_y
+  \;\ge\; \frac{N + M - 1}{N M} \Bigl(\sum_{x=0}^{N-1} a_x\Bigr)\Bigl(\sum_{y=0}^{M-1} b_y\Bigr).
+\end{equation}
+Equality holds whenever $a$ and $b$ are constant vectors (and when $N = 1$ or $M = 1$ for all $a, b$).
+\end{theorem}
+
+\begin{proof}
+Set $c := \frac{N + M - 1}{NM}$. When $N = 1$, we have $c = 1/M$ and the left-hand side is $a_0 \sum_{y=0}^{M-1} b_y$, giving exact equality; the case $M = 1$ is symmetric. Assume henceforth that $N, M \ge 2$.
+
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Rearrangement reduction via Cauchy--Davenport.} Let $x_0 \ge x_1 \ge \dots \ge x_{N-1} \ge 0$ and $y_0 \ge y_1 \ge \dots \ge y_{M-1} \ge 0$ be the nonincreasing rearrangements of $a$ and $b$. Put
+  \[
+    h(z) \;:=\; \max_{\substack{0 \le u < N,\; 0 \le v < M\\ u + v = z}} a_u b_v,
+    \qquad
+    M_k \;:=\; \max_{\substack{0 \le i < N,\; 0 \le j < M\\ i + j = k}} x_i y_j
+    \qquad (0 \le z, k \le N + M - 2).
+  \]
+  Observe that $M_k$ is nonincreasing in $k$: if $i + j = k + 1$, then either $i \ge 1$ (so $x_i y_j \le x_{i-1} y_j \le M_k$) or $j \ge 1$ (so $x_i y_j \le x_i y_{j-1} \le M_k$).
+
+  For any positive rational threshold $\lambda \in \Q_{>0}$ and any $s \in \{a_u : a_u > 0\}$ such that both superlevel sets $A_s := \{u : a_u \ge s\}$ and $B_{\lambda/s} := \{v : b_v \ge \lambda/s\}$ are nonempty, every $z \in A_s + B_{\lambda/s}$ satisfies $h(z) \ge s \cdot (\lambda/s) = \lambda$. By Cauchy--Davenport in $\Z$ (which for finite subsets of $\Z$ is immediate by ordering elements),
+  \[
+    |\{z : h(z) \ge \lambda\}| \;\ge\; |A_s + B_{\lambda/s}| \;\ge\; |A_s| + |B_{\lambda/s}| - 1.
+  \]
+  If $(i, j)$ satisfies $x_i y_j \ge \lambda$, taking $s = x_i > 0$ gives $|A_s| \ge i + 1$ and $|B_{\lambda/s}| \ge j + 1$, whence $|\{z : h(z) \ge \lambda\}| \ge i + j + 1$. Maximizing over all pairs $(i, j)$ with $x_i y_j \ge \lambda$ yields
+  \[
+    |\{z : h(z) \ge \lambda\}| \;\ge\; \max\{i + j + 1 : x_i y_j \ge \lambda\} \;=\; |\{k : M_k \ge \lambda\}|,
+  \]
+  where the equality uses the monotonicity of $M_k$ (and holds trivially as $0 \ge 0$ if no pair satisfies $x_i y_j \ge \lambda$). Now let $0 = \lambda_0 < \lambda_1 < \dots < \lambda_T$ enumerate the distinct positive elements of the finite product set $\{x_i y_j : 0 \le i < N,\; 0 \le j < M\}$, which contains every positive value of $h(z)$ and $M_k$. Summing against the positive rational increments $\lambda_r - \lambda_{r-1}$ gives the exact finite telescoping identity
+  \[
+    \sum_{z=0}^{N+M-2} h(z)
+    \;=\; \sum_{r=1}^{T} (\lambda_r - \lambda_{r-1})\,|\{z : h(z) \ge \lambda_r\}|
+    \;\ge\; \sum_{r=1}^{T} (\lambda_r - \lambda_{r-1})\,|\{k : M_k \ge \lambda_r\}|
+    \;=\; \sum_{k=0}^{N+M-2} M_k.
+  \]
+  It therefore suffices to prove $\sum_{k=0}^{N+M-2} M_k \ge c\bigl(\sum_{i=0}^{N-1} x_i\bigr)\bigl(\sum_{j=0}^{M-1} y_j\bigr)$.
+
+  \item \emph{Uniform monotone lattice-path relaxation.} A monotone lattice path $P$ from $(0,0)$ to $(N-1, M-1)$ takes steps $(+1,0)$ and $(0,+1)$, visiting exactly one cell on each anti-diagonal $i + j = k$ ($0 \le k \le N + M - 2$); see Figure~\ref{fig:lattice-path}. Consequently, $\sum_{k=0}^{N+M-2} M_k \ge \sum_{(i,j) \in P} x_i y_j$. There are $\binom{N+M-2}{N-1}$ such paths in total, and the fraction visiting cell $(i, j)$ is
+  \[
+    w_{ij} \;:=\; \frac{\binom{i+j}{i}\binom{N+M-2-i-j}{N-1-i}}{\binom{N+M-2}{N-1}}.
+  \]
+  Averaging over all monotone paths yields $\sum_{k=0}^{N+M-2} M_k \ge \sum_{i=0}^{N-1}\sum_{j=0}^{M-1} w_{ij} x_i y_j$.
+
+  \item \emph{Layer-cake decomposition.} Setting $x_N := 0$, $y_M := 0$, $\alpha_p := x_{p-1} - x_p \ge 0$ ($1 \le p \le N$), and $\beta_q := y_{q-1} - y_q \ge 0$ ($1 \le q \le M$), we have $x = \sum_{p=1}^N \alpha_p \mathbf{1}_{[0,p)}$ and $y = \sum_{q=1}^M \beta_q \mathbf{1}_{[0,q)}$. Putting $W(p, q) := \sum_{i=0}^{p-1}\sum_{j=0}^{q-1} w_{ij}$, bilinearity gives
+  \[
+    \sum_{i=0}^{N-1}\sum_{j=0}^{M-1} w_{ij} x_i y_j \;=\; \sum_{p=1}^N \sum_{q=1}^M \alpha_p \beta_q\, W(p, q),
+    \qquad
+    \Bigl(\sum_{i=0}^{N-1} x_i\Bigr)\Bigl(\sum_{j=0}^{M-1} y_j\Bigr) \;=\; \sum_{p=1}^N \sum_{q=1}^M \alpha_p \beta_q\, p q.
+  \]
+  Since $\alpha_p, \beta_q \ge 0$, it suffices to show $W(p, q) \ge c\,pq$ for all $1 \le p \le N$ and $1 \le q \le M$.
+
+  \item \emph{Separate concavity via exchangeable compositions.} A monotone path $P$ from $(0,0)$ to $(N-1, M-1)$ corresponds bijectively to a composition $(u_0, u_1, \dots, u_{N-1})$ of $M - 1$ into $N$ nonnegative integers, where $u_p$ counts the number of upward steps taken inside column $p$. Setting $S_p := u_0 + \dots + u_{p-1}$ ($S_0 := 0$), column $p$ is visited precisely at the row interval $[S_p, S_p + u_p]$. Therefore the first forward difference in $p$ ($0 \le p \le N - 1$) is
+  \[
+    \Delta_p W(p, q) \;:=\; W(p + 1, q) - W(p, q) \;=\; \E\bigl|[S_p, S_p + u_p] \cap [0, q - 1]\bigr|,
+  \]
+  where $\E$ denotes the uniform average over all $\binom{N+M-2}{N-1}$ compositions. For $0 \le p \le N - 2$, the joint distribution of $(u_0, \dots, u_{N-1})$ is invariant under transposing $u_p$ and $u_{p+1}$. Under this transposition, $S_{p+1} = S_p + u_p$ becomes $S_p + u_{p+1}$, so the row interval $[S_{p+1}, S_{p+1} + u_{p+1}]$ has the same distribution as $[S_p + u_{p+1}, S_p + u_{p+1} + u_p]$---an upward shift of $[S_p, S_p + u_p]$ by $u_{p+1} \ge 0$. Shifting an interval upward cannot increase the cardinality of its intersection with the downward-closed interval $[0, q - 1]$. Hence $\Delta_p W(p+1, q) \le \Delta_p W(p, q)$, proving discrete concavity of $W(p, q)$ in $p$ for each fixed $q$. By transposing the grid, $W(p, q)$ is also discretely concave in $q$ for each fixed $p$.
+
+  \item \emph{Four corners and explicit bilinear surplus.} Evaluating at the four corners of $\{1, \dots, N\} \times \{1, \dots, M\}$:
+  \begin{itemize}
+    \item $W(1, 1) = w_{0,0} = 1$ (every path starts at $(0,0)$);
+    \item $W(N, M) = N + M - 1 = c N M$ (every path visits $N + M - 1$ cells);
+    \item $W(1, M) = 1 + \E[u_0] = 1 + \frac{M-1}{N} = \frac{N+M-1}{N} = c M$ (by symmetry, $\E[u_0] = \dots = \E[u_{N-1}] = \frac{M-1}{N}$);
+    \item $W(N, 1) = c N$ (by transposition).
+  \end{itemize}
+  By discrete concavity in $p$,
+  \[
+    W(p, q) \;\ge\; \frac{N - p}{N - 1}\, W(1, q) + \frac{p - 1}{N - 1}\, W(N, q).
+  \]
+  Applying discrete concavity in $q$ to $W(1, q)$ and $W(N, q)$ gives $W(p, q) \ge L(p, q)$, where $L$ is the unique bilinear function matching $W$ at the four corners. Subtracting $c p q$ yields a bilinear function $L(p, q) - c p q$ that vanishes at $(1, M)$, $(N, 1)$, and $(N, M)$, and equals $1 - c = \frac{(N-1)(M-1)}{NM}$ at $(1, 1)$. Consequently,
+  \begin{equation}\label{eq:bilinear-surplus}
+    W(p, q) - c p q \;\ge\; L(p, q) - c p q \;=\; \frac{(N - p)(M - q)}{N M} \;\ge\; 0
+  \end{equation}
+  for all $1 \le p \le N$ and $1 \le q \le M$.
+\end{enumerate}
+This establishes~\eqref{eq:maxconv-rect}. Equality on constant vectors $a = \alpha \mathbf{1}_N$, $b = \beta \mathbf{1}_M$ is immediate since $\max_{x+y=z} a_x b_y = \alpha\beta$ for all $N + M - 1$ values of $z$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.68]
+  % Grid 5 x 4 (N=5, M=4)
+  \foreach \i in {0,...,4} {
+    \foreach \j in {0,...,3} {
+      \fill[lightslate] (\i,\j) rectangle (\i+1,\j+1);
+      \draw[slategrey!55, thin] (\i,\j) rectangle (\i+1,\j+1);
+    }
+  }
+  % Highlight a monotone lattice path from (0,0) to (4,3)
+  \foreach \x/\y in {0/0, 0/1, 1/1, 2/1, 2/2, 3/2, 3/3, 4/3} {
+    \fill[accentnavy!22] (\x,\y) rectangle (\x+1,\y+1);
+    \draw[accentnavy!70, thin] (\x,\y) rectangle (\x+1,\y+1);
+  }
+  % Path polyline through cell centers
+  \draw[accentnavy, very thick]
+    (0.5,0.5) -- (0.5,1.5) -- (1.5,1.5) -- (2.5,1.5) -- (2.5,2.5) -- (3.5,2.5) -- (3.5,3.5) -- (4.5,3.5);
+  \foreach \x/\y in {0/0, 0/1, 1/1, 2/1, 2/2, 3/2, 3/3, 4/3} {
+    \fill[accentnavy] (\x+0.5,\y+0.5) circle (2.4pt);
+  }
+  % Dashed anti-diagonal i + j = 3
+  \draw[slategrey, dashed, thick] (0.15,3.85) -- (3.85,0.15);
+  \node[slategrey, font=\footnotesize, anchor=south] at (0.65,4.05) {$i + j = k$};
+  % Axes labels
+  \foreach \i in {0,...,4} {
+    \node[font=\footnotesize] at (\i+0.5, -0.35) {$\i$};
+  }
+  \foreach \j in {0,...,3} {
+    \node[font=\footnotesize] at (-0.35, \j+0.5) {$\j$};
+  }
+  \node[font=\footnotesize] at (2.5, -0.95) {column $i \in \{0,\dots,N-1\}$};
+  \node[font=\footnotesize, rotate=90] at (-1.05, 2.0) {row $j \in \{0,\dots,M-1\}$};
+  % Right annotation explaining composition
+  \node[align=left, font=\footnotesize, anchor=west] at (5.7, 2.1) {%
+    Monotone path $P$ ($N=5, M=4$):\\[3pt]
+    composition $(u_0,\dots,u_4) = (1,0,1,1,0)$,\\[2pt]
+    sum $\sum u_p = M - 1 = 3$;\\[4pt]
+    one cell per anti-diagonal $i+j=k$\\[2pt]
+    $\implies \sum_{k=0}^{N+M-2} M_k \ge \sum_{(i,j)\in P} x_i y_j$.
+  };
+\end{tikzpicture}
+\caption{Monotone lattice path from $(0,0)$ to $(N-1,M-1)$ in Theorem~\ref{thm:maxconv}, encoding a composition $(u_0, \dots, u_{N-1})$ of $M - 1$ into $N$ nonnegative parts. Averaging over all $\binom{N+M-2}{N-1}$ paths gives exchangeable column intervals and discrete separate concavity of $W(p,q)$.}
+\label{fig:lattice-path}
+\end{figure}
+
+\begin{corollary}[Dense-box sumset and doubling bound]
+\label{cor:dense-box}
+Let $P_1 = \prod_{i=1}^d [0, N_i)$ and $P_2 = \prod_{i=1}^d [0, M_i)$ be $d$-dimensional integer boxes ($N_i, M_i \ge 1$), and let $U \subseteq P_1$, $V \subseteq P_2$ be nonempty subsets. Then
+\begin{equation}\label{eq:dense-box}
+  |U + V| \;\ge\; \frac{|U|\,|V|}{|P_1|\,|P_2|}\,|P_1 + P_2|.
+\end{equation}
+In particular, setting $U = V$ and $P_1 = P_2 = P$ gives $K(U) \ge \frac{|U|}{|P|}\,K(P) = \frac{|U|}{|P|}\prod_{i=1}^d (2 - 1/N_i)$.
+\end{corollary}
+
+\begin{proof}
+We induct on $d \ge 1$. For $d = 1$, taking $a = \mathbf{1}_U \in \Q_{\ge 0}^{N_1}$ and $b = \mathbf{1}_V \in \Q_{\ge 0}^{M_1}$ in Theorem~\ref{thm:maxconv} gives $\max_{x+y=z} a_x b_y = \mathbf{1}_{U+V}(z)$, so~\eqref{eq:maxconv-rect} reads directly
+\[
+  |U + V| \;\ge\; \frac{N_1 + M_1 - 1}{N_1 M_1}\,|U|\,|V| \;=\; \frac{|U|\,|V|}{|P_1|\,|P_2|}\,|P_1 + P_2|.
+\]
+For $d \ge 2$, write $P_1 = [0, N_1) \times P_1'$ and $P_2 = [0, M_1) \times P_2'$. For each $x \in [0, N_1)$ and $y \in [0, M_1)$, define the fiber slices $U_x := \{u' \in P_1' : (x, u') \in U\}$ and $V_y := \{v' \in P_2' : (y, v') \in V\}$, together with their normalized densities $a_x := |U_x|/|P_1'| \in \Q_{\ge 0}$ and $b_y := |V_y|/|P_2'| \in \Q_{\ge 0}$. For each $z \in [0, N_1 + M_1 - 1)$, the fiber $(U+V)_z := \{w' : (z, w') \in U + V\}$ contains $U_x + V_y$ whenever $x + y = z$ and $U_x, V_y \ne \emptyset$. By the inductive hypothesis in dimension $d - 1$,
+\[
+  |(U + V)_z| \;\ge\; \max_{\substack{0 \le x < N_1,\; 0 \le y < M_1\\ x + y = z}} |U_x + V_y|
+  \;\ge\; |P_1' + P_2'|\, \max_{\substack{0 \le x < N_1,\; 0 \le y < M_1\\ x + y = z}} a_x b_y,
+\]
+where the inequality holds trivially as $0 \ge 0$ if $U_x = \emptyset$ or $V_y = \emptyset$. Summing over $z = 0, \dots, N_1 + M_1 - 2$ and applying Theorem~\ref{thm:maxconv} gives
+\[
+  |U + V| \;\ge\; |P_1' + P_2'|\,\frac{N_1 + M_1 - 1}{N_1 M_1}\,\frac{|U|}{|P_1'|}\,\frac{|V|}{|P_2'|}
+  \;=\; \frac{|U|\,|V|}{|P_1|\,|P_2|}\,|P_1 + P_2|,
+\]
+completing the induction.
+\end{proof}
+
+% ============================================================================
+\section{Curved Tubes, Veronese Submanifolds, Cross-Polytopes, and \texorpdfstring{$\ell_1$}{l1}-Balls}
+\label{sec:curved-tubes}
+% ============================================================================
+
+This section establishes the exact discrete arithmetic bounds that anchor the curved-tube, Veronese, cross-polytope, and $\ell_1$-ball classes of Theorem~\ref{thm:ten-class-covering}. All arguments work strictly over $\N$ and $\Q$.
+
+\subsection{Natural-Number Floor Sums and \texorpdfstring{$1$}{1}-Dimensional Curved Tubes}
+\label{subsec:curved-1d}
+
+For positive integers $d \ge 2$, $w \ge 1$, and $K_0 \ge 2$, set $R := K_0 w$ and define the discrete quadratic lift $c_2(u) := \lfloor u^2 / (2R) \rfloor$ for $0 \le u < R$. The \emph{$1$-dimensional curved tube} is the discrete $w$-neighborhood
+\begin{equation}\label{eq:curved-tube-def}
+  T_{d, w, K_0} \;:=\; \bigl\{(u, y_2, \dots, y_d) \in \Z^d : 0 \le u < R,\; |y_2 - c_2(u)| \le w,\; |y_j| \le w \text{ for } 3 \le j \le d\bigr\},
+\end{equation}
+of cardinality $|T_{d,w,K_0}| = R(2w+1)^{d-1}$ and doubling $K_+ := |T_{d,w,K_0} + T_{d,w,K_0}| / |T_{d,w,K_0}|$. For each sum coordinate $0 \le s \le 2R - 2$, let $u_0(s) := \lfloor s/2\rfloor$, $u_1(s) := \min(s, R - 1)$, $g_s(u) := c_2(u) + c_2(s - u)$, and
+\[
+  \Delta_s^+ \;:=\; \max\bigl(0,\; g_s(u_1(s)) - g_s(u_0(s))\bigr).
+\]
+
+\begin{lemma}[Exact natural-number floor-sum lower bound]
+\label{lem:floor-sum}
+For every integer $R \ge 1$,
+\begin{equation}\label{eq:floor-sum-full}
+  6 \sum_{s=0}^{2R-2} \Delta_s^+ + 21 R \;\ge\; R^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $R = 1$, the right-hand side is $1 \le 21$. Assume $R \ge 2$. Every nonnegative integer $n$ satisfies $2R \lfloor n/(2R)\rfloor \le n \le 2R\lfloor n/(2R)\rfloor + (2R - 1)$ by Euclidean division.
+
+\emph{Lower half ($0 \le s \le R - 1$).} Here $u_1(s) = s$, so $g_s(u_1(s)) = c_2(s) + c_2(0) = c_2(s)$, while $g_s(u_0(s)) = c_2(\lfloor s/2\rfloor) + c_2(\lceil s/2\rceil)$. Checking the two parities of $s$ gives the exact identity $2(\lfloor s/2\rfloor^2 + \lceil s/2\rceil^2) \le s^2 + 1$. Consequently,
+\[
+  4R\,g_s(u_0(s)) \;\le\; 2\bigl(\lfloor s/2\rfloor^2 + \lceil s/2\rceil^2\bigr) \;\le\; s^2 + 1,
+\]
+whereas $2s^2 + 2 \le 4R\,c_2(s) + 4R$ (multiplying $s^2 \le 2R\,c_2(s) + 2R - 1$ by $2$ and adding $2$). Since $c_2(s) \le \Delta_s^+ + g_s(u_0(s))$, combining these bounds and canceling $s^2 + 1$ yields
+\begin{equation}\label{eq:floor-lo-term}
+  s^2 + 1 \;\le\; 4R\,\Delta_s^+ + 4R \qquad (0 \le s \le R - 1).
+\end{equation}
+Summing~\eqref{eq:floor-lo-term} over $0 \le s \le R - 1$, multiplying by $6$, and applying $6\sum_{s=0}^{R-1} s^2 = R(R-1)(2R-1)$ gives
+\[
+  R(R-1)(2R-1) + 6R \;\le\; 24 R \sum_{s=0}^{R-1} \Delta_s^+ + 24 R^2.
+\]
+Adding $3R^2$ to both sides and using $R(R-1)(2R-1) + 3R^2 + 6R = R(2R^2 + 7)$ yields, after dividing by $R$,
+\begin{equation}\label{eq:floor-lo-sum}
+  2R^2 + 7 \;\le\; 24 \sum_{s=0}^{R-1} \Delta_s^+ + 27 R.
+\end{equation}
+
+\emph{Upper half ($R \le s \le 2R - 2$).} Re-index by $t := 2R - 2 - s \in \{0, \dots, R - 2\}$ and set $m := R - 1 - t \ge 1$, so $s = 2m + t$, $u_1(s) = R - 1 = m + t$, and $s - u_1(s) = m$. Checking $t$ even ($t = 2q$) and $t$ odd ($t = 2q + 1$) directly verifies
+\[
+  2\bigl(\lfloor s/2\rfloor^2 + \lceil s/2\rceil^2\bigr) + t^2 \;\le\; 2\bigl((m+t)^2 + m^2\bigr) + 1.
+\]
+As before, $4R\,g_s(u_0(s)) \le 2(\lfloor s/2\rfloor^2 + \lceil s/2\rceil^2)$ and $2((m+t)^2 + m^2) + 4 \le 4R\,g_s(u_1(s)) + 8R$ (adding the two Euclidean division upper bounds for $(m+t)^2$ and $m^2$, multiplying by $2$, and adding $4$). Combining with $g_s(u_1(s)) \le \Delta_s^+ + g_s(u_0(s))$ gives
+\begin{equation}\label{eq:floor-hi-term}
+  t^2 + 3 \;\le\; 4R\,\Delta_{2R-2-t}^+ + 8R \qquad (0 \le t \le R - 2).
+\end{equation}
+Summing~\eqref{eq:floor-hi-term} over $0 \le t \le R - 2$ and multiplying by $6$ gives
+\begin{equation}\label{eq:floor-hi-sum}
+  (R-1)(R-2)(2R-3) + 18(R-1) \;\le\; 24 R \sum_{s=R}^{2R-2} \Delta_s^+ + 48 R(R - 1).
+\end{equation}
+
+\emph{Combination.} Multiply~\eqref{eq:floor-lo-sum} by $R$ and add~\eqref{eq:floor-hi-sum}. Putting $S := \sum_{s=0}^{2R-2}\Delta_s^+$, the left-hand side equals
+\[
+  2R^3 + 7R + (2R^3 - 9R^2 + 13R - 6) + 18R - 18 \;=\; 4R^3 - 9R^2 + 38R - 24,
+\]
+while the right-hand side is $24 R S + 75 R^2 - 48 R$. Rearranging yields
+\[
+  24 R S + 84 R^2 \;\ge\; 4R^3 + 86 R - 24 \;>\; 4R^3,
+\]
+since $86 R - 24 > 0$ for all $R \ge 2$. Dividing by $4R$ establishes~\eqref{eq:floor-sum-full}.
+\end{proof}
+
+\begin{theorem}[Universal first-slab closure for $1$-dimensional curved tubes]
+\label{thm:curved-tube-floor}
+For all integers $d \ge 2$, $w \ge 1$, and $K_0 \ge 2$ ($R = K_0 w$), the $1$-dimensional curved tube $T = T_{d,w,K_0}$ satisfies
+\begin{equation}\label{eq:curved-doubling}
+  K_+ \;\ge\; F(K_0, w)\,\Bigl(\frac{4w+1}{2w+1}\Bigr)^{d-1},
+  \qquad
+  F(K_0, w) \;:=\; \frac{(2R-1)(4w+1) + \sum_{s=0}^{2R-2}\Delta_s^+}{R(4w+1)} \;>\; \frac{K_0}{30},
+\end{equation}
+and indeed $F(K_0, w) \ge \frac{4}{5} + \frac{K_0}{30}$. Consequently, the first slab $S_0 := T \cap \{0 \le u < w\}$ has density $|S_0|/|T| = 1/K_0 > 1/(30 K_+)$, rank $d \le \frac{2}{\log_2(5/2)}\log_2 K_+ < 1.52 \log_2 K_+$, and difference-body porosity $\Por(S_0) < 3 K_+$.
+\end{theorem}
+
+\begin{proof}
+For every $0 \le u \le R - 2$, we have $0 < (u+1)^2 - u^2 = 2u + 1 \le 2R - 3 < 2R$, so $c_2(u+1) - c_2(u) \in \{0, 1\}$. Therefore, for each fixed $s \in \{0, \dots, 2R - 2\}$, as $u$ increases by $1$ over $[u_0(s), u_1(s)]$, the quantity $g_s(u) = c_2(u) + c_2(s-u)$ changes by at most $1$ at each step:
+\[
+  g_s(u+1) - g_s(u) \;=\; \bigl(c_2(u+1) - c_2(u)\bigr) - \bigl(c_2(s-u) - c_2(s-u-1)\bigr) \;\in\; \{-1, 0, 1\}.
+\]
+By discrete intermediate-value stepping, the set $\{g_s(u) : u_0(s) \le u \le u_1(s)\}$ contains every integer between $g_s(u_0(s))$ and $g_s(u_1(s))$. For each $u$ in this range, the $y_2$-slice of $T + T$ at sum coordinate $s$ contains the interval $[g_s(u) - 2w, g_s(u) + 2w]$. The union of these intervals therefore covers the contiguous integer interval $[g_s(u_0(s)) - 2w,\, g_s(u_1(s)) + 2w]$ whenever $g_s(u_1(s)) \ge g_s(u_0(s))$, and in every case has cardinality at least $4w + 1 + \Delta_s^+$. Because the remaining $d - 2$ coordinates vary independently over $[-w, w]$ in $T$ and thus over $[-2w, 2w]$ in $T + T$, summing over $s = 0, \dots, 2R - 2$ gives
+\[
+  |T + T| \;\ge\; \Bigl((2R - 1)(4w + 1) + \sum_{s=0}^{2R-2}\Delta_s^+\Bigr)(4w+1)^{d-2}.
+\]
+Dividing by $|T| = R(2w+1)^{d-1}$ yields the first inequality of~\eqref{eq:curved-doubling}.
+
+To bound $F(K_0, w)$ from below, apply Lemma~\ref{lem:floor-sum} together with $R = K_0 w \ge 2$ and $5 \le 4w + 1 \le 5w$:
+\[
+  F(K_0, w)
+  \;\ge\; \Bigl(2 - \frac{1}{R}\Bigr) + \frac{R^2 - 21R}{6 R(4w+1)}
+  \;\ge\; \Bigl(2 - \frac{1}{2}\Bigr) + \frac{K_0 w}{6(5w)} - \frac{21}{6 \cdot 5}
+  \;=\; \frac{4}{5} + \frac{K_0}{30} \;>\; \frac{K_0}{30}.
+\]
+(In cleared-integer form, $6 K_0 R(4w+1) \le 30 R^2 \le 180\sum\Delta_s^+ + 630 R < 180\sum\Delta_s^+ + 180(2R-1)(4w+1)$.)
+
+Finally, on the first slab $S_0 = T \cap \{0 \le u < w\}$, we have $|S_0| = w(2w+1)^{d-1} = |T|/K_0 > |T|/(30 K_+)$. Moreover, for $0 \le u \le w - 1$, the vertical drift obeys $0 \le c_2(u) \le \lfloor (w-1)^2/(2 K_0 w)\rfloor \le \lfloor w/(2K_0)\rfloor =: \delta$. Thus $S_0 - S_0$ lies in the box $[-(w-1), w-1] \times [-(2w+\delta), 2w+\delta] \times [-2w, 2w]^{d-2}$, whose lattice cardinality satisfies
+\[
+  \Por(S_0) \;\le\; \frac{(2w-1)(4w + 1 + 2\delta)(4w+1)^{d-2}}{w(2w+1)^{d-1}}
+  \;<\; 2\Bigl(1 + \frac{1}{4K_0}\Bigr)\Bigl(\frac{4w+1}{2w+1}\Bigr)^{d-1}.
+\]
+Since $K_0 \ge 2$ gives $2(1 + \frac{1}{4K_0}) \le \frac{9}{4}$ and $F(K_0, w) \ge \frac{4}{5} + \frac{2}{30} = \frac{13}{15}$, dividing by~\eqref{eq:curved-doubling} gives $\Por(S_0) < \frac{9/4}{13/15} K_+ = \frac{135}{52} K_+ < 3 K_+$. Meanwhile, $F(K_0, w) \ge \frac{3}{2}$ (as $(2R-1)/R \ge 3/2$ for $R \ge 2$) and $\frac{4w+1}{2w+1} \ge \frac{5}{3}$ yield $K_+ \ge \frac{3}{2}(\frac{5}{3})^{d-1} = \frac{5}{2}(\frac{5}{3})^{d-2}$. Because $(\frac{5}{3})^2 = \frac{25}{9} > \frac{5}{2}$, we have $K_+ \ge (\frac{5}{2})^{d/2}$ for all $d \ge 2$, whence $d \le \frac{2}{\log_2(5/2)}\log_2 K_+ < 1.52 \log_2 K_+$ (certified by $2^{352} < 5^{152}$).
+\end{proof}
+
+\subsection{Coupled \texorpdfstring{$m$}{m}-Dimensional and Degree-\texorpdfstring{$k$}{k} Veronese Tubes}
+\label{subsec:veronese}
+
+Fix integers $m \ge 1$, $w \ge 1$, $K_0 \ge 2$, $R := K_0 w$, and $d' \ge 0$. Set $d := 2m + \binom{m}{2} + d'$. A \emph{coupled $m$-dimensional Veronese tube} $V_{m,d',w,K_0} \subset \Z^d$ is the discrete $w$-neighborhood over the base box $u = (u_1, \dots, u_m) \in [0, R)^m$ of the $m$ diagonal quadratic lifts $c_2(u_i) := \lfloor u_i^2/(2R)\rfloor$ ($1 \le i \le m$), the $\binom{m}{2}$ cross-term lifts $c_{ij}(u_i, u_j) := \lfloor u_i u_j / R \rfloor$ ($1 \le i < j \le m$), and $d'$ flat coordinates:
+\[
+  V_{m,d',w,K_0} \;:=\; \Bigl\{(u, y^{\mathrm{diag}}, y^{\mathrm{cross}}, y^{\mathrm{flat}}) \in \Z^d :
+  \begin{array}{l}
+    u \in [0, R)^m,\; |y^{\mathrm{diag}}_i - c_2(u_i)| \le w,\\
+    |y^{\mathrm{cross}}_{ij} - c_{ij}(u_i, u_j)| \le w,\; |y^{\mathrm{flat}}_\ell| \le w
+  \end{array}\Bigr\}.
+\]
+Similarly, for integers $k \ge 2$, $w \ge 1$, $K_0 \ge 2$, and $R := K_0 w$, a \emph{degree-$k$ Veronese tube} $W_{k,w,K_0} \subset \Z^k$ is the discrete $w$-neighborhood over $u \in [0, R)$ of the higher-degree lifts $c_j(u) := \lfloor u^j / (j!\,R^{j-1})\rfloor$ ($2 \le j \le k$).
+
+\begin{theorem}[Universal closure for coupled and degree-$k$ Veronese tubes]
+\label{thm:veronese-tubes}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Coupled $m$-dimensional Veronese tubes:} For all $m \ge 1$, $d' \ge 0$, $w \ge 1$, and $K_0 \ge 2$, the first block $S_0 := V_{m,d',w,K_0} \cap \{u \in [0, w)^m\}$ has density $1/K_0^m > K_+^{-21/5}$, difference-body porosity $\Por(S_0) \le K_+^{29/20}$, and rank $d \le \frac{2}{\log_2(5/2)}\log_2 K_+ < 1.52 \log_2 K_+$.
+  \item \emph{Degree-$k$ Veronese tubes:} For every $k \ge 2$ and $K_0 \ge 2$, the first slab $S_0 := W_{k,w,K_0} \cap \{0 \le u < w\}$ is an exact axis-aligned box (all lifts $c_2, \dots, c_k$ vanish identically on $[0, w)$) whenever $w < 2K_0$ (and in fact $w \le 2K_0$). For $w \ge 2K_0$, the first slab satisfies density $1/K_0 \ge K_+^{-187/100}$ and porosity exponent $C_2 \le 1 + \log_2\bigl(1 + \frac{k-1}{8K_0}\bigr) + O(1/w)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Put $V := V_{m,d',w,K_0}$, so $|V| = R^m (2w+1)^{m + \binom{m}{2} + d'}$. Fix any base sum vector $s = (s_1, \dots, s_m) \in [0, 2R-2]^m$. As each $u_i$ ranges independently over $[u_0(s_i), u_1(s_i)]$, the discrete intermediate-value argument of Theorem~\ref{thm:curved-tube-floor} applies to each diagonal coordinate $(u_i, y^{\mathrm{diag}}_i)$ independently, producing at least $4w + 1 + \Delta_{s_i}^+$ distinct values of $y^{\mathrm{diag}}_i$ for each $1 \le i \le m$. For every resulting tuple $(u, y^{\mathrm{diag}})$ in the fiber over $s$, each cross-term coordinate $y^{\mathrm{cross}}_{ij}$ and each flat coordinate $y^{\mathrm{flat}}_\ell$ still sweeps a contiguous interval of width at least $4w + 1$. Summing over $s \in [0, 2R-2]^m$ and dividing by $|V|$ gives
+\begin{equation}\label{eq:veronese-K}
+  K_+ \;\ge\; \Bigl(F(K_0, w)\,\frac{4w+1}{2w+1}\Bigr)^m \Bigl(\frac{4w+1}{2w+1}\Bigr)^{\binom{m}{2} + d'}.
+\end{equation}
+Since $F(K_0, w) \ge \max\bigl(\frac{3}{2}, \frac{K_0}{30}\bigr)$ and $\frac{4w+1}{2w+1} \ge \frac{5}{3}$, each base coordinate contributes at least $\max\bigl(\frac{5}{2}, \frac{K_0}{18}\bigr)$. Observe that $5^{16} = 152{,}587{,}890{,}625 > 123{,}834{,}728{,}448 = 2^{16} \cdot 18^5$, i.e., $(5/2)^{16} > 18^5$. For $2 \le K_0 \le 45 = 18 \cdot \frac{5}{2}$, multiplying by $(5/2)^5$ gives $(5/2)^{21} > 45^5 \ge K_0^5$, so $\frac{5}{2} > K_0^{5/21}$. For $K_0 > 45$, we have $K_0^{16} > 45^{16} = 18^{16}(5/2)^{16} > 18^{21}$, so $\frac{K_0}{18} > K_0^{5/21}$. Hence $K_+ > K_0^{(5/21)m}$ for all $K_0 \ge 2$, giving $|S_0|/|V| = 1/K_0^m > K_+^{-21/5}$.
+
+For the porosity of $S_0$, on $[0, w)^m$ the diagonal drift is at most $d_{\mathrm{diag}} \le \lfloor (w-1)^2/(2 K_0 w)\rfloor \le \lfloor w/(2K_0)\rfloor$ and the cross-term drift is at most $d_{\mathrm{cross}} \le \lfloor (w-1)^2/(K_0 w)\rfloor \le \lfloor w/K_0\rfloor$. Thus
+\[
+  \frac{4w + 1 + 2d_{\mathrm{diag}}}{4w+1} \;\le\; 1 + \frac{1}{4K_0} \;\le\; \frac{9}{8},
+  \qquad
+  \frac{4w + 1 + 2d_{\mathrm{cross}}}{4w+1} \;\le\; 1 + \frac{1}{2K_0} \;\le\; \frac{5}{4}.
+\]
+Enclosing $S_0 - S_0$ in the coordinate box and dividing by~\eqref{eq:veronese-K} gives
+\[
+  \frac{\Por(S_0)}{K_+} \;\le\; \Bigl(\frac{2(1 + \frac{1}{4K_0})}{F(K_0, w)}\Bigr)^m \Bigl(1 + \frac{1}{2K_0}\Bigr)^{\binom{m}{2}}
+  \;\le\; \Bigl(\frac{3}{2}\Bigr)^m \Bigl(\frac{5}{4}\Bigr)^{\binom{m}{2}},
+\]
+using $2(9/8)/(3/2) = 3/2$. On the other hand,~\eqref{eq:veronese-K} implies $K_+^{9/20} \ge (5/2)^{(9/20)m} (5/3)^{(9/20)\binom{m}{2}}$. Direct integer verification shows $(3/2)^{20} \le (5/2)^9$ (i.e., $3^{20} \cdot 2^9 \le 5^9 \cdot 2^{20}$) and $(5/4)^{20} \le (5/3)^9$ (i.e., $5^{11} \cdot 3^9 \le 4^{20}$). Therefore $\Por(S_0) \le K_+^{1 + 9/20} = K_+^{29/20}$. Finally, since $(5/3)^2 = 25/9 > 5/2$,~\eqref{eq:veronese-K} yields $K_+ \ge (5/2)^m (5/3)^{\binom{m}{2}+d'} \ge (5/2)^{(2m + \binom{m}{2} + d')/2} = (5/2)^{d/2}$, so $d \le \frac{2}{\log_2(5/2)}\log_2 K_+ < 1.52\log_2 K_+$ (using $2^{352} < 5^{152}$).
+
+(ii) On the first slab $0 \le u \le w - 1$, we have $c_2(u) = \lfloor u^2/(2K_0 w)\rfloor = 0$ whenever $(w-1)^2 < 2K_0 w$, which holds for all $w \le 2K_0$ (and fails for $w = 2K_0 + 1$ once $K_0 \ge 2$ at $u = 2K_0$, since $4K_0^2 / (2K_0(2K_0+1))$ approaches $1$, and fails strictly at $w \ge 2K_0 + 2$). For every $j \ge 3$ and $w \le 2K_0$,
+\[
+  \frac{u^j}{j!\,R^{j-1}} \;<\; \frac{w^j}{j!\,K_0^{j-1} w^{j-1}} \;=\; \frac{w}{j!\,K_0^{j-1}} \;\le\; \frac{2}{j!\,K_0^{j-2}} \;\le\; \frac{2}{6} \;<\; 1,
+\]
+so $c_2(u) = \dots = c_k(u) = 0$ identically on $[0, w)$, proving that $S_0$ is an exact axis-aligned box with $\Por(S_0) < 2^k$.
+
+For $w \ge 2K_0$, projecting $W_{k,w,K_0}$ onto its first two coordinates $(u, y_2)$ recovers the $2$-dimensional quadratic tube, while the remaining $k - 2$ coordinates each expand by at least $\frac{4w+1}{2w+1}$ in $W_{k,w,K_0} + W_{k,w,K_0}$. Refining the floor-sum lower bound of Lemma~\ref{lem:floor-sum} for $w \ge 2K_0$ gives $K_+ \ge \mathrm{LB}(K_0, w) \bigl(\frac{4w+1}{2w+1}\bigr)^{k-2}$, where
+\[
+  \mathrm{LB}(K_0, w) \;:=\; \frac{(R-1)^3}{6 R^2 (2w+1)} + \Bigl(2 - \frac{1}{R}\Bigr)\frac{4w - 1 - 1/(4R)}{2w+1}, \qquad R = K_0 w.
+\]
+As $w$ increases over $w \ge 2K_0$, $\mathrm{LB}(K_0, w)$ is minimized at $w = 2K_0$; set $g(K_0) := \mathrm{LB}(K_0, 2K_0)$, which is strictly increasing on $K_0 \ge 2$. Exact rational interval verification partitions $[2, \infty)$ into $218$ unit intervals $[n, n+1]$ ($n \in [2, 38] \cup [69, 249]$), $3{,}000$ fine intervals of width $1/100$ covering the peak neighborhood $[39, 69]$ (near $K_0 \approx 53.73$), and the analytic tail $K_0 \ge 250$: on $K_0 \ge 250$, $\frac{4K_0}{4K_0+1}(1 - \frac{1}{2K_0^2})^3 \ge \frac{12}{13}$ gives $g(K_0) \ge \frac{K_0}{13} \ge K_0^{100/187}$ because $250^{87} \ge 13^{187}$. Hence $K_+ \ge g(K_0) \ge K_0^{100/187}$ for every $K_0 \ge 2$, proving $1/K_0 \ge K_+^{-187/100}$. On $S_0$, each lift $c_j(u)$ ($2 \le j \le k$) varies by at most $\delta_j \le \frac{w}{j!\,K_0^{j-1}}$, so the box enclosure of $S_0 - S_0$ gives
+\begin{align*}
+  \frac{\Por(S_0)}{K_+} &\;\le\; \frac{2}{g(K_0)} \prod_{j=2}^k \Bigl(1 + \frac{2\delta_j}{4w+1}\Bigr) \\
+  &\;\le\; \prod_{j=2}^k \Bigl(1 + \frac{1}{2\cdot j!\,K_0^{j-1}}\Bigr)\bigl(1 + O(1/w)\bigr)
+  \;\le\; \Bigl(1 + \frac{k-1}{8K_0}\Bigr)\bigl(1 + O(1/w)\bigr)
+\end{align*}
+for $K_0 \ge 2$ (using $g(K_0) > 3.2 > 2$ and $\sum_{j=2}^k \frac{1}{j!\,K_0^{j-1}} \le \frac{k-1}{4K_0}$ via the elementary Bernoulli product bound), yielding $C_2 \le 1 + \log_2\bigl(1 + \frac{k-1}{8K_0}\bigr) + O(1/w)$.
+\end{proof}
+
+\subsection{Cross-Polytopes and General \texorpdfstring{$\ell_1$}{l1}-Balls}
+\label{subsec:cross-l1}
+
+For integers $r, R \ge 1$, let $B_1(r, R) := \{x \in \Z^r : \|x\|_1 \le R\}$ be the discrete $\ell_1$-ball of radius $R$, and let $O_r := B_1(r, r)$ be the unit-scale integer cross-polytope. Grouping points by support cardinality $k = \|x\|_0 \in \{0, \dots, \min(r, R)\}$ (choosing $k$ coordinates in $\binom{r}{k}$ ways, signs in $2^k$ ways, and positive integer magnitudes summing to at most $R$ in $\binom{R}{k}$ ways) yields the exact Delannoy cardinality
+\begin{equation}\label{eq:delannoy}
+  D(r, R) \;:=\; |B_1(r, R)| \;=\; \sum_{k=0}^{\min(r, R)} \binom{r}{k}\binom{R}{k} 2^k,
+\end{equation}
+with $B_1(r, R) + B_1(r, R) = B_1(r, 2R)$ and doubling $K(B_1(r, R)) = D(r, 2R)/D(r, R)$.
+
+\begin{proposition}[Cross-polytope energy doubling and $\ell_1$-ball covering]
+\label{prop:cross-polytope-l1}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item For every integer $r \ge 1$, the integer cross-polytope $O_r = B_1(r, r)$ satisfies
+  \[
+    K(O_r) \;\ge\; \frac{|O_r|^3}{E(O_r)} \;\ge\; \Bigl(\frac{21}{20}\Bigr)^r.
+  \]
+  \item For all integers $r, R \ge 1$, the $\ell_1$-ball $B_1(r, R)$ admits a proper lifted dense core (either $B_1(r, R)$ itself or the $1$-dimensional coordinate interval $[-R, R] \times \{0\}^{r-1}$) with exponent triple $(C_1, C_2, C_0) = (2, 2, 2)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Write $D(r) := D(r, r) = \sum_{k=0}^r \binom{r}{k}^2 2^k$. Because $O_{r_1} \times O_{r_2} \subseteq O_{r_1 + r_2}$, the sequence $D(r)$ is supermultiplicative: $D(r_1 + r_2) \ge D(r_1) D(r_2)$. For any rational $s \in (0, 1)$, the Chernoff generating-function bound on additive quadruples $u + v = w + z$ in $O_r^4$ gives
+\[
+  E(O_r) \;\le\; \Bigl(\frac{F(s)}{s^4}\Bigr)^r, \qquad F(s) \;:=\; \sum_{\substack{a,b,c,d \in \Z\\ a+b=c+d}} s^{|a|+|b|+|c|+|d|}.
+\]
+Setting $s = 13/25$ and splitting $F(s)$ into the finite cube $\max(|a|,|b|,|c|) \le 24$ plus the geometric tail $\le 3 \cdot \frac{2 s^{25}}{1 - s}\bigl(\frac{1+s}{1-s}\bigr)^2$ produces an exact rational upper bound $\Lambda_s \ge F(s)/s^4$. Exact rational arithmetic verifies $D(r)^3 \ge (\Lambda_s \cdot \frac{21}{20})^r$ for all $25 \le r \le 128$. For all $r \ge 129$, putting $\beta := 54/10$ we verify $\beta^3 \ge \Lambda_s \cdot \frac{21}{20}$, $D(128) \ge \beta^{128}$, and $D(128)D(j) \ge \beta^{128+j}$ for $0 \le j \le 127$; writing $r = 128 q + j$ ($q \ge 1$, $0 \le j \le 127$) and applying supermultiplicativity $D(r) \ge D(128)^{q-1} D(128) D(j) \ge \beta^r$ yields $D(r)^3/E(O_r) \ge (\beta^3/\Lambda_s)^r \ge (21/20)^r$ for all $r \ge 129$. The finite range $1 \le r \le 24$ is sealed by exact enumeration ($1 \le r \le 5$), exact $2$-variable generating-function convolution of $G_2(x, y) = \sum_{a+b=c+d} x^{|a|+|b|} y^{|c|+|d|}$ truncated at fixed global degree $(24, 24)$ enforcing $|u|_1 + |v|_1 \le 2r$ and $|w|_1 + |z|_1 \le 2r$ ($5 \le r \le 12$), and exact $1$-variable generating-function convolution of $F(z)$ at fixed global truncation $104$ ($13 \le r \le 26$).
+
+(ii) Since $B_1(r, R)$ is $0$-symmetric and convex in $\Z^r$ with $\convQ(B_1(r, R) - B_1(r, R)) \cap \Z^r = B_1(r, 2R)$, we have $\Por(B_1(r, R)) = D(r, 2R)/D(r, R) = K$. Thus $B_1(r, R)$ itself gives triple $(0, 1, 2) \le (2, 2, 2)$ whenever $K \ge 2^{r/2}$, i.e., $2^r D(r, R)^2 \le D(r, 2R)^2$. Alternatively, the $1$-dimensional coordinate interval $I := [-R, R] \times \{0\}^{r-1} \subset B_1(r, R)$ has rank $1 \le 2\log_2 K$ (as $K \ge 3/2 > \sqrt{2}$), porosity $(4R+1)/(2R+1) < 2 < K^2$, and density $(2R+1)/D(r, R) \ge K^{-2}$ whenever $D(r, R)^3 \le (2R+1) D(r, 2R)^2$. We verify that at least one of these two conditions holds for all $r, R \ge 1$:
+\begin{itemize}
+  \item \emph{Large radius ($R \ge r \ge 1$):} Define the sign-matched map $\iota(x, b) \in B_1(r, 2R)$ for $x \in B_1(r, R)$ and $b \in \{0, 1\}^{\supp(x)}$ by setting $(\iota(x, b))_i := 2x_i - b_i$ if $x_i > 0$, $2x_i + b_i$ if $x_i < 0$, and $0$ if $x_i = 0$. Clearly $|\iota(x, b)_i| \le 2|x_i|$, so $\iota(x, b) \in B_1(r, 2R)$; moreover $x_i = \operatorname{sgn}(y_i)\lceil |y_i|/2\rceil$ and $b_i = |y_i| \bmod 2$ show that $\iota$ is injective. Hence
+  \[
+    D(r, 2R) \;\ge\; \sum_{k=0}^{r} \binom{r}{k}\binom{R}{k} 4^k.
+  \]
+  Write $a_k := \binom{r}{k}\binom{R}{k}$. Because $R \ge r$, for every $0 \le k < r/2$ we have $a_{r-k}/a_k = \prod_{j=k}^{r-k-1} \frac{R-j}{j+1} \ge 1$ (since $R - j \ge r - j \ge j + 1$). Pairing term $k$ with term $r - k$ and putting $u := 2^k$, $v := 2^{r-k}$ (so $uv = 2^r$) gives
+  \[
+    \frac{a_k u^2 + a_{r-k} v^2}{a_k u + a_{r-k} v} \;\ge\; \frac{u^2 + v^2}{u + v} \;\ge\; \sqrt{uv} \;=\; 2^{r/2},
+  \]
+  since $u^2 + v^2 - \sqrt{uv}(u+v) = (\sqrt{u}-\sqrt{v})^2(u + \sqrt{uv} + v) \ge 0$, while at $k = r/2$ (for even $r$) the ratio is $2^{r/2}$ directly. Thus $K \ge 2^{r/2}$ for all $R \ge r \ge 1$.
+  \item \emph{Small radius ($1 \le R \le r/16$):} Encoding $x \in B_1(r, R)$ via its positive and negative parts $(x_1^+, x_1^-, \dots, x_r^+, x_r^-) \in \N^{2r}$ with coordinate sum $\le R$ gives $D(r, R) \le \binom{2r+R}{R} \le (2r+R)^R / R!$. Taking only the $k = 2R$ term in~\eqref{eq:delannoy} gives $D(r, 2R) \ge \binom{r}{2R} 4^R \ge (r - 2R)^{2R} 4^R / (2R)!$. Using $(2R)! \le 4^R (R!)^2$ and $R! \le R^R$,
+  \[
+    \frac{D(r, 2R)^2}{D(r, R)^3} \;\ge\; \frac{(r - 2R)^{4R}\, 16^R\, (R!)^3}{(2r+R)^{3R}\, 16^R\, (R!)^4}
+    \;\ge\; \Bigl(\frac{(r - 2R)^4}{(2r+R)^3 R}\Bigr)^R \;\ge\; 1,
+  \]
+  because $R \le r/16$ implies $(r-2R)^4 \ge (\frac{7}{8}r)^4 = \frac{38416}{65536}r^4 > \frac{35937}{65536}r^4 = (\frac{33}{16}r)^3\frac{r}{16} \ge (2r+R)^3 R$. Thus $D(r, R)^3 \le D(r, 2R)^2 < (2R+1) D(r, 2R)^2$.
+  \item \emph{Intermediate radius ($r/16 < R < r$):} For all $1 \le r \le 110$, exact integer verification checks all $230{,}781$ Delannoy pairs $(r, R)$ directly (using the recurrence $D(r, k) = D(r, k-1) + D(r-1, k) + D(r-1, k-1)$). For $r > 110$, write $\alpha = R/r \in (1/16, 1)$. Partition $(1/16, 1/4]$ into $96$ rational subintervals $[a_j, b_j]$ of width $1/512$ and $(1/4, 1)$ into $96$ rational subintervals of width $1/128$, assigning explicit rational parameters $u_j, \theta_j \in \Q \cap (0, 1)$ to each subinterval. On $[a_j, b_j]$, the generating-function upper bound gives $D(r, R) \le u_j^{-R}\bigl(\frac{1+u_j}{1-u_j}\bigr)^r = g(u_j, \alpha)^r \le g(u_j, b_j)^r$ where $g(u, \alpha) := \frac{1+u}{(1-u)u^\alpha}$, while the single binomial term $D(r, 2R) \ge \binom{r}{k}\binom{2R}{k} 2^k$ at $k = \lfloor \theta_j r\rfloor$ has exponential base $b(2a_j, \theta_j)$ obeying $b(2a_j, \theta_j)^2 / g(u_j, b_j)^3 \ge 1.084 > 1$ across all $96$ subintervals on $[1/16, 1/4]$ and $b(2a_j, \theta_j) / g(u_j, b_j) \ge 1.515 > \sqrt{2}$ across all $96$ subintervals on $[1/4, 1]$ (clearing the elementary binomial prefactor by a factor $> 15$ already at $r = 111$). This seals the interval case on $(r/16, r/4]$ and the whole-ball case on $(r/4, r)$.
+\end{itemize}
+\end{proof}
+
+% ============================================================================
+\section{Unconditional Polynomial Convex Covering Across Ten Classes in \texorpdfstring{$\Z^D$}{Z\textasciicircum D}}
+\label{sec:ten-classes}
+% ============================================================================
+
+Before proving the ten-class covering theorem, we establish two general finitary lemmas in $(\Z, \Q)$: a universal lattice-centered symmetrization lemma for arbitrary (possibly asymmetric) lattice-convex sets, and an exact quotient-energy factorization for periodic lattice sets.
+
+\begin{lemma}[Exact $4^n$ difference-body bound and universal symmetrization]
+\label{lem:symmetrization}
+Let $\Lambda \cong \Z^n$ be a rank-$n$ lattice and let $X = C \cap \Lambda$ be a nonempty finite lattice-convex set with $\spanZ(X - X) = \Lambda$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Lattice-centered symmetric case:} If $2c_0 - C = C$ for some $c_0 \in \Lambda$, then $\Por(X) \le 4^n$.
+  \item \emph{Arbitrary (possibly asymmetric) case:} Without any symmetry hypothesis on $C$, there exists a lattice-centered centrally symmetric lattice-convex subset $X' = C' \cap \Lambda \subseteq X$ satisfying
+  \[
+    |X'| \;\ge\; \frac{2^{-2n}}{K(X)}\,|X| \qquad \text{and} \qquad \Por(X') \;\le\; 4^n.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Translating by $-c_0 \in \Lambda$, assume $C = -C$, so $C - C = 2C$ and $\convQ(X - X) \subseteq 2C$. Partition $2C \cap \Lambda$ into the $4^n$ cosets of $4\Lambda$ in $\Lambda$. In any nonempty coset, fix one representative $u_0$. For every $u$ in the same coset, we have $u - u_0 \in 4\Lambda \cap (2C - 2C) = 4\Lambda \cap 4C$, so $\frac{u - u_0}{4} \in C \cap \Lambda = X$. Since $u \mapsto \frac{u - u_0}{4}$ is injective on the coset, each of the $4^n$ cosets has cardinality at most $|X|$, giving $|2C \cap \Lambda| \le 4^n |X|$ and hence $\Por(X) \le 4^n$.
+
+(ii) Partition $X$ into the $2^n$ cosets of $2\Lambda$ in $\Lambda$, and choose a coset $X_1 := X \cap (a_0 + 2\Lambda)$ of maximal cardinality, so $|X_1| \ge 2^{-n}|X|$. Every element $s \in X_1 + X_1$ lies in $2a_0 + 2\Lambda = 2\Lambda$, so $s/2 \in \Lambda$. Counting pairs $(x, y) \in X_1^2$ by their sum $s = x + y \in X_1 + X_1 \subseteq X + X$,
+\[
+  \sum_{s \in X_1 + X_1} |X_1 \cap (s - X_1)| \;=\; |X_1|^2 \;\ge\; 2^{-2n} |X|^2.
+\]
+By the pigeonhole principle, there exists $s_0 \in X_1 + X_1$ such that $|X_1 \cap (s_0 - X_1)| \ge |X_1|^2 / |X + X| \ge \frac{2^{-2n}}{K(X)}|X|$. Put $c_0 := s_0/2 \in \Lambda$, $C' := C \cap (2c_0 - C)$, and $X' := C' \cap \Lambda$. Then $C'$ is convex and satisfies $2c_0 - C' = C'$, while $X' \supseteq X_1 \cap (s_0 - X_1)$ has $|X'| \ge \frac{2^{-2n}}{K(X)}|X|$. Applying part~(i) to $X'$ on $\Lambda' := \spanZ(X' - X') \le \Lambda$ (of rank $\le n$) yields $\Por(X') \le 4^n$.
+\end{proof}
+
+\begin{remark}[Necessity of symmetrization for asymmetric lattice-convex sets]
+\label{rem:asymmetric-reeve}
+The symmetry hypothesis in Lemma~\ref{lem:symmetrization}(i) cannot be dropped. For any integer $r \ge 2$, the $5$-point set $X_r := \{(0,0,0),\allowbreak (1,0,0),\allowbreak (0,1,0),\allowbreak (0,0,1),\allowbreak (1,1,r)\} \subset \Z^3$ satisfies $X_r = \convQ(X_r) \cap \Z^3$ and $\spanZ(X_r - X_r) = \Z^3$ (any $(1,1,k) \in \convQ(X_r)$ with $1 \le k \le r-1$ would require weight $t$ on $(1,1,r)$ obeying both $t \le k/r$ and $(r+1)t \ge k+1$, impossible since $k < r$). Yet $p_1 := (1,1,r) - (1,0,0) = (0,1,r)$ and $p_2 := (0,0,0) - (0,1,0) = (0,-1,0)$ lie in $X_r - X_r$, so $(p_1 + p_2)/2 = (0,0,r/2) \in \convQ(X_r - X_r)$, whence $(0,0,k) \in \convQ(X_r - X_r) \cap \Z^3$ for every $0 \le k \le \lfloor r/2\rfloor$. Thus $\Por(X_r) \ge (\lfloor r/2\rfloor + 1)/5 \to \infty$ as $r \to \infty$ at fixed rank $3$ and fixed cardinality $5$. Taking $B = X_r \times [0, N)^3 \subset \Z^6$ gives unbounded porosity at fixed doubling $K(B) \le 24$ and arbitrarily large $|B|$, showing that Lemma~\ref{lem:symmetrization}(ii) is essential when $C$ is asymmetric.
+\end{remark}
+
+\begin{lemma}[Exact quotient-energy factorization]
+\label{lem:quotient-energy}
+Let $\Lambda \le \Z^d$ be a finite-index sublattice with quotient $Q := \Z^d/\Lambda$, let $R \subseteq Q$ be a nonempty set of cosets (with one chosen representative in $\Z^d$ per coset), and let $M \subset \Lambda$ be a finite nonempty set. Put $P := R + M = \bigsqcup_{r \in R}(r + M)$. Then
+\begin{equation}\label{eq:quot-energy}
+  E(P) \;\le\; E_Q(R)\,E(M) \;\le\; |R|^3\,E(M),
+\end{equation}
+where $E_Q(R)$ is the additive energy of $R$ in the quotient group $Q$. Consequently, if $M = \prod_{i=1}^d [0, N_i) \subset \Lambda \cong \Z^d$ with $N_i \ge 2$ and $B \subseteq P$ has density $|B| \ge \delta' |P|$, then
+\[
+  K(B) \;\ge\; (\delta')^3 \frac{|M|^3}{E(M)} \;=\; (\delta')^3 \prod_{i=1}^d \frac{3 N_i^2}{2 N_i^2 + 1} \;\ge\; (\delta')^3 \Bigl(\frac{4}{3}\Bigr)^d.
+\]
+\end{lemma}
+
+\begin{proof}
+For any $s \in \Z^d$ lying in coset $\bar{s} \in Q$, we have $1_P * 1_P(s) = \sum_{r_1 + r_2 \equiv \bar{s}} 1_M * 1_M(s - r_1 - r_2)$, a sum over $r_Q(\bar{s}) := |\{(r_1, r_2) \in R^2 : r_1 + r_2 \equiv \bar{s} \pmod{\Lambda}\}|$ terms. By Cauchy--Schwarz,
+\[
+  \bigl(1_P * 1_P(s)\bigr)^2 \;\le\; r_Q(\bar{s}) \sum_{r_1 + r_2 \equiv \bar{s}} \bigl(1_M * 1_M(s - r_1 - r_2)\bigr)^2.
+\]
+Summing over $s \in \bar{s} + \Lambda$ sends $s - r_1 - r_2$ bijectively over $\Lambda$ for every pair $(r_1, r_2)$ with $r_1 + r_2 \equiv \bar{s}$, yielding $\sum_{s \in \bar{s} + \Lambda} (1_P * 1_P(s))^2 \le r_Q(\bar{s})^2 E(M)$. Summing over $\bar{s} \in Q$ gives $E(P) \le E_Q(R) E(M) \le |R|^3 E(M)$.
+
+For $B \subseteq P$ with $|B| \ge \delta'|P| = \delta'|R||M|$, applying~\eqref{eq:energy-doubling} and~\eqref{eq:quot-energy} cancels $|R|^3$ identically:
+\[
+  K(B) \;\ge\; \frac{|B|^3}{E(P)} \;\ge\; \frac{(\delta')^3 |R|^3 |M|^3}{|R|^3 E(M)} \;=\; (\delta')^3 \frac{|M|^3}{E(M)}.
+\]
+Since $E([0, N)) = \sum_{s=0}^{2N-2} \min(s+1, 2N-1-s)^2 = \frac{N(2N^2+1)}{3}$ and $E$ multiplies over Cartesian products, $\frac{|M|^3}{E(M)} = \prod_{i=1}^d \frac{3N_i^2}{2N_i^2 + 1} \ge (4/3)^d$ whenever every $N_i \ge 2$.
+\end{proof}
+
+We now state and prove the ten-class unconditional covering theorem in full. Table~\ref{tab:ten-classes} collects all ten classes and their proved exponent triples.
+
+\begin{theorem}[Unconditional polynomial proper convex covering across ten classes in $\Z^D$]
+\label{thm:ten-class-covering}
+Let $A \subset \Z^D$ be a finite nonempty set with doubling $K = K(A) \ge 2$. Suppose $A$ contains a subset $A_0 \subseteq A$ of density $|A_0| \ge K^{-a}|A|$ ($a \ge 0$) belonging to any of the ten explicit classes below, with lifted dense-core exponent triple $(C_1, C_2, C_0)$ measured in terms of $K_0 := K(A_0) \ge \frac{3}{2}$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*,widest=\textup{(10)}]
+  \item \emph{Integral polynomial graphs, quadratic forms, and $m$-parameter polynomial maps:}
+  \begin{enumerate}[label=(\alph*)]
+    \item Any strictly convex integral polynomial graph $A_0 = \{(u, f(u)) : u \in [0, N)\} \subset \Z^2$ of degree $k \ge 2$ and bounded normalized oscillation $\osc(f) \le c_f N^k$ ($c_f \ge 1$, $N \ge 2$), with triple $\bigl(0,\; k + \frac{\log(6 c_f 2^k)}{\log(3/2)},\; 4\bigr)$;
+    \item Any quadratic graph tube $A_0 = \{(u, a u^2 + b u + c + y) : u \in [0, N),\; |y| \le w\} \subset \Z^2$ ($a \ge 1$, $w \ge 0$, $N \ge 4$) of aspect ratio $c_Q := \max\bigl(1,\; \frac{\osc(f)}{a N^2},\; \frac{a}{2w+1}\bigr)$, with triple $\bigl(0,\; 2 + \frac{\log(1028 c_Q^2)}{\log(3/2)},\; 4\bigr)$;
+    \item Any $m$-parameter integral polynomial graph $A_0 = \{(x, P(x)) : x \in \prod_{i=1}^m [0, N_i)\} \subset \Z^{m+1}$ of degree $k \ge 2$ with nondegenerate pure-power leading terms $\sum_{i=1}^m \alpha_i x_i^k$ ($\alpha_i \ne 0$) and bounded aspect parameter $c_P := \max(1, \osc(P)/\prod N_i^k)$, with triple $\bigl(0,\; O_{k, c_P, m}(1),\; 2(1+m)\bigr)$.
+  \end{enumerate}
+  \item \emph{Thick convex-gauge shells and $\sqrt{d}$-scale spherical shells:}
+  \begin{enumerate}[label=(\alph*)]
+    \item Any thick convex-gauge shell $S = \{x \in \Z^d : R - W \le \|x\|_C \le R\}$ ($d \ge 2$) of a $0$-symmetric convex body $C \subset \Q^d$ with covering radius $\eps := \max_{u \in [-1/2,1/2]^d} \|u\|_C$ satisfying $W \ge 2\eps$, $R \ge d W$, and $R \ge 2d\eps$, with triple $(0, 5, 6)$ (indeed $(0, 2.5, 2.5)$);
+    \item The thin $\sqrt{d}$-scale spherical shell $S_d = \{x \in \Z^d : d/2 \le \|x\|_2^2 \le d\}$ for every $d \ge 1$, with triple $(0, 6, 3.65)$ (sharpening $(0, 29.1, 14.3)$).
+  \end{enumerate}
+  \item \emph{Exponential-doubling lattice-convex sets:} Any rank-$n$ lattice-convex set $X = C \cap \Lambda$ with exponential doubling $K(X) \ge c^n$ ($c > 1$), giving triple $\bigl(0,\; \frac{2}{\log_2 c},\; \frac{1}{\log_2 c}\bigr)$ whenever $C$ is lattice-centered centrally symmetric (in particular $< (0, \frac{\log 5}{\log c}, \frac{1}{\log_2 c})$), and $\bigl(1 + \frac{2}{\log_2 c},\; \frac{2}{\log_2 c},\; \frac{1}{\log_2 c}\bigr)$ for arbitrary asymmetric $C$. Explicit instances include $\Z^d \cap B_2^d(\sqrt{t d})$ for $1 \le t \le 6/5$ (with $(0, 7.29, 3.65)$---and $(0, 8.46, 3.65)$ under the $5^d$ bound---at $t = 1$), $\Z^d \cap B_2^d(\sqrt{2d})$ for every $d \ge 1$, the integer cross-polytope $O_d = \{x \in \Z^d : \|x\|_1 \le d\}$ for every $d \ge 1$ ($c = 21/20$), and typical hyperplane congruence balls $\Lambda_a \cap B_2^d(\sqrt{d})$ for primes $2\sqrt{d} < p \le 3^d$.
+  \item \emph{Dense subsets of boxes and $2$-proper GAPs:} Any subset $A_0 \subseteq P$ of a $d$-dimensional integer box (or $2$-proper GAP) $P = \prod_{i=1}^d [0, N_i)$ ($N_i \ge 2$) of density $|A_0| \ge K_0^{-a'}|P|$ ($a' \ge 0$), with triple $\bigl(0,\; 1 + 2a',\; \frac{1+a'}{\log_2(3/2)}\bigr)$.
+  \item \emph{Lattice-convex sets with a dense subset covered by few box translates:} Any lattice-convex set $A_0$ whose $K_0^{-\alpha}$-dense subset is covered by at most $K_0^{\mu}$ translates of a $d$-dimensional box $P$ of size $|P| \le K_0^{\beta}|A_0|$, with triple $\bigl(\alpha + \mu,\; \alpha + \mu + \beta + C_0,\; C_0\bigr)$ where $C_0 := \frac{1 + 2\alpha + \beta + 2\mu}{\log_2(3/2)}$ (and size ratio relative to $|A_0|$ at most $K_0^{\beta + C_0} < K_0^{\beta + C_0 \log_2 5}$).
+  \item \emph{Dense subsets obtained by bounded-fraction deletion from exponential energy-doubling convex sets:} Any subset $A_0 \subseteq X$ of density $|A_0| \ge \delta |X|$ ($\delta \ge K_0^{-\gamma}$, in particular any constant $\delta = 1 - \eps > 0$) inside a lattice-centered centrally symmetric convex set $X = C \cap \Lambda$ of rank $n$ satisfying $|X|^3/E(X) \ge c^n$ ($c > 1$), with triple $\bigl(0,\; \gamma + \frac{2(1+3\gamma)}{\log_2 c},\; \frac{1+3\gamma}{\log_2 c}\bigr)$.
+  \item \emph{Nested multi-scale, curved, and Veronese tubes:}
+  \begin{enumerate}[label=(\alph*)]
+    \item Any approximately $\Lambda$-periodic lattice subset $A_0 \subseteq P = R + M$ (Lemma~\ref{lem:quotient-energy}) with $M = \prod_{i=1}^d [0, N_i) \subset \Lambda$ ($N_i \ge 2$), $|A_0| \ge \delta'|P|$, and $|R| \le K_0^{\nu}$, or any nested multi-scale box tube $A_0 = \bigcup_{j=1}^s B_j \subset \Z^d$ with $K_0^{-\gamma}$-dense maximal box $B_{j^*}$, with rank $\le C_0 \log_2 K_0$ ($C_0 = \frac{1}{\log_2(3/2)} < 1.71$ at $\gamma = 0$) and explicit $O(1)$ porosity;
+    \item $1$-dimensional curved tubes $T_{d,w,K_0'}$ ($d \ge 2, w \ge 1, K_0' \ge 2$) with first-slab density $> 1/(30 K_0)$, porosity $< 3K_0$, and rank $< 1.52 \log_2 K_0$;
+    \item Coupled $m$-dimensional Veronese tubes $V_{m,d',w,K_0'}$ with triple $(21/5,\; 29/20,\; 1.52)$;
+    \item Degree-$k$ Veronese tubes $W_{k,w,K_0'}$ with corner flatness threshold $w < 2K_0'$, density exponent $C_1 \le 187/100$, and porosity exponent $C_2 \le 1 + \log_2\bigl(1 + \frac{k-1}{8K_0'}\bigr) + O(1/w)$.
+  \end{enumerate}
+  \item \emph{Grids and $\ell_1$-balls:} Rational cubic-grid $1$-skeletons $G_{D,q,N}$ ($D \ge 2, q \ge 2, N \ge 1$) with triple $(2, 3, 3)$ (indeed $(2, 1, 2)$); Beatty aperiodic cubic-grid $1$-skeletons $G^{\mathrm{Beatty}}_{D,\alpha,N}$ ($\alpha \ge 3, D \ge 2, N \ge 1$) via the $D$-dimensional Beatty winding lift with triple $(2, 6, 6)$; and all $\ell_1$-balls $B_1(r, R)$ ($r, R \ge 1$) with triple $(2, 2, 2)$.
+  \item \emph{Random subsets and random or congruence sparsifications:} With high probability ($1 - O(1/\lambda)$), every $p$-random subset $A_0 \subseteq [0, N)$ ($p \in (0, 1]$, $pN \ge 8$), every $p$-random sparsification of an exponential energy-doubling symmetric convex set $X$ ($|X|^3/E(X) \ge c^n$), and every hyperplane congruence sparsification $X \cap \Lambda_a$ ($X \subset (-\frac{p}{2}, \frac{p}{2})^d$) admits an explicit $O_{c,\lambda}(1)$ exponent triple across all density regimes $p \in (0, 1]$.
+  \item \emph{Iterated multi-scale sums and low-rank proper convex progressions:} Any $2$-proper direct sum $A_0 = X_1 + \dots + X_s$ of lattice-centered symmetric convex sets $X_j$ with $K(X_j) \ge c^{\rk(X_j)}$ ($c > 1$), giving triple $\bigl(0,\; \frac{2}{\log_2 c},\; \frac{1}{\log_2 c}\bigr)$; and any proper convex progression $A_0 = \phi(C \cap \Z^r)$ of rank $r \le C \log_2 K_0$, giving $(0, 2C, C)$ if lattice-centered symmetric and $(1 + 2C, 2C, C)$ in general.
+\end{enumerate}
+Then there exist a proper convex progression $P \subset \Z^D$ of rank at most $C_0(1+a)\log_2 K$ and size $|P| \le K^{C_2(1+a)}|A|$, and a translate set $X \subset \Z^D$ of size $|X| \le K^{1 + a + C_1(1+a)}$, such that $A \subseteq X + P$.
+\end{theorem}
+
+\begin{table}[tbp]
+\centering
+\caption{Summary of the ten unconditional structural classes in Theorem~\ref{thm:ten-class-covering} with proved lifted dense-core exponent triples $(C_1, C_2, C_0)$ in terms of $K_0 = K(A_0)$.}
+\label{tab:ten-classes}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.04\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+\toprule
+\# & Structural Class & Proved Triple $(C_1, C_2, C_0)$ & Primary Mechanism \\
+\midrule
+1 & Polynomial graphs, quadratic tubes, $m$-param.\ maps & $(0, O_{k,c,m}(1), 4)$ or $C_0 = 2(1+m)$ & Strict convexity / step-union identity \\
+2 & Thick convex shells ($d \ge 2$); thin shell $S_d$ & $(0, 5, 6)$; $(0, 6, 3.65)$ & Discrete IVT ball fill; $\{-2,\dots,2\}^d\setminus\{\pm 1\}^d$ \\
+3 & Exponential-doubling lattice-convex ($K \ge c^n$) & $(0, \frac{2}{\log_2 c}, \frac{1}{\log_2 c})$ (sym.); $(1+\frac{2}{\log_2 c}, \frac{2}{\log_2 c}, \frac{1}{\log_2 c})$ & Lemma~\ref{lem:symmetrization}; Chernoff + $\{-1,0,1\}^d$ \\
+4 & Dense subsets of boxes / $2$-proper GAPs & $(0, 1 + 2a', \frac{1+a'}{\log_2(3/2)})$ & Dense-box doubling (Cor.~\ref{cor:dense-box}) \\
+5 & Dense part covered by $K^\mu$ box translates & $(\alpha+\mu, \alpha+\mu+\beta+C_0, C_0)$ & Pigeonhole + Cor.~\ref{cor:dense-box} \\
+6 & Bounded-fraction deletions from energy-doubling $X$ & $(0, \gamma + \frac{2(1+3\gamma)}{\log_2 c}, \frac{1+3\gamma}{\log_2 c})$ & Energy monotonicity $E(A_0) \le E(X)$ \\
+7 & Curved, coupled Veronese, deg-$k$ Veronese tubes & $1/30$ slab; $(21/5, 29/20, 1.52)$; $C_1 \le 187/100$ & Floor sum (Lem.~\ref{lem:floor-sum}) \& Thm.~\ref{thm:veronese-tubes} \\
+8 & Periodic \& Beatty grid $1$-skeletons; $\ell_1$-balls & $(2, 3, 3)$; $(2, 6, 6)$; $(2, 2, 2)$ & Disjoint $2$-edge sums; winding lift; Prop.~\ref{prop:cross-polytope-l1} \\
+9 & Random $[N]$ \& random/congruence sparsifications & $(O(1), O_{c,\lambda}(1), O_c(1))$ (w.h.p.) & Second-moment energy + sparse singleton \\
+10 & Multi-scale sums \& low-rank convex progressions & $(0, \frac{2}{\log_2 c}, \frac{1}{\log_2 c})$; $(1+2C, 2C, C)$ & Freiman-$2$ product + Lem.~\ref{lem:symmetrization} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ten-class-covering}]
+First, note the common reduction from a valid triple $(C_1, C_2, C_0)$ for $A_0$ to the final covering of $A$. Since $A_0 \subseteq A$ has $|A_0| \ge K^{-a}|A|$, its doubling obeys
+\[
+  K_0 \;=\; \frac{|A_0 + A_0|}{|A_0|} \;\le\; \frac{|A + A|}{K^{-a}|A|} \;=\; K^{1 + a}.
+\]
+Given a subset $A' \subseteq A_0$, a lattice $\Lambda \cong \Z^r$, a subset $B \subset \Lambda$, and a homomorphism $\phi : \Lambda \to \Z^D$ mapping $B$ bijectively onto $A'$ and injecting $\convQ(B-B) \cap \spanZ(B-B)$ into $\Z^D$ with $|A'| \ge K_0^{-C_1}|A_0|$, $\Por(B) \le K_0^{C_2}$, and $r \le C_0 \log_2 K_0$, we apply Ruzsa's covering lemma to $A'$ inside $A$: choose a maximal subset $X \subseteq A$ such that the translates $x + A'$ ($x \in X$) are pairwise disjoint. Because $\bigsqcup_{x \in X} (x + A') \subseteq A + A' \subseteq A + A$,
+\[
+  |X| \;\le\; \frac{|A + A|}{|A'|} \;\le\; \frac{K |A|}{K_0^{-C_1} K^{-a}|A|} \;\le\; K^{1 + a + C_1(1+a)}.
+\]
+By maximality, every $y \in A$ satisfies $(y + A') \cap (x + A') \ne \emptyset$ for some $x \in X$, so $A \subseteq X + (A' - A') \subseteq X + P$, where $P := \phi(\convQ(B-B) \cap \spanZ(B-B))$ is a proper convex progression of rank $r \le C_0(1+a)\log_2 K$ and size $|P| = \Por(B)|A'| \le K_0^{C_2}|A_0| \le K^{C_2(1+a)}|A|$.
+
+It remains to verify the triple $(C_1, C_2, C_0)$ in each of the ten classes.
+
+\smallskip
+\noindent\textbf{Class (1).}
+\emph{(a)} Let $f : [0, N) \to \Z$ be strictly convex ($f(u+1) - f(u)$ strictly increasing) with $\osc(f) \le c_f N^k$. For any fixed sum $s$, $g_s(u) := f(u) + f(s-u)$ has strictly positive second difference, so $g_s(u) = c$ has at most two solutions $u$ (namely $u$ and $s - u$). Hence $|A_0 + A_0| = \frac{N(N+1)}{2}$, giving $K_0 = \frac{N+1}{2} \ge \frac{3}{2}$. Since $A_0 - A_0 \subseteq [-(N-1), N-1] \times [-\osc(f), \osc(f)]$,
+\[
+  \Por(A_0) \;\le\; \frac{(2N-1)(2\osc(f)+1)}{N} \;\le\; 6 c_f N^k \;<\; 6 c_f (2 K_0)^k \;\le\; K_0^{k + \frac{\log(6 c_f 2^k)}{\log(3/2)}},
+\]
+and rank $2 \le \frac{2}{\log_2(3/2)}\log_2 K_0 < 4\log_2 K_0$.
+
+\emph{(b)} For the quadratic tube $A_0 = \{(u, f(u)+y) : u \in [0, N), |y| \le w\}$ with $f(u) = au^2 + bu + c$ ($a \ge 1$), observe that for any nondecreasing sequence $z_0 \le z_1 \le \dots \le z_L$ in $\Z$,
+\begin{equation}\label{eq:interval-union}
+  \Bigl|\bigcup_{j=0}^L [z_j - 2w, z_j + 2w]\Bigr| \;=\; 4w + 1 + \sum_{j=0}^{L-1} \min(4w+1,\; z_{j+1} - z_j).
+\end{equation}
+For each $s \in [0, 2N - 2]$, $g_s(u) = f(u) + f(s-u) = 2a(u - s/2)^2 + \text{const}(s)$ is strictly increasing on $u \in [\lceil s/2\rceil, \min(s, N-1)]$ with $L_s := \min(s, N-1) - \lceil s/2\rceil$ steps, and its $j$-th step ($0 \le j \le L_s - 1$) satisfies $z_{j+1} - z_j = 2a\bigl(2(\lceil s/2\rceil + j) + 1 - s\bigr) \ge 2a(2j + 1)$ while $2j + 1 \le 2L_s - 1 < N$. Direct summation over $s = 0, \dots, 2N - 2$ yields $\sum_{s=0}^{2N-2} L_s^2 = \frac{(N-2)(2N^2 - 5N + 6)}{12}$ ($N$ even) or $\frac{(N-1)(2N^2 - 7N + 9)}{12}$ ($N$ odd), whence $\sum_{s=0}^{2N-2} L_s^2 \ge \frac{1}{32} N^3$ and $(2N - 1)N + \sum_{s=0}^{2N-2} L_s^2 \ge \frac{2N^3 + 15N^2 + 4N - 12}{12} > \frac{1}{6} N^3$ for all $N \ge 4$. If $a N \le 4w + 1$, every step satisfies $2a(2j + 1) < 2a N \le 2(4w + 1)$, so $\min(4w + 1, z_{j+1} - z_j) \ge a(2j + 1)$; summing $\sum_{j=0}^{L_s - 1}(2j + 1) = L_s^2$ in~\eqref{eq:interval-union} over all $s$ gives $|A_0 + A_0| \ge a \sum_{s=0}^{2N-2} L_s^2 \ge \frac{1}{32} a N^3$, hence $K_0 \ge \frac{a N^2}{32(2w + 1)}$. If instead $a N > 4w + 1$, then both $2a(2j + 1) > (4w + 1)\frac{2j + 1}{N}$ and $4w + 1 > (4w + 1)\frac{2j + 1}{N}$, so $\min(4w + 1, z_{j+1} - z_j) \ge (4w + 1)\frac{2j + 1}{N}$ for every step; summing~\eqref{eq:interval-union} over all $s$ yields $|A_0 + A_0| \ge (4w + 1)\bigl(2N - 1 + \frac{1}{N}\sum_{s=0}^{2N-2} L_s^2\bigr) > \frac{1}{6} N^2 (4w + 1) > \frac{1}{16} N^2 (4w + 1)$ and thus $K_0 > \frac{N}{16}$. In either case, enclosing $A_0 - A_0$ in $[-(N-1), N-1] \times [-(2w+\osc(f)), 2w+\osc(f)]$ gives
+\[
+  \Por(A_0) \;\le\; \frac{(2N-1)(4w+1 + 2\osc(f))}{N(2w+1)} \;\le\; 4 + \frac{4 c_Q a N^2}{2w+1} \;\le\; 1028 c_Q^2 K_0^2,
+\]
+since $\frac{a N^2}{2w+1} \le 32 K_0 \le 32 K_0^2$ in the first regime and $\frac{a}{2w+1} \le c_Q$ with $N \le 16 K_0$ gives $4 c_Q \cdot c_Q (16 K_0)^2 = 1024 c_Q^2 K_0^2$ in the second, while $4 \le 4 c_Q^2 K_0^2$. As $K_0 \ge \frac{3}{2}$, we obtain $\Por(A_0) \le K_0^{2 + \frac{\log(1028 c_Q^2)}{\log(3/2)}}$ and ambient rank $2 < 4\log_2 K_0$.
+
+\emph{(c)} For the $m$-parameter polynomial graph $A_0 = \{(x, P(x)) : x \in \prod_{i=1}^m [0, N_i)\}$ with nondegenerate leading pure powers $\sum_{i=1}^m \alpha_i x_i^k$ ($\alpha_i \ne 0$), fix any coordinate $i \in \{1, \dots, m\}$ with $N_i \ge 2$ and any base sum $s = (s_1, \dots, s_m) \in \prod_{j=1}^m [0, 2N_j - 2]$, and fix one valid pair $(x_j, s_j - x_j) \in [0, N_j)^2$ for each $j \ne i$. Viewing $P(x) + P(s - x)$ as a univariate polynomial in $x_i$, its leading term is $2\alpha_i x_i^k \ne 0$ when $k$ is even, while for odd $k$ the coefficient of $x_i^{k-1}$ has the form $k\alpha_i s_i + L_i((s_j)_{j \ne i})$ (since $k - 1$ is even, any cross-term $x_i^{k-1} x_j$ contributes $x_i^{k-1}(x_j + (s_j - x_j)) = s_j x_i^{k-1}$, independent of $x_j$). Because $k \alpha_i \ne 0$, for each fixed $(s_j)_{j \ne i}$ at most one value $s_i^*$ makes this coefficient vanish. For every $s_i \ne s_i^*$, $P(x) + P(s - x) = c$ has at most $k$ roots in $x_i$, so the fiber of $A_0 + A_0$ over $s$ contains at least $r_i(s_i)/k$ distinct points, where $r_i(s_i) := \min(s_i + 1, 2N_i - 1 - s_i) \le N_i$. Summing over $s_i \ne s_i^*$ (losing at most $N_i$ from $\sum_{s_i} r_i(s_i) = N_i^2$) and over all $\prod_{j \ne i}(2N_j - 1)$ choices of $(s_j)_{j \ne i}$ yields $|A_0 + A_0| \ge \frac{N_i(N_i - 1)}{k}\prod_{j \ne i}(2N_j - 1) \ge \frac{N_i - 1}{k}\prod_{j=1}^m N_j$, giving $K_0 \ge \frac{N_i - 1}{k} \ge \frac{N_i}{2k}$ for every $N_i \ge 2$ (and $N_i \le 2k K_0$ trivially if $N_i = 1$). Discarding any degenerate $N_i = 1$ coordinates (which only lowers ambient rank), projecting onto the base box also gives $K_0 \ge \prod_{i=1}^m (2 - 1/N_i) \ge (3/2)^m$. Hence ambient rank $m + 1 \le \frac{m+1}{\log_2(3/2)}\log_2 K_0 < 2(1+m)\log_2 K_0$, and enclosing $A_0 - A_0$ in $\prod_{i=1}^m [-(N_i-1), N_i-1] \times [-\osc(P), \osc(P)]$ yields $\Por(A_0) \le \frac{(2\osc(P)+1)\prod_{i=1}^m(2N_i-1)}{\prod_{i=1}^m N_i} \le 3 \cdot 2^m c_P \prod_{i=1}^m N_i^k \le 3 \cdot 2^m c_P (2k K_0)^{km} = K_0^{O_{k, c_P, m}(1)}$.
+
+\smallskip
+\noindent\textbf{Class (2).}
+\emph{(a)} Let $S = \{x \in \Z^d : R - W \le \|x\|_C \le R\}$ with $d \ge 2$, $W \ge 2\eps$, $R \ge d W$, and $R \ge 2d\eps$. We first prove that $S + S$ contains the entire lattice ball $B_C(2R - 2\eps) \cap \Z^d$:
+\begin{itemize}
+  \item \emph{Outer shell ($2R - 2W + 2\eps \le \|z\|_C \le 2R - 2\eps$):} Round $z/2$ to a nearest lattice point $x \in \Z^d$ (so $\|x - z/2\|_C \le \eps$) and set $y := z - x$. Then $\|x\|_C, \|y\|_C \in [\|z\|_C/2 - \eps,\, \|z\|_C/2 + \eps] \subseteq [R - W, R]$, so $x, y \in S$ and $z = x + y \in S + S$.
+  \item \emph{Inner ball ($\|z\|_C \le 2R - W$):} Choose a $2$-dimensional coordinate lattice plane containing $0$ and $z$ (possible since $d \ge 2$) and construct a finite lattice path $x_0, x_1, \dots, x_L \in S$ stepping by unit lattice vectors ($\|x_{i+1} - x_i\|_C \le \eps \le W/2$) around the boundary of the $2$-dimensional disk $(R - W/2)C$ from an endpoint $x_0$ aligned opposite to $z$ (so $\|z - x_0\|_C \ge \|z\|_C + R - W/2 - \eps \ge R - W/2$) to an antipodal endpoint $x_L$ aligned with $z$ (so $\|z - x_L\|_C \le |\|z\|_C - (R - W/2)| + \eps \le R - W/2$, as $\|z\|_C \le 2R - W$). Since $| \|z - x_{i+1}\|_C - \|z - x_i\|_C | \le \eps \le W/2$, discrete intermediate-value stepping yields an index $i$ with $\|z - x_i\|_C \in [R - W, R]$, so $x_i, z - x_i \in S$ and $z \in S + S$.
+\end{itemize}
+Because $W \ge 2\eps$, we have $2R - 2W + 2\eps \le 2R - W$, so the union of the two regimes is all of $B_C(2R - 2\eps) \cap \Z^d$. For any odd integer $M \ge 1$, the discrete cube $Q_M := \{-\frac{M-1}{2M}, \dots, \frac{M-1}{2M}\}^d \subset [-\frac{1}{2}, \frac{1}{2}]^d \cap M^{-1}\Z^d$ has $|Q_M| = M^d$, every $q \in Q_M$ satisfies $\|q\|_C \le \eps$, and the translates $x + Q_M$ ($x \in \Z^d$) tile $M^{-1}\Z^d$ disjointly. Writing $V_M(t C) := M^{-d}|t C \cap M^{-1}\Z^d| \in \Q_{>0}$, counting $Q_M$-tiles gives the exact rational inequalities
+\[
+  |S + S| \;\ge\; V_M\bigl((2R - 3\eps)C\bigr), \qquad |S| \;\le\; V_M\bigl((R+\eps)C\bigr) - V_M\bigl((R - W - \eps)C\bigr),
+\]
+and $|\convQ(S-S) \cap \Z^d| \le |B_C(2R) \cap \Z^d| \le V_M((2R + \eps)C)$. Because $V_M(t C)/V_M(C) = t^d(1 + O_C(1/M))$ for every rational $t > 0$, letting $M \to \infty$ through odd integers cancels the common grid-density factor $V_M(C)$ in every ratio. Put $a := W/R \le 1/d$ and $e := \eps/R \le \min(a/2, 1/(2d))$. Then
+\[
+  \frac{\Por(S)}{K(S)} \;\le\; \Bigl(\frac{2 + e}{2 - 3e}\Bigr)^d \;\le\; \Bigl(\frac{2 + 1/(2d)}{2 - 3/(2d)}\Bigr)^d \;\le\; \Bigl(\frac{9}{5}\Bigr)^2 \;=\; 3.24
+\]
+for all $d \ge 2$. For $d \ge 3$, $K(S) \ge (2 - 3e)^d / ((1+e)^d - (1-a-e)^d)$ attains its minimum over $0 < 2e \le a \le 1/d$ at $a = 1/d, e = 1/(2d)$, giving $K(S) \ge (2 - 3/(2d))^d / ((1 + 1/(2d))^d - (1 - 3/(2d))^d) \ge 2.3069$ (at $d=3$) and $d/\log_2 K(S) \le 2.49 < 6$, $1 + \log(3.24)/\log K(S) \le 2.41 < 2.5 < 5$ (and $\le 2.32$ using the $d = 3$ factor $(13/9)^3$). For $d = 2$, $S$ is $0$-symmetric and spans $\Z^2$ (hence $|S| \ge 4$), so $2$-dimensional Freiman doubling gives $|S+S| \ge 3|S| - 3 \ge \frac{9}{4}|S|$, yielding $d/\log_2 K(S) \le 2/\log_2(9/4) < 1.71 < 6$ and $1 + \log(3.24)/\log(9/4) < 2.45 < 5$.
+
+\emph{(b)} For the thin spherical shell $S_d = \{x \in \Z^d : d/2 \le \|x\|_2^2 \le d\}$, take any $z \in \{-2, -1, 0, 1, 2\}^d \setminus \{-1, 1\}^d$. Write $z_i = \pm 2$ as $(\pm 1, \pm 1)$, $z_i = 0$ as $(1, -1)$, and split the $n_{\mathrm{odd}}$ coordinates $z_i = \pm 1$ alternately between $(\pm 1, 0)$ and $(0, \pm 1)$. Letting $n_{\mathrm{even}} := d - n_{\mathrm{odd}} \ge 1$, both resulting vectors $x, y \in \{-1, 0, 1\}^d$ satisfy $x + y = z$ and
+\[
+  \frac{d}{2} \;\le\; n_{\mathrm{even}} + \lfloor n_{\mathrm{odd}}/2 \rfloor \;\le\; \|x\|_2^2, \|y\|_2^2 \;\le\; d,
+\]
+so $x, y \in S_d$. Thus $|S_d + S_d| \ge 5^d - 2^d$ for every $d \ge 1$. On the other hand, letting $\theta_3(u) := \sum_{k \in \Z} u^{k^2}$, the rational Chernoff bound at $u = 61/100$ gives
+\begin{equation}\label{eq:ball1-ub}
+  |S_d| \;\le\; |B_d(1)| \;\le\; \Bigl(\frac{\theta_3(61/100)}{61/100}\Bigr)^d \;<\; \Bigl(\frac{4133}{1000}\Bigr)^d.
+\end{equation}
+For $1 \le d \le 6$, direct enumeration gives $K(S_d)^{1/d} \ge 1.5$, $\log\Por(S_d)/\log K(S_d) \le 2.26$, and $d/\log_2 K(S_d) \le 1.71$. For all $d \ge 7$, $K(S_d) \ge (5^d - 2^d)/(4133/1000)^d \ge (1 - (2/5)^7)(5000/4133)^d \ge 1.209^d$, giving $C_0 \le 1/\log_2(1.209) < 3.65$. Meanwhile, every $x \in \{-1, 0, 1\}^d$ with at least $\lceil d/2\rceil$ nonzero coordinates lies in $S_d$; by Chebyshev's inequality on $\operatorname{Bin}(d, 2/3)$ for $d \ge 25$ (tail $\le 8/d < 1/3$) and direct binomial summation for $1 \le d \le 24$, we have $|S_d| \ge \frac{2}{3}\cdot 3^d$ for all $d \ge 1$. Since $\convQ(S_d - S_d) \cap \Z^d \subseteq B_d(4)$ and $|B_d(4)| \le (\theta_3(7/8)/(7/8)^4)^d < (828/100)^d$, we obtain $\Por(S_d) \le \frac{3}{2}(69/25)^d \le 1.209^{6d} \le K(S_d)^6$ for all $d \ge 7$.
+
+\smallskip
+\noindent\textbf{Class (3).}
+For any rank-$n$ lattice-convex set $X = C \cap \Lambda$ with $K(X) \ge c^n$ ($c > 1$), rank satisfies $n \le \frac{1}{\log_2 c}\log_2 K(X)$. Lemma~\ref{lem:symmetrization}(i) gives $\Por(X) \le 4^n \le K(X)^{2/\log_2 c}$ (with $C_1 = 0$) whenever $C$ is lattice-centered centrally symmetric, and Lemma~\ref{lem:symmetrization}(ii) yields a symmetric core $X' \subseteq X$ with $|X'| \ge 2^{-2n} K(X)^{-1} |X| \ge K(X)^{-(1 + 2/\log_2 c)}|X|$ and $\Por(X') \le 4^n \le K(X)^{2/\log_2 c}$ in general. We verify the four concrete symmetric instances:
+\begin{itemize}
+  \item \emph{$B_d(t) = \Z^d \cap B_2^d(\sqrt{td})$ for $1 \le t \le 6/5$:} Since $t \ge 1$, $\{-1,0,1\}^d \subseteq B_d(t)$, so $B_d(t) + B_d(t) \supseteq \{-2,-1,0,1,2\}^d$ has cardinality $\ge 5^d$. At $t = 1$,~\eqref{eq:ball1-ub} gives $K(B_d(1)) \ge (5000/4133)^d > 1.2098^d$ for all $d \ge 1$, yielding $C_0 \le 3.65$ and $C_2 \le 7.29$ (via $4^d$, or $\le 8.46$ via $5^d$). For $1 \le t \le 6/5$, the rational Chernoff bound at $u = 13/20$ gives $|B_d(t)| \le |B_d(6/5)| \le (\theta_3(13/20)/(13/20)^{6/5})^d < (453/100)^d$, whence $K(B_d(t)) \ge (500/453)^d > (11/10)^d$ for all $d \ge 1$.
+  \item \emph{$B_d(2) = \Z^d \cap B_2^d(\sqrt{2d})$:} Every $z \in \{-3, \dots, 3\}^d$ having at most $2\lfloor d/3\rfloor$ coordinates in $\{-3, 3\}$ lies in $B_d(2) + B_d(2)$ (pair $\pm 3 = \pm(2+1)$ alternating $(2,1)$ and $(1,2)$, and split $\pm 2 = \pm(1+1)$, $\pm 1 = \pm(1+0)$, $0 = 0+0$, giving $\|x\|_2^2, \|y\|_2^2 \le d + 3\lfloor d/3\rfloor \le 2d$). For $d = 1, 2$, direct counts give $K(B_1(2)) = 5/3$ and $K(B_2(2)) = 41/13 > 1.77^2$; for $3 \le d \le 9$, exact binomial summation shows $\sum_{k=0}^{2\lfloor d/3\rfloor}\binom{d}{k} 2^k 5^{d-k} \ge (1.15 \cdot 5.88)^d$; for $d \ge 10$, Chebyshev's inequality on $\operatorname{Bin}(d, 2/7)$ (variance $\frac{10}{49}d$, deviation $\ge \frac{8d-28}{21}$) keeps at least $\frac{18}{25}\cdot 7^d$ vectors. Paired with the rational Chernoff bound $|B_d(2)| \le (\theta_3(3/4)/(3/4)^2)^d < (588/100)^d$, this proves $K(B_d(2)) \ge (115/100)^d$ for all $d \ge 1$.
+  \item \emph{Cross-polytope $O_d$:} Proved with $c = 21/20$ in Proposition~\ref{prop:cross-polytope-l1}(i).
+  \item \emph{Typical hyperplane congruence balls $\Lambda_a \cap B_2^d(\sqrt{d})$ ($2\sqrt{d} < p \le 3^d$):} Because $\|x\|_\infty \le \sqrt{d} < p/2$, $B_d(1)$ injects into $\F_p^d$. Moreover, any $k$-dimensional $\F_p$-subspace $U \le \F_p^d$ ($k \in \{1, 2\}$) admits a $k \times k$ invertible coordinate minor on some $k$ indices $j_1, \dots, j_k \in \{1, \dots, d\}$; since each coordinate of $y \in U \cap B_d(1)$ takes at most $M := 2\lfloor\sqrt{d}\rfloor + 1$ integer values in $[-\sqrt{d}, \sqrt{d}]$ and uniquely determines $y \in U$, we have $|U \cap B_d(1)| \le M^k$. For uniform $a \in \F_p^d$, $\E_a[|X_a|] = 1 + (|B_d(1)| - 1)/p$, and summing pairwise covariances over $\F_p$-collinear pairs ($k = 1$) gives $\operatorname{Var}_a(|X_a|) \le \frac{M}{p}\,|B_d(1)|$. Grouping additive quadruples $x_1 + x_2 = x_3 + x_4$ in $B_d(1)^4$ by $r := \dim_{\F_p}\operatorname{span}_{\F_p}\{x_1, x_2, x_3\} \in \{0, 1, 2, 3\}$ (each occurring with probability $p^{-r}$, with $1$ triple of rank $0$, at most $3 M^2 |B_d(1)|$ of rank $1$, at most $3 M^2 |B_d(1)|^2$ of rank $2$, and at most $E(B_d(1))$ of rank $3$) yields
+  \[
+    \E_a\bigl[E(X_a)\bigr] \;\le\; \frac{E(B_d(1))}{p^3} + \frac{3 M^2}{p^2}\,|B_d(1)|^2 + \frac{3 M^2}{p}\,|B_d(1)| + 1.
+  \]
+  Using $|B_d(1)| \ge 3.86^d$ ($d \ge 30$, with exact small-$d$ scaling) and the rational Chernoff bound $E(B_d(1)) \le (F_2(69/100)/(69/100)^4)^d < 54.6^d$, every prime $2\sqrt{d} < p \le 3^d$ satisfies
+  \begin{align*}
+    \frac{\operatorname{Var}_a(|X_a|)}{(\E_a[|X_a|])^2}
+    &\;\le\; \frac{M p}{|B_d(1)|}
+    \;\le\; M\Bigl(\frac{3}{3.86}\Bigr)^d \;\to\; 0, \\
+    \frac{(\E_a[|X_a|])^3}{\E_a[E(X_a)]}
+    &\;\ge\; \Omega\Bigl(\min\bigl((3.86^3/54.6)^d,\; d^{-1}(3.86/3)^d\bigr)\Bigr)
+    \;=\; \Omega(1.053^d),
+  \end{align*}
+  so Chebyshev and Markov concentrate $|X_a|^3/E(X_a)$ exponentially in $d$ with high probability over $a \in \F_p^d$.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Class (4).}
+Let $A_0 \subseteq P = \prod_{i=1}^d [0, N_i)$ ($N_i \ge 2$) satisfy $|A_0| \ge K_0^{-a'} |P|$ (if $P$ is a $2$-proper GAP, pull back via its Freiman-$2$ isomorphism to $\prod_{i=1}^d [0, N_i)$). By Corollary~\ref{cor:dense-box},
+\[
+  K_0 \;\ge\; \frac{|A_0|}{|P|}\,K(P) \;\ge\; K_0^{-a'} \Bigl(\frac{3}{2}\Bigr)^d
+  \quad \Longrightarrow \quad
+  d \;\le\; \frac{1 + a'}{\log_2(3/2)}\log_2 K_0.
+\]
+Moreover, $\convQ(A_0 - A_0) \cap \Z^d \subseteq P - P$, whose cardinality is $|P - P| = |P + P| = K(P)|P| \le K_0^{1+a'}|P| \le K_0^{1+2a'}|A_0|$. Taking $A' = A_0$ gives triple $\bigl(0,\; 1+2a',\; \frac{1+a'}{\log_2(3/2)}\bigr)$.
+
+\smallskip
+\noindent\textbf{Class (5).}
+Let $A_1 \subseteq A_0$ have $|A_1| \ge K_0^{-\alpha}|A_0|$ and $A_1 \subseteq \bigcup_{j=1}^T (t_j + P)$ with $T \le K_0^\mu$ and $|P| \le K_0^\beta |A_0|$. By pigeonhole, some translate $t_j + P$ intersects $A_1$ in a subset $A' := A_1 \cap (t_j + P)$ of size $|A'| \ge K_0^{-(\alpha+\mu)}|A_0|$. Thus $|A'|/|P| \ge K_0^{-(\alpha+\mu+\beta)}$, so Corollary~\ref{cor:dense-box} yields $K(A') \ge K_0^{-(\alpha+\mu+\beta)}(3/2)^d$. Combining this with $K(A') \le |A_0 + A_0|/|A'| \le K_0^{1+\alpha+\mu}$ gives $(3/2)^d \le K_0^{1 + 2\alpha + \beta + 2\mu}$, hence $d \le C_0 \log_2 K_0$ with $C_0 = \frac{1+2\alpha+\beta+2\mu}{\log_2(3/2)}$. Finally, $|\convQ(A'-A') \cap \Z^d| \le |P - P| \le 2^d |P| \le K_0^{C_0 + \beta}|A_0| \le K_0^{\alpha+\mu+\beta+C_0}|A'|$.
+
+\smallskip
+\noindent\textbf{Class (6).}
+Since $A_0 \subseteq X$ has $|A_0| \ge \delta |X|$ with $\delta \ge K_0^{-\gamma}$ and $E(A_0) \le E(X)$, inequality~\eqref{eq:energy-doubling} gives
+\[
+  K_0 \;\ge\; \frac{|A_0|^3}{E(A_0)} \;\ge\; \delta^3 \frac{|X|^3}{E(X)} \;\ge\; K_0^{-3\gamma} c^n
+  \quad \Longrightarrow \quad
+  n \;\le\; \frac{1 + 3\gamma}{\log_2 c}\log_2 K_0.
+\]
+By Lemma~\ref{lem:symmetrization}(i), $|\convQ(A_0 - A_0) \cap \Lambda| \le |\convQ(X-X) \cap \Lambda| \le 4^n |X| \le \delta^{-1} 4^n |A_0| \le K_0^{\gamma + \frac{2(1+3\gamma)}{\log_2 c}}|A_0|$.
+
+\smallskip
+\noindent\textbf{Class (7).}
+Parts (b)--(d) follow directly from Theorems~\ref{thm:curved-tube-floor} and~\ref{thm:veronese-tubes}. For part~(a), if $A_0 \subseteq P = R + M$ is $\Lambda$-periodic with $|A_0| \ge \delta'|P|$ and $|R| \le K_0^\nu$, Lemma~\ref{lem:quotient-energy} gives $K_0 \ge (\delta')^3 (4/3)^d$, bounding $d$ linearly in $\log_2 K_0 + 3\log_2(1/\delta')$, while choosing the heaviest coset $A' = A_0 \cap (r + M)$ (density $\ge 1/|R| \ge K_0^{-\nu}$) places $A'$ inside the box $r + M$ of size $\le (\delta')^{-1}|A_0|$, closing via Class~(4). For a nested multi-scale box tube $A_0 = \bigcup_{j=1}^s B_j \subset \Z^d$ with maximal box $B_{j^*}$ of density $\ge K_0^{-\gamma}$, setting $A' = B_{j^*}$ gives $K(A') \ge (3/2)^d$ and $K(A') \le K_0^{1+\gamma}$, hence $d \le \frac{1+\gamma}{\log_2(3/2)}\log_2 K_0$ ($< 1.71 \log_2 K_0$ at $\gamma = 0$) and $\Por(A') < 2^d \le K_0^{1.71(1+\gamma)}$.
+
+\smallskip
+\noindent\textbf{Class (8).}
+\emph{(a) Rational cubic-grid $1$-skeletons.} Let $G = G_{D,q,N} := \{x \in [0, qN]^D : \text{at least } D-1 \text{ coordinates divisible by } q\}$ ($D \ge 2, q \ge 2, N \ge 1$). Take $A' := V = (q[0, N])^D$ (a $D$-dimensional box of size $(N+1)^D$ and porosity $(\frac{2N+1}{N+1})^D$). Setting $t := \frac{D N(q-1)}{N+1}$, we have $|G| = (N+1)^D(1 + t)$. In $G + G$, the elements with $0$, $1$, or $2$ coordinates non-divisible by $q$ are pairwise disjoint and count at least
+\[
+  |G + G| \;\ge\; (2N+1)^D\Bigl(1 + D u + \binom{D}{2} u^2\Bigr), \qquad u \;:=\; \frac{2N(q-1)}{2N+1} \;\ge\; \frac{N(q-1)}{N+1}.
+\]
+Since $D \ge 2$ implies $D u \ge t$ and $\binom{D}{2} u^2 \ge \frac{1}{4} t^2$, we have $1 + D u + \binom{D}{2} u^2 \ge 1 + t + \frac{1}{4} t^2 = (1 + t/2)^2$. Therefore, on the one hand $K_0 = |G+G|/|G| \ge \bigl(\frac{2N+1}{N+1}\bigr)^D \ge (\frac{3}{2})^D$, yielding $D \le \frac{1}{\log_2(3/2)}\log_2 K_0 < 2\log_2 K_0 < 3\log_2 K_0$ and $\Por(V) = (\frac{2N+1}{N+1})^D \le K_0 < K_0^3$. On the other hand, $K_0 \ge (\frac{3}{2})^2 \frac{(1+t/2)^2}{1+t} \ge \max\bigl(\frac{9}{4},\; \frac{9}{16}(1+t)\bigr)$, which satisfies $K_0^2 > 1 + t$ for all $t \ge 0$ (if $1 + t < 4$ then $K_0^2 \ge \frac{81}{16} > 4 > 1+t$; if $1 + t \ge 4$ then $K_0^2 \ge \frac{81}{256}(1+t)^2 > 1+t$). Thus $|V|/|G| = (1+t)^{-1} > K_0^{-2}$, proving triple $(2, 1, 2) \le (2, 3, 3)$.
+
+\emph{(b) Beatty aperiodic cubic-grid $1$-skeletons.} Let $\alpha \ge 3$ (replacing $\alpha$ on finite $[0, 2N]$ by a rational $p/q \ge 3$ with identical floors $\lfloor \alpha n\rfloor$ on $0 \le n \le 2N$; any $\alpha > 1$ reduces to $\alpha' = \lceil 3/\alpha\rceil\alpha \ge 3$ by thinning the vertices modulo $\lceil 3/\alpha\rceil$), put $B := \{\lfloor \alpha n\rfloor : 0 \le n \le N\}$ ($L := \lfloor \alpha N\rfloor$), and define $G^{\mathrm{Beatty}}_{D,\alpha,N} := \{x \in [0, L]^D : \text{at least } D-1 \text{ coordinates lie in } B\}$. Take $A' := B^D$ and apply the $D$-dimensional \emph{Beatty winding lift} $\psi^{\otimes D} : B^D \to \Z^{2D}$, where $\psi(\lfloor \alpha n\rfloor) := (n, \lfloor \alpha n\rfloor)$. Then $\psi(B) = \{(n, y) \in \Z^2 : 0 \le n \le N,\; 0 \le \alpha n - y < 1\}$ is lattice-convex in $\Z^2$, and the projection $\pi(n, y) := y$ is injective on $\convQ(\psi(B) - \psi(B)) \cap \Z^2$: if $(m, z), (m', z) \in \convQ(\psi(B)-\psi(B)) \cap \Z^2$, then $|\alpha m - z| < 1$ and $|\alpha m' - z| < 1$ force $\alpha|m - m'| < 2 < \alpha$, so $m = m'$. For each $m \in [-N, N]$, the open interval $(\alpha m - 1, \alpha m + 1)$ holds at most $2$ integers $z$, so $\Por(\psi^{\otimes D}(B^D)) \le \bigl(\frac{2(2N+1)}{N+1}\bigr)^D < 4^D$ at rank $2D$. Counting sums in $G^{\mathrm{Beatty}} + G^{\mathrm{Beatty}}$ with $0, 1, 2$ coordinates in $[0, 2L] \setminus (B + B)$ (using $B + [0, L] = [0, 2L]$, $|B+B| \ge 2N + 1$, and $|B+B| \le 4N + 2 \implies 2L + 1 - |B+B| \ge 2L - 4N - 1 \ge \frac{1}{2}(L - N)$ for $\alpha \ge 3$) yields the same quadratic expansion as in~(a), proving density $> K_0^{-2}$, porosity $< 4^D \le K_0^{3.42} < K_0^6$, and rank $2D \le 3.42 \log_2 K_0 < 6\log_2 K_0$.
+
+\emph{(c) $\ell_1$-balls.} Proved with triple $(2, 2, 2)$ in Proposition~\ref{prop:cross-polytope-l1}(ii).
+
+\smallskip
+\noindent\textbf{Class (9).}
+Let $X$ be either $[0, N)$ (so $n = 1$, $c = 3/2$) or a lattice-centered symmetric convex set of rank $n$ with $|X|^3/E(X) \ge c^n$ ($c > 1$), and let $A_0 \subseteq X$ include each element independently with probability $p \in (0, 1]$ ($p|X| \ge 8$). Then $\E[|A_0|] = p|X|$, $\operatorname{Var}(|A_0|) \le p|X|$, and separating additive quadruples by coincidences yields $\E[E(A_0)] \le p^4 E(X) + 5 p^2 |X|^2$. By Chebyshev and Markov at threshold $\lambda \ge 4$, with probability $1 - O(1/\lambda)$ we have $|A_0| \in [\frac{1}{2} p|X|, \frac{3}{2} p|X|]$ and
+\[
+  K_0 \;\ge\; \frac{|A_0|^3}{E(A_0)} \;\ge\; \frac{1}{48\lambda} \min\Bigl(\frac{c^n}{p},\; p|X|\Bigr).
+\]
+If $p|X| \ge c^n/p$, then $K_0 \ge \frac{c^n}{48\lambda p} \ge \frac{1}{48\lambda}\max(c^n, p^{-1})$, so $X$ itself covers $A_0$ with $C_1 = 0$, rank $n = O_c(\log K_0)$, and $\Por(A_0) \le \frac{4^n}{|A_0|/|X|} \le \frac{2\cdot 4^n}{p} = K_0^{O_{c,\lambda}(1)}$. If instead $p|X| < c^n/p$, then $K_0 \ge \frac{p|X|}{48\lambda} \ge \frac{|A_0|}{72\lambda}$, so any singleton $A' = \{x_0\} \subset A_0$ has density $1/|A_0| \ge \frac{1}{72\lambda} K_0^{-1}$, rank $0$, and porosity $1$. Hyperplane congruence sparsifications $X \cap \Lambda_a$ follow identically from the second-moment energy bound of Class~(3).
+
+\smallskip
+\noindent\textbf{Class (10).}
+If $A_0 = X_1 + \dots + X_s$ is a $2$-proper sum of lattice-centered symmetric convex sets $X_j$ of ranks $r_j$ with $K(X_j) \ge c^{r_j}$, then $A_0$ is Freiman-$2$ isomorphic to $B := X_1 \times \dots \times X_s \subset \Z^R$ ($R = \sum r_j$), which is lattice-centered symmetric with $K_0 = K(B) = \prod K(X_j) \ge c^R$; Lemma~\ref{lem:symmetrization}(i) gives $\Por(B) \le 4^R \le K_0^{2/\log_2 c}$ and rank $R \le \frac{1}{\log_2 c}\log_2 K_0$. If $A_0 = \phi(C \cap \Z^r)$ is a proper convex progression of rank $r \le C\log_2 K_0$, Lemma~\ref{lem:symmetrization}(i) gives $(0, 2C, C)$ when $C$ is lattice-centered symmetric, and Lemma~\ref{lem:symmetrization}(ii) gives $(1 + 2C, 2C, C)$ in general.
+\end{proof}
+
+% ============================================================================
+\section{Typical vs.\ Atypical Lattices in the Classical Euclidean Model \texorpdfstring{$\R^n$}{R\textasciicircum n}}
+\label{sec:typical-atypical}
+% ============================================================================
+
+Lovett and Regev~\cite{LR17} disproved the generalized arithmetic progression version of PFR over $\Z$ using intersections of Haar-random unimodular lattices in $\R^n$ with Euclidean balls. In contrast to the discrete $(\Z, \Q)$ arithmetic of Sections~\ref{sec:maxconv}--\ref{sec:ten-classes} and~\ref{sec:tau-box}, this section works explicitly in the classical real Euclidean lattice model $\R^n$ (Haar measure on $\mathrm{SL}_n(\R)/\mathrm{SL}_n(\Z)$ via Rogers~\cite{Rogers55} and Euclidean Gaussian measures via Banaszczyk~\cite{Banaszczyk93} and Micciancio--Regev~\cite{MR04}) to analyze Lovett--Regev's setting against \emph{convex} progressions.
+
+\subsection{Haar-Random Lovett--Regev Ellipsoids}
+\label{subsec:rogers-ellipsoids}
+
+We first compute an explicit non-asymptotic upper bound on the continuous additive energy of a Euclidean ball.
+
+\begin{lemma}[Euclidean ball self-convolution energy]
+\label{lem:ball-energy}
+For every $n \ge 1$ and every Euclidean ball $E = B_2^n(r) \subset \R^n$ of volume $V := \vol(E)$,
+\begin{equation}\label{eq:ball-cont-energy}
+  E_{\mathrm{cont}}(E) \;:=\; \int_{\R^n} (\mathbf{1}_E * \mathbf{1}_E)(z)^2\,dz \;\le\; \sqrt{3}\,n\,\Bigl(\frac{16}{27}\Bigr)^{n/2} V^3.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $z \in \R^n$ with $\|z\|_2 = 2 t r$ ($0 \le t \le 1$), any point $x \in B_2^n(0, r) \cap B_2^n(z, r)$ obeys $\|x\|_2 \le r$ and $\|x - z\|_2 \le r$, so by the parallelogram law
+\[
+  \Bigl\|x - \frac{z}{2}\Bigr\|_2^2 \;=\; \frac{1}{2}\|x\|_2^2 + \frac{1}{2}\|x - z\|_2^2 - \frac{1}{4}\|z\|_2^2 \;\le\; (1 - t^2) r^2.
+\]
+Thus $B_2^n(0, r) \cap B_2^n(z, r) \subseteq B_2^n(z/2, r\sqrt{1 - t^2})$, giving $(\mathbf{1}_E * \mathbf{1}_E)(z) \le (1 - t^2)^{n/2} V$. Integrating in spherical coordinates over $\|z\|_2 \in [0, 2r]$ (using $\vol(B_2^n(2t r)) = (2t)^n V$, hence radial measure $2 n V (2t)^{n-1}\,dt$),
+\[
+  E_{\mathrm{cont}}(E) \;\le\; 2 n V^3 \int_0^1 (2t)^{n-1}(1 - t^2)^n\,dt.
+\]
+By AM--GM, $2t^2(1 - t^2)^2 \le \bigl(\frac{2t^2 + (1-t^2) + (1-t^2)}{3}\bigr)^3 = \frac{8}{27}$, so $2t(1 - t^2) \le \sqrt{16/27}$ for all $t \in [0, 1]$. Factoring out $(2t(1 - t^2))^{n-1} \le (16/27)^{(n-1)/2}$ leaves $\int_0^1 (1 - t^2)\,dt = \frac{2}{3}$, yielding
+\[
+  E_{\mathrm{cont}}(E) \;\le\; 2n V^3 \cdot \frac{2}{3}\Bigl(\frac{16}{27}\Bigr)^{(n-1)/2} \;=\; \sqrt{3}\,n\,\Bigl(\frac{16}{27}\Bigr)^{n/2} V^3. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Haar-random Lovett--Regev ellipsoids, conditional on Rogers~\cite{Rogers55}]
+\label{thm:rogers-ellipsoids}
+Assume Rogers' mean value theorem in Siegel normal form (\cite{Rogers55}, Theorems~3 and~4). Let $n \ge 4$, $\lambda > 4$, and let $E \subset \R^n$ be an origin-centered ellipsoid of volume $V := \vol(E) = c_0^n$ with $c_0 > 1$. For a Haar-random unimodular lattice $\Lambda \subset \R^n$, the lattice-convex set $X := \Lambda \cap E$ satisfies, with probability at least $1 - 4/\lambda$,
+\begin{equation}\label{eq:rogers-tau}
+  \tau_{\mathrm{CVX}}(X) \;\le\; \frac{\log 5}{\log \min\bigl(c_0,\, \sqrt{27/16}\bigr)} + o(1) \qquad (n \to \infty)
+\end{equation}
+(and in fact $\frac{\log 4}{\log \min(c_0, \sqrt{27/16})} + o(1)$ via Lemma~\ref{lem:symmetrization}(i)), with no lifting required. In particular, whenever $c_0 \ge \sqrt{27/16} = \frac{3\sqrt{3}}{4} \approx 1.2991$, one has $\tau_{\mathrm{CVX}}(\Lambda \cap E) \le \frac{2\log 5}{\log(27/16)} + o(1) < 6.2 + o(1)$.
+\end{theorem}
+
+\begin{proof}
+Because $\mathrm{SL}_n(\R)$ acts transitively on origin-centered ellipsoids of volume $V$ and preserves both Haar measure on $\mathrm{SL}_n(\R)/\mathrm{SL}_n(\Z)$ and all linear additive invariants of $\Lambda \cap E$, we may take $E = B_2^n(r)$ of volume $V = c_0^n$.
+
+Write $N(\Lambda) := |\Lambda \cap E| = 1 + N_0(\Lambda)$ where $N_0(\Lambda) := |(\Lambda \setminus \{0\}) \cap E|$. By Siegel's mean value theorem~\cite{Rogers55}, $\E[N_0] = V$, so $\E[N] = V + 1$. Because $E = -E$ is star-shaped and origin-symmetric, Rogers' second-moment identity (\cite{Rogers55}, Theorem~4 at $k = 2$) sums over collinear pairs $(a p, \pm b p)$ with primitive $p \in \Lambda_{\mathrm{prim}}$ and integers $a, b \ge 1$:
+\[
+  \operatorname{Var}(N) \;=\; \operatorname{Var}(N_0)
+  \;=\; \frac{2}{\zeta(n)} \sum_{a, b \ge 1} \vol\bigl(a^{-1} E \cap b^{-1} E\bigr)
+  \;=\; \frac{2 V}{\zeta(n)} \sum_{m=1}^{\infty} \frac{2m - 1}{m^n}
+  \;=\; 2\Bigl(\frac{2\zeta(n-1)}{\zeta(n)} - 1\Bigr) V.
+\]
+For every $n \ge 4$, we have $\zeta(n-1) \le \zeta(3) < 1.2021$ and $\zeta(n) > 1$, so $\operatorname{Var}(N) < 3 V$. By Chebyshev's inequality,
+\begin{equation}\label{eq:rogers-cheb}
+  \Prob\bigl(|N(\Lambda) - (V + 1)| \ge \sqrt{\lambda V}\bigr) \;\le\; \frac{\operatorname{Var}(N)}{\lambda V} \;<\; \frac{3}{\lambda}.
+\end{equation}
+
+Next, decompose the additive energy $E(X) = \sum_{x_1, x_2, x_3 \in \Lambda} \mathbf{1}_E(x_1)\mathbf{1}_E(x_2)\mathbf{1}_E(x_3)\mathbf{1}_E(x_1+x_2-x_3)$ into:
+\begin{enumerate}[label=(\alph*)]
+  \item quadruples with at least one of $x_1, x_2, x_3, x_1+x_2-x_3$ equal to $0$: at most $4 N(\Lambda)^2$, with expectation $4\E[N^2] = 4(V+1)^2 + 4\operatorname{Var}(N) \le 4(V+1)^2 + 12V$;
+  \item nonzero triples $(x_1, x_2, x_3) \in (\Lambda \setminus \{0\})^3$ of $\Q$-rank $3$: by Rogers' mean value theorem (\cite{Rogers55}, Theorem~4 at $k = 3$, valid for $n \ge 4$), their expected count equals $E_{\mathrm{cont}}(E)$, which is bounded by $\sqrt{3}\,n(16/27)^{n/2} V^3$ by Lemma~\ref{lem:ball-energy};
+  \item nonzero triples $(x_1, x_2, x_3) \in (\Lambda \setminus \{0\})^3$ of $\Q$-rank $1$ or $2$: since $0 \le \mathbf{1}_E(x_1+x_2-x_3) \le 1$, every lower-rank term in Rogers' expansion of $\E[E(X)]$ is dominated pointwise by the corresponding lower-rank term in $\E[N_0(\Lambda)^3]$. By Rogers' third-moment bound for symmetric convex bodies in $n \ge 4$ (\cite{Rogers55}, Theorem~3), $\E[N_0(\Lambda)^3] - V^3 \le C_3 (V^2 + V)$ for an absolute constant $C_3$ independent of $n \ge 4$.
+\end{enumerate}
+Summing (a)--(c) yields an absolute constant $C > 0$ such that
+\[
+  \E[E(X)] \;\le\; \sqrt{3}\,n\,\Bigl(\frac{16}{27}\Bigr)^{n/2} V^3 + C V^2.
+\]
+By Markov's inequality, $\Prob\bigl(E(X) \ge \lambda \E[E(X)]\bigr) \le 1/\lambda$. Taking a union bound with~\eqref{eq:rogers-cheb}, with probability at least $1 - 4/\lambda$ both $|X| = (1 + O(\sqrt{\lambda/V})) V = (1 + o(1)) c_0^n$ and $E(X) \le \lambda\bigl(\sqrt{3}\,n (16/27)^{n/2} c_0^{3n} + C c_0^{2n}\bigr)$ hold simultaneously. Applying~\eqref{eq:energy-doubling} gives
+\[
+  K(X) \;\ge\; \frac{|X|^3}{E(X)} \;\ge\; \frac{(1 - o(1))}{\lambda \bigl(\sqrt{3}\,n (16/27)^{n/2} + C c_0^{-n}\bigr)}
+  \;=\; \Bigl(\min\bigl(c_0,\; \sqrt{27/16}\bigr) - o(1)\Bigr)^n.
+\]
+Because $X = \Lambda \cap E$ is already $0$-symmetric and convex in $\Lambda$, taking $X$ itself as the proper convex progression ($C_1 = 0$, rank $\le n$) gives $\Por(X) \le 4^n < 5^n$ by Lemma~\ref{lem:symmetrization}(i), while $n/\log_2 K(X) \le \frac{1}{\log_2 \min(c_0, \sqrt{27/16})} + o(1) < \frac{\log 5}{\log \min(c_0, \sqrt{27/16})} + o(1)$. This proves~\eqref{eq:rogers-tau}; at $c_0 \ge \sqrt{27/16}$, $\frac{2\log 5}{\log(27/16)} \approx 6.1517 < 6.2$ (verified in cleared-integer form by $5^{200} < (27/16)^{616}$).
+\end{proof}
+
+\begin{remark}[Sharpness of the volume threshold $c_0 \ge \sqrt{27/16}$]
+When $1 < c_0 < \sqrt{27/16}$, the diagonal $V^2$ term dominates $E_{\mathrm{cont}}(E)$, and indeed $K(X) \le |X| = (1 + o(1))c_0^n$ forces the rank-to-log-doubling ratio $n/\log_2 K(X) \ge (1 - o(1))/\log_2 c_0$, which diverges as $c_0 \to 1^+$. Thus the bound~\eqref{eq:rogers-tau} captures the true crossover at $c_0 = \sqrt{27/16}$: a universal constant $\le 6.2 + o(1)$ holds precisely in the regime $c_0 \ge \sqrt{27/16}$ (which encompasses Lovett--Regev's exponential-volume ellipsoids).
+\end{remark}
+
+\subsection{Deterministic Smoothing-versus-Slice Dichotomy}
+\label{subsec:smooth-slice}
+
+For arbitrary (deterministic, potentially atypical) full-rank lattices $\Lambda \subset \R^n$, denote by $\Lambda^* := \{v \in \R^n : v \cdot x \in \Z \;\forall x \in \Lambda\}$ the dual lattice, by $\lambda_1(\Lambda^*) := \min_{v \in \Lambda^* \setminus \{0\}} \|v\|_2$ its first successive minimum, and by $\rho_s(x) := e^{-\pi \|x\|_2^2 / s^2}$ ($s > 0$) the Gaussian weight, with $\rho_s(S) := \sum_{x \in S} \rho_s(x)$ for discrete sets $S \subset \R^n$. We recall Banaszczyk's Gaussian tail bound~\cite{Banaszczyk93} (Lemma~1.5), writing $B_2^n(0, R)^\circ := \{x \in \R^n : \|x\|_2 < R\}$ for the open Euclidean ball: for any $n$-dimensional lattice $L \subset \R^n$, any shift $u \in \R^n$, and any $t \ge 1/\sqrt{2\pi}$, with $\beta(t) := t\sqrt{2\pi e}\,e^{-\pi t^2}$,
+\begin{equation}\label{eq:banaszczyk}
+  \rho_s\bigl(L \setminus B_2^n(0, t\sqrt{n}\,s)^\circ\bigr) \;<\; \beta(t)^n\,\rho_s(L),
+  \qquad
+  \rho_s\bigl((L + u) \setminus B_2^n(0, t\sqrt{n}\,s)^\circ\bigr) \;<\; 2\,\beta(t)^n\,\rho_s(L).
+\end{equation}
+
+\begin{theorem}[Gaussian-smoothing versus hyperplane-slice dichotomy for lattice balls in $\R^n$]
+\label{thm:lattice-ball-dichotomy}
+Let $\Lambda \subset \R^n$ be any full-rank lattice with $n \ge 26$ (and in particular $n \ge 97$), let $c \in \R^n$, $r > 0$, and $X := \Lambda \cap B_2^n(c, r)$. Then deterministically at least one of the following holds:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Smoothed exponential-doubling case:}
+  \begin{equation}\label{eq:smooth-energy}
+    \frac{|X|^3}{E(X)} \;\ge\; \frac{1.1137^n}{6(\pi n)^{3/2}}
+  \end{equation}
+  (so $K(X)$ grows exponentially in $n$, controlling rank and symmetric difference-body porosity directly by $K(X)$);
+  \item \emph{Dense hyperplane slice:} There exist a primitive dual vector $v \in \Lambda^*$ and an integer $t \in \Z$ such that the hyperplane slice $X \cap \{x \in \Lambda : v \cdot x = t\}$ retains density at least $1/(20n + 1)$, i.e., $|X \cap \{v \cdot x = t\}| \ge |X|/(20n + 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Compare the dual shortest vector length $\lambda_1(\Lambda^*)$ with the threshold $10 n / r$.
+
+\emph{Case 1: $\lambda_1(\Lambda^*) < 10 n / r$.} By definition of $\lambda_1(\Lambda^*)$, there exists a primitive dual vector $v \in \Lambda^*$ with $\|v\|_2 < 10 n / r$. For every $x \in X \subseteq B_2^n(c, r)$, Cauchy--Schwarz gives
+\[
+  |v \cdot x - v \cdot c| \;=\; |v \cdot (x - c)| \;\le\; \|v\|_2\,\|x - c\|_2 \;<\; 10 n.
+\]
+Since $v \in \Lambda^*$ and $x \in \Lambda$, the inner product $v \cdot x$ is an integer lying in the open interval $(v \cdot c - 10n,\, v \cdot c + 10n)$, which contains at most $20n + 1$ integers. By the pigeonhole principle, some integer $t$ satisfies $|X \cap \{x \in \Lambda : v \cdot x = t\}| \ge |X|/(20n + 1)$, establishing~(ii).
+
+\emph{Case 2: $\lambda_1(\Lambda^*) \ge 10 n / r$.} We establish~\eqref{eq:smooth-energy} via Poisson summation at two explicit Gaussian scales (interpreting the threshold in terms of the Micciancio--Regev smoothing parameter~\cite{MR04}).
+
+\emph{Step 1: Lower bound on $|X|$ at scale $s_1 := \frac{r}{10\sqrt{n}}$.} Set $r' := \frac{19}{20} r$ and $\delta := r - r' = \frac{r}{20}$. For any $y \in B_2^n(c, r')$ and any $x \in \Lambda$ with $\|x - y\|_2 \le \delta$, the triangle inequality gives $\|x - c\|_2 \le r' + \delta = r$, so $x \in X$. Integrating $\rho_{s_1}(x - y)$ over $y \in B_2^n(c, r')$ therefore satisfies
+\begin{equation}\label{eq:smooth-lb-int}
+  \int_{B_2^n(c, r')} \rho_{s_1}\bigl((\Lambda - y) \cap B_2^n(0, \delta)\bigr)\,dy
+  \;\le\; \sum_{x \in X} \int_{\R^n} \rho_{s_1}(x - y)\,dy \;=\; s_1^n\,|X|.
+\end{equation}
+On the other hand, by Poisson summation, for every $y \in \R^n$,
+\[
+  \rho_{s_1}(\Lambda - y) \;=\; \frac{s_1^n}{\det(\Lambda)} \sum_{v \in \Lambda^*} e^{2\pi i v \cdot y}\,\rho_{1/s_1}(v).
+\]
+Putting $\eps_1 := \rho_{1/s_1}(\Lambda^* \setminus \{0\})$, we have $s_1 \lambda_1(\Lambda^*)/\sqrt{n} \ge \frac{r}{10\sqrt{n}}\cdot \frac{10n}{r}\cdot \frac{1}{\sqrt{n}} = 1$. Applying~\eqref{eq:banaszczyk} to $L = \Lambda^*$ at scale $1/s_1$ and $t = 1$ gives $\eps_1 < \beta(1)^n (1 + \eps_1)$, whence $\eps_1 \le \frac{\beta(1)^n}{1 - \beta(1)^n}$ with $\beta(1) = \sqrt{2\pi e}\,e^{-\pi} < 0.1786$. Thus $\rho_{s_1}(\Lambda - y) \ge (1 - \eps_1)\frac{s_1^n}{\det(\Lambda)}$ and $\rho_{s_1}(\Lambda) \le (1 + \eps_1)\frac{s_1^n}{\det(\Lambda)}$. Moreover, $\delta/(\sqrt{n}\,s_1) = \frac{r/20}{r/10} = \frac{1}{2} > \frac{1}{\sqrt{2\pi}}$, so~\eqref{eq:banaszczyk} (together with $B_2^n(0, \delta)^\circ \subseteq B_2^n(0, \delta)$) gives
+\[
+  \rho_{s_1}\bigl((\Lambda - y) \setminus B_2^n(0, \delta)\bigr) \;\le\; \rho_{s_1}\bigl((\Lambda - y) \setminus B_2^n(0, \delta)^\circ\bigr) \;<\; 2\,\beta(1/2)^n\,\rho_{s_1}(\Lambda) \;\le\; 2\,\beta(1/2)^n (1 + \eps_1)\,\frac{s_1^n}{\det(\Lambda)},
+\]
+where $\beta(1/2) = \frac{1}{2}\sqrt{2\pi e}\,e^{-\pi/4} < 0.94214$. Substituting into~\eqref{eq:smooth-lb-int} and canceling $s_1^n > 0$ gives
+\begin{equation}\label{eq:smooth-X-lb}
+  |X| \;\ge\; c_{\mathrm{low}}(n)\,\frac{\vol(B_2^n(0, r'))}{\det(\Lambda)},
+  \qquad
+  c_{\mathrm{low}}(n) \;:=\; 1 - \eps_1 - 2\beta(1/2)^n(1 + \eps_1).
+\end{equation}
+By Stirling's upper bound $\Gamma(n/2 + 1) \le \sqrt{\pi n}\,(n/(2e))^{n/2} e^{1/(6n)}$, we have
+\[
+  \vol\bigl(B_2^n(0, r')\bigr) \;=\; \frac{\pi^{n/2}}{\Gamma(n/2 + 1)}\,(r')^n \;\ge\; \frac{e^{-1/(6n)}}{\sqrt{\pi n}} \Bigl(\frac{2\pi e}{n}\Bigr)^{n/2} \Bigl(\frac{19}{20} r\Bigr)^n.
+\]
+
+\emph{Step 2: Upper bound on $E(X)$ via exact Poisson summation at scale $s_2 := r\sqrt{\frac{8\pi}{3n}}$.} For every $x \in X \subseteq B_2^n(c, r)$, we have $1 \le e^{\pi r^2/s_2^2}\,\rho_{s_2}(x - c) = e^{3n/8}\,\rho_{s_2}(x - c)$, whence
+\[
+  E(X) \;\le\; e^{3n/2}\,E_{\rho_{s_2}}(\Lambda - c),
+  \qquad
+  E_{\rho_s}(\Lambda - c) \;:=\; \sum_{\substack{x_1, x_2, x_3, x_4 \in \Lambda\\ x_1+x_2=x_3+x_4}} \prod_{j=1}^4 \rho_s(x_j - c).
+\]
+To bound $E_{\rho_s}(\Lambda - c)$ for any $s > 0$, write the additive constraint as an integral over the dual torus $\R^n/\Lambda^*$ (of volume $\det(\Lambda^*) = \det(\Lambda)^{-1}$):
+\[
+  E_{\rho_s}(\Lambda - c) \;=\; \det(\Lambda) \int_{\R^n / \Lambda^*} \Bigl|\sum_{x \in \Lambda} \rho_s(x - c)\,e^{2\pi i \xi \cdot x}\Bigr|^4 d\xi.
+\]
+By Poisson summation, $\bigl|\sum_{x \in \Lambda} \rho_s(x - c) e^{2\pi i \xi \cdot x}\bigr| \le \frac{s^n}{\det(\Lambda)} \sum_{v \in \Lambda^*} e^{-\pi s^2 \|\xi - v\|_2^2}$. Expanding the fourth power and unfolding the shift $v_1 \in \Lambda^*$ from $\R^n/\Lambda^*$ to $\R^n$ (writing $y := \xi - v_1$ and $u_j := v_j - v_1 \in \Lambda^*$ for $j = 2, 3, 4$) yields
+\[
+  E_{\rho_s}(\Lambda - c) \;\le\; \frac{s^{4n}}{\det(\Lambda)^3} \sum_{u_2, u_3, u_4 \in \Lambda^*} \int_{\R^n} e^{-\pi s^2\bigl(\|y\|_2^2 + \|y - u_2\|_2^2 + \|y - u_3\|_2^2 + \|y - u_4\|_2^2\bigr)}\,dy.
+\]
+Completing the square in $y$ gives $\|y\|_2^2 + \sum_{j=2}^4 \|y - u_j\|_2^2 = 4\|y - \bar{u}\|_2^2 + Q(u_2, u_3, u_4)$, where $\bar{u} := \frac{1}{4}(u_2 + u_3 + u_4)$ and
+\begin{align*}
+  Q(u_2, u_3, u_4)
+  &\;=\; \frac{1}{4}\bigl(\|u_2\|_2^2 + \|u_3\|_2^2 + \|u_4\|_2^2 + \|u_2 - u_3\|_2^2 + \|u_2 - u_4\|_2^2 + \|u_3 - u_4\|_2^2\bigr) \\
+  &\;\ge\; \frac{1}{4}\bigl(\|u_2\|_2^2 + \|u_3\|_2^2 + \|u_4\|_2^2\bigr).
+\end{align*}
+Integrating $e^{-4\pi s^2 \|y - \bar{u}\|_2^2}$ over $\R^n$ gives $(4s^2)^{-n/2} = 2^{-n} s^{-n}$, and the remaining triple sum factors as $\rho_{2/s}(\Lambda^*)^3$:
+\begin{equation}\label{eq:poisson-energy-ub}
+  E_{\rho_s}(\Lambda - c) \;\le\; 2^{-n}\,\frac{s^{3n}}{\det(\Lambda)^3}\,\rho_{2/s}(\Lambda^*)^3.
+\end{equation}
+At $s = s_2 = r\sqrt{8\pi/(3n)}$, we have $(s_2/2)\lambda_1(\Lambda^*)/\sqrt{n} \ge 10\sqrt{2\pi/3} > 14.47$, so~\eqref{eq:banaszczyk} bounds $\eps_2 := \rho_{2/s_2}(\Lambda^* \setminus \{0\}) < e^{-600 n}$.
+
+\emph{Step 3: Ratio $|X|^3/E(X)$.} Combining~\eqref{eq:smooth-X-lb} and~\eqref{eq:poisson-energy-ub}, $\det(\Lambda)^3$ and $r^{3n}$ cancel identically:
+\[
+  \frac{|X|^3}{E(X)}
+  \;\ge\; \frac{c_{\mathrm{low}}(n)^3\, e^{-1/(2n)}}{(1 + \eps_2)^3\,(\pi n)^{3/2}}
+  \cdot \Bigl[\Bigl(\frac{19}{20}\Bigr)^3 e^{-3/2} \cdot 2 \cdot \Bigl(\frac{2\pi e / n}{8\pi / (3n)}\Bigr)^{3/2}\Bigr]^n.
+\]
+The bracketed exponential base simplifies algebraically to
+\[
+  \Bigl(\frac{19}{20}\Bigr)^3 \cdot 2 \cdot \Bigl(\frac{3}{4}\Bigr)^{3/2}
+  \;=\; \Bigl(\frac{19}{20}\Bigr)^3 \sqrt{\frac{27}{16}} \;\approx\; 1.113763 \;>\; 1.1137
+\]
+(verified in exact rational arithmetic by $(19/20)^6 (27/16) > (11137/10000)^2$). Finally, for all $n \ge 26$, $c_{\mathrm{low}}(n)$ is strictly increasing and satisfies $c_{\mathrm{low}}(26)^3 e^{-1/52} (1+\eps_2)^{-3} > 0.172 > 1/6$ (and $> 0.976$ for all $n \ge 97$). This proves~\eqref{eq:smooth-energy}.
+\end{proof}
+
+% ============================================================================
+\section{Covering/Core Equivalence, Sharp Box Optimality, and Open Core}
+\label{sec:tau-box}
+% ============================================================================
+
+We return to the discrete $(\Z, \Q)$ framework to establish the structural properties of the covering/dense-core exponents $\tau_{\cT}$ and $\tau_L$, prove the exact closed-form box formula with unique $4 \times 4$ maximizer, and state the canonical universal Freiman-$2$ lift reduction.
+
+\begin{theorem}[Covering/core equivalence, box optimality, and canonical lift reduction]
+\label{thm:covering-core-equiv}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Equivalence of covering and dense-core exponents:} Let $\mathcal{G}$ be a class of abelian groups and $\cT$ a target class closed under translates with difference-closure exponent $\beta \ge 0$, meaning that every $P \in \cT$ of rank $r$ has $P - P \subseteq Q$ for some $Q \in \cT$ of rank $r$ and size $|Q| \le 2^{\beta r}|P|$ ($\beta = 0$ for $\mathrm{SUB}$; $\beta = 1$ for $\mathrm{GAP}$; $\beta = \log_2 5$ or $\beta = 2$ for lattice-centered symmetric $\mathrm{CVX}$ via Lemma~\ref{lem:symmetrization}(i)). Then every $A \subset G \in \mathcal{G}$ with $K = K(A) > 1$ and $\tau_{\cT}(A) \le t$ is covered by at most $K^{1 + t}$ translates of a target $Q \in \cT$ of rank $\le t \log_2 K$ and size $|Q| \le K^{(1+\beta)t}|A|$. Conversely, if $A \subseteq X + P$ with $|X| \le K^s$, $|P| \le K^s|A|$, and $\rk(P) \le s\log_2 K$, then $\tau_{\cT}(A) \le s$. Hence polynomial PFR holds on $(\mathcal{G}, \cT)$ if and only if $\sup_{A} \tau_{\cT}(A) < \infty$, with covering exponent $\max(1 + t, (1+\beta)t)$.
+  \item \emph{Rank--torsion exchange:} In any abelian group $G$ of finite exponent $m \ge 2$, every finite set $A \subset G$ with $K(A) > 1$ satisfies
+  \begin{equation}\label{eq:rank-torsion}
+    \tau_{\mathrm{CVX}}(A) \;\le\; \tau_{\mathrm{SUB}}(A) \;\le\; (1 + \log_2 m)\,\tau_{\mathrm{CVX}}(A).
+  \end{equation}
+  \item \emph{Exact box formula and unique $4 \times 4$ maximizer:} For every $d$-dimensional integer box $B = \prod_{i=1}^d [0, a_i)$ with $a_1 \ge \dots \ge a_d \ge 2$,
+  \begin{equation}\label{eq:box-tau-exact}
+    \tau_L(B) \;=\; \frac{\log \min_{0 \le r \le d} \max\bigl(a_{r+1}\cdots a_d,\; 2^r\bigr)}{\log \prod_{i=1}^d (2 - 1/a_i)}
+  \end{equation}
+  (with empty product $a_{d+1}\cdots a_d := 1$). Across all $2$-dimensional boxes ($a_1 \ge a_2 \ge 2$) and across all boxes (or $2$-proper GAPs) of dimension $d \ge 2$ with every side $a_i \ge 4$, the $4 \times 4$ box $[0, 4)^2$ is the unique maximizer (tied in $d = 1$ by $[0, 4)$). Consequently, every valid lifted dense-core constant vector $(c_1, c_2, c_0)$ over $\Z$ (even restricted to sets with $K \ge 2$) satisfies
+  \begin{equation}\label{eq:box-lb-exact}
+    \max(c_1, c_2, c_0) \;\ge\; \frac{\log 4}{\log(49/16)} \;\in\; \Bigl(\frac{123861}{10^5},\; \frac{123862}{10^5}\Bigr) \;\approx\; 1.238613.
+  \end{equation}
+  \item \emph{Canonical universal torsion-free Freiman-$2$ lift reduction:} Every finite subset $A \subset \Z^D$ admits a canonical universal torsion-free Freiman-$2$ lift $\iota : A \to \Z^r := U(A)/T$ through which every Freiman-$2$ homomorphism $A \to \Z^m$ factors uniquely. Applying $\iota$ at every node admitting a proper lift bounds the lift count by the number of tree nodes with zero density loss and exact preservation of hyperplane slices and heavy fibers. Unconditionally, Raghavan~\cite{Raghavan25} (Theorem~1.4) yields $\tau_L(A) = O(\log\log K)$. The single open hypothesis $\sup \tau_L < \infty$ implies $\exp(O(\log K \log\log\log K))$ proper ellipsoid covering via Regev--Stephens-Davidowitz~\cite{RSD17}, and full polynomial $K^{O(1)}$ proper ellipsoid covering conditionally on quantitative properization of convex progressions at parameter $t = O(\log K)$ (whereas the constant-$t$ strengthening is refuted on $\Z^n$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Suppose $\tau_{\cT}(A) \le t$, witnessed by $P \in \cT$ of rank $r$ ($2^r \le K^t$) and $A' \subseteq A \cap P$ with $|A'| \ge K^{-t}|A|$ and $|P| \le K^t|A|$. Ruzsa's covering lemma yields $X \subseteq A$ of size $|X| \le |A+A'|/|A'| \le K^{1+t}$ such that $A \subseteq X + (A' - A') \subseteq X + (P - P) \subseteq X + Q$, where $Q \in \cT$ has rank $r \le t\log_2 K$ and size $|Q| \le 2^{\beta r}|P| \le K^{\beta t}\cdot K^t|A| = K^{(1+\beta)t}|A|$. Conversely, if $A \subseteq X + P$ with $|X| \le K^s$, $|P| \le K^s|A|$, and $\rk(P) \le s\log_2 K$, pigeonholing $A$ among the translates $x + P$ ($x \in X$) selects $x_0 \in X$ with $A' := A \cap (x_0 + P)$ of size $|A'| \ge |A|/|X| \ge K^{-s}|A|$, so $x_0 + P \in \cT$ witnesses $\tau_{\cT}(A) \le s$.
+
+(ii) Every finite subgroup $H \le G$ is a rank-$0$ convex progression, giving $\tau_{\mathrm{CVX}}(A) \le \tau_{\mathrm{SUB}}(A)$. Conversely, let $P = H_0 + \phi(C \cap \Z^r) \subset G$ (with $H_0 = \{0\}$ in the subgroup-free case, or a finite subgroup $H_0 \le G$ for convex coset progressions) witness $\tau_{\mathrm{CVX}}(A) \le t$, with $A' \subseteq A \cap P$, $|A'| \ge K^{-t}|A|$, $|P| \le K^t|A|$, and $2^r \le K^t$. Translating $P$ so $0 \in P$ and setting $H := \langle H_0, \phi(\Z^r)\rangle \le G$, the homomorphism $\phi : \Z^r \to G$ factors through $(\Z/m\Z)^r$ because $G$ has exponent $m$. Therefore $|H| \le |H_0|\,m^r \le |P|\,(2^r)^{\log_2 m} \le K^t |A|\cdot K^{t\log_2 m} = K^{(1+\log_2 m)t}|A|$. Since $A' \subseteq P \subseteq H$ and $\rk(H) = 0$, the subgroup $H$ witnesses $\tau_{\mathrm{SUB}}(A) \le (1 + \log_2 m)t$. (This bound is sharp up to a constant factor by the $\Omega(\log m)$ entropic torsion lower bound in cyclic groups of order $m$.)
+
+(iii) Let $B = \prod_{i=1}^d [0, a_i)$ with $a_1 \ge \dots \ge a_d \ge 2$, so $K(B) = \prod_{i=1}^d (2 - 1/a_i)$.
+\begin{itemize}
+  \item \emph{Upper bound:} For each $0 \le r \le d$, take the coordinate sub-box $A' := \prod_{i=1}^r [0, a_i) \times \{0\}^{d-r} \subseteq B$ (lifted by inclusion $\Z^r \hookrightarrow \Z^d$). Then $|B|/|A'| = a_{r+1}\cdots a_d$, the rank cost is $2^r$, and $\Por(A') = \prod_{i=1}^r (2 - 1/a_i) \le 2^r$ (for all $0 \le r \le d$). Hence $\max(|B|/|A'|, \Por(A'), 2^r) = \max(a_{r+1}\cdots a_d, 2^r)$. Minimizing over $0 \le r \le d$ proves $\le$ in~\eqref{eq:box-tau-exact}.
+  \item \emph{Lower bound:} Conversely, let $(A', B_{\mathrm{lift}}, \phi)$ be any valid rank-$r$ lifted dense core of $B$, where $\phi : \Z^r \to \Z^d$ maps $B_{\mathrm{lift}} \subset \Z^r$ bijectively onto $A' \subseteq B$. If $r \ge d$, then $2^r \ge 2^d = \max(1, 2^d)$, which already dominates the $r = d$ term in the minimum. Assume $0 \le r < d$. The image $\phi(\Z^r)$ lies in the $r$-dimensional linear subspace $W := \operatorname{im}(\phi \otimes \Q) \subseteq \Q^d$. Choosing a basis of $W$ gives a $d \times r$ matrix of rank $\le r$, which possesses $r$ rows spanning its row space (augmenting arbitrarily to an $r$-element subset $I \subseteq \{1, \dots, d\}$ if $\dim W < r$). The coordinate projection $\pi_I : \Q^d \to \Q^I$ is therefore injective on $W$, whence
+  \[
+    |A'| \;\le\; |W \cap B| \;\le\; \prod_{i \in I} a_i \;\le\; a_1 a_2 \cdots a_r,
+  \]
+  since $a_1 \ge \dots \ge a_d$. Consequently $|B|/|A'| \ge a_{r+1}\cdots a_d$, so $\max(|B|/|A'|, \Por(B_{\mathrm{lift}}), 2^r) \ge \max(a_{r+1}\cdots a_d, 2^r)$. Taking the minimum over $0 \le r \le d$ proves exact equality in~\eqref{eq:box-tau-exact}.
+  \item \emph{Unique $4 \times 4$ maximizer:} In $d = 2$ ($a_1 \ge a_2 \ge 2$), the numerator is $\min(a_1 a_2, \max(a_2, 2), 4) = \min(a_2, 4)$. If $a_2 = 2$, $\tau_L(B) \le \frac{\log 2}{\log(9/4)} \approx 0.8548$; if $a_2 = 3$, $\tau_L(B) \le \frac{\log 3}{\log(25/9)} \approx 1.0753$; if $a_2 \ge 4$, the numerator is constant $4$ while the denominator $\log\bigl((2 - 1/a_1)(2 - 1/a_2)\bigr)$ is strictly increasing in both $a_1$ and $a_2$, uniquely minimized at $(a_1, a_2) = (4, 4)$, giving $\tau_L([0, 4)^2) = \frac{\log 4}{\log(49/16)}$. For every $d \ge 3$ with all sides $a_1 \ge \dots \ge a_d \ge 4$: if $a_d \le 2^{d-1}$, taking $r = d - 1$ gives $\max(a_d, 2^{d-1}) = 2^{d-1}$ while $K(B) \ge (7/4)^d$, so $\tau_L(B) \le \frac{d-1}{d}\frac{\log 2}{\log(7/4)} < \frac{\log 4}{\log(49/16)}$; if instead $a_d > 2^{d-1}$, then $d \ge 3$ forces every $a_i \ge 5$, so $K(B) \ge (9/5)^d$ and taking $r = d$ gives $\tau_L(B) \le \frac{\log 2}{\log(9/5)} < \frac{\log 2}{\log(7/4)} = \frac{\log 4}{\log(49/16)}$. In $d = 1$, $[0, 4)$ gives $\frac{\log 2}{\log(7/4)} = \frac{\log 4}{\log(49/16)}$ (with $K = 7/4 < 2$), whereas $[0, 4)^2$ has $K = 49/16 = 3.0625 \ge 2$. The exact rational bracket in~\eqref{eq:box-lb-exact} is certified without logarithms by
+  \[
+    49^{123861} \;<\; 4^{100000} \cdot 16^{123861}
+    \qquad\text{and}\qquad
+    4^{100000} \cdot 16^{123862} \;<\; 49^{123862}.
+  \]
+\end{itemize}
+
+(iv) Translate $A \subset \Z^D$ so $0 \in A$. Define $U(A)$ as the quotient of the free abelian group $\Z^A = \bigoplus_{a \in A} \Z e_a$ by the subgroup generated by $e_0$ together with all Freiman-$2$ relations $e_{a_1} + e_{a_2} - e_{a_3} - e_{a_4}$ ($a_1 + a_2 = a_3 + a_4$ in $A$). Let $T \le U(A)$ be the torsion subgroup of $U(A)$. Since $U(A)$ is finitely generated, $U(A)/T \cong \Z^r$ is free abelian of canonical rank $r$, and the map $\iota : A \to U(A)/T$, $a \mapsto e_a + T$, is a Freiman-$2$ homomorphism with the universal property that every Freiman-$2$ homomorphism $\psi : A \to \Z^m$ ($\psi(0) = 0$) factors uniquely as $\psi = \bar{\psi} \circ \iota$ for a group homomorphism $\bar{\psi} : \Z^r \to \Z^m$. In particular, the inclusion $A \hookrightarrow \Z^D$ factors as $\phi_{\mathrm{can}} \circ \iota$, so $\tilde{A} := \iota(A) \subset \Z^r$ is bijective with $A$ (zero density loss) and Freiman-$2$ isomorphic to $A$ ($K(\tilde{A}) = K(A)$). Every linear functional $v : \Z^D \to \Z$ pulls back to $v \circ \phi_{\mathrm{can}} : \Z^r \to \Z$, preserving all hyperplane slices and heavy fibers identically; scheduling $\iota$ only when $\rk(U(A)/T) > \rk(\spanZ(A))$ bounds the number of lifts by the number of tree nodes.
+
+Unconditionally, Raghavan~\cite{Raghavan25} (Theorem~1.4) covers $A$ by $\exp(O(\log(3K)\log\log(3K)))$ translates of a proper convex progression of rank and log-size-ratio $O(\log(3K)\log\log(3K))$, giving $\tau_L(A) = O(\log\log K)$ by part~(i). If $\sup \tau_L < \infty$, then every $A$ admits a proper lifted core $B = C \cap \Z^r$ with $r = O(\log K)$ and $\Por(B) \le K^{O(1)}$; passing from the symmetric convex body $C$ to a Euclidean ellipsoid via the reverse Minkowski theorem of Regev--Stephens-Davidowitz~\cite{RSD17} incurs a factor $\exp(O(r \log\log r)) = \exp(O(\log K \log\log\log K))$, yielding $\exp(O(\log K \log\log\log K))$ proper ellipsoid covering. Under quantitative properization of convex progressions at parameter $t = O(\log K)$ (the constant-$t$ strengthening fails on $\Z^n$), this improves to $K^{O(1)}$ proper ellipsoid covering.
+\end{proof}
+
+\begin{example}[Comparative planar witness: the centered hexagon $H_2$]
+\label{ex:hexagon}
+To illustrate how $\tau_L$ varies across planar lattice-convex sets beyond boxes, consider the centered lattice hexagon $H_2 := \{(x, y) \in \Z^2 : |x| \le 2,\; |y| \le 2,\; |x+y| \le 2\}$ (Figure~\ref{fig:extremal-witnesses}). Direct enumeration gives $|H_2| = 19$, $|H_2 + H_2| = 61$ (so $K = 61/19$), and maximal collinear subset size $m_1 = 5$ (attained on the axes and main diagonal). Consequently, any rank-$1$ lift loses density at least $19/5$ while rank-$2$ has rank cost $2^2 = 4 > 19/5$, so
+\[
+  \tau_L(H_2) \;=\; \frac{\log(19/5)}{\log(61/19)} \;\in\; \Bigl(\frac{114451}{10^5},\; \frac{114452}{10^5}\Bigr) \;\approx\; 1.144514 \;<\; 1.238613 \;=\; \tau_L\bigl([0, 4)^2\bigr),
+\]
+certified without logarithms by $61^{114451} \cdot 5^{100000} < 19^{214451}$ and $19^{214452} < 61^{114452} \cdot 5^{100000}$.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.66]
+  % Left panel: 4 x 4 Box [0,4)^2
+  \begin{scope}[shift={(0,0)}]
+    \draw[slategrey!40, very thin] (-0.4,-0.4) grid (3.4,3.4);
+    \draw[accentnavy!35, fill=lightslate] (0,0) rectangle (3,3);
+    % Highlight maximal collinear slice y=0 (size 4)
+    \draw[accentnavy, very thick] (0,0) -- (3,0);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \fill[slategrey] (\x,\y) circle (2.6pt);
+      }
+    }
+    \foreach \x in {0,1,2,3} {
+      \fill[accentnavy] (\x,0) circle (3.6pt);
+    }
+    \node[font=\footnotesize, align=center] at (1.5,-1.45) {%
+      $[0,4)^2$: $|B|=16,\; |B+B|=49$, $m_1=4$\\[3pt]
+      $\tau_L = \dfrac{\log 4}{\log(49/16)} \approx \mathbf{1.2386}$
+    };
+  \end{scope}
+
+  % Right panel: Centered hexagon H_2
+  \begin{scope}[shift={(10.6,1.5)}, scale=0.80]
+    \draw[slategrey!35, very thin] (-2.4,-2.4) grid (2.4,2.4);
+    \draw[accentnavy!35, fill=lightslate] (2,0) -- (2,-2) -- (0,-2) -- (-2,0) -- (-2,2) -- (0,2) -- cycle;
+    % Highlight maximal collinear slice y=0 (size 5)
+    \draw[accentnavy, very thick] (-2,0) -- (2,0);
+    \foreach \x in {-2,-1,0,1,2} {
+      \foreach \y in {-2,-1,0,1,2} {
+        \pgfmathtruncatemacro{\s}{abs(\x+\y)}
+        \ifnum\s<3
+          \fill[slategrey] (\x,\y) circle (3pt);
+        \fi
+      }
+    }
+    \foreach \x in {-2,-1,0,1,2} {
+      \fill[accentnavy] (\x,0) circle (4.1pt);
+    }
+    \node[font=\footnotesize, align=center] at (0,-3.65) {%
+      $H_2$: $|A|=19,\; |A+A|=61$, $m_1=5$\\[3pt]
+      $\tau_L = \dfrac{\log(19/5)}{\log(61/19)} \approx 1.1445$
+    };
+  \end{scope}
+\end{tikzpicture}
+\caption{Extremal planar lifted dense-core witnesses: the $4 \times 4$ box $[0, 4)^2$ (left, unique maximizer across all $d \ge 2$ boxes with sides $\ge 4$) and the centered lattice hexagon $H_2$ (right), with a maximal collinear rank-$1$ slice highlighted in navy.}
+\label{fig:extremal-witnesses}
+\end{figure}
+
+\begin{remark}[Companion refinements in discrete convex geometry]
+\label{rem:zd-sharpenings}
+Several companion refinements in~\cite{Vostrak26Convex} sharpen Theorem~\ref{thm:covering-core-equiv} purely over $(\Z, \Q)$ without invoking~\cite{RSD17}:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Injectivity-free symmetric closure ($\beta = 2$):} For any homomorphism $\pi : L' \to \Z^D$ ($L' \cong \Z^r$) and $0$-symmetric midpoint-convex $C' \subset \Q \otimes L'$, partitioning $H C' \cap L'$ modulo $2 H L'$ gives $|\pi(H C' \cap L')| \le (2H)^r |\pi(C' \cap L')|$ without assuming injectivity of $\pi$ (improving $\beta$ from $\log_2 5$ to $2$ at $H = 2$, and to $\log_2 3$ for coordinate-sign-invariant bodies).
+  \item \emph{Discrete covariance-ellipsoid and linear-rank covers:} Companion results in~\cite{Vostrak26Convex} construct unconditional $(\Z, \Q)$ covariance-ellipsoid covers of volume factor $(72 r^2)^r$ (and $64^r$ for coordinate-sign-invariant bodies via multi-axis decomposition trees), discrete Harder--Narasimhan lattice point bounds, and unconditional proper centered convex progression covers of exact linear dimension $O(\log(3K))$ (improving on the $O(\log K \log\log K)$ rank of~\cite{Raghavan25}, with translate and size factor $2^{O(\log K \log\log K)}$).
+  \item \emph{Necessity of sublattice passage:} Integral Barnes--Wall lattice boxes and their mod-$2$-uniform shifts require $|T|\cdot |C \cap \Z^m| \ge K^{\Omega(\log\log K)}|X|$ for any ambient symmetric convex cover $T + (C \cap \Z^m)$~\cite{Vostrak26Convex}, proving that passing to proper sublattices $\Delta < \Z^m$ is unavoidable in Problem~\ref{prob:open-core} below.
+\end{enumerate}
+\end{remark}
+
+We conclude by isolating the exact open core remaining after Theorems~\ref{thm:ten-class-covering}--\ref{thm:covering-core-equiv}.
+
+\begin{problem}[The open core of polynomial PFR over $\Z$: $\sup \tau_L < \infty$]
+\label{prob:open-core}
+Establish $\sup \tau_L < \infty$ over all finite subsets of $\Z^D$ with $K \ge 2$. By Theorems~\ref{thm:ten-class-covering}, \ref{thm:rogers-ellipsoids}, and~\ref{thm:lattice-ball-dichotomy}, the sole remaining obstruction consists of atypical structured lattice-convex sets---those with short dual vectors, exponential cardinality, and additive energy far above the Rogers average. Via Theorem~\ref{thm:lattice-ball-dichotomy}, resolving this obstruction reduces to bounding the length of non-smooth hyperplane slicing chains of per-step density loss at most $20n + 1$ in terms of $\log K$. Because the discrete difference-body porosity $\Por(X)$ and the continuous volume ratio can differ by a factor of $3^n n!$ (attained on products of cross-polytopes and cubes), the discrete formulation $\sup \tau_L < \infty$ is strictly sharper than its volumetric analogue.
+\end{problem}
+
+\begin{remark}[Computational verification]
+The natural-number curved-tube floor sum of Lemma~\ref{lem:floor-sum} and its $1/30$ and $21/5$ Veronese consequences are independently checked in Lean~4, while the Delannoy $\ell_1$-ball grid, degree-$k$ Veronese cells, cross-polytope generating functions, rectangular max-convolution weights, and log-free integer-power brackets for $[0,4)^2$ and $H_2$ are verified in exact rational Python arithmetic in the companion repository.
+\end{remark}
+
+% ============================================================================
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Banaszczyk93}
+W.~Banaszczyk,
+\emph{New bounds in some transference theorems in the geometry of numbers},
+Math.\ Ann.\ 296 (1993), 625--635.
+
+\bibitem{GGMT23}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) 201 (2025), no.~2, 515--549.
+
+\bibitem{GGMT24}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) 35 (2026), no.~1, 1--33.
+
+\bibitem{LR17}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the Polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ (2017), Paper No.~8, 6~pp.
+
+\bibitem{MR04}
+D.~Micciancio and O.~Regev,
+\emph{Worst-case to average-case reductions based on Gaussian measures},
+SIAM J.\ Comput.\ 37 (2007), no.~1, 267--302.
+
+\bibitem{Raghavan25}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217v2 (2025/2026).
+
+\bibitem{RSD17}
+O.~Regev and N.~Stephens-Davidowitz,
+\emph{A reverse Minkowski theorem},
+Proc.\ 49th ACM STOC (2017), 941--953.
+
+\bibitem{Rogers55}
+C.~A.~Rogers,
+\emph{Mean values over the space of lattices},
+Acta Math.\ 94 (1955), 249--287.
+
+\bibitem{Sanders12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE 5 (2012), no.~3, 627--655.
+
+\bibitem{Vostrak26Convex}
+D.~Vost\v{r}\'ak,
+\emph{Linear-dimension convex covering, bounded-torsion Marton bounds, and discrete Harder--Narasimhan lattice geometry},
+companion monograph (2026).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1004 @@
+% SPDX-License-Identifier: Apache-2.0
+% Copyright (c) 2026 David Vostřák. All rights reserved.
+
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[margin=0.95in]{geometry}
+\emergencystretch=2em
+
+\definecolor{accentnavy}{RGB}{24,48,84}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentnavy,
+  citecolor=green!40!black,
+  urlcolor=accentnavy,
+  pdftitle={Minimizer-Free Entropic Descent for Marton's Conjecture over F\_2\textasciicircum n and Exact Fixed-Copy Thresholds},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\eps}{\varepsilon}
+
+\numberwithin{equation}{section}
+
+\title[Minimizer-Free Marton Descent over \texorpdfstring{$\F_2^{\protect\lowercase{n}}$}{F\_2\textasciicircum n}]{%
+  Minimizer-Free Entropic Descent for Marton's Conjecture\\
+  over $\F_2^n$ and Exact Fixed-Copy Thresholds}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30, 94A17; Secondary 05D99, 11B13, 03F60}
+\keywords{Marton's conjecture, Polynomial Freiman--Ruzsa conjecture, entropic Ruzsa distance, Kullback--Leibler divergence, linear programming, non-Shannon information inequalities}
+
+\begin{document}
+
+\begin{abstract}
+Marton's conjecture---the Polynomial Freiman--Ruzsa conjecture over $\F_2^n$---was resolved by Gowers, Green, Manners, and Tao via entropic Ruzsa-distance minimization, and its covering exponent has subsequently been sharpened by Liao, Song and Yue, and Uyar through Kullback--Leibler penalties and larger linear programs. Every existing entropic proof selects a global minimizer on the compact probability simplex $\cP(\F_2^n)^2$ and argues by contradiction when the Ruzsa distance is positive.
+
+We remove compactness and global minimizers ($\arg\min$) completely, replacing them by an effective finite-step rational descent and a quantitative near-zero subgroup extraction theorem proved directly over $(\Z, \Q)$ via algebraic Pinsker and Fannes inequalities. For the Ruzsa-distance functional, a $4$-copy Farkas certificate at $\eta = 4033/32768$ combined with transposed initialization $(X_2^0, X_1^0)$ yields $d[X_1^0; U_H] + d[X_2^0; U_H] \le \frac{40834}{4033}\, d[X_1^0; X_2^0]$ and covers every $A \subseteq \F_2^n$ with $|A+A| \le K|A|$ by at most $2K^{44867/4033} < 2K^{11.125}$ cosets of a subgroup $H'$ with $|H'| \le |A|$. Within a witness-tracked axiomatic penalty framework that avoids any continuous infimum in the Kullback--Leibler divergence, we refute $4 - \sqrt{15}$ as the $4$-copy ceiling, pin the exact algebraic feasibility thresholds of six $4$- and $5$-copy templates by irreducible integer polynomials, and obtain minimizer-free covering bounds $2K^{1187867/139291} < 2K^{8.528}$ ($4$ copies) and $2K^{1136933739/136933739} < 2K^{8.3029}$ ($5$ copies, $\alpha = 71/500$). Finally, we exhibit explicit rational dual polymatroids showing that adjoining the Zhang--Yeung and three independent two-copy Dougherty--Freiling--Zeger non-Shannon inequalities across all $66^4 = 18{,}974{,}736$ ordered $4$-tuples of nontrivial subspaces of $\F_2^4$ leaves the unconditioned $4$-copy threshold $\eta^* \in (\frac{4033}{32768}, \frac{2017}{16384})$ unchanged and cannot replace entropic Balog--Szemer\'edi--Gowers, and that the unconditioned $6$-copy template remains blocked at $\eta = 31/250$.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ============================================================================
+
+Marton's conjecture---commonly known as the Polynomial Freiman--Ruzsa (PFR) conjecture over $\F_2^n$---asserts that if a nonempty finite subset $A \subseteq \F_2^n$ satisfies $|A + A| \le K|A|$, then $A$ can be covered by at most $2K^C$ translates of a subgroup $H \le \F_2^n$ of size $|H| \le |A|$, for an absolute constant $C$. Gowers, Green, Manners, and Tao~\cite{GGMT23} resolved Marton's conjecture over $\F_2^n$ with $C = 12$ (and asymmetric entropic constant $11$), building on the entropic sumset calculus of Ruzsa~\cite{Ruzsa09}, Tao~\cite{Tao10}, and Green--Manners--Tao~\cite{GMT23} (see also the Lean~4 formalization~\cite{TaoPFRLean23}). Subsequent work has steadily lowered the covering exponent: Liao~\cite{Liao24} introduced a Kullback--Leibler penalty functional to reach $2K^9$ (and two-law entropic constant $10$), Song and Yue~\cite{SongYue26} pushed the exponent to $2K^{5.287}$ (exact rational exponent $1057363397/200000000$) via multi-copy linear programming, and Uyar~\cite{Uyar26} recently achieved the sub-five bound $2K^{4.998086352}$.
+
+All of these entropic proofs share a common non-constructive pivot. One fixes base distributions $(X_1^0, X_2^0)$ (or a uniform law $U_A$ on $A$), forms a penalized functional
+\[
+  \tau(X_1, X_2) \;=\; d[X_1; X_2] + \eta\,\Phi(X_1, X_2),
+\]
+and invokes compactness of the probability simplex $\cP(\F_2^n)^2$ to choose a global minimizer $(X_1^*, X_2^*) = \arg\min \tau$. Assuming $d[X_1^*; X_2^*] > 0$, a linear combination of Shannon, conditioning, and entropic Balog--Szemer\'edi--Gowers (BSG) inequalities produces a pair $(Y_1, Y_2)$ with $\tau(Y_1, Y_2) < \tau(X_1^*, X_2^*)$, contradicting global minimality. This forces $d[X_1^*; X_2^*] = 0$, whence $X_1^*$ is uniform on a coset of a subgroup $H \le \F_2^n$.
+
+This paper addresses two orthogonal questions left open by the global-minimizer architecture:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Effective descent without compactness or $\arg\min$.} Can the compactness invocation and the continuous infimum $\inf_Y \DKL(X \,\|\, U_A + Y)$ in Liao's penalty be eliminated altogether, yielding an explicit finite-step rational algorithm over $(\Z, \Q)$ that terminates at a concrete subgroup $H \le \F_2^n$?
+  \item \emph{Exact fixed-copy ceilings and non-Shannon barriers.} For a fixed number of independent copies ($4$, $5$, or $6$) and a fixed family of entropic move operators, what are the exact algebraic feasibility thresholds for the penalty weight $\eta$, and can non-Shannon information inequalities (such as Zhang--Yeung~\cite{ZY98} and Dougherty--Freiling--Zeger~\cite{DFZ06,DFZ11}) improve the $4$-copy ceiling or dispense with entropic BSG?
+\end{enumerate}
+
+Our results answer both questions quantitatively. We state the three main theorems below and calibrate them against prior literature in Table~\ref{tab:calibration}.
+
+\begin{theorem}[Minimizer-free entropic Marton for the Ruzsa-distance functional]
+\label{thm:main-pd}
+Let $G = \F_2^n$, let $d[X; Y] := H(X + Y) - \frac{1}{2}H(X) - \frac{1}{2}H(Y)$, and define
+\[
+  \tau_d(X_1, X_2) \;:=\; d[X_1; X_2] + \eta\bigl(d[X_1^0; X_1] + d[X_2^0; X_2]\bigr).
+\]
+At $\eta = \frac{4033}{32768}$, there is an explicit finite family of $4$-copy move operators on $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$ such that every pair of rational laws $(X_1, X_2)$ admits an explicit candidate pair $(Y_1, Y_2)$ satisfying
+\begin{equation}\label{eq:main-step}
+  \tau_d(Y_1, Y_2) \;\le\; \tau_d(X_1, X_2) - c\,d[X_1; X_2], \qquad c \;=\; \frac{249983}{7648346112}.
+\end{equation}
+Iterating~\eqref{eq:main-step} from the transposed initialization $(X_1^{(0)}, X_2^{(0)}) := (X_2^0, X_1^0)$ terminates in at most $\lfloor (1 + 2\eta) d[X_1^0; X_2^0] / (c\eps) \rfloor$ steps without invoking compactness or $\arg\min$, and quantitative subgroup extraction yields a subgroup $H \le \F_2^n$ with
+\begin{equation}\label{eq:asymmetric-marton}
+  d[X_1^0; U_H] + d[X_2^0; U_H] \;\le\; \Bigl(\frac{1}{\eta} + 2\Bigr) d[X_1^0; X_2^0] \;=\; \frac{40834}{4033}\, d[X_1^0; X_2^0] \;\approx\; 10.12497\, d[X_1^0; X_2^0].
+\end{equation}
+In particular, for $X_1^0 = X_2^0 = X$, one has $d[X; U_H] \le \frac{20417}{4033}\, d[X; X] \approx 5.06248\, d[X; X]$, and every nonempty finite set $A \subseteq \F_2^n$ with $|A + A| \le K|A|$ is covered by at most
+\[
+  2 K^{44867/4033} \;<\; 2 K^{11.125}
+\]
+cosets of a subgroup $H' \le \F_2^n$ with $|H'| \le |A|$. Moreover, the unconditioned $4$-copy feasibility threshold $\eta^*$ satisfies $\frac{4033}{32768} < \eta^* < \frac{2017}{16384}$.
+\end{theorem}
+
+The transposed initialization $(X_2^0, X_1^0)$ is not merely an algebraic convenience: starting at the identity pair $(X_1^0, X_2^0)$ only gives $\tau_d(X_1^0, X_2^0) \le (1 + 4\eta) d[X_1^0; X_2^0]$ via the Ruzsa triangle inequality, and the sharper bound $d[X_1^0; X_1^0] + d[X_2^0; X_2^0] \le 2 d[X_1^0; X_2^0]$ fails on explicit $4$-atom distributions on $\F_2^2$ (Proposition~\ref{prop:diag-return}).
+
+To lower the covering exponent further while remaining strictly choice-free and real-free, we work inside an axiomatic entropic penalty framework~\textup{(K1)}--\textup{(K4)} in which the Kullback--Leibler divergence carries an explicit auxiliary rational witness law $Y$ updated constructively at every step, eliminating the continuous infimum $\inf_Y \DKL(X \,\|\, U_A + Y)$. Replacing the unconditioned ($E = \{0\}$) data-processing restriction of Section~\ref{sec:pd-marton} with conditioned monotonicity chains $\mathrm{(K3)} \circ \mathrm{(K2)} \circ \mathrm{(K3)}$ (which save $I(X_1 + X_2;\, X_2 + \tilde{X}_2)$ relative to unconditioned data processing and enable the LP to also activate entropic BSG moves conditioned on $E = \langle \tilde{X}_1 \rangle$ and $E = \langle \tilde{X}_2 \rangle$ alongside the $E = \langle S \rangle$ BSG moves already present in Section~\ref{sec:pd-marton}) breaks past the conjectured $4$-copy barrier $4 - \sqrt{15} \approx 0.127017$ and determines the exact algebraic ceilings of $4$- and $5$-copy linear programs.
+
+\begin{theorem}[Exact fixed-copy algebraic thresholds and minimizer-free KL bounds]
+\label{thm:main-kl}
+Within the witness-tracked axiomatic penalty framework \textup{(K1)}--\textup{(K4)} over $\F_2^n$ with conditioned monotonicity chains \textup{(K3)}$\,\circ\,$\textup{(K2)}$\,\circ\,$\textup{(K3)} (and all $3{,}915$ fiberwise entropic BSG moves):
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Refutation of $4 - \sqrt{15}$ as the $4$-copy ceiling:} Exact rational $4$-copy Farkas certificates strictly surpass $4 - \sqrt{15}$ (verified algebraically over $\Q$ via $(4 - \eta)^2 < 15$): asymmetric KL at $\eta = 133279/2^{20} \approx 0.127105$, two-law Ruzsa distance at $\eta = 138811/2^{20} \approx 0.132380$, and symmetric KL at $\eta = 139291/2^{20} \approx 0.132838$. Restricting \textup{(K2)} to trivial conditioning $E = \{0\}$ reproduces Theorem~\ref{thm:main-pd}'s decrement $249983/7648346112$ at $\eta = 4033/32768$ identically.
+  \item \emph{Exact algebraic feasibility thresholds:} Across all six $4$- and $5$-copy models (Table~\ref{tab:thresholds}), the supremum of feasible penalty weights is pinned by exact integer polynomials over $\Z[\eta]$ with verified rational sign-change brackets:
+  \begin{itemize}
+    \item $4$ copies, asymmetric KL: $\eta^3 + 3\eta^2 - 24\eta + 3 = 0$, root in $(\frac{127105}{10^6}, \frac{127106}{10^6})$;
+    \item $4$ copies, symmetric KL: $\eta^3 + 3\eta^2 - 23\eta + 3 = 0$, root in $(\frac{132838}{10^6}, \frac{132839}{10^6})$;
+    \item $4$ copies, Ruzsa distance: $5\eta^2 + 22\eta - 3 = 0$, root $r = \frac{2\sqrt{34}-11}{5} \in (\frac{132380}{10^6}, \frac{132381}{10^6})$ (two-law constant $\to \frac{17 + 2\sqrt{34}}{3} \approx 9.55397$);
+    \item $5$ copies, symmetric KL: $\eta^3 + 7\eta^2 - 23\eta + 3 = 0$, root in $(\frac{136189}{10^6}, \frac{136190}{10^6})$ (covering exponent $\to 8.34271$);
+    \item $5$ copies, Ruzsa distance: $5\eta^3 - 15\eta^2 + 39\eta - 5 = 0$, root in $(\frac{134888}{10^6}, \frac{134889}{10^6})$ (two-law constant $\to 9.41353$);
+    \item $5$ copies, $\alpha = \frac{71}{500}$ weighted KL: certified at $\eta = 136933739/10^9$ (symbolic threshold near $0.1369337418$).
+  \end{itemize}
+  \item \emph{Minimizer-free KL covering bounds:} Combining finite-step descent with explicit witness tracking, quantitative subgroup stability (Lemma~\ref{lem:local-descent}), and the generalized penalty transfer inequality (Lemma~\ref{lem:penalty-transfer}) yields, without compactness, global minimizers, or continuous infima, a subgroup $H' \le \F_2^n$ with $|H'| \le |A|$ covering $A$ by at most $2K^{1 + 1/\eta}$ cosets for every certified rational $\eta$. In particular:
+  \begin{gather*}
+    2 K^{1187867/139291} \;<\; 2 K^{8.528} \quad (\text{$4$ copies}), \\
+    2 K^{1136933739/136933739} \;<\; 2 K^{8.3029} \quad (\text{$5$ copies, }\alpha = 71/500).
+  \end{gather*}
+\end{enumerate}
+\end{theorem}
+
+Our third main theorem explains why improvements beyond these fixed-copy ceilings cannot come from adjoining known four-variable non-Shannon inequalities to the unconditioned $4$-copy LP, nor from merely increasing the copy count to $6$ while keeping data processing unconditioned.
+
+\begin{theorem}[Non-Shannon $4$-copy barrier and unconditioned $6$-copy barrier]
+\label{thm:main-barrier}
+Over $G = \F_2^n$ with four independent copies $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$ spanning the $67$-subspace lattice of $\F_2^4$ ($66$ nontrivial subspaces):
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Inability of non-Shannon inequalities to replace entropic BSG:} There exists an explicit $S_4$-symmetric quarter-integer polymatroid $h_0 \in \frac{1}{4}\Z_{\ge 0}^{67}$ (Table~\ref{tab:quarter-poly}) satisfying all Shannon inequalities, disjoint-copy independence, normalization $d[X_1; X_2] = 1$, and all $66^4 = 18{,}974{,}736$ instances of the Zhang--Yeung inequality~\cite{ZY98} and Dougherty--Freiling--Zeger two-copy inequalities Eqs.~(19), (20), (22) of~\cite{DFZ11}, on which every one of the $409$ disjoint-block ($\mathrm{D}$) and $2{,}004$ shared-conditioning ($\mathrm{S}$) moves has margin at least $1$ for every $\eta \ge 0$.
+  \item \emph{Non-Shannon invariance of the unconditioned $4$-copy threshold:} At $\eta = 2017/16384$, there exists an explicit $22$-orbit rational polymatroid $h^* \in \Q_{\ge 0}^{67}$ satisfying all Shannon, independence, and copy-symmetry constraints, blocking all $6{,}328$ unconditioned $4$-copy moves ($\mathrm{D}$, $\mathrm{S}$, and $\mathrm{B}$), and simultaneously satisfying the Zhang--Yeung and DFZ Eqs.~(19), (20), (22) inequalities across all $66^4 = 18{,}974{,}736$ ordered $4$-tuples of nontrivial subspaces of $\F_2^4$. Thus adjoining these non-Shannon inequalities does not move $\eta^* \in (\frac{4033}{32768}, \frac{2017}{16384})$.
+  \item \emph{Unconditioned $6$-copy barrier:} Under unconditioned data processing ($E = \{0\}$), the $6$-copy template likewise admits no descent at $\eta = 31/250$, as certified by an exact dual polymatroid blocking all $22{,}696$ $\mathrm{D}$-moves, $1{,}156$ $\mathrm{S}$-moves, and $67{,}503$ $\mathrm{B}$-moves.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Calibration of entropic Marton bounds over $\F_2^n$ against prior literature.}
+\label{tab:calibration}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.235\textwidth} >{\raggedright\arraybackslash}p{0.265\textwidth} >{\raggedright\arraybackslash}p{0.175\textwidth} >{\raggedright\arraybackslash}p{0.265\textwidth}@{}}
+\toprule
+Reference & Covering bound & Two-law entropic & Descent mechanism \\
+\midrule
+GGMT~\cite{GGMT23} (2025) & $2K^{12}$ (note: $2K^{11.123}$) & $11\, d[X_1^0; X_2^0]$ & Global $\arg\min$ on $\cP(\F_2^n)^2$ \\
+Liao~\cite{Liao24} (2024) & $2K^9$ & $10\, d[X_1^0; X_2^0]$ & Global $\arg\min$ + KL $\inf_Y$ \\
+Song--Yue~\cite{SongYue26} (2026) & $2K^{5.287}$ & $7.7925\, d[X_1^0; X_2^0]$ & Global $\arg\min$ + large-scale LP \\
+Uyar~\cite{Uyar26} (2026) & $2K^{4.998086352}$ & --- & Global $\arg\min$ + coupled KL LP \\
+\midrule
+Theorem~\ref{thm:main-pd} ($4$-copy $d$) & $2K^{44867/4033} < 2K^{11.125}$ & $\frac{40834}{4033} \approx 10.125$ & Minimizer-free finite descent \\
+Theorem~\ref{thm:main-kl} ($4$-copy KL) & $2K^{1187867/139291} < 2K^{8.528}$ & $\to 9.554$ ($d$-func.) & Witness-tracked KL, no $\arg\min$ \\
+Theorem~\ref{thm:main-kl} ($5$-copy KL) & $2K^{1136933739/136933739} < 2K^{8.3029}$ & $\to 9.414$ ($d$-func.) & Witness-tracked $\alpha$-KL, no $\arg\min$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection*{Organization}
+Section~\ref{sec:rational-stability} introduces the finite multiplicative entropy potential $\Psi_M$ over $\Q$ and gives self-contained, calculus-free proofs of algebraic Pinsker and Fannes inequalities. Section~\ref{sec:local-descent} proves the finite-step descent and quantitative subgroup extraction lemma. Section~\ref{sec:pd-marton} specifies the $4$-copy move operators and LP duality, proves Theorem~\ref{thm:main-pd}, and constructs the $\F_2^2$ diagonal-return counterexample. Section~\ref{sec:split-penalty} develops the witness-tracked axiomatic penalty framework, proves the generalized transfer lemma and exact covering deduction, and proves Theorem~\ref{thm:main-kl}. Section~\ref{sec:barriers} constructs the explicit dual polymatroids proving Theorem~\ref{thm:main-barrier} and concludes with a brief remark on machine verification.
+
+% ============================================================================
+\section{Rational Entropy Potential and Algebraic Stability Estimates}
+\label{sec:rational-stability}
+% ============================================================================
+
+Throughout this paper, all random variables take values in a finite abelian group $G$ (chiefly $G = \F_2^n$) and have rational probability distributions $p \in \cP_\Q(G)$, meaning that $p_x = c_x / M$ for some common integer denominator $M \ge 1$ and nonnegative integer counts $c_x \in \N$ with $\sum_{x \in G} c_x = M$. In classical notation one writes $H(X) = -\sum_{p_x > 0} p_x \log_2 p_x$, $\DKL(p \,\|\, q) = \sum_{p_x > 0} p_x \log_2(p_x/q_x)$, and $I(X; Y \mid Z) = H(X, Z) + H(Y, Z) - H(X, Y, Z) - H(Z)$.
+
+To keep every positive proof in this paper strictly choice-free, real-free, and continuity-free over $(\Z, \Q)$, we anchor all finite entropy inequalities to the exact rational entropy potential
+\begin{equation}\label{eq:psi-def}
+  \Psi_M(p) \;:=\; \frac{M^M}{\prod_{x : c_x > 0} c_x^{c_x}} \;\in\; \Q_{\ge 1},
+\end{equation}
+with the convention $0^0 := 1$. For a joint rational law $(X, Y)$ with counts $c_{x,y} = M \Prob(X=x, Y=y)$ and marginal counts $c_y = \sum_x c_{x,y}$, the conditional potential is $\Psi_M(X \mid Y) := \prod_{y : c_y > 0} \Psi_{c_y}(X \mid Y=y)$, where $\Psi_{c_y}(X \mid Y=y) = c_y^{c_y} / \prod_{c_{x,y}>0} c_{x,y}^{c_{x,y}}$. A direct cancellation of $c_y^{c_y}$ gives the exact rational chain rule $\Psi_M(X, Y) = \Psi_M(Y)\,\Psi_M(X \mid Y)$, as well as exact homogeneity $\Psi_{kM}(kc) = \Psi_M(c)^k$ and exact independence $\Psi_{M_1 M_2}(X, Y) = \Psi_{M_1 M_2}(X)\,\Psi_{M_1 M_2}(Y)$ for independent laws at denominators $M_1, M_2$.
+
+In classical terms, $\log_2 \Psi_M(p) = M H(p)$, so every linear entropy inequality $\sum_i a_i H(X_i) \le \sum_j b_j H(Y_j)$ with nonnegative rational coefficients (cleared to integers $a_i, b_j \in \N$) is equivalent to the exact rational inequality $\prod_i \Psi_M(X_i)^{a_i} \le \prod_j \Psi_M(Y_j)^{b_j}$ at a common denominator $M$ (and equivalently to an exact inequality in the dyadic floor-logarithm limit order of~\cite{Vostrak26Shannon}). For readability we write standard additive entropy notation $H(\cdot)$, $I(\cdot;\cdot)$, $d[\cdot;\cdot]$, and $\DKL(\cdot\,\|\,\cdot)$ in linear combinations and LP certificates, while proving the two analytical stability inequalities needed in Section~\ref{sec:local-descent}---Pinsker's and Fannes's inequalities---directly on $\Psi_M$ over $(\Z, \Q)$ without logarithms or real numbers.
+
+\begin{lemma}[Elementary integer inequalities]
+\label{lem:elem-int}
+The following inequalities hold over $(\Z, \Q)$ without real analysis:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Rational AM--GM:} For every $M \ge 1$ and $y_1, \dots, y_M \in \Q_{\ge 0}$,
+  \begin{equation}\label{eq:amgm}
+    M^M \prod_{i=1}^M y_i \;\le\; \Bigl(\sum_{i=1}^M y_i\Bigr)^M.
+  \end{equation}
+  \item \emph{Lower dyadic bound:} For all integers $0 \le a \le b$ with $b \ge 1$,
+  \begin{equation}\label{eq:bernoulli-down}
+    2^a (b - a)^b \;\le\; b^b.
+  \end{equation}
+  \item \emph{Upper exponential bound:} For all positive integers $a, b \ge 1$,
+  \begin{equation}\label{eq:bernoulli-up}
+    \left(1 + \frac{a}{b}\right)^b \;<\; 3^a.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $\bar{y} := \frac{1}{M}\sum_{i=1}^M y_i \in \Q_{\ge 0}$. If not all $y_i$ equal $\bar{y}$, there exist indices $i, j$ with $y_i < \bar{y} < y_j$. Replacing $(y_i, y_j)$ by $(\bar{y},\, y_i + y_j - \bar{y})$ preserves the sum $M\bar{y}$, keeps all entries in $\Q_{\ge 0}$, increases the number of entries equal to $\bar{y}$ by at least $1$, and changes the product of the two entries by
+\[
+  \bar{y}(y_i + y_j - \bar{y}) - y_i y_j \;=\; (\bar{y} - y_i)(y_j - \bar{y}) \;>\; 0.
+\]
+Repeating at most $M$ times produces the constant vector $(\bar{y}, \dots, \bar{y})$, proving $\prod_{i=1}^M y_i \le \bar{y}^M$.
+
+(ii) Apply~\eqref{eq:amgm} to the $b$-tuple consisting of $a$ copies of $2$ and $b - a$ copies of $1$. This yields $2^a b^b \le (2a + b - a)^b = (b + a)^b$. Multiplying both sides by $(b - a)^b \ge 0$ gives
+\[
+  2^a (b - a)^b b^b \;\le\; (b + a)^b (b - a)^b \;=\; (b^2 - a^2)^b \;\le\; b^{2b},
+\]
+and canceling $b^b > 0$ gives~\eqref{eq:bernoulli-down}.
+
+(iii) By the binomial theorem and $\binom{b}{j} / b^j = \frac{1}{j!}\prod_{r=0}^{j-1}(1 - r/b) \le \frac{1}{j!}$, we have
+\[
+  \left(1 + \frac{a}{b}\right)^b \;=\; \sum_{j=0}^b \binom{b}{j}\frac{a^j}{b^j} \;\le\; \sum_{j=0}^b \frac{a^j}{j!}.
+\]
+Expanding $\bigl(\sum_{m=0}^b \frac{1}{m!}\bigr)^a$ by the multinomial theorem, the coefficient of $1/j!$ for each $0 \le j \le b$ is $\sum_{m_1+\dots+m_a=j,\, m_i \le b} \frac{j!}{m_1!\cdots m_a!} = a^j$, and all terms with $j > b$ are nonnegative. Since $m! \ge 2^{m-1}$ for every $m \ge 1$, we obtain
+\[
+  \sum_{j=0}^b \frac{a^j}{j!} \;\le\; \Bigl(\sum_{m=0}^b \frac{1}{m!}\Bigr)^a \;\le\; \Bigl(1 + \sum_{m=1}^b \frac{1}{2^{m-1}}\Bigr)^a \;=\; \Bigl(3 - \frac{1}{2^{b-1}}\Bigr)^a \;<\; 3^a. \qedhere
+\]
+\end{proof}
+
+From~\eqref{eq:amgm} we recover exact Gibbs' inequality immediately: for any rational laws $p, q$ at denominator $M$ with $\supp(p) \subseteq \supp(q)$, taking $M$ terms where $q_x/p_x$ appears $c_x = M p_x$ times gives
+\[
+  \prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x} \;\le\; \Bigl(\frac{1}{M}\sum_{c_x > 0} c_x \frac{q_x}{p_x}\Bigr)^M \;=\; \Bigl(\sum_{c_x > 0} q_x\Bigr)^M \;\le\; 1,
+\]
+which is $\DKL(p \,\|\, q) \ge 0$, and hence also subadditivity, strong subadditivity, data processing, the Ruzsa triangle inequality, Kaimanovich--Vershik monotonicity, and entropic BSG on $\Psi_M$. The next two propositions give quantitative rational forms of Pinsker's~\cite{Pinsker64} and Fannes's~\cite{Fannes73} inequalities.
+
+\begin{proposition}[Algebraic Pinsker inequality over $\Q$]
+\label{prop:alg-pinsker}
+Let $p, q \in \cP_\Q(G)$ be rational probability distributions at common denominator $M \ge 1$ with counts $c_x = M p_x$ and $\supp(p) \subseteq \supp(q)$. Write $\|p - q\|_1^2 / 16 = a/b$ with integers $a \ge 0$ and $b \ge 1$. Then
+\begin{equation}\label{eq:alg-pinsker}
+  \prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x} \;\le\; \left(1 - \frac{a}{b}\right)^M,
+  \qquad \text{and hence} \qquad
+  \Bigl(\prod_{x : c_x > 0} \left(\frac{q_x}{p_x}\right)^{c_x}\Bigr)^{\!b} \cdot 2^{M a} \;\le\; 1.
+\end{equation}
+In additive notation, $\frac{1}{16}\|p - q\|_1^2 \le \DKL(p \,\|\, q)$.
+\end{proposition}
+
+\begin{proof}
+For every $x$ with $c_x > 0$, we have the algebraic identity
+\[
+  \frac{q_x}{p_x} \;=\; \left(\frac{p_x + q_x}{2 p_x}\right)^2 \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right).
+\]
+Raising to the power $c_x = M p_x$ and multiplying over $c_x > 0$, we bound the two products separately by~\eqref{eq:amgm}. For the first factor,
+\[
+  \prod_{c_x > 0} \left(\frac{p_x + q_x}{2 p_x}\right)^{c_x} \;\le\; \Bigl(\frac{1}{M}\sum_{c_x > 0} c_x \frac{p_x + q_x}{2 p_x}\Bigr)^M \;=\; \Bigl(\sum_{c_x > 0} \frac{p_x + q_x}{2}\Bigr)^M \;\le\; 1,
+\]
+so its square is at most $1$. For the second factor, applying~\eqref{eq:amgm} to the $M$ nonnegative rationals $1 - \bigl(\frac{p_x - q_x}{p_x + q_x}\bigr)^2$ (repeated $c_x$ times) yields
+\[
+  \prod_{c_x > 0} \left(1 - \left(\frac{p_x - q_x}{p_x + q_x}\right)^2\right)^{c_x} \;\le\; \Bigl(1 - \sum_{c_x > 0} p_x \frac{(p_x - q_x)^2}{(p_x + q_x)^2}\Bigr)^M.
+\]
+Restrict the sum to $P_+ := \{x : p_x > q_x\}$, where $p_x / (p_x + q_x) > \frac{1}{2}$, $\sum_{x \in P_+}(p_x - q_x) = \frac{1}{2}\|p - q\|_1$, and $\sum_{x \in P_+}(p_x + q_x) \le 2$. By Cauchy--Schwarz over $\Q$,
+\[
+  \sum_{c_x > 0} p_x \frac{(p_x - q_x)^2}{(p_x + q_x)^2}
+  \;\ge\; \frac{1}{2}\sum_{x \in P_+} \frac{(p_x - q_x)^2}{p_x + q_x}
+  \;\ge\; \frac{\bigl(\sum_{x \in P_+}(p_x - q_x)\bigr)^2}{2\sum_{x \in P_+}(p_x + q_x)}
+  \;\ge\; \frac{\|p - q\|_1^2}{16} \;=\; \frac{a}{b}.
+\]
+This proves the first inequality in~\eqref{eq:alg-pinsker}. Raising it to the power $b$ and applying~\eqref{eq:bernoulli-down} gives $\bigl(\prod (q_x/p_x)^{c_x}\bigr)^b \cdot 2^{Ma} \le ((b - a)^b 2^a / b^b)^M \le 1$.
+\end{proof}
+
+\begin{proposition}[Algebraic Fannes continuity over $\Q$]
+\label{prop:alg-fannes}
+Let $p, q \in \cP_\Q(G)$ be distinct rational distributions on a set of size $S := |G| \ge 2$ at common denominator $M \ge 8$, and suppose $0 < \|p - q\|_1 \le \delta_1 = k/M \le \frac{1}{4}$ for a positive integer $k = M\delta_1 \in \Z_{>0}$. Then
+\begin{equation}\label{eq:alg-fannes}
+  \frac{\Psi_M(p)}{\Psi_M(q)} \;\le\; \left(\frac{2 S}{\delta_1}\right)^{M \delta_1} \;=\; \left(\frac{2 S M}{k}\right)^k
+\end{equation}
+(while $\Psi_M(p)/\Psi_M(q) = 1$ trivially if $p = q$). In additive notation, $|H(p) - H(q)| \le \delta_1 \log_2(2 S / \delta_1)$.
+\end{proposition}
+
+\begin{proof}
+Write $c_x = M p_x$ and $d_x = M q_x$, and partition the atoms where $c_x \ne d_x$ into $P_- := \{x : c_x < d_x\}$ and $P_+ := \{x : c_x > d_x\}$. Set $r_x := d_x - c_x \ge 1$ on $P_-$ and $s_x := c_x - d_x \ge 1$ on $P_+$. Because $\sum_x c_x = \sum_x d_x = M$, we have
+\[
+  R \;:=\; \sum_{x \in P_-} r_x \;=\; \sum_{x \in P_+} s_x \;=\; \frac{1}{2} M \|p - q\|_1 \;\in\; \bigl\{1, \dots, \lfloor k/2 \rfloor\bigr\},
+\]
+so in particular $k \ge 2 R \ge 2$ and $R \le k/2 \le M/8$.
+
+For each $x \in P_-$, if $c_x \ge 1$ then~\eqref{eq:bernoulli-up} yields
+\[
+  \frac{d_x^{d_x}}{c_x^{c_x}} \;=\; d_x^{r_x}\left(1 + \frac{r_x}{c_x}\right)^{c_x} \;\le\; 3^{r_x} d_x^{r_x} \;\le\; (3 M)^{r_x},
+\]
+and the same bound holds when $c_x = 0$ since $r_x^{r_x} \le (3 M)^{r_x}$. For each $x \in P_+$, since $c_x = d_x + s_x \ge s_x$ and $(d_x/c_x)^{d_x} \le 1$, we have
+\[
+  \frac{d_x^{d_x}}{c_x^{c_x}} \;=\; c_x^{-s_x}\left(\frac{d_x}{c_x}\right)^{d_x} \;\le\; s_x^{-s_x}.
+\]
+Applying rational AM--GM~\eqref{eq:amgm} to the $R$ terms consisting of $s_x$ copies of $1/s_x$ ($x \in P_+$) gives
+\[
+  \prod_{x \in P_+} s_x^{-s_x} \;\le\; \Bigl(\frac{1}{R}\sum_{x \in P_+} s_x \cdot \frac{1}{s_x}\Bigr)^R \;=\; \left(\frac{|P_+|}{R}\right)^R \;\le\; \left(\frac{S}{R}\right)^R.
+\]
+Multiplying over $P_-$ and $P_+$ therefore gives $\Psi_M(p)/\Psi_M(q) = \prod_x d_x^{d_x}/c_x^{c_x} \le (3 S M / R)^R$.
+
+Finally, set the even integer $u := 2 R$, so $2 \le u \le k \le M/4$. Because $S \ge 2$, we have $3 u \le \frac{3}{4} M < 4 M \le 2 S M$, so $6 S M / u < (2 S M / u)^2$ and raising to the positive integer power $R$ yields
+\[
+  \left(\frac{3 S M}{R}\right)^R \;=\; \left(\frac{6 S M}{u}\right)^R \;\le\; \left(\frac{2 S M}{u}\right)^{2R} \;=\; \left(\frac{2 S M}{u}\right)^u.
+\]
+Writing $r := k - u \in \Z_{\ge 0}$, if $r = 0$ then~\eqref{eq:alg-fannes} holds immediately; if $r > 0$, then~\eqref{eq:bernoulli-up} gives $(k/u)^u = (1 + r/u)^u < 3^r$, whence
+\[
+  \frac{(2 S M / u)^u}{(2 S M / k)^k}
+  \;=\; \left(\frac{k}{u}\right)^u \left(\frac{k}{2 S M}\right)^r
+  \;<\; \left(\frac{3 k}{2 S M}\right)^r \;\le\; \left(\frac{3}{16}\right)^r \;<\; 1
+\]
+(using $k \le M/4$ and $S \ge 2$). Thus $\Psi_M(p)/\Psi_M(q) \le (2 S M / k)^k = (2 S / \delta_1)^{M \delta_1}$, completing the proof of~\eqref{eq:alg-fannes}.
+\end{proof}
+
+We also recall the standard additive entropy inequalities over $G = \F_2^n$ (each holding identically on $\Psi_M$ via exact Gibbs and the chain rule; see~\cite{Ruzsa09,Tao10,GGMT23,Vostrak26Shannon}). For independent $X, Y, Z$ on $\F_2^n$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Ruzsa distance:} $d[X; Y] := H(X + Y) - \frac{1}{2}H(X) - \frac{1}{2}H(Y) \ge 0$, symmetric, shift-invariant, satisfying $|H(X) - H(Y)| \le 2 d[X; Y]$ and the Ruzsa triangle inequality $d[X; Z] \le d[X; Y] + d[Y; Z]$.
+  \item \emph{Kaimanovich--Vershik monotonicity~\cite{KV83}:} $H(X + Y + Z) + H(Y) \le H(X + Y) + H(Y + Z)$, equivalently $H(X + Y + Z) - H(X + Y) \le H(Y + Z) - H(Y)$.
+  \item \emph{Conditioning bounds:} For any auxiliary random variable $E$ (possibly correlated with $X$ or $Y$), writing $d[X \mid E_1;\, Y \mid E_2] := \sum_{e_1, e_2} \Prob(E_1 = e_1, E_2 = e_2)\, d[X \mid E_1 = e_1;\, Y \mid E_2 = e_2]$,
+  \begin{equation}\label{eq:cond-ruzsa}
+    d[X \mid E;\, Y \mid E] \;\le\; d[X; Y] + \frac{1}{2} I(X; E) + \frac{1}{2} I(Y; E),
+  \end{equation}
+  and for a fixed independent reference law $X^0$,
+  \begin{equation}\label{eq:cond-one-side}
+    d[X^0;\, Y \mid E] \;\le\; d[X^0; Y] + \frac{1}{2} I(Y; E).
+  \end{equation}
+  \item \emph{Entropic Balog--Szemer\'edi--Gowers~\cite{Tao10,GGMT23}:} For any joint pair $(T_1, T_2)$ on $\F_2^n$ (possibly correlated) and $T_3 := T_1 + T_2$,
+  \begin{equation}\label{eq:entropic-bsg}
+    d[T_1 \mid T_3;\, T_2 \mid T_3] \;\le\; 3 I(T_1; T_2) + 2 H(T_3) - H(T_1) - H(T_2).
+  \end{equation}
+  Conditioning~\eqref{eq:entropic-bsg} fiberwise on any further variable $E$ gives the same inequality with every entropy and mutual information conditioned on $E$.
+\end{enumerate}
+
+% ============================================================================
+\section{Finite-Step Descent and Quantitative Subgroup Stability}
+\label{sec:local-descent}
+% ============================================================================
+
+We now prove the engine that eliminates compactness and $\arg\min$ from entropic Marton proofs over $\F_2^n$. Instead of asserting that a global minimizer exists on $\cP(\F_2^n)^2$, we require only a \emph{local} one-step descent inequality holding at every non-terminal pair $(X_1, X_2)$ with an explicit rational drop proportional to $d[X_1; X_2]$.
+
+\begin{lemma}[Finite-step descent and quantitative subgroup extraction]
+\label{lem:local-descent}
+Let $G = \F_2^n$, and let $\tau(X_1, X_2) = d[X_1; X_2] + \eta\,\Phi(X_1, X_2)$ be a nonnegative functional on $\cP_\Q(G)^2$ with rational weight $\eta > 0$ and $\Phi \ge 0$. Suppose an explicit finite family of move operators produces, for every $(X_1, X_2) \in \cP_\Q(G)^2$, a concrete rational candidate pair $(Y_1, Y_2) \in \cP_\Q(G)^2$ satisfying the effective one-step descent inequality
+\begin{equation}\label{eq:one-step}
+  \tau(Y_1, Y_2) \;\le\; \tau(X_1, X_2) - c\,d[X_1; X_2]
+\end{equation}
+for an explicit rational constant $c > 0$.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Finite termination without compactness:} Fix any rational tolerance $\eps > 0$ and any initialization $(X_1^{(0)}, X_2^{(0)}) \in \cP_\Q(G)^2$ with $\tau_0 := \tau(X_1^{(0)}, X_2^{(0)})$. Iterating $(X_1^{(t+1)}, X_2^{(t+1)}) := (Y_1, Y_2)$ whenever $d[X_1^{(t)}; X_2^{(t)}] > \eps$ halts in at most $T \le \lfloor \tau_0 / (c\eps) \rfloor$ steps at a rational pair $(X_1, X_2)$ with
+  \[
+    d[X_1; X_2] \;\le\; \eps \qquad \text{and} \qquad \eta\,\Phi(X_1, X_2) \;\le\; \tau_0.
+  \]
+  \item \emph{Quantitative subgroup extraction over $\Q$:} Let $\rho \in (0, 1/16] \cap \Q$ and suppose $X_1, X_2 \in \cP_\Q(\F_2^n)$ satisfy $d[X_1; X_2] \le \eps < \rho^3 / 32$. Then there exists an explicit subgroup $H \le \F_2^n$ (namely the $L^1$-stabilizer $H := \{g \in \F_2^n : \|g + X_1 - X_1\|_1 \le 1/2\}$) such that
+  \begin{equation}\label{eq:subgrp-close}
+    \|X_1 - (x_0 + U_H)\|_1 \;<\; 4\rho \;\le\; \frac{1}{4}
+  \end{equation}
+  for some $x_0 \in \F_2^n$, and consequently (via Proposition~\ref{prop:alg-fannes} on $S = 2^n$ atoms),
+  \begin{equation}\label{eq:subgrp-dist}
+    d[X_1; U_H] \;\le\; \delta_n(\rho) \;:=\; 6\rho\log_2\!\left(\frac{2^n}{2\rho}\right), \qquad d[X_2; U_H] \;\le\; \eps + \delta_n(\rho),
+  \end{equation}
+  meaning strictly over $\Q$ that at any common denominator $M \ge 8$ with $4\rho \le \delta_1 = k/M \le 1/4$ ($k \in \Z_{>0}$), $\Psi_M(X_1 + U_H)^2 / (\Psi_M(X_1)\Psi_M(U_H)) \le (2^{n+1}/\delta_1)^{3k}$.
+  \item \emph{Elimination of the remainder:} If $\Phi$ obeys a linear transfer estimate
+  \[
+    \Phi(U_H, U_H) \;\le\; \Phi(X_1, X_2) + C\bigl(d[X_1; U_H] + d[X_2; U_H]\bigr)
+  \]
+  and $\Phi(U_H, U_H)$ depends only on the subgroup $H \le \F_2^n$ (as for the Ruzsa-distance penalty), then choosing $\rho > 0$ sufficiently small yields a subgroup $H \le \F_2^n$ with $\Phi(U_H, U_H) \le \tau_0 / \eta$ with zero error term.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $\tau \ge 0$ and each active step reduces $\tau$ by at least $c\eps > 0$, after $T$ iterations we have $0 \le \tau(X_1^{(T)}, X_2^{(T)}) \le \tau_0 - T c \eps$, forcing $T \le \lfloor \tau_0 / (c\eps) \rfloor$. At termination $d[X_1^{(T)}; X_2^{(T)}] \le \eps$, and since $d \ge 0$ we also have $\eta\,\Phi(X_1^{(T)}, X_2^{(T)}) \le \tau(X_1^{(T)}, X_2^{(T)}) \le \tau_0$.
+
+(ii) By the Ruzsa triangle inequality, $d[X_1; X_1] \le 2 d[X_1; X_2] \le 2\eps$. Let $X_1'$ be an independent copy of $X_1$. Because $G = \F_2^n$ has characteristic $2$, $H(X_1 + X_1') - H(X_1) = d[X_1; X_1] \le 2\eps$. Expanding the average Kullback--Leibler divergence of translates $x + X_1$ from $X_1 + X_1'$ gives the exact identity
+\[
+  \E_{x \sim X_1} \DKL(x + X_1 \,\|\, X_1 + X_1') \;=\; H(X_1 + X_1') - H(X_1) \;\le\; 2\eps.
+\]
+(Indeed, for each $x \in \supp(X_1)$, $H(x + X_1) = H(X_1)$, while averaging $-\sum_z \Prob(x + X_1 = z)\log_2 \Prob(X_1 + X_1' = z)$ over $x \sim X_1$ yields $H(X_1 + X_1')$; in multiplicative form on $\Psi_M$, this is a direct cancellation of $c_x$.) Applying Proposition~\ref{prop:alg-pinsker} fiberwise to each $x \in \supp(X_1)$ and averaging over $x \sim X_1$ yields
+\[
+  \E_{x \sim X_1} \|x + X_1 - (X_1 + X_1')\|_1^2 \;\le\; 16\,\E_{x \sim X_1} \DKL(x + X_1 \,\|\, X_1 + X_1') \;\le\; 32\eps.
+\]
+Define the high-probability good set
+\[
+  A_0 \;:=\; \bigl\{x \in \F_2^n : \|x + X_1 - (X_1 + X_1')\|_1 \le \rho\bigr\}.
+\]
+By Markov's inequality and $\eps < \rho^3 / 32$,
+\[
+  \Prob(X_1 \notin A_0) \;\le\; \frac{32\eps}{\rho^2} \;<\; \rho \;\le\; \frac{1}{16}.
+\]
+In particular $A_0$ is nonempty. Furthermore, for any $x, y \in A_0$, the triangle inequality in $\ell^1(\F_2^n)$ gives
+\[
+  \|(x + y) + X_1 - X_1\|_1 \;=\; \|x + X_1 - (y + X_1)\|_1 \;\le\; \|x + X_1 - (X_1 + X_1')\|_1 + \|y + X_1 - (X_1 + X_1')\|_1 \;\le\; 2\rho.
+\]
+Now define the approximate stabilizer
+\[
+  H \;:=\; \bigl\{g \in \F_2^n : \|g + X_1 - X_1\|_1 \le \tfrac{1}{2}\bigr\}.
+\]
+Clearly $0 \in H$, and every element of $\F_2^n$ is its own inverse. We verify that $H$ is closed under addition and equals $A_0 + A_0$. Let $g_1, g_2 \in H$. By the triangle inequality, $\|(g_1 + g_2) + X_1 - X_1\|_1 \le \|g_1 + X_1 - X_1\|_1 + \|g_2 + X_1 - X_1\|_1 \le 1$, which means the total variation distance between $X_1$ and $g_1 + g_2 + X_1$ is at most $\frac{1}{2}$. Therefore
+\[
+  \Prob(g_1 + g_2 + X_1 \notin A_0) \;\le\; \Prob(X_1 \notin A_0) + \frac{1}{2}\|(g_1 + g_2) + X_1 - X_1\|_1 \;<\; \rho + \frac{1}{2},
+\]
+and hence by the union bound,
+\[
+  \Prob(X_1 \in A_0 \text{ and } g_1 + g_2 + X_1 \in A_0) \;>\; 1 - 2\rho - \frac{1}{2} \;\ge\; \frac{3}{8} \;>\; 0.
+\]
+Hence there exists $x \in A_0$ with $y := g_1 + g_2 + x \in A_0$, so $g_1 + g_2 = x + y \in A_0 + A_0$. Because $A_0 + A_0 \subseteq \{g \in \F_2^n : \|g + X_1 - X_1\|_1 \le 2\rho\} \subseteq H$ (as $2\rho \le \frac{1}{8} \le \frac{1}{2}$), we conclude that $g_1 + g_2 \in H$. Taking $g_2 = 0$ shows $H \subseteq A_0 + A_0$, so $H = A_0 + A_0$ is a subgroup of $\F_2^n$ satisfying $\|h + X_1 - X_1\|_1 \le 2\rho$ for every $h \in H$.
+
+Pick any $x_0 \in A_0$. Then $A_0 \subseteq x_0 + H$, and averaging $\|h + X_1 - X_1\|_1 \le 2\rho$ over $h \sim U_H$ by the triangle inequality gives $\|X_1 - (X_1 + U_H)\|_1 \le 2\rho$. On the other hand, $X_1 + U_H$ is uniform on each coset of $H$ and puts total mass $\Prob(X_1 \in x_0 + H)$ on $x_0 + H$, so
+\[
+  \|(X_1 + U_H) - (x_0 + U_H)\|_1 \;=\; 2\Prob(X_1 \notin x_0 + H) \;\le\; 2\Prob(X_1 \notin A_0) \;<\; 2\rho.
+\]
+Combining the two bounds yields $\|X_1 - (x_0 + U_H)\|_1 < 4\rho \le \frac{1}{4}$, proving~\eqref{eq:subgrp-close}.
+
+To pass from~\eqref{eq:subgrp-close} to~\eqref{eq:subgrp-dist}, observe that both $\|X_1 - (x_0 + U_H)\|_1 < 4\rho$ and $\|(X_1 + U_H) - (x_0 + U_H)\|_1 < 2\rho < 4\rho$. Since $H(x_0 + U_H) = H(U_H)$, Proposition~\ref{prop:alg-fannes} applied twice on $S = 2^n$ atoms (to the pairs $(X_1 + U_H,\, x_0 + U_H)$ and $(x_0 + U_H,\, X_1)$ at a common denominator $M$ with $4\rho \le \delta_1 = k/M \le \frac{1}{4}$) yields
+\[
+  H(X_1 + U_H) - H(U_H) \;\le\; \delta_1\log_2\!\left(\frac{2^{n+1}}{\delta_1}\right), \qquad H(U_H) - H(X_1) \;\le\; \delta_1\log_2\!\left(\frac{2^{n+1}}{\delta_1}\right).
+\]
+Hence
+\[
+  d[X_1; U_H] \;=\; \bigl(H(X_1 + U_H) - H(U_H)\bigr) + \frac{1}{2}\bigl(H(U_H) - H(X_1)\bigr) \;\le\; \frac{3}{2}\delta_1\log_2\!\left(\frac{2^{n+1}}{\delta_1}\right)
+\]
+(corresponding in multiplicative form to $\Psi_M(X_1+U_H)^2/(\Psi_M(X_1)\Psi_M(U_H)) = (\Psi_M(X_1+U_H)/\Psi_M(U_H))^2(\Psi_M(U_H)/\Psi_M(X_1)) \le (2^{n+1}/\delta_1)^{3k}$, and specializing to $\delta_n(\rho) = 6\rho\log_2(2^n/(2\rho))$ with $\delta_1 = 4\rho$ upon refining $M$ so $4\rho M \in \Z$). The second inequality in~\eqref{eq:subgrp-dist} follows from the Ruzsa triangle inequality $d[X_2; U_H] \le d[X_1; X_2] + d[X_1; U_H]$.
+
+(iii) By the transfer estimate and part~(i),
+\[
+  \Phi(U_H, U_H) \;\le\; \Phi(X_1, X_2) + C\bigl(\eps + 2\delta_n(\rho)\bigr) \;\le\; \frac{\tau_0}{\eta} + C\bigl(\eps + 2\delta_n(\rho)\bigr).
+\]
+Because the lattice of subgroups $\{H \le \F_2^n\}$ is finite, the set of values $\{\Phi(U_H, U_H) : H \le \F_2^n\}$ is finite. Let $\gamma > 0$ be the minimum of $\Phi(U_H, U_H) - \tau_0/\eta$ over all subgroups $H \le \F_2^n$ for which $\Phi(U_H, U_H) > \tau_0/\eta$ (if no such subgroup exists, the claim holds for every $H$). Choosing $\rho > 0$ and $\eps < \rho^3/32$ small enough that $C(\eps + 2\delta_n(\rho)) < \gamma$ forces $\Phi(U_H, U_H) \le \tau_0/\eta$ exactly.
+\end{proof}
+
+\begin{remark}[Strictly finitary remainder elimination]
+In part~(iii), evaluating $\Phi(U_H, U_H) > \tau_0/\eta$ at a common denominator $M$ of $(X_1^0, X_2^0)$ reduces to comparing two explicit natural-number powers of $\Psi_M$; hence the positive gap $\gamma$ is bounded below by an explicit rational function of $n$, $M$, and the denominator of $\eta$, making the stopping tolerance $\eps$ and iteration bound $\lfloor \tau_0 / (c\eps) \rfloor$ completely explicit. In Section~\ref{sec:split-penalty}, where the KL penalty also depends on an auxiliary witness law $W^*$, the exact covering bound is freed of its $o_\eps(1)$ remainder in the same way via the integrality of the coset count.
+\end{remark}
+
+% ============================================================================
+\section{Minimizer-Free Descent for the Ruzsa-Distance Functional}
+\label{sec:pd-marton}
+% ============================================================================
+
+We now specify the $4$-copy entropic linear program over $\F_2^n$ and prove Theorem~\ref{thm:main-pd}.
+
+\subsection{The Four-Copy Subspace Lattice and Move Families}
+\label{subsec:4copy-lp}
+
+Given a pair of rational laws $(X_1, X_2)$ on $\F_2^n$, let $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$ be four mutually independent random variables with $\tilde{X}_1 \sim X_1$ and $\tilde{X}_2 \sim X_2$. Every linear combination of these four variables over $\F_2$ is indexed by a $4$-bit vector $v \in \F_2^4 \setminus \{0\}$:
+\[
+  Z_v \;:=\; v_0 X_1 + v_1 X_2 + v_2 \tilde{X}_1 + v_3 \tilde{X}_2.
+\]
+The joint entropy $H(Z_{v^{(1)}}, \dots, Z_{v^{(r)}})$ depends only on the $\F_2$-linear span $S \le \F_2^4$ of the vectors $v^{(1)}, \dots, v^{(r)}$. Counting subspaces by dimension ($1 + 15 + 35 + 15 + 1$), the vector space $\F_2^4$ has exactly $67$ subspaces in total ($66$ nontrivial). We write $h(S) := H((Z_v)_{v \in S})$ for the entropy of a subspace $S \le \F_2^4$, $S_1 \vee S_2 := \operatorname{span}_{\F_2}(S_1 \cup S_2)$ for the join, and $\supp_4(S) \subseteq \{0, 1, 2, 3\}$ for the set of coordinate positions used by vectors in $S$.
+
+Any entropy profile $h \in \Q_{\ge 0}^{67}$ (or evaluated classically on independent $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$) satisfies:
+\begin{itemize}
+  \item \emph{Normalization and zero:} $h(\{0\}) = 0$, and when $d[X_1; X_2] > 0$ we normalize by dividing by $d[X_1; X_2]$, imposing $h(\langle X_1 + X_2 \rangle) - \frac{1}{2}h(\langle X_1 \rangle) - \frac{1}{2}h(\langle X_2 \rangle) = 1$.
+  \item \emph{Copy symmetries:} $h(\pi(S)) = h(S)$ under the two coordinate transpositions $\pi_1 : X_1 \leftrightarrow \tilde{X}_1$ and $\pi_2 : X_2 \leftrightarrow \tilde{X}_2$.
+  \item \emph{Disjoint-copy independence:} $h(S_1 \vee S_2) = h(S_1) + h(S_2)$ whenever $\supp_4(S_1) \cap \supp_4(S_2) = \emptyset$.
+  \item \emph{Shannon inequalities:} monotonicity $h(A) \le h(B)$ for $A \subset B$ and submodularity $h(A \vee B) + h(A \cap B) \le h(A) + h(B)$ for all $A, B \le \F_2^4$.
+\end{itemize}
+
+For the Ruzsa-distance functional $\tau_d(X_1, X_2) = d[X_1; X_2] + \eta\bigl(d[X_1^0; X_1] + d[X_2^0; X_2]\bigr)$, any linear form $Z_v$ whose support meets $\{0, 2\}$ (i.e., containing $X_1$ or $\tilde{X}_1$) has a representative copy $Y_v \in \{X_1, \tilde{X}_1\}$ in its support. Writing $Z_v = Y_v + W_v$ with $W_v$ independent of $Y_v$, Kaimanovich--Vershik monotonicity gives
+\[
+  H(X_1^0 + Z_v) - H(Z_v) \;\le\; H(X_1^0 + Y_v) - H(Y_v) \;=\; H(X_1^0 + X_1) - H(X_1).
+\]
+Combining this with~\eqref{eq:cond-one-side} for any conditioning subspace $C \le \F_2^4$ with $v \notin C$ bounds the penalty increment purely in terms of the $67$ subspace entropies $h(S)$:
+\begin{align}
+  d[X_1^0;\, Z_v \mid C] - d[X_1^0; X_1]
+  &\;\le\; d[X_1^0; Z_v] - d[X_1^0; X_1] + \frac{1}{2} I(Z_v; C) \nonumber\\
+  &\;\le\; \frac{1}{2}\bigl(H(Z_v) - H(X_1)\bigr) + \frac{1}{2}\bigl(H(Z_v) + H(C) - H(C \vee \langle v \rangle)\bigr) \nonumber\\
+  &\;=\; h(\langle v \rangle) + \frac{1}{2} h(C) - \frac{1}{2} h(C \vee \langle v \rangle) - \frac{1}{2} h(\langle X_1 \rangle). \label{eq:pd-pen-bound}
+\end{align}
+An identical bound holds for $d[X_2^0;\, Z_w \mid C'] - d[X_2^0; X_2]$ whenever $w$ contains $X_2$ or $\tilde{X}_2$.
+
+We assemble three explicit families of candidate moves producing a conditional pair $(Y_1, Y_2)$ whose average functional value $\E[\tau_d(Y_1, Y_2)]$ is bounded above by a linear form in $h$:
+\begin{enumerate}[label=(\Alph*)]
+  \item \emph{Disjoint-block pairs ($\mathrm{D}$):} Choose $(v_1, E_1)$ and $(v_2, E_2)$ with $v_1$ meeting $\{0,2\}$, $v_2$ meeting $\{1,3\}$, $v_1 \notin E_1$, $v_2 \notin E_2$, and $\supp_4(E_1 \vee \langle v_1 \rangle) \cap \supp_4(E_2 \vee \langle v_2 \rangle) = \emptyset$. Conditioned on $(E_1, E_2)$, the variables $Z_{v_1}$ and $Z_{v_2}$ remain independent, so
+  \[
+    d[Z_{v_1} \mid E_1;\, Z_{v_2} \mid E_2] \;=\; H(Z_{v_1 + v_2} \mid E_1 \vee E_2) - \frac{1}{2} H(Z_{v_1} \mid E_1) - \frac{1}{2} H(Z_{v_2} \mid E_2).
+  \]
+  Adding $\eta$ times~\eqref{eq:pd-pen-bound} for $(v_1, E_1)$ and $(v_2, E_2)$ gives an upper bound $\mathcal{M}_{\mathrm{D}}(h)$ on $\E[\tau_d(Z_{v_1} \mid E_1;\, Z_{v_2} \mid E_2)] - \tau_d(X_1, X_2) + d[X_1; X_2]$. There are $409$ such moves on $\F_2^4$.
+  \item \emph{Shared-conditioning pairs ($\mathrm{S}$):} Choose $a$ meeting $\{0,2\}$, $b$ meeting $\{1,3\}$, and a shared subspace $E$ with $a, b \notin E$, such that the total multiplicities $n_1$ of $\{X_1, \tilde{X}_1\}$ and $n_2$ of $\{X_2, \tilde{X}_2\}$ across $a$ and $b$ satisfy $n_1 \le 2$ and $n_2 \le 2$. Then the independent sum $Z_a + Z_b'$ (of independent copies of $Z_a$ and $Z_b$) has the same law as a single $4$-copy form $Z_w$ (with $n_1$ copies of $X_1$ and $n_2$ copies of $X_2$). By~\eqref{eq:cond-ruzsa},
+  \begin{align*}
+    d[Z_a \mid E;\, Z_b \mid E] &\;\le\; d[Z_a; Z_b] + \frac{1}{2} I(Z_a; E) + \frac{1}{2} I(Z_b; E) \\
+    &\;=\; h(\langle w \rangle) + h(E) - \frac{1}{2} h(E \vee \langle a \rangle) - \frac{1}{2} h(E \vee \langle b \rangle).
+  \end{align*}
+  Adding $\eta$ times~\eqref{eq:pd-pen-bound} for $(a, E)$ and $(b, E)$ gives $\mathcal{M}_{\mathrm{S}}(h)$. There are $2{,}004$ such moves.
+  \item \emph{Entropic BSG fiber pairs ($\mathrm{B}$):} Choose distinct $T_1, T_2 \in \F_2^4 \setminus \{0\}$ with $T_1$ meeting $\{0,2\}$, $T_2$ meeting $\{1,3\}$, $T_3 := T_1 + T_2 \notin E$, and $T_1, T_2 \notin C := E \vee \langle T_3 \rangle$. By fiberwise entropic BSG~\eqref{eq:entropic-bsg},
+  \[
+    d[Z_{T_1} \mid C;\, Z_{T_2} \mid C] \;\le\; 3 I(Z_{T_1}; Z_{T_2} \mid E) + 2 H(Z_{T_3} \mid E) - H(Z_{T_1} \mid E) - H(Z_{T_2} \mid E).
+  \]
+  Adding $\eta$ times~\eqref{eq:pd-pen-bound} for $(T_1, C)$ and $(T_2, C)$ gives $\mathcal{M}_{\mathrm{B}}(h)$. There are $3{,}915$ such moves.
+\end{enumerate}
+
+For each move, pigeonholing over the finitely many fibers of the conditioning variable selects a concrete fiber pair $(Y_1, Y_2) \in \cP_\Q(\F_2^n)^2$ whose value $\tau_d(Y_1, Y_2)$ does not exceed the conditional expectation. Consequently, the effective one-step descent inequality~\eqref{eq:one-step} with step $c = 1 - t_{\mathrm{bound}} > 0$ follows if we exhibit a convex combination $\sum_j \lambda_j \mathcal{M}_j(h)$ ($\lambda_j \ge 0$, $\sum_j \lambda_j = 1$) of candidate upper bounds together with nonnegative multiples of Shannon inequalities and signed multiples of copy-symmetry and independence equalities that yields the exact linear identity
+\begin{equation}\label{eq:farkas-pd}
+  \sum_j \lambda_j \mathcal{M}_j(h) \;\le\; t_{\mathrm{bound}}\, d[X_1; X_2], \qquad t_{\mathrm{bound}} = 1 - c < 1.
+\end{equation}
+Indeed, if the convex combination of $\mathcal{M}_j(h) = \E[\tau_d(Y_1^{(j)}, Y_2^{(j)})] - \tau_d(X_1, X_2) + d[X_1; X_2]$ is at most $(1 - c) d[X_1; X_2]$, then at least one candidate move $j$ and one of its fibers satisfies $\tau_d(Y_1, Y_2) \le \tau_d(X_1, X_2) - c\,d[X_1; X_2]$.
+
+\subsection{Explicit Certificates, Proof of Theorem~\ref{thm:main-pd}, and the Diagonal-Return Obstruction}
+
+To illustrate the sparse structure of the Farkas certificates~\eqref{eq:farkas-pd}, at $\eta = \frac{1}{9}$ the dual certificate uses only $5$ active candidate moves (out of $6{,}328$) and $43$ total LP rows to certify $t_{\mathrm{bound}} = \frac{71}{72}$, i.e., $c = \frac{1}{72}$:
+\begin{itemize}
+  \item $\mathrm{D}$: $(\tilde{X}_1 \mid X_1 + \tilde{X}_1,\; \tilde{X}_2 \mid X_2 + \tilde{X}_2)$ with weight $\lambda_1 = \frac{7}{16}$;
+  \item $\mathrm{D}$: $(X_1 + \tilde{X}_1,\; X_2 + \tilde{X}_2)$ (unconditioned) with weight $\lambda_2 = \frac{109}{512}$;
+  \item $\mathrm{S}$: $(X_1 + \tilde{X}_2,\; X_1 + \tilde{X}_2)$ (unconditioned, independent sum $S := X_1 + X_2 + \tilde{X}_1 + \tilde{X}_2$) with weight $\lambda_3 = \frac{107}{512}$;
+  \item $\mathrm{B}$: $(X_1 + \tilde{X}_1,\; X_2 + \tilde{X}_1 \mid S, X_1 + X_2)$ and $(X_1 + \tilde{X}_2,\; X_2 + \tilde{X}_2 \mid S, X_1 + X_2)$ with weights $\lambda_4 = \lambda_5 = \frac{9}{128}$.
+\end{itemize}
+Increasing $\eta$ toward the unconditioned $4$-copy boundary yields a sequence of sparse exact certificates summarized in Table~\ref{tab:pd-certs}. At $\eta = \frac{4033}{32768}$, a $42$-row dual certificate uses $5$ active moves---two $\mathrm{D}$-moves $(X_1 \mid X_1+X_2,\, \tilde{X}_2 \mid \tilde{X}_1+\tilde{X}_2)$ and $(\tilde{X}_1 \mid X_1+\tilde{X}_1,\, \tilde{X}_2 \mid X_2+\tilde{X}_2)$, two $\mathrm{S}$-moves $(X_1+\tilde{X}_1,\, X_2+\tilde{X}_2)$ and $(\tilde{X}_1+\tilde{X}_2,\, \tilde{X}_1+\tilde{X}_2 \mid X_1+X_2)$, and one $\mathrm{B}$-move $(X_1+\tilde{X}_2,\, X_1+X_2 \mid S,\, X_2+\tilde{X}_2)$---together with $11$ Shannon inequalities and $26$ independence/symmetry equalities, establishing $t_{\mathrm{bound}} = \frac{7648096129}{7648346112}$ and $c = \frac{249983}{7648346112} > 0$.
+
+\begin{table}[ht]
+\centering
+\caption{Certified $4$-copy Ruzsa-distance descent constants over $\F_2^n$ (transposed initialization).}
+\label{tab:pd-certs}
+{\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+$\eta$ & Step $c = 1 - t_{\mathrm{bound}}$ & Active moves & Two-law $\frac{1}{\eta} + 2$ & Sym.\ $\frac{1}{2\eta} + 1$ & Covering $\frac{1}{\eta} + 3$ \\
+\midrule
+$1/9$ & $1/72$ & $5$ ($43$ rows) & $11$ & $11/2 = 5.5000$ & $12$ \\
+$2/17$ & $13/2057$ & $6$ ($43$ rows) & $21/2 = 10.5000$ & $21/4 = 5.2500$ & $23/2 = 11.5000$ \\
+$63/512$ & $> 0$ & $5$ & $638/63 \approx 10.1270$ & $319/63 \approx 5.0635$ & $701/63 \approx 11.1270$ \\
+$4033/32768$ & $249983/7648346112$ & $5$ ($42$ rows) & $40834/4033 \approx 10.1250$ & $20417/4033 \approx 5.0625$ & $44867/4033 \approx 11.1250$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-pd}]
+The $42$-row exact rational Farkas certificate at $\eta = \frac{4033}{32768}$ establishes~\eqref{eq:farkas-pd} with $c = \frac{249983}{7648346112}$, and hence~\eqref{eq:main-step} for every pair $(X_1, X_2) \in \cP_\Q(\F_2^n)^2$. Initialize Lemma~\ref{lem:local-descent} at the transposed pair $(X_1^{(0)}, X_2^{(0)}) := (X_2^0, X_1^0)$. By symmetry of $d[\cdot;\cdot]$, the initial functional value is exact without any auxiliary inequality:
+\[
+  \tau_0 \;=\; \tau_d(X_2^0, X_1^0) \;=\; d[X_2^0; X_1^0] + \eta\bigl(d[X_1^0; X_2^0] + d[X_2^0; X_1^0]\bigr) \;=\; (1 + 2\eta)\, d[X_1^0; X_2^0].
+\]
+For the Ruzsa-distance penalty $\Phi_d(X_1, X_2) := d[X_1^0; X_1] + d[X_2^0; X_2]$, the Ruzsa triangle inequality gives the linear transfer estimate
+\[
+  \Phi_d(U_H, U_H) \;\le\; \Phi_d(X_1, X_2) + d[X_1; U_H] + d[X_2; U_H]
+\]
+with constant $C = 1$. Since $\Phi_d(U_H, U_H)$ depends only on the subgroup $H \le \F_2^n$, Lemma~\ref{lem:local-descent}(i)--(iii) yields a subgroup $H \le \F_2^n$ satisfying
+\[
+  d[X_1^0; U_H] + d[X_2^0; U_H] \;\le\; \frac{\tau_0}{\eta} \;=\; \Bigl(\frac{1}{\eta} + 2\Bigr) d[X_1^0; X_2^0] \;=\; \frac{40834}{4033}\, d[X_1^0; X_2^0],
+\]
+proving~\eqref{eq:asymmetric-marton}. Setting $X_1^0 = X_2^0 = X$ gives $d[X; U_H] \le \frac{20417}{4033}\, d[X; X]$.
+
+For the covering bound, let $A \subseteq \F_2^n$ be nonempty with $|A + A| \le K|A|$, and apply the symmetric bound to $X = U_A$, noting $d[U_A; U_A] = H(U_A + U_A') - \log_2|A| \le \log_2|A+A| - \log_2|A| \le \log_2 K$. This gives a subgroup $H \le \F_2^n$ with $d[U_A; U_H] \le \frac{20417}{4033}\log_2 K$. By the standard entropic-to-combinatorial covering deduction~\cite{GGMT23}: letting $\pi : \F_2^n \to \F_2^n / H$ be the quotient map, $H(U_A + U_H) = H(\pi(U_A)) + \log_2|H|$, so
+\[
+  \log_2\frac{|A|}{|A \cap (x_* + H)|} \;=\; -\log_2 \max_x \Prob(\pi(U_A) = x + H) \;\le\; H(\pi(U_A)) \;=\; d[U_A; U_H] + \frac{1}{2}\log_2\frac{|A|}{|H|},
+\]
+whence some coset $x_* + H$ satisfies $|A \cap (x_* + H)| \ge |A|^{1/2}|H|^{1/2} 2^{-d[U_A; U_H]}$. Setting $B := A \cap (x_* + H)$ and choosing a maximal subset $T \subseteq A$ with pairwise disjoint translates $t + B \subseteq A + A$ yields $A \subseteq T + B - B \subseteq T + H$ with
+\[
+  |T| \;\le\; \frac{|A + A|}{|B|} \;\le\; K \sqrt{\frac{|A|}{|H|}}\, 2^{d[U_A; U_H]}.
+\]
+Moreover, from $|H(U_A) - H(U_H)| \le 2 d[U_A; U_H]$ we have both $\sqrt{|A|/|H|} \le 2^{d[U_A; U_H]}$ and $\sqrt{|H|/|A|} \le 2^{d[U_A; U_H]}$. If $|H| \le |A|$, then $A$ is covered by $|T| \le K \cdot 2^{2 d[U_A; U_H]} \le K^{1 + 40834/4033} = K^{44867/4033}$ cosets of $H$. If $|H| > |A|$, shrink $H$ along a chain of index-$2$ subgroups in $\F_2^n$ to a subgroup $H' \le H$ with $\frac{1}{2}|A| < |H'| \le |A|$; splitting each coset of $H$ into $|H|/|H'| < 2|H|/|A|$ cosets of $H'$ covers $A$ by at most
+\[
+  |T|\cdot \frac{2|H|}{|A|} \;\le\; 2 K \sqrt{\frac{|H|}{|A|}}\, 2^{d[U_A; U_H]} \;\le\; 2 K \cdot 2^{2 d[U_A; U_H]} \;\le\; 2 K^{44867/4033}
+\]
+cosets of $H'$. Finally, the upper bound $\eta^* < \frac{2017}{16384}$ follows from the explicit dual polymatroid $h^*$ at $\eta = \frac{2017}{16384}$ established in Theorem~\ref{thm:main-barrier}(ii).
+\end{proof}
+
+We remark why transposed initialization $(X_2^0, X_1^0)$ is essential to achieve the constant $\frac{1}{\eta} + 2$ rather than $\frac{1}{\eta} + 4$. Starting at $(X_1^0, X_2^0)$ evaluates $\tau_d(X_1^0, X_2^0) = d[X_1^0; X_2^0] + \eta(d[X_1^0; X_1^0] + d[X_2^0; X_2^0])$, so obtaining $(1 + 2\eta)d[X_1^0; X_2^0]$ from the identity start would require the inequality $d[X_1^0; X_1^0] + d[X_2^0; X_2^0] \le 2 d[X_1^0; X_2^0]$, which is false.
+
+\begin{proposition}[Failure of diagonal self-distance domination on $\F_2^2$]
+\label{prop:diag-return}
+On $G = \F_2^2 = \{(0,0), (1,0), (0,1), (1,1)\}$, let $X_1$ have weights $(\frac{1}{2}, \frac{1}{6}, \frac{1}{6}, \frac{1}{6})$ and $X_2$ have weights $(0, \frac{1}{3}, \frac{1}{3}, \frac{1}{3})$. Then
+\[
+  d[X_1; X_1] + d[X_2; X_2] \;>\; 2\,d[X_1; X_2].
+\]
+\end{proposition}
+
+\begin{proof}
+Because $d[X_1; X_1] + d[X_2; X_2] - 2 d[X_1; X_2] = H(X_1 + X_1') + H(X_2 + X_2') - 2 H(X_1 + X_2)$, it suffices to compare the three sum distributions on $\F_2^2$. Direct convolution gives
+\begin{align*}
+  X_1 + X_1' \;=\; X_2 + X_2' &\;=\; \Bigl(\frac{1}{3}, \frac{2}{9}, \frac{2}{9}, \frac{2}{9}\Bigr) \;=\; \frac{(6, 4, 4, 4)}{18}, \\
+  X_1 + X_2 &\;=\; \Bigl(\frac{1}{6}, \frac{5}{18}, \frac{5}{18}, \frac{5}{18}\Bigr) \;=\; \frac{(3, 5, 5, 5)}{18}.
+\end{align*}
+Evaluating the exact rational entropy potential~\eqref{eq:psi-def} at denominator $M = 18$ yields
+\[
+  \frac{\Psi_{18}(X_1 + X_1')\,\Psi_{18}(X_2 + X_2')}{\Psi_{18}(X_1 + X_2)^2}
+  \;=\; \left(\frac{3^3 \cdot 5^{15}}{6^6 \cdot 4^{12}}\right)^2
+  \;=\; \left(\frac{5^{15}}{2^{30} \cdot 3^3}\right)^2
+  \;=\; \left(\frac{30{,}517{,}578{,}125}{28{,}991{,}029{,}248}\right)^2 \;>\; 1,
+\]
+proving $H(X_1 + X_1') + H(X_2 + X_2') > 2 H(X_1 + X_2)$ directly in integer arithmetic.
+\end{proof}
+
+% ============================================================================
+\section{Axiomatic Entropic Penalties, Witness-Tracked KL Descent, and Exact Algebraic Thresholds}
+\label{sec:split-penalty}
+% ============================================================================
+
+To incorporate Liao's Kullback--Leibler penalty~\cite{Liao24} and its weighted asymmetric variants without introducing a continuous infimum $\inf_Y \DKL(X \,\|\, U_A + Y)$, we formulate a unified axiomatic penalty framework with explicit rational witness tracking.
+
+\subsection{Axioms \textup{(K1)}--\textup{(K4)} and Witness-Tracked KL Penalties}
+\label{subsec:axioms}
+
+Let $G$ be a finite abelian group and fix a rational reference entropy $L \ge 0$. A \emph{witness-tracked penalty} assigns to each rational law $X \in \cP_\Q(G)$ and admissible witness $w$ in a witness space $\mathcal{W}(X)$ a rational (or $\Psi_M$-encoded) quantity $\tau^-(X;\, w)$, extended fiberwise to conditioned variables $(X \mid E;\, w)$ (where $w = (w_e)_{e \in \supp(E)}$ specifies a witness on each fiber $E = e$) by $\tau^-(X \mid E;\, w) := \sum_e \Prob(E=e)\,\tau^-(X \mid E=e;\, w_e)$. Define the companion functional and $\alpha$-weighted penalty ($\alpha \in [0, 1] \cap \Q$) by
+\begin{align*}
+  \tau^+(X;\, w) &\;:=\; \tau^-(X;\, w) + H(X) - L, \\
+  \Phi_\alpha(X;\, w) &\;:=\; (1 - \alpha)\tau^-(X;\, w) + \alpha\tau^+(X;\, w) \;=\; \tau^-(X;\, w) + \alpha\bigl(H(X) - L\bigr).
+\end{align*}
+We require four axioms (each carrying an explicit witness update):
+\begin{itemize}
+  \item \textup{(K1)} \emph{Shift invariance:} if $X - Y$ is a function of $E$, then every witness $w$ for $(X \mid E)$ transforms explicitly to a witness $w'$ for $(Y \mid E)$ with $\tau^-(Y \mid E;\, w') = \tau^-(X \mid E;\, w)$.
+  \item \textup{(K2)} \emph{Conditional sum monotonicity:} if $X \perp Z \mid E$, then every witness $w$ for $(X \mid E)$ transforms explicitly to a witness $w'$ for $(X + Z \mid E)$ with $\tau^-(X + Z \mid E;\, w') \le \tau^-(X \mid E;\, w)$.
+  \item \textup{(K3)} \emph{Conditioning:} if $E$ is a function of $E'$, then every witness $w$ for $(X \mid E)$ induces a witness $w'$ for $(X \mid E')$ (namely $w'_{e'} := w_{e(e')}$) satisfying
+  \[
+    \tau^-(X \mid E';\, w') \;\le\; \tau^-(X \mid E;\, w) + H(X \mid E) - H(X \mid E').
+  \]
+  \item \textup{(K4)} \emph{Nonnegativity:} $\tau^-(X;\, w) \ge 0$ and $\tau^+(X;\, w) \ge 0$ for all $(X;\, w)$.
+\end{itemize}
+
+\begin{example}[Two realizations of \textup{(K1)}--\textup{(K4)}]
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Ruzsa-distance penalty:} Fix $X^0 \in \cP_\Q(G)$ and $L := H(X^0)$, with trivial witness space. Setting $\tau^-(X) := H(X^0 + X) - H(X)$ gives $\tau^+(X) = H(X^0 + X) - H(X^0)$ and $\Phi_{1/2}(X) = d[X^0; X]$. Axiom~\textup{(K1)} is shift invariance of entropy, \textup{(K2)} is fiberwise Kaimanovich--Vershik monotonicity, \textup{(K3)} follows from $H(X^0 + X \mid E') \le H(X^0 + X \mid E)$, and \textup{(K4)} follows from $H(X^0 + X) \ge \max(H(X), H(X^0))$.
+  \item \emph{Witness-tracked Kullback--Leibler penalty:} Fix a nonempty finite set $A \subseteq G$ and $L := \log_2 |A|$. For $X \in \cP_\Q(G)$, take $\mathcal{W}(X) := \{Y \in \cP_\Q(G) : \supp(X) \subseteq \supp(U_A + Y)\}$ and set
+  \[
+    \tau^-(X;\, Y) \;:=\; \DKL(X \,\|\, U_A + Y).
+  \]
+  At $X = U_A$, the deterministic witness $Y_0 := \delta_0$ satisfies $\tau^-(U_A;\, \delta_0) = \tau^+(U_A;\, \delta_0) = 0$. All four axioms hold constructively over $(\Z, \Q)$ with no infimum:
+  \begin{itemize}
+    \item \textup{(K1)}: If $Y' - X = c(e)$ on fiber $E = e$, update $W_e \mapsto W_e + c(e)$; then $U_A + W_e + c(e)$ is the shift of $U_A + W_e$ by $c(e)$, preserving $\DKL$ identically.
+    \item \textup{(K2)}: If $X \perp Z \mid E$, update $W_e \mapsto W_e + (Z \mid E=e)$ (independent sum). By data processing for $\DKL$ (an exact consequence of rational AM--GM~\eqref{eq:amgm} applied fiberwise to the addition map $(u, z) \mapsto u + z$),
+    \begin{align*}
+      \DKL\bigl(X + Z \,\|\, U_A + W_e + Z \;\big|\; E = e\bigr)
+      &\;\le\; \DKL\bigl((X, Z) \,\|\, (U_A + W_e, Z) \;\big|\; E = e\bigr) \\
+      &\;=\; \DKL(X \,\|\, U_A + W_e \mid E = e).
+    \end{align*}
+    \item \textup{(K3)}: Reusing $W_{e'} := W_{e(e')}$ on every refined fiber $E' = e'$ gives an \emph{exact identity}: writing $q_e := U_A + W_e$ and $p_e = \sum_{e' \mapsto e} w_{e'|e} p_{e'}$,
+    \begin{align*}
+      \sum_{e' \mapsto e} w_{e'|e}\,\DKL(p_{e'} \,\|\, q_e)
+      &\;=\; \sum_{e' \mapsto e} w_{e'|e}\sum_x p_{e'}(x)\log_2\frac{1}{q_e(x)} - H(X \mid E', E=e) \\
+      &\;=\; \sum_x p_e(x)\log_2\frac{1}{q_e(x)} - H(X \mid E', E=e) \\
+      &\;=\; \DKL(p_e \,\|\, q_e) + H(X \mid E=e) - H(X \mid E', E=e).
+    \end{align*}
+    Averaging over $E$ gives $\tau^-(X \mid E';\, W) = \tau^-(X \mid E;\, W) + H(X \mid E) - H(X \mid E')$.
+    \item \textup{(K4)}: $\tau^-(X;\, W) \ge 0$ is exact Gibbs' inequality; for $\tau^+(X;\, W)$, every $x \in G$ obeys $(U_A + W)(x) = \sum_{y \in G} U_A(x - y) W(y) \le \frac{1}{|A|} \sum_y W(y) = \frac{1}{|A|}$, whence
+    \[
+      \tau^+(X;\, W) \;=\; \sum_{p_x > 0} p_x \log_2\frac{1}{(U_A + W)(x)} - \log_2|A| \;\ge\; 0.
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{example}
+
+\begin{remark}
+Axiom~\textup{(K1)} is stated with $X - Y$ rather than $X + Y$ so that it expresses pure shift invariance in arbitrary finite abelian groups $G$ (without forcing reflection invariance $\tau^-(-X) = \tau^-(X)$, which fails off characteristic~$2$ when $A \ne -A$). Over $\F_2^n$, $X - Y = X + Y$ identically.
+\end{remark}
+
+\subsection{Generalized Penalty Transfer and Exact KL Covering}
+
+We now prove the transfer inequality relating $\Phi_\alpha(U_H)$ to $\Phi_\alpha(X)$ for every $\alpha \in [0, 1]$ and deduce the sharp $2K^{1+1/\eta}$ covering bound directly from an explicit rational witness $W^*$.
+
+\begin{lemma}[Generalized penalty transfer lemma]
+\label{lem:penalty-transfer}
+Let $(\tau^-, L)$ be any witness-tracked penalty on a finite abelian group $G$ satisfying \textup{(K1)}--\textup{(K3)}, and let $\alpha \in [0, 1] \cap \Q$. Then for every $X \in \cP_\Q(G)$, every witness $w \in \mathcal{W}(X)$, and every subgroup $H \le G$, there exists an explicit witness $w_* \in \mathcal{W}(U_H)$ such that
+\begin{equation}\label{eq:penalty-transfer}
+  \Phi_\alpha(U_H;\, w_*) \;\le\; \Phi_\alpha(X;\, w) + \bigl(1 + |1 - 2\alpha|\bigr)\, d[X; U_H].
+\end{equation}
+In particular, $\Phi_{1/2}(U_H;\, w_*) \le \Phi_{1/2}(X;\, w) + d[X; U_H]$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi : G \to G/H$ be the quotient homomorphism and let $U_H$ be independent of $X$.
+\begin{enumerate}[label=(\arabic*)]
+  \item By~\textup{(K2)} (unconditioned) with $Z = U_H$, there is an explicit witness $w_1 \in \mathcal{W}(X + U_H)$ with $\tau^-(X + U_H;\, w_1) \le \tau^-(X;\, w)$.
+  \item Applying~\textup{(K3)} to condition on $E' = \pi(X + U_H) = \pi(X)$ yields
+  \[
+    \tau^-(X + U_H \mid \pi X;\, w_1) \;\le\; \tau^-(X + U_H;\, w_1) + H(X + U_H) - H(X + U_H \mid \pi X).
+  \]
+  \item On each coset fiber $\pi X = c = x_c + H$, the conditional law $(X + U_H \mid \pi X = c)$ equals $x_c + U_H$, so $H(X + U_H \mid \pi X) = \log_2 |H|$ and $H(X + U_H) = H(\pi X) + \log_2 |H|$. By~\textup{(K1)}, shifting each fiber by $-x_c$ transforms $w_1$ into a family of witnesses $w_c \in \mathcal{W}(U_H)$ with $\tau^-(U_H;\, w_c) = \tau^-(X + U_H \mid \pi X = c;\, w_1)$. Pigeonholing over the finite support of $\pi X$ selects a fiber $c_*$ minimizing $\tau^-(U_H;\, w_c)$, producing a single explicit witness $w_* := w_{c_*} \in \mathcal{W}(U_H)$ with
+  \[
+    \tau^-(U_H;\, w_*) \;\le\; \E_{c \sim \pi X}\bigl[\tau^-(U_H;\, w_c)\bigr] \;\le\; \tau^-(X;\, w) + H(\pi X).
+  \]
+  \item Writing $H(\pi X) = d[X; U_H] + \frac{1}{2}(H(X) - \log_2|H|)$ and adding $\alpha(\log_2|H| - L)$ to both sides gives
+  \begin{align*}
+    \Phi_\alpha(U_H;\, w_*)
+    &\;=\; \tau^-(U_H;\, w_*) + \alpha(\log_2|H| - L) \\
+    &\;\le\; \tau^-(X;\, w) + \alpha(H(X) - L) + d[X; U_H] + \Bigl(\frac{1}{2} - \alpha\Bigr)\bigl(H(X) - \log_2|H|\bigr).
+  \end{align*}
+  Since $|H(X) - \log_2|H|| = |H(X) - H(U_H)| \le 2 d[X; U_H]$, the last term is at most $|1 - 2\alpha|\,d[X; U_H]$, proving~\eqref{eq:penalty-transfer}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Witness-tracked KL covering deduction without remainder]
+\label{prop:kl-covering}
+Let $A \subseteq \F_2^n$ be nonempty with $|A + A| \le K|A|$ ($K \in \Q_{\ge 1}$), let $\alpha \in [0, 1] \cap \Q$, and let $\eta = p/q \in \Q_{>0}$. Suppose that for every rational tolerance $\eps > 0$, finite-step descent produces a subgroup $H \le \F_2^n$ and explicit rational witnesses $W_1^*, W_2^* \in \mathcal{W}(U_H)$ satisfying
+\begin{equation}\label{eq:kl-endpoint}
+  \Phi_\alpha(U_H;\, W_1^*) + \Phi_{1-\alpha}(U_H;\, W_2^*) \;\le\; \frac{1}{\eta}\, d[U_A; U_A] + \theta(\eps),
+\end{equation}
+where $\theta(\eps) \to 0$ explicitly as $\eps \downarrow 0$. Then there exists a subgroup $H' \le \F_2^n$ with $|H'| \le |A|$ such that $A$ is covered by at most $2 K^{1 + 1/\eta}$ cosets of $H'$ (with zero error term).
+\end{proposition}
+
+\begin{proof}
+Replacing $K$ by the exact rational doubling constant $K_0 := |A + A|/|A| \le K$ (which only strengthens the target bound $2 K_0^{1 + 1/\eta} \le 2 K^{1 + 1/\eta}$), we may assume without loss of generality that $K = |A + A|/|A| \in \frac{1}{|A|}\Z_{\ge 1}$. For a given $\eps > 0$, let $W^* \in \{W_1^*, W_2^*\}$ minimize $D := \DKL(U_H \,\|\, U_A + W^*)$. Because $\alpha + (1 - \alpha) = 1$, we have
+\begin{equation}\label{eq:kl-sum-bound}
+  2 D + \log_2\frac{|H|}{|A|} \;\le\; \Phi_\alpha(U_H;\, W_1^*) + \Phi_{1-\alpha}(U_H;\, W_2^*) \;\le\; \frac{1}{\eta}\log_2 K + \theta(\eps).
+\end{equation}
+Let $q := U_A + W^*$. Applying rational AM--GM~\eqref{eq:amgm} to the $|H|$ positive rationals $q(h)$ ($h \in H$) gives
+\[
+  \prod_{h \in H} q(h) \;\le\; \left(\frac{1}{|H|}\sum_{h \in H} q(h)\right)^{|H|},
+\]
+which in additive form reads $D = \DKL(U_H \,\|\, q) \ge -\log_2\bigl(\sum_{h \in H} q(h)\bigr)$. Consequently,
+\[
+  \E_{y \sim W^*}\left[\frac{|A \cap (y + H)|}{|A|}\right] \;=\; \sum_{h \in H} (U_A + W^*)(h) \;\ge\; 2^{-D}.
+\]
+Pigeonholing over the finite support of $W^*$ selects $y_* \in \F_2^n$ such that $B := A \cap (y_* + H)$ satisfies $|B| \ge |A|\cdot 2^{-D}$. Picking a maximal subset $T \subseteq A$ whose translates $t + B$ ($t \in T$) are pairwise disjoint in $A + A$ yields $A \subseteq T + B - B \subseteq T + H$ with $|T| \le |A + A|/|B| \le K \cdot 2^D$.
+
+We now split into two cases using Axiom~\textup{(K4)} symmetrically:
+\begin{itemize}
+  \item \emph{Case 1 ($|H| \le |A|$):} Set $H' := H$ and $N := |T| \in \Z_{\ge 1}$. Since $\tau^+(U_H;\, W^*) = D + \log_2(|H|/|A|) \ge 0$, subtracting $\tau^+(U_H;\, W^*)$ from~\eqref{eq:kl-sum-bound} gives $D \le \frac{1}{\eta}\log_2 K + \theta(\eps)$, hence $N \le K^{1 + 1/\eta} \cdot 2^{\theta(\eps)}$.
+  \item \emph{Case 2 ($|H| > |A|$):} Shrink $H$ along a chain of index-$2$ subgroups in $\F_2^n$ to a subgroup $H' \le H$ with $\frac{1}{2}|A| < |H'| \le |A|$, and set $N := |T|\cdot (|H|/|H'|) \in \Z_{\ge 1}$. Splitting each coset of $H$ into $|H|/|H'| < 2|H|/|A|$ cosets of $H'$ covers $A$ by $N$ cosets of $H'$. Since $D = \tau^-(U_H;\, W^*) \ge 0$, subtracting $D$ from~\eqref{eq:kl-sum-bound} gives $D + \log_2(|H|/|A|) \le \frac{1}{\eta}\log_2 K + \theta(\eps)$, hence
+  \[
+    N \;<\; 2 K \cdot 2^{D + \log_2(|H|/|A|)} \;\le\; 2 K^{1 + 1/\eta} \cdot 2^{\theta(\eps)}.
+  \]
+\end{itemize}
+In both cases the integer coset count $N$ satisfies $N^q \le (2^q K^{p+q}) \cdot 2^{q\theta(\eps)}$, where $\eta = p/q$. Because $K = |A+A|/|A| \in \frac{1}{|A|}\Z_{\ge 1}$, clearing denominators makes $N^q |A|^{p+q}$ and $2^q |A+A|^{p+q}$ positive integers. If $N > 2 K^{1 + 1/\eta}$, then $N^q |A|^{p+q} \ge 2^q |A+A|^{p+q} + 1$. Choosing $\eps > 0$ small enough that $2^{q\theta(\eps)} < 1 + \frac{1}{2^q |A+A|^{p+q}}$ therefore forces $N^q \le 2^q K^{p+q}$, i.e., $N \le 2 K^{1 + 1/\eta}$ with no remainder term.
+\end{proof}
+
+\subsection{Conditioned Monotonicity Chains and Proof of Theorem~\ref{thm:main-kl}}
+\label{subsec:split-proof}
+
+In the axiomatic $k$-copy linear program ($k \in \{4, 5\}$) for the functional
+\[
+  \tau_{\alpha,\eta}(X_1, X_2) \;:=\; d[X_1; X_2] + \eta\bigl(\Phi_\alpha^{(1)}(X_1) + \Phi_{1-\alpha}^{(2)}(X_2)\bigr),
+\]
+we track both the subspace entropies $h(S)$ ($S \le \F_2^k$) and the conditional penalty variables $m_f(E, a) := \tau_f^-(Z_a \mid E)$ (where $f = 0$ for the single-reference KL models and $f \in \{0, 1\}$ for two-reference Ruzsa-distance models) together with reference constants $L_f$. The linear constraints consist of:
+\begin{enumerate}[label=(\arabic*)]
+  \item Shannon monotonicity and submodularity on $h$, disjoint-copy independence, and copy symmetries ($\tilde{X}_1 \leftrightarrow X_1$, $\tilde{X}_2 \leftrightarrow X_2$, and for $k = 5$ all permutations within the $X_1$-block and $X_2$-block);
+  \item Nonnegativity \textup{(K4)}: $m_f(E, a) \ge 0$ and $m_f(E, a) + h(E \vee \langle a \rangle) - h(E) - L_f \ge 0$;
+  \item Conditioning \textup{(K3)}: $m_f(E, a) + H(Z_a \mid E) - H(Z_a \mid E \vee \langle b \rangle) - m_f(E \vee \langle b \rangle, a) \ge 0$ for every $b \notin E \vee \langle a \rangle$;
+  \item Conditional sum monotonicity \textup{(K2)}: for any partition of the $k$ coordinate slots into three disjoint blocks $(B_1, B_2, B_3)$ with $B_1, B_2 \ne \emptyset$, any $a$ supported in $B_1$, any $b$ supported in $B_2$, and any subspace $E$ that splits as $E = (E|_{B_1}) \vee (E|_{B_2}) \vee (E|_{B_3})$ (so that $Z_a \perp Z_b \mid E$) with $a, b, a+b \notin E$,
+  \[
+    m_f(E, a) - m_f(E, a + b) \;\ge\; 0.
+  \]
+\end{enumerate}
+
+In the single-reference KL models ($f = 0$), both slots share the same reference law $U_A$, so the candidate $\mathrm{D}$-, $\mathrm{S}$-, and $\mathrm{B}$-moves drop the Section~\ref{subsec:4copy-lp} requirement that the first slot meet $\{0, 2\}$ and the second meet $\{1, 3\}$ (allowing, for instance, same-block disjoint moves such as $(X_1 \mid X_1 + X_2,\; \tilde{X}_1 \mid \tilde{X}_1 + \tilde{X}_2)$). Whereas Section~\ref{sec:pd-marton} already includes all $3{,}915$ fiberwise entropic BSG moves over arbitrary conditioning subspaces $E \le \F_2^4$ (using $E = \langle S \rangle$ in its explicit certificates), it restricts data processing~\textup{(K2)} to trivial conditioning $E = \{0\}$. The essential mechanism that lifts the $4$-copy ceiling strictly above $4 - \sqrt{15} \approx 0.127017$ is activating conditioned~\textup{(K2)}, which operates through two coupled effects:
+\begin{itemize}
+  \item \emph{Iterated conditioning and data-processing chains $\mathrm{(K3)} \circ \mathrm{(K2)} \circ \mathrm{(K3)}$.} Take $B_1 = \{X_1, \tilde{X}_1\}$, $B_2 = \{X_2, \tilde{X}_2\}$, $a = X_1$, $b = X_2$, and $E_1 = \langle X_2 + \tilde{X}_2 \rangle$. Because $E_1$ lies entirely inside $B_2$, it splits across $(B_1, B_2, \emptyset)$ and is independent of $X_1$. Applying~\textup{(K3)} from $\{0\}$ to $E_1$ on $X_1$ incurs zero entropy drop ($I(X_1; X_2 + \tilde{X}_2) = 0$), so $\tau^-(X_1 \mid X_2 + \tilde{X}_2) \le \tau^-(X_1)$. Applying~\textup{(K2)} conditioned on $E_1$ then gives
+  \[
+    \tau^-(X_1 + X_2 \mid X_2 + \tilde{X}_2) \;\le\; \tau^-(X_1 \mid X_2 + \tilde{X}_2) \;\le\; \tau^-(X_1),
+  \]
+  saving the entire mutual information $I(X_1 + X_2;\, X_2 + \tilde{X}_2)$ compared with applying~\textup{(K2)} at $E = \{0\}$ followed by~\textup{(K3)}. A second application of~\textup{(K3)} from $E_1$ to any refinement $E_2 \supseteq E_1$ pays only the smaller conditional drop $H(X_1 + X_2 \mid E_1) - H(X_1 + X_2 \mid E_2)$.
+  \item \emph{Activation of single-variable-conditioned BSG moves ($E = \langle \tilde{X}_1 \rangle, \langle \tilde{X}_2 \rangle$).} Although all $3{,}915$ fiberwise BSG moves are already present in the Section~\ref{sec:pd-marton} template, conditioned~\textup{(K2)} lowers their penalty cost enough for the $4$-copy KL certificates to activate BSG moves conditioned on $E = \langle \tilde{X}_1 \rangle$ and $E = \langle \tilde{X}_2 \rangle$---namely $(X_1 + X_2,\allowbreak\, X_1 + \tilde{X}_2 \mid \tilde{X}_1,\allowbreak\, X_2 + \tilde{X}_2)$ and $(X_1 + X_2,\allowbreak\, X_2 + \tilde{X}_1 \mid \tilde{X}_2,\allowbreak\, X_1 + \tilde{X}_1)$---alongside the $E = \langle S \rangle$ BSG move.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Exact algebraic feasibility thresholds for $4$- and $5$-copy entropic descent templates over $\F_2^n$.}
+\label{tab:thresholds}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+Template model & Defining polynomial $P(\eta) \in \Z[\eta]$ & Rational root bracket & Certified $\eta$ & Limit bound \\
+\midrule
+$4$-copy asym.\ KL ($\alpha = 0$) & $\eta^3 + 3\eta^2 - 24\eta + 3$ & $(0.127105, 0.127106)$ & $133279/2^{20}$ & cov.\ $\to 8.8675$ \\
+$4$-copy sym.\ KL ($\alpha = \frac{1}{2}$) & $\eta^3 + 3\eta^2 - 23\eta + 3$ & $(0.132838, 0.132839)$ & $139291/2^{20}$ & cov.\ $\to 8.5279$ \\
+$4$-copy $d$-func.\ (two-law) & $5\eta^2 + 22\eta - 3$ & $(0.132380, 0.132381)$ & $138811/2^{20}$ & two-law $\to 9.5540$ \\
+$5$-copy sym.\ KL ($\alpha = \frac{1}{2}$) & $\eta^3 + 7\eta^2 - 23\eta + 3$ & $(0.136189, 0.136190)$ & $55783/409600$ & cov.\ $\to 8.3427$ \\
+$5$-copy $d$-func.\ (two-law) & $5\eta^3 - 15\eta^2 + 39\eta - 5$ & $(0.134888, 0.134889)$ & $< 0.1348885$ & two-law $\to 9.4135$ \\
+$5$-copy $\alpha = \frac{71}{500}$ KL & symbolic root $r_2 \approx 0.1369337418$ & $(0.136933739, \dots)$ & $136933739/10^9$ & cov.\ $\to 8.3028$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-kl}]
+(i) For any rational $\eta \in (0, 4)$, the strict inequality $\eta > 4 - \sqrt{15}$ is equivalent purely over $\Q$ to $(4 - \eta)^2 < 15$, i.e., $\eta^2 - 8\eta + 1 < 0$. Direct rational evaluation verifies this for all three certified $4$-copy values:
+\begin{itemize}
+  \item Asymmetric KL ($\alpha = 0$): at $\eta = 133279 / 2^{20}$, $(4 - \eta)^2 - 15 = -\frac{750{,}366{,}015}{2^{40}} < 0$;
+  \item Two-law $d$-functional: at $\eta = 138811 / 2^{20}$, $(4 - \eta)^2 - 15 = -\frac{45{,}650{,}943{,}591}{2^{40}} < 0$, with an $8$-candidate, $32$-row, $63$-equality exact Farkas certificate;
+  \item Symmetric KL ($\alpha = \frac{1}{2}$): at $\eta = 139291 / 2^{20}$, $(4 - \eta)^2 - 15 = -\frac{49{,}543{,}986{,}471}{2^{40}} < 0$.
+\end{itemize}
+Explicitly, the exact $4$-copy symmetric KL certificate at $\eta = 139291 / 2^{20}$ establishes the linear identity
+\[
+  \sum_{j=1}^7 \lambda_j\,\mathrm{cand}_j + \sum_{i=1}^{26} y_i\,\mathrm{row}_i + \sum_{\ell=1}^{48} z_\ell\,\mathrm{eq}_\ell + \delta\,d[X_1; X_2] \;=\; 0
+\]
+with $\lambda_j \ge 0$, $\sum_{j=1}^7 \lambda_j = 1$, $y_i \ge 0$, and positive step
+\[
+  \delta \;=\; \frac{2690240720099}{23884702995062980608} \;>\; 1.126 \times 10^{-7}.
+\]
+Its $7$ active candidate moves are:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\mathrm{B}$: $(X_1+X_2,\, X_1+\tilde{X}_2 \mid \tilde{X}_1,\, X_2+\tilde{X}_2)$ ($\lambda_1 \approx 0.00641$);
+  \item $\mathrm{B}$: $(X_1+X_2,\, X_2+\tilde{X}_1 \mid \tilde{X}_2,\, X_1+\tilde{X}_1)$ ($\lambda_2 \approx 0.00641$);
+  \item $\mathrm{B}$: $(X_1+X_2,\, X_2+\tilde{X}_1 \mid S,\, X_1+\tilde{X}_1)$ ($\lambda_3 \approx 0.13840$);
+  \item $\mathrm{D}$: $(X_1 \mid X_1+X_2,\; \tilde{X}_1 \mid \tilde{X}_1+\tilde{X}_2)$ ($\lambda_4 \approx 0.07924$);
+  \item $\mathrm{D}$: $(X_1 \mid X_1+\tilde{X}_1,\; X_2 \mid X_2+\tilde{X}_2)$ ($\lambda_5 \approx 0.35434$);
+  \item $\mathrm{D}$: $(X_1+\tilde{X}_1,\; X_2+\tilde{X}_2)$ (unconditioned, $\lambda_6 \approx 0.31167$);
+  \item $\mathrm{S}$: $(X_1+X_2,\, X_1+X_2 \mid \tilde{X}_1, \tilde{X}_2)$ ($\lambda_7 \approx 0.10352$).
+\end{enumerate}
+Among its $26$ inequality rows are $4$ submodularity rows, $15$ applications of~\textup{(K3)}, and $7$ applications of~\textup{(K2)}---five of which have nonempty conditioning subspaces, including $\tau^-(X_1+X_2 \mid X_2+\tilde{X}_2) \le \tau^-(X_1 \mid X_2+\tilde{X}_2)$, $\tau^-(X_1+X_2 \mid X_1+\tilde{X}_1) \le \tau^-(X_2 \mid X_1+\tilde{X}_1)$, and $\tau^-(X_1+\tilde{X}_2 \mid X_2, X_1+\tilde{X}_1) \le \tau^-(\tilde{X}_2 \mid X_2, X_1+\tilde{X}_1)$. Restricting~\textup{(K2)} to $E = \{0\}$ in the two-law symmetric model produces a $4$-candidate, $12$-row, $14$-equality certificate at $\eta = 4033/32768$ with identical decrement $\delta = 249983/7648346112$.
+
+(ii) Each of the five polynomial thresholds in Table~\ref{tab:thresholds} arises as the determinant of the active optimal LP basis over $\Q(\eta)$ (equivalently, the exact point at which the primal Farkas certificate vanishes and a dual polymatroid $(h(\eta), m(\eta), L(\eta))$ with all candidate margins $\ge 0$ enters feasibility). On $(0, 1/2)$, each polynomial is strictly monotone near the bracket and changes sign strictly between the listed rational endpoints:
+\begin{itemize}
+  \item $P_1(\eta) = \eta^3 + 3\eta^2 - 24\eta + 3$: $P_1(0.127105) > 5.1 \times 10^{-7} > 0 > -2.2 \times 10^{-5} > P_1(0.127106)$;
+  \item $P_2(\eta) = \eta^3 + 3\eta^2 - 23\eta + 3$: $P_2(0.132838) > 7.8 \times 10^{-6} > 0 > -1.4 \times 10^{-5} > P_2(0.132839)$;
+  \item $P_3(\eta) = 5\eta^2 + 22\eta - 3$: $P_3(0.132380) < -1.7 \times 10^{-5} < 0 < 5.6 \times 10^{-6} < P_3(0.132381)$, with exact quadratic root $r = \frac{2\sqrt{34} - 11}{5}$ and $2 + 1/r = 2 + \frac{2\sqrt{34}+11}{3} = \frac{17 + 2\sqrt{34}}{3}$;
+  \item $P_4(\eta) = \eta^3 + 7\eta^2 - 23\eta + 3$: $P_4(0.136189) > 1.1 \times 10^{-5} > 0 > -9.9 \times 10^{-6} > P_4(0.136190)$;
+  \item $P_5(\eta) = 5\eta^3 - 15\eta^2 + 39\eta - 5$: $P_5(0.134888) < -1.8 \times 10^{-5} < 0 < 1.6 \times 10^{-5} < P_5(0.134889)$.
+\end{itemize}
+For the three $4$-copy models, direct LP duality verification confirms strict feasibility ($\delta > 0$) at every left endpoint ($0.127105$, $0.132838$, $0.132380$) and dual blocking (zero decrement) at every right endpoint ($0.127106$, $0.132839$, $0.132381$). For $5$ copies (on three copies of $X_1$ and two copies of $X_2$, or asymmetrically weighted by $\alpha$), exact rational Farkas certificates verify:
+\begin{itemize}
+  \item symmetric KL ($\alpha = \frac{1}{2}$) at $\eta = 55783/409600 \approx 0.136189$ ($9$ active candidates, $41$ rows, $123$ equalities);
+  \item weighted KL at $\alpha = \frac{3}{20}$, $\eta = 56081/409600 \approx 0.136917$ ($9$ candidates, $31$ rows, $102$ equalities);
+  \item weighted KL at $\alpha = \frac{29}{200}$, $\eta = 2804277/20480000 \approx 0.136928$ ($12$ candidates, $40$ rows, $116$ equalities);
+  \item weighted KL at $\alpha = \frac{71}{500}$, $\eta = 136933739/10^9$ ($21$ candidates, $43$ rows, $134$ equalities), giving covering exponent $1 + \frac{10^9}{136933739} = \frac{1136933739}{136933739} \approx 8.3028021 < 8.3029$.
+\end{itemize}
+
+(iii) Fix any nonempty $A \subseteq \F_2^n$ with $|A + A| \le K|A|$, any certified $(\alpha, \eta)$ with step $\delta > 0$, and any rational tolerance $\eps > 0$. Initialize the descent at $(X_1^{(0)}, X_2^{(0)}) := (U_A, U_A)$ with witnesses $(W_1^{(0)}, W_2^{(0)}) := (\delta_0, \delta_0)$, so that $\tau_{\alpha,\eta}(U_A, U_A) = d[U_A; U_A]$. At each step with $d[X_1^{(t)}; X_2^{(t)}] > \eps$, the Farkas identity guarantees that one of the active moves ($\mathrm{D}$, $\mathrm{S}$, or $\mathrm{B}$) and one concrete fiber of its conditioning variable drops $\tau_{\alpha,\eta}$ by at least $\delta\,d[X_1^{(t)}; X_2^{(t)}] > \delta\eps$, while updating the rational witnesses $(W_1, W_2)$ constructively through the explicit chain of \textup{(K1)}--\textup{(K3)} steps used to bound the move. By Lemma~\ref{lem:local-descent}(i), the iteration halts in at most $\lfloor d[U_A; U_A] / (\delta\eps) \rfloor$ steps at a pair $(X_1, X_2)$ with witnesses $(W_1, W_2)$ satisfying $d[X_1; X_2] \le \eps$ and $\eta(\Phi_\alpha(X_1;\, W_1) + \Phi_{1-\alpha}(X_2;\, W_2)) \le d[U_A; U_A]$.
+
+Choose $\rho \in (0, 1/16] \cap \Q$ with $\eps < \rho^3 / 32$. Lemma~\ref{lem:local-descent}(ii) produces a subgroup $H \le \F_2^n$ with $d[X_1; U_H] \le \delta_n(\rho)$ and $d[X_2; U_H] \le \eps + \delta_n(\rho)$. Applying Lemma~\ref{lem:penalty-transfer} to $(X_1;\, W_1)$ (weight $\alpha$) and $(X_2;\, W_2)$ (weight $1 - \alpha$) produces explicit rational witnesses $W_1^*, W_2^* \in \mathcal{W}(U_H)$ satisfying~\eqref{eq:kl-endpoint} with
+\[
+  \theta(\eps) \;=\; \bigl(1 + |1 - 2\alpha|\bigr)\bigl(\eps + 2\delta_n(\rho)\bigr).
+\]
+Proposition~\ref{prop:kl-covering} then eliminates $\theta(\eps)$ completely and yields a subgroup $H' \le \F_2^n$ with $|H'| \le |A|$ covering $A$ by at most $2 K^{1 + 1/\eta}$ cosets. Specializing to $\eta = 139291/2^{20}$ gives $1 + 1/\eta = 1187867/139291 \approx 8.52795 < 8.528$, and specializing to $\eta = 136933739/10^9$ ($\alpha = 71/500$) gives $1 + 1/\eta = 1136933739/136933739 \approx 8.30280 < 8.3029$.
+\end{proof}
+
+% ============================================================================
+\section{Non-Shannon and Six-Copy Barriers over \texorpdfstring{$\F_2^n$}{F\_2\textasciicircum n}}
+\label{sec:barriers}
+% ============================================================================
+
+A natural question in entropic additive combinatorics is whether the fixed-copy LP ceilings of Sections~\ref{sec:pd-marton}--\ref{sec:split-penalty} are artifacts of restricting to Shannon inequalities, or whether adjoining known four-variable non-Shannon information inequalities can either eliminate entropic Balog--Szemer\'edi--Gowers or push the unconditioned $4$-copy threshold $\eta^*$ past $\frac{2017}{16384}$. Theorem~\ref{thm:main-barrier} answers both questions in the negative.
+
+\subsection{The Four Non-Shannon Inequalities Tested}
+For any four random variables (or nontrivial subspaces of $\F_2^4$) $(A, B, C, D)$, let $\mathcal{I}_{\mathrm{ZY}}$ denote the Zhang--Yeung inequality~\cite{ZY98} and let $\mathcal{I}_{19}, \mathcal{I}_{20}, \mathcal{I}_{22}$ denote the three mutually $S_4$-independent two-copy Dougherty--Freiling--Zeger inequalities (Eqs.~(19), (20), and~(22) of~\cite{DFZ11}, written in normal form $\mathrm{LHS}\cdot I(A; B) \le a I(A;B \mid C) + b I(A;C \mid B) + c I(B;C \mid A) + d I(A;B \mid D) + e I(A;D \mid B) + f I(B;D \mid A) + g I(C; D)$):
+\begin{align*}
+  \mathcal{I}_{\mathrm{ZY}} &: \quad I(A;B) \;\le\; 2 I(A;B \mid C) + I(A;C \mid B) + I(B;C \mid A) + I(A;B \mid D) + I(C;D), \\
+  \mathcal{I}_{19} &: \quad 2 I(A;B) \;\le\; 5 I(A;B \mid C) + 3 I(A;C \mid B) + I(B;C \mid A) + 2 I(A;B \mid D) + 2 I(C;D), \\
+  \mathcal{I}_{20} &: \quad 2 I(A;B) \;\le\; 4 I(A;B \mid C) + 2 I(A;C \mid B) + I(B;C \mid A) \\
+  &\hspace{5.8em} + 3 I(A;B \mid D) + I(A;D \mid B) + 2 I(C;D), \\
+  \mathcal{I}_{22} &: \quad 2 I(A;B) \;\le\; 3 I(A;B \mid C) + 3 I(A;C \mid B) + 3 I(B;C \mid A) + 2 I(A;B \mid D) + 2 I(C;D).
+\end{align*}
+In subspace-entropy coordinates (writing $\mathrm{LHS} - \mathrm{RHS} \le 0$ so that satisfaction corresponds to $\le 0$), these four linear forms are:
+\begin{align*}
+  \mathcal{I}_{\mathrm{ZY}} &\;=\; 2h_A + 2h_B - 3h_{AB} + h_C - 3h_{AC} - 3h_{BC} + 4h_{ABC} - h_{AD} - h_{BD} + h_{ABD} + h_{CD}, \\
+  \mathcal{I}_{19} &\;=\; 3h_A + 5h_B - 6h_{AB} + 3h_C - 6h_{AC} - 8h_{BC} + 9h_{ABC} - 2h_{AD} - 2h_{BD} + 2h_{ABD} + 2h_{CD}, \\
+  \mathcal{I}_{20} &\;=\; 3h_A + 5h_B - 6h_{AB} + 2h_C - 5h_{AC} - 6h_{BC} + 7h_{ABC} + h_D \\
+  &\hspace{1.4em} - 3h_{AD} - 4h_{BD} + 4h_{ABD} + 2h_{CD}, \\
+  \mathcal{I}_{22} &\;=\; 5h_A + 5h_B - 8h_{AB} + h_C - 6h_{AC} - 6h_{BC} + 9h_{ABC} - 2h_{AD} - 2h_{BD} + 2h_{ABD} + 2h_{CD}.
+\end{align*}
+Since $\F_2^4$ has $66$ nontrivial subspaces, there are $66^4 = 18{,}974{,}736$ ordered $4$-tuples $(A, B, C, D)$ of nontrivial subspaces on which each inequality can be instantiated (automatically covering all $24$ variable permutations in $S_4$).
+
+Notice that both barrier polymatroids constructed below violate Ingleton's inequality~\cite{Ingleton71} (with maximum Ingleton value $+\frac{1}{4}$ for $h_0$ and $\approx +0.1922$ for $h^*$), so neither is linearly representable; checking all $66^4$ ordered $4$-tuples directly in exact integer arithmetic is therefore genuinely required to rule out non-Shannon improvements.
+
+\subsection{Explicit Quarter-Integer No-BSG Witness and Proof of Theorem~\ref{thm:main-barrier}}
+
+\begin{table}[ht]
+\centering
+\caption{The $S_4$-symmetric quarter-integer polymatroid $h_0$ on the $67$ subspaces of $\F_2^4$ (scaled by $4$). For $\dim S = 1$, $w$ is the Hamming weight of its unique nonzero vector; for $\dim S = 2$, $(w_1, w_2, w_3)$ is the sorted weight triple of its three nonzero vectors; for $\dim S = 3$, $w^\perp$ is the weight of the unique nonzero vector orthogonal to $S$.}
+\label{tab:quarter-poly}
+{\footnotesize
+\begin{tabular}{@{}c l r r c c l r r@{}}
+\toprule
+$\dim S$ & $S_4$-orbit signature & Count & $4 h_0(S)$ & \qquad & $\dim S$ & $S_4$-orbit signature & Count & $4 h_0(S)$ \\
+\midrule
+$0$ & $\{0\}$ & $1$ & $0$ & & $2$ & weights $(2,2,2)$ & $4$ & $22$ \\
+$1$ & $w = 1$ & $4$ & $8$ & & $2$ & weights $(2,2,4)$ & $3$ & $24$ \\
+$1$ & $w = 2$ & $6$ & $12$ & & $2$ & weights $(2,3,3)$ & $6$ & $25$ \\
+$1$ & $w = 3$ & $4$ & $14$ & & $3$ & $w^\perp = 1$ & $4$ & $24$ \\
+$1$ & $w = 4$ & $1$ & $16$ & & $3$ & $w^\perp = 2$ & $6$ & $28$ \\
+$2$ & weights $(1,1,2)$ & $6$ & $16$ & & $3$ & $w^\perp = 3$ & $4$ & $30$ \\
+$2$ & weights $(1,2,3)$ & $12$ & $20$ & & $3$ & $w^\perp = 4$ & $1$ & $32$ \\
+$2$ & weights $(1,3,4)$ & $4$ & $22$ & & $4$ & $\F_2^4$ & $1$ & $32$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-barrier}]
+(i) Define $h_0 : \{\text{subspaces of }\F_2^4\} \to \frac{1}{4}\Z_{\ge 0}$ by Table~\ref{tab:quarter-poly} (note that $1 + (4+6+4+1) + (6+12+4+4+3+6) + (4+6+4+1) + 1 = 67$ subspaces, and for $\dim S = 3$ we have the duality relation $4 h_0(S) = 16 + 4 h_0(S^\perp)$). We verify three properties directly in integer arithmetic on $4 h_0 \in \Z^{67}$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Polymatroid, symmetry, independence, and normalization:} By definition $h_0$ is invariant under all $24$ permutations of the four copies $(X_1, X_2, \tilde{X}_1, \tilde{X}_2)$, and $h_0(\{0\}) = 0$. Exhaustive checking over all $67^2$ pairs of subspaces confirms $h_0(A) \le h_0(B)$ whenever $A \subset B$, $h_0(A \vee B) + h_0(A \cap B) \le h_0(A) + h_0(B)$ for all $A, B$, and $h_0(A \vee B) = h_0(A) + h_0(B)$ whenever $\supp_4(A) \cap \supp_4(B) = \emptyset$. Moreover, $d[X_1; X_2] = h_0(\langle X_1 + X_2 \rangle) - \frac{1}{2} h_0(\langle X_1 \rangle) - \frac{1}{2} h_0(\langle X_2 \rangle) = 3 - 1 - 1 = 1$.
+  \item \emph{Blocking all $\mathrm{D}$- and $\mathrm{S}$-moves for every $\eta \ge 0$:} For every one of the $409$ disjoint-block moves and every one of the $2{,}004$ shared-conditioning moves, exact integer evaluation on $8 h_0$ shows that the new distance term is at least $1$ (exact minimum $8/8 = 1$) and the penalty-increment upper bound~\eqref{eq:pd-pen-bound} is nonnegative (exact minimum $0$). Hence for every $\eta \ge 0$, every $\mathrm{D}$- and $\mathrm{S}$-move has $\mathcal{M}(h_0) \ge 1 = d[X_1; X_2]$, ruling out any decrement without $\mathrm{B}$-moves.
+  \item \emph{Non-Shannon satisfaction across all $66^4$ ordered $4$-tuples:} Exact integer evaluation of $\mathcal{I}_{\mathrm{ZY}}$, $\mathcal{I}_{19}$, $\mathcal{I}_{20}$, and $\mathcal{I}_{22}$ on $4 h_0$ across all $66^4 = 18{,}974{,}736$ ordered $4$-tuples $(A, B, C, D)$ of nontrivial subspaces yields exact integer maximum $0$ for all four inequalities.
+\end{enumerate}
+
+(ii) Under the $8$-element symmetry group $G_8 = \langle X_1 \leftrightarrow \tilde{X}_1,\; X_2 \leftrightarrow \tilde{X}_2,\; (X_1, \tilde{X}_1) \leftrightarrow (X_2, \tilde{X}_2) \rangle$, the $67$ subspaces of $\F_2^4$ partition into $22$ orbits. At $\eta = \frac{2017}{16384}$, solving the exact active linear system of the orbit-reduced dual LP (minimizing $h(\langle X_1 \rangle)$ subject to all Shannon, independence, normalization, and candidate-margin $\ge 1$ constraints across all $409$ $\mathrm{D}$-, $2{,}004$ $\mathrm{S}$-, and $3{,}915$ $\mathrm{B}$-moves) yields a unique rational vertex $h^* \in \Q_{\ge 0}^{67}$ with common denominator $D = 37{,}350{,}109{,}347{,}840$. Its orbit values are listed in Table~\ref{tab:dual-2017} (note the close perturbation from $h_0$: $h^*(\langle X_1 \rangle) = 2 - \eta = \frac{30751}{16384}$, $h^*(\langle X_1 + X_2 \rangle) = 3 - \eta = \frac{47135}{16384}$, $h^*(\langle S \rangle) = 4 - 2\eta = \frac{30751}{8192}$, and $h^*(\F_2^4) = 8 - 4\eta = \frac{30751}{4096}$). Exact rational arithmetic verifies every Shannon, independence, symmetry, normalization, and candidate inequality ($\mathcal{M}_j(h^*) \ge 1$ for all $6{,}328$ moves). Scaling to exact $64$-bit integers $D h^* \in \Z^{67}$ and evaluating all $66^4 = 18{,}974{,}736$ ordered $4$-tuples of nontrivial subspaces yields exact integer maximum $0$ for each of $\mathcal{I}_{\mathrm{ZY}}$, $\mathcal{I}_{19}$, $\mathcal{I}_{20}$, and $\mathcal{I}_{22}$. By LP duality, no nonnegative combination of Shannon inequalities and these $4 \times 66^4$ non-Shannon inequalities can certify a decrement at $\eta = \frac{2017}{16384}$, proving that $\eta^* < \frac{2017}{16384}$ remains unchanged.
+
+(iii) Extending the unconditioned ($E = \{0\}$) Ruzsa-distance template to $6$ independent copies $(X_1, X_1', X_1'', X_2, X_2', X_2'')$ generates $22{,}696$ $\mathrm{D}$-moves, $1{,}156$ $\mathrm{S}$-moves, and $67{,}503$ $\mathrm{B}$-moves. At $\eta = \frac{31}{250} = 0.124$, an exact dual polymatroid satisfies all Shannon, independence, copy-symmetry, and normalization constraints while giving margin $\ge 1$ on all $91{,}355$ candidate moves, proving that unconditioned $6$-copy descent fails at $\eta = \frac{31}{250}$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{The $22$-orbit exact rational dual polymatroid $h^*$ at $\eta = 2017/16384$ blocking all $6{,}328$ unconditioned $4$-copy moves and satisfying $\mathcal{I}_{\mathrm{ZY}}, \mathcal{I}_{19}, \mathcal{I}_{20}, \mathcal{I}_{22} \le 0$ across all $66^4 = 18{,}974{,}736$ ordered subspace $4$-tuples. Basis vectors use the bitmask $v = v_0 + 2 v_1 + 4 v_2 + 8 v_3$ for $v_0 X_1 + v_1 X_2 + v_2 \tilde{X}_1 + v_3 \tilde{X}_2$.}
+\label{tab:dual-2017}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r c r l r c r l@{}}
+\toprule
+Orb. & Dim (size) & Basis rep. & Exact value $h^*(S)$ & Orb. & Dim (size) & Basis rep. & Exact value $h^*(S)$ \\
+\midrule
+$0$ & $0$ ($1$) & $\emptyset$ & $0$ & $11$ & $2$ ($4$) & $\langle 3, 5 \rangle$ & $170139/32768$ \\
+$1$ & $1$ ($4$) & $\langle 1 \rangle$ & $30751/16384$ & $12$ & $2$ ($2$) & $\langle 3, 12 \rangle$ & $47135/8192$ \\
+$2$ & $1$ ($4$) & $\langle 3 \rangle$ & $47135/16384$ & $13$ & $2$ ($4$) & $\langle 3, 13 \rangle$ & $6384489409/1073741824$ \\
+$3$ & $1$ ($2$) & $\langle 5 \rangle$ & $3279176893/1139834880$ & $14$ & $2$ ($1$) & $\langle 5, 10 \rangle$ & $3279176893/569917440$ \\
+$4$ & $1$ ($4$) & $\langle 7 \rangle$ & $108637/32768$ & $15$ & $2$ ($2$) & $\langle 5, 11 \rangle$ & $4465786003/759889920$ \\
+$5$ & $1$ ($1$) & $\langle 15 \rangle$ & $30751/8192$ & $16$ & $3$ ($4$) & $\langle 1, 2, 4 \rangle$ & $92253/16384$ \\
+$6$ & $2$ ($4$) & $\langle 1, 2 \rangle$ & $30751/8192$ & $17$ & $3$ ($4$) & $\langle 1, 2, 12 \rangle$ & $108637/16384$ \\
+$7$ & $2$ ($2$) & $\langle 1, 4 \rangle$ & $30751/8192$ & $18$ & $3$ ($2$) & $\langle 1, 4, 10 \rangle$ & $7557871033/1139834880$ \\
+$8$ & $2$ ($8$) & $\langle 1, 6 \rangle$ & $38943/8192$ & $19$ & $3$ ($4$) & $\langle 1, 6, 10 \rangle$ & $231641/32768$ \\
+$9$ & $2$ ($4$) & $\langle 1, 10 \rangle$ & $5418523963/1139834880$ & $20$ & $3$ ($1$) & $\langle 3, 5, 9 \rangle$ & $30751/4096$ \\
+$10$ & $2$ ($4$) & $\langle 1, 14 \rangle$ & $170139/32768$ & $21$ & $4$ ($1$) & $\F_2^4$ & $30751/4096$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Theorem~\ref{thm:main-barrier} clarifies the structural role of the two breakthroughs in Section~\ref{sec:split-penalty} and the subsequent literature~\cite{SongYue26,Uyar26}. Under unconditioned data processing ($E = \{0\}$), moving from $4$ to $6$ copies barely moves the ceiling (still blocked at $\eta = 0.124$), and adding four-variable non-Shannon inequalities across all $66^4$ subspace $4$-tuples produces zero gain. By contrast, activating conditioned data-processing chains $\mathrm{(K3)} \circ \mathrm{(K2)} \circ \mathrm{(K3)}$ (which also unlock the $E = \langle \tilde{X}_1 \rangle, \langle \tilde{X}_2 \rangle$ BSG moves alongside $E = \langle S \rangle$) immediately jumps the $4$-copy ceiling from $\eta^* < 0.12311$ to $\approx 0.13284$ (covering exponent $< 8.528$), and further coupling across larger copy counts and branched KL penalties is what drives the exponent below $5$ in~\cite{SongYue26,Uyar26}. It remains an interesting open problem to determine whether the sub-five linear-programming certificates of~\cite{SongYue26,Uyar26} can likewise be turned into explicit finite-step witness-tracked descent without compactness or global minimizers.
+
+\begin{remark}[Computational verification]
+All fixed-copy Farkas certificates of Theorems~\ref{thm:main-pd} and~\ref{thm:main-kl}, the diagonal-return witness of Proposition~\ref{prop:diag-return}, and the exact integer verification of the dual polymatroids $h_0$ and $h^*$ across all $66^4$ subspace $4$-tuples in Theorem~\ref{thm:main-barrier} have been independently checked in exact rational/integer arithmetic, and the core $4$- and $5$-copy Farkas identities are machine-checked in Lean~4.
+\end{remark}
+
+% ============================================================================
+\needspace{8\baselineskip}
+\begin{thebibliography}{99}
+
+\bibitem{DFZ06}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+\emph{Six new non-Shannon information inequalities},
+Proc.\ IEEE Int.\ Symp.\ Inf.\ Theory (ISIT 2006), Seattle, WA, 233--236.
+
+\bibitem{DFZ11}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+\emph{Non-Shannon information inequalities in four random variables},
+arXiv:1104.3602 (2011).
+
+\bibitem{Fannes73}
+M.~Fannes,
+\emph{A continuity property of the entropy density for spin lattice systems},
+Comm.\ Math.\ Phys.\ 31 (1973), 291--294.
+
+\bibitem{GGMT23}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) 201 (2025), no.~2, 515--549 (arXiv:2311.05762).
+
+\bibitem{GMT23}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms 66 (2025), arXiv:2306.13403.
+
+\bibitem{Ingleton71}
+A.~W.~Ingleton,
+\emph{Representation of matroids},
+in \emph{Combinatorial Mathematics and its Applications} (Proc.\ Conf., Oxford, 1969), Academic Press, London, 1971, pp.~149--167.
+
+\bibitem{KV83}
+V.~A.~Kaimanovich and A.~M.~Vershik,
+\emph{Random walks on discrete groups: boundary and entropy},
+Ann.\ Probab.\ 11 (1983), 457--490.
+
+\bibitem{Liao24}
+J.-J.~Liao,
+\emph{Improved exponent for Marton's conjecture in $\F_2^n$},
+arXiv:2404.09639 (2024).
+
+\bibitem{Pinsker64}
+M.~S.~Pinsker,
+\emph{Information and Information Stability of Random Variables and Processes},
+Holden--Day, San Francisco, 1964.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms 34 (2009), no.~1, 1--10.
+
+\bibitem{SongYue26}
+Z.~Song and S.~Yue,
+\emph{An improvement to the upper bound for Marton's covering conjecture},
+arXiv:2608.30336v2 (2026).
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combin.\ Probab.\ Comput.\ 19 (2010), no.~4, 603--639.
+
+\bibitem{TaoPFRLean23}
+T.~Tao et al.,
+\emph{A Lean~4 formalization of the Polynomial Freiman--Ruzsa conjecture over $\F_2^n$},
+GitHub repository \nolinkurl{github.com/teorth/pfr} (2023--2024).
+
+\bibitem{Uyar26}
+A.~Uyar,
+\emph{A machine-checked sub-five covering exponent for Marton's conjecture over $\F_2^n$ in Lean~4},
+Zenodo preprint, \nolinkurl{doi:10.5281/zenodo.24852122} (5 December 2026).
+
+\bibitem{Vostrak26Shannon}
+D.~Vost\v{r}\'ak,
+\emph{A Finitary Shannon calculus, infinite non-Shannon families, and constructive non-polyhedrality of $\overline{\Gamma}_4^*$},
+companion preprint (2026).
+
+\bibitem{ZY98}
+Z.~Zhang and R.~W.~Yeung,
+\emph{On characterization of entropy function via information inequalities},
+IEEE Trans.\ Inform.\ Theory 44 (1998), no.~4, 1440--1452.
+
+\end{thebibliography}
+
+\end{document}
