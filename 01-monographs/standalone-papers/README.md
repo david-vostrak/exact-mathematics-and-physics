@@ -3,7 +3,6 @@
 
 # Standalone Single-Problem Research Papers (44 Papers)
 Each paper in this directory is a self-contained `15–25` page article targeting a single problem from the mathematics or mathematical-physics literature (`44` papers, `952` pages total), extracted cleanly and disjointly from the companion 18-volume monograph library in [`../`](../README.md). Complete LaTeX sources sit alongside the PDFs in [`tex/`](tex/).
-Each paper in this directory is a self-contained `15–25` page article targeting a single problem from the mathematics or mathematical-physics literature, extracted cleanly and disjointly from the companion 18-volume monograph library in [`../`](../README.md). Complete LaTeX sources sit alongside the PDFs in [`tex/`](tex/).
 
 ## Extremal Combinatorics, Posets & Hypergraphs (6 papers, 131 pp.)
 

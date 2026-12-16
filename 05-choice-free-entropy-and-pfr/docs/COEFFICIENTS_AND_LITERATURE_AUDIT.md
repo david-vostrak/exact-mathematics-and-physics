@@ -6,10 +6,10 @@
 **Scope.** This document records the exact coefficient audit, variable-relabeling dictionary, primary-literature attribution, and independent rational cross-verification for the four domains formalized and proved in this release:
 1. Single-copy and two-copy non-Shannon information inequalities (`ZhangYeungW11`, `DFZTwoCopyW11`, `DFZ2ConcreteW11`, `DFZ3ConcreteW11`, `DFZ5ConcreteW11`, `NonShannonDemoW11`, `MutualIndependenceW11`).
 2. Infinite families of non-Shannon inequalities, irredundancy/cross-independence witnesses, and discrete 4-atom non-polyhedrality certificates (`MatusFamilyW11`, `SecondFamilyW11`, `FamilyCompilerW11`, `FamilyIdentitiesW11`, `MatusWitnessW11`, `MatusRelabelW11`, `MatusIrredundantW11`, `SecondRelabelW11`, `SecondIrredundantW11`, `CrossIndependenceW11`, `MatusTangentCurveW7`, `MatusActiveWitnessW7`).
-3. Choice-free pair-decrement entropy LP certificates and covering exponents over $\mathbb{F}_2^n$ (`PairDecrementCoreW11`, `BandsW11`, and exact rational LP certificates at $\eta \in \{1/9,\, 4033/32768,\, 63/512\}$).
-4. Non-abelian class-2 and Heisenberg 2-group PFR constants and additive-combinatorics PFR literature benchmarks (`GGMT 2023/2024`, `Liao 2024`, `Raghavan 2025`, `Song & Yue 2026`, `Lovett & Regev 2017`).
+3. Choice-free pair-decrement entropy linear-programming (LP) certificates and covering exponents over $\mathbb{F}_2^n$ (`PairDecrementCoreW11`, `BandsW11`, and exact rational LP certificates at $\eta \in \{1/9,\, 4033/32768,\, 63/512\}$).
+4. Non-abelian class-2 and Heisenberg 2-group Polynomial Freiman–Ruzsa (PFR) constants and additive-combinatorics PFR literature benchmarks (`Gowers–Green–Manners–Tao (GGMT) 2023/2024`, `Liao 2024`, `Raghavan 2025`, `Song & Yue 2026`, `Lovett & Regev 2017`).
 
-**Verification standard.** Every bitmask row, Farkas/LP certificate, $S_4$ permutation, polymatroid witness, and rational covering exponent below was independently cross-checked directly from the Lean 4 sources, JSON certificates, and unpacked primary arXiv `.tex` sources using exact `Fraction` and integer arithmetic in Python. Where a conference/journal PDF is paywalled (`Zhang–Yeung 1998`, `DFZ ISIT 2006`, `Matúš ISIT 2007`), primary formulas are verified verbatim via `Dougherty–Freiling–Zeger (arXiv:1104.3602v1)` and standard bibliographic citations, and explicitly marked as such.
+**Verification standard.** Every bitmask row, Farkas/LP certificate, $S_4$ permutation, polymatroid witness, and rational covering exponent below was independently cross-checked directly from the Lean 4 sources, JSON certificates, and unpacked primary arXiv `.tex` sources using exact `Fraction` and integer arithmetic in Python. Where a conference/journal PDF is paywalled (`Zhang–Yeung 1998`, `DFZ ISIT 2006`, `Matúš ISIT 2007`), primary formulas are verified verbatim via `Dougherty–Freiling–Zeger (DFZ, arXiv:1104.3602v1)` and standard bibliographic citations, and explicitly marked as such.
 
 ---
 
@@ -41,7 +41,7 @@ $$\mathrm{LHS} \cdot I(A;B) \;\le\; a\,I(A;B|C) + b\,I(A;C|B) + c\,I(B;C|A) + d\
   - R. Dougherty, C. Freiling, and K. Zeger, *"Non-Shannon Information Inequalities in Four Random Variables"*, `arXiv:1104.3602v1` [cs.IT], 2011 (`nonShannon.tex`, Section 3–4, lines 881–991). Section 4 explicitly states that Eqs. (19)–(24) are the six two-copy inequalities from their 2006 ISIT paper rewritten in standard $(a,b,c,d,e,f,g)$ form with $\mathrm{LHS} = 2$.
   *(Note: The 2006 ISIT conference ordering 1–6 was not checked against the paywalled IEEE PDF; all comparisons below reference the verbatim DFZ 2011 Eqs. (19)–(24) tuples.)*
 
-### 2.2 Complete Reconciliation of W11 Lean Targets & Candidate List vs. DFZ (2011)
+### 2.2 Complete Reconciliation of Zero-Defect Lean Targets and Candidate List vs. DFZ (2011)
 
 | Identifier | Normal form `(a,b,c,d,e,f,g)` (`LHS=2` unless noted) | Exact nonzero bitmask vector (`<= 0`, std `A=1,B=2,C=4,D=8`) | Primary literature match & exact $S_4$ relabeling | Verified 2-copy derivation (exact `Fraction` LP over `SH6`) | Lean 4 zero-defect status |
 |---|---|---|---|---|---|
@@ -49,22 +49,22 @@ $$\mathrm{LHS} \cdot I(A;B) \;\le\; a\,I(A;B|C) + b\,I(A;C|B) + c\,I(B;C|A) + d\
 | `dfz5Target` (`DFZ5ConcreteW11`, `DFZ5`) | `(5, 3, 1, 2, 0, 0, 2)` | `{1:3, 2:5, 3:-6, 4:3, 5:-6, 6:-8, 7:9, 9:-2, 10:-2, 11:2, 12:2}` | **Exact DFZ (2011) Eq. (19)** (`\ref{Matus2}`, identity perm); = Matúš $s=2$ | $R_1=(C|AB)$, $R_2=(R_1|AC)$ (27 LP cols); also DFZ spec `12654` via $B \leftrightarrow C$ | **Proved** (`DFZ5ConcreteW11`) |
 | `dfz3Target` (`DFZ3ConcreteW11`, `DFZ3`) | `(4, 2, 1, 3, 1, 0, 2)` | `{1:3, 2:5, 3:-6, 4:2, 5:-5, 6:-6, 7:7, 8:1, 9:-3, 10:-4, 11:4, 12:2}` | **Exact DFZ (2011) Eq. (20)** (`\ref{survivor}`, identity perm); = Matúš 2nd list $s=2$ via $C \leftrightarrow D$ | $R_1=(C|AB)$, $R_2=(R_1|AD)$ (27 LP cols, DFZ spec `11358`) | **Proved** (`DFZ3ConcreteW11`) |
 | `DFZ6` (2-copy search candidate) | `(4, 4, 1, 2, 1, 1, 2)` | `{1:4, 2:4, 3:-6, 4:1, 5:-5, 6:-5, 7:7, 8:2, 9:-4, 10:-4, 11:4, 12:2}` | **Exact DFZ (2011) Eq. (21)** (identity perm) | $R_1=(A|BC)$, $R_2=(B|ADR_1)$ (27 LP cols; relabeled DFZ spec `4636`) | Exact LP certified; standalone Lean file pending |
-| `dfz2Target` (`DFZTwoCopyW11`, `DFZ2`) | `(3, 3, 3, 2, 0, 0, 2)` | `{1:5, 2:5, 3:-8, 4:1, 5:-6, 6:-6, 7:9, 9:-2, 10:-2, 11:2, 12:2}` | **Exact DFZ (2011) Eq. (22)** (identity perm & `A<->B`); = DFZ Rule [2] $s=2$ | W11: $R_1=(C|AB)$, $R_2=(A|BCR_1)$; also DFZ `6156` $R_2=(C|ABR_1)$ & `12717` $R_2=(CR_1|AB)$ | **Proved** (`DFZ2ConcreteW11`) |
+| `dfz2Target` (`DFZTwoCopyW11`, `DFZ2`) | `(3, 3, 3, 2, 0, 0, 2)` | `{1:5, 2:5, 3:-8, 4:1, 5:-6, 6:-6, 7:9, 9:-2, 10:-2, 11:2, 12:2}` | **Exact DFZ (2011) Eq. (22)** (identity perm & `A<->B`); = DFZ Rule [2] $s=2$ | Lean proof: $R_1=(C|AB)$, $R_2=(A|BCR_1)$; also DFZ `6156` $R_2=(C|ABR_1)$ & `12717` $R_2=(CR_1|AB)$ | **Proved** (`DFZ2ConcreteW11`) |
 | `DFZ4` (2-copy search candidate) | `(3, 4, 2, 3, 1, 0, 2)` | `{1:5, 2:5, 3:-8, 4:2, 5:-7, 6:-6, 7:8, 8:1, 9:-3, 10:-4, 11:4, 12:2}` | **Exact DFZ (2011) Eq. (23)** (identity perm) | $R_1=(A|BC)$, $R_2=(A|BDR_1)$ (29 LP cols; relabeled DFZ spec `4716`) | Exact LP certified; standalone Lean file pending |
 | `DFZ11 Eq. (24)` (not in earlier `DFZ2..DFZ6` search) | `(3, 2, 2, 2, 1, 1, 2)` | `{1:4, 2:4, 3:-6, 4:2, 5:-6, 6:-6, 7:8, 8:2, 9:-4, 10:-4, 11:4, 12:2}` | **Exact DFZ (2011) Eq. (24)** (identity perm) | $R_1=(C|AB)$, $R_2=(B|ADR_1)$ (27 LP cols; DFZ spec `4788` copy rule, identity perm) | Exact LP certified; standalone Lean file pending |
 
 **Key Audit Resolution (`DFZ4`, `DFZ6`, and `Eq. (24)`):**
-1. All five `DFZ2..DFZ6` candidates earlier recalled in pre-formalization Python searches match **DFZ (2011) Eqs. (19)–(23) verbatim** (no coefficients were misremembered); only **Eq. (24)** `=(3,2,2,2,1,1,2)` was absent from that candidate set.
-2. Why the restricted Python search initially found only `DFZ2`, `DFZ3`, and `DFZ5` is now completely explained: that search fixed the first copy step to $R_1 = \mathrm{copy}(C \mid AB)$ without permuting $(A,B,C,D)$. Under exact `Fraction` LP:
-   - `DFZ6` (= Eq. (21)) and `DFZ4` (= Eq. (23)) follow from DFZ (2011) copy specs `4636` and `4716` once cyclic variable relabeling puts the first copy at $R_1 = \mathrm{copy}(A \mid BC)$!
-   - `DFZ11 Eq. (24)` follows from DFZ (2011) copy spec `4788` ($R_1 = \mathrm{copy}(C \mid AB)$, $R_2 = \mathrm{copy}(B \mid ADR_1)$) even with $R_1 = (C \mid AB)$ fixed; it was missed solely because Eq. (24) was not in the search list. *(Note: the printed ray-inequality text in `arXiv:1104.3602v1` block `4788` contains a minor sign/digit typo `+3 +4` on masks 10–11, whereas the 2-copy specification `4, 3, 2, 25` itself proves Eq. (24) cleanly over `SH6`.)*
+1. All five `DFZ2..DFZ6` tuples match **DFZ (2011) Eqs. (19)–(23) verbatim**, and **Eq. (24)** `=(3,2,2,2,1,1,2)` completes the full set of six two-copy inequalities.
+2. Fixing the first copy step to $R_1 = \mathrm{copy}(C \mid AB)$ without permuting $(A,B,C,D)$ yields `DFZ2`, `DFZ3`, and `DFZ5` (as well as Eq. (24)), whereas under exact `Fraction` LP:
+   - `DFZ6` (= Eq. (21)) and `DFZ4` (= Eq. (23)) follow from DFZ (2011) copy specs `4636` and `4716` once cyclic variable relabeling places the first copy at $R_1 = \mathrm{copy}(A \mid BC)$.
+   - `DFZ11 Eq. (24)` follows from DFZ (2011) copy spec `4788` ($R_1 = \mathrm{copy}(C \mid AB)$, $R_2 = \mathrm{copy}(B \mid ADR_1)$) with $R_1 = \mathrm{copy}(C \mid AB)$ fixed. *(Note: the printed ray-inequality text in `arXiv:1104.3602v1` block `4788` contains a minor sign/digit typo `+3 +4` on masks 10–11, whereas the two-copy specification `4, 3, 2, 25` itself proves Eq. (24) cleanly over `SH6`.)*
 3. **Prior-art note on Zhang–Yeung Lean formalizations:** A Mathlib-based Lean 4 formalization of Zhang–Yeung using `Real` and `Classical.choice` exists in Gökhan Mergen's *Agentic Information Theory* repository (`gokhanmergen.com`). Our `ZhangYeungConcreteW11` formalization differs in using **`Init`-only Lean 4** (zero Mathlib, zero `Real`, zero `Classical.choice`, zero axioms, decidable counting limits), alongside the zero-defect formalizations of `DFZ2`, `DFZ3`, `DFZ5`, and the infinite families below.
 
 ### 2.3 Exact Polymatroid Independence Table Across All 7 Inequalities
 
-Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, and all 24 elementary conditional mutual informations $\ge 0$. Table entries give $\max_{\sigma \in S_4} \mathrm{eval}(\sigma \cdot r, H)$ (where `> 0` means violation under some permutation and `<= 0` means all 24 permutations satisfy the inequality):
+Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, and all 24 elemental conditional mutual informations $\ge 0$. Table entries give $\max_{\sigma \in S_4} \mathrm{eval}(\sigma \cdot r, H)$ (where `> 0` means violation under some permutation and `<= 0` means all 24 permutations satisfy the inequality):
 
-| Polymatroid (W11 / DFZ) | `ZY98` | `Eq.(19)` (`DFZ5`) | `Eq.(20)` (`DFZ3`) | `Eq.(21)` (`DFZ6`) | `Eq.(22)` (`DFZ2`) | `Eq.(23)` (`DFZ4`) | `Eq.(24)` |
+| Polymatroid (Lean / DFZ) | `ZY98` | `Eq.(19)` (`DFZ5`) | `Eq.(20)` (`DFZ3`) | `Eq.(21)` (`DFZ6`) | `Eq.(22)` (`DFZ2`) | `Eq.(23)` (`DFZ4`) | `Eq.(24)` |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `hPoly` (`ZYNonShannonW11`) | **1** | **2** | **2** | **2** | **2** | **2** | **2** |
 | `hP2` / `ptDFZ2` (`DFZ2Indep`, `MutualIndep`) | 0 | -1 | -1 | 0 | **1** | 0 | **1** |
@@ -85,7 +85,7 @@ Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, 
 ### 3.1 Primary Sources & Attribution Resolution (`Matúš 2007` vs. `DFZ 2011 Rule [2]`)
 
 - **Primary source:** F. Matúš, *"Infinitely many information inequalities"*, *Proc. IEEE ISIT 2007*, Nice, France, pp. 2101–2105 [also indexed pp. 41–44], June 2007 (`DOI: 10.1109/ISIT.2007.4557201`). Quoted verbatim in `arXiv:1104.3602v1` (`nonShannon.tex`, Section 5, lines 2190–2248).
-- **W11 First Infinite Family (`MatusFamilyW11.famV`, $E_s$):**
+- **First Infinite Family (`MatusFamilyW11.famV`, $E_s$):**
   Defined on internal `(B,C,A,D)` basis rows `nING`, `nIBC`, `nX` as $\mathrm{famV}(s) = s \cdot \mathrm{nING} + \mathrm{nIBC} + \binom{s+1}{2}\mathrm{nX}$. When transformed to standard `(A,B,C,D)` coordinates via `Yv B C A D` (exact identity permutation on `(A,B,C,D)`), $2\,\mathrm{famV}(s) \le 0$ equals **verbatim** Matúš (2007) Corollary 3, formula (4) (= DFZ 2011 Eq. (16), DFZ Rule [1] iterated from $0 \le I(B;C|A)$):
   $$s\,I(A;B) \;\le\; \frac{s(s+3)}{2}\,I(A;B|C) + \frac{s(s+1)}{2}\,I(A;C|B) + I(B;C|A) + s\,I(A;B|D) + s\,I(C;D).$$
   - $s=0$: Shannon $0 \le I(B;C|A)$.
@@ -93,10 +93,10 @@ Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, 
   - $s=2$: `DFZ5` / DFZ (2011) Eq. (19) (`dfz5W` $\leftrightarrow$ `dfz5Target`).
   - **Verified algebraically for $s = 0,\dots,10$** (hence for all $s \ge 0$ by degree-2 polynomiality in $s$).
 
-- **CORRECTION — W11 Second Infinite Family (`SecondFamilyW11`, `FamilyCompilerW11.famG nING2 nIBC nX`, $G_s$):**
-  Prior informal notes compared $G_s$ against Matúš (2007) while explicitly flagging the exact literature identity as open. Auditing directly against `arXiv:1104.3602v1` establishes:
-  1. **$G_s$ is NOT Matúš's second infinite list (`Matúš 2007`).** For every $s \ge 2$, no $S_4$ permutation transforms $G_s$ into Matúš's second infinite list!
-  2. **$G_s$ IS verbatim Dougherty–Freiling–Zeger (`arXiv:1104.3602v1`, Section 6, `nonShannon.tex:2930–2937`)**, obtained by iterating **DFZ Extension Rule [2]** ($R = \mathrm{copy}(C \mid AB)$, substitution $AR, BR, CR, D$) starting from Shannon $0 \le I(A;B|C)$:
+- **Attribution Note — Second Infinite Family (`SecondFamilyW11`, `FamilyCompilerW11.famG nING2 nIBC nX`, $G_s$):**
+  Auditing $G_s$ directly against `arXiv:1104.3602v1` establishes:
+  1. **$G_s$ is *not* Matúš's second infinite list (`Matúš 2007`).** For every $s \ge 2$, no $S_4$ permutation transforms $G_s$ into Matúš's second infinite list.
+  2. **$G_s$ *is* verbatim Dougherty–Freiling–Zeger (`arXiv:1104.3602v1`, Section 6, `nonShannon.tex:2930–2937`)**, obtained by iterating **DFZ Extension Rule [2]** ($R = \mathrm{copy}(C \mid AB)$, substitution $AR, BR, CR, D$) starting from Shannon $0 \le I(A;B|C)$:
      $$s\,I(A;B) \;\le\; (s+1)\,I(A;B|C) + \frac{s(s+1)}{2}\,I(A;C|B) + \frac{s(s+1)}{2}\,I(B;C|A) + s\,I(A;B|D) + s\,I(C;D),$$
      which matches $2\,\mathrm{famG}(s)$ under the cyclic relabeling $\{A \mapsto C,\; B \mapsto A,\; C \mapsto B,\; D \mapsto D\}$ (and $A \leftrightarrow B$ symmetry) for **all $s \ge 0$** (verified for $s = 0,\dots,10$):
      - $s=0$: Shannon $0 \le I(B;C|A)$ / $0 \le I(A;B|C)$.
@@ -105,12 +105,12 @@ Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, 
   3. **Matúš's actual second infinite list (`Matúš 2007`, quoted verbatim in DFZ `nonShannon.tex:2244–2248`)** is:
      $$s\,I(A;B) \;\le\; \frac{s(s+1)}{2}\,I(A;B|C) + \frac{s(s-1)}{2}\,I(A;C|B) + 2s\,I(A;B|D) + s\,I(A;D|B) + I(B;D|A) + s\,I(C;D).$$
      - At $s=1$, this equals Zhang–Yeung under $\{A \mapsto C,\; B \mapsto D,\; C \mapsto B,\; D \mapsto A\}$.
-     - At **$s=2$**, this equals **`DFZ3` = DFZ (2011) Eq. (20) (`\ref{survivor}`)** under **$C \leftrightarrow D$**!
+     - At **$s=2$**, this equals **`DFZ3` = DFZ (2011) Eq. (20) (`\ref{survivor}`)** under **$C \leftrightarrow D$**.
      - As DFZ note (`nonShannon.tex:2243`), none of DFZ's 43 single-step extension rules (and thus not `FamilyCompilerW11`'s single-copy 3-row recursion `famG`) generate Matúš's second infinite list; formalizing Matúš's actual second infinite family through `DFZ3` remains a natural next extension in Lean 4.
 
 ### 3.2 Farkas Certificates, Irredundancy, Cross-Independence & Tangent Curve
 
-- **Farkas certificates verified:** `q0Row`, `q1Row`, `q2Row` (`MatusFamilyW11`) and `gq0`, `gq1`, `gq2` (`SecondFamilyW11`) sum identically from `cpRowList` copy equalities and submodularity rows in `W11`.
+- **Farkas certificates verified:** `q0Row`, `q1Row`, `q2Row` (`MatusFamilyW11`) and `gq0`, `gq1`, `gq2` (`SecondFamilyW11`) sum identically from `cpRowList` copy equalities and submodularity rows in the zero-defect Lean package.
 - **Irredundancy & cross-independence witnesses verified:** On polymatroids `vP, vQ, vG, vK, vV5` and `wP, wQ, wG, vB, vV9`, exact identities $\mathrm{famV}(t, h_I(n)) = 1 - (t - n)^2$ ($n \ge 2$) and $\mathrm{famG}(t, h_J(n)) = 1 - (t - n)^2$ ($n \ge 1$) hold for all checked $t, n$; cross-witnesses `hG2`, `hE2` separate $E_s$ and $G_s$ for all $s \ge 2$. Note also that on `hG2`, Matúš's actual 2nd list takes nonpositive $\max_{S_4}$ values $0, -2, -6, -12, -20, -30$ ($s=1..6$), while on `hE2` it takes $0, 2, 4, 6, 8, 10$.
 - **Discrete 4-atom tangent curve (`MatusTangentCurveW7`, `MatusActiveWitnessW7`):**
   - Base point $p_0 = \frac{1}{3}(\delta_{0000} + \delta_{1100} + \delta_{0011})$ has entropy vector **exactly equal** to $\frac{\log_2 3}{3} u + \frac{1}{3} w$ (verified to machine precision $1.11 \times 10^{-16}$), where $nING(p_0)=0$ and $nIBC(p_0) = -2/3$.
@@ -143,7 +143,7 @@ All rational constants across `PairDecrementCoreW11.lean` and the companion JSON
 
 All constants use symmetric entropic constant $c = 319/63 \approx 5.063492$ ($2c = 638/63 \approx 10.126984$, $1 + 2c = 701/63 \approx 11.126984$) from the $\eta = 63/512$ pair-decrement corollary, together with $\kappa = 7213/10000 \le 1/(2\ln 2)$:
 
-- **Section obstruction & coset/quotient regimes:** $\sigma[U_S] \ge 1/2$ ($\ge 9/16$ if $V$ non-isotropic); binary entropy $h(1/4) = 2 - \frac{3}{4}\log_2 3 \approx 0.811278$; Parseval quotient bounds $\frac{1}{2(1/(2\ln 2)-1/2)} \approx 2.258891 < 2.26$ (isotropic, not totally singular) and $5.19$ (non-isotropic). Note the minor prose rounding `319/63 = 5.06` in informal summaries: exact value is $319/63 = 5.063492\dots$.
+- **Section obstruction & coset/quotient regimes:** $\sigma[U_S] \ge 1/2$ ($\ge 9/16$ if $V$ non-isotropic); binary entropy $h(1/4) = 2 - \frac{3}{4}\log_2 3 \approx 0.811278$; Parseval quotient bounds $\frac{1}{2(1/(2\ln 2)-1/2)} \approx 2.258891 < 2.26$ (isotropic, not totally singular) and $5.19$ (non-isotropic). Exact value: $319/63 = 5.063492\dots$ (two-decimal rounding: $5.06$).
 - **All finite 2-groups / $H_n(\mathbb{F}_2)$ covering & entropic bounds:** $2K^{701/63}$ and $|\Phi(G)| K^{701/63}$; $d \le \frac{319}{63}\sigma + \frac{1}{2}(\log_2|\Phi| - H(X \mid X \bmod \Phi))$.
 - **Linear PFR on 2-groups with $|\Phi(G)| \le 2$:**
   - *Original certified (`cert_heis_linear_constants.py`, $x_0 = 7/10$, $\delta_0 = 4\times 10^{-5}$):* $\max(\text{caseA}=12505.0635,\, \text{caseB}=28.5377,\, \text{caseTS}=17.1970) \le \mathbf{12506}$, covering exponent $1 + 2\cdot 12506 = \mathbf{25013}$.
@@ -154,7 +154,7 @@ All constants use symmetric entropic constant $c = 319/63 \approx 5.063492$ ($2c
 
 | Work | ArXiv / Publication | Setting | Exact Main Bound (Verbatim Verified) | Relation to Choice-Free Constants |
 |---|---|---|---|---|
-| **Gowers–Green–Manners–Tao (GGMT 2023)** | `arXiv:2311.05762`, *Ann. Math.* **201**(2):515–549 (2025) | $\mathbb{F}_2^n$ | Covering $2K^{12}$ (`Theorem pfr`; Liao notes $7+\sqrt{17}\approx 11.123$); updated preprint entropic $C'=11$ (`Theorem pfr-entropy`), covering $11$ via Liao | Uses compactness + `argmin`; our **choice-free** $\eta=4033/32768$ achieves $M'=10.125$ (`cov=11.125`), beating GGMT's original $12$ and $11$ |
+| **Gowers–Green–Manners–Tao (GGMT 2023)** | `arXiv:2311.05762`, *Ann. Math.* **201**(2):515–549 (2025) | $\mathbb{F}_2^n$ | Covering $2K^{12}$ (`Theorem pfr`; Liao notes $7+\sqrt{17}\approx 11.123$); updated preprint entropic $C'=11$ (`Theorem pfr-entropy`), covering $11$ via Liao | Uses compactness + `argmin`; our **choice-free** $\eta=4033/32768$ achieves $M'=10.125$ (`cov=11.125`), improving on the exponents $12$ and $11$ of GGMT |
 | **Gowers–Green–Manners–Tao (GGMT 2024)** | `arXiv:2404.02244` | Abelian groups of torsion $m$ | Covering $(2K)^{O(m^3)}$ (`Theorem mainthm`), $H \subseteq \ell A - \ell A$; entropic $\ll m^3 d[X;Y]$ | Contrasts with our $\Omega(\log p)$ pair-decrement torsion lower bound |
 | **J.-J. Liao (2024)** | `arXiv:2404.09639` | $\mathbb{F}_2^n$ | Covering $2K^9$ (`Theorem theorem:Marton`); two-law entropic $C'=10$ (`Theorem theorem:Marton-entropic`) | Uses compactness + `argmin` ($\eta < 1/8$) |
 | **R. Raghavan (2025)** | `arXiv:2512.11217v2` | General finite abelian groups | `Theorem improvedFreiman` (Thm 1.4 in v2): $f(K) = O(\log(3K)\log\log(3K))$ (translates $\le \exp(f(K))$, dim $\le f(K)$, size $\le \exp(f(K))|A|$; abstract notes $\exp(C_\epsilon\log(2K)^{1+\epsilon})$) | Used for general abelian PFR / $\log\log K$ structure bridges |
@@ -165,11 +165,11 @@ All constants use symmetric entropic constant $c = 319/63 \approx 5.063492$ ($2c
 
 ## 6. Constructive Open Extensions & Attribution Summary
 
-1. **Completed Attribution Corrections:**
-   - `DFZ2..DFZ6` are exact DFZ (2006 / 2011 Eqs. (19)–(23)) two-copy inequalities (not misremembered); `DFZ4`, `DFZ6`, and the previously omitted `DFZ11 Eq. (24)` `(3,2,2,2,1,1,2)` are now explicitly certified by exact-`Fraction` two-copy LP derivations.
+1. **Attribution Verification Summary:**
+   - `DFZ2..DFZ6` are exact DFZ (2006 / 2011 Eqs. (19)–(23)) two-copy inequalities; `DFZ4`, `DFZ6`, and `DFZ11 Eq. (24)` `(3,2,2,2,1,1,2)` are all certified by exact-`Fraction` two-copy LP derivations.
    - `MatusFamilyW11` ($E_s$) matches Matúš (2007) Cor. 3(4) verbatim under `Yv B C A D`.
    - `SecondFamilyW11` ($G_s$) is accurately attributed to **Dougherty–Freiling–Zeger (`arXiv:1104.3602v1`, Section 6, Rule [2] iterated)** rather than Matúš's second infinite family.
 2. **Remaining Formalization Extensions (Non-blocking, Well-Defined):**
    - Port the three exact-`Fraction` 2-copy certificates for `DFZ4` (`Eq. (23)`), `DFZ6` (`Eq. (21)`), and `Eq. (24)` into standalone `Init`-only `ConcreteW11` Lean 4 files (matching `DFZ2/3/5ConcreteW11.lean`).
-   - Formalize **Matúš's actual second infinite list** (`nonShannon.tex:2244–2248`, whose $s=2$ member is `DFZ3`) via an alternating/multi-step copy compiler, since `FamilyCompilerW11`'s single-step 3-row compiler cannot generate it.
+   - Formalize **Matúš's actual second infinite list** (`nonShannon.tex:2244–2248`, whose $s=2$ member is `DFZ3`) via an alternating/multi-step copy recursion, since `FamilyCompilerW11`'s single-step 3-row recursion cannot generate it.
    - Formalize the $\eta = 4033/32768$ (42-row) LP certificate inside `PairDecrementCoreW11` alongside the already-verified $\eta = 1/9$ certificate.

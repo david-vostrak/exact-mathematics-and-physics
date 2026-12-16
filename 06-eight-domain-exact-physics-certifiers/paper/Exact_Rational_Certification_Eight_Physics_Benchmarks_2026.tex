@@ -83,15 +83,15 @@ This paper demonstrates that seven classical algebraic procedures over $\Z$ and 
 
 \begin{table}[t]
 \centering
-\caption{Overview of the eight benchmark domains, their exact algebraic tools over $(\Z,\Q)$, the finite algebraic results proved in this work, and the external continuum models supplying physical interpretation.}
+\caption{Overview of the eight benchmark domains, their exact algebraic tools over $(\Z,\Q)$, the finite algebraic results proved in this work, and the continuum models supplying physical interpretation. Abbreviations: DPI (data processing inequality), TRK (Thomas--Reiche--Kuhn), CAS (complete active space), BC (boundary condition), BdG (Bogoliubov--de Gennes), KMP (Kipnis--Marchioro--Presutti), SSEP (symmetric simple exclusion process), SOS (sum of squares), LBM (lattice Boltzmann method), and BGK/MRT (Bhatnagar--Gross--Krook / multiple-relaxation-time).}
 \label{tab:overview}
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}@{}}
 \toprule
 Sec. & Physical domain & Algebraic tool over $(\Z,\Q)$ & Core finite theorem & Continuum boundary \\
 \midrule
-\ref{sec:casimir} & Casimir--Polder dispersion & Capped double-pole Hermite--Pad\'e & $C_6, C_8, C_9, C_{10}$, He bounds & Nonrelativistic CP integral~\eqref{eq:cp-integral} \\
-\ref{sec:dpi} & Quantum DPI \& Petz & Superoperator solve + $LDL^\top$ & Strict DPI gaps; $R_k \in M_3(\Q)$ & Matrix-log functional calculus \\
+\ref{sec:casimir} & Casimir--Polder dispersion & Capped double-pole Hermite--Pad\'e & $C_6, C_8, C_9, C_{10}$, He bounds & Casimir--Polder integral~\eqref{eq:cp-integral} \\
+\ref{sec:dpi} & Quantum DPI \& Petz & Superoperator system + $LDL^\top$ & Strict DPI gaps; $R_k \in M_3(\Q)$ & Matrix-log functional calculus \\
 \ref{sec:trk} & Excited states \& TRK & Sylvester $LDL^\top$ + Davis--Kahan & $E_0,E_1,E_2$, $S_{\trk}$, $f_{01}$, stability & Finite-basis CAS truncation \\
 \ref{sec:kitaev} & Kitaev $\Z_2$ \& dimers & Fraction-free Pfaffian + $LDL^\top$ & $\mathcal{M}=\pm 1$, BC radii, Kekul\'e & Finite-size BdG chain \\
 \ref{sec:kmp} & KMP / SSEP heat flow & Sturm--Bareiss + Barta/Rayleigh & $\kappa=\frac{1}{2}$, all-$N$ \& $10^{-30}$ gaps & Continuum limit $\pi^2/2$ \\
@@ -103,14 +103,14 @@ Sec. & Physical domain & Algebraic tool over $(\Z,\Q)$ & Core finite theorem & C
 }
 \end{table}
 
-Table~\ref{tab:overview} summarizes the cross-domain structure and makes explicit a methodological separation observed throughout the paper. Every computational certificate, algebraic identity, and rational enclosure is constructed strictly by finite arithmetic over $\Z$ and $\Q$, with integer square roots used solely for outward rational bracketing, whereas classical spectral, Hermite-remainder, homotopy, and functional-calculus identities link those finite certificates to the external continuum quantities in Table~\ref{tab:overview}. Where a continuum framework---such as the Casimir--Polder frequency integral~\eqref{eq:cp-integral}, the matrix-logarithm functional calculus, a finite-basis quantum-chemical truncation, the $L^2(S^{N-1})$ Kac master operator, or the continuum Sobolev $H^1$ Lichnerowicz equation---provides physical context, we separate the finite algebraic theorem from the external continuum model explicitly. All printed decimal enclosures are outward-rounded (lower endpoints rounded toward $-\infty$, upper endpoints rounded toward $+\infty$) from exact rational endpoints. Derived differences such as data-processing losses and vertical excitation gaps are computed in exact rational arithmetic prior to decimal outward rounding, so a printed lower bound on a difference can be tighter by one unit in the last printed decimal place than subtracting the printed decimal endpoints. Every finite matrix, Kraus operator, orthogonal polynomial basis, test state, and discretization stencil referenced in Theorems~\ref{thm:casimir}--\ref{thm:brill} is written out explicitly in the text, making the manuscript self-contained; Section~\ref{sec:repro} summarizes the accompanying reproducible verification scripts and machine-checked Lean~4 proofs.
+Table~\ref{tab:overview} summarizes the cross-domain structure and makes explicit the separation observed throughout the paper. Every computational certificate, algebraic identity, and rational enclosure is constructed strictly by finite arithmetic over $\Z$ and $\Q$, with integer square roots used solely for outward rational bracketing, whereas classical spectral, Hermite-remainder, homotopy, and functional-calculus identities link those finite certificates to the continuum quantities in Table~\ref{tab:overview}. Where a continuum framework---such as the Casimir--Polder frequency integral~\eqref{eq:cp-integral}, the matrix-logarithm functional calculus, a finite-basis quantum-chemical truncation, the $L^2(S^{N-1})$ Kac master operator, or the continuum Sobolev $H^1$ Lichnerowicz equation---provides physical context, we separate the finite algebraic theorem from the continuum model explicitly. All printed decimal enclosures are outward-rounded (lower endpoints rounded toward $-\infty$, upper endpoints rounded toward $+\infty$) from exact rational endpoints. Derived differences such as data-processing losses and vertical excitation gaps are computed in exact rational arithmetic prior to decimal outward rounding, so a printed lower bound on a difference can be tighter by one unit in the last printed decimal place than subtracting the printed decimal endpoints. Every finite matrix, Kraus operator, orthogonal polynomial basis, test state, and discretization stencil referenced in Theorems~\ref{thm:casimir}--\ref{thm:brill} is written out explicitly in the text, making the manuscript self-contained; Section~\ref{sec:repro} summarizes the accompanying reproducible verification scripts and machine-checked Lean~4 proofs.
 
 % ============================================================================
 \section{Threshold-Capped Stieltjes--Pad\'e Bounds for Casimir--Polder Dispersion}
 \label{sec:casimir}
 % ============================================================================
 
-Within the external continuum model of nonrelativistic Casimir--Polder theory~\cite{CasimirPolder48}, the ground-state Hydrogen--Hydrogen van der Waals dispersion coefficient is defined by
+Within nonrelativistic Casimir--Polder theory~\cite{CasimirPolder48}, the ground-state Hydrogen--Hydrogen van der Waals dispersion coefficient is defined by
 \begin{equation}\label{eq:cp-integral}
   C_6(\mathrm{H\text{--}H}) \;=\; \frac{3}{\pi} \int_0^\infty \alpha(i\omega)^2\, d\omega,
 \end{equation}
@@ -178,7 +178,7 @@ Choose $N$ distinct interior rational-square nodes $0 < b_1 < \dots < b_N < T$ (
   f_\omega(x) - p_{\mathrm{lo}}(x) &= \frac{f_\omega^{(2N+1)}(\xi)}{(2N+1)!}\, x \prod_{i=1}^N (x - b_i)^2 \;\ge\; 0, \\
   f_\omega(x) - p_{\mathrm{hi}}(x) &= \frac{f_\omega^{(2N+1)}(\tilde{\xi})}{(2N+1)!}\, (x - T) \prod_{i=1}^N (x - \tilde{b}_i)^2 \;\le\; 0.
 \end{align*}
-Because the Hermite error factor is sign-definite across $[0, T]$, these remainder signs hold for \emph{any} distinct interior rational-square nodes $b_i, \tilde{b}_i \in (0, T)$, without requiring exact algebraic Gauss roots; proximity to the Gauss nodes merely ensures small derivative weights $D_i, \widetilde{D}_i$. Integrating both inequalities against $d\sigma \ge 0$ matches $c_0, \dots, c_{2N}$ identically and gives
+Because the Hermite error factor is sign-definite across $[0, T]$, these remainder signs hold for \emph{any} distinct interior rational-square nodes $b_i, \tilde{b}_i \in (0, T)$, without requiring exact algebraic Gauss roots; proximity to the Gauss nodes only ensures small derivative weights $D_i, \widetilde{D}_i$. Integrating both inequalities against $d\sigma \ge 0$ matches $c_0, \dots, c_{2N}$ identically and gives
 \[
   \alpha_{\mathrm{lo}}(i\omega) := \sum_{i=1}^N \bigl(W_i f_\omega(b_i) + D_i f_\omega'(b_i)\bigr)
   \;\le\; \alpha(i\omega) \;\le\;
@@ -231,7 +231,7 @@ Whenever pointwise dynamic multipole polarizability enclosures satisfy $0 \le A_
   \[
     C_8(\mathrm{H\text{--}H}) \;\in\; [124.392259341476592238,\; 124.401712037319359815]\;\mathrm{a.u.}
   \]
-  This enclosure has width $0.009452695842767577$, cutting the unrestricted baseline width $0.011597915656335811$ (from upper bound $124.403857257132928049$) by $18.4965\%$ and enclosing the variational benchmark $124.39908358\dots$~\cite{YanBabbDalgarnoDrake96}.
+  This enclosure has width $0.009452695842767577$, reducing the unrestricted baseline width $0.011597915656335811$ (from upper bound $124.403857257132928049$) by $18.4965\%$ and enclosing the variational benchmark $124.39908358\dots$~\cite{YanBabbDalgarnoDrake96}.
   \item \emph{Hydrogen $C_9(\mathrm{H\text{--}H\text{--}H})$ (Axilrod--Teller~\cite{AxilrodTeller43} three-body dipole):}
   \[
     C_9(\mathrm{H\text{--}H\text{--}H}) \;\in\; [21.642398339892344914,\; 21.642496360435016659]\;\mathrm{a.u.}
@@ -241,17 +241,17 @@ Whenever pointwise dynamic multipole polarizability enclosures satisfy $0 \le A_
   \[
     C_{10}(\mathrm{H\text{--}H}) \;\in\; [3285.62715725603124,\; 3285.90190047433116]\;\mathrm{a.u.}
   \]
-  Its width $0.27474321829992$ cuts the unrestricted baseline width $0.33152334500280$ by $17.1270\%$.
+  Its width $0.27474321829992$ reduces the unrestricted baseline width $0.33152334500280$ by $17.1270\%$.
   \item \emph{Non-hydrogen Helium $C_6$ (conditional on published dipole Cauchy-moment intervals, separating finite-mass $^4\mathrm{He}$ from clamped-nucleus $^\infty\mathrm{He}$):}
   \begin{itemize}
     \item Using published nonrelativistic finite-nuclear-mass $^4\mathrm{He}$ dipole moments $S(-2),\allowbreak\dots,\allowbreak S(-8)$ from~\cite{Puchalski16} (Table~II, $S(0)\in[2.000548,\allowbreak 2.000549]$, $1^1S \to 2^1P$ bound $\Delta E_1 \ge 0.7797\,\mathrm{Ha}$) across orders $d = 1,\dots,4$, outward linear interval propagation separates algebraic truncation width from external input-box uncertainty ($\sim 1.2\times 10^{-6}\,\mathrm{a.u.}$, $<0.005\%$ of total width at $d=4$) and reduces bracket width relative to the unrestricted baseline by $36.96\%$--$64.84\%$ for $^4\mathrm{He}\text{--}^4\mathrm{He}$ ($d=4$: $[1.4445883211,\allowbreak 1.4705084705]\,\mathrm{a.u.}$) and $38.50\%$--$74.77\%$ for $\mathrm{H}(1s)\text{--}^4\mathrm{He}$ ($d=4$: $[2.8015888558,\allowbreak 2.8305794631]\,\mathrm{a.u.}$).
-    \item At $d=1$ on clamped-nucleus (infinite-nuclear-mass) $^\infty\mathrm{He}$ inputs ($S(0)=2$, $S(-2)\in[1.383192174,\allowbreak 1.383192175]$, $\Delta E_1 \ge 0.779881\,\mathrm{Ha}$), the capped rule yields $^\infty\mathrm{He}\text{--}^\infty\mathrm{He}$ in $[1.1190632903,\allowbreak 1.7254407329]\,\mathrm{a.u.}$ (a $64.85\%$ cut) and $\mathrm{H}(1s)\text{--}^\infty\mathrm{He}$ in $[2.3643331262,\allowbreak 3.1617770734]\,\mathrm{a.u.}$ (a $74.77\%$ cut), strictly enclosing the clamped-nucleus variational reference values $1.46097783768(5)$ and $2.82134391528(6)\,\mathrm{a.u.}$ of~\cite{BishopPipin93,YanBabbDalgarnoDrake96}.
+    \item At $d=1$ on clamped-nucleus (infinite-nuclear-mass) $^\infty\mathrm{He}$ inputs ($S(0)=2$, $S(-2)\in[1.383192174,\allowbreak 1.383192175]$, $\Delta E_1 \ge 0.779881\,\mathrm{Ha}$), the capped rule yields $^\infty\mathrm{He}\text{--}^\infty\mathrm{He}$ in $[1.1190632903,\allowbreak 1.7254407329]\,\mathrm{a.u.}$ ($64.85\%$ narrower) and $\mathrm{H}(1s)\text{--}^\infty\mathrm{He}$ in $[2.3643331262,\allowbreak 3.1617770734]\,\mathrm{a.u.}$ ($74.77\%$ narrower), strictly enclosing the clamped-nucleus variational reference values $1.46097783768(5)$ and $2.82134391528(6)\,\mathrm{a.u.}$ of~\cite{BishopPipin93,YanBabbDalgarnoDrake96}.
   \end{itemize}
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Because $0 \le A_{\mathrm{lo}} \le A \le A_{\mathrm{hi}}$, $0 \le B_{\mathrm{lo}} \le B \le B_{\mathrm{hi}}$, and $0 \le C_{\mathrm{lo}} \le C \le C_{\mathrm{hi}}$ pointwise on $\omega \ge 0$ (verified via~\eqref{eq:double-pole-pos}), elementary telescoping identities $A B - A_{\mathrm{lo}} B_{\mathrm{lo}} = (A - A_{\mathrm{lo}})B + A_{\mathrm{lo}}(B - B_{\mathrm{lo}}) \ge 0$ and the analogous three-factor identity yield $A_{\mathrm{lo}} B_{\mathrm{lo}} \le AB \le A_{\mathrm{hi}} B_{\mathrm{hi}}$ and $A_{\mathrm{lo}} B_{\mathrm{lo}} C_{\mathrm{lo}} \le ABC \le A_{\mathrm{hi}} B_{\mathrm{hi}} C_{\mathrm{hi}}$. Integrating each rational double-pole product over $\omega \in [0,\infty)$ eliminates $\pi$ identically into exact rational expressions, giving~(i)--(iii), while outward interval propagation across the published Helium moment boxes yields~(iv).
+Because $0 \le A_{\mathrm{lo}} \le A \le A_{\mathrm{hi}}$, $0 \le B_{\mathrm{lo}} \le B \le B_{\mathrm{hi}}$, and $0 \le C_{\mathrm{lo}} \le C \le C_{\mathrm{hi}}$ pointwise on $\omega \ge 0$ (verified via~\eqref{eq:double-pole-pos}), direct telescoping identities $A B - A_{\mathrm{lo}} B_{\mathrm{lo}} = (A - A_{\mathrm{lo}})B + A_{\mathrm{lo}}(B - B_{\mathrm{lo}}) \ge 0$ and the analogous three-factor identity yield $A_{\mathrm{lo}} B_{\mathrm{lo}} \le AB \le A_{\mathrm{hi}} B_{\mathrm{hi}}$ and $A_{\mathrm{lo}} B_{\mathrm{lo}} C_{\mathrm{lo}} \le ABC \le A_{\mathrm{hi}} B_{\mathrm{hi}} C_{\mathrm{hi}}$. Integrating each rational double-pole product over $\omega \in [0,\infty)$ eliminates $\pi$ identically into exact rational expressions, giving~(i)--(iii), while outward interval propagation across the published Helium moment boxes yields~(iv).
 \end{proof}
 
 \begin{table}[t]
@@ -261,7 +261,7 @@ Because $0 \le A_{\mathrm{lo}} \le A \le A_{\mathrm{hi}}$, $0 \le B_{\mathrm{lo}
 {\scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllll@{}}
 \toprule
-System / coefficient & Threshold cap & Capped enclosure ($\mathrm{a.u.}$) & Width ($\mathrm{a.u.}$) & Width cut \\
+System / coefficient & Threshold cap & Capped enclosure ($\mathrm{a.u.}$) & Width ($\mathrm{a.u.}$) & Width red. \\
 \midrule
 $\mathrm{H\text{--}H}\ C_6$ ($N=6$) & $M_1 = 8/3$ & $[6.498759546168,\; 6.499136895137]$ & $3.7735 \times 10^{-4}$ & $-20.60\%$ \\
 $\mathrm{H\text{--}H}\ C_6$ ($N=24$) & $M_1 = 8/3$ & $[6.499026469603,\; 6.499026835980]$ & $3.6638 \times 10^{-7}$ & --- \\
@@ -348,7 +348,7 @@ Table~\ref{tab:dispersion} and Figure~\ref{fig:casimir} summarize the dispersion
 \label{sec:dpi}
 % ============================================================================
 
-Within the standard matrix-logarithm functional calculus, the Umegaki quantum relative entropy~\cite{Umegaki62} of positive definite density matrices $\rho, \sigma \in M_d(\Q)$ ($\Tr\rho = \Tr\sigma = 1$) is $D(\rho \,\|\, \sigma) := \Tr(\rho(\ln\rho - \ln\sigma))$. While monotonicity under completely positive trace-preserving (CPTP) maps (the Data Processing Inequality, DPI~\cite{Lindblad75,Uhlmann77}) and Petz recovery~\cite{Petz86,Petz88,FawziRenner15,SutterTomamichelHarrow16} are foundational, and recent semidefinite hierarchies approximate regularized Umegaki \emph{channel} relative entropy~\cite{XuFang2026ChannelEntropy}, evaluating $D(\rho \,\|\, \sigma)$ for non-commuting matrices directly over $\Q$ ordinarily appears to require diagonalization and transcendental logarithms. Both can be bypassed via an intrinsic superoperator integral identity using rational linear solves alone.
+Within the standard matrix-logarithm functional calculus, the Umegaki quantum relative entropy~\cite{Umegaki62} of positive definite density matrices $\rho, \sigma \in M_d(\Q)$ ($\Tr\rho = \Tr\sigma = 1$) is $D(\rho \,\|\, \sigma) := \Tr(\rho(\ln\rho - \ln\sigma))$. While monotonicity under completely positive trace-preserving (CPTP) maps (the Data Processing Inequality, DPI~\cite{Lindblad75,Uhlmann77}) and Petz recovery~\cite{Petz86,Petz88,FawziRenner15,SutterTomamichelHarrow16} are foundational, and recent semidefinite hierarchies approximate regularized Umegaki \emph{channel} relative entropy~\cite{XuFang2026ChannelEntropy}, evaluating $D(\rho \,\|\, \sigma)$ for non-commuting matrices directly over $\Q$ ordinarily appears to require diagonalization and transcendental logarithms. Both can be bypassed via an intrinsic superoperator integral identity using exact rational linear systems alone.
 
 \begin{lemma}[Intrinsic superoperator integral for Umegaki relative entropy]
 \label{lem:dpi-integral}
@@ -377,7 +377,7 @@ Multiplying by $|\langle e_i, f_j \rangle|^2$ and summing over $i, j$ cancels $\
 \end{proof}
 
 \begin{remark}[Matrix vectorization conventions]
-In coordinates on $\Q^{d^2}$, column-major vectorization represents $\mathcal{M}_t$ by $(1-t)(I \otimes \rho) + t(\sigma^\top \otimes I)$, whereas row-major indexing $\mathrm{row}(i,j) = i d + j$ represents the identical operator by $(1-t)(\rho \otimes I) + t(I \otimes \sigma^\top)$. For real symmetric rational $\rho, \sigma \in M_d(\Q)$ and any rational node $t \in \Q \cap (0, 1)$, either representation is a symmetric positive definite $d^2 \times d^2$ rational matrix, so the integrand $g(t) := t\langle \Delta, \mathcal{M}_t^{-1}(\Delta)\rangle_{\HS} \in \Q$ is evaluated by exact rational linear solves without matrix square roots or eigendecomposition.
+In coordinates on $\Q^{d^2}$, column-major vectorization represents $\mathcal{M}_t$ by $(1-t)(I \otimes \rho) + t(\sigma^\top \otimes I)$, whereas row-major indexing $\mathrm{row}(i,j) = i d + j$ represents the identical operator by $(1-t)(\rho \otimes I) + t(I \otimes \sigma^\top)$. For real symmetric rational $\rho, \sigma \in M_d(\Q)$ and any rational node $t \in \Q \cap (0, 1)$, either representation is a symmetric positive definite $d^2 \times d^2$ rational matrix, so the integrand $g(t) := t\langle \Delta, \mathcal{M}_t^{-1}(\Delta)\rangle_{\HS} \in \Q$ is evaluated by solving exact rational linear systems without matrix square roots or eigendecomposition.
 \end{remark}
 
 To make Theorem~\ref{thm:dpi} completely self-contained, we display all finite benchmark matrices and CPTP Kraus channels ($\sum_k K_k^\top K_k = I$) over $\Q$:
@@ -446,7 +446,7 @@ In the orthonormal eigenbasis $E_{ij}$ of Lemma~\ref{lem:dpi-integral}, $u_{ij}(
   |g''(t)| \;=\; \Bigl|\sum_{i,j} |\langle e_i, f_j\rangle|^2 \frac{2\lambda_i(\lambda_i - \mu_j)^3}{u_{ij}(t)^3}\Bigr|
   \;\le\; \frac{2 M_{\mathrm{hi}}(M_{\mathrm{hi}} - m_{\mathrm{lo}})}{m_{\mathrm{lo}}^3}\,\|\rho - \sigma\|_F^2 =: B_2,
 \]
-since $\sum_{i,j}|\langle e_i, f_j\rangle|^2 (\lambda_i - \mu_j)^2 = \|\rho - \sigma\|_F^2$. By the composite-midpoint Peano kernel bound, evaluating $g(t)$ at $t_k = (2k+1)/(2n_{\mathrm{sub}})$ ($0 \le k < n_{\mathrm{sub}}$) via exact rational solves yields an error of at most $B_2 / (24 n_{\mathrm{sub}}^2)$, proving~(i)--(ii). For~(iii), $\mathcal{E}_3(\rho_{\mathrm{pure}})$ and $\mathcal{E}_3(\sigma_{\mathrm{ref}})$ commute diagonally with support on the first two coordinates, so $D(\mathcal{E}_3(\rho_{\mathrm{pure}})\,\|\,\mathcal{E}_3(\sigma_{\mathrm{ref}})) = \frac{16}{25}\ln\frac{64}{25} - \frac{9}{25}\ln\frac{59}{36}$; applying $\ln r = 2\sum_{k=0}^{K-1} y^{2k+1}/(2k+1)$ ($y = (r-1)/(r+1) \in (0,1)$, $K = 12$) with geometric remainder $2 y^{2K+1}/((2K+1)(1-y^2))$ encloses both entropies without requiring $m_{\mathrm{lo}} > 0$. Part~(iv) checks $\sum_k R_k^\top R_k = I$, $\mathcal{R}(\mathcal{E}_3(\sigma_{\mathrm{petz}})) = \sigma_{\mathrm{petz}}$, and exact Frobenius distances over $\Q$, and applies the $n_{\mathrm{sub}} = 20$ composite-midpoint enclosure to $(\rho_3, \sigma_{\mathrm{petz}})$ and $(\rho_3, \mathcal{R}(\mathcal{E}_3(\rho_3)))$.
+since $\sum_{i,j}|\langle e_i, f_j\rangle|^2 (\lambda_i - \mu_j)^2 = \|\rho - \sigma\|_F^2$. By the composite-midpoint Peano kernel bound, evaluating $g(t)$ at $t_k = (2k+1)/(2n_{\mathrm{sub}})$ ($0 \le k < n_{\mathrm{sub}}$) via exact rational linear systems yields an error of at most $B_2 / (24 n_{\mathrm{sub}}^2)$, proving~(i)--(ii). For~(iii), $\mathcal{E}_3(\rho_{\mathrm{pure}})$ and $\mathcal{E}_3(\sigma_{\mathrm{ref}})$ commute diagonally with support on the first two coordinates, so $D(\mathcal{E}_3(\rho_{\mathrm{pure}})\,\|\,\mathcal{E}_3(\sigma_{\mathrm{ref}})) = \frac{16}{25}\ln\frac{64}{25} - \frac{9}{25}\ln\frac{59}{36}$; applying $\ln r = 2\sum_{k=0}^{K-1} y^{2k+1}/(2k+1)$ ($y = (r-1)/(r+1) \in (0,1)$, $K = 12$) with geometric remainder $2 y^{2K+1}/((2K+1)(1-y^2))$ encloses both entropies without requiring $m_{\mathrm{lo}} > 0$. Part~(iv) checks $\sum_k R_k^\top R_k = I$, $\mathcal{R}(\mathcal{E}_3(\sigma_{\mathrm{petz}})) = \sigma_{\mathrm{petz}}$, and exact Frobenius distances over $\Q$, and applies the $n_{\mathrm{sub}} = 20$ composite-midpoint enclosure to $(\rho_3, \sigma_{\mathrm{petz}})$ and $(\rho_3, \mathcal{R}(\mathcal{E}_3(\rho_3)))$.
 \end{proof}
 
 \begin{remark}[Extended $10^{-30}$ Mercator matrix-logarithm enclosures]
@@ -767,7 +767,7 @@ Figure~\ref{fig:turing} illustrates the geometric separation between continuous-
 In kinetic gas theory, relaxation rates and hydrodynamic transport coefficients arise as deflated eigenvalues and Schur complements of conservative collision operators restricted to the orthogonal complement of their collision invariants.
 
 \subsection*{Discrete velocity lattice and orthogonal moment basis}
-On the two-dimensional nine-velocity (D2Q9) lattice~\cite{BGK54,LallemandLuo00,dHumieres02}, Table~\ref{tab:d2q9} displays the nine discrete velocities $(c_{x,i}, c_{y,i})$, equilibrium lattice weights $w_i$ ($\sum_{i=0}^8 w_i = 1$), and $W$-orthogonal polynomial basis vectors $b_0, \dots, b_8$ under $\langle u, v \rangle_w := \sum_{i=0}^8 w_i u_i v_i$, together with their exact squared norms $\|b_a\|_w^2$.
+On the two-dimensional nine-velocity (D2Q9) lattice Boltzmann method (LBM)~\cite{BGK54,LallemandLuo00,dHumieres02}, Table~\ref{tab:d2q9} displays the nine discrete velocities $(c_{x,i}, c_{y,i})$, equilibrium lattice weights $w_i$ ($\sum_{i=0}^8 w_i = 1$), and $W$-orthogonal polynomial basis vectors $b_0, \dots, b_8$ under $\langle u, v \rangle_w := \sum_{i=0}^8 w_i u_i v_i$, together with their exact squared norms $\|b_a\|_w^2$.
 
 \begin{table}[t]
 \centering
@@ -821,8 +821,8 @@ Its restriction $L_\perp$ to $\mathcal{H}^\perp$ has exact $6\times 6$ Gram matr
   \]
   (with vanishing cross-form $\langle b_5, (-L_\perp)^{-1} b_4 \rangle_w = 0$ by $W$-orthogonality), yields the exact isotropic Chapman--Enskog kinematic shear viscosity $\nu_{xy} = T_{xy}/c_s^2 = \nu_{nn} = T_{nn}/(4 c_s^2) = c_s^2 \tau_\nu = \tau_\nu / 3$ and discrete lattice viscosity $\nu_{\mathrm{disc}} = c_s^2(\tau_\nu - \frac{1}{2})$:
   \begin{itemize}
-    \item BGK ($\tau_\nu = \tau_{\mathrm{bulk}} = \tau_q = \tau_e = \frac{7}{5}$): $\nu = \frac{7}{15}$ and $\nu_{\mathrm{disc}} = \frac{3}{10}$;
-    \item MRT ($\tau_\nu = \frac{9}{7}$, $\tau_{\mathrm{bulk}} = \frac{11}{5}$, $\tau_q = \frac{4}{3}$, $\tau_e = \frac{5}{4}$): $\nu = \frac{3}{7}$ and $\nu_{\mathrm{disc}} = \frac{11}{42}$.
+    \item Bhatnagar--Gross--Krook (BGK; $\tau_\nu = \tau_{\mathrm{bulk}} = \tau_q = \tau_e = \frac{7}{5}$): $\nu = \frac{7}{15}$ and $\nu_{\mathrm{disc}} = \frac{3}{10}$;
+    \item Multiple-relaxation-time (MRT; $\tau_\nu = \frac{9}{7}$, $\tau_{\mathrm{bulk}} = \frac{11}{5}$, $\tau_q = \frac{4}{3}$, $\tau_e = \frac{5}{4}$): $\nu = \frac{3}{7}$ and $\nu_{\mathrm{disc}} = \frac{11}{42}$.
   \end{itemize}
   \item \emph{BGK positivity and nonlinear $H$-drop versus failure of positivity preservation for MRT:} Denote pre- and post-collision distributions by $f = (f_0, \dots, f_8)^\top$ and $f^* = C f$, where $C \in M_9(\Q)$ is the exact density transition matrix $C_{ij} = \delta_{ij} + w_i L_{ij} / w_j$. For BGK ($\omega = \frac{5}{7}$) on the zero-momentum, unit-mass strictly positive state
   \[
@@ -837,7 +837,7 @@ Its restriction $L_\perp$ to $\mathcal{H}^\perp$ has exact $6\times 6$ Gram matr
 \end{theorem}
 
 \begin{proof}
-For~(i), $\det M_N = 0$ and $\Tr M_N = \frac{1}{4} + \frac{3}{4(N-1)} = \frac{N+2}{4(N-1)}$, with direct matrix-vector checks on $(1, 2)^\top$ and $(N-1, -6)^\top$. For~(ii), exact rational solves of $G y = r_{xy}$ and $G y = r_{nn}$ where $(r_{xy})_a = \langle b_{3+a}, b_5 \rangle_w$ and $(r_{nn})_a = \langle b_{3+a}, b_4 \rangle_w$ yield $T_{xy} = \tau_\nu / 9$ and $T_{nn} = 4 \tau_\nu / 9$, whence $T_{xy}/c_s^2 = T_{nn}/(4 c_s^2) = \tau_\nu / 3$. For~(iii), exact rational arithmetic verifies the $\chi^2$ contraction factor $(1 - \omega)^2 = \frac{4}{49}$, the $\operatorname{artanh}$ and $D_f = 252$ power inequalities for $H_B$, and the exact negative entry $(C f_w)_1 = -\frac{6759263}{39600000}$.
+For~(i), $\det M_N = 0$ and $\Tr M_N = \frac{1}{4} + \frac{3}{4(N-1)} = \frac{N+2}{4(N-1)}$, with direct matrix-vector checks on $(1, 2)^\top$ and $(N-1, -6)^\top$. For~(ii), exact rational solutions of $G y = r_{xy}$ and $G y = r_{nn}$ where $(r_{xy})_a = \langle b_{3+a}, b_5 \rangle_w$ and $(r_{nn})_a = \langle b_{3+a}, b_4 \rangle_w$ yield $T_{xy} = \tau_\nu / 9$ and $T_{nn} = 4 \tau_\nu / 9$, whence $T_{xy}/c_s^2 = T_{nn}/(4 c_s^2) = \tau_\nu / 3$. For~(iii), exact rational arithmetic verifies the $\chi^2$ contraction factor $(1 - \omega)^2 = \frac{4}{49}$, the $\operatorname{artanh}$ and $D_f = 252$ power inequalities for $H_B$, and the exact negative entry $(C f_w)_1 = -\frac{6759263}{39600000}$.
 \end{proof}
 
 % ============================================================================
@@ -870,13 +870,13 @@ Because $L(A) = L(0) - A V$ is affine in $A$ with $L(0) = K_{\mathrm{lap}} \succ
 \label{thm:brill}
 For the staggered finite-volume discretization of~\eqref{eq:brill-seed-lap}--\eqref{eq:brill-lich} over $\Q$:
 \begin{enumerate}[label=(\roman*)]
-  \item \emph{Subcritical weak field ($A = 2$):} On the $5\times 5$ grid ($[0, \frac{5}{2}]^2$, $h = \frac{1}{2}$), $L(2) \succ 0$ has inertia $(0, 0, 25)$, the exact rational solution satisfies $\psi = 1 + u \in [0.92415660,\; 0.99986364] > 0$ at every node (zero linear-solve residual over $\Q$), and the discrete Brill quadratic energy is strictly positive: $\langle u, L(2) u \rangle \in [0.00659161,\; 0.00659162]$. On this truncated $5\times 5$ box, the raw boundary flux $\Phi_{\mathrm{bdy}} \in [-0.02597512,\; -0.02597511]$ is negative solely because finite-box truncation leaves $\sum_p w_p \Delta_{\rho,z} q_p < 0$. On the enlarged $8\times 8$ box $[0, 4]^2$ ($h = \frac{1}{2}$), $L(2)$ has inertia $(0, 0, 64)$ and \emph{both} the discrete Brill quadratic energy $\langle u, L(2) u \rangle \in [0.00660621,\; 0.00660622]$ and the raw discrete ADM boundary flux $\Phi_{\mathrm{bdy}} \in [0.00492008,\; 0.00492009]$ are strictly positive.
+  \item \emph{Subcritical weak field ($A = 2$):} On the $5\times 5$ grid ($[0, \frac{5}{2}]^2$, $h = \frac{1}{2}$), $L(2) \succ 0$ has inertia $(0, 0, 25)$, the exact rational solution satisfies $\psi = 1 + u \in [0.92415660,\; 0.99986364] > 0$ at every node (zero linear-system residual over $\Q$), and the discrete Brill quadratic energy is strictly positive: $\langle u, L(2) u \rangle \in [0.00659161,\; 0.00659162]$. On this truncated $5\times 5$ box, the raw boundary flux $\Phi_{\mathrm{bdy}} \in [-0.02597512,\; -0.02597511]$ is negative solely because finite-box truncation leaves $\sum_p w_p \Delta_{\rho,z} q_p < 0$. On the enlarged $8\times 8$ box $[0, 4]^2$ ($h = \frac{1}{2}$), $L(2)$ has inertia $(0, 0, 64)$ and \emph{both} the discrete Brill quadratic energy $\langle u, L(2) u \rangle \in [0.00660621,\; 0.00660622]$ and the raw discrete Arnowitt--Deser--Misner (ADM) boundary flux $\Phi_{\mathrm{bdy}} \in [0.00492008,\; 0.00492009]$ are strictly positive.
   \item \emph{Supercritical strong field ($A = 200$):} On the $5\times 5$ grid, exact rational $LDL^\top$ inertia shows $1$ strictly negative eigenvalue of $L(200)$.
   \item \emph{Critical amplitude and $7\times 7$ mesh-refinement comparison:} Exact $28$-step Sylvester bisection brackets the $5\times 5$ discrete stability threshold to width $< 10^{-6}$ by
   \[
     A_{\mathrm{crit}}^{5\times 5} \;\in\; [111.85158460,\; 111.85158535],
   \]
-  with endpoint inertias $(0, 0, 25)$ and $(1, 0, 24)$, while the shifted matrix $L(A_{\mathrm{hi}}) - \frac{1}{4} I$ retains inertia $(1, 0, 24)$, proving $\lambda_2(L(A_{\mathrm{hi}})) > \frac{1}{4} > 0$ across all $24$ positive directions. On the finer $7\times 7$ grid on the identical physical domain $[0, \frac{5}{2}]^2$ ($h = \frac{5}{14}$), $16$-step Sylvester bisection gives $A_{\mathrm{crit}}^{7\times 7} \in [75.8904,\; 75.8935]$. The resulting discretization shift $|A_{\mathrm{crit}}^{7\times 7} - A_{\mathrm{crit}}^{5\times 5}| \in [35.9580,\; 35.9612]$ exceeds the algebraic bracket width by seven orders of magnitude, cleanly separating finite-matrix certification from continuum discretization error.
+  with endpoint inertias $(0, 0, 25)$ and $(1, 0, 24)$, while the shifted matrix $L(A_{\mathrm{hi}}) - \frac{1}{4} I$ retains inertia $(1, 0, 24)$, proving $\lambda_2(L(A_{\mathrm{hi}})) > \frac{1}{4} > 0$ across all $24$ positive directions. On the finer $7\times 7$ grid on the identical physical domain $[0, \frac{5}{2}]^2$ ($h = \frac{5}{14}$), $16$-step Sylvester bisection gives $A_{\mathrm{crit}}^{7\times 7} \in [75.8904,\; 75.8935]$. The resulting discretization shift $|A_{\mathrm{crit}}^{7\times 7} - A_{\mathrm{crit}}^{5\times 5}| \in [35.9580,\; 35.9612]$ exceeds the algebraic bracket width by seven orders of magnitude, separating finite-matrix certification from continuum discretization error.
 \end{enumerate}
 \end{theorem}
 
@@ -886,7 +886,7 @@ Direct rational differentiation gives~\eqref{eq:brill-seed-lap} and its three po
 
 \begin{remark}[Extended discrete bisection and continuum scope boundary]
 \label{rem:brill-ext}
-Theorem~\ref{thm:brill} certifies the finite-volume discrete axisymmetric Brill operator over $\Q$. As an extended-precision check on the $5\times 5$ matrix alone, increasing bisection from $28$ to $80$ steps refines its discrete threshold to $[111.851585090319002145116,\; 111.851585090319002145117]$ (verified by endpoint inertias $(0, 0, 25)$ and $(1, 0, 24)$), whereas rigorous convergence to the continuum Sobolev $H^1$ Lichnerowicz problem requires finer meshes and an a posteriori finite-element discretization remainder beyond the scope of the present work.
+Theorem~\ref{thm:brill} certifies the finite-volume discrete axisymmetric Brill operator over $\Q$. As an extended-precision check on the $5\times 5$ matrix alone, increasing bisection from $28$ to $80$ steps refines its discrete threshold to $[111.851585090319002145116,\; 111.851585090319002145117]$ (verified by endpoint inertias $(0, 0, 25)$ and $(1, 0, 24)$), whereas rigorous convergence to the continuum Sobolev $H^1$ Lichnerowicz problem requires finer meshes and an \emph{a posteriori} finite-element discretization remainder beyond the scope of the present work.
 \end{remark}
 
 \begin{figure}[t]
@@ -901,7 +901,7 @@ Theorem~\ref{thm:brill} certifies the finite-volume discrete axisymmetric Brill 
 
   % Shaded subcritical region for 5x5: [0, 111.85]
   \fill[lightslate] (0,0.03) rectangle (111.85,0.44);
-  \node[font=\scriptsize,text=accentnavy] at (40,0.23) {$5\times 5$ PD: inertia $(0,0,25)$};
+  \node[font=\scriptsize,text=accentnavy] at (40,0.23) {$5\times 5$, $L(A)\succ 0$: $(0,0,25)$};
   \node[font=\scriptsize,text=slateink] at (162,0.23) {$5\times 5$ supercritical: $(1,0,24)$};
 
   % Subcritical A=2 and supercritical A=200 markers
@@ -938,11 +938,11 @@ Figure~\ref{fig:brill} depicts the Sylvester inertia transition and the separati
 \label{sec:repro}
 % ============================================================================
 
-Because every benchmark matrix, Kraus channel, orthogonal basis, test distribution, and discretization stencil is printed explicitly in Sections~\ref{sec:casimir}--\ref{sec:brill}, all finite theorems can be re-checked independently in exact integer and rational arithmetic. The accompanying standalone standard-library Python verification suite (eight domain scripts using exact integers and fractions with zero external dependencies, completing in under $3$ seconds total) directly replays and verifies:
+Because every benchmark matrix, Kraus channel, orthogonal basis, test distribution, and discretization stencil is printed explicitly in Sections~\ref{sec:casimir}--\ref{sec:brill}, all finite theorems can be re-checked independently in exact integer and rational arithmetic. The accompanying standalone standard-library Python verification suite (eight domain scripts using exact integers and fractions with zero external dependencies, completing in under $3$ seconds total) directly reproduces and verifies:
 \begin{enumerate}[label=(\alph*)]
   \item \emph{Fast bundled suite:} Theorem~\ref{thm:casimir}(i) ($N = 6$ baseline and capped double-pole $M_{\mathrm{cap}} = 8/3$), Theorem~\ref{thm:dpi}(i)--(iv), Theorem~\ref{thm:trk}(i) ($36$-step bisection) and~(ii)--(iv) together with Remark~\ref{rem:f01}, Theorem~\ref{thm:kitaev} and Remark~\ref{rem:kasteleyn}, Theorem~\ref{thm:kmp} (both $10^{-6}$ and $10^{-30}$ Sturm--Bareiss brackets and universal Barta/Rayleigh checks), Theorem~\ref{thm:crn}(i) ($10^{-12}$ enclosure) and~(ii)--(iv), Theorem~\ref{thm:kinetic}, and Theorem~\ref{thm:brill}, together with $24$ negative validation tests confirming that corrupted moments, inverted bounds, non-skew matrices, and non-CPTP channels are deterministically rejected.
   \item \emph{Parameter-scaled refinements on identical matrices:} The higher-precision tables and enclosures of Remark~\ref{rem:dpi-30d} ($10^{-30}$ Mercator DPI), Theorem~\ref{thm:trk}(i) ($112$-step CAS bisection), Theorem~\ref{thm:crn}(i) ($10^{-30}$ Schnakenberg integer square root), and Remark~\ref{rem:brill-ext} ($80$-step Brill bisection), as well as the $D_f = 252$ integer-power Boltzmann $H$-drop inequality and the $6$-point right Gauss--Radau check of Remark~\ref{rem:radau-sign}, run directly on the identical inlined rational data with increased series or bisection parameters.
-  \item \emph{Extended dispersion archive:} The higher-order multipole and Helium dispersion runs of Theorem~\ref{thm:casimir}(ii)--(iii) (where an intermediate order-$72$ construction has also been independently replayed at width $1.93943087 \times 10^{-23}\,\mathrm{a.u.}$) and Proposition~\ref{prop:casimir-transfers} reside in the extended dispersion calculation archive.
+  \item \emph{Extended dispersion archive:} The higher-order multipole and Helium dispersion runs of Theorem~\ref{thm:casimir}(ii)--(iii) (where an intermediate order-$72$ construction has also been independently verified at width $1.93943087 \times 10^{-23}\,\mathrm{a.u.}$) and Proposition~\ref{prop:casimir-transfers} reside in the extended dispersion calculation archive.
 \end{enumerate}
 
 In addition, the algebraic positivity conditions for double-pole envelopes~\eqref{eq:double-pole-pos}, the two- and three-channel positive product transfer inequalities of Proposition~\ref{prop:casimir-transfers}, both rational counterexamples of Proposition~\ref{prop:counterexamples}, and the formal second-order polynomial jet derivation of the exact cylindrical Brill Laplacian~\eqref{eq:brill-seed-lap} have been machine-checked in Lean~4 ($28$ proved theorems in a standalone core module with no external library dependencies).

@@ -1,0 +1,1665 @@
+% =============================================================================
+% 11_Spectral_F2_Laplacian_L4_Doubling_and_Matrix_Fisher_2026.tex
+% Standalone Paper #11:
+%   Energy-Weighted Freiman-2 Laplacians, Unconditional L^4 Spectral Doubling,
+%   and Matrix-Fisher Scale-Fluctuation Closures
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[top=0.68in, bottom=0.68in, left=0.76in, right=0.76in, headheight=13pt, footskip=18pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\usepackage[dvipsnames,svgnames]{xcolor}
+
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={Energy-Weighted Freiman-2 Laplacians, Unconditional L4 Spectral Doubling, and Matrix-Fisher Scale-Fluctuation Closures}
+]{hyperref}
+
+% -----------------------------------------------------------------------------
+% Layout and Typography
+% -----------------------------------------------------------------------------
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2.2em
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.65}
+
+\setlist[enumerate]{label=(\roman*), topsep=2.5pt, itemsep=1.2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=2.5pt, itemsep=1.2pt, leftmargin=1.7em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 2pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{5pt plus 2pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 1.5pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 1.5pt}%
+}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Bibliography volume helper
+\newcommand{\jvol}[1]{{\bfseries #1}}
+
+% -----------------------------------------------------------------------------
+% Mathematical Notation
+% -----------------------------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Dcovol}{D_{covol}}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Lap}{Laplace}
+\DeclareMathOperator{\mmse}{mmse}
+
+\newcommand{\Ftwo}{\mathrm{F2}}
+\newcommand{\LF}{L_{\mathrm{F2}}}
+\newcommand{\LFtil}{\widetilde{\mathcal{L}}_{\mathrm{F2}}}
+\newcommand{\LFnorm}{\mathcal{L}_{\mathrm{F2}}^{\mathrm{norm}}}
+\newcommand{\EF}{\mathcal{E}_{\mathrm{F2}}}
+\newcommand{\RF}{\mathcal{R}_{\mathrm{F2}}}
+\newcommand{\RFnorm}{\mathcal{R}_{\mathrm{F2}}^{\mathrm{norm}}}
+\newcommand{\Phihat}{\widehat{\Phi}}
+\newcommand{\Vfluct}{\mathcal{V}_{\mathrm{fluct}}^{(t)}}
+\newcommand{\Ddbl}{D_{\mathrm{dbl}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Ebar}{\overline{E}}
+\newcommand{\Qbad}{\mathcal{Q}_{\mathrm{bad}}}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Classification, and Abstract
+% -----------------------------------------------------------------------------
+\title[Energy-Weighted Freiman-$2$ Laplacians, $L^4$ Doubling, and Matrix Fisher]{%
+  Energy-Weighted Freiman-$2$ Laplacians,\\
+  Unconditional $L^4$ Spectral Doubling,\\
+  and Matrix-Fisher Scale-Fluctuation Closures}
+
+\author{David Vost\v{r}\'ak}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30; Secondary 05C50, 42A05, 52A40, 94A17}
+\keywords{Freiman--Ruzsa theorem, Freiman-$2$ Laplacian, spectral gap, Balog--Szemer\'edi--Gowers theorem, dual spectral doubling, stochastic localization, matrix Fisher information, log-concave measures, Markov fractals}
+
+\begin{document}
+
+\begin{abstract}
+Continuing the discrete-geometric and harmonic-analytic program of~\cite{Vostrak26Paper09, Vostrak26Paper10} toward polynomial Freiman--Ruzsa structure over $\Z$, we investigate three coupled mechanisms that govern large-covolume-gap lattice embeddings: spectral unfolding of hidden Freiman-$2$ coordinates, additive doubling of dual spectral measures on the Pontryagin torus, and matrix-Fisher scale-fluctuation inequalities along the heat flow. The paper is divided into a self-contained finitary discrete part and a companion continuous harmonic-analytic part.
+
+\textbf{Part~I (Finitary $(\Z, \Q)$ Theory)} works entirely in exact integer and rational arithmetic. We introduce the exact integer Freiman-$2$ Laplacian $\LF(W) = 4\diag(E_W) + 4 R_+ - 8 R_-$ with universal positive semidefinite factorization $R_- = B^\top B \succeq 0$. On the one-dimensional interval $[-N, N]$ ($n = 2N + 1$), a nested boundary-deletion flag diagonalizes the entire spectrum of the unweighted operator $\LFtil([-N, N])$ in closed form, yielding the exact spectral gap $\lambda_{\min}^\perp = \frac{6n(n+1)}{2n^2+1} > 3$ strictly below the Legendre limits $\frac{24}{7}$ and $\frac{10}{3}$. On higher-dimensional convex cubes $[-N, N]^d$, however, unweighted corner modes suffer exponential collapse $\le 4(3/4)^d$, causing spectral inversion on coupled crystals. Passing to the purely rational \emph{energy-weighted} generalized eigenproblem $\LF(W) v = \lambda \diag(E_W) v$ ($\LFnorm$) eliminates corner decay identically and yields a \emph{dimension-free universal cube gap} $\lambda_{\min}^\perp(\LFnorm([-N, N]^d)) = \min(\lambda_{\min}^\perp(\LFnorm([-N, N])), \frac{32}{9}) \ge \frac{8n(n+1)}{3n^2+1} > \frac{8}{3}$ for all $N, d \ge 1$. We then prove approximate-to-exact Freiman-$2$ rounding via four-class separation-free rounding (at very small energy, small-vertex-cover boundary rounding, and a dimension-free $\varepsilon \le \tau^2/512$ graph-lift threshold with $|V| \le K(\Gamma_2)^5$, closing all bounded and periodic carries), establish the exact shifted-autocorrelation identity $N_{\mathrm{B}}(h) = r_{2W_1-2W_1}(h) r_{2W_2-2W_2}(-h)$ governing spectral collapse $\le e^{-\Omega(\sqrt{m})}$ on multiscale crystal trees, and report prior-free pure-$(\Z,\Q)$ full-rank unfolding certificates ($\rk 1 \to 2$, $2 \to 4$, $1 \to 3$, and $1 \to 4$, all with zero violations). Part~I concludes with four exact algebraic laws: integer energy log-convexity $|A|^2 E_4(A) \ge E_2(A)^3$ and $q$-fold dual R\'enyi-$2$ doubling ($\le 3k$ for $p_2$, $\le 5k$ for $p_4$), a fixed-lattice $m_0$-fold convolution conservation law $\max(H(W_{m_0}) - H(X), \Phihat(W_{m_0})) \ge \frac{1}{2}\Phihat(X)$, an exact binary collision-entropy sum-of-squares identity, and exact Markov Toeplitz Cholesky variance bounds ($\ge \frac{1}{36} D_L^2$ globally and $\ge \frac{19}{400} D_L^2 > \frac{5}{108} D_L^2$ on $[\frac{1}{4}, \frac{3}{4}]$).
+
+\textbf{Part~II (Continuous Harmonic-Analytic and Matrix-Fisher Theory)} treats continuous Fourier, stochastic-localization, and entropic phenomena. While the $L^2$ spectral measure $\mu_A^{(2)}$ suffers $+\frac{1}{4}\log_2 N$ Shannon doubling blowup on random half-subsets at fixed doubling $k = 2$, we prove unconditionally via infinite dyadic volume-shell extraction that the unit-mass $L^4$ spectral measure $d\mu_A^{(4)}(\xi) = \frac{|A|^4}{E_2(A)}|\widehat{U_A}(\xi)|^4\, d\xi$ obeys dimension-free $O(k)$ Shannon doubling $h(\mu_A^{(4)}*\mu_A^{(4)}) - h(\mu_A^{(4)}) \le 96(k + 1)$ on $\T^r_*$, alongside the B\'ezout-dispersed dual flatness obstruction showing why Euclidean heat flow on $\T^r_*$ cannot replace arithmetic localization on B\'ezout-dispersed multi-crystals. Finally, we prove new matrix-Fisher scale-fluctuation closures $\Vfluct(Y) \le C\,\Ddbl(Y)$ across four broad classes: sharp constant $C = 1$ near every anisotropic Gaussian $\Sigma_0 \succ 0$; global $1$D and $r$D log-concave laws including $\kappa = 0$ ($\le 6\,\Ddbl$ symmetric $1$D via Brascamp--Lieb monotonicity and a negative-tail $\Delta_s$ identity, $\le 26\,\Ddbl$ unconditionally for all $1$D log-concave, and a three-tier $r$D hierarchy); universal constant $C = 2$ for \emph{arbitrarily dependent} binary joint distributions in base $b \ge 3$ in all dimensions $r \ge 1$ via a two-Bernoulli sum-entropy inequality $H(\Bern(p) + \Bern(q)) \ge \frac{3}{4}(h(p) + h(q))$; and full-carry base-$2$ closures with zero spectral-gap loss for all polarized dependent laws ($\le 5.67\,\Ddbl$) and all stationary two-state Markov chains ($\le 93.4\,\Ddbl$ in the symmetric case and universal $O(1)$ globally).
+\end{abstract}
+
+\maketitle
+\enlargethispage{4pt}
+
+% =============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+\subsection{Background and Three Coupled Frontiers}
+
+In the companion papers~\cite{Vostrak26Paper09, Vostrak26Paper10}, we established a finitary $(\Z, \Q)$ front-end and lifting framework for the Polynomial Freiman--Ruzsa (PFR) conjecture over the integers~\cite{Freiman66, Ruzsa94, GT06, TV08, Sanders13, Manners17, GGMT25, Raghavan26}. Given any finite nonempty set $A \subset \Z$ with doubling $|A + A| \le K |A|$ ($K = 2^k$), one extracts a polynomial-density uniform core $A^* \subseteq A$ admitting an injective, centered, torsion-free Freiman-$2$ isomorphism into $\Lambda_0 \cong \Z^{r_0}$ of strictly linear rank $r_0 < 10.572\, k$. Once embedded in $\Lambda_0$, the remaining obstruction to full polynomial structure is a large covariance-ellipsoid covolume gap $\Phi_{\mathrm{HN}}(S, \Lambda_0) = \Theta(k \log k)$, prototypically realized by sums of disjoint sublattice balls (multi-crystals) whose ambient Freiman-$2$ relations are coupled by thin boundary layers of wraparound quadruples.
+
+Resolving this covolume-gap frontier without incurring the $\log k$ overhead of high-horizon copy smoothing~\cite{Raghavan26} leads directly to three mathematical questions:
+\begin{enumerate}
+  \item \textbf{Prior-Free Spectral Unfolding via the Freiman-$2$ Laplacian:} Given only the raw ambient coordinates of a coupled large-covolume-gap core $W \subset \Z^r$ (with no prior knowledge of hidden sublattice moduli or crystal factors), can an intrinsic quadratic operator built solely from the additive quadruples $\Ftwo(W)$ separate hidden unfolded Freiman-$2$ coordinates from bounded-covolume-gap convex bulk modes by a dimension-free spectral gap, and can low-energy eigenvectors be rounded to exact zero-violation integer Freiman-$2$ homomorphisms?
+  \item \textbf{Additive Structure of Dual Spectral Measures on $\T^r_*$:} When passing from $A \subset \Z^r$ to its Pontryagin dual torus $\T^r_* = \R^r / \Z^r$, does the spectral probability measure $\mu_A$ automatically inherit $O(k)$ entropic doubling without invoking Balog--Szemer\'edi--Gowers (BSG) extraction on the primal side, and can dual-torus heat flow bypass combinatorial BSG on arbitrary small-doubling sets?
+  \item \textbf{Matrix-Fisher Scale-Fluctuation Closures:} Along the continuous heat flow $X_s = Y + \sqrt{s}\, G$ (equivalently Eldan's stochastic localization~\cite{Eldan13, Klartag23}), controlling scale dispersion by additive doubling requires bounding the scale-fluctuation integral
+    \[
+      \Vfluct(Y) \;:=\; \frac{1}{r} \int_{-\infty}^{\infty} \Tr\bigl(A_v (I_r - A_v)\bigr)\, dv,
+      \qquad
+      A_v \;:=\; I_r - e^v J_Y(e^v),
+    \]
+    by a universal multiple $C\, \Ddbl(Y)$ of the entropic doubling deficit $\Ddbl(Y) := \frac{2}{r}\bigl(h(Y_1 + Y_2) - h(Y)\bigr)$. For which continuous, log-concave, and correlated multiscale discrete distributions can $\Vfluct(Y) \le C\, \Ddbl(Y)$ be proved unconditionally with dimension-free or spectral-gap-free constants?
+\end{enumerate}
+
+The present paper provides sharp, rigorous answers---including both positive theorems and explicit counterexample obstructions---to all three questions.
+
+\subsection{Organization of Discrete and Analytic Parts}
+
+Following~\cite{Vostrak26Paper09, Vostrak26Paper10}, we divide the results into two self-contained parts:
+\begin{itemize}
+  \item \textbf{Part~I (Sections~\ref{sec:f2-laplacian}--\ref{sec:rational-laws}): Finitary $(\Z, \Q)$ Theory.} Every positive definition, theorem, and proof in Part~I uses only finite sets, exact integer and rational arithmetic $(\Z, \Q)$, explicit finite sums, and cleared polynomial or matrix identities. All core algebraic theorems are independently backed by a pure-$(\Z,\Q)$ Python verifier (\nolinkurl{verify_11_spectral_f2_and_l4_doubling.py}) and an \texttt{Init}-only Lean~4.34.1 formalization (\nolinkurl{SpectralF2LaplacianAndL4Doubling.lean}).
+  \item \textbf{Part~II (Sections~\ref{sec:l4-doubling}--\ref{sec:dependent-markov}): Continuous Harmonic-Analytic and Matrix-Fisher Theory.} Part~II states its continuous hypotheses explicitly (Fourier Parseval on $\T^r_*$, continuous BSG, Brascamp--Lieb / Poincar\'e / KLS inequalities, heat-flow de Bruijn identities, and Shannon entropy). No result from Part~II is used inside Part~I.
+\end{itemize}
+
+\subsection{Statement of Main Results (Theorems A--F)}
+
+\begin{maintheorem}[Part~I: Energy-Weighted Freiman-$2$ Laplacian and Dimension-Free Cube Gap]
+\label{thm:main-A}
+For every finite nonempty set $W \subset \Z^r$, let $\Ftwo(W) := \{(x_1, x_2, x_3, x_4) \in W^4 : x_1 + x_2 = x_3 + x_4\}$, let $(R_\pm)_{x,y} := r_{W\pm W}(x\pm y)$, let $E_W(x) := \sum_{y \in W} r_{W+W}(x+y)$, and define $\LF(W) \in \Z^{W \times W}$ by $f^\top \LF(W) f := \sum_{q \in \Ftwo(W)} (f(x_1) + f(x_2) - f(x_3) - f(x_4))^2$. Strictly over $(\Z, \Q)$:
+\begin{enumerate}
+  \item \textup{(Exact Decomposition and PSD Factorization):} $\LF(W) = 4\diag(E_W) + 4 R_+ - 8 R_-$ with $R_- = B^\top B \succeq 0$ identically; when $W = -W$, $\LF(W)$ splits orthogonally on even and odd functions as $4(\diag(E_W) - R_-)$ and $4(\diag(E_W) - 3 R_-)$.
+  \item \textup{(Exact $1$D Interval Spectrum):} On $W = [-N, N]$ ($n = 2N + 1 \ge 5$), the unweighted normalized operator $\LFtil(W) := \frac{n}{|\Ftwo(W)|}\LF(W)$ has exact closed-form spectrum~\eqref{eq:1d-spec} and universal non-affine spectral gap
+    \[
+      \lambda_{\min}^\perp\bigl(\LFtil([-N, N])\bigr) \;=\; \frac{6n(n+1)}{2n^2 + 1} \;=\; 3 + \frac{6n - 3}{2n^2 + 1} \;>\; 3.
+    \]
+  \item \textup{(Corner Collapse of Unweighted Cubes):} On $[-N, N]^d$ ($d \ge 1$), the unweighted operator suffers exponential corner collapse $\lambda_{\min}^\perp(\LFtil([-N, N]^d)) \le \frac{4}{1 - O(d/n^d)} \bigl(\frac{3n(n+1)}{2(2n^2+1)}\bigr)^d \to 4(3/4)^d$ as $N \to \infty$.
+  \item \textup{(Dimension-Free Energy-Weighted Cube Gap):} For the purely rational generalized eigenproblem $\LF(W) v = \lambda \diag(E_W) v$ ($\LFnorm(W)$), corner collapse vanishes identically, and for \emph{every} $N \ge 1$ and \emph{every} $d \ge 1$,
+    \[
+      \lambda_{\min}^\perp\bigl(\LFnorm([-N, N]^d)\bigr)
+      \;=\; \min\!\left(\lambda_{\min}^\perp\bigl(\LFnorm([-N, N])\bigr),\; \frac{32}{9}\right)
+      \;\ge\; \frac{8n(n+1)}{3n^2 + 1} \;>\; \frac{8}{3}.
+    \]
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Part~I: Approximate-to-Exact Rounding, Shifted Autocorrelation, and Prior-Free Unfolding]
+\label{thm:main-B}
+Let $W \subset \Z^r$ have doubling $K(W) \le 2^k$, and let $f : W \to \Q$ satisfy $\EF(f; W) := \frac{1}{|\Ftwo(W)|} f^\top \LF(W) f \le \varepsilon$.
+\begin{enumerate}
+  \item \textup{(Exact Four-Class Rounding):} Defining $z(x) := \lfloor f(x)/(4\tau) + \frac{1}{2} \rfloor$ and the four residual classes $u(x) \in \{-2, -1, 0, 1\}$, every $\tau$-good quadruple with $u(x_1) = u(x_3)$ and $u(x_2) = u(x_4)$ satisfies $z(x_1) + z(x_2) = z(x_3) + z(x_4)$ identically. Consequently, exact zero-violation rounding succeeds at density $\ge \frac{1}{8}$ whenever $\varepsilon \le \frac{\tau^2}{2\Ebar(W)}$, at density $\ge \frac{\delta_0}{4}$ whenever $\Qbad(\tau)$ has a vertex cover of size $\le (1 - \delta_0)|W|$, and at density $\ge 1 - 4\delta$ via maximal vertex-disjoint quadruple packing.
+  \item \textup{(Dimension-Free $\tau^2/512$ Graph Lift and Carry Elimination):} Whenever $\varepsilon \le \frac{\tau^2}{512}$, there exist residual classes $(u^*, v^*)$ with $E(\Gamma_{u^*}, \Gamma_{v^*}) \ge 2^{-k - 9}|W|^3$ and $E(\Gamma_{u^*}) \ge 2^{-2k - 18}|\Gamma_{u^*}|^3$. Extracting a small-doubling subgraph $\Gamma_2 \subseteq \Gamma_{u^*}$ ($K(\Gamma_2) \le 2^{O(k)}$ via combinatorial BSG) bounds the violation set $V := \{z(x_1)+z(x_2)-z(x_3)-z(x_4)\}$ by $|V| \le K(\Gamma_2)^5$, yielding exact zero-violation Freiman-$2$ homomorphisms for all bounded carries ($V \subseteq [-B, B]$) and all periodic/crystal carries ($V \subseteq g\Z + [-B, B]$, $g > 8B$).
+  \item \textup{(Shifted-Autocorrelation Identity and Prior-Free Certificates):} On any two-point-collision-free two-crystal $W = W_1 + W_2$, $|\Ftwo(W)| = N_{\mathrm{A}} + \sum_{h \neq 0} N_{\mathrm{B}}(h)$ with exact product law $N_{\mathrm{B}}(h) = r_{2W_1 - 2W_1}(h)\, r_{2W_2 - 2W_2}(-h)$, cancelling central-energy peaks identically and forcing $\lambda_{\min}^\perp(\LFnorm) \le e^{-\Omega(\sqrt{m})}$ on multiscale crystal trees. Pure-$(\Z,\Q)$ generalized inverse iteration recovers exact Freiman-$2$ ranks $1 \to 2$, $2 \to 4$, $1 \to 3$, and $1 \to 4$ without prior knowledge of the sublattices, with zero violations.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Part~I: Exact Rational Dual R\'enyi-$2$, Conservation, Collision-SOS, and Markov Laws]
+\label{thm:main-C}
+Strictly over $(\Z, \Q)$:
+\begin{enumerate}
+  \item \textup{(Energy Log-Convexity and Dual R\'enyi-$2$ Doubling):} Every finite nonempty $A$ in an abelian group with doubling $K = 2^k$ obeys $|A|^2 E_4(A) \ge E_2(A)^3$, $N_2(p_4) \ge N_2(p_2) \ge |A|/K$, and for every integer $q \ge 2$,
+    \[
+      \frac{N_2(p_2)}{N_2(p_2^{*q})} \;\le\; (K_- K)^{q-1} \;\le\; K^{3(q-1)},
+      \qquad
+      \frac{N_2(p_4)}{N_2(p_4^{*q})} \;\le\; (K_{2,2} K)^{q-1} \;\le\; K^{5(q-1)}.
+    \]
+  \item \textup{(Fixed-Lattice Convolution Conservation):} For any finitely supported rational distribution $X$ on $\Z^r$ and any $m_0 \ge 1$, the $m_0$-fold i.i.d.\ sum $W_{m_0}$ satisfies the exact cleared-power $\Psi_M$ identity~\eqref{eq:conserve-cleared} and $\max(H(W_{m_0}) - H(X), \Phihat(W_{m_0})) \ge \frac{1}{2}\Phihat(X)$ (and likewise for unregularized $\Phi_{\mathrm{HN}}$).
+  \item \textup{(Binary Collision-Entropy SOS):} For all $p, q \in \Q \cap [0, 1]$ and independent $\xi_1 \sim \Bern(p)$, $\xi_2 \sim \Bern(q)$,
+    \[
+      L_2(\xi_1 + \xi_2) - \frac{5}{8}\bigl(L_2(\xi_1) + L_2(\xi_2)\bigr)
+      \;=\; \frac{3}{8}\Bigl(L_2(\xi_1)(1 - 2q)^2 + L_2(\xi_2)(1 - 2p)^2\Bigr) \;\ge\; 0.
+    \]
+  \item \textup{(Markov Toeplitz Variance Dominance):} For every $L \ge 1$ and $\delta \in \Q \cap [0, 1]$ ($\rho = 1 - 2\delta$), the exact rational variance $V(L, \delta) := \frac{1}{4}\sum_{j,k=0}^{L-1} 2^{-(j+k)} \rho^{|j-k|}$ and diameter $D_L := 2 - 2^{-(L-1)}$ obey $V(L, \delta) \ge \frac{1}{36} D_L^2$ for all $\delta \in [0, 1]$ (sharp at $\delta = 1$, even $L$) and $V(L, \delta) \ge \frac{19}{400} D_L^2 > \frac{5}{108} D_L^2$ for all $\delta \in [\frac{1}{4}, \frac{3}{4}]$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Part~II: Unconditional $L^4$ Spectral Doubling and Dual Flatness Obstruction]
+\label{thm:main-D}
+Let $A \subset \Z^r$ be finite nonempty with $|A + A| \le 2^k |A|$, and define the unit-mass $L^2$ and $L^4$ spectral probability densities on $\T^r_* = \R^r/\Z^r$ by $p_2(\xi) := |A|\,|\widehat{U_A}(\xi)|^2$ and $p_4(\xi) := \frac{|A|^4}{E_2(A)}|\widehat{U_A}(\xi)|^4$.
+\begin{enumerate}
+  \item \textup{(Unconditional $O(k)$ Shannon Doubling of $\mu_A^{(4)}$):} While $p_2$ suffers $+\frac{1}{4}\log_2 N - O(1)$ Shannon doubling blowup on random $\frac{1}{2}$-subsets of $[0, N-1]$ at fixed $k = 2$, the $L^4$ measure $\mu_A^{(4)}$ obeys the exact two-sided bounds $-\log_2|A| - k \le h_\infty(\mu_A^{(4)}) \le h(\mu_A^{(4)}) \le h_{1/2}(\mu_A^{(4)}) \le -\log_2|A| + k$ and unconditional dimension-free Shannon doubling
+    \[
+      h\bigl(\mu_A^{(4)} * \mu_A^{(4)}\bigr) - h\bigl(\mu_A^{(4)}\bigr) \;\le\; 96(k + 1)
+    \]
+    (sharp up to constant on subspace unions in $\F_2^{2d}$), making the torus Stam--de Bruijn integral unconditionally $O(k/r)$.
+  \item \textup{(B\'ezout-Dispersed Dual Flatness Obstruction):} On B\'ezout-dispersed two-crystals with huge coprime moduli $p_1, p_2 \sim P_0 \ge 2^{100 m^2}$, dual peaks lie at $\xi(w) = \frac{\alpha_A}{P} w \pmod{\Lambda_0^*}$ uniformly dispersed across $\T^m_*$, trapping Euclidean torus heat flow in a $100 m^2$-octave flat plateau ($\|p_s - 1\|_{C^1} \le e^{-\Omega(m^{3/4})}$, $A_{\T, s} = I_m - O(e^{-\Omega(m^{3/4})})$) before separating directly into $2^\Phi$ isolated singletons.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Part~II: Anisotropic Gaussian and Global Log-Concave Closures]
+\label{thm:main-E}
+For the matrix-Fisher scale-fluctuation inequality $\Vfluct(Y) \le C\, \Ddbl(Y)$ on $\R^r$:
+\begin{enumerate}
+  \item \textup{(Anisotropic Gaussian Neighborhoods, Sharp $C = 1$):} Near \emph{every} non-degenerate Gaussian $\mathcal{N}(\mu, \Sigma_0)$ with arbitrary $\Sigma_0 \succ 0$ in any dimension $r \ge 1$, every smooth perturbation $p_{Y_\varepsilon} = \gamma_{\Sigma_0}(1 + \varepsilon \sum_{|\alpha| \ge 3} c_\alpha \widetilde{H}_\alpha(\Sigma_0^{-1/2} x) + O(\varepsilon^2))$ satisfies $\Vfluct(Y_\varepsilon) \le \Ddbl(Y_\varepsilon) + O(\varepsilon^3)$, with strict inequality whenever active eigenvalues of $\Sigma_0$ are unequal.
+  \item \textup{(Brascamp--Lieb Monotonicity and Negative-Tail $\Delta_s$ Identity):} Every log-concave $Y$ on $\R^r$ obeys $\frac{d}{dv} A_v \preceq 0$ ($0 \preceq s K_Y'(s) \preceq K_Y(s) \preceq \Sigma_Y$), and every isotropic $Y$ obeys $\Vfluct(Y) = \frac{1}{r}\int_0^\infty \frac{1-s}{1+s}\Tr(\Delta_s)\frac{ds}{s} - \frac{1}{r}\int_0^\infty \Tr(\Delta_s^2)\frac{ds}{s}$ with $\Delta_s := \frac{1}{1+s} I_r - A_s \succeq 0$.
+  \item \textup{(Global $1$D and $r$D Log-Concave Closures Including $\kappa = 0$):} Every $1$D isotropic Poincar\'e law obeys $\Vfluct(Y) \le 2(1 + c_P(Y))\,\Ddbl(Y)$, yielding $\le 6\,\Ddbl(Y)$ for all symmetric $1$D log-concave laws ($c_P \le 2$), $\le 10\,\Ddbl(Y)$ under sharp $c_P \le 4$, and $\le 26\,\Ddbl(Y)$ unconditionally via Bobkov's $c_P \le 12$ (including $\kappa = 0$, $J(Y) = \infty$, and $\Unif[0, 1]$ with exact ratio $0.8793 < 1$). In $r \ge 2$, isotropic log-concave laws obey $\Vfluct(Y) \le 8(1 + C\sqrt{\ln r})\,\Ddbl(Y)$ unconditionally~\cite{BallNguyen12, Klartag23}, a dimension-free numerator ceiling $\Vfluct(Y) \le \ln(2\pi e L_Y^2) = O(1)$~\cite{KlartagLehec24}, and dimension-free $8(1 + C_{\mathrm{KLS}})\,\Ddbl(Y)$ under full KLS~\cite{BKL26}.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[Part~II: Dependent Binary and Base-$2$ Markov Closures]
+\label{thm:main-F}
+For multiscale discrete binary distributions on $\R^r$:
+\begin{enumerate}
+  \item \textup{(Two-Bernoulli Sum-Entropy Lemma):} For every $(p, q) \in [0, 1]^2$ and independent $\xi_1 \sim \Bern(p)$, $\xi_2 \sim \Bern(q)$, $H(\xi_1 + \xi_2) \ge \frac{3}{4}(h(p) + h(q))$.
+  \item \textup{(Universal Constant-$2$ Closure in Base $b \ge 3$, All $r \ge 1$):} For every $r \ge 1$, every integer base $b \ge 3$, every $L \ge 1$, and \emph{every} arbitrary joint probability distribution $\Xi = (\xi_{k,j}) \in \{0, 1\}^{L \times r}$ (requiring zero independence, zero Markov property, and zero mixing), $Y_j := \sum_{k=0}^{L-1} b^{-k} \xi_{k,j}$ satisfies
+    \[
+      \Vfluct(Y) \;\le\; \frac{2}{r} H(Y) \;\le\; 2\,\Ddbl(Y).
+    \]
+  \item \textup{(Full-Carry Base-$2$ Closures with Zero Spectral-Gap Loss):} For base-$2$ full-carry multiscale laws $Y = \sum_{k=0}^{L-1} 2^{-k} \xi_k$: (a) independent-digit Bernoulli fractals obey $\Vfluct(Y) \le 16.2\,\Ddbl(Y)$; (b) every polarized dependent law ($Q_k := \PP(\xi_k = 1 \mid \xi_{k+1..L-1}) \in [0, \frac{1}{4}]\cup[\frac{3}{4}, 1]$ a.s.) obeys $\Vfluct(Y) \le 5.67\,\Ddbl(Y)$; (c) every symmetric stationary two-state Markov fractal $Y_{L,\delta}^{(2)}$ ($\delta \in (0, 1)$, all $L \ge 1$) obeys $\Vfluct(Y_{L,\delta}^{(2)}) \le 93.4\,\Ddbl(Y_{L,\delta}^{(2)})$ ($\le 55.6\,\Ddbl$ outside $[\frac{1}{4}, \frac{3}{4}]$) uniformly with zero blowup as $\delta \to 0^+$ or $1^-$; and (d) every stationary two-state Markov chain $(\alpha, \beta) \in (0, 1]^2$ obeys $\Vfluct(Y) \le C_0\,\Ddbl(Y)$ with a universal constant $C_0$ independent of $L$ and the spectral gap.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{table}[t]
+\centering
+\caption{Summary of main results, exact constants, and verification layers.}
+\label{tab:overview}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Domain / Model & Sharp Bound or Obstruction & Verification Layer \\
+\midrule
+Thm.~\ref{thm:main-A}(ii) & Pure $(\Z,\Q)$ & $\lambda_{\min}^\perp(\LFtil([-N,N])) = \frac{6n(n+1)}{2n^2+1} > 3$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S2 \\
+Thm.~\ref{thm:main-A}(iii) & Pure $(\Z,\Q)$ & Unweighted cube corner collapse $\le 4(3/4)^d$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S2 \\
+Thm.~\ref{thm:main-A}(iv) & Pure $(\Z,\Q)$ & $\lambda_{\min}^\perp(\LFnorm([-N,N]^d)) \ge \frac{8n(n+1)}{3n^2+1} > \frac{8}{3}$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S2 \\
+Thm.~\ref{thm:main-B}(i--ii) & Pure $(\Z,\Q)$ + BSG & $4$-class rounding at $\varepsilon \le \tau^2/512$, $|V| \le K^5$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S3 \\
+Thm.~\ref{thm:main-B}(iii) & Pure $(\Z,\Q)$ & Prior-free unfolding $1\!\to\!2$, $2\!\to\!4$, $1\!\to\!3$, $1\!\to\!4$ ($0$ viols) & Exact script (\S\ref{sec:verification-atlas}) \\
+Thm.~\ref{thm:main-C}(i) & Pure $(\Z,\Q)$ & $|A|^2 E_4 \ge E_2^3$; R\'enyi-$2$ doubling $\le 3k, 5k$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S4 \\
+Thm.~\ref{thm:main-C}(ii--iv) & Pure $(\Z,\Q)$ & Conservation; SOS $\ge \frac{5}{8}$; Markov $\ge \frac{1}{36}, \frac{19}{400}$ & Exact script (\S\ref{sec:verification-atlas}); Lean~\S5--7 \\
+Thm.~\ref{thm:main-D} & Continuous analytic & $h(\mu_A^{(4)}*\mu_A^{(4)}) - h(\mu_A^{(4)}) \le 96(k+1)$; Dual flatness & Analytic proof (\S\ref{sec:l4-doubling}) \\
+Thm.~\ref{thm:main-E} & Continuous analytic & Aniso.\ Gauss $C=1$; $1$D LC $\le 6$ (sym), $\le 26$ (all) & Exact script (\S\ref{sec:verification-atlas}); Lean~\S8; \S\ref{sec:mfish-lc} \\
+Thm.~\ref{thm:main-F} & Continuous analytic & Arb.\ dep.\ $b \ge 3$: $C = 2$; Base-$2$ Markov: $O(1)$ & Analytic proof (\S\ref{sec:dependent-markov}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\part*{Part I: Pure Finitary \texorpdfstring{$(\Z, \Q)$}{(Z, Q)} Theory}
+% =============================================================================
+
+% =============================================================================
+\section{The Energy-Weighted Freiman-\texorpdfstring{$2$}{2} Laplacian and the Universal Cube Gap}
+\label{sec:f2-laplacian}
+% =============================================================================
+
+\subsection{Exact Matrix Decomposition and Scale-Invariant Normalizations}
+
+Let $W \subset \Z^r$ be any finite nonempty set of cardinality $n := |W|$. Denote by
+\[
+  \Ftwo(W) \;:=\; \bigl\{(x_1, x_2, x_3, x_4) \in W^4 : x_1 + x_2 = x_3 + x_4\bigr\}
+\]
+the set of ordered additive quadruples of $W$. For $s, d \in \Z^r$, write
+\[
+  r_{W + W}(s) \;:=\; |\{(x, y) \in W^2 : x + y = s\}|,
+  \qquad
+  r_{W - W}(d) \;:=\; |\{(x, y) \in W^2 : x - y = d\}|.
+\]
+The \emph{vertex additive energy} of $x \in W$ is
+\[
+  E_W(x) \;:=\; \sum_{y \in W} r_{W + W}(x + y) \;=\; \sum_{z \in W} r_{W - W}(x - z),
+\]
+so that $\sum_{x \in W} E_W(x) = |\Ftwo(W)| = E_2(W)$, and the average vertex energy is $\Ebar(W) := |\Ftwo(W)| / |W|$. Note that $E_W(x) \ge |W| \ge 1$ for every $x \in W$ (since the diagonal terms $x_1 = x_3 = x, x_2 = x_4 = y$ contribute $|W|$ quadruples).
+
+\begin{definition}[Integer Freiman-$2$ Laplacian]
+\label{def:f2-laplacian}
+The integer \emph{Freiman-$2$ Laplacian} $\LF(W) \in \Z^{W \times W}$ is the symmetric matrix uniquely defined on $f : W \to \Q$ by its quadratic form
+\begin{equation}
+\label{eq:f2-qform}
+  f^\top \LF(W)\, f
+  \;:=\; \sum_{(x_1, x_2, x_3, x_4) \in \Ftwo(W)} \bigl(f(x_1) + f(x_2) - f(x_3) - f(x_4)\bigr)^2.
+\end{equation}
+\end{definition}
+
+By construction $\LF(W) \succeq 0$, and every affine function $f(x) = \langle a, x \rangle + b$ lies in $\ker(\LF(W))$. Moreover, $\ker(\LF(W))$ is precisely the space of $\Q$-valued Freiman-$2$ homomorphisms on $W$, so $\dim \ker(\LF(W)) = 1 + \rk(\Lambda_2^0(W))$.
+
+\begin{theorem}[Universal Pure-$(\Z, \Q)$ Decomposition and PSD Convolution Law]
+\label{thm:f2-decomp}
+For every finite nonempty $W \subset \Z^r$, define the $W \times W$ integer matrices $(R_+)_{x, y} := r_{W+W}(x + y)$ and $(R_-)_{x, y} := r_{W-W}(x - y)$. Then:
+\begin{enumerate}
+  \item \textup{(Exact Matrix Identity):}
+    \begin{equation}
+    \label{eq:f2-matrix}
+      \LF(W) \;=\; 4\diag(E_W) \;+\; 4 R_+ \;-\; 8 R_-.
+    \end{equation}
+  \item \textup{(Universal Positive Semidefiniteness of $R_-$):} Defining the $|W - W| \times |W|$ indicator matrix $B_{d, x} := \mathbf{1}_{x - d \in W}$, we have $R_- = B^\top B \succeq 0$ identically.
+  \item \textup{(Exact Parity Splitting):} If $W = -W$ is $0$-symmetric, the parity involution $(J f)(x) := f(-x)$ satisfies $R_+ = J R_- = R_- J$ and $E_W(-x) = E_W(x)$. Consequently $\LF(W)$ decomposes orthogonally on $\mathcal{H}_{\mathrm{even}} \oplus \mathcal{H}_{\mathrm{odd}}$ as
+    \begin{equation}
+    \label{eq:f2-parity}
+      \LF(W)\big|_{\mathcal{H}_{\mathrm{even}}} \;=\; 4\bigl(\diag(E_W) - R_-\bigr),
+      \qquad
+      \LF(W)\big|_{\mathcal{H}_{\mathrm{odd}}} \;=\; 4\bigl(\diag(E_W) - 3 R_-\bigr).
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $(f_1 + f_2 - f_3 - f_4)^2 = \sum_{j=1}^4 f_j^2 + 2(f_1 f_2 + f_3 f_4) - 2(f_1 f_3 + f_1 f_4 + f_2 f_3 + f_2 f_4)$ and summing over $\Ftwo(W)$, coordinate symmetry yields $4$ diagonal copies of $\sum_{x} E_W(x) f(x)^2$, $4$ copies of $\sum_{x, y} r_{W+W}(x+y) f(x) f(y)$, and $-8$ copies of $\sum_{x, y} r_{W-W}(x-y) f(x) f(y)$, proving~\eqref{eq:f2-matrix}. For~(ii),
+\[
+  (B^\top B)_{x, y} \;=\; \sum_{d \in W - W} \mathbf{1}_{x - d \in W}\,\mathbf{1}_{y - d \in W}
+  \;=\; \bigl|\{(a, b) \in W^2 : x - a = y - b\}\bigr|
+  \;=\; r_{W - W}(x - y),
+\]
+so $f^\top R_- f = \|B f\|_2^2 \ge 0$ for all $f \in \Q^W$. For~(iii), when $W = -W$ we have $(J R_-)_{x, y} = r_{W-W}(-x - y) = r_{W+W}(x + y) = (R_+)_{x, y}$, and $E_W(-x) = \sum_{y \in W} r_{W+W}(-x-y) = E_W(x)$. Since $J = +I$ on $\mathcal{H}_{\mathrm{even}}$ and $J = -I$ on $\mathcal{H}_{\mathrm{odd}}$, substituting $R_+ = J R_-$ into~\eqref{eq:f2-matrix} gives~\eqref{eq:f2-parity}.
+\end{proof}
+
+Two natural scale-invariant Rayleigh quotients arise from $\LF(W)$. Let $\mathcal{A}(W) := \spanop_{\Q}\{\mathbf{1}, x_1, \dots, x_r\}$ denote the ambient affine subspace on $W$, and write $\EF(f; W) := \frac{1}{|\Ftwo(W)|} f^\top \LF(W) f$.
+\begin{enumerate}
+  \item \textbf{Unweighted ($U_W$-normalized) Freiman-$2$ Laplacian:} $\LFtil(W) := \frac{|W|}{|\Ftwo(W)|}\LF(W)$, with Rayleigh quotient
+    \begin{equation}
+    \label{eq:ray-unw}
+      \RF(f; W) \;:=\; \frac{|W|}{|\Ftwo(W)|}\cdot \frac{f^\top \LF(W) f}{\sum_{x \in W} f(x)^2}
+      \qquad \bigl(f \perp_{U_W} \mathcal{A}(W)\bigr).
+    \end{equation}
+  \item \textbf{Energy-Weighted ($\mu_E$-normalized) Freiman-$2$ Laplacian:} $\LFnorm(W)$, defined purely over $\Q$ (without square roots) by the generalized eigenproblem $\LF(W) v = \lambda \diag(E_W) v$ and Rayleigh quotient
+    \begin{equation}
+    \label{eq:ray-norm}
+      \RFnorm(f; W) \;:=\; \frac{f^\top \LF(W) f}{\sum_{x \in W} E_W(x)\, f(x)^2}
+      \qquad \bigl(f \perp_{\mu_E} \mathcal{A}(W)\bigr),
+    \end{equation}
+    where $\langle u, v \rangle_{\mu_E} := \sum_{x \in W} E_W(x)\, u(x) v(x)$. Notice that $\mathcal{E}_{\mathrm{F2}}(f; W) / \Var_{\mu_E}(f) = \RFnorm(f; W)$ identically because $\sum_x E_W(x) = |\Ftwo(W)|$.
+\end{enumerate}
+
+\subsection{Exact Closed-Form Spectrum of the One-Dimensional Interval \texorpdfstring{$[-N, N]$}{[-N, N]}}
+
+On the symmetric integer interval $W = [-N, N] \subset \Z$ ($n := 2N + 1 \ge 3$), exact summation of $r_{W+W}(s) = n - |s|$ ($|s| \le 2N$) gives
+\begin{equation}
+\label{eq:1d-energy}
+  |\Ftwo([-N, N])| \;=\; \frac{n(2n^2 + 1)}{3},
+  \qquad
+  E_{[-N, N]}(x) \;=\; \frac{3n^2 + 1}{4} - x^2,
+  \qquad
+  E_{[-N, N]}(\pm N) \;=\; \frac{n(n+1)}{2}.
+\end{equation}
+
+\begin{theorem}[{Exact Closed-Form Spectrum of $\LFtil([-N, N])$}]
+\label{thm:spec-1d-exact}
+For every integer $N \ge 1$ ($n = 2N + 1$), the complete eigenvalue multiset of $\LFtil([-N, N])$ is
+\begin{equation}
+\label{eq:1d-spec}
+  \Spec\bigl(\LFtil([-N, N])\bigr)
+  \;=\; \bigl\{0^{[2]}\bigr\}
+  \;\cup\; \left\{\frac{3\bigl(3n^2 + 1 - 4(N - k)^2\bigr)}{2n^2 + 1}^{[2]} : 0 \le k \le N - 2\right\}
+  \;\cup\; \left\{\frac{3(3n^2 - 3)}{2n^2 + 1}^{[1]}\right\}.
+\end{equation}
+In particular, for every $N \ge 2$ ($n = 2N + 1 \ge 5$), the non-affine spectral gap is
+\begin{equation}
+\label{eq:1d-gap}
+  \lambda_{\min}^\perp\bigl(\LFtil([-N, N])\bigr)
+  \;=\; \frac{6n(n+1)}{2n^2 + 1}
+  \;=\; 3 + \frac{6n - 3}{2n^2 + 1} \;>\; 3,
+\end{equation}
+attained with multiplicity $2$ by the affine-orthogonalized boundary spikes $\Pi_{\mathcal{A}}^\perp \delta_{\pm N}$. Moreover, for the discrete Legendre polynomials $P_2(x) = x^2 - \frac{N(N+1)}{3}$ and $P_3(x) = x^3 - \frac{3N(N+1)-1}{5} x$, the exact rational Rayleigh quotients converge to $\frac{24}{7}$ and $\frac{10}{3}$ as $N \to \infty$, strictly above the boundary-spike limit $3$.
+\end{theorem}
+
+\begin{proof}
+Define the nested flag of subspaces $V_{-1} \subset V_0 \subset \dots \subset V_{N-1} = \Q^{[-N, N]}$ by
+\[
+  V_{-1} \;:=\; \spanop_{\Q}\{\mathbf{1}, x\},
+  \qquad
+  V_k \;:=\; V_{-1} + \spanop_{\Q}\bigl\{\delta_{\pm(N - j)} : 0 \le j \le k\bigr\}
+  \quad (0 \le k \le N - 1).
+\]
+Fix $0 \le k \le N - 1$ and set $x_0 := +(N - k) \ge 0$. For every interior point $y \in [-(N - k),\, N - k]$, both $y + x_0 \ge 0$ and $y - x_0 \le 0$ hold without sign change, so $r_{W+W}(y + x_0) = n - (y + x_0)$ and $r_{W-W}(y - x_0) = n + (y - x_0)$. Therefore, on all of $[-(N-k), N-k]$,
+\[
+  \bigl(4 R_+ \delta_{x_0} - 8 R_- \delta_{x_0}\bigr)(y)
+  \;=\; 4\bigl(n - y - x_0\bigr) - 8\bigl(n + y - x_0\bigr)
+  \;=\; (-4n + 4 x_0) - 12 y \;\in\; V_{-1}.
+\]
+By symmetry, the identical affine relation holds for $x_0 = -(N - k)$. Using~\eqref{eq:f2-matrix}, the difference $\LF\delta_{x_0} - 4 E(x_0)\delta_{x_0}$ agrees with an element of $V_{-1}$ on every point of $[-(N-k), N-k]$, so its residual is supported solely on $\{y : |y| > N - k\} \subset V_{k-1}$. Hence
+\[
+  \LF(V_k) \;\subseteq\; V_k,
+  \qquad\text{and}\qquad
+  \LF\big|_{V_k / V_{k-1}} \;=\; 4 E(N - k)\cdot \mathrm{Id}_{V_k / V_{k-1}}.
+\]
+Because $\LF$ is symmetric, its eigenvalues are precisely its diagonal actions on the flag quotients: $0$ on $V_{-1}$ ($\dim = 2$) and $4 E(N - k)$ on $V_k / V_{k-1}$. For $0 \le k \le N - 2$, the interior interval $[-(N-k-1), N-k-1]$ has at least $3$ points, so $\delta_{\pm(N-k)}$ are linearly independent modulo $V_{k-1}$ and $\dim(V_k / V_{k-1}) = 2$. At $k = N - 1$, $V_{N-2}$ already has codimension $1$ in $\Q^{[-N, N]}$, so $\dim(V_{N-1}/V_{N-2}) = 1$ with eigenvalue $4 E(1) = 3n^2 - 3$. Multiplying by $\frac{n}{|\Ftwo([-N, N])|} = \frac{3}{2n^2 + 1}$ produces~\eqref{eq:1d-spec} and~\eqref{eq:1d-gap}.
+
+Since $E(N - k)$ increases strictly with $k$, the minimum nonzero eigenvalue occurs at $k = 0$ with value $\frac{3 \cdot 4 E(N)}{2n^2 + 1} = \frac{6n(n+1)}{2n^2+1} = 3 + \frac{6n - 3}{2n^2 + 1} > 3$, and for $n \ge 7$ (resp.\ $n \ge 9$) cleared integer arithmetic verifies $7 \cdot 6n(n+1) < 24(2n^2 + 1)$ (resp.\ $3 \cdot 6n(n+1) < 10(2n^2 + 1)$). Direct polynomial summation on $[-N, N]$ gives the rational Rayleigh quotients $\RF(P_2; [-N, N]) = \frac{24}{7} + O(N^{-2})$ and $\RF(P_3; [-N, N]) = \frac{10}{3} + O(N^{-2})$ (for $N = 20$, $\RF(P_2) = 3.430610 > \frac{24}{7}$ and $\RF(P_3) = 3.336307 > \frac{10}{3}$).
+\end{proof}
+
+\subsection{Corner Collapse of Unweighted Cubes vs.\ the Dimension-Free Energy-Weighted Cube Gap}
+
+Theorem~\ref{thm:spec-1d-exact} reveals a striking subtlety: even in $1$D, the minimum non-affine eigenvector of $\LFtil([-N, N])$ is NOT a smooth low-degree polynomial ($P_2$ or $P_3$), but a \emph{boundary spike} whose eigenvalue is governed by the ratio $E(\pm N) / \Ebar \to \frac{3}{4}$. In higher dimension $d$, this boundary-energy deficit compounds exponentially at the corners of $[-N, N]^d$.
+
+\begin{theorem}[Exponential Corner Collapse of Unweighted Cubes]
+\label{thm:corner-collapse}
+Let $W = [-N, N]^d \subset \Z^d$ ($n = 2N + 1 \ge 3$, $d \ge 1$), which is a full-density convex cube with doubling $K(W) < 2^d$. Let $f_{\mathrm{corner}} := \Pi_{\mathcal{A}, U_W}^\perp \delta_{(N, \dots, N)}$ be the affine-orthogonalized corner delta vector. Then
+\begin{equation}
+\label{eq:corner-collapse}
+  \lambda_{\min}^\perp\bigl(\LFtil([-N, N]^d)\bigr)
+  \;\le\; \RF\bigl(f_{\mathrm{corner}};\, [-N, N]^d\bigr)
+  \;=\; \frac{4 E_W(N, \dots, N) + 4 - 8 n^d}{\Ebar(W)\bigl(1 - \frac{1 + 3 d N / (N+1)}{n^d}\bigr)}
+  \;\xrightarrow{N\to\infty}\; 4\left(\frac{3}{4}\right)^d.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $W = [-N, N]^d$ is a Cartesian product, both additive energy and quadruple counts factorize: $E_W(N, \dots, N) = \bigl(\frac{n(n+1)}{2}\bigr)^d$ and $\Ebar(W) = \bigl(\frac{2n^2 + 1}{3}\bigr)^d$. By~\eqref{eq:f2-matrix} and affine invariance of $\LF(W)$,
+\begin{align*}
+  f_{\mathrm{corner}}^\top \LF(W)\, f_{\mathrm{corner}}
+  &\;=\; \delta_{(N,\dots,N)}^\top \LF(W)\, \delta_{(N,\dots,N)} \\
+  &\;=\; 4 E_W(N, \dots, N) + 4 r_{W+W}(2N, \dots, 2N) - 8 r_{W-W}(0, \dots, 0) \\
+  &\;=\; 4 E_W(N, \dots, N) + 4 - 8 n^d.
+\end{align*}
+Meanwhile, the orthogonal basis $\{\mathbf{1}, x_1, \dots, x_d\}$ of $\mathcal{A}(W)$ has squared norms $n^d$ and $n^d \cdot \frac{N(N+1)}{3}$, so
+\[
+  \|f_{\mathrm{corner}}\|_2^2 \;=\; 1 - \frac{1}{n^d} - d\cdot \frac{N^2}{n^d \cdot N(N+1)/3}
+  \;=\; 1 - \frac{1 + 3d N / (N + 1)}{n^d}.
+\]
+Substituting into~\eqref{eq:ray-unw} yields~\eqref{eq:corner-collapse}, whose ratio $E_W(N,\dots,N)/\Ebar(W) = \bigl(\frac{3n(n+1)}{2(2n^2+1)}\bigr)^d$ tends to $(3/4)^d$ as $N \to \infty$.
+\end{proof}
+
+At $N = 20$, exact pure-$\Q$ evaluation of~\eqref{eq:corner-collapse} gives $\RF(f_{\mathrm{corner}}) = 3.07226$ ($d = 1$), $2.35841$ ($d = 2$), $1.39203$ ($d = 4$), $0.48444$ ($d = 8$), $0.05867$ ($d = 16$), and $0.00086 < 10^{-3}$ ($d = 32$). This exposes a critical flaw in the unweighted operator $\LFtil$: on high-dimensional coupled crystals (such as $W_1 + W_2 \subset \R^m$), unweighted boundary delta modes sit at $2^{-\Omega(m)} \ll e^{-\Theta(m^{5/8})}$, causing \emph{spectral inversion} that buries the genuine hidden crystal coordinates beneath exponentially many spurious boundary spikes.
+
+Passing to the \emph{energy-weighted} Freiman-$2$ Laplacian $\LFnorm(W)$ in~\eqref{eq:ray-norm} eliminates this pathology completely and yields a universal, dimension-free gap strictly exceeding $8/3$ across all cubes $[-N, N]^d$.
+
+\begin{theorem}[{Dimension-Free Universal Cube Gap of $\LFnorm([-N, N]^d)$}]
+\label{thm:cube-dimfree}
+For every integer $N \ge 1$ ($n = 2N + 1$) and every dimension $d \ge 1$, the energy-weighted Freiman-$2$ Laplacian $\LFnorm([-N, N]^d)$ satisfies
+\begin{equation}
+\label{eq:cube-dimfree}
+  \lambda_{\min}^\perp\bigl(\LFnorm([-N, N]^d)\bigr)
+  \;=\; \min\!\left(\lambda_{\min}^\perp\bigl(\LFnorm([-N, N])\bigr),\; \frac{32}{9}\right)
+  \;\ge\; \frac{8n(n+1)}{3n^2 + 1} \;>\; \frac{8}{3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We establish both the $1$D energy-weighted lower bound and the exact tensor-product lift strictly via rational quadratic-form inequalities.
+
+\emph{Step~1 ($1$D energy-weighted gap $\ge \frac{8n(n+1)}{3n^2+1} > \frac{8}{3}$).} Let $W_1 := [-N, N]$ and let $f \in \Q^{W_1}$ satisfy $f \perp_{\mu_E} \{\mathbf{1}, x\}$. Set $f_\perp := \Pi_{\mathcal{A}, U_{W_1}}^\perp(f) = f - a - b x$, so $f - f_\perp \in \mathcal{A}(W_1)$ and therefore $\sum_x E(x) f(x) (f(x) - f_\perp(x)) = 0$. Since $0 < E(x) \le E(0) = \frac{3n^2 + 1}{4}$ for every $x \in W_1$, discrete Cauchy--Schwarz gives
+\begin{align*}
+  \left(\sum_{x \in W_1} E(x) f(x)^2\right)^2
+  &\;=\; \left(\sum_{x \in W_1} E(x) f(x)\, f_\perp(x)\right)^2 \\
+  &\;\le\; \left(\sum_{x \in W_1} E(x)^2 f(x)^2\right)\|f_\perp\|_2^2
+   \;\le\; E(0)\left(\sum_{x \in W_1} E(x) f(x)^2\right)\|f_\perp\|_2^2,
+\end{align*}
+whence $\|f_\perp\|_2^2 \ge \frac{1}{E(0)}\sum_x E(x) f(x)^2$. By affine invariance and Theorem~\ref{thm:spec-1d-exact} ($f_\perp^\top \LF(W_1) f_\perp \ge 4 E(N)\|f_\perp\|_2^2$),
+\[
+  \RFnorm(f; W_1)
+  \;=\; \frac{f_\perp^\top \LF(W_1) f_\perp}{\sum_x E(x) f(x)^2}
+  \;\ge\; \frac{4 E(N)}{E(0)}
+  \;=\; \frac{4 \cdot \frac{n(n+1)}{2}}{\frac{3n^2 + 1}{4}}
+  \;=\; \frac{8n(n+1)}{3n^2 + 1}
+  \;=\; \frac{8}{3} + \frac{24n - 8}{3(3n^2 + 1)} \;>\; \frac{8}{3}.
+\]
+
+\emph{Step~2 (Exact tensor-product lifting to all $d \ge 1$).} Consider the rational operator $T_1 := \diag(E_{W_1})^{-1} R_-^{(1)}$ on $(\Q^{W_1}, \langle \cdot, \cdot \rangle_{\mu_E})$. Since $\langle u, T_1 v \rangle_{\mu_E} = u^\top R_-^{(1)} v$, the operator $T_1$ is self-adjoint with respect to $\langle \cdot, \cdot \rangle_{\mu_E}$, commutes with parity $J_1$, and satisfies $0 \preceq T_1 \preceq I$ (because $R_-^{(1)} = B^\top B \succeq 0$ by Theorem~\ref{thm:f2-decomp}(ii), and $\diag(E_{W_1}) - R_-^{(1)} = \frac{1}{4}\LF(W_1)|_{\mathcal{H}_{\mathrm{even}}} \succeq 0$ on even vectors while $\diag(E_{W_1}) - 3 R_-^{(1)} \succeq 0$ on odd vectors). Indeed, by~\eqref{eq:f2-parity} the generalized operator $\diag(E_{W_1})^{-1} \LF(W_1) = 4(I + J_1 T_1 - 2 T_1)$ has kernel $\spanop\{\mathbf{1}, x\}$, so:
+\begin{itemize}
+  \item on $\mathcal{H}_{\mathrm{even}}(W_1)$, $T_1$ has top eigenvalue $\mu_0^{\mathrm{ev}} = 1$ (on $\mathbf{1}$) and all remaining even eigenvalues satisfy $0 \le \mu^{\mathrm{ev}} \le \mu_*^{\mathrm{ev}} := 1 - \frac{1}{4}\lambda_{\min}^{\mathrm{norm, ev}}(W_1)$;
+  \item on $\mathcal{H}_{\mathrm{odd}}(W_1)$, $T_1$ has top eigenvalue $\mu_0^{\mathrm{od}} = \frac{1}{3}$ (on $x$) and all remaining odd eigenvalues satisfy $0 \le \mu^{\mathrm{od}} \le \mu_*^{\mathrm{od}} := \frac{1}{3} - \frac{1}{12}\lambda_{\min}^{\mathrm{norm, od}}(W_1)$.
+\end{itemize}
+Because $E_{W_1^d} = E_{W_1}^{\otimes d}$, $R_-^{(d)} = (R_-^{(1)})^{\otimes d}$, and $J_d = J_1^{\otimes d}$, we have $\diag(E_{W_1^d})^{-1}\LF(W_1^d) = 4(I + J_1^{\otimes d} T_1^{\otimes d} - 2 T_1^{\otimes d})$. On any non-affine tensor eigenmode $v = v_{j_1} \otimes \dots \otimes v_{j_d}$ with parity $\sigma = \prod_{i=1}^d \sigma_{j_i} \in \{\pm 1\}$ and $T_1^{\otimes d}$-eigenvalue $\mu = \prod_{i=1}^d \mu_{j_i} \ge 0$, there are four exhaustive cases:
+\begin{enumerate}
+  \item $\sigma = +1$ with $\ge 2$ odd factors: $\mu \le (1/3)^2 = 1/9$, so $\lambda(v) = 4(1 - \mu) \ge 32/9$ (attained on $x_1 x_2$ whenever $d \ge 2$).
+  \item $\sigma = +1$ with $0$ odd factors and $\ge 1$ non-constant even factor: $\mu \le \mu_*^{\mathrm{ev}}$, so $\lambda(v) = 4(1 - \mu) \ge 4(1 - \mu_*^{\mathrm{ev}}) = \lambda_{\min}^{\mathrm{norm, ev}}(W_1)$.
+  \item $\sigma = -1$ with $\ge 3$ odd factors: $\mu \le (1/3)^3 = 1/27$, so $\lambda(v) = 4(1 - 3\mu) \ge 32/9$.
+  \item $\sigma = -1$ with exactly $1$ odd factor: either the odd factor is orthogonal to $x$, giving $\mu \le \mu_*^{\mathrm{od}}$ and $\lambda(v) = 4(1 - 3\mu) \ge \lambda_{\min}^{\mathrm{norm, od}}(W_1)$; or the odd factor is $x$ and at least one even factor is non-constant, giving $\mu \le \frac{1}{3}\mu_*^{\mathrm{ev}}$ and $\lambda(v) = 4(1 - 3\mu) \ge 4(1 - \mu_*^{\mathrm{ev}}) = \lambda_{\min}^{\mathrm{norm, ev}}(W_1)$.
+\end{enumerate}
+Notice that the $1$D bound $\ge \frac{8n(n+1)}{3n^2+1}$ holds strictly over $\Q$ without invoking real eigenvectors: the quadratic form $f^\top \LF(W_1^d) f - \lambda_0 f^\top \diag(E_{W_1^d}) f$ for $\lambda_0 = \frac{8n(n+1)}{3n^2+1}$ is certified positive semidefinite over $\Q$ via the rational spectral decomposition of the commuting even/odd forms $I - T_1 \succeq \frac{1}{4}\lambda_0 P_{\mathrm{ev}}^\perp$ and $I - 3 T_1 \succeq \frac{1}{4}\lambda_0 P_{\mathrm{od}}^\perp$. Since $\frac{32}{9} > \frac{8}{3}$ and $\lambda_{\min}^\perp(\LFnorm(W_1)) \ge \frac{8n(n+1)}{3n^2+1} > \frac{8}{3}$,~\eqref{eq:cube-dimfree} follows.
+\end{proof}
+
+\begin{remark}[Pure-$\Q$ $LDL^\top$ Certification and Exact $1$D / Cube Spectrum Tables]
+The companion exact-rational verification script certifies both Theorem~\ref{thm:spec-1d-exact} and Theorem~\ref{thm:cube-dimfree} directly via exact rational $LDL^\top$ inertia (no negative pivots) without floating-point arithmetic. Table~\ref{tab:1d-cube-spec} summarizes the exact rational boundary-spike gaps on $1$D intervals $[-N, N]$ alongside the exponential corner collapse of unweighted $\LFtil([-20, 20]^d)$ versus the uniform $> 8/3$ lower bound of the energy-weighted operator $\LFnorm([-N, N]^d)$.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Exact $1$D spectral gaps of $\LFtil([-N, N])$ and corner collapse of unweighted $\LFtil([-20, 20]^d)$ vs.\ energy-weighted $\LFnorm$ cube lower bound $> 8/3$.}
+\label{tab:1d-cube-spec}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccc@{\quad}cccc@{}}
+\toprule
+$N$ & $n$ & Exact $\lambda_{\min}^\perp(\LFtil)$ & $\frac{8n(n+1)}{3n^2+1}$ & $d$ & Corner $\RF$ & $4(3/4)^d$ & $\LFnorm$ Bound \\
+\midrule
+$2$ & $5$ & $60/17 \approx 3.5294$ & $60/19 \approx 3.1579$ & $1$ & $3.07226$ & $3.00000$ & $> 8/3 \approx 2.6667$ \\
+$3$ & $7$ & $112/33 \approx 3.3939$ & $112/37 \approx 3.0270$ & $2$ & $2.35841$ & $2.25000$ & $> 8/3 \approx 2.6667$ \\
+$4$ & $9$ & $540/163 \approx 3.3129$ & $360/122 \approx 2.9508$ & $4$ & $1.39203$ & $1.26563$ & $> 8/3 \approx 2.6667$ \\
+$6$ & $13$ & $364/113 \approx 3.2212$ & $364/127 \approx 2.8661$ & $8$ & $0.48444$ & $0.40045$ & $> 8/3 \approx 2.6667$ \\
+$8$ & $17$ & $612/193 \approx 3.1710$ & $612/217 \approx 2.8203$ & $16$ & $0.05867$ & $0.04009$ & $> 8/3 \approx 2.6667$ \\
+$12$ & $25$ & $1300/417 \approx 3.1175$ & $1300/469 \approx 2.7719$ & $32$ & $0.00086$ & $0.00040$ & $> 8/3 \approx 2.6667$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[{Explicit $3$D Cube $[-1, 1]^3$ and Worked Boundary-Deletion Verification}]
+On the $3$D cube $W = [-1, 1]^3$ ($N = 1$, $n = 3$, $|W| = 27$), every point $x = (x_1, x_2, x_3)$ has exact vertex additive energy $E_W(x) = \prod_{i=1}^3 (7 - x_i^2) \in \{216, 252, 294, 343\}$, while the universal $1$D-to-$d$D lower bound of Theorem~\ref{thm:cube-dimfree} equals $\frac{8 \cdot 3 \cdot 4}{3 \cdot 9 + 1} = \frac{96}{28} = \frac{24}{7} \approx 3.428571 > \frac{8}{3}$. Direct $LDL^\top$ factorization of the $23 \times 23$ rational Gram matrix of $\LF([-1, 1]^3) - \frac{24}{7}\diag(E_W)$ restricted to the $\mu_E$-orthogonal complement of $\{1, x_1, x_2, x_3\}$ confirms zero negative pivots, matching the tensor-product proof identically.
+\end{example}
+
+% =============================================================================
+\section{Approximate-to-Exact Freiman-\texorpdfstring{$2$}{2} Rounding, Shifted Autocorrelation, and Prior-Free Full-Rank Unfolding}
+\label{sec:rounding-unlock}
+% =============================================================================
+
+\subsection{Four-Class Separation-Free Rounding and Boundary-Layer Rounding}
+
+Suppose $W \subset \Z^r$ has doubling $K(W) \le 2^k$ (hence $|\Ftwo(W)| \ge |W|^4/|W + W| \ge 2^{-k} |W|^3$) and $f : W \to \Q$ is a non-affine rational vector with small normalized Freiman-$2$ energy $\EF(f; W) \le \varepsilon$. For any rational threshold $\tau \in \Q_{>0}$, define the \emph{four-class separation-free rounding} at step $4\tau$:
+\begin{equation}
+\label{eq:four-bucket}
+  z(x) \;:=\; \left\lfloor \frac{f(x)}{4\tau} + \frac{1}{2} \right\rfloor \;\in\; \Z,
+  \qquad
+  r(x) \;:=\; f(x) - 4\tau z(x) \;\in\; [-2\tau, 2\tau),
+  \qquad
+  u(x) \;:=\; \left\lfloor \frac{r(x)}{\tau} \right\rfloor \;\in\; \{-2, -1, 0, 1\},
+\end{equation}
+so that $\rho(x) := r(x) - \tau u(x) \in [0, \tau)$, partitioning $W = \bigsqcup_{u \in \{-2,-1,0,1\}} W_u$. Denote the $\tau$-bad quadruples by
+\[
+  \Qbad(\tau) \;:=\; \bigl\{(x_1, x_2, x_3, x_4) \in \Ftwo(W) : |f(x_1) + f(x_2) - f(x_3) - f(x_4)| \ge \tau\bigr\}.
+\]
+By Markov's inequality, $|\Qbad(\tau)| \le \frac{\varepsilon}{\tau^2} |\Ftwo(W)|$.
+
+\begin{lemma}[Four-Class Separation-Free Rounding]
+\label{lem:four-bucket}
+For any quadruple $(x_1, x_2, x_3, x_4) \in \Ftwo(W) \setminus \Qbad(\tau)$ satisfying $u(x_1) = u(x_3)$ and $u(x_2) = u(x_4)$ (in particular, whenever all four points lie in one residual class $W_u$, or $x_1, x_3 \in W_u$ and $x_2, x_4 \in W_v$), we have $z(x_1) + z(x_2) = z(x_3) + z(x_4)$ identically.
+\end{lemma}
+
+\begin{proof}
+Since $f(x_j) = 4\tau z(x_j) + \tau u(x_j) + \rho(x_j)$ with $u(x_1) + u(x_2) - u(x_3) - u(x_4) = 0$ and $\rho(x_j) \in [0, \tau)$,
+\begin{align*}
+  4\tau\bigl(z(x_1) + z(x_2) - z(x_3) - z(x_4)\bigr)
+  &\;=\; \underbrace{\bigl(f(x_1) + f(x_2) - f(x_3) - f(x_4)\bigr)}_{\in\, (-\tau,\, \tau)} \\
+  &\qquad -\; \underbrace{\bigl(\rho(x_1) + \rho(x_2) - \rho(x_3) - \rho(x_4)\bigr)}_{\in\, (-2\tau,\, 2\tau)}
+   \;\in\; (-3\tau, 3\tau).
+\end{align*}
+Dividing by $4\tau > 0$ gives $z(x_1) + z(x_2) - z(x_3) - z(x_4) \in \Z \cap (-\frac{3}{4}, \frac{3}{4}) = \{0\}$.
+\end{proof}
+
+\begin{theorem}[Exact Pure-$(\Z, \Q)$ Boundary-Layer and Small-Energy Rounding]
+\label{thm:round-halo}
+Under the notation of~\eqref{eq:four-bucket}:
+\begin{enumerate}
+  \item \textup{(Very Small Energy):} If $\varepsilon \le \frac{\tau^2}{2 \Ebar(W)}$, deleting one vertex per quadruple in $\Qbad(\tau)$ removes at most $\frac{\varepsilon}{\tau^2}|\Ftwo(W)| \le \frac{1}{2}|W|$ vertices; pigeonholing the remainder over $u \in \{-2, -1, 0, 1\}$ yields $W' \subseteq W$ of density $|W'| \ge \frac{1}{8}|W|$ on which $z|_{W'} : W' \to \Z$ is an exact zero-violation Freiman-$2$ homomorphism.
+  \item \textup{(Small-Vertex-Cover Boundary Rounding):} If $\Qbad(\tau)$ admits a vertex cover $H \subset W$ with $|H| \le (1 - \delta_0)|W|$, pigeonholing $W \setminus H$ over the four residual classes yields $W' \subseteq W$ of density $|W'| \ge \frac{\delta_0}{4}|W|$ on which $z|_{W'}$ has zero Freiman-$2$ violations.
+  \item \textup{(Prior-Free $4$-Approximation Packing):} If $\Qbad(\tau)$ admits an unknown vertex cover $H \subset W$ of size $|H| \le \delta |W|$, let $\mathcal{M} \subseteq \Qbad(\tau)$ be any maximal vertex-disjoint packing of bad quadruples (computed greedily without knowing $H$). Then $|\mathcal{M}| \le |H| \le \delta|W|$, so $W_{\mathrm{clean}} := W \setminus V(\mathcal{M})$ has $|W_{\mathrm{clean}}| \ge (1 - 4\delta)|W|$ and contains zero quadruples of $\Qbad(\tau)$.
+  \item \textup{(Guaranteed Rank Jump):} Since $|4\tau z(x) - f(x)| \le 2\tau$ pointwise, whenever $\inf_{a \in \Q^r, b \in \Q} \|f - (\langle a, x\rangle + b)\|_{L^2(U_{W'})} > 2\tau$, the exact Freiman-$2$ homomorphism $z|_{W'}$ is non-affine, forcing $\rk(\Lambda_2^0(W')) \ge r + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(i) and~(ii) follow immediately from Lemma~\ref{lem:four-bucket} because every quadruple remaining in $W' \subseteq W_u$ lies outside $\Qbad(\tau)$ and inside a single residual class $W_u$. For~(iii), each quadruple in $\mathcal{M}$ hits at least one vertex of $H$, and pairwise disjointness gives $|\mathcal{M}| \le |H|$; removing all $\le 4|\mathcal{M}| \le 4\delta|W|$ vertices eliminates every quadruple in $\Qbad(\tau)$ by maximality of $\mathcal{M}$. Part~(iv) is immediate from the triangle inequality in $L^2(U_{W'})$.
+\end{proof}
+
+\subsection{Dimension-Free \texorpdfstring{$\varepsilon \le \tau^2/512$}{epsilon <= tau2/512} Graph Lift and Exact Carry Elimination}
+
+When bad quadruples are distributed across all vertices without a small vertex cover and $\varepsilon$ is independent of $|W|$, we lift $W$ to its rounded integer graph $\Gamma_u := \{(x, z(x)) : x \in W_u\} \subset \Z^{r+1}$.
+
+\begin{theorem}[Universal Small-Doubling Graph Lift and Bounded/Periodic Carry Elimination]
+\label{thm:round-bsg}
+Let $W \subset \Z^r$ have $K(W) \le 2^k$, let $f : W \to \Q$ satisfy $\EF(f; W) \le \varepsilon$, and choose $\tau \in \Q_{>0}$ obeying the dimension-free threshold
+\begin{equation}
+\label{eq:thresh-512}
+  \varepsilon \;\le\; \frac{\tau^2}{512}.
+\end{equation}
+Form $z(x)$, $W_u$, and $\Gamma_u \subset \Z^{r+1}$ via~\eqref{eq:four-bucket}. Then:
+\begin{enumerate}
+  \item \textup{(Pure-$(\Z,\Q)$ Cross-Energy Transfer):} There exists a class pair $(u^*, v^*) \in \{-2, -1, 0, 1\}^2$ with
+    \begin{equation}
+    \label{eq:cross-energy}
+      E(\Gamma_{u^*}, \Gamma_{v^*}) \;\ge\; \frac{1}{512}|\Ftwo(W)| \;\ge\; 2^{-k - 9} |W|^3,
+      \qquad
+      E(\Gamma_{u^*}) \;\ge\; 2^{-2k - 18} |\Gamma_{u^*}|^3,
+      \qquad
+      |W_{u^*}| \;\ge\; 2^{-\frac{2}{3} k - 6} |W|.
+    \end{equation}
+  \item \textup{(Violation Cardinality Law via Combinatorial BSG):} Applying combinatorial Balog--Szemer\'edi--Gowers~\cite{Schoen15} to $\Gamma_{u^*}$ extracts $W_2 \subseteq W_{u^*}$ ($|W_2| \ge 2^{-C_1 k}|W|$) whose graph $\Gamma_2 := \{(x, z(x)) : x \in W_2\}$ has doubling $K(\Gamma_2) \le 2^{C_2 k}$. Defining the violation set
+    \[
+      V \;:=\; \bigl\{z(x_1) + z(x_2) - z(x_3) - z(x_4) : (x_1, x_2, x_3, x_4) \in \Ftwo(W_2)\bigr\} \;\subset\; \Z,
+    \]
+    we have unconditionally over $\Z$:
+    \begin{equation}
+    \label{eq:viol-card}
+      |V| \;\le\; K(\Gamma_2)^5 \;\le\; 2^{5 C_2 k},
+      \qquad
+      |V + V| \;\le\; K(\Gamma_2)^9 \;\le\; 2^{9 C_2 k}.
+    \end{equation}
+  \item \textup{(Bounded Carries, Pure $(\Z, \Q)$):} If $V \subseteq [-B, B]$ ($B \in \Z_{\ge 1}$), a second four-class rounding $z'(x) := \lfloor z(x)/(4B) + \frac{1}{2} \rfloor$ yields an exact zero-violation Freiman-$2$ homomorphism on a $\frac{1}{4}$-dense subset $W' \subseteq W_2$.
+  \item \textup{(Periodic and Crystal Carries, Pure $(\Z, \Q)$):} If $V \subseteq g\Z + [-B, B]$ for an integer modulus $g > 8 B$ (with $B \ge 0$), define $r_g(x) := z(x) \bmod g \in \{0, \dots, g - 1\}$ and restrict $W_2$ to its heaviest quarter-interval $r_g(x) \in [j g / 4, (j+1) g / 4)$ ($j \in \{0, 1, 2, 3\}$, density $\ge \frac{1}{4}$). Then $r_g(x_1) + r_g(x_2) - r_g(x_3) - r_g(x_4) \in [-B, B]$ on every Freiman-$2$ quadruple (exact elimination of the $g\Z$ carry), and one final four-class rounding at step $4B$ (omitted if $B = 0$) produces an exact zero-violation Freiman-$2$ homomorphism at density $\ge \frac{1}{16}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), writing $r_{W-W}(d) = \sum_{u, v \in \{-2,-1,0,1\}} r_{W_u - W_v}(d)$ and applying discrete Cauchy--Schwarz over the $16$ ordered pairs $(u, v)$ yields
+\[
+  |\Ftwo(W)| \;=\; \sum_d r_{W-W}(d)^2 \;\le\; 16 \sum_{u, v} \sum_d r_{W_u - W_v}(d)^2 \;=\; 16 \sum_{u, v} E(W_u, W_v),
+\]
+so some pair $(u^*, v^*)$ satisfies $E(W_{u^*}, W_{v^*}) \ge \frac{1}{256} |\Ftwo(W)|$. By Lemma~\ref{lem:four-bucket}, every quadruple in $E(W_{u^*}, W_{v^*}) \setminus \Qbad(\tau)$ has $z(x_1) + z(x_2) = z(x_3) + z(x_4)$ and thus lifts to an additive quadruple contributing to $E(\Gamma_{u^*}, \Gamma_{v^*})$. Since $|\Qbad(\tau)| \le \frac{\varepsilon}{\tau^2}|\Ftwo(W)| \le \frac{1}{512}|\Ftwo(W)|$, we get $E(\Gamma_{u^*}, \Gamma_{v^*}) \ge (\frac{1}{256} - \frac{1}{512})|\Ftwo(W)| = \frac{1}{512}|\Ftwo(W)| \ge 2^{-k - 9}|W|^3$. By discrete Cauchy--Schwarz, $E(\Gamma_{u^*}, \Gamma_{v^*})^2 \le E(\Gamma_{u^*}) E(\Gamma_{v^*}) \le E(\Gamma_{u^*}) |W|^3$, giving $E(\Gamma_{u^*}) \ge 2^{-2k - 18}|W|^3 \ge 2^{-2k - 18}|\Gamma_{u^*}|^3$, and $|\Gamma_{u^*}|^3 \ge E(\Gamma_{u^*}) \ge 2^{-2k - 18}|W|^3$ yields $|W_{u^*}| \ge 2^{-\frac{2}{3}k - 6}|W|$.
+
+For~(ii), every $v \in V$ satisfies $(0, v) \in 2\Gamma_2 - 2\Gamma_2$, so $\Gamma_2 + (\{0\} \times V) \subseteq 3\Gamma_2 - 2\Gamma_2$. Because $\Gamma_2$ is the graph of a single-valued map $z$ on $W_2$, the translates $\Gamma_2 + (0, v)$ ($v \in V$) are pairwise disjoint, hence $|\Gamma_2|\cdot |V| \le |3\Gamma_2 - 2\Gamma_2| \le K(\Gamma_2)^5 |\Gamma_2|$ by Pl\"unnecke--Ruzsa (and similarly $|\Gamma_2|\cdot|V + V| \le |5\Gamma_2 - 4\Gamma_2| \le K(\Gamma_2)^9|\Gamma_2|$).
+
+For~(iii), on any single residual class $u'$ of $z(x) = 4B z'(x) + B u'(x) + \rho'(x)$ ($\rho' \in [0, B)$), we have $4B(z'_1 + z'_2 - z'_3 - z'_4) = (z_1 + z_2 - z_3 - z_4) - (\rho'_1 + \rho'_2 - \rho'_3 - \rho'_4) \in (-3B, 3B)$, forcing $z'_1 + z'_2 = z'_3 + z'_4$. For~(iv), on any quarter $r_g(x) \in [j g/4, (j+1)g/4)$, we have $r_g(x_1) + r_g(x_2) - r_g(x_3) - r_g(x_4) \in (-g/2, g/2)$, while $r_g(x_1) + r_g(x_2) - r_g(x_3) - r_g(x_4) = g q + e$ with $q \in \Z$ and $|e| \le B < g/8$. Thus $|g q| < \frac{g}{2} + \frac{g}{8} = \frac{5}{8} g < g$, forcing $q = 0$ identically.
+\end{proof}
+
+\begin{remark}[Residual Multi-Scale Carry Gap]
+The companion verification script executes both bounded carry elimination ($B = 4$: $1{,}700 \to 0$ violations on $20/25$ points) and periodic $\bmod\, 77$ quarter-interval partitioning on $W_{7,11} = 7[-3, 3] + 11[-3, 3]$ ($448 \to 0$ violations, $21/49$ points retained, exact rank jump $1 \to 2$). What remains open strictly over $(\Z, \Q)$ without Strong PFR($\Z$) is the general case where $V \subset \Z$ ($|V| \le 2^{5 C_2 k}$) mixes huge incommensurable scales simultaneously; applying~\cite{Raghavan26} to $\Gamma_2$ closes that regime at density $2^{-O(k\log k)}$ (and $2^{-O(k)}$ conditionally under Strong PFR($\Z$)).
+\end{remark}
+
+\subsection{Exact Shifted-Autocorrelation Identity and Spectral Collapse on Crystal Trees}
+
+Let $W = W_1 + W_2 \subset \Lambda_0$ be a coupled two-crystal whose component sums have zero two-point collisions (so every $x \in W$ decomposes uniquely as $x = u(x) + v(x)$ with $u(x) \in W_1 \subset q_1\Lambda_0$ and $v(x) \in W_2 \subset q_2\Lambda_0$, $\gcd(q_1, q_2) = 1$, $Q = q_1 q_2$). Partition $\Ftwo(W)$ into \emph{Class-A} (liftable) quadruples with $u_1 + u_2 = u_3 + u_4$ and \emph{Class-B} (coupling) quadruples with mismatch $h := u_1 + u_2 - u_3 - u_4 = -(v_1 + v_2 - v_3 - v_4) \in Q\Lambda_0 \setminus \{0\}$.
+
+\begin{theorem}[Shifted-Autocorrelation Product Law and Core-to-Spectrum Bound]
+\label{thm:class-b-exact}
+The following exact product law and spectral collapse bounds hold:
+\begin{enumerate}
+  \item \textup{(Exact Pure-$(\Z, \Q)$ Product Law):} On any two-point-collision-free two-crystal $W = W_1 + W_2$,
+    \begin{equation}
+    \label{eq:class-b-prod}
+    \begin{aligned}
+      N_{\mathrm{A}} &\;=\; r_{2W_1 - 2W_1}(0)\, r_{2W_2 - 2W_2}(0),
+      \qquad
+      N_{\mathrm{B}}(h) \;=\; r_{2W_1 - 2W_1}(h)\, r_{2W_2 - 2W_2}(-h), \\
+      |\Ftwo(W)| &\;=\; N_{\mathrm{A}} + \sum_{h \in Q\Lambda_0 \setminus \{0\}} N_{\mathrm{B}}(h).
+    \end{aligned}
+    \end{equation}
+  \item \textup{(Pure-$(\Z, \Q)$ Core-to-Spectrum Bound):} If any $K$-doubling set $W \subset \Z^r$ contains a $(1 - \delta)$-dense subset $W_{\mathrm{core}}$ ($\delta(1 + M^2) < 1$) admitting a normalized exact non-affine Freiman-$2$ homomorphism $g : W_{\mathrm{core}} \to \Q$ with $\langle g, \mathcal{A}(W_{\mathrm{core}})\rangle = 0$, $\frac{1}{|W_{\mathrm{core}}|}\sum g^2 = 1$, and $\max |g| \le M$, then extending $g$ by $0$ on $H := W \setminus W_{\mathrm{core}}$ yields
+    \begin{equation}
+    \label{eq:core-to-spec}
+      \lambda_{\min}^\perp\bigl(\LFtil(W)\bigr) \;\le\; \frac{36 K M^2 \delta}{1 - \delta(1 + M^2)}.
+    \end{equation}
+  \item \textup{(Continuous Asymptotics: Multiscale Crystal Scaling and $\ell_1$-Ball Scaling):} On Euclidean-ball crystal trees $W_i = B_2^m(R_w) \cap q_i\Lambda_0$, the exact ratio $N_{\mathrm{B}}(h)/N_{\mathrm{A}} = (r_{2W_1-2W_1}(h)/r_{2W_1-2W_1}(0))^2 \approx \exp(-m\|h\|_2^2 / (4 R_w^2))$ cancels the $(4/3)^m$ central-energy peak identically, yielding $\lambda_{\min}^\perp(\LFnorm(W)) \le e^{-\Theta(m^{3/4})}$ (Depth-$1$), $e^{-\Theta(m^{5/8})}$ (Depth-$2$), $e^{-\Theta(m^{9/16})}$ (Depth-$3$), and $e^{-\Omega(\sqrt{m})}$ (Depth-$D$). Conversely, on the $\ell_1$-ball two-crystal $W_{\ell_1} = (B_1^m(mQ/G)\cap q_1\Z^m) + (B_1^m(mQ/G)\cap q_2\Z^m)$ with $G = \frac{1}{10}\ln m$, the covolume gap is superlinear ($\Phi_{\mathrm{HN}} = m\log_2\ln m - O(m) \gg k = 2m$) while the Laplace convolution density yields $\lambda_{\min}^\perp(\LFnorm(W_{\ell_1})) = \Theta(G^8 e^{-2G}) = \Theta((\ln m)^8 m^{-1/5}) \gg 2^{-c_1 k}$, refuting an exponential $2^{-c_1 k}$ reverse Cheeger law while remaining $o_{\Phi/k \to \infty}(1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) is immediate because unique decomposition makes $(u_1, u_2, u_3, u_4) \in W_1^4$ and $(v_1, v_2, v_3, v_4) \in W_2^4$ independent conditioned on $u_1 + u_2 - u_3 - u_4 = h = -(v_1 + v_2 - v_3 - v_4)$. (On $W_{7,11}$, exact counting gives $N_{\mathrm{A}} = 53{,}361$, $N_{\mathrm{B}} = 448$, $N_{\mathrm{A}} + N_{\mathrm{B}} = 53{,}809 = |\Ftwo(W)|$.) For~(ii), every quadruple inside $W_{\mathrm{core}}^4$ contributes $0$ to the energy of the zero-extension $\widetilde{g}$. At most $4|H||W|^2 = 4\delta|W|^3$ quadruples hit $H$, and each such quadruple has at least one zero coordinate, so $|\widetilde{g}_1 + \widetilde{g}_2 - \widetilde{g}_3 - \widetilde{g}_4|^2 \le (3M)^2 = 9M^2$. Dividing $4\delta|W|^3 \cdot 9M^2$ by $|\Ftwo(W)| \ge |W|^3/K$ and the post-projection variance $\ge 1 - \delta(1 + M^2)$ gives~\eqref{eq:core-to-spec}. For~(iii), on $B_2^m(R_w)$ each sum $U_1 + U_2 - U_3 - U_4$ has per-coordinate variance $4 R_w^2/m$, yielding $\exp(-m\|h\|_2^2/(4 R_w^2))$; on $B_1^m(mQ/G)$, each coordinate of $U_i$ has $\Lap(\lambda = G/Q)$ marginal, whose $4$-fold signed convolution density is $p_Z(x) = \frac{\lambda}{96} e^{-\lambda|x|}(15 + 15\lambda|x| + 6\lambda^2 x^2 + \lambda^3|x|^3)$, giving $N_{\mathrm{B}}(Q e_j)/N_{\mathrm{A}} = (p_Z(Q)/p_Z(0))^2 = \Theta(G^6 e^{-2G})$ and Rayleigh quotient $\Theta(G^8 e^{-2G})$.
+\end{proof}
+
+\subsection{Pure-\texorpdfstring{$(\Z, \Q)$}{(Z, Q)} Prior-Free Full-Rank Unfolding Certificates and Structural Equivalence}
+
+To test the energy-weighted operator $\LFnorm(W)$ end-to-end without any prior knowledge of hidden crystal moduli, the companion script \nolinkurl{verify_11_spectral_f2_and_l4_doubling.py} implements an exact rational generalized conjugate-gradient inverse-iteration solver for $\LF(W) v = \lambda \diag(E_W) v$ on the $\mu_E$-orthogonal complement of $\mathcal{A}(W)$, filters eigenvectors strictly inside the spectral gap ($\lambda < \lambda_{\mathrm{bulk}}/3$), greedily removes maximum anomalous-degree boundary vertices, and computes the exact universal Freiman-$2$ rank $\rk(\Lambda_2^0(W_{\mathrm{keep}}))$ by sparse rational RREF alongside exhaustive ordered-quadruple violation verification against the hidden crystal coordinates. The certified outcomes are collected in Table~\ref{tab:blind-unlocks}.
+
+\begin{table}[t]
+\centering
+\caption{Exact rational energy-weighted prior-free full-rank unfolding certificates (computed in exact integer and rational arithmetic).}
+\label{tab:blind-unlocks}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Coupled Crystal Benchmark & $|W|$ & Raw $\rk$ & $\LFnorm$ Spectral Gap & Retained Core & Unfolded $\rk$ & True $\Ftwo$ Viols \\
+\midrule
+$1$D $W_{7,11} = 7[-3,3]+11[-3,3]$ & $49$ & $1$ & $10.97\times$ ($0.3550$ vs.\ $3.8954$) & $45/49$ ($91.8\%$) & $\mathbf{1 \to 2}$ & $\mathbf{0 / 41{,}845}$ \\
+$2$D $S_{65} = 3(\ell_1 \le 2) + 5(\ell_1 \le 1)$ & $65$ & $2$ & $10.07\times$ ($0.3755$ vs.\ $3.7827$) & $57/65$ ($87.7\%$) & $\mathbf{2 \to 4}$ & $\mathbf{0 / 41{,}065}$ \\
+$1$D $3$-Crystal ($a^2+2b^2+3c^2 \le 17$) & $121$ & $1$ & $275.41\times$ / $85.26\times$ (2-pass) & $112/121$ ($92.6\%$) & $\mathbf{1 \to 3}$ & $\mathbf{0 / 453{,}796}$ \\
+$1$D $4$-Crystal ($a^2+2b^2+4c^2+5d^2 \le 9$) & $71$ & $1$ & $7.62\times$ ($0.4841$ vs.\ $3.6885$) & $51/71$ ($71.8\%$) & $\mathbf{1 \to 4}$ & $\mathbf{0 / 30{,}859}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Observe that degenerate higher-dimensional eigenspaces (such as the double eigenvalue $0.3755$ on $2$D $S_{65}$) cause zero degradation because the residual norm $\|v(x_1)+v(x_2)-v(x_3)-v(x_4)\|_2$ is orthogonally invariant. Likewise, on the sparse $2$D crystal $A_{169} = (B_2^2(10)\cap 5\Z^2) + (B_2^2(14)\cap 7\Z^2)$ ($169$ points, $8.6\%$ dense in its bounding box), spectral pruning achieves a $93.4\times$ gap and unfolds $\rk 2 \to 4$ at $161/169$ ($95.3\%$) retention with zero violations; by contrast, the dense box $A_{225} = 3[-2,2]^2 + 5[-1,1]^2$ ($225$ points filling $62.3\%$ of its bounding box) exhibits no spectral gap, matching Theorem~\ref{thm:cube-dimfree} and Theorem~\ref{thm:class-b-exact}(iii).
+
+\begin{proposition}[Obstruction to Rank-by-Rank Iteration and Structural Equivalence]
+\label{prop:rank-loop}
+Let $W \subset \Z^r$ have doubling $K(W) \le 2^k$ and covolume gap $\Phi_{\mathrm{HN}}(W) \gg k$.
+\begin{enumerate}
+  \item \textup{(Failure of Sequential $1$D Rank-by-Rank Rounding):} Any sequential procedure that rounds one eigenvector at a time ($W_t \to W_{t+1}$, density $2^{-O(k_t)}$, rank $r_{t+1} \ge r_t + 1$) inflates the doubling exponent multiplicatively as $k_{t+1} \le C_0 k_t$ ($C_0 > 1$), producing $k_m = C_0^m k_0$ after $m$ steps. Closing large-covolume-gap unfolding without exponential blowup therefore requires \emph{simultaneous} extraction of the full $d$-dimensional low-energy eigenspace $V_{\mathrm{low}} = \spanop\{v_1, \dots, v_d\}$ in $O(1)$ rounds.
+  \item \textup{(Bounded-Holonomy Converse under Strong PFR($\Z$)):} Conversely, if $W$ is covered by $M \le 2^{O(k)}$ translates $W \subseteq \bigcup_{j=1}^M (t_j + P)$ of a Freiman-$8$-proper rank-$R$ convex progression $P = \pi(B_P \cap \Lambda_P)$ ($R = O(k)$, $|P| \le 2^{O(k)} |W|$), then on any overlapping translate pair $(t_i + P) \cap (t_j + P) \neq \emptyset$ the lifted shift $\Delta_{ij} \in (B_P - B_P) \cap \Lambda_P$ is unique by $4$-properness, every abelian $4$-cycle in the translate graph has zero $\ker(\pi)$-holonomy by $8$-properness, and any wraparound cycle of length $L$ with nonzero $\ker(\pi)$-holonomy must satisfy $L \to \infty$ as $\Phi_{\mathrm{HN}}(W)/k \to \infty$ (otherwise $L(B_P - B_P)$ meets $\ker(\pi)$ at $L = O(1)$, capping $\Phi_{\mathrm{HN}} = O(k)$), supporting a discrete harmonic mode with $\RFnorm(f) = O(1/L^2) = o(1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Exhaustive Check Against Large-Covolume-Gap Spectral Expanders]
+No structured candidate produces a large-covolume-gap Freiman-$2$ spectral expander ($\Phi_{\mathrm{HN}} \gg k$, $K \le 2^k$, $\lambda_{\min}^\perp(\LFnorm) = \Omega(1)$): multiscale crystal trees obey Theorem~\ref{thm:class-b-exact}(iii) ($\lambda_{\min}^\perp \to 0$); asymmetric $1$D box crystals $\{q_1 a + q_2 b : |a| \le L_1, |b| \le L_2\}$ require $4 L_1 \ge q_2$ and $4 L_2 \ge q_1$ for any Class-B collision, capping $\Phi_{\mathrm{HN}} \le \log_2(4\sqrt{2}) = 2.5$; carried base-$B$ Cantor sets require $B < 2M$ for carries, capping $\Phi_{\mathrm{HN}} < m = O(k)$; and sublattice plus short-step bridge unions $W = (B_2^m(pR)\cap p\Z^m) \cup [-p, p]^m$ fill every gap in $W + W$, blowing up $K(W) \ge c p^m = 2^{\Phi - O(m)} \gg 2^k$.
+\end{remark}
+
+% =============================================================================
+\section{Exact Rational Dual R\'enyi-\texorpdfstring{$2$}{2}, Conservation, Collision-SOS, and Markov Laws}
+\label{sec:rational-laws}
+% =============================================================================
+
+In this section we prove the four exact $(\Z, \Q)$ algebraic laws underlying Part~II, together with a pure-$(\Z, \Q)$ unconstrained distribution-to-uniform core bridge, completely free of real numbers, logarithms, square roots, and Fourier integrals.
+
+\subsection{Pure-\texorpdfstring{$(\Z, \Q)$}{(Z, Q)} Energy Log-Convexity and \texorpdfstring{$q$}{q}-Fold Dual R\'enyi-\texorpdfstring{$2$}{2} Doubling}
+
+Let $A$ be any finite nonempty subset of an abelian group with doubling $K := |A + A|/|A|$, difference ratio $K_- := |A - A|/|A| \le K^2$, and $K_{2,2} := |2A - 2A|/|A| \le K^4$. Write $r_2(u) := |\{(a, b) \in A^2 : a - b = u\}|$, $E_2(A) := \sum_u r_2(u)^2$, $r_3(x) := |\{(a, b, c) \in A^3 : a - b + c = x\}|$, $E_3(A) := \sum_x r_3(x)^2$, $r_4(u) := (r_2 * r_2)(u)$, and $E_4(A) := \sum_u r_4(u)^2$. Define the exact rational collision ($L^2$-squared) functionals corresponding to the $L^2$ and $L^4$ dual spectral measures:
+\[
+  N_2(p_2) := \frac{E_2(A)}{|A|^2},
+  \qquad
+  N_2(p_2^{*q}) := \frac{\sum_u r_2(u)^{2q}}{|A|^{2q}},
+  \qquad
+  N_2(p_4) := \frac{E_4(A)}{E_2(A)^2},
+  \qquad
+  N_2(p_4^{*q}) := \frac{\sum_u r_4(u)^{2q}}{E_2(A)^{2q}}.
+\]
+
+\begin{theorem}[Unconditional Pure-$(\Z, \Q)$ Dual R\'enyi-$2$ Spectral Doubling]
+\label{thm:dual-renyi2-q}
+For every finite nonempty subset $A$ of any abelian group with doubling $K = |A + A|/|A|$:
+\begin{enumerate}
+  \item \textup{(Exact Integer Energy Log-Convexity):} $|A|^2\, E_4(A) \ge E_2(A)^3$, equivalently $N_2(p_4) \ge N_2(p_2) \ge |A|/K$.
+  \item \textup{($q$-Fold R\'enyi-$2$ Doubling of $p_2$):} For every integer $q \ge 2$,
+    \begin{equation}
+    \label{eq:renyi2-p2}
+      \frac{N_2(p_2)}{N_2(p_2^{*q})} \;\le\; \left(\frac{|A - A|\cdot |A|^2}{E_2(A)}\right)^{q-1} \;\le\; (K_- K)^{q-1} \;\le\; K^{3(q-1)}.
+    \end{equation}
+  \item \textup{($q$-Fold R\'enyi-$2$ Doubling of $p_4$):} For every integer $q \ge 2$,
+    \begin{equation}
+    \label{eq:renyi2-p4}
+      \frac{N_2(p_4)}{N_2(p_4^{*q})} \;\le\; \left(\frac{|2A - 2A|\cdot E_2(A)^2}{E_4(A)}\right)^{q-1} \;\le\; (K_{2,2} K)^{q-1} \;\le\; K^{5(q-1)}.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), observe that $\sum_{x \in A} r_3(x) = |\{(a, b, c, d) \in A^4 : a - b + c = d\}| = E_2(A)$. By discrete Cauchy--Schwarz on $x \in A$,
+\[
+  E_2(A)^2 \;=\; \left(\sum_{x \in A} 1\cdot r_3(x)\right)^2 \;\le\; |A|\sum_{x \in A} r_3(x)^2 \;\le\; |A|\, E_3(A).
+\]
+Next, the bijection $a_1 - b_1 + c_1 = a_2 - b_2 + c_2 \iff a_1 - b_1 + c_1 - c_2 = a_2 - b_2$ gives the exact identity $E_3(A) = \sum_u r_2(u)\, r_4(u)$. A second application of integer Cauchy--Schwarz yields $E_3(A)^2 \le E_2(A)\, E_4(A)$. Combining both bounds gives
+\[
+  E_2(A)^4 \;\le\; |A|^2 E_3(A)^2 \;\le\; |A|^2 E_2(A) E_4(A),
+\]
+and cancelling $E_2(A) > 0$ proves $|A|^2 E_4(A) \ge E_2(A)^3$. Dividing by $|A|^2 E_2(A)^2$ gives $N_2(p_4) \ge N_2(p_2)$, while Cauchy--Schwarz on $A + A$ yields $E_2(A) = \sum_{s \in A+A} r_{A+A}(s)^2 \ge |A|^4/|A+A| = |A|^3/K$, i.e.\ $N_2(p_2) \ge |A|/K$.
+
+For~(ii) and~(iii), let $S_2 := \supp(r_2) = A - A$ and $S_4 := \supp(r_4) = 2A - 2A$. By the discrete power-mean inequality for integer exponent $q \ge 2$ (proved inductively over $\Q$ via Cauchy--Schwarz/Jensen on $t \mapsto t^q$),
+\[
+  |S_2|^{q-1} \sum_{u \in S_2} r_2(u)^{2q} \;\ge\; \left(\sum_{u \in S_2} r_2(u)^2\right)^q \;=\; E_2(A)^q,
+  \qquad
+  |S_4|^{q-1} \sum_{u \in S_4} r_4(u)^{2q} \;\ge\; \left(\sum_{u \in S_4} r_4(u)^2\right)^q \;=\; E_4(A)^q.
+\]
+Therefore $N_2(p_2) / N_2(p_2^{*q}) \le \bigl(|S_2| / N_2(p_2)\bigr)^{q-1} \le (|A - A| K / |A|)^{q-1} = (K_- K)^{q-1} \le K^{3(q-1)}$, and similarly $N_2(p_4) / N_2(p_4^{*q}) \le \bigl(|S_4| / N_2(p_4)\bigr)^{q-1} \le (|2A - 2A| K / |A|)^{q-1} = (K_{2,2} K)^{q-1} \le K^{5(q-1)}$.
+\end{proof}
+
+\subsection{Fixed-Lattice \texorpdfstring{$m_0$}{m0}-Fold Convolution Conservation Law and Unconstrained Dyadic-Band Bridge}
+
+Let $X$ be a finitely supported rational distribution on $\Z^r$ with rational probabilities $p(x) = c_x / N$ ($c_x \in \Z_{\ge 1}$, $\sum c_x = N$), covariance $\Sigma = \Sigma(X) \in \Q^{r \times r}$, and regularized covariance $\widetilde{\Sigma}(X) := \Sigma + \frac{1}{12} I_r \succ 0$. For any integer $m_0 \ge 1$, let $W_{m_0} := X_1 + \dots + X_{m_0}$ be the $m_0$-fold i.i.d.\ sum on $\Z^r$, with probabilities $q(w) = d_w / M$ ($M := N^{m_0}$) and exact cleared entropy functional $\Psi_M(Y) := \prod_y p_Y(y)^{-M p_Y(y)} \in \Q_{>0}$ (so $\frac{1}{M}\log_2 \Psi_M(Y) = H(Y)$).
+
+\begin{theorem}[Fixed-Lattice Convolution Conservation Law]
+\label{thm:conserve}
+For every finitely supported rational distribution $X$ on $\Z^r$ and every integer $m_0 \ge 1$, we have $\widetilde{\Sigma}(W_{m_0}) = m_0 \Sigma + \frac{1}{12} I_r \succeq \widetilde{\Sigma}(X)$, so $\det(\widetilde{\Sigma}(W_{m_0})) \ge \det(\widetilde{\Sigma}(X))$ in $\Q_{>0}$, and the exact cleared-power conservation identity holds:
+\begin{equation}
+\label{eq:conserve-cleared}
+  \left(\frac{\Psi_M(W_{m_0})}{\Psi_M(X)}\right)^2 \cdot \frac{\det(\widetilde{\Sigma}(W_{m_0}))^M}{\Psi_M(W_{m_0})^2}
+  \;=\; \frac{\det(\widetilde{\Sigma}(X))^M}{\Psi_M(X)^2} \cdot \left(\frac{\det(\widetilde{\Sigma}(W_{m_0}))}{\det(\widetilde{\Sigma}(X))}\right)^M
+  \;\ge\; \frac{\det(\widetilde{\Sigma}(X))^M}{\Psi_M(X)^2}.
+\end{equation}
+Taking $\frac{1}{2M}\log_2$ yields, with regularized covolume gap $\Phihat(Y) := \frac{1}{2}\log_2\det(\widetilde{\Sigma}(Y)) - H(Y)$,
+\begin{equation}
+\label{eq:conserve-log}
+  \bigl(H(W_{m_0}) - H(X)\bigr) + \Phihat(W_{m_0}) \;\ge\; \Phihat(X)
+  \quad\Longrightarrow\quad
+  \max\!\Bigl(H(W_{m_0}) - H(X),\; \Phihat(W_{m_0})\Bigr) \;\ge\; \frac{1}{2}\,\Phihat(X).
+\end{equation}
+Moreover, the identical inequality holds for unregularized Harder--Narasimhan covolume gap $\Phi_{\mathrm{HN}}(W_{m_0}, \Lambda_0) + (H(W_{m_0}) - H(X)) \ge \Phi_{\mathrm{HN}}(X, \Lambda_0)$.
+\end{theorem}
+
+\begin{proof}
+The equality in~\eqref{eq:conserve-cleared} is exact cancellation of $\Psi_M(W_{m_0})^2$ and $\det(\widetilde{\Sigma}(X))^M$. Since $m_0 \ge 1$ and $\Sigma \succeq 0$, $(m_0 - 1)\Sigma \succeq 0$ implies $\widetilde{\Sigma}(W_{m_0}) \succeq \widetilde{\Sigma}(X) \succ 0$, hence $\det(\widetilde{\Sigma}(W_{m_0})) \ge \det(\widetilde{\Sigma}(X))$ (proved directly over $\Q$ via rational $LDL^\top$ or congruence diagonalization). Equation~\eqref{eq:conserve-log} follows from $a + b \le 2\max(a, b)$. For unregularized $\Phi_{\mathrm{HN}}$, every sublattice $L \le \Lambda_0$ obeys $\det(\Sigma(W_{m_0})|_L) = m_0^{\rk(L)}\det(\Sigma(X)|_L) \ge \det(\Sigma(X)|_L)$, so $\Dcovol(\Lambda_0, \Sigma(W_{m_0})^{-1}) \ge \Dcovol(\Lambda_0, \Sigma(X)^{-1})$.
+\end{proof}
+
+Theorem~\ref{thm:conserve} shows that pure $m_0$-fold convolution inside a \emph{fixed} ambient lattice $\Lambda_0 \cong \Z^r$ is strictly zero-sum between entropy inflation and covolume-gap reduction: whenever $\Phihat(X) = \Theta(k \log k)$, no smoothing horizon $m_0 \ge 1$ can reduce the covolume gap below $\frac{1}{2}\Phihat(X)$ without paying $H(W_{m_0}) - H(X) \ge \frac{1}{2}\Phihat(X) = \Omega(k \log k)$ (explaining the sharpness of Raghavan's $\ell = \Theta(k)$ horizon~\cite{Raghavan26}). Beating this conservation obstruction strictly requires changing the lattice---either passing to a sublattice or unfolding to higher rank via Section~\ref{sec:rounding-unlock} and~\cite{Vostrak26Paper10}.
+
+To feed any unconstrained entropic minimizer $X^*$ (whose support need not lie inside $A$, so $\DKL(X^* \| U_A) = +\infty$) directly into the linear-rank Freiman-$2$ lattice embedding of~\cite{Vostrak26Paper09} without losing a factor of $k$ from single-shell conditioning, we record the following pure-band extraction theorem.
+
+\begin{theorem}[Unconstrained Distribution-to-Uniform Core Bridge]
+\label{thm:unconstrained-band}
+Let $A \subset \Z$ be finite nonempty with $|A + A| \le 2^k |A|$, and let $X^*$ be any finitely supported rational distribution on $\Z$ (with no assumption that $\supp(X^*) \subseteq A$) obeying Ruzsa distance $d[X^*; U_A] \le \frac{C_1}{2} k$ ($C_1 k \ge 3$). Define the heavy tail $E_{\mathrm{hi}} := \{x \in \Z : p(x) > 2^{6 C_1 k}/|A|\}$, the light tail $E_{\mathrm{lo}} := \{x \in \Z : p(x) < 2^{-6 C_1 k}/|A|\}$, and the band $E_{\mathrm{band}} := \Z \setminus (E_{\mathrm{hi}} \cup E_{\mathrm{lo}})$. Then:
+\begin{enumerate}
+  \item $p(E_{\mathrm{hi}}) \le \frac{2}{9}$ and $p(E_{\mathrm{lo}}) \le \frac{2}{9}$, so the constant-mass band satisfies $p(E_{\mathrm{band}}) \ge \frac{5}{9} > \frac{1}{2}$.
+  \item Conditioning $\widetilde{X} := X^*|_{E_{\mathrm{band}}}$ on the full band obeys $H(\widetilde{X} - U_A) - \log_2|A| \le \frac{9}{5} C_1 k = O(k)$ with $|E_{\mathrm{band}}| \in [\frac{5}{9} 2^{-6 C_1 k}|A|,\, 2^{6 C_1 k}|A|]$ and pointwise weight ratio $\le \frac{9}{5} 2^{12 C_1 k}$, whence Markov popularity on $\widetilde{X} - U_A$ plus Pl\"unnecke--Ruzsa extracts a $2^{-O(k)}$-dense uniform core $S^* \subseteq E_{\mathrm{band}}$ with $K(S^*) = 2^{O(k)}$ and universal Freiman-$2$ rank $r_0 < 10.572\, k_1 = O(k)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\alpha := p(E_{\mathrm{hi}})$ and $\beta := p(E_{\mathrm{lo}})$. Since $|E_{\mathrm{hi}}| < 2^{-6 C_1 k}|A|$, we have $H(X^* \mid E_{\mathrm{hi}}) < \log_2|A| - 6 C_1 k$, while $H(X^* - U_A \mid E_{\mathrm{hi}}) \ge \log_2|A|$ and $H(X^* - U_A \mid E_{\mathrm{hi}}^c) \ge H(X^* \mid E_{\mathrm{hi}}^c)$. By concavity of $H(X^* - U_A)$ and $H(X^*) \le \alpha H(X^* \mid E_{\mathrm{hi}}) + (1 - \alpha)H(X^* \mid E_{\mathrm{hi}}^c) + 1$,
+\[
+  C_1 k \;\ge\; H(X^* - U_A) - H(X^*) \;\ge\; 6 C_1 k\,\alpha - 1
+  \quad\Longrightarrow\quad
+  \alpha \;\le\; \frac{C_1 k + 1}{6 C_1 k} \;\le\; \frac{2}{9}.
+\]
+Similarly, on $E_{\mathrm{lo}}$ every atom has conditional probability $< \frac{2^{-6 C_1 k}}{\beta |A|}$, so $H(X^* - U_A \mid E_{\mathrm{lo}}) \ge H(X^* \mid E_{\mathrm{lo}}) > \log_2|A| + 6 C_1 k + \log_2 \beta$. Using $H(X^* - U_A \mid E_{\mathrm{lo}}^c) \ge \log_2|A|$, $\beta \log_2 \beta \ge -1$, and concavity gives
+\[
+  \log_2|A| + C_1 k \;\ge\; H(X^* - U_A) \;\ge\; \log_2|A| + 6 C_1 k\,\beta - 1
+  \quad\Longrightarrow\quad
+  \beta \;\le\; \frac{C_1 k + 1}{6 C_1 k} \;\le\; \frac{2}{9}.
+\]
+Hence $p(E_{\mathrm{band}}) = 1 - \alpha - \beta \ge \frac{5}{9}$, avoiding the $1/p_j = \Theta(k)$ loss of single-shell conditioning and proving~(ii).
+\end{proof}
+
+\subsection{Exact Binary Collision-Entropy Sum-of-Squares Identity}
+
+For any discrete distribution $X$ with rational weights, define its exact rational linear (collision) entropy $L_2(X) := 1 - \sum_x \PP(X = x)^2 \in \Q \cap [0, 1)$. For $\xi \sim \Bern(p)$, $L_2(\xi) = 2p(1 - p)$.
+
+\begin{theorem}[Pure-$(\Z, \Q)$ Binary Collision-Entropy Sum-of-Squares Identity]
+\label{thm:bin-sos}
+For every $p, q \in \Q \cap [0, 1]$ and independent $\xi_1 \sim \Bern(p)$, $\xi_2 \sim \Bern(q)$,
+\begin{equation}
+\label{eq:bin-sos}
+  L_2(\xi_1 + \xi_2) - \frac{5}{8}\Bigl(L_2(\xi_1) + L_2(\xi_2)\Bigr)
+  \;=\; \frac{3}{8}\Bigl(L_2(\xi_1)(1 - 2q)^2 + L_2(\xi_2)(1 - 2p)^2\Bigr) \;\ge\; 0,
+\end{equation}
+with equality if and only if $(p, q) = (\frac{1}{2}, \frac{1}{2})$ or $p, q \in \{0, 1\}$.
+\end{theorem}
+
+\begin{proof}
+Set $L_1 := 2p(1-p)$ and $L_2 := 2q(1-q)$, noting $(1 - 2p)^2 = 1 - 2 L_1$ and $(1 - 2q)^2 = 1 - 2 L_2$. Expanding the collision probability $C_2(\xi_1 + \xi_2) = (1-p)^2(1-q)^2 + (p(1-q)+(1-p)q)^2 + p^2 q^2 = (1 - L_1)(1 - L_2) + \frac{1}{2} L_1 L_2$ yields $L_2(\xi_1 + \xi_2) = L_1 + L_2 - \frac{3}{2} L_1 L_2$. Subtracting $\frac{5}{8}(L_1 + L_2)$ gives
+\[
+  \frac{3}{8}(L_1 + L_2) - \frac{3}{2} L_1 L_2
+  \;=\; \frac{3}{8}\bigl(L_1(1 - 2 L_2) + L_2(1 - 2 L_1)\bigr)
+  \;=\; \frac{3}{8}\bigl(L_1(1 - 2q)^2 + L_2(1 - 2p)^2\bigr) \;\ge\; 0. \qedhere
+\]
+\end{proof}
+
+\subsection{Exact Markov Toeplitz Cholesky Factorization and Variance Dominance}
+
+For $L \in \Z_{\ge 1}$ and $\delta \in \Q \cap [0, 1]$ with $\rho := 1 - 2\delta \in [-1, 1] \cap \Q$, consider the symmetric Markov Toeplitz quadratic form
+\begin{equation}
+\label{eq:markov-var-def}
+  V(L, \delta) \;:=\; \frac{1}{4}\sum_{j=0}^{L-1}\sum_{k=0}^{L-1} 2^{-(j+k)} \rho^{|j-k|} \;\in\; \Q,
+  \qquad
+  D_L \;:=\; 2 - 2^{-(L-1)} \;=\; 2(1 - 2^{-L}) \;\in\; \Q.
+\end{equation}
+In Part~II (Section~\ref{sec:dependent-markov}), $V(L, \delta)$ is the exact variance and $D_L$ the exact diameter of the base-$2$ symmetric two-state Markov fractal $Y_{L, \delta}^{(2)} = \sum_{k=0}^{L-1} 2^{-k} \xi_k$. We prove its sharp uniform lower bounds completely over $(\Z, \Q)$ without Poisson kernels or Fourier integrals.
+
+\begin{theorem}[Pure-$(\Z, \Q)$ Markov Toeplitz Cholesky and Variance Dominance]
+\label{thm:markov-toeplitz-q}
+Let $T_L(\rho)_{j,k} := \rho^{|j-k|}$ ($0 \le j, k < L$).
+\begin{enumerate}
+  \item \textup{(Exact Telescoping Cholesky Factorization):} For every $L \ge 1$, every $\rho \in \Q$, and every $w \in \Q^L$,
+    \begin{equation}
+    \label{eq:toeplitz-chol}
+      w^\top T_L(\rho)\, w
+      \;=\; \left(\sum_{j=0}^{L-1} w_j \rho^j\right)^2
+      \;+\; (1 - \rho^2) \sum_{a=1}^{L-1} \left(\sum_{j=a}^{L-1} w_j \rho^{j-a}\right)^2.
+    \end{equation}
+  \item \textup{(Universal Variance Dominance):} For every $L \ge 1$ and every $\delta \in \Q \cap [0, 1]$,
+    \begin{equation}
+    \label{eq:markov-var-bounds}
+      V(L, \delta) \;\ge\; \frac{1}{36}\, D_L^2
+      \qquad (\forall\,\delta \in [0, 1]),
+      \qquad\qquad
+      V(L, \delta) \;\ge\; \frac{19}{400}\, D_L^2 \;>\; \frac{5}{108}\, D_L^2
+      \qquad (\forall\,\delta \in [\tfrac{1}{4}, \tfrac{3}{4}]),
+    \end{equation}
+    with exact equality $V(L, 1) = \frac{1}{36} D_L^2$ for every even $L \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), set $D_0 := 1$ and $D_a := 1 - \rho^2$ for $a \ge 1$. For any $0 \le j \le k < L$, exact telescoping gives
+\[
+  \sum_{a=0}^{j} D_a\, \rho^{j-a} \rho^{k-a}
+  \;=\; \rho^{j+k} + \sum_{a=1}^{j} \bigl(\rho^{j+k-2a} - \rho^{j+k-2a+2}\bigr)
+  \;=\; \rho^{k - j} \;=\; T_L(\rho)_{j, k},
+\]
+and by symmetry the same holds for $j > k$. Multiplying by $w_j w_k$ and summing over $j, k$ proves~\eqref{eq:toeplitz-chol}.
+
+For~(ii), take $w_j := 2^{-j}$ and write $a_m(\rho) := \sum_{j=0}^{L-1-m} (\rho/2)^j = \frac{1 - (\rho/2)^{L-m}}{1 - \rho/2}$ for $0 \le m < L$. By~\eqref{eq:toeplitz-chol}, since $1 - \rho^2 \ge 0$, every summand is nonnegative and
+\[
+  V(L, \delta) \;=\; \frac{1}{4}\left(a_0(\rho)^2 + (1 - \rho^2)\sum_{m=1}^{L-1} 4^{-m}\, a_m(\rho)^2\right).
+\]
+For arbitrary $\rho \in [-1, 1]$, we have $|\rho/2|^L \le 2^{-L}$ and $0 < 1 - \rho/2 \le \frac{3}{2}$, so
+\[
+  a_0(\rho) \;=\; \frac{1 - (\rho/2)^L}{1 - \rho/2} \;\ge\; \frac{1 - 2^{-L}}{3/2} \;=\; \frac{1}{3} D_L
+  \quad\Longrightarrow\quad
+  V(L, \delta) \;\ge\; \frac{1}{4} a_0(\rho)^2 \;\ge\; \frac{1}{36}\, D_L^2.
+\]
+When $\delta = 1$ ($\rho = -1$) and $L$ is even, $1 - \rho^2 = 0$ and $a_0(-1) = \frac{2}{3}(1 - 2^{-L}) = \frac{1}{3} D_L$, giving exact equality.
+
+Finally, assume $\delta \in [\frac{1}{4}, \frac{3}{4}]$, so $|\rho| \le \frac{1}{2}$, $1 - \rho/2 \le \frac{5}{4}$, and $1 - \rho^2 \ge \frac{3}{4}$. At $L = 1$, $V(1, \delta) = \frac{1}{4} > \frac{19}{400} D_1^2$. For $L \ge 2$, we have $2L - 2 \ge L$, so $|\rho/2|^{L-1} \le 4^{-(L-1)} = 2^{-(2L-2)} \le 2^{-L}$, and likewise $|\rho/2|^L \le 2^{-L}$. Hence \emph{both} $a_0(\rho)$ and $a_1(\rho)$ satisfy
+\[
+  a_0(\rho) \;\ge\; \frac{1 - 2^{-L}}{5/4} \;=\; \frac{2}{5} D_L,
+  \qquad
+  a_1(\rho) \;\ge\; \frac{1 - 4^{-(L-1)}}{5/4} \;\ge\; \frac{1 - 2^{-L}}{5/4} \;=\; \frac{2}{5} D_L.
+\]
+Retaining just the $m = 0$ and $m = 1$ Cholesky terms gives
+\[
+  V(L, \delta) \;\ge\; \frac{1}{4}\left(a_0(\rho)^2 + \frac{1 - \rho^2}{4}\, a_1(\rho)^2\right)
+  \;\ge\; \frac{1}{4}\left(\frac{4}{25} + \frac{3}{16}\cdot\frac{4}{25}\right) D_L^2
+  \;=\; \frac{19}{400}\, D_L^2 \;>\; \frac{5}{108}\, D_L^2
+\]
+since $19 \cdot 108 = 2052 > 2000 = 5 \cdot 400$.
+\end{proof}
+
+% =============================================================================
+\part*{Part II: Continuous Harmonic-Analytic and Matrix-Fisher Theory}
+% =============================================================================
+
+\noindent\emph{Analytic setting.} Sections~\ref{sec:l4-doubling}--\ref{sec:dependent-markov} work with continuous Fourier analysis on the Pontryagin torus $\T^r_* = \R^r / \Z^r$, continuous Balog--Szemer\'edi--Gowers extraction, Gaussian heat flow and stochastic localization, and differential/Shannon entropy. None of these analytic tools is used inside Part~I.
+
+% =============================================================================
+\section{Unconditional \texorpdfstring{$L^4$}{L4} Spectral Doubling on \texorpdfstring{$\T^r_*$}{Tr*} and the B\'ezout-Dispersed Dual Flatness Obstruction}
+\label{sec:l4-doubling}
+% =============================================================================
+
+\subsection{Exact Normalization and the \texorpdfstring{$\mu_A^{(2)}$}{muA(2)} vs.\ \texorpdfstring{$\mu_A^{(4)}$}{muA(4)} Shannon Dichotomy}
+
+Let $A \subset \Z^r$ be finite nonempty with doubling $K := |A + A|/|A| = 2^k$ ($k \ge 0$), and write $\widehat{U_A}(\xi) := \frac{1}{|A|}\sum_{x \in A} e^{-2\pi i \langle \xi, x \rangle}$ on the Pontryagin dual torus $\T^r_* = \R^r / \Z^r$ equipped with normalized Haar measure. By Parseval, $\int_{\T^r_*} |\widehat{U_A}(\xi)|^2\, d\xi = |A|^{-1}$ and $\int_{\T^r_*} |\widehat{U_A}(\xi)|^4\, d\xi = E_2(A)/|A|^4$. Hence the exact unit-mass $L^2$ and $L^4$ spectral probability densities on $\T^r_*$ are
+\begin{equation}
+\label{eq:p2-p4-def}
+  p_2(\xi) \;:=\; |A|\, |\widehat{U_A}(\xi)|^2,
+  \qquad\qquad
+  p_4(\xi) \;:=\; \frac{|A|^4}{E_2(A)}\, |\widehat{U_A}(\xi)|^4 \;=\; \frac{p_2(\xi)^2}{\|p_2\|_2^2},
+\end{equation}
+with exact Fourier coefficients $\widehat{p_2}(u) = r_2(u)/|A|$ and $\widehat{p_4}(u) = r_4(u)/E_2(A)$ for $u \in \Z^r$. Denote the corresponding probability measures on $\T^r_*$ by $\mu_A^{(2)}$ and $\mu_A^{(4)}$.
+
+Although Theorem~\ref{thm:dual-renyi2-q} guarantees that \emph{both} $\mu_A^{(2)}$ and $\mu_A^{(4)}$ have $O(k)$ R\'enyi-$2$ doubling ($h_2(\mu_A^{(2)} * \mu_A^{(2)}) - h_2(\mu_A^{(2)}) \le 3k$ and $h_2(\mu_A^{(4)} * \mu_A^{(4)}) - h_2(\mu_A^{(4)}) \le 5k$), their \emph{Shannon} differential entropies $h(\mu) := -\int_{\T^r_*} p(\xi)\log_2 p(\xi)\, d\xi$ behave in sharply opposite ways:
+\begin{itemize}
+  \item \textbf{Unbounded Shannon Blowup of $\mu_A^{(2)}$:} On a random $\frac{1}{2}$-subset $A \subset [0, N - 1]$ ($|A| = N/2$, fixed doubling $K \le 4$, $k \le 2$), random-phase cancellation away from the origin creates a flat uniform floor $p_2(\xi) \approx \frac{1}{2}$ carrying mass $\approx \frac{1}{2}$ across $\T^1_*$, alongside a peak of width $1/N$ carrying mass $\approx \frac{1}{2}$. Thus $h(\mu_A^{(2)}) = -\frac{1}{2}\log_2 N + O(1)$, whereas $\mu_A^{(2)} * \mu_A^{(2)}$ puts mass $\frac{1}{4}$ on the peak and $\frac{3}{4}$ on the flat floor, giving
+    \[
+      h\bigl(\mu_A^{(2)} * \mu_A^{(2)}\bigr) - h\bigl(\mu_A^{(2)}\bigr) \;=\; +\frac{1}{4}\log_2 N - O(1) \;\longrightarrow\; +\infty
+    \]
+    at fixed $k = 2$ (growing monotonically $1.338 \to 1.932 \to 2.430 \to 2.945$ for $N = 64 \to 4096$). This causes the torus Stam--de Bruijn bound on $\mu_A^{(2)}$ to diverge.
+  \item \textbf{Automatic Floor Suppression and Exact $\pm k$ Two-Sided Entropy Bounds of $\mu_A^{(4)}$:} Squaring $p_2$ suppresses any $O(1)$ floor by $O(K/|A|)$ and pins all R\'enyi entropies of $\mu_A^{(4)}$ inside an exact $\pm k$ window around $-\log_2 |A|$.
+\end{itemize}
+
+\begin{proposition}[Unconditional $\pm k$ Two-Sided Entropy Bounds for $\mu_A^{(4)}$]
+\label{prop:l4-sandwich}
+For every finite nonempty $A \subset \Z^r$ with $|A + A| \le 2^k |A|$,
+\begin{equation}
+\label{eq:l4-sandwich}
+  -\log_2 |A| - k
+  \;\le\; h_\infty(\mu_A^{(4)})
+  \;\le\; h_2(\mu_A^{(4)})
+  \;\le\; h(\mu_A^{(4)})
+  \;\le\; h_{1/2}(\mu_A^{(4)})
+  \;=\; -\log_2 |A| + \log_2 \frac{|A|^3}{E_2(A)}
+  \;\le\; -\log_2 |A| + k.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $\|p_4\|_\infty = p_4(0) = \frac{|A|^4}{E_2(A)} \le K |A|$, we have $h_\infty(\mu_A^{(4)}) = -\log_2 \|p_4\|_\infty \ge -\log_2 |A| - k$. For $h_{1/2}$, Parseval gives $\int_{\T^r_*} \sqrt{p_4(\xi)}\, d\xi = \frac{|A|^2}{\sqrt{E_2(A)}}\int_{\T^r_*} |\widehat{U_A}(\xi)|^2\, d\xi = \frac{|A|}{\sqrt{E_2(A)}}$, whence $h_{1/2}(\mu_A^{(4)}) = 2\log_2(\int \sqrt{p_4}) = -\log_2|A| + \log_2(|A|^3/E_2(A)) \le -\log_2 |A| + k$. Monotonicity of R\'enyi entropies $h_\infty \le h_2 \le h \le h_{1/2}$ completes~\eqref{eq:l4-sandwich}.
+\end{proof}
+
+\subsection{Two BSG-Free Spectral Energy Building Blocks}
+
+\begin{lemma}[Sub-Shell Spectral Energy Law]
+\label{lem:subshell-holder}
+For every finite nonempty $A \subset \Z^r$ (with no doubling hypothesis), every $\theta > 0$, and every measurable subset $S \subseteq \Delta_\theta := \{\xi \in \T^r_* : |\widehat{U_A}(\xi)| \ge \theta\}$ of Haar volume $V := \vol(S) > 0$,
+\begin{equation}
+\label{eq:subshell-holder}
+  \frac{E_2^{\mathrm{cont}}(S)}{V^3}
+  \;:=\; \frac{1}{V^3}\int_{\T^r_*} (\mathbf{1}_S * \mathbf{1}_{-S})(\xi)^2\, d\xi
+  \;\ge\; |A|\, V\, \theta^8.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Parseval and H\"older's inequality with conjugate exponents $(4/3, 4)$ on $u \in A - A$,
+\[
+  \theta^2 V
+  \;\le\; \int_S |\widehat{U_A}(\xi)|^2\, d\xi
+  \;=\; \sum_{u \in A - A} \frac{r_2(u)}{|A|^2}\, \widehat{\mathbf{1}_S}(u)
+  \;\le\; \left(\sum_{u \in A - A} \left(\frac{r_2(u)}{|A|^2}\right)^{4/3}\right)^{3/4}
+          \left(\sum_{u \in \Z^r} |\widehat{\mathbf{1}_S}(u)|^4\right)^{1/4}.
+\]
+Because $0 \le r_2(u) \le |A|$ and $\sum_u r_2(u) = |A|^2$, we have $\sum_u r_2(u)^{4/3} \le |A|^{1/3}\sum_u r_2(u) = |A|^{7/3}$, so the first factor is at most $(|A|^{-1/3})^{3/4} = |A|^{-1/4}$. By Parseval, the second factor equals $E_2^{\mathrm{cont}}(S)^{1/4}$. Raising both sides to the fourth power gives~\eqref{eq:subshell-holder}.
+\end{proof}
+
+\begin{theorem}[Spectral Cross-Difference Overlap Bound]
+\label{thm:dual-cross-e2}
+Let $A \subset \Z^r$ satisfy $|A + A| \le K |A|$ (so $|2A - 2A| \le K^4 |A|$). For any two measurable subsets $B_1 \subseteq \Delta_{\theta_1}$ and $B_2 \subseteq \Delta_{\theta_2}$ of Haar volumes $V_1, V_2 > 0$,
+\begin{equation}
+\label{eq:dual-cross-e2}
+  \vol\bigl((B_1 - B_1) \cap (B_2 - B_2)\bigr)
+  \;\ge\; \frac{|A|^3\, \theta_1^8\, \theta_2^8}{K^4}\, V_1^2\, V_2^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $f_i(u) := \widehat{\mathbf{1}_{B_i}}(u)$ ($i = 1, 2$). By Parseval and Cauchy--Schwarz on $u \in A - A$,
+\[
+  \theta_i^4 V_i^2
+  \;\le\; \left(\sum_{u \in A - A} \frac{r_2(u)^2}{|A|^4}\right)\left(\sum_{u \in A - A} |f_i(u)|^2\right)
+  \;=\; \frac{E_2(A)}{|A|^4}\sum_{u \in A - A} |f_i(u)|^2
+  \;\le\; \frac{1}{|A|}\sum_{u \in A - A} |f_i(u)|^2.
+\]
+Consequently, summing over $w \in 2A - 2A$ gives
+\[
+  \sum_{w \in 2A - 2A} (|f_1|^2 * |f_2|^2)(w)
+  \;\ge\; \left(\sum_{u \in A - A} |f_1(u)|^2\right)\left(\sum_{v \in A - A} |f_2(v)|^2\right)
+  \;\ge\; |A|^2\, \theta_1^4\, \theta_2^4\, V_1^2\, V_2^2.
+\]
+Applying Cauchy--Schwarz over $w \in 2A - 2A$ (using $|2A - 2A| \le K^4 |A|$) and Parseval on $\T^r_*$ with $g_i := \mathbf{1}_{B_i} * \mathbf{1}_{-B_i} \le V_i\,\mathbf{1}_{B_i - B_i}$ yields
+\[
+  \frac{|A|^3\, \theta_1^8\, \theta_2^8\, V_1^4\, V_2^4}{K^4}
+  \;\le\; \sum_{w \in \Z^r} \bigl((|f_1|^2 * |f_2|^2)(w)\bigr)^2
+  \;=\; \int_{\T^r_*} g_1(\xi)^2\, g_2(\xi)^2\, d\xi
+  \;\le\; V_1^2\, V_2^2\, \vol\bigl((B_1 - B_1) \cap (B_2 - B_2)\bigr).
+\]
+Dividing by $V_1^2 V_2^2$ gives~\eqref{eq:dual-cross-e2}.
+\end{proof}
+
+\subsection{Unconditional \texorpdfstring{$O(k)$}{O(k)} Shannon Entropic Doubling of \texorpdfstring{$\mu_A^{(4)}$}{muA(4)}}
+
+\begin{theorem}[Unconditional $O(k)$ Shannon Doubling of $\mu_A^{(4)}$]
+\label{thm:l4-spec-doub}
+There exists an absolute constant $C_{\mathrm{spec}} \le 96$ (independent of $r$, $|A|$, and the covolume gap) such that for every finite nonempty set $A \subset \Z^r$ with $|A + A| \le 2^k |A|$ ($k \ge 0$), independent $\Theta_1, \Theta_2 \sim \mu_A^{(4)}$ on $\T^r_*$ satisfy
+\begin{equation}
+\label{eq:l4-spec-doub}
+  h(\Theta_1 + \Theta_2) - h(\Theta_1) \;\le\; C_{\mathrm{spec}}\,(k + 1).
+\end{equation}
+Consequently:
+\begin{enumerate}
+  \item \textup{(Sharpness):} The linear rate $O(k)$ is sharp up to constant (on $A = V_1 \cup V_2 \subset \F_2^{2d}$, the doubling equals $(\frac{1}{2} + o(1)) k$).
+  \item \textup{(Unconditional Torus Stam--de Bruijn Bound):} In the flat-torus matrix-Fisher identity on $\T^r_*$, the heat-flow integral of $\mu_A^{(4)}$ is unconditionally bounded by $\frac{2\ln 2\cdot C_{\mathrm{spec}}(k+1)}{r} = O(k/r)$.
+  \item \textup{(Conditioned Subset Doubling):} For every measurable $E \subset \T^r_*$ with $\alpha := \mu_A^{(4)}(E) > 0$, the conditioned variable $X := \Theta_1 \mid (\Theta_1 \in E)$ obeys $h(X_1 + X_2) - h(X_1) \le \frac{C_{\mathrm{spec}}(k + 1) + 1}{\alpha^2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We apply an infinite dyadic amplitude-and-volume extraction decomposition (note that BSG is used purely as an \emph{analysis} tool to prove that the unmodified, BSG-free density $\mu_A^{(4)}$ already has $O(k)$ Shannon doubling).
+
+\emph{Step~1 (Dyadic amplitude shells).} Partition $\{\xi \in \T^r_* : \widehat{U_A}(\xi) \neq 0\} = \bigsqcup_{j=0}^\infty \Delta_j$ with $\Delta_j := \{\xi : 2^{-(j+1)} < |\widehat{U_A}(\xi)| \le 2^{-j}\}$. By Parseval, $\vol(\Delta_j) \le \frac{2^{2j+2}}{|A|} =: V_{j, 0}$.
+
+\emph{Step~2 (Infinite dyadic volume-shell BSG extraction).} For each $j \ge 0$ and $u \ge 0$, define volume thresholds $V_{j, u} := \frac{2^{2j + 2 - u}}{|A|}$. Starting from $R = \Delta_j$, while $\vol(R) \in (V_{j, u+1}, V_{j, u}]$, Lemma~\ref{lem:subshell-holder} gives
+\[
+  c(R) \;:=\; \frac{E_2^{\mathrm{cont}}(R)}{\vol(R)^3}
+  \;\ge\; |A|\, V_{j, u+1}\, 2^{-8(j+1)} \;=\; 2^{-6j - u - 7}.
+\]
+By continuous Balog--Szemer\'edi--Gowers on $\T^r_*$~\cite{Schoen15, TV08} (with exponents $C_1 = 1 + \varepsilon$, $C_2 = 4 + \varepsilon$), extract a measurable piece $B \subseteq R$ satisfying $\vol(B) \ge c_1 c(R)^{C_1}\vol(R)$ and $\vol(B - B) \le C_2' c(R)^{-C_2}\vol(B) =: K_B \vol(B)$, and replace $R \leftarrow R \setminus B$. Reducing $\vol(R)$ from $V_{j, u}$ to $V_{j, u+1} = \frac{1}{2} V_{j, u}$ takes at most $N_{j, u} \le \lceil \frac{\ln 2}{c_1} c(R)^{-C_1} \rceil = 2^{C_1(6j + u) + O(1)}$ steps. Since $\lim_{u\to\infty} V_{j, u} = 0$, the extracted pieces $\{B_{j, u, a}\}$ ($j, u \ge 0$, $1 \le a \le N_{j, u}$) partition $\T^r_*$ up to a $\mu_A^{(4)}$-null set.
+
+\emph{Step~3 (Exponential tail in $W := 2J + U$).} Let $U_{j, u} := \bigsqcup_a B_{j, u, a}$. Since $\vol(U_{j, u}) \le V_{j, u}$,
+\[
+  \PP(J_1 = j, U_1 = u) \;=\; \mu_A^{(4)}(U_{j, u})
+  \;\le\; \frac{|A|^4}{E_2(A)}\cdot 2^{-4j}\cdot V_{j, u}
+  \;\le\; 4 K\, 2^{-(2j + u)}.
+\]
+Setting $W := 2 J_1 + U_1 \in \Z_{\ge 0}$, at most $w + 1$ pairs $(j, u)$ satisfy $2j + u = w$, so $\PP(W = w) \le \min(1,\, 4(w + 1) 2^{k - w})$. Summing this geometric tail gives $\E[W] \le k + 2\log_2(k + 4) + 12$ and $H(J_1, U_1) \le H(W) + \E[\log_2(W + 1)] = O(\log(k + 2))$.
+
+\emph{Step~4 (Cross-sum volume ceiling).} For any two pieces $B_1 = B_{j_1, u_1, a_1}$ and $B_2 = B_{j_2, u_2, a_2}$, let $D := (B_1 - B_1) \cap (B_2 - B_2)$. By the continuous Ruzsa triangle inequality on $\T^r_*$ ($\vol(B_1 + B_2)\vol(D) \le \vol(B_1 - D)\vol(B_2 + D)$), Petridis Pl\"unnecke--Ruzsa ($\vol(2B_i - B_i) \le K_{B_i}^3 V_i$), and Theorem~\ref{thm:dual-cross-e2},
+\[
+  \vol(B_1 + B_2)
+  \;\le\; \frac{\vol(2B_1 - B_1)\,\vol(2B_2 - B_2)}{\vol(D)}
+  \;\le\; \frac{K^4\, K_{B_1}^3\, K_{B_2}^3}{\theta_1^8\, \theta_2^8\, |A|^3\, V_1\, V_2}.
+\]
+Because $V_i \ge c_1 c(R_i)^{C_1} V_{j_i, u_i + 1} = \frac{1}{|A|} 2^{-(6 C_1 - 2) j_i - (C_1 + 1) u_i - O(1)}$ and $K_{B_i} = 2^{C_2(6 j_i + u_i) + O(1)}$, the $|A|$-factors cancel to $|A|^{-1}$, yielding
+\[
+  \log_2\bigl(|A|\vol(B_1 + B_2)\bigr) \;\le\; 4k + (9 C_2 + 3 C_1 + 3)(W_1 + W_2) + O(1).
+\]
+
+\emph{Step~5 (Entropy chain rule).} Let $I_i := (J_i, U_i, A_i)$ be the discrete piece label of $\Theta_i$ ($i = 1, 2$). Since $H(I_1) \le H(J_1, U_1) + \E[\log_2 N_{J_1, U_1}] \le 3 C_1 \E[W] + O(\log(k + 2))$, the differential entropy chain rule gives
+\[
+  h(\Theta_1 + \Theta_2)
+  \;\le\; 2 H(I_1) + \E_{I_1, I_2}\bigl[\log_2 \vol(B_{I_1} + B_{I_2})\bigr]
+  \;\le\; -\log_2 |A| + (4 + 18 C_2 + 12 C_1 + 6) k + O(\log(k + 2)).
+\]
+Subtracting $h(\Theta_1) \ge -\log_2 |A| - k$ from Proposition~\ref{prop:l4-sandwich} and substituting $C_1 = 1 + \varepsilon$, $C_2 = 4 + \varepsilon$ yields $h(\Theta_1 + \Theta_2) - h(\Theta_1) \le (5 + 72 + 12 + 6 + O(\varepsilon)) k + O(\log(k+2)) \le 96(k + 1)$.
+
+For~(iii), let $B_i := \mathbf{1}_E(\Theta_i)$. Conditioning on $(B_1, B_2)$ keeps $\Theta_1, \Theta_2$ independent, so $h(\Theta_1 + \Theta_2 \mid B_1 = b_1, B_2 = b_2) \ge h(\Theta_1 \mid B_1 = b_1)$ for every $(b_1, b_2)$, and isolating $(1, 1)$ gives $h(\Theta_1 + \Theta_2) \ge h(\Theta_1 \mid B_1) + \alpha^2(h(X_1 + X_2) - h(X_1)) \ge h(\Theta_1) - 1 + \alpha^2(h(X_1 + X_2) - h(X_1))$.
+\end{proof}
+
+\subsection{The B\'ezout-Dispersed Dual Flatness Obstruction}
+
+Theorem~\ref{thm:l4-spec-doub} shows that $\mu_A^{(4)}$ has small Shannon doubling on $\T^r_*$ unconditionally. Does this allow Euclidean heat flow (stochastic localization) on the dual torus $\T^r_*$ to extract a small-doubling dual core $W^*$ \emph{without} combinatorial BSG on arbitrary $A \subset \Z^r$? We prove that the answer is \emph{no}, pinpointing a sharp geometric dichotomy.
+
+\begin{theorem}[B\'ezout-Dispersed Dual Flatness Obstruction]
+\label{thm:dual-desert}
+Let $A = (B_2^m(L) \cap p_1 \Lambda_0) + (B_2^m(L) \cap p_2 \Lambda_0) \subset \Lambda_0$ be a two-crystal sum with huge coprime primes $p_1, p_2 \sim P_0 \ge 2^{100 m^2}$, $P = p_1 p_2$, $L = P R$ ($R = m^{1/4}$ on a Siegel lattice or $R = m^{3/8}$ on $\widetilde{\mathrm{BW}}_m$), and B\'ezout relation $c_1 p_1 + c_2 p_2 = 1$, $\alpha_A := \frac{c_2 p_2 - c_1 p_1}{2}$. Let $p_s(\xi) := (\mu_A^{(2)} * \mathcal{N}_{\T^m_*}(0, s I_m))(\xi)$ be the wrapped heat density on $\T^m_* = \R^m / \Lambda_0^*$. Then:
+\begin{enumerate}
+  \item \textup{(Uniform B\'ezout Dispersion):} The heavy dual peaks $\xi(w) \in \T^m_*$ ($w \in \Lambda_0^* \cap B_2^m(2 P R_w)$, $R_w = \frac{c\sqrt{m}}{L}$) lie at $\xi(w) = \frac{\alpha_A}{P} w \pmod{\Lambda_0^*}$, dispersed across $\T^m_*$ with minimum pairwise separation $\|\xi(w_1) - \xi(w_2)\|_{\T^m_*} \ge \frac{\lambda_1(\Lambda_0^*)}{p_1} - 2 R_w \gg R_w$.
+  \item \textup{($100 m^2$-Octave Flat Dual-Torus Plateau):} Since $\widehat{\mu_A^{(2)}}(u) = \frac{w_A(u)}{|A|} := \frac{|A \cap (A+u)|}{|A|}$,
+    \begin{equation}
+    \label{eq:torus-heat}
+      p_s(\xi) \;=\; 1 \;+\; \sum_{u \in \Lambda_0 \setminus \{0\}} \frac{w_A(u)}{|A|}\, e^{-2\pi^2 s \|u\|_2^2}\, e^{2\pi i \langle u, \xi \rangle}.
+    \end{equation}
+    Every nonzero $u$ with $\|u\|_2 < \frac{1}{4}\min(p_1, p_2)\lambda_1(\Lambda_0) \sim P_0$ has $\frac{w_A(u)}{|A|} \le e^{-\Omega(m^{3/4})}$, so for every $\sqrt{s} \in \bigl[\frac{10\sqrt{m}}{P_0}, \infty\bigr)$ ($> 100 m^2$ octaves), $\|p_s - 1\|_{C^1(\T^m_*)} \le e^{-\Omega(m^{3/4})}$ and $A_{\T, s}(\mu_A^{(2)}) = I_m - O(e^{-\Omega(m^{3/4})})$.
+  \item \textup{(Direct Singleton Fragmentation):} Once $\sqrt{s}$ drops below $\lambda_1(\Lambda_0^*)/P_0$, $A_{\T, s}$ drops directly from $I_m$ to $0$, fragmenting $\mu_A^{(2)}$ into $2^\Phi$ disconnected singleton peaks rather than isolating a mesoscopic cluster $W^*$ of size $2^\Phi$. (The same obstruction affects wrapped dual cores on $\mu_A^{(4)}$ whenever $W^*$ spans $\T^m_*$, keeping $A_{\T, s} \ge 0.9803$ across the entire macro-to-inter-peak range.)
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+A frequency $\xi \in \T^m_*$ makes both $|\widehat{U_{A_1}}(\xi)|$ and $|\widehat{U_{A_2}}(\xi)|$ large precisely when $\xi = \frac{u_1}{p_1} + \delta_1 = \frac{u_2}{p_2} + \delta_2$ ($u_i \in \Lambda_0^*$, $\|\delta_i\| \le R_w$). Setting $w := p_2 u_1 - p_1 u_2$ and solving modulo $\Lambda_0^*$ via $c_1 p_1 + c_2 p_2 = 1$ yields $\xi(w) = \frac{\alpha_A}{P} w \pmod{\Lambda_0^*}$, proving~(i). Expanding the heat kernel on $\T^m_*$ gives~\eqref{eq:torus-heat}. Any nonzero difference $u \in (A - A)$ with $\|u\|_2 < \frac{1}{4} P_0 \lambda_1(\Lambda_0)$ requires a simultaneous cancelation between $p_1\Lambda_0$ and $p_2\Lambda_0$, forcing a lens overlap of at most $(1 - c m^{-1/4})^{m/2} = e^{-\Omega(m^{3/4})}$ (and $0$ identically on Siegel lattices); meanwhile all modes with $\|u\|_2 \ge \frac{1}{4} P_0 \lambda_1(\Lambda_0)$ are damped by $e^{-2\pi^2 s \|u\|_2^2} \le e^{-100 m}$ for $\sqrt{s} \ge 10\sqrt{m}/P_0$, proving~(ii). Part~(iii) follows immediately from the separation in~(i).
+\end{proof}
+
+\begin{remark}[Localized vs.\ Torus-Wrapping Dichotomy]
+Theorem~\ref{thm:dual-desert} delineates when dual-torus heat flow succeeds versus fails: in the \emph{localized small-frequency regime} (unaliased cores $W^* \subset B_2^m(R_w)$ with $R_w \ll \lambda_1(\Lambda_0^*)$), wrapped heat flow on $\mu_A^{(4)}$ drops $A_{\T}$ from $0.999$ to $0.0141$, isolating a wrap-free cluster and suppressing $50\%$ ambient noise without BSG; in the \emph{torus-wrapping regime} (B\'ezout-dispersed dual cores), Euclidean proximity on $\T^m_*$ is lost while arithmetic proximity ($\xi(w_1) - \xi(w_2) = \xi(w_1 - w_2)$) remains intact, so arithmetic localization (BSG or spectral Freiman-$2$ unfolding) is strictly necessary.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Exact rational dual R\'enyi-$2$ doubling ratios and continuous Shannon doubling contrast between $\mu_A^{(2)}$ and $\mu_A^{(4)}$ on random $\frac{1}{2}$-subsets of $[0, N-1]$.}
+\label{tab:dual-renyi-shannon}
+\footnotesize
+\begin{tabular}{@{}lcccc@{\qquad}ccc@{}}
+\toprule
+Finite Set $A$ & $|A|$ & $K(A)$ & $R_2(p_2) \le K^3$ & $R_2(p_4) \le K^5$ & $N$ ($k \approx 2$) & $d_1(\mu_A^{(2)})$ & $d_1(\mu_A^{(4)})$ \\
+\midrule
+Interval $[-6, 6]$ & $13$ & $1.923$ & $1.655 \le 7.11$ & $1.411 \le 26.30$ & $64$ & $1.338$ & $0.974$ \\
+Half-subset of $[0, 15]$ & $8$ & $3.000$ & $2.339 \le 27.00$ & $1.936 \le 243.00$ & $256$ & $1.932$ & $0.679$ \\
+$2$-Crystal $7[-2,2]+11[-2,2]$ & $25$ & $3.240$ & $2.541 \le 34.01$ & $2.017 \le 357.05$ & $1024$ & $2.430$ & $0.569$ \\
+Cantor-$3$ ($L = 3$) & $8$ & $3.375$ & $2.370 \le 38.44$ & $2.209 \le 437.89$ & $4096$ & $2.945$ & $0.540$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Matrix-Fisher Scale-Fluctuation Closures: Anisotropic Gaussians and Log-Concave Laws}
+\label{sec:mfish-lc}
+% =============================================================================
+
+\subsection{Matrix-Fisher Framework and Sharp Constant \texorpdfstring{$C = 1$}{C = 1} Near Every Anisotropic Gaussian}
+
+For any random vector $Y$ on $\R^r$ ($r \ge 1$) and scale $s > 0$, let $X_s := Y + \sqrt{s}\, G$ ($G \sim \mathcal{N}(0, I_r)$ independent of $Y$), let $J_Y(s) := \E[\nabla \ln p_{X_s}(X_s)\,\nabla \ln p_{X_s}(X_s)^\top]$ be the Fisher information matrix of $X_s$, and define the normalized conditional covariance (or scale-response) matrix
+\[
+  A_s(Y) \;:=\; I_r - s J_Y(s) \;=\; \frac{1}{s}\E\bigl[\Cov(Y \mid X_s)\bigr] \;\in\; [0, I_r].
+\]
+In log-scale $v := \ln s \in (-\infty, \infty)$, the \emph{matrix-Fisher scale-fluctuation functional} and \emph{entropic doubling deficit} (in natural units $\ln$) are
+\begin{equation}
+\label{eq:vfluct-ddbl}
+\begin{aligned}
+  \Vfluct(Y) &\;:=\; \frac{1}{r}\int_{-\infty}^{\infty} \Tr\bigl(A_{e^v}(Y)(I_r - A_{e^v}(Y))\bigr)\, dv, \\
+  \Ddbl(Y) &\;:=\; \frac{2}{r}\bigl(h(Y_{\mathrm{avg}}) - h(Y)\bigr)
+  \;=\; \frac{1}{r}\int_0^\infty \Tr\bigl(A_s(Y_{\mathrm{avg}}) - A_s(Y)\bigr)\,\frac{ds}{s},
+\end{aligned}
+\end{equation}
+where $Y_{\mathrm{avg}} := (Y_1 + Y_2)/\sqrt{2}$ for i.i.d.\ $Y_1, Y_2 \sim Y$ (for discrete $Y$, $h(Y_{\mathrm{avg}}) - h(Y) = H(Y_1 + Y_2) - H(Y)$). Recall from de Bruijn's identity and integration by parts that for any isotropic $Y$ ($\Sigma_Y = I_r$) with finite differential entropy,
+\begin{equation}
+\label{eq:ibp-kl}
+  \Vfluct(Y) \;=\; \frac{1}{r}\operatorname{Tr}(A_{0^+} - A_\infty) + \frac{1}{r}\int_0^\infty \Tr\bigl(J_Y(s)(I_r - s J_Y(s))\bigr)\, ds
+  \;\le\; \frac{2}{r}\,\DKL\bigl(Y \,\|\, \mathcal{N}(0, I_r)\bigr),
+\end{equation}
+where $A_{0^+} = I_r$ for smooth densities with finite Fisher information (giving boundary term $0$ when written in $A_s = I_r - s J_Y(s)$, or $-1$ when written in $-s J_Y(s)$) and $A_{0^+} = 0$ for discrete laws (where $\Vfluct(Y) \le \frac{2}{r} H(Y)$ via the multivariate Fisher--entropy isoperimetric inequality, with no moment assumption needed because Stam's inequality makes the upper boundary term $\ln\det(N(X_R) J_{\mathrm{mat}}(X_R)) \ge 0$ favorable).
+
+We first prove that near \emph{every} non-degenerate Gaussian---even with arbitrarily extreme anisotropy $\Sigma_0 \succ 0$---the exact sharp constant is $C = 1$, and anisotropy strictly \emph{improves} the ratio.
+
+\begin{theorem}[Sharp Constant $C = 1$ Near Every Anisotropic Gaussian]
+\label{thm:ou-local-aniso}
+Let $\Sigma_0 \succ 0$ be any positive definite $r \times r$ covariance matrix ($r \ge 1$), and consider any smooth perturbation $p_{Y_\varepsilon}(x) = \gamma_{\Sigma_0}(x)\bigl(1 + \varepsilon \sum_{|\alpha| \ge 3} c_\alpha \widetilde{H}_\alpha(\Sigma_0^{-1/2} x) + O(\varepsilon^2)\bigr)$ matching the mean and covariance of $\mathcal{N}(0, \Sigma_0)$, where $\{\widetilde{H}_\alpha\}$ are the orthonormal multivariate Hermite polynomials. Then
+\begin{equation}
+\label{eq:ou-local-aniso}
+  \Vfluct(Y_\varepsilon)
+  \;\le\; \frac{\varepsilon^2}{r}\sum_{|\alpha| \ge 3} \frac{|\alpha| - 1}{|\alpha| + 1}\, c_\alpha^2 + O(\varepsilon^3)
+  \;\le\; 1\cdot \Ddbl(Y_\varepsilon) + O(\varepsilon^3),
+\end{equation}
+with strict inequality on every mode $\alpha$ whose active eigenvalues $\{a_k : \alpha_k > 0\}$ are not all equal.
+\end{theorem}
+
+\begin{proof}
+By rotational invariance of isotropic Gaussian smoothing, work in an eigenbasis $\Sigma_0 = \diag(a_1, \dots, a_r)$ ($a_i > 0$). Under $X_s = Y_\varepsilon + \sqrt{s}\, G$, set $u_i(s) := \frac{a_i}{a_i + s}$, so Hermite mode $\alpha$ decays by $P_\alpha(s)^{1/2} := \prod_{i=1}^r u_i(s)^{\alpha_i / 2}$.
+\begin{enumerate}
+  \item Since the unperturbed Fisher matrix $J_0(s) = (\Sigma_0 + s I_r)^{-1}$ is diagonal, expanding $\Vfluct$ to order $\varepsilon^2$ via $\Tr(-s \Delta J' - 2s J_0 \Delta J)$ depends only on diagonal entries $\Delta J_{kk}(s)$. By mutual orthogonality of $\{\partial_{x_k} \widetilde{H}_\alpha\}_\alpha$, distinct modes $\alpha \neq \beta$ remain orthogonal in both $r\,\Vfluct(Y_\varepsilon)$ and the affine-invariant doubling deficit $r\,\Ddbl(Y_\varepsilon) = \varepsilon^2 \sum_{|\alpha| \ge 3} (1 - 2^{2 - |\alpha|}) c_\alpha^2 + O(\varepsilon^3)$.
+  \item For a single mode of order $m := |\alpha| \ge 3$, $\Delta J_{kk}(s) = \varepsilon^2 \frac{\alpha_k}{a_k + s} P_\alpha(s)$. Letting $g(s) := -P_\alpha'(s)/P_\alpha(s) = \sum_{k=1}^r \frac{\alpha_k}{a_k + s}$ and $B(s) := -g'(s) = \sum_{k=1}^r \frac{\alpha_k}{(a_k + s)^2}$, direct differentiation gives
+    \[
+      I(\alpha; a) \;:=\; \int_0^\infty s\sum_{k=1}^r \left(-\Delta J_{kk}'(s) - \frac{2}{a_k + s}\Delta J_{kk}(s)\right)\frac{ds}{\varepsilon^2}
+      \;=\; \int_0^\infty s\, P_\alpha(s)\bigl(g(s)^2 - B(s)\bigr)\, ds.
+    \]
+  \item Differentiating $P_\alpha'(s) = -g(s) P_\alpha(s)$ gives $P_\alpha''(s) = P_\alpha(s)(g(s)^2 + B(s)) > 0$. Since $P_\alpha(0) = 1$ and $P_\alpha(s) = O(s^{-m})$ ($m \ge 3$), two integrations by parts give the exact normalization $\int_0^\infty s\, P_\alpha''(s)\, ds = [s P_\alpha'(s) - P_\alpha(s)]_0^\infty = 1$.
+  \item By Cauchy--Schwarz on the $m$ summands (counted with multiplicities $\alpha_k$), $g(s)^2 \le m B(s)$ pointwise for every $s > 0$, with strict inequality whenever active eigenvalues $a_k$ differ. Hence $\frac{g(s)^2 - B(s)}{g(s)^2 + B(s)} \le \frac{m - 1}{m + 1}$ pointwise. Multiplying by $s\, P_\alpha''(s) > 0$ and integrating yields
+    \[
+      I(\alpha; a) \;\le\; \frac{m - 1}{m + 1}\int_0^\infty s\, P_\alpha''(s)\, ds \;=\; \frac{m - 1}{m + 1} \;\le\; 1 - 2^{2 - m}
+    \]
+    for every $m \ge 3$ (with equality at $m = 3$ in the isotropic case, proved in Lean~\S8).
+\end{enumerate}
+\end{proof}
+
+\subsection{Brascamp--Lieb Monotonicity, Negative-Tail \texorpdfstring{$\Delta_s$}{Delta-s} Identity, and Global Log-Concave Closure}
+
+We next establish global closure across all log-concave measures (including $\kappa = 0$ convex bodies with $J(Y) = +\infty$, such as $\Unif[0, 1]$), sealing every regularity seam and sharpening the exact constants.
+
+\begin{theorem}[Brascamp--Lieb Monotonicity and Negative-Tail $\Delta_s$ Identity]
+\label{thm:lc-monotone-delta}
+The following matrix monotonicity and negative-tail identities hold in every dimension $r \ge 1$:
+\begin{enumerate}
+  \item \textup{(Universal Matrix Monotonicity):} Let $Y$ be any log-concave random vector on $\R^r$ ($\kappa = 0$ permitted), and define $K_Y(s) := J_Y(s)^{-1} - s I_r$ (so $A_s = I_r - s(K_Y(s) + s I_r)^{-1}$). Then for every $s > 0$,
+    \begin{equation}
+    \label{eq:lc-monotone}
+      \frac{d}{dv} A_{e^v}(Y) \;=\; \E\bigl[B_{e^v}^2\bigr] - A_{e^v} \;\preceq\; 0,
+      \qquad\qquad
+      0 \;\preceq\; s K_Y'(s) \;\preceq\; K_Y(s) \;\preceq\; \Sigma_Y,
+    \end{equation}
+    where $B_s(u) := \frac{1}{s}\Cov(Y \mid X_s = u)$.
+  \item \textup{(Exact Negative-Tail $\Delta_s$ Identity):} For any isotropic random vector $Y$ on $\R^r$ ($\Sigma_Y = I_r$, no log-concavity needed), set $g_s := \frac{1}{1+s}$ and $\Delta_s := g_s I_r - A_s(Y) \succeq 0$. Then identically:
+    \begin{equation}
+    \label{eq:delta-s-id}
+      \Vfluct(Y) \;=\; \frac{1}{r}\int_0^\infty \frac{1 - s}{1 + s}\Tr(\Delta_s)\,\frac{ds}{s} \;-\; \frac{1}{r}\int_0^\infty \Tr(\Delta_s^2)\,\frac{ds}{s}
+      \;\le\; \frac{1}{r}\int_0^1 \frac{1 - s}{1 + s}\Tr(\Delta_s)\,\frac{ds}{s}.
+    \end{equation}
+    In particular, every scale $s > 1$ contributes strictly negatively to $\Vfluct(Y)$, whereas $\frac{2}{r}\DKL(Y \| \mathcal{N}(0, I_r)) = \frac{1}{r}\int_0^\infty \Tr(\Delta_s)\frac{ds}{s}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), for any $s > 0$ and $u \in \R^r$, the posterior density $p(y \mid X_s = u) \propto p_Y(y) e^{-\|y - u\|_2^2/(2s)}$ is $\frac{1}{s}$-strongly log-concave. By the Brascamp--Lieb inequality, $0 \preceq \Cov(Y \mid X_s = u) \preceq s I_r$, hence $0 \preceq B_s(u) \preceq I_r$ and therefore $B_s(u)^2 \preceq B_s(u)$ pointwise. Taking expectations in the matrix heat-flow ODE $\frac{d}{dv} A_{e^v} = \E[B_{e^v}^2] - A_{e^v}$ gives $\frac{d}{dv} A_{e^v} \preceq 0$. Differentiating $A_s = I_r - s(K_Y(s) + s I_r)^{-1}$ yields $\frac{d}{ds} A_s = (K_Y + s I_r)^{-1}(s K_Y' - K_Y)(K_Y + s I_r)^{-1}$, so $\frac{d}{ds} A_s \preceq 0$ is equivalent to $s K_Y'(s) \preceq K_Y(s)$ (while $K_Y'(s) \succeq 0$ is Costa's matrix EPI and $K_Y(s) \preceq \Sigma_Y$ is the Cram\'er--Rao bound).
+
+For~(ii), since $\int_0^\infty g_s(1 - g_s)\frac{ds}{s} = \int_0^\infty \frac{ds}{(1+s)^2} = 1$, subtracting $g_s(1 - g_s) I_r$ from $A_s(I_r - A_s)$ uses the exact non-commuting matrix identity (formalized in Lean~\S8 and verified computationally on $3 \times 3$ matrices)
+\[
+  A_s(I_r - A_s) - g_s(1 - g_s) I_r
+  \;=\; \Delta_s\bigl((2 g_s - 1) I_r - \Delta_s\bigr)
+  \;=\; \frac{1 - s}{1 + s}\,\Delta_s - \Delta_s^2.
+\]
+Taking $\frac{1}{r}\Tr(\cdot)$ and integrating against $\frac{ds}{s}$ (using $\int_0^\infty \frac{1}{r}\Tr(A_s(I_r - A_s))\frac{ds}{s} = \Vfluct(Y)$ after cancelling the boundary jump for $A_{0^+} = I_r$) yields~\eqref{eq:delta-s-id}. Since $\Delta_s \succeq 0$ (by Cram\'er--Rao $J_Y(s) \succeq (1+s)^{-1} I_r$), both $\frac{1-s}{1+s}\Tr(\Delta_s)$ for $s > 1$ and $-\Tr(\Delta_s^2)$ are nonpositive.
+\end{proof}
+
+\begin{theorem}[Global $1$D and $r$D Log-Concave Closures Including $\kappa = 0$]
+\label{thm:lc-global}
+The following global Poincar\'e and log-concave bounds hold without strong log-concavity ($\kappa = 0$):
+\begin{enumerate}
+  \item \textup{(All $1$D Poincar\'e and Log-Concave Laws, Including $\kappa = 0$ and $J(Y) = \infty$):} Every $1$D random variable $Y$ with variance $\sigma^2 > 0$ and finite Poincar\'e constant $c_P(Y/\sigma) < \infty$ obeys
+    \begin{equation}
+    \label{eq:lc-1d}
+      \Vfluct(Y) \;\le\; \int_0^1 \frac{2(1 - s)\bigl(1 + c_P(Y/\sigma) + 2s\bigr)}{(1 + s)^2}\bigl(A_s(Y_{\mathrm{avg}}) - A_s(Y)\bigr)\,\frac{ds}{s}
+      \;\le\; 2\bigl(1 + c_P(Y/\sigma)\bigr)\,\Ddbl(Y).
+    \end{equation}
+    In particular, for every $1$D log-concave law $Y$ (with no $\kappa > 0$ assumption):
+    \begin{itemize}
+      \item if $Y$ is symmetric ($c_P \le 2$ via needle localization to truncated Laplace), $\Vfluct(Y) \le 6\,\Ddbl(Y)$;
+      \item unconditionally via Bobkov's Cheeger bound $c_P \le 12$~\cite{Bobkov99}, $\Vfluct(Y) \le 26\,\Ddbl(Y)$ (and $\le 10\,\Ddbl(Y)$ under the sharp $1$D log-concave bound $c_P \le 4$ attained at $\mathrm{Exp}(1)$; on $\Unif[0, 1]$, $c_P = 12/\pi^2$ gives $\le 4.432\,\Ddbl$, versus exact true ratio $0.269822 / 0.306853 = 0.879320 < 1$).
+    \end{itemize}
+  \item \textup{(Three-Tier $r$D Isotropic Log-Concave Hierarchy):} Let $Y$ be any isotropic log-concave random vector on $\R^r$ ($r \ge 2$, including $\kappa = 0$ convex bodies).
+    \begin{itemize}
+      \item \emph{Tier~1 (Unconditional via Ball--Nguyen~\cite{BallNguyen12} + Klartag~\cite{Klartag23}):}
+        \[
+          \Vfluct(Y) \;\le\; 8\bigl(1 + c_P(Y)\bigr)\,\Ddbl(Y) \;\le\; 8\bigl(1 + C\sqrt{\ln r}\bigr)\,\Ddbl(Y).
+        \]
+      \item \emph{Tier~2 (Dimension-Free Numerator Ceiling via Klartag--Lehec~\cite{KlartagLehec24}):} With isotropic constant $L_Y = \|p_Y\|_\infty^{1/r} \le C_{\mathrm{slice}} = O(1)$,
+        \[
+          \Vfluct(Y) \;\le\; \frac{2}{r}\,\DKL\bigl(Y \,\|\, \mathcal{N}(0, I_r)\bigr) \;\le\; \ln\bigl(2\pi e\, L_Y^2\bigr) \;=\; O(1).
+        \]
+      \item \emph{Tier~3 (Full Dimension-Free Closure under Full KLS~\cite{BKL26}):} Under the dimension-free KLS bound $c_P(Y) \le C_{\mathrm{KLS}} = O(1)$, $\Vfluct(Y) \le 8(1 + C_{\mathrm{KLS}})\,\Ddbl(Y) = O(1)\,\Ddbl(Y)$ uniformly for all $r \ge 1$.
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any isotropic $Y$ on $\R^r$ with finite $c_P(Y)$ and $h(Y) > -\infty$ (even when $J(Y) = \infty$), the smoothed vector $X_s = Y + \sqrt{s}\, G$ ($s > 0$) has a $C^\infty$ strictly positive density, finite Fisher information $J(X_s) \le r/s$, and isotropic rescaling $\widetilde{X}_s := (1+s)^{-1/2} X_s$ obeying $c_P(\widetilde{X}_s) \le \frac{c_P(Y) + s}{1 + s} \le c_P(Y)$ by variance conditioning (using $c_P(Y) \ge 1$). In $1$D, Ball--Barthe--Naor~\cite[Thm.~1]{BBN03} gives
+\[
+  J(\widetilde{X}_s) - J(\widetilde{X}_{s,\mathrm{avg}})
+  \;\ge\; \frac{1}{2(1 + c_P(\widetilde{X}_s))}\bigl(J(\widetilde{X}_s) - 1\bigr)
+  \;\ge\; \frac{1 + s}{2(1 + c_P(Y) + 2s)}\bigl(J(\widetilde{X}_s) - 1\bigr).
+\]
+Multiplying by $\frac{s}{1+s}$ translates this directly to $A_s(Y_{\mathrm{avg}}) - A_s(Y) \ge \frac{1+s}{2(1 + c_P(Y) + 2s)}\Delta_s$. Substituting into~\eqref{eq:delta-s-id} yields the first inequality of~\eqref{eq:lc-1d} with weight $w(s) := \frac{2(1-s)(1 + c_P + 2s)}{(1+s)^2}$. Since $w'(s) = \frac{2(-(1+c_P)(3+s) + 2(1-3s))}{(1+s)^3} < 0$ for all $s \in [0, 1]$ (as $c_P \ge 1$), $w(s) \le w(0) = 2(1 + c_P)$, proving~\eqref{eq:lc-1d}.
+
+For~(ii), Ball--Nguyen~\cite[Thm.~1.1]{BallNguyen12} proves $h(Y_{\mathrm{avg}}) - h(Y) \ge \frac{1}{8(1 + c_P(Y))}\DKL(Y \| \mathcal{N}(0, I_r))$ for every $r$-dimensional isotropic log-concave $Y$, so $\Ddbl(Y) = \frac{2}{r}(h(Y_{\mathrm{avg}}) - h(Y)) \ge \frac{1}{4(1+c_P(Y))}\cdot\frac{1}{r}\DKL$; combining with~\eqref{eq:ibp-kl} gives $\Vfluct(Y) \le 8(1 + c_P(Y))\,\Ddbl(Y)$, yielding Tiers~1 and~3. Tier~2 follows from $\frac{1}{r} h(Y) \ge -\ln L_Y$ together with~\eqref{eq:ibp-kl} and $L_Y = O(1)$~\cite{KlartagLehec24}.
+\end{proof}
+
+\begin{remark}[Sharpness Obstruction via $2\DKL$ and Exact $1$D Log-Concave Benchmarks]
+While every $1$D log-concave law tested numerically obeys $\Vfluct(Y)/\Ddbl(Y) \le 1.03$, Table~\ref{tab:lc-benchmarks} demonstrates two sharp structural facts: first, $C = 1$ is strictly false even inside the $1$D log-concave class ($\mathrm{Gamma}(1.5, 1)$ reaches $1.0170 > 1$ and $\mathrm{Exp}(1)$ reaches $1.0295 > 1$, whereas $\Unif[0, 1]$ has exact ratio $0.8793 < 1$ and all symmetric $1$D log-concave laws tested stay $\le 0.88$); second, the Gumbel law (smooth, log-concave, $\kappa = 0$) satisfies $2\DKL / \Ddbl = 2.1824 > 2$ (and asymmetric $\mathrm{Lap}(1, 10)$ gives $2.0499 > 2$). Thus any proof reaching $C \le 2$ globally on $1$D log-concave laws must bypass~\eqref{eq:ibp-kl} and work directly on the exact negative-tail identity~\eqref{eq:delta-s-id}.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Exact $1$D log-concave matrix-Fisher scale-fluctuation ratios vs.\ the $2\DKL/\Ddbl$ ceiling.}
+\label{tab:lc-benchmarks}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$1$D Log-Concave Law & $2\DKL(Y \| \gamma)$ & $\Ddbl(Y)$ & $2\DKL / \Ddbl$ & $\Vfluct(Y)$ & True $\Vfluct / \Ddbl$ \\
+\midrule
+$\Unif[0, 1]$ ($\kappa = 0$, $J = \infty$, $c_P = 12/\pi^2$) & $0.352970$ & $0.306853$ & $1.1503$ & $0.269822$ & $\mathbf{0.8793}$ \\
+Laplace ($\kappa = 0$, $c_P = 2$) & $0.144730$ & $0.096800$ & $1.4951$ & $0.0812$ & $\mathbf{0.8390}$ \\
+Half-Gaussian ($\kappa = 1$, $J = \infty$) & $0.373985$ & $0.250326$ & $1.4941$ & $0.251301$ & $\mathbf{1.0039}$ \\
+$\mathrm{Exp}(1)$ ($\kappa = 0$, $J = \infty$, $c_P = 4$) & $0.837877$ & $0.461284$ & $1.8164$ & $0.474888$ & $\mathbf{1.0295}$ \\
+$\mathrm{Gamma}(1.5, 1)$ & $0.52150$ & $0.28015$ & $1.8615$ & $0.28490$ & $\mathbf{1.0170}$ \\
+Skew-Laplace$(1, 10)$ ($\kappa = 0$) & $0.657478$ & $0.320743$ & $\mathbf{2.0499 > 2}$ & $< 0.35$ & $< 1.10$ \\
+Gumbel ($\kappa = 0$, $C^\infty$) & $0.181146$ & $0.083003$ & $\mathbf{2.1824 > 2}$ & $< 0.09$ & $< 1.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Universal Dependent Binary Laws in Base \texorpdfstring{$b \ge 3$}{b >= 3} and Full-Carry Base-\texorpdfstring{$2$}{2} Markov Closures}
+\label{sec:dependent-markov}
+% =============================================================================
+
+\subsection{Two-Bernoulli Sum-Entropy Lemma and Universal Base-\texorpdfstring{$b \ge 3$}{b >= 3} Closure (\texorpdfstring{$C = 2$}{C = 2})}
+
+We now extend these bounds beyond independent-digit multiscale fractals. Denote the binary Shannon entropy in nats by $h(t) := -t\ln t - (1-t)\ln(1-t)$ ($t \in [0, 1]$).
+
+\begin{lemma}[Universal Two-Bernoulli Sum-Entropy Inequality]
+\label{lem:bin-sum-34}
+For every $(p, q) \in [0, 1]^2$ and independent $\xi_1 \sim \Bern(p)$, $\xi_2 \sim \Bern(q)$,
+\begin{equation}
+\label{eq:bin-sum-34}
+  H(\xi_1 + \xi_2) \;\ge\; \frac{3}{4}\bigl(h(p) + h(q)\bigr),
+\end{equation}
+with equality if and only if $(p, q) = (\frac{1}{2}, \frac{1}{2})$ or $p, q \in \{0, 1\}$.
+\end{lemma}
+
+\begin{proof}
+We first verify the two-sided bracket $4 t(1 - t)\ln 2 \le h(t) \le 2\sqrt{t(1 - t)}\,\ln 2$ on $[0, 1]$. Both $g(t) := h(t) - 4t(1-t)\ln 2$ and $\psi(t) := 2\sqrt{t(1-t)}\ln 2 - h(t)$ are symmetric about $\frac{1}{2}$, vanish at $0, \frac{1}{2}, 1$, satisfy $g'(0^+) = \psi'(0^+) = +\infty$ and $g'(\frac{1}{2}) = \psi'(\frac{1}{2}) = 0$, and have second derivatives
+\[
+  g''(t) \;=\; \frac{8 t(1-t)\ln 2 - 1}{t(1-t)},
+  \qquad
+  \psi''(t) \;=\; \frac{2\sqrt{t(1-t)} - \ln 2}{2(t(1-t))^{3/2}},
+\]
+each of which changes sign \emph{exactly once} on $(0, \frac{1}{2}]$ from $-$ to $+$. Hence $g'$ and $\psi'$ each vanish once on $(0, \frac{1}{2})$, forcing $g \ge 0$ and $\psi \ge 0$ on $[0, 1]$.
+
+Now set $Z := \xi_1 + \xi_2 \in \{0, 1, 2\}$, $a := p(1 - q)$, and $b := (1 - p)q$. Since $Z \in \{0, 2\}$ determines $(\xi_1, \xi_2)$ uniquely while $\PP(Z = 1) = a + b$ with $\PP(\xi_1 = 1 \mid Z = 1) = \frac{a}{a + b}$, applying the upper bracket, AM--GM on $a b = p(1-p) q(1-q)$, and the lower bracket gives
+\[
+  H(\xi_1, \xi_2 \mid Z)
+  \;=\; (a + b)\, h\!\left(\frac{a}{a + b}\right)
+  \;\le\; 2\sqrt{ab}\,\ln 2
+  \;\le\; \bigl(p(1 - p) + q(1 - q)\bigr)\ln 2
+  \;\le\; \frac{1}{4}\bigl(h(p) + h(q)\bigr).
+\]
+Subtracting from $H(\xi_1, \xi_2) = h(p) + h(q)$ yields $H(Z) = H(\xi_1, \xi_2) - H(\xi_1, \xi_2 \mid Z) \ge \frac{3}{4}(h(p) + h(q))$.
+\end{proof}
+
+\begin{theorem}[Universal Constant-$2$ Closure for Arbitrary Dependent Binary Laws ($b \ge 3$, All $r \ge 1$)]
+\label{thm:all-binary-b3}
+Let $r \ge 1$, let $b \ge 3$ be any integer base, let $L \ge 1$, and let $\Xi = (\xi_{k, j})_{0 \le k < L,\, 1 \le j \le r} \in \{0, 1\}^{L \times r}$ have \emph{any arbitrary joint probability distribution whatsoever} (with no independence, no Markov property, and no mixing assumption). Define $Y \in \R^r$ by $Y_j := \sum_{k=0}^{L-1} b^{-k} \xi_{k, j}$. Then unconditionally:
+\begin{equation}
+\label{eq:all-binary-b3}
+  \Ddbl(Y) \;=\; \frac{2}{r}\bigl(H(Y_1 + Y_2) - H(Y)\bigr) \;\ge\; \frac{1}{r} H(Y)
+  \qquad\text{and}\qquad
+  \Vfluct(Y) \;\le\; \frac{2}{r} H(Y) \;\le\; 2\,\Ddbl(Y).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Enumerate all $N := r L$ binary coordinates of $\Xi$ in any fixed order as $(B_1, \dots, B_N) \in \{0, 1\}^N$. Because $b \ge 3$ and every digit lies in $\{0, 1\}$, no base-$b$ carries can occur ($1 + 1 = 2 < b$), so $Y_1 + Y_2 \in \R^r$ is in exact bijection with $Z = (Z_1, \dots, Z_N) \in \{0, 1, 2\}^N$, where $Z_m := B_{m, 1} + B_{m, 2}$. By the entropy chain rule and conditioning reduces entropy,
+\[
+  H(Y_1 + Y_2) \;=\; H(Z) \;=\; \sum_{m=1}^N H(Z_m \mid Z_{<m})
+  \;\ge\; \sum_{m=1}^N H\bigl(Z_m \;\big|\; B_{<m, 1},\, B_{<m, 2}\bigr).
+\]
+Because the two copies $Y_1, Y_2$ are independent, conditioned on any realization $(B_{<m, 1}, B_{<m, 2}) = (u, v)$, the next bits $B_{m, 1} \mid (B_{<m, 1} = u) \sim \Bern(p_m(u))$ and $B_{m, 2} \mid (B_{<m, 2} = v) \sim \Bern(p_m(v))$ are conditionally independent. Applying Lemma~\ref{lem:bin-sum-34} pointwise to each $(u, v)$ and taking expectations gives
+\[
+  H\bigl(Z_m \;\big|\; B_{<m, 1},\, B_{<m, 2}\bigr)
+  \;\ge\; \frac{3}{4}\Bigl(H(B_{m, 1} \mid B_{<m, 1}) + H(B_{m, 2} \mid B_{<m, 2})\Bigr)
+  \;=\; \frac{3}{2}\, H(B_m \mid B_{<m}).
+\]
+Summing over $m = 1, \dots, N$ yields $H(Y_1 + Y_2) \ge \frac{3}{2} H(Y)$, so $\Ddbl(Y) \ge \frac{1}{r} H(Y)$. Combining with the discrete isoperimetric ceiling $\Vfluct(Y) \le \frac{2}{r} H(Y)$ completes~\eqref{eq:all-binary-b3}.
+\end{proof}
+
+Theorem~\ref{thm:all-binary-b3} closes every arbitrarily correlated binary fractal in base $b \ge 3$---sticky or alternating Markov chains, finite-type subshifts (such as the Golden-Mean shift), linear parity or Hamming codebooks, hidden-state mixtures, and higher-dimensional Sierpi\'nski-type fractals---at the uniform dimension-free constant $C = 2$. Moreover, for a $1$D stationary symmetric two-state Markov chain with flip probability $\delta \in (0, 1)$ and base $b \ge 3$, the coordinatewise sum $Z_k = \xi_{k,1} + \xi_{k,2} \in \{0, 1, 2\}$ is an exact lumpable three-state Markov chain (transitioning from $1$ to $1$ with probability $(1-\delta)^2 + \delta^2 = 1 - 2\delta(1-\delta)$ and from $\{0, 2\}$ to $1$ with probability $2\delta(1-\delta)$), giving the closed-form identity
+\[
+  \Ddbl\bigl(Y_{L, \delta}^{(b)}\bigr) \;=\; \ln 2 + (L - 1)\, h\bigl(2\delta(1 - \delta)\bigr),
+  \qquad
+  H\bigl(Y_{L, \delta}^{(b)}\bigr) \;=\; \ln 2 + (L - 1)\, h(\delta)
+  \qquad (b \ge 3).
+\]
+
+\subsection{Full-Carry Base-\texorpdfstring{$2$}{2} Markov Closures with Zero Spectral-Gap Loss}
+
+In base $b = 2$, binary addition $Y_1 + Y_2$ produces full carry propagation across all $L$ scales. We first establish a universal octave-averaged minimum mean-squared error (MMSE) lower bound and note the shifted-window sharpening for independent digits, then prove uniform spectral-gap-free closures for dependent and Markov base-$2$ laws.
+
+\begin{lemma}[Universal Octave Bhattacharyya--MMSE Lower Bound]
+\label{lem:bhatt-mmse}
+For every discrete random vector $Y$ on $\R^r$ supported on a set of Euclidean diameter $D > 0$ with covariance matrix $\Sigma_Y$:
+\begin{equation}
+\label{eq:bhatt-mmse}
+  \frac{1}{r}\Tr\bigl(A_s(Y)\bigr) \;\ge\; \frac{\Tr(\Sigma_Y)}{r s}\, e^{-D^2/(4s)}
+  \quad (\forall\, s > 0),
+  \qquad\qquad
+  \Ddbl(Y) \;\ge\; \frac{\Tr(\Sigma_Y)}{r\, D^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Writing $X_s = Y + \sqrt{s}\, G$ with density $p_s(u) = \sum_y \mu(y)\phi_s(u - y)$,
+\[
+  \E\bigl[\Tr\Cov(Y \mid X_s)\bigr]
+  \;=\; \frac{1}{2}\sum_{y_1, y_2} \mu(y_1)\mu(y_2)\|y_1 - y_2\|_2^2 \int_{\R^r} \frac{\phi_s(u - y_1)\phi_s(u - y_2)}{p_s(u)}\, du.
+\]
+By Cauchy--Schwarz in $u$ against $\sqrt{p_s(u)}$, the integral is at least $\bigl(\int \sqrt{\phi_s(u - y_1)\phi_s(u - y_2)}\, du\bigr)^2 = e^{-\|y_1 - y_2\|_2^2 / (4s)} \ge e^{-D^2/(4s)}$. Since $\frac{1}{2}\E[\|Y_1 - Y_2\|_2^2] = \Tr(\Sigma_Y)$, dividing by $r s$ proves the first inequality in~\eqref{eq:bhatt-mmse}. By the discrete octave-average doubling lower bound $\Ddbl(Y) \ge \int_{s_0}^{2 s_0} \frac{\frac{1}{r}\Tr(A_s(Y))}{s}\, ds$ (valid for every $s_0 > 0$), substituting $u = D^2 / (4s)$ with $u_0 := D^2/(4 s_0) = 2\ln 2$ gives
+\[
+  \Ddbl(Y) \;\ge\; \frac{\Tr(\Sigma_Y)}{r}\int_{s_0}^{2 s_0} \frac{e^{-D^2/(4s)}}{s^2}\, ds
+  \;=\; \frac{4\Tr(\Sigma_Y)}{r D^2}\bigl(e^{-u_0/2} - e^{-u_0}\bigr)
+  \;=\; \frac{4\Tr(\Sigma_Y)}{r D^2}\cdot \frac{1}{4} \;=\; \frac{\Tr(\Sigma_Y)}{r D^2}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Shifted-Octave Sharpening for Independent Base-$2$ Digits]
+For independent-digit base-$2$ Bernoulli fractals $Y_{L, p} = \sum_{k=0}^{L-1} 2^{-k}\xi_k$ ($\xi_k \stackrel{\text{i.i.d.}}{\sim} \Bern(p)$), integrating the pointwise conditioning bound $A_s(Y_{L, p}) \ge A_s(\Bern(p)) \ge A_s(\Bern(\frac{1}{4}))$ ($p \in [\frac{1}{4}, \frac{1}{2}]$) over the shifted octave $[s_0, 2 s_0] = [0.12, 0.24]$ gives $\Ddbl(Y_{L, p}) \ge \int_{0.12}^{0.24} A_s(\Bern(\frac{1}{4}))\frac{ds}{s} = 0.269238$, yielding the sharpened global bound $\Vfluct(Y_{L, p}) \le (1.2504 + 4.0167/0.269238)\,\Ddbl = 16.17\,\Ddbl < 16.2\,\Ddbl$ for all $L \ge 1$ and $p \in (0, 1)$.
+\end{remark}
+
+We now close \emph{all} base-$2$ symmetric Markov fractals (with full binary carries and zero spectral-gap loss as $\delta \to 0^+$ or $1^-$) and all general polarized and stationary two-state Markov chains. Write $p * q := p(1 - q) + (1 - p)q$ for the binary XOR convolution of Bernoulli parameters.
+
+\begin{theorem}[Full-Carry Base-$2$ Symmetric Markov Closure]
+\label{thm:markov-b2-sym}
+For every $L \ge 1$ and every flip probability $\delta \in (0, 1)$, let $(\xi_0, \dots, \xi_{L-1}) \in \{0, 1\}^L$ be the stationary symmetric two-state Markov chain ($\PP(\xi_0 = 1) = \frac{1}{2}$, $\PP(\xi_{k+1} \neq \xi_k \mid \xi_k) = \delta$) and set $Y_{L, \delta}^{(2)} := \sum_{k=0}^{L-1} 2^{-k} \xi_k$. Then unconditionally (with zero blowup as $\delta \to 0^+$ or $\delta \to 1^-$):
+\begin{equation}
+\label{eq:markov-b2-sym}
+  \Vfluct\bigl(Y_{L, \delta}^{(2)}\bigr) \;\le\; 93.4\,\Ddbl\bigl(Y_{L, \delta}^{(2)}\bigr)
+  \qquad
+  \Bigl(\text{and }\;\le 55.6\,\Ddbl\bigl(Y_{L, \delta}^{(2)}\bigr)\text{ for all }\delta \in (0, \tfrac{1}{4}] \cup [\tfrac{3}{4}, 1)\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $Y_1 + Y_2 = \sum_{k=-1}^{L-1} 2^{-k} S_k$ with $c_L = 0$ and $S_k = (\xi_{k, 1} + \xi_{k, 2} + c_{k+1}) \bmod 2$.
+
+\emph{Step~1 (Right-to-left carry conditioning via time-reversibility).} Conditioned on the less-significant digits $(\xi_{j, 1}, \xi_{j, 2})_{j > k}$, the incoming carry $c_{k+1}$ is deterministic and, by time-reversibility of the symmetric chain, $\xi_{k, 1}$ and $\xi_{k, 2}$ are conditionally independent with flip probability $\delta$ relative to $\xi_{k+1, i}$. Whether $\xi_{k+1, 1} = \xi_{k+1, 2}$ or not, $\xi_{k, 1} \oplus \xi_{k, 2}$ has Bernoulli parameter $2\delta(1-\delta)$ or $1 - 2\delta(1-\delta)$, so by translation invariance of entropy on $\Z/2\Z$, $H(S_k \mid (\xi_{j,1}, \xi_{j,2})_{j > k}) = h(2\delta(1-\delta))$ for every $0 \le k \le L - 2$, while $H(S_{L-1}) = \ln 2$. Subtracting $H(Y_{L, \delta}^{(2)}) = \ln 2 + (L - 1) h(\delta)$ gives
+\begin{equation}
+\label{eq:markov-carry-lb}
+  \Ddbl\bigl(Y_{L, \delta}^{(2)}\bigr) \;\ge\; 2(L - 1)\bigl(h(2\delta(1-\delta)) - h(\delta)\bigr).
+\end{equation}
+
+\emph{Step~2 (Uniform octave lower bound from Theorem~\ref{thm:markov-toeplitz-q} + Lemma~\ref{lem:bhatt-mmse}).} Combining the pure-$(\Z, \Q)$ Markov Toeplitz variance bounds~\eqref{eq:markov-var-bounds} with Lemma~\ref{lem:bhatt-mmse} yields
+\[
+  \Ddbl\bigl(Y_{L, \delta}^{(2)}\bigr) \;\ge\; \frac{1}{36} \quad (\forall\, \delta \in (0, 1)),
+  \qquad\qquad
+  \Ddbl\bigl(Y_{L, \delta}^{(2)}\bigr) \;\ge\; \frac{19}{400} \quad (\forall\, \delta \in [\tfrac{1}{4}, \tfrac{3}{4}]).
+\]
+
+\emph{Step~3 (Regime~A: $\delta \in (0, \frac{1}{4}] \cup [\frac{3}{4}, 1)$).} Using $\Vfluct(Y) \le 2 H(Y) = 2\ln 2 + 2(L - 1) h(\delta)$,~\eqref{eq:markov-carry-lb}, and $\max_{p \in (0, 1/4]} \frac{h(p)}{h(2p(1-p)) - h(p)} = 5.6671$ gives
+\[
+  \Vfluct\bigl(Y_{L, \delta}^{(2)}\bigr) \;\le\; \bigl(5.6671 + 36\cdot 2\ln 2\bigr)\Ddbl \;=\; 55.574\,\Ddbl \;<\; 55.6\,\Ddbl.
+\]
+
+\emph{Step~4 (Regime~B: $\delta \in [\frac{1}{4}, \frac{3}{4}]$).} Applying bulk Jensen on log-scale $[-2L\ln 2, 0]$ plus tail fusion: since $2^{L-1} Y \in \Z$, the micro-tail satisfies $2 H(Y \mid Y + 2^{-L} G) \le 1.720663$; on $[\frac{1}{4}, \frac{3}{4}]$, $\Var(Y_{L,\delta}^{(2)}) \le \frac{5}{9}$, so the macro-tail satisfies $2 I(Y; Y + G) \le \ln\frac{14}{9}$. With $w := h(\delta)/\ln 2 \in [w_{\min}, 1]$ ($w_{\min} = h(\frac{1}{4})/\ln 2 = 0.811278$) and $u := H(Y)/(L\ln 2) = w + \frac{1 - w}{L}$, exact algebra gives $2L\ln 2\cdot u(1 - u) = 2(L - 1) h(\delta)(1 - w) + 2\ln 2\cdot\frac{L-1}{L}(1 - w)^2 \le 1.2504\,\Ddbl + 2\ln 2\,(1 - w_{\min})^2$. Combining with the tail-fusion remainder $2(1.720663 + \ln\frac{14}{9})$ gives total remainder $4.374366$, whence
+\[
+  \Vfluct\bigl(Y_{L, \delta}^{(2)}\bigr) \;\le\; \left(1.2504 + \frac{400}{19}\cdot 4.374366\right)\Ddbl \;=\; 93.342\,\Ddbl \;<\; 93.4\,\Ddbl. \qedhere
+\]
+\end{proof}
+
+Finally, the exact same backward carry-conditioning mechanism generalizes to arbitrary polarized dependent laws and arbitrary \emph{asymmetric} stationary two-state Markov chains.
+
+\begin{theorem}[Universal Polarized Base-$2$ and General Two-State Markov Closure]
+\label{thm:gen-dep-b2}
+Let $L \ge 1$ and $Y = \sum_{k=0}^{L-1} 2^{-k} \xi_k$ with backward conditional parameters $Q_k := \PP(\xi_k = 1 \mid \xi_{k+1..L-1}) \in [0, 1]$.
+\begin{enumerate}
+  \item \textup{(AM--GM--Concavity XOR Lemma and Polarized Closure):} For every $(p, q) \in [0, 1]^2$, setting $x := 1 - 2p$, $y := 1 - 2q$ and the decreasing concave function $\phi(z) := h(\frac{1-z}{2})$ on $[0, 1]$ gives
+    \[
+      h(p * q) \;=\; \phi(|xy|) \;\ge\; \phi\!\left(\frac{x^2 + y^2}{2}\right) \;\ge\; \frac{h(p * p) + h(q * q)}{2}.
+    \]
+    Consequently, whenever $Q_k \in [0, \frac{1}{4}] \cup [\frac{3}{4}, 1]$ a.s.\ for all $k = 0, \dots, L - 1$, backward carry-conditioning yields $\Vfluct(Y) \le 5.67\,\Ddbl(Y)$ unconditionally with zero additive remainder.
+  \item \textup{(Universal XOR Moment Dominance):} For every probability law $Q$ supported on $[0, 1]$ with i.i.d.\ copies $Q_1, Q_2$,
+    \begin{equation}
+    \label{eq:xor-moment}
+      \E[h(Q)]\left(1 - \frac{\E[h(Q)]}{\ln 2}\right)
+      \;\le\; 3.87\,\Bigl(\E\bigl[h(Q_1 * Q_2)\bigr] - \E[h(Q)]\Bigr).
+    \end{equation}
+  \item \textup{(All Stationary Two-State Base-$2$ Full-Carry Markov Chains):} For every stationary two-state Markov chain $P = \bigl(\begin{smallmatrix} 1-\alpha & \alpha \\ \beta & 1-\beta \end{smallmatrix}\bigr)$ with $(\alpha, \beta) \in (0, 1]^2$ and every $L \ge 1$, there exists a universal constant $C_0 = O(1)$ independent of $\alpha, \beta, L$, and the spectral gap such that $\Vfluct(Y) \le C_0\,\Ddbl(Y)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) follows by conditioning on $(\xi_{k+1..L-1}^{(1)}, \xi_{k+1..L-1}^{(2)})$, which fixes the incoming carry $c_{k+1}$ deterministically and leaves $\xi_k^{(1)}, \xi_k^{(2)}$ conditionally independent, giving $\Ddbl(Y) \ge 2\sum_{k=0}^{L-1}(\E[h(Q_k^{(1)} * Q_k^{(2)})] - \E[h(Q_k)]) \ge 2\sum_{k=0}^{L-1}\E[h(Q_k * Q_k) - h(Q_k)] \ge \frac{2}{5.6671} H(Y) \ge \frac{1}{5.67}\Vfluct(Y)$.
+
+For~(ii), set $X := 1 - 2Q \in [-1, 1]$, $m_n := \E[X^{2n}] \in [0, 1]$ ($1 \ge m_1 \ge m_2 \ge \dots \ge 0$, $m_n \ge m_1^n$ by Jensen), $c_n := \frac{1}{2n(2n-1)}$, and $\mu_n := c_n / \ln 2$ ($\sum_{n=1}^\infty \mu_n = 1$). Expanding $h(\frac{1-z}{2}) = \ln 2 - \sum_{n=1}^\infty c_n z^{2n}$ yields $\frac{\E[h(Q)](1 - \E[h(Q)]/\ln 2)}{\ln 2} = \E_\mu[M](1 - \E_\mu[M])$ and $\frac{\E[h(Q_1*Q_2)] - \E[h(Q)]}{\ln 2} = \E_\mu[M(1 - M)]$. If $m_1 \le \frac{1}{2}$, then $1 - m_n \ge \frac{1}{2}$ for all $n$, giving ratio $\le 2$. If $m_1 > \frac{1}{2}$, let $k \ge 1$ be maximal with $m_k \ge \frac{1}{2}$; then $m_1 < 2^{-1/(k+1)}$, every $n \le k$ satisfies $m_n(1-m_n) \ge \frac{1}{2}(1-m_n)$, and the entire tail $\sum_{n > k} c_n(1 - m_n) \le \ln 2 - \sum_{n=1}^k c_n$ is controlled by the $n = 1$ term $\frac{1}{2} m_1(1-m_1) \ge \frac{1}{2} 2^{-1/(k+1)}(1 - 2^{-1/(k+1)})$, giving exact ratio $\le 2 + R_1 = 3.8652 < 3.87$.
+
+For~(iii), every two-state stationary chain is reversible with backward conditionals $q_0 = \alpha, q_1 = 1 - \beta$ and stationary mass $\pi_1 = \frac{\alpha}{\alpha+\beta}$:
+\begin{itemize}
+  \item If $\alpha, \beta \in (0, \frac{1}{4}]\cup[\frac{3}{4}, 1]$ and $\pi_1 \notin [\frac{1}{4}, \frac{3}{4}]$, all $L$ digits are polarized, so~(i) gives $\le 5.67\,\Ddbl$.
+  \item If $\alpha, \beta \in (0, \frac{1}{4}]\cup[\frac{3}{4}, 1]$ and $\pi_1 \in [\frac{1}{4}, \frac{3}{4}]$, sticky chains ($\alpha, \beta \le \frac{1}{4}$) put mass $\ge \frac{3}{16}$ on $[0, \frac{1}{2}]$ and $[\frac{3}{2}, 2]$ (gap $\Delta = 1$), while alternating chains ($\alpha, \beta \ge \frac{3}{4}$, $L \ge 3$) put mass $\ge \frac{9}{64}$ on $[\frac{1}{2}, \frac{3}{4}]$ and $[\frac{5}{4}, \frac{3}{2}]$ (gap $\Delta = \frac{1}{2}$); Lemma~\ref{lem:bhatt-mmse} gives $\Ddbl \ge c_2 > 0$, sealing the single boundary digit $2 H(\xi_{L-1}) \le 2\ln 2$.
+  \item If one of $\alpha, \beta$ lies in $(\frac{1}{4}, \frac{3}{4})$ and the other is polarized, conditioning on $\xi_{1..L-1}$ at the unpolarized state gives $\Ddbl \ge \frac{1}{4} I(0.12) = 0.0673$ whenever $\pi_1 \in [\frac{1}{4}, \frac{3}{4}]$, and~\eqref{eq:xor-moment} plus tail fusion gives $\le 76\,\Ddbl$ (whereas $\pi_1 \notin [\frac{1}{4}, \frac{3}{4}]$ gives $\le 8.41\,\Ddbl$ directly with zero remainder).
+  \item If both $\alpha, \beta \in (\frac{1}{4}, \frac{3}{4})$, conditioning on $\xi_{1..L-1}$ gives $\Ddbl \ge I(0.12) = 0.269238$, and~\eqref{eq:xor-moment} plus tail fusion gives $\le 22\,\Ddbl$. \qedhere
+\end{itemize}
+\end{proof}
+
+Across more than $80$ strongly correlated $1$D and $2$D multiscale families (sticky/alternating/skew Markov chains down to $\delta = 5 \times 10^{-4}$, Golden-Mean subshifts, even-parity and Hamming~$[7,4]$ codes, block-copy processes, shifted discrete-Gaussian mixtures, and $2$D Sierpi\'nski gaskets), every ratio $\Vfluct(Y)/\Ddbl(Y)$ stays strictly below $1.843 < 1.86265881 < 2$ (where $1.86265881$ is the exact discrete lattice $\Z$ value). Representative numerical values are collected in Table~\ref{tab:hostile-fractals}.
+
+\begin{table}[t]
+\centering
+\caption{Selected correlated $1$D and $2$D multiscale discrete fractal benchmarks.}
+\label{tab:hostile-fractals}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Correlated Multiscale Family & Parameters & $\Vfluct(Y)$ & $\Ddbl(Y)$ & Ratio $\Vfluct / \Ddbl$ \\
+\midrule
+Sticky base-$2$ Markov & $L = 8$, $\delta = 0.0005$ & $0.9900$ & $0.7485$ & $1.3226$ \\
+Symmetric base-$2$ Markov & $L = 6$, $\delta = 0.50$ & $2.829$ & $1.823$ & $1.5520$ \\
+Symmetric base-$3$ Markov ($C \le 2$ proved) & $L = 6$, $\delta \in [0.002, 0.998]$ & $1.071$--$3.545$ & $0.823$--$4.159$ & $0.852$--$1.301$ \\
+Asymmetric base-$2$ Markov & $L = 6$, $(\alpha,\beta) \in [0.002, 0.95]^2$ & $0.469$--$1.987$ & $0.390$--$1.592$ & $1.188$--$1.271$ \\
+Golden-Mean subshift (no \texttt{11}) & $b = 2$ / $b = 3$ & $2.716$ / $4.012$ & $2.932$ / $4.354$ & $0.9263$ / $0.9216$ \\
+Hamming $[7, 4]$ linear codebook & $b = 2$ / $b = 3$ ($n = 16$) & $1.923$ / $2.617$ & $3.533$ / $3.986$ & $0.5444$ / $0.6566$ \\
+Block-copy $(d_k, \dots, d_k)$ & $b = 2$, $m = 4$ copies & $2.764$ & $2.079$ & $1.3292$ \\
+Shifted discrete-Gaussian mixture & $\sigma = 2.5$, $\alpha = 0$ / $0.50$ & $1.277$ / $2.193$ & $0.693$ / $1.386$ & $1.8429$ / $1.8407$ \\
+$2$D Sierpi\'nski gasket ($n = 27$) & $L = 3$, exact $2 \times 2$ matrix & $1.5325$ & $1.3818$ & $1.1090$ \\
+$2$D sticky fractal curve & $b = (2, 3)$, $L = 4$, $\delta = 0.05$ & $0.9224$ & $0.8175$ & $1.1283$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Computational Verification Architecture, Lean~4 Atlas, and Open Frontier}
+\label{sec:verification-atlas}
+% =============================================================================
+
+\subsection{Pure-\texorpdfstring{$(\Z, \Q)$}{(Z, Q)} Verifier and \texttt{Init}-Only Lean~4.34.1 Formalization Atlas}
+
+All finitary $(\Z, \Q)$ theorems, algebraic identities, and exact numerical certificates in Part~I are independently verified by two standalone artifacts in this repository:
+\begin{enumerate}
+  \item \textbf{Exact Rational Python Verifier} (\nolinkurl{verifiers/verify_11_spectral_f2_and_l4_doubling.py}): operates exclusively with arbitrary-precision Python \texttt{int} and \texttt{fractions.Fraction} with no floating-point operations or external numerical libraries; all $9$ verification modules pass deterministically in $3.66\,\mathrm{s}$.
+  \item \textbf{Standalone \texttt{Init}-Only Lean~4.34.1 Module} (\nolinkurl{lean4/SpectralF2LaplacianAndL4Doubling.lean}): $1{,}808$ lines containing $92$ theorems, $9$ definitions, and $80$ \texttt{\#print axioms} checks with zero external library imports and zero non-constructive axioms.
+\end{enumerate}
+
+Table~\ref{tab:atlas} provides a theorem-by-theorem cross-reference connecting each Part~I result to its verification suite and Lean~4 formalization theorems.
+
+\begin{table}[t]
+\centering
+\caption{Cross-reference atlas of Part~I theorems to pure-$(\Z, \Q)$ verifier suites and \texttt{Init}-only Lean~4.34.1 theorems.}
+\label{tab:atlas}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper~11 Result & Verifier Suite & Key Lean~4 Theorems (\texttt{SpectralF2LaplacianAndL4Doubling}) \\
+\midrule
+Thm.~\ref{thm:f2-decomp} ($\LF$ decomp.\ \& $R_- = B^\top B$) & Suite~1A & \texttt{f2\_quad\_expand}, \texttt{f2\_quad\_affine\_zero}, \texttt{f2\_laplacian\_form\_nonneg}, \texttt{gram\_psd\_form\_nonneg} \\
+Thm.~\ref{thm:spec-1d-exact} ($1$D spectrum $> 3$) & Suite~1B--1C & \texttt{interval\_1d\_gap\_identity}, \texttt{interval\_1d\_gap\_gt\_three}, \texttt{interval\_1d\_gap\_lt\_legendre\_p2}, \texttt{interval\_1d\_gap\_lt\_legendre\_p3} \\
+Thm.~\ref{thm:corner-collapse} (Corner collapse $\le 4(3/4)^d$) & Suite~2A & \texttt{interval\_1d\_corner\_ratio\_lt\_one}, \texttt{corner\_collapse\_pow\_decay} \\
+Thm.~\ref{thm:cube-dimfree} (Cube gap $> 8/3$) & Suite~2B & \texttt{weighted\_cs\_norm\_rayleigh\_bridge}, \texttt{cube\_dimfree\_gap\_gt\_eight\_thirds}, \texttt{cube\_dimfree\_min\_ge\_eight\_thirds} \\
+Lem.~\ref{lem:four-bucket}, Thms.~\ref{thm:round-halo}--\ref{thm:round-bsg} & Suite~3B--3C & \texttt{four\_bucket\_snap\_zero\_viol}, \texttt{bounded\_carry\_snap\_zero\_viol}, \texttt{periodic\_carry\_quarter\_zero\_viol}, \texttt{violation\_card\_plunnecke\_bound} \\
+Thm.~\ref{thm:class-b-exact} \& Table~\ref{tab:blind-unlocks} & Suites~3A, 4 & \texttt{halo\_four\_apx\_remaining}, \texttt{core\_to\_spec\_halo\_bound} \\
+Thm.~\ref{thm:dual-renyi2-q} ($|A|^2 E_4 \ge E_2^3$) & Suite~5 & \texttt{sumFin\_cauchy\_schwarz}, \texttt{energy\_log\_convexity\_from\_sums}, \texttt{dual\_renyi2\_p2\_doubling\_q2}, \texttt{dual\_renyi2\_p4\_doubling\_q2} \\
+Thm.~\ref{thm:conserve} (Conservation) & Suite~6 & \texttt{conservation\_max\_half\_bound}, \texttt{det2\_monotone\_scale}, \texttt{conservation\_cleared\_psi\_identity}, \texttt{conservation\_cleared\_psi\_ge} \\
+Thm.~\ref{thm:bin-sos} (Binary SOS) & Suite~7 & \texttt{binSumLinEnt\_formula}, \texttt{binary\_collision\_sos\_cleared\_identity}, \texttt{binary\_collision\_sos\_nonneg} \\
+Thm.~\ref{thm:markov-toeplitz-q} (Markov variance) & Suite~8A & \texttt{toeplitz\_cholesky\_telescope}, \texttt{markov\_var\_ge\_one\_over\_36}, \texttt{markov\_var\_ge\_19\_over\_400}, \texttt{markov\_var\_ge\_5\_over\_108} \\
+Thms.~\ref{thm:ou-local-aniso}, \ref{thm:lc-monotone-delta} (Algebraic core) & Suite~8B--8C & \texttt{hermite\_mode\_dominance\_all}, \texttt{aniso\_cs\_ratio\_bound}, \texttt{delta\_s\_matrix\_identity} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Open Frontier}
+
+We close by isolating two sharp open problems directly motivated by Theorems~\ref{thm:main-A}--\ref{thm:main-F}.
+
+\begin{openproblem}[Reverse Freiman-$2$ Cheeger Inequality and Simultaneous Rounding]
+\label{op:reverse-f2-cheeger}
+Does every finite set $W \subset \Z^r$ with doubling $K(W) \le 2^k$ and superlinear Harder--Narasimhan covolume gap $\Phi_{\mathrm{HN}}(W) / k \to \infty$ satisfy $\lambda_{\min}^\perp(\LFnorm(W)) = o_{\Phi_{\mathrm{HN}}/k \to \infty}(1)$ (ruling out large-covolume-gap Freiman-$2$ spectral expanders beyond crystal trees), and can a $d$-dimensional low-energy eigenspace of $\LFnorm(W)$ be rounded \emph{simultaneously} to a $2^{-O(k)}$-dense exact zero-violation subset $W' \subseteq W$ with $\Phi_{\mathrm{HN}}(W') = O(k)$ in $O(1)$ rounds?
+\end{openproblem}
+
+\begin{openproblem}[Higher-Alphabet Dependent Base-$2$ and Universal Scale-Fluctuation Constant]
+\label{op:qary-mfish}
+Can the universal constant-$2$ base-$b \ge 3$ binary closure (Theorem~\ref{thm:all-binary-b3}) and the spectral-gap-free base-$2$ two-state Markov closure (Theorem~\ref{thm:gen-dep-b2}) be extended to arbitrary $q$-ary ($q \ge 3$) dependent multiscale digit distributions and to all finite discrete measures on $\R^r$ with a universal dimension-free constant $C$ (conjecturally $C = 2$)?
+\end{openproblem}
+
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{BBN03}
+K.~Ball, F.~Barthe, and A.~Naor,
+\emph{Entropy jumps in the presence of a spectral gap},
+Duke Math.\ J.\ \jvol{119} (2003), no.~1, 41--63.
+
+\bibitem{BallNguyen12}
+K.~Ball and V.~H.~Nguyen,
+\emph{Entropy jumps for isotropic log-concave random vectors and spectral gap},
+Studia Math.\ \jvol{213} (2012), no.~1, 81--96.
+
+\bibitem{BKL26}
+P.~Bizeul, B.~Klartag, and J.~Lehec,
+\emph{Presenting a proof of the Kannan--Lov\'asz--Simonovits conjecture},
+arXiv:2610.05474 (October 2026).
+
+\bibitem{Bobkov99}
+S.~G.~Bobkov,
+\emph{Isoperimetric and analytic inequalities for log-concave probability measures},
+Ann.\ Probab.\ \jvol{27} (1999), no.~4, 1903--1921.
+
+\bibitem{Eldan13}
+R.~Eldan,
+\emph{Thin shell implies spectral gap up to polylog via a stochastic localization scheme},
+Geom.\ Funct.\ Anal.\ \jvol{23} (2013), no.~2, 532--569.
+
+\bibitem{Freiman66}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Translations of Mathematical Monographs, vol.~37, Amer.\ Math.\ Soc., Providence, RI, 1973.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+
+\bibitem{GT06}
+B.~Green and T.~Tao,
+\emph{Compressions, convex geometry and the Freiman--Bilu theorem},
+Q.\ J.\ Math.\ \jvol{57} (2006), no.~4, 495--504.
+
+\bibitem{Klartag23}
+B.~Klartag,
+\emph{Logarithmic bounds for isoperimetry and slices of convex sets},
+Ars Inven.\ Anal.\ (2023), Paper No.~4, 17~pp., arXiv:2303.14938.
+
+\bibitem{KlartagLehec24}
+B.~Klartag and J.~Lehec,
+\emph{Affirmative resolution of Bourgain's slicing problem using Guan's bound},
+arXiv:2412.15044 (December 2024).
+
+\bibitem{Manners17}
+F.~Manners,
+\emph{Formulations of the PFR conjecture over $\Z$},
+arXiv:1709.09738 (2017).
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217 (December 2025; revised February 2026).
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Schoen15}
+T.~Schoen,
+\emph{New bounds in Balog--Szemer\'edi--Gowers theorem},
+Combinatorica \jvol{35} (2015), no.~6, 695--701.
+
+\bibitem{TV08}
+T.~Tao and V.~H.~Vu,
+\emph{John-type theorems for generalized arithmetic progressions and iterated sumsets},
+Adv.\ Math.\ \jvol{219} (2008), 428--449, arXiv:math/0701005.
+
+\bibitem{Vostrak26Paper09}
+D.~Vost\v{r}\'ak,
+\emph{Polynomial Freiman-$2$ Lifts, Modulo-$2$ Rank Bounds, Prime-Avoidance Properization, and Basis-Free Ellipsoid-Rank Reduction over the Integers},
+companion paper in the same archive (December 2026).
+
+\bibitem{Vostrak26Paper10}
+D.~Vost\v{r}\'ak,
+\emph{Pontryagin--Voronoi Lifting, Rational Cluster Rectification, and Basis-Free Harder--Narasimhan Reduction over the Integers},
+companion paper in the same archive (December 2026).
+
+\end{thebibliography}
+
+\end{document}

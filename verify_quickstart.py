@@ -6,8 +6,8 @@
 Checks:
   1. SHA-256 integrity of 00-pfr-integers-and-discrete-convex-geometry/ against SHA256SUMS.txt
      (or every tracked file in SHA256SUMS.txt when --full-hash is passed).
-  2. Five fast exact-arithmetic Python verifiers for the flagship PFR(Z)
-     and discrete convex geometry monograph (Sections 4-8).
+  2. Fast exact-arithmetic Python verifiers for the flagship PFR(Z)
+     and discrete convex geometry monograph (Sections 4-9 & Paper 12).
   3. The eight-domain exact rational physics certifier suite (8/8 domains).
 """
 from __future__ import annotations
@@ -113,6 +113,18 @@ def main() -> int:
         (
             "Flagship Sec 8: Barnes-Wall barrier & parity",
             "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec08_bw_ambient_barrier_parity_verify.py",
+        ),
+        (
+            "Flagship Paper 12: Interleaved Lyapunov & spectral core (8/8)",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_strong_pfr_interleaved_lyapunov.py",
+        ),
+        (
+            "Flagship Paper 12: Half-space w<=1 & non-comm gates (6/6)",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_halfspace_w_le_1_and_noncomm.py",
+        ),
+        (
+            "Flagship Paper 12: Holonomy & odd s-rank (6/6)",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_holonomy_and_odd_srank.py",
         ),
         (
             "Eight-domain exact physics (8/8)",
