@@ -1,0 +1,285 @@
+% =============================================================================
+% 13_Log_Concave_Scale_Fluctuation_Prekopa_Bochner_2026.tex
+%   A Constant-2 Scale-Fluctuation Inequality for Log-Concave Vectors
+%   via Prekopa-Bochner and a Discrete Hazard-Rate Second-Moment Bound
+% =============================================================================
+
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+
+\usepackage[top=0.68in, bottom=0.68in, left=0.78in, right=0.78in, headheight=13pt, footskip=18pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+
+\usepackage[dvipsnames,svgnames]{xcolor}
+
+\usepackage[
+  unicode=true,
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=MidnightBlue,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vost\v{r}\'ak},
+  pdftitle={A Constant-2 Scale-Fluctuation Inequality for Log-Concave Vectors via Prekopa-Bochner and a Discrete Hazard-Rate Second-Moment Bound}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=2.0em
+
+\setlist[enumerate]{label=(\roman*), topsep=2.5pt, itemsep=1.2pt, leftmargin=2.4em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Geom}{Geom}
+
+\newcommand{\Vfluct}{\mathcal{V}_{\mathrm{fluct}}}
+\newcommand{\Ddbl}{D_{\mathrm{dbl}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+
+\title[Log-Concave Scale-Fluctuation Inequality via Pr\'ekopa--Bochner]{%
+  A Constant-$2$ Scale-Fluctuation Inequality for Log-Concave Vectors\\
+  via Pr\'ekopa--Bochner and a Discrete Hazard-Rate Second-Moment Bound}
+
+\author{David Vost\v{r}\'ak}
+\address{Independent Researcher}
+\date{December 16, 2026}
+\subjclass[2020]{Primary 60E15; Secondary 52A40, 94A17}
+\keywords{Log-concave measures, Fisher information matrix, Pr\'ekopa--Leindler inequality, Bochner identity, discrete log-concavity, hazard rate}
+
+\begin{document}
+
+\begin{abstract}
+We prove a dimension-free constant-$2$ inequality relating the integrated matrix Fisher scale-fluctuation functional $\Vfluct(Y)$ to the normalized differential-entropy doubling $\Ddbl(Y) = \frac{2}{r}(h(\frac{Y_1+Y_2}{\sqrt{2}}) - h(Y))$ (in nats) for every non-degenerate log-concave random vector $Y$ on $\R^r$ ($r \ge 1$). The proof combines the Pr\'ekopa--Leindler marginal Hessian formula, Frobenius contraction for positive semidefinite matrices, conditional Jensen's inequality, and Bochner's heat-flow Fisher production identity, avoiding KLS, Poincar\'e, or localization bounds altogether. We also record a finite-ensemble symmetric matrix analogue of the core contraction step, and prove an elementary hazard-rate bound $M^2\Var(Y) \le M^2\E[(Y - m_0)^2] \le (1 - M)(2 - M)$ (sharp for the second moment about the mode) for $1$D discrete log-concave laws supported on a contiguous integer interval.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Definitions and Main Results}
+\label{sec:setup}
+% =============================================================================
+
+Let $Y$ be a random vector in $\R^r$ ($r \ge 1$) with finite second moment $\E[\|Y\|_2^2] < \infty$, and let $Y_{\mathrm{avg}} := (Y_1 + Y_2)/\sqrt{2}$ where $Y_1, Y_2$ are independent copies of $Y$. For $s > 0$, let $G \sim \mathcal{N}(0, I_r)$ be independent of $Y$ and set $X_s := Y + \sqrt{s}\, G$, whose density $p_{X_s} = e^{-V_s}$ on $\R^r$ is $C^\infty$ and strictly positive. Define its \emph{Fisher information matrix}, \emph{scalar Fisher information}, and \emph{inverse Fisher matrix} by
+\[
+  J_Y(s) \;:=\; \E\bigl[\nabla V_s(X_s)\nabla V_s(X_s)^\top\bigr] \;\in\; \mathbb{S}_{++}^r,
+  \qquad
+  \mathcal{J}_Y(s) \;:=\; \Tr\bigl(J_Y(s)\bigr),
+  \qquad
+  M_Y(s) \;:=\; J_Y(s)^{-1}.
+\]
+Note that $\frac{d}{ds} J_Y(s) = -J_Y(s) M_Y'(s) J_Y(s)$, so $-J_Y'(s) - J_Y(s)^2 = M_Y(s)^{-1}(M_Y'(s) - I_r) M_Y(s)^{-1}$. Define the \emph{integrated matrix Fisher scale-fluctuation functional} and \emph{normalized Fisher-doubling integral} by
+\begin{equation}
+\label{eq:def-vf-ddbl}
+  \Vfluct(Y) \;:=\; \frac{1}{r}\int_0^\infty s\Tr\bigl(-J_Y'(s) - J_Y(s)^2\bigr)\, ds,
+  \qquad
+  \Ddbl(Y) \;:=\; \frac{1}{r}\int_0^\infty \bigl(\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s)\bigr)\, ds.
+\end{equation}
+When $Y$ has a density on $\R^r$ with finite differential entropy $h(Y) := -\int_{\R^r} p_Y \ln p_Y$ (in nats) and covariance $\Sigma \succ 0$, by translation invariance of $h$, $\Vfluct$, and $\Ddbl$ we may assume without loss of generality that $\E[Y] = 0$ (so $U_s := Y_{\mathrm{avg}} + \sqrt{s}\, G$ also satisfies $\E[Y_{\mathrm{avg}}] = \E[U_s] = 0$). De~Bruijn's identity~\cite{Stam59} $\frac{d}{ds} h(X_s) = \frac{1}{2}\mathcal{J}_Y(s)$ then yields $\Ddbl(Y) = \frac{2}{r}(h(Y_{\mathrm{avg}}) - h(Y))$: indeed, letting $\gamma_s := \mathcal{N}(0, \Sigma + s I_r)$, convexity of relative entropy gives
+\begin{align*}
+  0 \;\le\; \DKL(X_s \,\|\, \gamma_s)
+  &\;\le\; \E_Y\bigl[\DKL\bigl(\mathcal{N}(Y, s I_r) \,\|\, \gamma_s\bigr)\bigr] \\
+  &\;=\; \frac{1}{2}\left[\ln\det\bigl(I_r + \tfrac{\Sigma}{s}\bigr) - \Tr\bigl(\Sigma(\Sigma + s I_r)^{-1}\bigr)\right]
+  \;+\; \frac{1}{2}\E\bigl[Y^\top (\Sigma + s I_r)^{-1} Y\bigr]
+  \;\xrightarrow{s \to \infty}\; 0
+\end{align*}
+(and identically for $U_s$, which also has mean $0$ and covariance $\Sigma + s I_r$), so $h(X_s) - h(U_s) = \DKL(U_s \| \gamma_s) - \DKL(X_s \| \gamma_s) \to 0$ as $s \to \infty$; meanwhile as $\varepsilon \to 0^+$, weak lower semicontinuity of relative entropy and data processing $\DKL(X_\varepsilon \| \gamma_\varepsilon) \le \DKL(Y \| \gamma_0)$ give $\DKL(X_\varepsilon \| \gamma_\varepsilon) \to \DKL(Y \| \gamma_0)$, hence $h(X_\varepsilon) \to h(Y)$ (and identically $h(U_\varepsilon) \to h(Y_{\mathrm{avg}})$). On every Gaussian $Y \sim \mathcal{N}(\mu, \Sigma)$ ($\Sigma \succ 0$), $M_Y(s) = \Sigma + s I_r$ has $M_Y'(s) \equiv I_r$, so both $\Vfluct(Y)$ and $\Ddbl(Y)$ vanish identically regardless of the anisotropy of $\Sigma$.
+
+\begin{theorem}[Constant-$2$ Scale-Fluctuation Inequality for Log-Concave Vectors]
+\label{thm:lc-c2}
+Let $Y$ be any non-degenerate log-concave random vector on $\R^r$ ($r \ge 1$, covariance $\Sigma \succ 0$). Set $s = e^v > 0$, $N_Y(v) := \frac{s^2}{r}\Tr(-J_Y'(s) - J_Y(s)^2)$, $D(v) := \frac{s}{r}(\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s))$, and $D'(v) := \frac{d}{dv} D(v)$. Then at every scale $v \in \R$,
+\begin{equation}
+\label{eq:lc-pointwise}
+  D(v) - D'(v) \;=\; \frac{s^2}{r}\left(-\frac{d}{ds}\bigl[\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s)\bigr]\right) \;\ge\; \frac{1}{2}\, N_Y(v),
+\end{equation}
+and integrating over $v \in (-\infty, \infty)$ yields
+\begin{equation}
+\label{eq:lc-global}
+  \Vfluct(Y) \;=\; \int_{-\infty}^{\infty} N_Y(v)\, dv \;\le\; 2\int_{-\infty}^{\infty} D(v)\, dv \;=\; 2\,\Ddbl(Y).
+\end{equation}
+\end{theorem}
+
+\begin{proposition}[Finite-Ensemble Symmetric Matrix Analogue]
+\label{prop:finite-twin}
+Let $(p_i)_{i=1}^m$ be any finite probability distribution and $H_1, \dots, H_m \in \mathbb{S}^r$ be symmetric $r \times r$ matrices with mean $\bar{H} := \sum_{i=1}^m p_i H_i$. For any finite partition of $\{1, \dots, m\}^2$ into blocks $B_1, \dots, B_K$ with weights $w_k := \sum_{(i, j) \in B_k} p_i p_j > 0$, define $M_k := \frac{1}{w_k}\sum_{(i, j) \in B_k} p_i p_j \frac{H_i + H_j}{2}$, and let $C_k \in \mathbb{S}_+^r$ satisfy $0 \preceq C_k \preceq M_k$ for every $k$. Then
+\[
+  \sum_{i=1}^m p_i \|H_i\|_F^2 - \sum_{k=1}^K w_k \|M_k - C_k\|_F^2 \;\ge\; \frac{1}{2}\sum_{i=1}^m p_i \|H_i - \bar{H}\|_F^2.
+\]
+\end{proposition}
+Proposition~\ref{prop:finite-twin} is the finite-ensemble analogue of Steps~2--3 in the proof of Theorem~\ref{thm:lc-c2}, with $H_i$ playing the role of $\nabla^2 V_s(x_i)$ and $C_k$ playing the role of the conditional score covariance $C(u)$ on each fiber $U_s = u$.
+
+\begin{theorem}[Sharp Hazard-Rate Second-Moment Bound for $1$D Discrete Log-Concave Laws]
+\label{thm:discrete-lc-var}
+Let $Y$ be an integer-valued random variable whose probability mass function $p_k := \PP(Y = k)$ is supported on a contiguous (finite or infinite) integer interval $I \subseteq \Z$ and satisfies $p_k^2 \ge p_{k-1} p_{k+1}$ for all $k \in \Z$. Let $m_0 \in I$ be a mode of $Y$ and $M := p_{m_0} \in (0, 1]$. Then
+\begin{equation}
+\label{eq:discrete-lc-var}
+  M^2\Var(Y) \;\le\; M^2\,\E\bigl[(Y - m_0)^2\bigr] \;\le\; (1 - M)(2 - M) \;\le\; 2,
+\end{equation}
+with equality in the second inequality $M^2\E[(Y - m_0)^2] = (1 - M)(2 - M)$ attained by the geometric distribution $\Geom(M)$ ($p_k = M(1 - M)^k$ for $k \ge 0$, $m_0 = 0$).
+\end{theorem}
+
+\begin{remark}[Relation to Prior Work and Optimality]
+Heat-flow entropy-jump and Fisher-information-jump inequalities for log-concave vectors have been studied extensively in~\cite{BBN03, ABBN04, BallNguyen12, Bizeul23}. In~\cite{BBN03, BallNguyen12}, the entropy jump $h(Y_{\mathrm{avg}}) - h(Y)$ is bounded below by the Kullback--Leibler divergence with a factor depending on the Poincar\'e constant $c_P(Y)$, and Bizeul~\cite{Bizeul23} extends this to non-identical pairs and proves a Fisher-information jump governed by the spectral gap. By contrast, Theorem~\ref{thm:lc-c2} bounds the integrated matrix scale-fluctuation functional $\Vfluct(Y)$ directly by $2\,\Ddbl(Y)$ with no spectral-gap or dimension dependence. Numerically in $1$D, $\Vfluct/\Ddbl \approx 0.88$ for $\mathrm{Unif}[0, 1]$ and $\approx 1.0295$ for $\mathrm{Exp}(1)$, placing the optimal constant in Theorem~\ref{thm:lc-c2} within approximately $[1.029, 2]$ (numerical). For discrete log-concave variance and entropy-power inequalities, see also~\cite{BMM22}. In Theorem~\ref{thm:discrete-lc-var}, the geometric distribution satisfies $M^2\Var(Y) = 1 - M < (1 - M)(2 - M)$; determining whether $M^2\Var(Y) \le 1 - M$ holds for all contiguous $1$D discrete log-concave laws remains open.
+\end{remark}
+
+% =============================================================================
+\section{Proofs}
+\label{sec:proofs}
+% =============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:lc-c2}]
+Fix $s = e^v > 0$. Because $Y$ is non-degenerate log-concave on $\R^r$, $Y$ has a log-concave density $p_Y$ with respect to Lebesgue measure (whose support has non-empty interior and boundary of Lebesgue measure zero) and finite moments of all orders~\cite{Bobkov99}. By the Pr\'ekopa--Leindler theorem~\cite{Prekopa73}, $X_s = Y + \sqrt{s}\, G$ and $U_s := Y_{\mathrm{avg}} + \sqrt{s}\, G \stackrel{d}{=} \frac{1}{\sqrt{2}}(X_s^{(1)} + X_s^{(2)})$ have $C^\infty$ strictly positive log-concave densities $p_{X_s} = e^{-V_s}$ and $p_{U_s} = e^{-V_{U_s}}$ on $\R^r$. By Tweedie's identity~\cite{Efron11},
+\[
+  \nabla V_s(x) \;=\; \frac{1}{s}\bigl(x - \E[Y \mid X_s = x]\bigr),
+  \qquad
+  \nabla^2 V_s(x) \;=\; \frac{1}{s}\left(I_r - \frac{1}{s}\Cov(Y \mid X_s = x)\right),
+\]
+and $\nabla^k V_s(x) = -s^{-k}\kappa_k(Y \mid X_s = x)$ for all $k \ge 3$, where $\kappa_k$ denotes the $k$-th posterior cumulant tensor. Since the posterior $p(y \mid X_s = x) \propto p_Y(y) \exp(-\frac{\|y - x\|_2^2}{2s})$ is $\frac{1}{s}$-strongly log-concave, the Brascamp--Lieb inequality~\cite{BrascampLieb76} gives $0 \preceq \frac{1}{s}\Cov(Y \mid X_s = x) \preceq I_r$, hence $0 \preceq \nabla^2 V_s(x) \preceq \frac{1}{s} I_r$ uniformly for all $x \in \R^r$. More generally, by the Bakry--\'Emery criterion~\cite{BakryEmery85}, every $\frac{1}{s}$-strongly log-concave posterior satisfies a logarithmic Sobolev inequality with constant $s$, so every $k$-th posterior cumulant ($k \ge 2$) is bounded by $C_k s^{k/2}$ uniformly in $x$, and hence every derivative $\nabla^k V_s$ ($k \ge 2$) is uniformly bounded on $\R^r$ (for fixed $s > 0$) while $|\nabla V_s(x)|$ grows at most linearly in $\|x\|_2$ and $p_{X_s}(x)$ decays exponentially. Together with dominated convergence, this justifies every integration by parts and $s$-differentiation under the integral sign below (cf.~\cite{BBN03}).
+
+\emph{Step 1 (Pr\'ekopa marginal Hessian).} Under the orthogonal change of variables $(X_s^{(1)}, X_s^{(2)}) = (\frac{U_s + W}{\sqrt{2}}, \frac{U_s - W}{\sqrt{2}})$, set $F(u, w) := V_s(\frac{u+w}{\sqrt{2}}) + V_s(\frac{u-w}{\sqrt{2}})$, so $p_{U_s}(u) = e^{-V_{U_s}(u)} = \int_{\R^r} e^{-F(u, w)}\, dw$. Differentiating twice in $u$ gives $\nabla^2 V_{U_s}(u) = M(u) - C(u)$, where
+\[
+  M(u) \;:=\; \E\!\left[\frac{\nabla^2 V_s(X_s^{(1)}) + \nabla^2 V_s(X_s^{(2)})}{2} \;\middle|\; U_s = u\right] \succeq 0,
+  \quad
+  C(u) \;:=\; \Cov\!\left(\frac{\nabla V_s(X_s^{(1)}) + \nabla V_s(X_s^{(2)})}{\sqrt{2}} \;\middle|\; U_s = u\right) \succeq 0.
+\]
+
+\emph{Step 2 (PSD Frobenius contraction).} Since $U_s$ is log-concave, $\nabla^2 V_{U_s}(u) = M(u) - C(u) \succeq 0$ and $C(u) \succeq 0$, whence
+\[
+  \|M(u)\|_F^2 - \|\nabla^2 V_{U_s}(u)\|_F^2 \;=\; 2\Tr\bigl(\nabla^2 V_{U_s}(u)\, C(u)\bigr) + \|C(u)\|_F^2 \;\ge\; 0,
+\]
+so $\|\nabla^2 V_{U_s}(u)\|_F^2 \le \|M(u)\|_F^2$ pointwise.
+
+\emph{Step 3 (Conditional Jensen and independence).} Entrywise conditional Jensen's inequality and independence of $X_s^{(1)}, X_s^{(2)}$ (with $\E[\nabla^2 V_s(X_s)] = J_Y(s)$ by integration by parts) yield
+\[
+  \E\bigl[\|\nabla^2 V_{U_s}(U_s)\|_F^2\bigr] \;\le\; \E\bigl[\|M(U_s)\|_F^2\bigr] \;\le\; \E\!\left[\left\|\frac{\nabla^2 V_s(X_s^{(1)}) + \nabla^2 V_s(X_s^{(2)})}{2}\right\|_F^2\right] \;=\; \frac{1}{2}\,\E\bigl[\|\nabla^2 V_s(X_s)\|_F^2\bigr] + \frac{1}{2}\,\|J_Y(s)\|_F^2.
+\]
+
+\emph{Step 4 (Heat-flow Fisher production).} Along the heat semigroup $\partial_s p_{X_s} = \frac{1}{2}\Delta p_{X_s}$, Bochner's identity gives $-\mathcal{J}_Y'(s) = \E[\|\nabla^2 V_s(X_s)\|_F^2]$ and $-\mathcal{J}_{Y_{\mathrm{avg}}}'(s) = \E[\|\nabla^2 V_{U_s}(U_s)\|_F^2]$ (see~\cite{BBN03}). Subtracting Step~3 from $\E[\|\nabla^2 V_s(X_s)\|_F^2]$ yields
+\[
+  -\frac{d}{ds}\bigl[\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s)\bigr] \;\ge\; \frac{1}{2}\Bigl(\E\bigl[\|\nabla^2 V_s(X_s)\|_F^2\bigr] - \|J_Y(s)\|_F^2\Bigr) \;=\; \frac{1}{2}\Tr\bigl(-J_Y'(s) - J_Y(s)^2\bigr) \;=\; \frac{r}{2 s^2}\, N_Y(v).
+\]
+Since $D'(v) = s\frac{d}{ds}(s(\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s))/r) = D(v) + \frac{s^2}{r}\frac{d}{ds}(\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s))$, this proves~\eqref{eq:lc-pointwise}.
+
+\emph{Step 5 (Vanishing boundary terms).} Integrating~\eqref{eq:lc-pointwise} over $v \in [\ln\varepsilon, \ln R]$ gives
+\[
+  \frac{1}{2}\int_{\ln\varepsilon}^{\ln R} N_Y(v)\, dv \;\le\; \int_{\ln\varepsilon}^{\ln R} D(v)\, dv + D(\ln\varepsilon) - D(\ln R).
+\]
+By the Blachman--Stam Fisher-information inequality~\cite{Stam59, Blachman65}, $\mathcal{J}_{Y_{\mathrm{avg}}}(s) \le \mathcal{J}_Y(s)$, so $D(v) \ge 0$ for all $v \in \R$. Meanwhile, Cram\'er--Rao gives $J_{Y_{\mathrm{avg}}}(s) \succeq (\Sigma + s I_r)^{-1}$ and Brascamp--Lieb gives $J_Y(s) \preceq \frac{1}{s} I_r$ (and likewise $J_{Y_{\mathrm{avg}}}(s) \preceq \frac{1}{s} I_r$), so $0 \le s(\mathcal{J}_Y(s) - \mathcal{J}_{Y_{\mathrm{avg}}}(s)) \le s\Tr(\frac{1}{s}I_r - (\Sigma + s I_r)^{-1}) = \Tr(\Sigma(\Sigma + s I_r)^{-1}) \to 0$ as $s = R \to \infty$, giving $D(\ln R) \to 0$.
+
+For $s = \varepsilon \to 0^+$, fix the continuous version of $p_Y$ on the open interior $\Omega$ of $\supp(p_Y)$ (which satisfies $\PP(Y \in \Omega) = 1$ and $\sup_{\R^r} p_Y < \infty$). Recall $s\mathcal{J}_Y(s) = r - \E[\Tr(\frac{1}{s}\Cov(Y \mid X_s))]$ where $0 \le \Tr(\frac{1}{s}\Cov(Y \mid X_s)) \le r$ everywhere. For every fixed $(y_0, g) \in \Omega \times \R^r$, the rescaled posterior density of $Z_s := (Y - X_s)/\sqrt{s}$ given $X_s = y_0 + \sqrt{s}\, g$ is proportional to $p_Y(y_0 + \sqrt{s}(g + z)) e^{-\|z\|_2^2/2}$, which is pointwise dominated by $(\sup p_Y) e^{-\|z\|_2^2/2}$ and converges pointwise to $p_Y(y_0) e^{-\|z\|_2^2/2}$ with $p_Y(y_0) > 0$. By dominated convergence, $\frac{1}{s}\Cov(Y \mid X_s = y_0 + \sqrt{s}\, g) = \Cov(Z_s \mid X_s = y_0 + \sqrt{s}\, g) \to I_r$ for every $(y_0, g) \in \Omega \times \R^r$. Taking expectations over independent $(Y, G)$ and applying bounded convergence gives $s\mathcal{J}_Y(s) \to 0$ as $s \to 0^+$. Applying the identical argument to the non-degenerate log-concave vector $Y_{\mathrm{avg}}$ gives $s\mathcal{J}_{Y_{\mathrm{avg}}}(s) \to 0$, so $D(\ln\varepsilon) \to 0$. Since $N_Y \ge 0$ and $D \ge 0$, letting $\varepsilon \to 0^+$ and $R \to \infty$ by monotone convergence proves~\eqref{eq:lc-global}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:finite-twin}]
+Because $M_k - C_k \succeq 0$ and $C_k \succeq 0$, $\|M_k - C_k\|_F^2 \le \|M_k\|_F^2$ as in Step~2 above. By convexity of $\|\cdot\|_F^2$,
+\[
+  \sum_{k=1}^K w_k \|M_k - C_k\|_F^2 \;\le\; \sum_{k=1}^K w_k \|M_k\|_F^2 \;\le\; \sum_{i, j = 1}^m p_i p_j \left\|\frac{H_i + H_j}{2}\right\|_F^2 \;=\; \frac{1}{2}\sum_{i=1}^m p_i \|H_i\|_F^2 + \frac{1}{2}\|\bar{H}\|_F^2.
+\]
+Subtracting both sides from $\sum_{i=1}^m p_i \|H_i\|_F^2$ and using $\sum_i p_i \|H_i\|_F^2 - \|\bar{H}\|_F^2 = \sum_i p_i \|H_i - \bar{H}\|_F^2$ completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:discrete-lc-var}]
+Translating $Y$ so that $m_0 = 0$, the first inequality $\Var(Y) \le \E[Y^2]$ is immediate. Define the right and left tails $R_k := \sum_{j \ge k} p_j$ and $L_k := \sum_{j \ge k} p_{-j}$ for $k \ge 0$ (so $R_0 + L_0 = 1 + M$, $R_1 + L_1 = 1 - M$). Since $I$ is a contiguous integer interval containing $0$ and $p_k^2 \ge p_{k-1} p_{k+1}$, the sequence $(p_k)_{k \ge 0}$ is non-increasing and satisfies $p_{k+1}/p_k \le p_k / p_{k-1}$ wherever $p_k > 0$. Consequently, for every $k \ge 0$ with $R_k > 0$, the discrete hazard rate $p_k / R_k$ is non-decreasing: indeed, summing $p_k p_{j+1} \le p_{k+1} p_j$ over $j \ge k$ gives $p_k R_{k+1} \le p_{k+1} R_k$, equivalently $p_k / R_k \le p_{k+1} / R_{k+1}$. Hence $R_{k+1}/R_k = 1 - p_k/R_k \le 1 - M/R_0 =: q_+ \in [0, 1)$ for all $k \ge 0$, which inductively gives $R_k \le R_0 q_+^k$ for all $k \ge 1$. Summing by parts,
+\[
+  \E\bigl[Y^2 \mathbf{1}_{Y \ge 1}\bigr] \;=\; \sum_{k=1}^\infty (2k - 1) R_k \;\le\; R_0 \sum_{k=1}^\infty (2k - 1) q_+^k \;=\; R_0\,\frac{q_+(1 + q_+)}{(1 - q_+)^2} \;=\; \frac{R_1(R_0 + R_1) R_0}{M^2},
+\]
+where we used $1 - q_+ = M/R_0$ and $R_0 q_+ = R_1$. Symmetrically, $\E[Y^2 \mathbf{1}_{Y \le -1}] \le \frac{L_1(L_0 + L_1) L_0}{M^2}$. Writing $a := R_1 \ge 0$ and $b := L_1 \ge 0$ (so $a + b = 1 - M$, $R_0 = a + M$, $L_0 = b + M$), we obtain $M^2 \E[Y^2] \le g(a) + g(b)$ where $g(x) := x(x + M)(2x + M) = 2x^3 + 3M x^2 + M^2 x$. Since $g(0) = 0$ and $g''(x) = 12x + 6M > 0$ on $[0, \infty)$, $g$ is convex with $g(0) = 0$, hence superadditive:
+\[
+  g(a) + g(b) \;\le\; g(a + b) \;=\; g(1 - M) \;=\; (1 - M)\cdot 1 \cdot (2 - M) \;=\; (1 - M)(2 - M).
+\]
+For $Y \sim \Geom(M)$, $L_1 = 0$, $R_k = (1 - M)^k$, and every inequality above holds with equality, giving $M^2 \E[Y^2] = (1 - M)(2 - M)$.
+\end{proof}
+
+\begin{remark}[Necessity of Contiguous Interval Support in Theorem~\ref{thm:discrete-lc-var}]
+The contiguous-interval support assumption in Theorem~\ref{thm:discrete-lc-var} is essential: without it, the two-point uniform law on $\{0, 10\}$ vacuously satisfies $p_k^2 \ge p_{k-1} p_{k+1}$ for all $k \in \Z$ yet has $M^2 \Var(Y) = \frac{1}{4}\cdot 25 = 6.25 > 2$.
+\end{remark}
+
+\begin{thebibliography}{12}
+
+\bibitem{ABBN04}
+S.~Artstein, K.~M.~Ball, F.~Barthe, and A.~Naor,
+\emph{Solution of Shannon's problem on the monotonicity of entropy},
+J.\ Amer.\ Math.\ Soc.\ \jvol{17} (2004), no.~4, 975--982.
+
+\bibitem{BakryEmery85}
+D.~Bakry and M.~\'Emery,
+\emph{Diffusions hypercontractives},
+in: S\'eminaire de Probabilit\'es XIX, 1983/84, Lecture Notes in Math., vol.~1123, Springer, Berlin, 1985, pp.~177--206.
+
+\bibitem{BBN03}
+K.~Ball, F.~Barthe, and A.~Naor,
+\emph{Entropy jumps in the presence of a spectral gap},
+Duke Math.\ J.\ \jvol{119} (2003), no.~1, 41--63.
+
+\bibitem{BallNguyen12}
+K.~Ball and V.~H.~Nguyen,
+\emph{Entropy jumps for isotropic log-concave random vectors and spectral gap},
+Studia Math.\ \jvol{213} (2012), no.~1, 81--96.
+
+\bibitem{Bizeul23}
+P.~Bizeul,
+\emph{Entropy and information jump for log-concave vectors},
+C.\ R.\ Math.\ Acad.\ Sci.\ Paris \jvol{361} (2023), 487--493, arXiv:2111.03130.
+
+\bibitem{Blachman65}
+N.~M.~Blachman,
+\emph{The convolution inequality for entropy powers},
+IEEE Trans.\ Inform.\ Theory \jvol{11} (1965), no.~2, 267--271.
+
+\bibitem{Bobkov99}
+S.~G.~Bobkov,
+\emph{Isoperimetric and analytic inequalities for log-concave probability measures},
+Ann.\ Probab.\ \jvol{27} (1999), no.~4, 1903--1921.
+
+\bibitem{BMM22}
+S.~G.~Bobkov, A.~Marsiglietti, and J.~Melbourne,
+\emph{Concentration functions and entropy bounds for discrete log-concave distributions},
+Combin.\ Probab.\ Comput.\ \jvol{31} (2022), no.~1, 54--72.
+
+\bibitem{BrascampLieb76}
+H.~J.~Brascamp and E.~H.~Lieb,
+\emph{On extensions of the Brunn--Minkowski and Pr\'ekopa--Leindler theorems, including inequalities for log concave functions, and with an application to the diffusion equation},
+J.\ Funct.\ Anal.\ \jvol{22} (1976), no.~4, 366--389.
+
+\bibitem{Efron11}
+B.~Efron,
+\emph{Tweedie's formula and selection bias},
+J.\ Amer.\ Statist.\ Assoc.\ \jvol{106} (2011), no.~496, 1602--1614.
+
+\bibitem{Prekopa73}
+A.~Pr\'ekopa,
+\emph{On logarithmic concave measures and functions},
+Acta Sci.\ Math.\ (Szeged) \jvol{34} (1973), 335--343.
+
+\bibitem{Stam59}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of Fisher and Shannon},
+Information and Control \jvol{2} (1959), no.~2, 101--112.
+
+\end{thebibliography}
+
+\end{document}
