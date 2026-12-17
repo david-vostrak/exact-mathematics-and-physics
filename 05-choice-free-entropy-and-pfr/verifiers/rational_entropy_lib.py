@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Elementary exact rational-interval logarithm and entropy helpers (stdlib only, zero floats).
 
 Uses the textbook Taylor series ln((1+y)/(1-y)) = 2 * sum_{k>=0} y^{2k+1}/(2k+1) on |y| <= 1/3

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval certificate for the entropic tangent curve and big-integer Ingleton violations.
 
 Uses Fractions and exact atanh-series rational interval logarithms only; no floating-point number enters any verdict.

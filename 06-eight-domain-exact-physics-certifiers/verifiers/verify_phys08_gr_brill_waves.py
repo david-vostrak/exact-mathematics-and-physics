@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostrak. All rights reserved.
+# Copyright (c) 2026 David Vostrak. Licensed under the Apache License, Version 2.0.
 """
 Zero-Float Exact Rational Verifier: Physics #8
 General Relativity (GR): Time-Symmetric Axisymmetric Brill Waves (K_ij = 0),

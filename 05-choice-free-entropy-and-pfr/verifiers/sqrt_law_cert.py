@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval certificate for the square-root regime near the face Ing = gamma = 0:
 integer-count laws {0000^(3m), 0110^(5m), 1001^3, 0011^1} across 8 scales m = 10^2 .. 10^20.
 """

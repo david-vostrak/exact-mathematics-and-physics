@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Standalone Init-only Lean 4.34.1 verification suite for 05-choice-free-entropy-and-pfr.
 
 Verifies all seven Init-only Lean 4 packages (zero Mathlib, zero Classical.choice,

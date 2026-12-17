@@ -158,7 +158,7 @@ def main() -> int:
     print("  Atomic Lean 4 seed (406): python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only")
     print("  Quantum physics (10/10):  python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py")
     print("  Full SHA-256 manifest:    python -I -B -u verify_quickstart.py --full-hash")
-    print("  Bitcoin timestamp proof:  ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots")
+    print("  Historical .ots (8b2dc54): git show 8b2dc54:SHA256SUMS.txt > SHA256SUMS.8b2dc54.txt && ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots -f SHA256SUMS.8b2dc54.txt")
     return 0
 
 

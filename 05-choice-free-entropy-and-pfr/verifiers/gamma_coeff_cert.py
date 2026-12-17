@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval lower bounds on the gamma-coefficient of any valid inequality
 s*Ing + I(B;C|A) + c*[I(A;C|B)+I(A;B|C)] >= 0 from explicit rational laws {0000^(a0*M), 0110^(a1*M), 1001^k, 0011^1}.
 """

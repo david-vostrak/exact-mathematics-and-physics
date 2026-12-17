@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Master runner for all elementary Python exact-Fraction and interval certificate verifiers.
 
 Executes every verifier in isolated mode (`python -I -X utf8 -B`), checks exit codes and expected
@@ -18,6 +18,7 @@ CERTS = os.path.join(HERE, "certs")
 CHECKS = [
     ("verify_na_o114", "verify_na_o114.py", [], "EXIT 0"),
     ("verify_heis_constants", "verify_heis_constants.py", [], "EXIT 0"),
+    ("verify_2group_regimes", "verify_2group_regimes.py", [], "EXIT 0"),
     ("verify_frattini_pfr", "verify_frattini_pfr.py", [], "EXIT 0"),
     ("pair_decrement_eta_1_9", "check_pair_decrement_cert.py", [os.path.join(CERTS, "pair_decrement_cert_full_eta_1_9.json")], "PASS eta=1/9"),
     ("pair_decrement_eta_2_17", "check_pair_decrement_cert.py", [os.path.join(CERTS, "pair_decrement_cert_full_eta_2_17.json")], "PASS eta=2/17"),

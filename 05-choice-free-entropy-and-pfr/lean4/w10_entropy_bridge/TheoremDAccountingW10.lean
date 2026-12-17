@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: Apache-2.0
--- Copyright (c) 2026 David Vostřák. All rights reserved.
+-- Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 /-!
 # Module 2 (`TheoremDAccountingW10.lean`):
 # Exact Pure-`Nat` / Cleared-Denominator Accounting Core of `Theorem D`

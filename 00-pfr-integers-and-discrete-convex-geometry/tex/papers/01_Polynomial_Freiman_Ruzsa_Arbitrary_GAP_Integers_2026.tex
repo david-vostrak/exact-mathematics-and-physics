@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdfencoding=auto,
+  pdftitle={Polynomial Freiman-Ruzsa for Arbitrary Generalized Arithmetic Progressions over the Integers},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\geometry{margin=2.2cm}
+\emergencystretch=2.5em
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\setlist[enumerate]{label=(\roman*), leftmargin=*, itemsep=2pt, topsep=3pt}
+\setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=3pt}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\newcommand{\jvol}[1]{\textbf{#1}}
+
+% -----------------------------------------------------------------------------
+% Notation
+% -----------------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\Tr}{Tr}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Abstract
+% -----------------------------------------------------------------------------
+\title[Polynomial Freiman--Ruzsa for Arbitrary GAPs over $\Z$]{%
+  Polynomial Freiman--Ruzsa for Arbitrary\\
+  Generalized Arithmetic Progressions over the Integers}
+
+\author{David Vost\v{r}\'ak}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 17, 2026}
+\subjclass[2020]{Primary 11B30; Secondary 11H06, 52A21, 94A17}
+\keywords{Polynomial Freiman--Ruzsa conjecture, generalized arithmetic progressions, convex progressions, $M$-ellipsoid, entropic Ruzsa distance}
+
+\begin{document}
+
+\begin{abstract}
+Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$, and let $B \subset \Z$ be an integer generalized arithmetic progression (of arbitrary initial rank $q_0$ and arbitrary multiplicities/collisions) satisfying $|A + B| \le L |A|$ ($K, L \ge 2$). We prove that $B$ is covered by $(KL)^{O(1)}$ translates of a proper, origin-symmetric convex progression $\mathcal{P} = \Phi(C \cap \Z^s) \subset \Z$ of linear rank $s = O(\log_2(2KL))$ and polynomial size $|\mathcal{P}| \le (KL)^{O(1)} |A|$, with no dependence on the initial rank $q_0$ or parametrizing box volume (explicitly, with $k := \lceil\log_2(2KL)\rceil$, $s \le 1800 k + O(1)$ and $|\mathcal{P}| \le (24 C_M)^s 2^{2.5\times 10^5 k + O(1)}|A|$, where $C_M$ is the non-effective universal constant in Milman's $M$-ellipsoid theorem). Setting $A = B$ gives the convex-progression Polynomial Freiman--Ruzsa conclusion whenever $A$ is itself an arbitrary integer generalized arithmetic progression (the general integer PFR conjecture remains open). More generally, for any finite nonempty $K$-doubling set $A \subset \Z$, containment of a $K^{-O(1)}$-density subset of $A$ in a translate of such a progression $B$ with $L = K^{O(1)}$ implies the convex-progression Polynomial Freiman--Ruzsa conclusion for $A$.
+
+After translating $B$ by its basepoint $b_0$, the proof expands $B_0 := B - b_0$ into a binary cube image $S = d\cdot\{0, 1\}^q$ ($B_0 \subseteq S \subseteq B_0 + B_0$), extracts a dense set of short frequency lifts of rank $r = O(\log_2(2KL))$ via fourth-moment collisions, elementary Balog--Szemer\'edi--Gowers extraction, a $q$-independent carry-entropy bound, and entropic PFR over $\F_2^n$, counts the distinct integer images of the projected cube via randomized adjacent rounding and degree-$O(k)$ Taylor approximation on the frequency set, and passes to a proper convex progression using Milman's $M$-ellipsoid theorem together with a quadratic-perturbation argument.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+The Polynomial Freiman--Ruzsa (PFR) conjecture over the integers asks whether every finite nonempty subset $A \subset \Z$ with small doubling $|A + A| \le K |A|$ can be covered by $K^{O(1)}$ translates of a proper centered convex progression $\mathcal{P} = \Phi(C \cap \Z^s) \subset \Z$ of linear dimension $s = O(\log_2(2K))$ and polynomial size $|\mathcal{P}| \le K^{O(1)} |A|$. (Lovett and Regev~\cite{LR17} showed that proper \emph{generalized arithmetic progressions} cannot replace convex progressions in general.) While Marton's conjecture over $\F_2^n$ was resolved by Gowers, Green, Manners, and Tao~\cite{GGMT25} (see also~\cite{GMT25} for the torsion-free entropic reduction), the integer conjecture remains open in general; the best general covering bounds over $\Z$ are quasipolynomial, of order $\exp(O(\log(2K)\log\log(4K)))$, due to Raghavan~\cite{Raghavan26} (building on~\cite{Sanders12, Sanders13, GGMT25}).
+
+A classical difficulty in additive combinatorics is \emph{rank-independent compression and properization} of improper generalized arithmetic progressions (GAPs): given an integer GAP
+\[
+  B \;=\; \left\{b_0 + \sum_{i=1}^{q_0} x_i g_i \;:\; x_i \in \Z,\; 0 \le x_i < s_i\right\} \;\subset\; \Z
+  \qquad (q_0 \in \Z_{\ge 0},\; b_0, g_i \in \Z,\; s_i \in \Z_{\ge 1})
+\]
+whose rank $q_0$ is arbitrarily large and whose parametrization has arbitrary collisions, standard properization arguments (e.g.~\cite[Theorem~3.40]{TV06}) incur losses super-exponential in the ambient rank $q_0$.
+
+In this paper we prove that when $B$ has small doubling (or small relative sumset $|A + B| \le L |A|$ against a $K$-doubling set $A \subset \Z$), all dependence on $q_0$ and on parameter collisions is eliminated:
+
+\begin{theorem}[Rank-Independent Polynomial Covering of Arbitrary GAPs]
+\label{thm:zonotope}
+Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$, and let $B \subset \Z$ be a finite nonempty integer generalized arithmetic progression (with no injectivity assumption and no upper bound on its rank $q_0$ or parametrizing box volume) satisfying
+\[
+  |A + B| \;\le\; L |A|, \qquad K, L \ge 2.
+\]
+Set $k := \lceil \log_2(2 K L) \rceil$. Then there exist an integer rank $s = O(k)$, a bounded origin-symmetric rational convex polytope $C \subset \R^s$, a linear map $\Phi : \Z^s \to \Z$ injective on $C \cap \Z^s$ (so $\mathcal{P} := \Phi(C \cap \Z^s) \subset \Z$ is a proper centered convex progression), and a translate set $T \subset \Z$ such that:
+\begin{enumerate}
+  \item $B \subseteq T + \mathcal{P}$;
+  \item $|T| \le 2^{O(k)} = (KL)^{O(1)}$; and
+  \item $|\mathcal{P}| \le 2^{O(k)} |A| = (KL)^{O(1)} |A|$.
+\end{enumerate}
+\end{theorem}
+
+Setting $A = B$ (so $L = K$) gives the convex-progression PFR conclusion for all integer GAPs of arbitrary initial rank:
+
+\begin{corollary}[Polynomial Freiman--Ruzsa for Arbitrary Integer GAPs]
+\label{cor:pfr-gap}
+Every finite nonempty integer generalized arithmetic progression $A \subset \Z$ (of arbitrary initial rank and arbitrary multiplicities) with $|A + A| \le K |A|$ ($K \ge 1$) is covered by $\max(K, 2)^{O(1)}$ translates of a proper centered convex progression $\mathcal{P} \subset \Z$ of linear rank $O(\log_2(2K))$ and size $|\mathcal{P}| \le \max(K, 2)^{O(1)} |A|$.
+\end{corollary}
+
+More generally, Theorem~\ref{thm:zonotope} reduces the convex-progression PFR conjecture for an arbitrary $K$-doubling set $A \subset \Z$ to finding a single translate of a GAP $B$ capturing a polynomial fraction of $A$ at polynomial relative sumset cost:
+
+\begin{corollary}[Relative-GAP Reduction for General Small-Doubling Sets]
+\label{cor:rel-gap}
+Let $A \subset \Z$ be a finite nonempty subset satisfying $|A + A| \le K |A|$ ($K \ge 2$). Suppose there exist a finite nonempty integer GAP $B \subset \Z$ (of arbitrary rank and multiplicities) and $x_0 \in \Z$ such that $|A + B| \le K^{c_1} |A|$ and $|A \cap (x_0 + B)| \ge K^{-c_2} |A|$ for some constants $c_1, c_2 \ge 1$. Then $A$ is covered by $K^{O_{c_1, c_2}(1)}$ translates of a proper centered convex progression $\mathcal{P}' \subset \Z$ of rank $O_{c_1}(\log_2(2K))$ and size $|\mathcal{P}'| \le K^{O_{c_1}(1)} |A|$.
+\end{corollary}
+
+\begin{remark}[Scope, Properness, and Explicit Constants]
+Since every binary cube image $S = d \cdot \{0, 1\}^q \subset \Z$ is itself an integer GAP (with basepoint $0$ and side lengths $s_i = 2$), Theorem~\ref{thm:zonotope} applies directly to $S$ whenever $|A + S| \le L |A|$; conversely, Lemma~\ref{lem:bin-expand} reduces any GAP $B$ with basepoint $b_0$ to such a set $S$ with $B - b_0 \subseteq S \subseteq (B - b_0) + (B - b_0)$. (If $K < 2$ or $L < 2$, replace $K, L$ by $\max(K, 2), \max(L, 2)$.) Properness in Theorem~\ref{thm:zonotope} is in the standard sense that $\Phi$ is injective on $C \cap \Z^s$ (not necessarily on $2C \cap \Z^s$, though~\eqref{eq:dilate-image} gives $|\mathcal{P} + \mathcal{P}| \le 4^s|\mathcal{P}|$); as Lemma~\ref{lem:properize} shows, passing from an ellipsoid image to such a proper polytope costs no extra rank or cardinality. Tracking the constants in Sections~\ref{sec:freq-family}--\ref{sec:proof-main} gives $s \le 1800 k + O(1)$ and $|\mathcal{P}| \le (24 C_M)^{s}\, 2^{2.5 \times 10^5 k + O(1)} |A|$, where $C_M$ is the universal constant in Milman's $M$-ellipsoid theorem~\cite{Milman86, Pisier89} (note that at $A = B$, $k = \lceil\log_2(2K^2)\rceil \approx 2\log_2(2K)$, doubling constants relative to single-variable $\log_2(2K)$). We do not assert that every $K$-doubling set $A \subset \Z$ admits an auxiliary GAP $B$ as in Corollary~\ref{cor:rel-gap}; the general PFR conjecture over $\Z$ remains open.
+\end{remark}
+
+% =============================================================================
+\section{Binary Expansion, Mixed Sumsets, and Ellipsoid Properization}
+\label{sec:prelims}
+% =============================================================================
+
+We collect three elementary tools used in the proof of Theorem~\ref{thm:zonotope}.
+
+\begin{lemma}[Binary Expansion of a GAP]
+\label{lem:bin-expand}
+Let $B = \{b_0 + \sum_{i=1}^{q_0} x_i g_i : x_i \in \Z,\; 0 \le x_i < s_i\} \subset \Z$ ($q_0 \in \Z_{\ge 0}$, $b_0, g_i \in \Z$, $s_i \in \Z_{\ge 1}$) be an integer GAP. Replacing $B$ by $B_0 := B - b_0$ and discarding singleton sides ($s_i = 1$), there exists an integer vector $d \in \Z^q$ ($q = \sum_{s_i \ge 2} \lceil \log_2 s_i \rceil$) such that $S := \{d \cdot z : z \in \{0, 1\}^q\}$ satisfies
+\[
+  B_0 \;\subseteq\; S \;\subseteq\; B_0 + B_0.
+\]
+\end{lemma}
+
+\begin{proof}
+For each side $s_i \ge 2$, put $b_i := \lceil \log_2 s_i \rceil \ge 1$ and include the weights $\{2^j g_i : 0 \le j < b_i\}$ in $d$. Since $s_i - 1 \le 2^{b_i} - 1 \le 2(s_i - 1)$, every integer in $[0, s_i - 1]$ is a subset sum of $\{2^j : 0 \le j < b_i\}$, and every such subset sum lies in $[0, 2(s_i - 1)] = [0, s_i - 1] + [0, s_i - 1]$. Applying the linear map $(x_1, \dots, x_{q_0}) \mapsto \sum_{i=1}^{q_0} x_i g_i$ preserves both inclusions under arbitrary collisions.
+\end{proof}
+
+\begin{lemma}[Pl\"unnecke--Ruzsa Mixed Sumset Bound;~{\cite{Petridis12, Ruzsa78, Ruzsa96, TV06}}]
+\label{lem:mixed-sumset}
+Let $p \ge 1$ and let $A, B, B_1, \dots, B_p$ be finite nonempty subsets of an abelian group with $|A| = n$ and $|A + B_i| \le \alpha_i n$ ($1 \le i \le p$). Then $|B_1 + \dots + B_p| \le (\prod_{i=1}^p \alpha_i) n$. Moreover, $|A - B| \le (|A + A|\,|A + B|)/n$.
+\end{lemma}
+
+\begin{proof}
+For any finite nonempty $X, C$, let $X_0 \subseteq X$ be a nonempty subset minimizing $\kappa := |X_0 + C|/|X_0|$. By Petridis's induction~\cite{Petridis12} over elements $a$ of any finite set $F$ (for each new $a$, writing $E_a$ for those $x \in X_0$ with $x + a \notin X_0 + F_{\mathrm{prev}}$, the already-covered set contains $(X_0 \setminus E_a) + C + a$, so the new contribution to $X_0 + C + F$ is at most $\kappa |E_a|$), we obtain $|X_0 + C + F| \le \kappa |X_0 + F|$, and iterating gives $|p C| \le (|X + C|/|X|)^p |X|$. For any integer $t \ge 1$, take $X := A^{tp}$ and $C := \bigcup_{j=0}^{p-1} \sigma^j(B_1^t \times \dots \times B_p^t)$ (cyclic block shifts in $G^{tp}$). Then $|X + C|/|X| \le p (\prod_i \alpha_i)^t$ and $p C \supseteq (B_1 + \dots + B_p)^{tp}$, so $(|B_1 + \dots + B_p| / (n \prod_i \alpha_i))^t \le p$ for all $t \ge 1$; letting $t \to \infty$ gives the first bound. The second bound follows from the injection $(a - b, x) \mapsto (a + x, b + x)$ from $(A - B) \times A$ into $(A + A) \times (A + B)$ (choosing one witness $(a, b)$ per difference $a - b$).
+\end{proof}
+
+\begin{lemma}[Properization of an Ellipsoid Image]
+\label{lem:properize}
+Let $L = \Z^{s} \subset \R^s$ ($s \ge 0$), let $Q : \R^s \to \R_{\ge 0}$ be a rational positive definite quadratic form with ellipsoid $\mathcal{E}_Q := \{x \in \R^s : Q(x) \le 1\}$, and let $h : L \to \Z$ be a homomorphism. Then there exists a bounded, origin-symmetric rational convex polytope $C \subset \R^s$ such that $C \cap L \subseteq \mathcal{E}_Q \cap L$, $h(C \cap L) = h(\mathcal{E}_Q \cap L)$, and $h$ is injective on $C \cap L$.
+\end{lemma}
+
+\begin{proof}
+The case $s = 0$ is trivial, so assume $s \ge 1$. Write $F := \mathcal{E}_Q \cap L$ (finite) and let $D \in \Z_{>0}$ be a common denominator for the entries of $Q$, so distinct values of $Q$ on $L$ differ by at least $1/D$. Choose an integer row $v \in \Z^s$ injective on $F$ (e.g.\ $v = (1, B_0, \dots, B_0^{s-1})$ with $B_0 > 2\max_{x \in F}\|x\|_\infty$), set $T_0 := 1 + \max_{x \in F}(v \cdot x)^2$, and define the perturbed rational positive definite form
+\[
+  Q_*(x) \;:=\; Q(x) + \frac{(v \cdot x)^2}{2 D T_0},
+\]
+with polarized bilinear form $[x, y]_* := \frac{1}{2}(Q_*(x + y) - Q_*(x) - Q_*(y))$. Because the perturbation is strictly less than $1/(2D)$ on $F$, we have $Q_*(x) < Q_*(y)$ whenever $x \in F$ and $y \in L \setminus F$, and two points $x, y \in F$ satisfy $Q_*(x) = Q_*(y)$ if and only if $x = \pm y$.
+
+Define the origin-symmetric rational convex set
+\[
+  C_0 \;:=\; \left\{x \in \mathcal{E}_Q \;:\; \bigl|2[x, w]_*\bigr| \le Q_*(w) \;\;\forall\, w \in (2\mathcal{E}_Q \cap L) \setminus \{0\} \text{ with } h(w) = 0\right\}.
+\]
+For every image $m \in h(F)$, any minimizer $x \in F$ of $Q_*$ on the fibre $h^{-1}(m) \cap F$ obeys $Q_*(x) \le Q_*(x \pm w)$ for every $w \in (2\mathcal{E}_Q \cap L) \setminus \{0\}$ with $h(w) = 0$ (also when $x \pm w \notin F$, since $Q_*(x) < Q_*(x \pm w)$ automatically), which is equivalent to $|2[x, w]_*| \le Q_*(w)$. Hence $x \in C_0 \cap L$, so $h(C_0 \cap L) = h(F)$. Conversely, if $x, y \in C_0 \cap L$ are distinct with $h(x) = h(y)$, then $w := x - y \in (2\mathcal{E}_Q \cap L) \setminus \{0\}$ satisfies $h(w) = 0$, so $x, y \in C_0$ gives $Q_*(x) \le Q_*(x - w) = Q_*(y)$ and $Q_*(y) \le Q_*(y + w) = Q_*(x)$, forcing $Q_*(x) = Q_*(y)$ and hence $y = -x$. Then $2 h(x) = h(x - y) = 0$, so $h(x) = 0$ (as $\Z$ is torsion-free); since $0 \in F$ has $Q_*(0) = 0 < Q_*(x)$, testing $w = x$ yields $2 Q_*(x) \le Q_*(x)$, a contradiction. Thus $h$ is injective on $C_0 \cap L$.
+
+Finally, enclose $F$ in a symmetric integer box $B_{\mathrm{box}} \subset \R^s$, and let $[x, y]_Q := \frac{1}{2}(Q(x + y) - Q(x) - Q(y))$ be the polarized bilinear form of $Q$. For every $y \in (B_{\mathrm{box}} \cap L) \setminus F$, add the linear strip $|[x, y]_Q| \le \frac{1}{2}(1 + Q(y))$ (which holds on $F$ by $2|[x, y]_Q| \le Q(x) + Q(y) \le 1 + Q(y)$ and excludes $y$ since $Q(y) > 1$). Intersecting $B_{\mathrm{box}}$ with these finitely many strips and the finitely many perturbation strips defining $C_0$ yields a bounded, origin-symmetric rational convex polytope $C$ with $C \cap L = C_0 \cap L$.
+\end{proof}
+
+% =============================================================================
+\section{Low-Dimensional Lifted Frequency Family}
+\label{sec:freq-family}
+% =============================================================================
+
+Throughout Sections~\ref{sec:freq-family}--\ref{sec:proof-main}, let $A \subset \Z$ ($|A| = n$, $|A + A| \le K n$) and $B \subset \Z$ ($|A + B| \le L n$, $K, L \ge 2$, $k := \lceil \log_2(2KL) \rceil$) be as in Theorem~\ref{thm:zonotope}. Let $b_0 \in B$ be the basepoint of the GAP parametrization of $B$ and replace $B$ by $B_0 := B - b_0$ (translating back by $b_0$ at the end simply shifts $T$ by $b_0$). By Lemma~\ref{lem:bin-expand}, we fix $d \in \Z^q$ with $S := d \cdot \{0, 1\}^q$ satisfying $B_0 \subseteq S \subseteq B_0 + B_0$. (If $q = 0$ or $d = 0$, then $B_0 = \{0\}$ and Theorem~\ref{thm:zonotope} holds trivially with $s = 0$, $\mathcal{P} = \{0\}$, and $T = \{b_0\}$, so assume $q \ge 1$ and $d \neq 0$.)
+
+Write $\diam(A) := \max(A) - \min(A)$, and fix a power of two $M \ge 256$ strictly larger than $\max(2\diam(A),\, 16(1 + \sum_{i=1}^q |d_i|))$. Put $\zeta := e^{2\pi i / M}$ and, for $\theta \in \Z/M\Z$,
+\[
+  \alpha(\theta) \;:=\; \frac{1}{n}\sum_{x \in A} \zeta^{\theta x},
+  \qquad
+  \beta(\theta) \;:=\; \prod_{i=1}^q \left|\frac{1 + \zeta^{\theta d_i}}{2}\right|^2,
+\]
+and let $u(\theta) \in (-\frac{1}{2}, \frac{1}{2}]^q$ be the vector whose $i$-th entry $u_i(\theta)$ is the unique centered representative of $\theta d_i / M \bmod 1$ (so $M u_i(\theta) \in \Z \cap (-M/2, M/2]$ and $M u_i(\theta) \equiv \theta d_i \pmod M$).
+
+For any finite nonempty set $S_0$, let $U_{S_0}$ denote a uniform random variable on $S_0$. For finitely supported discrete random variables $X, Y$, we denote by $H(X) := -\sum_x \PP(X = x)\log_2 \PP(X = x)$ the base-$2$ Shannon entropy, by $I(X; Y) := H(X) + H(Y) - H(X, Y)$ the mutual information, and (when $X, Y$ take values in an abelian group) by $d[X; Y] := H(X' - Y') - \frac{1}{2}H(X') - \frac{1}{2}H(Y')$ the entropic Ruzsa distance, where $X', Y'$ are independent copies of $X, Y$.
+
+\begin{lemma}[Self-Distance Weak PFR Rank Extraction]
+\label{lem:self-dist-rank}
+Let $A_0 \subset \Z^m$ be a finite nonempty subset with $D_0 := d[U_{A_0}; U_{A_0}]$. Then there exists a nonempty subset $A_1 \subseteq A_0$ such that
+\[
+  |A_1| \;\ge\; 2^{-44 D_0}|A_0|
+  \qquad\text{and}\qquad
+  \rk\langle A_1 - A_1\rangle \;\le\; 5 D_0.
+\]
+\end{lemma}
+
+\noindent (This entropic self-distance form of weak PFR in $\Z^m$ is proved in Appendix~\ref{app:weak-pfr} from~\cite[Theorem~1.8]{GGMT25}, \cite{Madiman08}, and~\cite{Tao10}, using a single density--distance potential and the $4 d$ mod-$2$ entropy bound; the entropic hypothesis is essential here because Proposition~\ref{prop:low-rank-freq} controls $d[\tilde{\Theta}; \tilde{\Theta}]$ rather than $|\tilde{T}_0 - \tilde{T}_0|$.)
+
+\begin{proposition}[Dense Low-Rank Set of Short Frequency Lifts]
+\label{prop:low-rank-freq}
+Set $h := 3k + 2$, $D := 14 + 10(2h + 1) + 100 h$, and $J := 44 D + 3h + 2$. There exists a nonempty subset $T_1 \subseteq \Z/M\Z$ such that:
+\begin{enumerate}
+  \item $|T_1| \ge \frac{M}{n}\, 2^{-J}$;
+  \item $|\alpha(\theta)|^2 \ge 2^{-h}$ and $\|u(\theta)\|_2^2 \le h$ for every $\theta \in T_1$; and
+  \item $V := \operatorname{span}_{\Q}\{u(\theta) : \theta \in T_1\} \le \Q^q$ has dimension $r := \dim_{\Q} V \le 5 D + 1 = O(k)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1 (Fourth-moment collision and dense short-lift set $T$).}
+Let $U_1, U_2$ be independent uniform on $A$ and let $W$ be uniform on $\{0, 1\}^q$ (independent of $U_1, U_2$). The sum $U_1 + U_2 + d \cdot W \bmod M$ is supported on $(2A + S) \bmod M \subseteq (2A + 2B_0) \bmod M$. By Lemma~\ref{lem:mixed-sumset} applied to $(A, A, B_0, B_0)$, we have $|2A + 2B_0| \le K^2 L^2 n < 2^{3k} n$ (as $K, L \ge 2 \implies 2^{3k} \ge 8 K^3 L^3$). By Cauchy--Schwarz and Parseval on $\Z/M\Z$,
+\[
+  \frac{1}{M}\sum_{\theta \in \Z/M\Z} |\alpha(\theta)|^4 \beta(\theta)
+  \;=\; \sum_{x \in \Z/M\Z} \PP(U_1 + U_2 + d \cdot W \equiv x)^2
+  \;\ge\; \frac{1}{|2A + 2B_0|}
+  \;\ge\; \frac{2^{-3k}}{n},
+\]
+so $\sum_{\theta} |\alpha(\theta)|^4 \beta(\theta) \ge \frac{M}{n} 2^{-3k}$. Put $\varepsilon := 2^{-h} = \frac{1}{4} 2^{-3k}$ and $T := \{\theta \in \Z/M\Z : |\alpha(\theta)|^2 \ge \varepsilon \text{ and } \beta(\theta) \ge \varepsilon\}$. Since $|\alpha(\theta)|, \beta(\theta) \le 1$ and $\sum_{\theta} |\alpha(\theta)|^2 = M/n$, discarding $\theta$ with $|\alpha(\theta)|^2 < \varepsilon$ or $\beta(\theta) < \varepsilon$ removes at most $2\varepsilon M/n = \frac{1}{2} 2^{-3k} M/n$ from the sum, leaving $|T| \ge \frac{1}{2} 2^{-3k} M/n > \varepsilon M/n$. Moreover, for every $t \in (-1/2, 1/2]$, $\cos^2(\pi t) = 1 - \sin^2(\pi t) \le 1 - 4 t^2 \le 2^{-4 t^2} \le 2^{-t^2}$, so $\beta(\theta) = \prod_{i=1}^q \cos^2(\pi u_i(\theta)) \le 2^{-\|u(\theta)\|_2^2}$, whence $\|u(\theta)\|_2^2 \le \log_2(1/\beta(\theta)) \le h$ for every $\theta \in T$.
+
+\emph{Step~2 (Elementary BSG extraction of $T_0 \subseteq T$).}
+Write $m_T := |T| \ge \varepsilon M/n$. Expanding $\alpha(\theta - \phi)$ and applying Cauchy--Schwarz over $(x, y) \in A^2$ gives
+\[
+  \frac{1}{m_T^2}\sum_{\theta, \phi \in T} |\alpha(\theta - \phi)|^2
+  \;=\; \frac{1}{n^2}\sum_{x, y \in A} \left|\frac{1}{m_T}\sum_{\theta \in T} \zeta^{\theta(x - y)}\right|^2
+  \;\ge\; \left(\frac{1}{m_T}\sum_{\theta \in T} |\alpha(\theta)|^2\right)^2
+  \;\ge\; \varepsilon^2.
+\]
+Put $\delta_0 := \varepsilon^2 / 2$ and $G_{\mathrm{good}} := \{\tau \in \Z/M\Z : |\alpha(\tau)|^2 \ge \delta_0\}$; by Parseval, $|G_{\mathrm{good}}| \le M / (n \delta_0)$, and at least $\delta_0 m_T^2$ pairs $(\theta, \phi) \in T^2$ satisfy $\theta - \phi \in G_{\mathrm{good}}$. In the bipartite graph on $T \times T$ with edge set $\{(\theta, \phi) : \theta - \phi \in G_{\mathrm{good}}\}$, call an ordered pair $(\theta_1, \theta_2) \in T^2$ \emph{bad} if its common right-neighborhood has size $< \delta_0^2 m_T / 32$. For a uniform right vertex $\phi \in T$, its left-neighborhood $N(\phi)$ satisfies $\E[|N(\phi)|^2] \ge \delta_0^2 m_T^2$, while $\E[\#(\text{bad pairs in } N(\phi)^2)] \le \delta_0^2 m_T^2 / 32$. Choose $\phi$ with $|N(\phi)|^2 - 16 B_{\phi} \ge \frac{1}{2}\delta_0^2 m_T^2$, where $B_{\phi} := \#(\text{bad pairs in } N(\phi)^2)$; in particular $|N(\phi)| \ge \frac{1}{\sqrt{2}}\delta_0 m_T$ and $B_{\phi} < |N(\phi)|^2 / 16$. Delete from $N(\phi)$ every vertex having more than $|N(\phi)|/4$ bad partners inside $N(\phi)$. Since each deleted vertex accounts for $> |N(\phi)|/4$ bad ordered pairs in $N(\phi)^2$, at most $4 B_{\phi} / |N(\phi)| < |N(\phi)|/4$ vertices are deleted, so the surviving set $T_0 \subseteq N(\phi) \subseteq T$ satisfies $|T_0| > \frac{3}{4}|N(\phi)| \ge \frac{3}{4\sqrt{2}}\delta_0 m_T > \frac{1}{2}\delta_0 m_T$. Every $(\theta_1, \theta_2) \in T_0^2$ has at least $|N(\phi)|/2 \ge \delta_0 m_T / 4$ common good partners $\theta_3 \in N(\phi)$, and each pair $(\theta_1, \theta_3)$, $(\theta_3, \theta_2)$ has at least $\delta_0^2 m_T / 32$ common right-neighbors, yielding at least $(\delta_0 m_T / 4)(\delta_0^2 m_T / 32)^2 = 2^{-12} \delta_0^5 m_T^3$ four-edge walks $(\theta_1, \phi_1, \theta_3, \phi_2, \theta_2)$ with edge differences $g_1 := \theta_1 - \phi_1$, $g_2 := \theta_3 - \phi_1$, $g_3 := \theta_3 - \phi_2$, $g_4 := \theta_2 - \phi_2 \in G_{\mathrm{good}}$. Fixing one witness $(\theta_1(\tau), \theta_2(\tau)) \in T_0^2$ for each $\tau \in T_0 - T_0$, the quadruple $(g_1, g_2, g_3, g_4) \in G_{\mathrm{good}}^4$ uniquely determines $\tau = g_1 - g_2 + g_3 - g_4$, hence $\theta_1(\tau)$, and hence $(\phi_1, \theta_3, \phi_2)$; therefore $|T_0 - T_0| \cdot 2^{-12} \delta_0^5 m_T^3 \le |G_{\mathrm{good}}|^4$, whence
+\[
+  |T_0 - T_0| \;\le\; 2^{12} \delta_0^{-5} m_T^{-3} \left(\frac{M}{n\delta_0}\right)^4
+  \;\le\; 2^{13} \delta_0^{-10} \varepsilon^{-4}\, |T_0|.
+\]
+
+\emph{Step~3 ($q$-independent carry entropy and weak PFR rank extraction).}
+Lift each $\theta \in T_0$ to the integer vector $\tilde{\theta} := (\bar{\theta},\, M u(\theta)) \in \Z^{q+1}$, where $\bar{\theta} \in \{0, \dots, M - 1\}$ represents $\theta$. Let $\Theta, \Theta'$ be independent uniform on $T_0$, and let $Z := \tilde{\Theta} - \tilde{\Theta}'$. Knowing $\Theta - \Theta' \bmod M$ determines $\bar{\Theta} - \bar{\Theta}'$ up to at most $2$ values ($1$~bit) and determines each coordinate $M(u_i(\Theta) - u_i(\Theta'))$ modulo $M$. For each coordinate $i \in \{1, \dots, q\}$, write $w_i := u_i(\Theta) - u_i(\Theta') \in (-1, 1)$ and let $\bar{w}_i \in (-1/2, 1/2]$ be its centered representative modulo~$1$; then the carry $c_i := w_i - \bar{w}_i$ lies in $\{-1, 0, 1\}$. Put $p_i := \PP(|u_i(\Theta)| > 1/4) \le 16\,\E[u_i(\Theta)^2]$ by Markov's inequality. On the event $E_i^c := \{|\bar{w}_i| \ge 1/4\}$, given $\bar{w}_i$, $c_i$ takes at most $2$ values, so its weighted conditional entropy contribution is $\PP(E_i^c)\, H(c_i \mid \bar{w}_i, E_i^c) \le \PP(E_i^c)$. Since $|\bar{w}_i| \ge 1/4$ implies $|w_i| \ge 1/4$, Markov's inequality on $\E[w_i^2] \le 2\,\E[u_i(\Theta)^2]$ (using $\E[u_i(\Theta)u_i(\Theta')] = (\E[u_i(\Theta)])^2 \ge 0$) gives $\PP(E_i^c) \le 16\,\E[w_i^2] \le 32\,\E[u_i(\Theta)^2]$. On the complementary event $E_i := \{|\bar{w}_i| < 1/4\}$, set $\tilde{c}_i := c_i \mathbf{1}_{E_i} \in \{-1, 0, 1\}$ and $q_i := \PP(\tilde{c}_i \neq 0)$. Since $\tilde{c}_i \neq 0$ forces $|w_i| > 3/4$ and hence both $|u_i(\Theta)| > 1/4$ and $|u_i(\Theta')| > 1/4$, independence gives $q_i \le p_i^2$. Splitting on the indicator $\mathbf{1}_{\tilde{c}_i \neq 0}$ and noting that $\tilde{c}_i$ takes at most $2$ nonzero values ($\pm 1$) yields
+\[
+  \PP(E_i)\, H(c_i \mid \bar{w}_i, E_i)
+  \;\le\; \PP(E_i)\, H(c_i \mid E_i)
+  \;\le\; H(\tilde{c}_i)
+  \;\le\; h_2(q_i) + q_i,
+\]
+where $h_2(x) := -x\log_2 x - (1 - x)\log_2(1 - x)$. If $p_i \le 1/2$, then $q_i \le p_i^2 \le 1/4 < 2/3$; since $x \mapsto h_2(x) + x$ is increasing on $[0, 2/3]$, we get $h_2(q_i) + q_i \le h_2(p_i^2) + p_i^2 \le 4 p_i$ (as $h_2(t^2) \le 2\log_2(t + \sqrt{1 - t^2}) \le \frac{2}{\ln 2} t \le 3 t$ by Jensen and $t^2 \le t$ on $[0, 1/2]$). If $p_i > 1/2$, then $H(\tilde{c}_i) \le \log_2 3 < 2 < 4 p_i$ directly. Combining $E_i^c$ and $E_i$ yields $H(c_i \mid \bar{w}_i) \le 32\,\E[u_i(\Theta)^2] + 4 p_i \le 96\,\E[u_i(\Theta)^2]$. Summing over $i = 1, \dots, q$ gives
+\[
+  H\bigl(M(u(\Theta) - u(\Theta')) \;\big|\; \Theta - \Theta' \bmod M\bigr)
+  \;\le\; 96\sum_{i=1}^q \E\bigl[u_i(\Theta)^2\bigr]
+  \;=\; 96\,\E\|u(\Theta)\|_2^2 \;\le\; 96 h.
+\]
+Hence the self-distance $D_0 := d[\tilde{\Theta}; \tilde{\Theta}] = H(Z) - \log_2|T_0|$ obeys
+\[
+  D_0 \;\le\; \log_2\frac{|T_0 - T_0|}{|T_0|} + 1 + 96 h
+  \;\le\; 14 + 10(2h + 1) + 4h + 96 h \;=\; D.
+\]
+
+Finally, applying Lemma~\ref{lem:self-dist-rank} to $A_0 := \{\tilde{\theta} : \theta \in T_0\} \subset \Z^{q+1}$ (which is injective in $\theta$ via the first coordinate $\bar{\theta}$) yields a nonempty subset $T_1 \subseteq T_0$ with
+\[
+  |T_1| \;\ge\; 2^{-44 D_0}|T_0|
+  \;\ge\; \frac{1}{2}\delta_0 \varepsilon \frac{M}{n}\, 2^{-44 D}
+  \;=\; \frac{M}{n}\, 2^{-44 D - 3h - 2}
+  \;=\; \frac{M}{n}\, 2^{-J}
+\]
+and $\rk\langle \tilde{T}_1 - \tilde{T}_1\rangle \le 5 D_0 \le 5 D$, where $\tilde{T}_1 := \{\tilde{\theta} : \theta \in T_1\}$. Projecting onto the last $q$ coordinates and dividing by $M$ shows that the affine $\Q$-dimension of $\{u(\theta) : \theta \in T_1\}$ is at most $5 D$, whence $r = \dim_{\Q}\operatorname{span}_{\Q}\{u(\theta) : \theta \in T_1\} \le 5 D + 1$.
+\end{proof}
+
+% =============================================================================
+\section{Simultaneous Shift-Family Counting}
+\label{sec:shift-count}
+% =============================================================================
+
+We now prove the core Fourier-polynomial counting lemma, which bounds the number of residues $y \in \Z/M\Z$ whose phase shifts $\theta(y - b_y)$ factor through a low-dimensional subspace on $T_1$.
+
+\begin{proposition}[Simultaneous Shift-Family Counting]
+\label{prop:shift-count}
+Let $h \ge 0$, let $T_1 \subseteq \Z/M\Z$ be a nonempty subset satisfying $|\alpha(\theta)|^2 \ge 2^{-h}$ for all $\theta \in T_1$, and let $F \subset \Z$ be any finite subset with $|A + F| \le L' n$. Suppose $Y \subseteq \Z/M\Z$ is a set of distinct residues, with a shift $b_y \in F$ attached to each $y \in Y$, and suppose there exist an integer $r \ge 0$, rational-valued functions $v_1, \dots, v_r : T_1 \to \Q$, rational coefficients $c_1(y), \dots, c_r(y) \in \Q$, and an integer $w \ge \max(1, r)$ such that for every $y \in Y$ and $\theta \in T_1$,
+\[
+  t_y(\theta) \;:=\; \sum_{j=1}^r v_j(\theta)\, c_j(y) \;\in\; \Z,
+  \qquad
+  t_y(\theta) \;\equiv\; \theta(y - b_y) \pmod M,
+  \qquad
+  |t_y(\theta)| \;\le\; M w.
+\]
+Then
+\begin{equation}
+\label{eq:shift-count}
+  |Y| \;\le\; 16 \cdot 2^{129 w + 2 h}\, \frac{L' M}{|T_1|}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $D_1 := 128 w$ and consider the degree-$(D_1 - 1)$ binomial Taylor polynomial
+\[
+  P(t) \;:=\; \sum_{j=0}^{D_1 - 1} \binom{t}{j}(\zeta - 1)^j \qquad (t \in \Z).
+\]
+For $t \ge 0$, iterating $\zeta^{\ell + 1} - \zeta^\ell = (\zeta - 1)\zeta^\ell$ gives the exact binomial remainder $\zeta^t - P(t) = (\zeta - 1)^{D_1}\sum_{\ell=0}^{t - D_1} \binom{t - 1 - \ell}{D_1 - 1}\zeta^\ell$, of modulus at most $\binom{t}{D_1}|\zeta - 1|^{D_1}$. For $t = -m < 0$, induction on $D_1 \ge 1$ using $\zeta^{-\ell} - \zeta^{-(\ell - 1)} = -(\zeta - 1)\zeta^{-\ell}$ and the hockey-stick identity $\sum_{\ell=1}^m \binom{m - \ell + D_1 - 1}{D_1 - 1} = \binom{m + D_1 - 1}{D_1}$ yields the exact remainder
+\[
+  \zeta^{-m} - P(-m)
+  \;=\; (-1)^{D_1}(\zeta - 1)^{D_1}\sum_{\ell=1}^{m} \binom{m - \ell + D_1 - 1}{D_1 - 1}\zeta^{-\ell},
+\]
+whose modulus is at most $\binom{m + D_1 - 1}{D_1}|\zeta - 1|^{D_1}$. Since $|\zeta - 1| = 2\sin(\pi/M) \le 2\pi/M < 8/M$, for every integer $t$ with $|t| \le M w$ both signs satisfy
+\begin{align*}
+  \bigl|\zeta^t - P(t)\bigr|
+  &\;\le\; \binom{|t| + D_1}{D_1} \left(\frac{8}{M}\right)^{D_1}
+   \;\le\; \left(\frac{e(|t| + D_1)}{D_1}\cdot \frac{8}{M}\right)^{D_1} \\
+  &\;\le\; \left(\frac{24(M w + 128 w)}{128 w M}\right)^{128 w}
+   \;\le\; \left(\frac{9}{32}\right)^{128 w} \;<\; \frac{1}{2},
+\end{align*}
+as $M \ge 256$. In particular, putting $P_y(\theta) := P(t_y(\theta))$, we have $|P_y(\theta)| \le \frac{3}{2}$ and $|\zeta^{-t_y(\theta)} P_y(\theta) - 1| < \frac{1}{2}$ for all $\theta \in T_1$.
+
+Expanding $P\bigl(\sum_{j=1}^r v_j(\theta) c_j(y)\bigr)$ shows that every vector $P_y \in \C^{T_1}$ lies in the $\C$-linear span of the at most $\binom{r + D_1}{r} \le 2^{r + D_1} \le 2^{129 w}$ rational monomials in $v_1, \dots, v_r$ on $T_1$. Choose a rational orthogonal basis $g_1, \dots, g_N \in \Q^{T_1}$ ($N \le 2^{129 w}$) of this monomial span with respect to $\E_{\theta \in T_1}[g_j(\theta) g_{j'}(\theta)] = s_j \delta_{j, j'}$ ($s_j > 0$), and write $P_y(\theta) = \sum_{j=1}^N a_{y, j}\, g_j(\theta)$. By orthogonality,
+\[
+  \sum_{j=1}^N |a_{y, j}|^2 s_j \;=\; \E_{\theta \in T_1}|P_y(\theta)|^2 \;\le\; \frac{9}{4} \;<\; 4.
+\]
+Since $t_y(\theta) \equiv \theta(y - b_y) \pmod M$, we have $\zeta^{\theta(b_y - y)} P_y(\theta) = \zeta^{-t_y(\theta)} P_y(\theta)$, whose real part is $> \frac{1}{2}$ on $T_1$. Weighting by $|\alpha(\theta)|^2 \ge 2^{-h}$ gives
+\[
+  2^{-h - 1}
+  \;\le\; \left|\E_{\theta \in T_1} \zeta^{\theta(b_y - y)} |\alpha(\theta)|^2 P_y(\theta)\right|
+  \;=\; \left|\frac{1}{n}\sum_{a \in A} \sum_{j=1}^N a_{y, j}\, U_j(a + b_y - y)\right|,
+\]
+where $U_j(t) := \E_{\theta \in T_1} g_j(\theta)\overline{\alpha(\theta)}\zeta^{\theta t}$ for $t \in \Z/M\Z$. Applying Cauchy--Schwarz first over $a \in A$ and then over $j$ (weighted by $s_j$) yields
+\[
+  2^{-2h - 2}
+  \;\le\; \frac{1}{n}\sum_{a \in A} \left(\sum_{j=1}^N |a_{y, j}|^2 s_j\right) \left(\sum_{j=1}^N \frac{|U_j(a + b_y - y)|^2}{s_j}\right)
+  \;\le\; \frac{4}{n}\sum_{x \in A + F} \sum_{j=1}^N \frac{|U_j(x - y)|^2}{s_j},
+\]
+enlarging $A + b_y$ to $A + F$ by nonnegativity. Summing over all distinct $y \in Y \subseteq \Z/M\Z$ and using finite cyclic orthogonality at each fixed $x \in A + F$,
+\[
+  \sum_{y \in \Z/M\Z} |U_j(x - y)|^2
+  \;=\; \frac{M}{|T_1|}\,\E_{\theta \in T_1}\bigl[|g_j(\theta)|^2 |\alpha(\theta)|^2\bigr]
+  \;\le\; \frac{M}{|T_1|}\, s_j,
+\]
+we obtain
+\[
+  |Y|\, 2^{-2h - 2}
+  \;\le\; \frac{4}{n}\, |A + F| \cdot N \cdot \frac{M}{|T_1|}
+  \;\le\; 4 L' \cdot 2^{129 w} \frac{M}{|T_1|},
+\]
+which rearranges to~\eqref{eq:shift-count}.
+\end{proof}
+
+% =============================================================================
+\section{Counting the Projected Cube and Proof of \texorpdfstring{Theorem~\ref{thm:zonotope}}{Theorem 1.1}}
+\label{sec:proof-main}
+% =============================================================================
+
+Let $T_1 \subseteq \Z/M\Z$ and $V = \operatorname{span}_{\Q}\{u(\theta) : \theta \in T_1\} \le \Q^q$ ($\dim_{\Q} V = r = O(k)$) be given by Proposition~\ref{prop:low-rank-freq}, and let $P_V : \R^q \to V_{\R} := \operatorname{span}_{\R}(V)$ be orthogonal projection onto $V_{\R}$ (a rational matrix in standard coordinates). Define the lattice
+\[
+  \Lambda \;:=\; \bigl\{(P_V z,\, d \cdot z) : z \in \Z^q\bigr\} \;\subset\; V_{\R} \times \R,
+\]
+which is a discrete lattice of rank $r' \le r + 1 = O(k)$ (since $P_V$ has a common rational denominator and $d \in \Z^q$; moreover $r' \ge 1$ because $d \neq 0$). Let $W_{\mathrm{span}} := \operatorname{span}_{\R}(\Lambda) \cong \R^{r'}$, let $\pi_{\mathrm{last}}(v, y) := y$ be projection onto the last coordinate, put $H := 1 + \sum_{i=1}^q |d_i|$, and define the origin-symmetric convex body
+\[
+  K_0 \;:=\; \bigl(P_V([-1, 1]^q) \times [-H, H]\bigr) \cap W_{\mathrm{span}}.
+\]
+Note that $K_0$ has nonempty interior in $W_{\mathrm{span}}$ because it is convex, origin-symmetric, and contains the generators $\pm(P_V e_i, d \cdot e_i)$ ($i = 1, \dots, q$), which span $W_{\mathrm{span}}$.
+
+\begin{proposition}[Image Count of the Projected Cube]
+\label{prop:cube-count}
+We have $|\pi_{\mathrm{last}}(K_0 \cap \Lambda)| \le n \cdot 2^{O(k)}$, and $B_0 \subseteq S \subseteq \pi_{\mathrm{last}}(K_0 \cap \Lambda)$.
+\end{proposition}
+
+\begin{proof}
+Every $z \in \{0, 1\}^q$ has $P_V z \in P_V([-1, 1]^q)$ and $|d \cdot z| \le H$, so $B_0 \subseteq S \subseteq \pi_{\mathrm{last}}(K_0 \cap \Lambda)$.
+
+To bound $|\pi_{\mathrm{last}}(K_0 \cap \Lambda)|$, let $Y_0 := \pi_{\mathrm{last}}(K_0 \cap \Lambda) \subseteq [-H, H] \cap \Z$. Since $M > 16 H > 2 H$, reduction modulo $M$ is injective on $Y_0$. For each $y \in Y_0$, pick a witness $z \in \Z^q$ with $(P_V z, d \cdot z) \in K_0 \cap \Lambda$ and $d \cdot z = y$. Since $P_V z \in P_V([-1, 1]^q)$, there exists $a \in [-1, 1]^q$ with $P_V a = P_V z$. Round each coordinate $a_i \in [-1, 1]$ independently to the adjacent integers $\lfloor a_i \rfloor$ or $\lceil a_i \rceil$ so that $\E[t_i] = a_i$, producing a random vector $t \in \{-1, 0, 1\}^q$ with $\operatorname{Var}(t_i) \le \frac{1}{4}$. Then
+\[
+  \E\bigl[\|P_V(t - a)\|_2^2\bigr] \;=\; \sum_{i=1}^q \operatorname{Var}(t_i)\, \|P_V e_i\|_2^2 \;\le\; \frac{1}{4}\Tr(P_V) \;=\; \frac{r}{4}.
+\]
+Fix a deterministic outcome $t \in \{-1, 0, 1\}^q$ with $\|P_V(z - t)\|_2^2 = \|P_V(a - t)\|_2^2 \le r/4$, and set $b_y := d \cdot t \in S - S$ (as every vector in $\{-1, 0, 1\}^q$ is a difference of two vectors in $\{0, 1\}^q$). For every $\theta \in T_1$, since $u(\theta) \in V$ and $P_V$ is self-adjoint,
+\[
+  t_y(\theta) \;:=\; M \langle u(\theta),\, P_V(z - t)\rangle \;=\; M \langle u(\theta),\, z - t\rangle \;\in\; \Z
+\]
+obeys $t_y(\theta) \equiv \theta d \cdot (z - t) = \theta(y - b_y) \pmod M$ and
+\[
+  |t_y(\theta)| \;\le\; M \|u(\theta)\|_2 \|P_V(z - t)\|_2 \;\le\; \frac{M\sqrt{h r}}{2} \;\le\; M w,
+\]
+where $w := 1 + h + r = O(k)$. Fixing any rational basis $e_1', \dots, e_r'$ of $V$, writing $u(\theta) = \sum_{j=1}^r v_j(\theta) e_j'$ expresses $t_y(\theta) = \sum_{j=1}^r v_j(\theta) c_j(y)$ with $c_j(y) := M \langle e_j', P_V(z - t)\rangle \in \Q$.
+
+Put $F := S - S \subseteq 2B_0 - 2B_0$. By Lemma~\ref{lem:mixed-sumset} applied to $(A, B_0, B_0, -B_0, -B_0)$ (using $|A - B_0| \le K L n$), we have $|A + F| \le |A + 2B_0 - 2B_0| \le K \cdot L^2 \cdot (K L)^2 n = K^3 L^4 n$. Applying Proposition~\ref{prop:shift-count} with $L' := K^3 L^4 \le 2^{4k}$ and Proposition~\ref{prop:low-rank-freq}(i) yields
+\[
+  |Y_0| \;\le\; 16 \cdot 2^{129 w + 2 h} \cdot K^3 L^4 \cdot n\, 2^J \;=\; n \cdot 2^{O(k)}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zonotope} and Corollaries~\ref{cor:pfr-gap}--\ref{cor:rel-gap}]
+Note first that for any origin-symmetric convex body $K' \subset W_{\mathrm{span}}$ and any integer $\lambda \ge 1$, partitioning $(\lambda K') \cap \Lambda$ into at most $(2\lambda)^{r'}$ residue classes modulo $2\lambda \Lambda$ (in each nonempty class fixing $u_0$, every $u$ in the class satisfies $(u - u_0)/(2\lambda) \in K' \cap \Lambda$ and $\pi_{\mathrm{last}}(u) = \pi_{\mathrm{last}}(u_0) + 2\lambda\,\pi_{\mathrm{last}}((u - u_0)/(2\lambda))$) gives
+\begin{equation}
+\label{eq:dilate-image}
+  \bigl|\pi_{\mathrm{last}}\bigl((\lambda K') \cap \Lambda\bigr)\bigr| \;\le\; (2\lambda)^{r'}\, \bigl|\pi_{\mathrm{last}}(K' \cap \Lambda)\bigr|.
+\end{equation}
+
+Apply Milman's $M$-ellipsoid theorem~\cite{Milman86, Pisier89} to the origin-symmetric convex body $K_0 \subset W_{\mathrm{span}} \cong \R^{r'}$: there exist a universal constant $C_M \ge 2$ and an origin-symmetric ellipsoid $\mathcal{E} \subset W_{\mathrm{span}}$ such that $K_0$ is covered by $N_1 \le C_M^{r'}$ translates $x_i + \mathcal{E}$ and $\mathcal{E}$ is covered by $N_2 \le C_M^{r'}$ translates $y_j + K_0$. For each $j$ with $(y_j + K_0) \cap \Lambda \neq \emptyset$, pick $\lambda_j \in (y_j + K_0) \cap \Lambda$; then $(y_j + K_0) \cap \Lambda \subseteq \lambda_j + (2 K_0 \cap \Lambda)$, so~\eqref{eq:dilate-image} (at $\lambda = 2$) and Proposition~\ref{prop:cube-count} give
+\[
+  \bigl|\pi_{\mathrm{last}}(\mathcal{E} \cap \Lambda)\bigr|
+  \;\le\; N_2 \cdot 4^{r'}\, \bigl|\pi_{\mathrm{last}}(K_0 \cap \Lambda)\bigr|
+  \;\le\; (4 C_M)^{r'} \cdot n\, 2^{O(k)} \;=\; n\, 2^{O(k)}.
+\]
+Similarly, for each $i$ with $(x_i + \mathcal{E}) \cap \Lambda \neq \emptyset$, pick $\mu_i \in (x_i + \mathcal{E}) \cap \Lambda$; then $K_0 \cap \Lambda \subseteq \bigcup_i (\mu_i + (2\mathcal{E} \cap \Lambda))$. Approximating the positive definite quadratic form of $2\mathcal{E}$ (in fixed $\Z$-basis coordinates of $\Lambda \cong \Z^{r'}$) by a rational positive definite quadratic form $Q$ satisfying $2\mathcal{E} \subseteq \mathcal{E}_Q := \{Q \le 1\} \subseteq 3\mathcal{E}$, we obtain $K_0 \cap \Lambda \subseteq \bigcup_i (\mu_i + (\mathcal{E}_Q \cap \Lambda))$ and, by~\eqref{eq:dilate-image} (at $\lambda = 3$),
+\[
+  \bigl|\pi_{\mathrm{last}}(\mathcal{E}_Q \cap \Lambda)\bigr|
+  \;\le\; \bigl|\pi_{\mathrm{last}}(3\mathcal{E} \cap \Lambda)\bigr|
+  \;\le\; 6^{r'}\, \bigl|\pi_{\mathrm{last}}(\mathcal{E} \cap \Lambda)\bigr|
+  \;=\; n\, 2^{O(k)}.
+\]
+Applying Lemma~\ref{lem:properize} to $(\Lambda, Q, \pi_{\mathrm{last}})$ yields a bounded, origin-symmetric rational convex polytope $C \subset \R^{r'}$ such that $\mathcal{P} := \pi_{\mathrm{last}}(C \cap \Lambda)$ is a proper centered convex progression of rank $s := r' \le r + 1 = O(k)$ with $|\mathcal{P}| = |\pi_{\mathrm{last}}(\mathcal{E}_Q \cap \Lambda)| \le n\, 2^{O(k)}$. Putting $T := \{b_0 + \pi_{\mathrm{last}}(\mu_i)\}$ (restoring the initial translation by $b_0$) gives $|T| \le N_1 \le C_M^{r'} = 2^{O(k)}$ and covers the original progression $B$ by $T + \mathcal{P}$, proving Theorem~\ref{thm:zonotope} (and Corollary~\ref{cor:pfr-gap} by setting $A = B$).
+
+For Corollary~\ref{cor:rel-gap}, take $L := K^{c_1}$. If $B$ is a singleton $\{b_0\}$, then $|A \cap (x_0 + B)| \le 1$ forces $|A| \le K^{c_2}$, so $A$ is covered by $|A| \le K^{c_2}$ translates of the rank-$0$ progression $\mathcal{P}' = \{0\}$. Otherwise $q \ge 1$ and $d \neq 0$, and the proof of Theorem~\ref{thm:zonotope} covers $x_0 + B$ by $K^{O_{c_1}(1)}$ translates of $\pi_{\mathrm{last}}(\mathcal{E}_Q \cap \Lambda)$, so some translate $z_0 + \pi_{\mathrm{last}}(\mathcal{E}_Q \cap \Lambda)$ meets $A$ in a subset $A' \subseteq A$ of size $|A'| \ge K^{-O_{c_1, c_2}(1)} |A|$. Then $A' - A' \subseteq \pi_{\mathrm{last}}((2\mathcal{E}_Q) \cap \Lambda)$, which by~\eqref{eq:dilate-image} has cardinality $\le 4^{r'} |\mathcal{P}| \le K^{O_{c_1}(1)} |A|$. Applying Lemma~\ref{lem:properize} to $(\Lambda, \frac{1}{4} Q, \pi_{\mathrm{last}})$ produces a proper centered convex progression $\mathcal{P}'$ of rank $r' = O_{c_1}(\log_2(2K))$ and size $\le K^{O_{c_1}(1)} |A|$ containing $A' - A'$, and Ruzsa's covering lemma~\cite{Ruzsa99, TV06} covers $A$ by at most $|A + A'|/|A'| \le |A + A|/|A'| = K^{O_{c_1, c_2}(1)}$ translates of $A' - A' \subseteq \mathcal{P}'$.
+\end{proof}
+
+\appendix
+\section{Proof of \texorpdfstring{Lemma~\ref{lem:self-dist-rank}}{Lemma 3.1}}
+\label{app:weak-pfr}
+
+\begin{proof}[Proof of Lemma~\ref{lem:self-dist-rank}]
+For nonempty subsets $S_1, S_2 \subseteq A_0$, define the nonnegative potential
+\[
+  \Psi(S_1, S_2) \;:=\; \Bigl(\log_2|A_0| - \frac{\log_2|S_1| + \log_2|S_2|}{2}\Bigr) + 44\, d[U_{S_1}; U_{S_2}].
+\]
+Start at $(A_0, A_0)$, where $\Psi(A_0, A_0) = 44 D_0$. Whenever a node $(S_1, S_2)$ admits label functions $P = P(U_{S_1})$, $Q = Q(U_{S_2})$ with mean entropy $h_0 := \frac{1}{2}(H(P) + H(Q))$ satisfying $I(U_{S_1} - U_{S_2}; (P, Q)) > \frac{45}{44} h_0$, branch $(S_1, S_2)$ into the nonempty fibre pairs $(S_{1, p}, S_{2, q})$ weighted by $\PP(P = p)\PP(Q = q)$. Exact conditioning gives $\E[\Psi(S_{1, p}, S_{2, q})] - \Psi(S_1, S_2) = 45 h_0 - 44\, I(U_{S_1} - U_{S_2}; (P, Q)) < 0$ and forces $h_0 > 0$, so $|S_1| + |S_2|$ strictly decreases; choosing a child with $\Psi \le \E[\Psi] < \Psi(S_1, S_2)$ at each step terminates in finitely many steps at a terminal leaf $(S_1, S_2)$ with $\Psi(S_1, S_2) \le 44 D_0$, giving $\log_2(|A_0|^2 / (|S_1||S_2|)) \le 88 D_0$ and $d_{\mathrm{leaf}} := d[U_{S_1}; U_{S_2}] \le D_0$.
+
+Let $\Lambda_0 := \langle (S_1 - S_1) \cup (S_2 - S_2)\rangle \le \Z^m$, of rank $r_0 := \rk(\Lambda_0)$, pick $s_0 \in S_1$, $t_0 \in S_2$, and set $X := U_{S_1} - s_0$, $Y := U_{S_2} - t_0$ (independent, $\Lambda_0$-valued). If $r_0 = 0$, the rank bound is trivial; assume $r_0 \ge 1$. For any surjective homomorphism $\psi : \Lambda_0 \to \F_2^t$ ($t > 0$), put $P := \psi(X)$, $Q := \psi(Y)$, and $a := \frac{1}{2}(H(P) + H(Q))$. We have $a > 0$: otherwise $P$ and $Q$ are constant, and since $0 \in \supp(X) \cap \supp(Y)$, $\psi$ vanishes on $(S_1 - s_0) \cup (S_2 - t_0)$, hence on all of $\Lambda_0$, contradicting surjectivity. By terminality, $d[P; Q] = H(P + Q) - a \le I(X - Y; (P, Q)) - a \le a / 44$. By~\cite[Theorem~1.8]{GGMT25} ($C_{\mathrm{PFR}} = 11$), there is a subspace $J_0 \le \F_2^t$ of dimension $\ell := \dim_{\F_2} J_0$ with $d[P; U_{J_0}] + d[Q; U_{J_0}] \le 11\, d[P; Q] \le a/4$ (with $U_{J_0}$ independent of $(P, Q)$). Setting $a' := \frac{1}{2}(H(\pi_{J_0} P) + H(\pi_{J_0} Q))$ for $\pi_{J_0} : \F_2^t \to \F_2^t/J_0$, the identity $d[P; U_{J_0}] + d[Q; U_{J_0}] = 2a' + \ell - a$ yields $a' \le a/4$ (since $a \le a' + \ell$), so $\ell \ge 1$ and $\ell \le \frac{5}{4}a - 2a'$. Iterating $\psi_{i+1} := \pi_{J_{0, i}} \circ \psi_i$ from $\psi_0 : \Lambda_0 \to \Lambda_0/2\Lambda_0 \cong \F_2^{r_0}$ until the quotient is trivial and summing $\ell_i \le \frac{5}{4}a_i - 2a_{i+1}$ gives $r_0 \le \frac{5}{4} a_0$.
+
+Finally, with $Y'$ an independent copy of $Y$, the torsion-free injectivity of $y \mapsto 2y$ gives $H(X \bmod 2\Lambda_0) \le H(X - 2Y) - H(Y)$. Putting $U_0 := X - Y - Y'$ and $V_0 := Y' - Y$, the bijection $(U_0, V_0) \leftrightarrow (U_0 + V_0, V_0)$ with $U_0 + V_0 = X - 2Y$ and $H(V_0 \mid X - 2Y) \ge H(V_0 \mid X, Y) = H(Y') = H(Y)$ gives $H(X - 2Y) \le H(X - Y - Y') + H(Y' - Y) - H(Y)$. By Madiman's submodularity~\cite{Madiman08}, $H(X - Y - Y') \le 2 H(X - Y) - H(X)$; combining with the entropic Ruzsa triangle inequality~\cite{Tao10} ($d[Y; Y] \le 2 d[X; Y]$) yields $H(X \bmod 2\Lambda_0) \le 2 d[X; Y] + d[Y; Y] \le 4 d_{\mathrm{leaf}}$, and symmetrically for $Y$. Thus $a_0 \le 4 d_{\mathrm{leaf}} \le 4 D_0$, so $r_0 \le 5 D_0$. Taking $A_1$ to be the larger of $S_1, S_2$ yields $|A_1| \ge 2^{-44 D_0}|A_0|$ and $\rk\langle A_1 - A_1\rangle \le r_0 \le 5 D_0$.
+\end{proof}
+
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762v2 (numbering refers to arXiv~v2).
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, e21252, arXiv:2306.13403v3.
+
+\bibitem{LR17}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the Polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ (2017), Paper No.~8, 6~pp., arXiv:1612.03332.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in: IEEE Information Theory Workshop (ITW 2008), Porto, 2008, pp.~303--307.
+
+\bibitem{Milman86}
+V.~D.~Milman,
+\emph{In\'egalit\'e de Brunn--Minkowski inverse et applications \`a la th\'eorie locale des espaces norm\'es},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \jvol{302} (1986), no.~1, 25--28.
+
+\bibitem{Petridis12}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \jvol{32} (2012), no.~6, 721--733, arXiv:1101.3507.
+
+\bibitem{Pisier89}
+G.~Pisier,
+\emph{The Volume of Convex Bodies and Banach Space Geometry},
+Cambridge Tracts in Mathematics, vol.~94, Cambridge University Press, Cambridge, 1989.
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217v2 (December 2025; revised February 2026).
+
+\bibitem{Ruzsa78}
+I.~Z.~Ruzsa,
+\emph{On the cardinality of $A + A$ and $A - A$},
+in: Combinatorics (Proc.\ Fifth Hungarian Colloq., Keszthely, 1976), Colloq.\ Math.\ Soc.\ J\'anos Bolyai, vol.~18, North-Holland, Amsterdam, 1978, pp.~933--938.
+
+\bibitem{Ruzsa96}
+I.~Z.~Ruzsa,
+\emph{Sums of finite sets},
+in: Number Theory: New York Seminar 1991--1995 (D.~V.~Chudnovsky, G.~V.~Chudnovsky, and M.~B.~Nathanson, eds.), Springer, New York, 1996, pp.~281--293.
+
+\bibitem{Ruzsa99}
+I.~Z.~Ruzsa,
+\emph{An analog of Freiman's theorem in groups},
+Ast\'erisque \jvol{258} (1999), 323--326.
+
+\bibitem{Sanders12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655, arXiv:1011.0107.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639, arXiv:0906.4387.
+
+\bibitem{TV06}
+T.~Tao and V.~H.~Vu,
+\emph{Additive Combinatorics},
+Cambridge Studies in Advanced Mathematics, vol.~105, Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}

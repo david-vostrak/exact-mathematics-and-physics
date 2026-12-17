@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostrak. All rights reserved.
+# Copyright (c) 2026 David Vostrak. Licensed under the Apache License, Version 2.0.
 """Master runner for all eight zero-float exact rational physics verifiers."""
 import subprocess
 import sys

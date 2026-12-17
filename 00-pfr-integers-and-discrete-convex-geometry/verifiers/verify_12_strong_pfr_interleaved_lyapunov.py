@@ -46,9 +46,9 @@ Suites verified:
      saturation example (step-4 ratio 62/47 < 17/12) resolved by Renyi-2 gating.
   3. Structural Counterexamples, Rescues, & Unimodular Reeve Simplex:
      (3A) Coordinate cross W_{r, 2r}: HNF = 1, K < 2*r^2, exact Bareiss-LDL^T
-          proof that lambda_min^perp(L_F2) > 16/15 for r = 2, 3, 4 (refuting
-          spectral-gap thresholds <= 16/15), together with 1-arm Move-I drop
-          of Phi_I = |W|^8 / E_2^3 (348,294.8x at r = 20).
+          check that lambda_min^perp(L_F2) > 16/15 for r = 2, 3, 4 (Paper 12
+          Theorem 5.1 proves the stronger uniform bound > 56/45 for all r >= 2),
+          together with 1-arm Move-I drop of Phi_I = |W|^8 / E_2^3 (348,294.8x at r = 20).
      (3B) Embedded two-scale lattice octagon U*(5, 10^100): HNF = 1,
           K = 429/117 < 4, strict Move-I minimality across all 117 single-point
           and 59 antipodal-pair deletions, failure of all 29/29 bounded-alphabet
@@ -62,11 +62,12 @@ Suites verified:
      Strict step-by-step L_tilde decrease and Pure-(Z, Q) Bareiss-LDL^T SPD
      termination at threshold 8/3 across 8 test families plus 3 expander
      controls (Int13, Box3_3D, ExtHam8; 0/3 false positives).
-  5. Exact Cleared-Integer Post-Porosity Linear-Rank Slicing & Legacy Tables:
-     Primary post-porosity linear-rank slicing exponent table (56.381k+67 /
+  5. Exact Cleared-Integer Companion Slicing Tables & Legacy Benchmarks:
+     Companion post-porosity linear-rank slicing tables (56.381k+67 /
      285 / 3,505 Schoen tight; 56.381k+180 / 524 / 6,675 Schoen conservative;
-     169.143k+191 / 784 / 10,138 TV06 Set-version BSG), plus retired legacy
-     fixed-drift and adaptive-gate comparison benchmarks.
+     169.143k+191 / 784 / 10,138 TV06 Set-version BSG; computed for Paper 9's
+     10.794k lift — current Paper 12 Theorem 6.3 proves the GGMT-based r* <= 40k'
+     version), plus retired legacy fixed-drift and adaptive-gate comparison benchmarks.
   6. Parity-Lift & Pointwise Degree-Retention Obstructions & Intrinsic 2*Lambda_W:
      (6A) Single-coordinate Cauchy-Schwarz ceiling gamma_0 in (1, 2)
           (M_2^{par} ratio <= 2) and intrinsic 2*Lambda_W HNF invariance;
@@ -78,10 +79,11 @@ Suites verified:
           degree-retention obstruction W_0^{(A_1/A_3)} + x mod p > 1/2.
   7. Move-I Conductance/Rank/Width, Integral Lattice Counting, Discrete Lift
      Barriers, & Rational Weighted Staircase Certificates:
-     (7A) Move-I conductance >= 1/5 (4-term Bernstein (50, 15, 11/3, 3/8) > 0),
-          Cheeger gap >= 1/50, sharp phase transition alpha_c = 2 on
-          H_N x {0} U {0} x H_N with E_2 = 2N^3+6N^2-12N+5, subset energy floor
-          81/16, coset anti-concentration 19/20, and quadratic halo 13824/125;
+     (7A) Companion sharper Bernstein check for conductance >= 1/5 (4-term
+          Bernstein (50, 15, 11/3, 3/8) > 0, Cheeger >= 1/50; computed polynomial
+          check — current Paper 12 Theorem 4.2 proves conductance > 1/6, Cheeger > 1/72),
+          alpha = 1 vs 8/3 witness H_N x {0} U {0} x H_N with E_2 = 2N^3+6N^2-12N+5,
+          subset energy floor 81/16, coset anti-concentration 19/20, and halo 13824/125;
      (7B) Binary width lemma (32/27 > 1, 19 positive Bernstein coefficients),
           hyperplane anti-concentration c_0 = 9261/134261 > 1/15, weighted
           slice gain > 1 + 1/40500, and ternary cube instability at d = 7
@@ -982,9 +984,8 @@ def suite_5():
     gamma0 = Fraction(17, 12)
     C0_bench = 20
 
-    # Part 5A: Primary Post-Porosity Linear-Rank Slicing exponent table
-    #   Decouples terminal rank r_T unconditionally from |C_diff(W_T) cap Z^{r_T}| <= K_T^{C0} |W_T|
-    #   via BSG + balanced base-B Freiman-2 embedding + Paper 09 Theorem A slicing + direct 10^{r*} properization.
+    # Part 5A: Companion Post-Porosity Linear-Rank Slicing exponent table (computed for Paper 9's 10.794k lift;
+    #   current Paper 12 Theorem 6.3 proves the self-contained GGMT-based r* <= 40k' version).
     rows_post_slice = [
         # (label, r_num, r_den, M_r, l2AB, EB, pb, qb, a_bsg, b_bsg, alp_bsg, bet_bsg, rk_up, rc_up, exp_Cs, exp_Cc)
         ("1. Schoen Tight (2^28, 16)", 186, 185, 128, 28, 16, 8, 3, 4, 4, 1, 4, Fraction(56381, 1000), 67, 285, 3505),
@@ -1214,8 +1215,9 @@ def suite_7():
     print("SUITE 7: MOVE-I STRUCTURE, LATTICE COUNTING, LIFT BARRIERS & STAIRCASE X_L")
     print("=" * 78)
 
-    # 7A. Pure-(Z, Q) Move-I conductance >= 1/5 (4-term Bernstein), Cheeger >= 1/50,
-    #     sharp transition alpha_c = 2 on H_N x {0} U {0} x H_N, subset floor 81/16, halo 13824/125
+    # 7A. Companion sharper Bernstein polynomial check for conductance >= 1/5 / Cheeger >= 1/50
+    #     (computed check, not proved in current Paper 12 Theorem 4.2 which proves > 1/6 and > 1/72),
+    #     plus alpha=1 witness H_N x {0} U {0} x H_N, subset floor 81/16, halo 13824/125
     b_cond = (Fraction(50, 1), Fraction(15, 1), Fraction(11, 3), Fraction(3, 8))
     assert all(c_val > Q0 for c_val in b_cond)
     for num in range(21):
@@ -1247,8 +1249,8 @@ def suite_7():
         # Move-I(1) minimal on U = H_N x {0}, while Move-I(8/3) strictly improves on U
         assert Fraction(N_w ** 3, N_w) < Fraction(e2_ax, 2 * N_w - 1)
         assert Fraction(N_w ** 8, (N_w ** 3) ** 3) < Fraction((2 * N_w - 1) ** 8, e2_ax ** 3)
-    print("  [PASS] (7A) Move-I conductance >= 1/5 (Bernstein (50,15,11/3,3/8) > 0), Cheeger >= 1/50, "
-          "alpha_c=2 witness E_2 = 2N^3+6N^2-12N+5, 81/16 floor, & 13824/125 halo verified.")
+    print("  [PASS] (7A) Companion Bernstein check (50,15,11/3,3/8) > 0 (computed; P12 Thm 4.2 proves >1/6, >1/72), "
+          "witness E_2 = 2N^3+6N^2-12N+5, 81/16 floor, & 13824/125 halo verified.")
 
     # 7B. Binary width lemma (32/27 > 1), hyperplane anti-concentration c_0 = 9261/134261 > 1/15,
     #     weighted slice gain > 1 + 1/40500, & ternary cube instability at d = 7 ({-1,0,1}^7 vs U_6)

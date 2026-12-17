@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval witnesses on the Heisenberg 2-groups D4 = H_1(F_2) and H_2(F_2) (zero floats):
 
 (1) The additive 1/2-bit constant among subgroups containing the centre Z is sharp: a section subgroup S

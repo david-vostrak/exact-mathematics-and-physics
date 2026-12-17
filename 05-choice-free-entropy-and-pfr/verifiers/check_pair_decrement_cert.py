@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Stand-alone exact-Fraction checker for pair-decrement dual LP certificates on F_2^4.
 
 Checks, from the JSON certificate alone and in exact Fraction arithmetic:

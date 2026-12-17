@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval verification of the non-abelian fibre-doubling inequality (zero floats).
 
 For a law X on a finite group G, normal subgroup N, and projection pi : G -> G/N:

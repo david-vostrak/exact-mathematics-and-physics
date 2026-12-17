@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval certificate that for each s in 1..SMAX there is a rational law on the
 tangent curve (counts m,m,m,1) at which E_s is the unique strict minimum of {E_t : t >= 0}.
 """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """
 VT-PHYS-2 Cold Zero-Float Verifier (100% Pure Python Stdlib):
 STRICT AST-AUDITED:

@@ -1,0 +1,442 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdfencoding=auto,
+  pdftitle={Dimension O(log(2K)) in Quasipolynomial Freiman-Ruzsa Covering over the Integers},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\geometry{margin=2.2cm}
+\emergencystretch=2.5em
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\setlist[enumerate]{label=(\roman*), leftmargin=*, itemsep=2pt, topsep=3pt}
+\setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=3pt}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\newcommand{\jvol}[1]{\textbf{#1}}
+
+% -----------------------------------------------------------------------------
+% Notation
+% -----------------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\BZ}{\mathrm{Bohr}_{\Z}}
+\newcommand{\Lbohr}{\Lambda_{\mathrm{Bohr}}}
+\DeclareMathOperator{\lift}{lift}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\DKL}{D_{\mathrm{KL}}}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Abstract
+% -----------------------------------------------------------------------------
+\title[Dimension $O(\log(2K))$ in Quasipolynomial Freiman--Ruzsa Covering over $\Z$]{%
+  Dimension $O(\log(2K))$ in Quasipolynomial\\
+  Freiman--Ruzsa Covering over the Integers}
+
+\author{David Vost\v{r}\'ak}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 17, 2026}
+\subjclass[2020]{Primary 11B30, 11B13; Secondary 11H06}
+\keywords{Freiman--Ruzsa theorem, convex progressions, Bohr sets, entropic Ruzsa distance}
+
+\begin{document}
+
+\begin{abstract}
+Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$ ($K \ge 1$, $k := \log_2(2K)$). Raghavan recently proved a quasipolynomial Freiman--Ruzsa theorem in general abelian groups covering $A$ by $\exp(O(k\log_2(2k)))$ translates of a convex coset progression of size $\exp(O(k\log_2(2k))) |A|$ and dimension $O(k\log_2(2k))$. Over $\Z$, we reduce the ambient dimension bound asymptotically to $d_{\Z} = O(k) = O(\log_2(2K))$ (with explicit constant $C_2 \approx 5.46 \times 10^6$), while preserving the $\exp(O(k\log_2(2k)))$ translate count and progression size and obtaining a proper centered convex progression.
+
+The proof combines a finite-step entropic potential descent (using the fibring inequality of Gowers--Green--Manners--Tao, Madiman's submodularity, and Ruzsa's entropic and set-theoretic triangle inequalities) to extract an integer Bohr set at any prescribed radius $\delta = 1/(32 J)$ ($J \ge 1$), an $M$-ary packing rank bound on the Bohr phase lattice at $M = \Theta(k)$ from $J$-fold sumsets, and a one-coordinate cardinality-preserving lift from $\Z/P\Z$ to $\Z$.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+% =============================================================================
+
+Let $A \subset \Z$ be a finite nonempty subset with small doubling $|A + A| \le K |A|$ ($K \ge 1$), and write $k := \log_2(2K) \ge 1$. Following Freiman~\cite{Freiman66}, Ruzsa~\cite{Ruzsa94}, Bilu~\cite{Bilu99}, Chang~\cite{Chang02}, Green--Tao~\cite{GT06}, Green--Ruzsa~\cite{GR07}, and Schoen~\cite{Schoen11}, Sanders (incorporating a bootstrapping refinement of Konyagin)~\cite{Sanders12,Sanders13} covered $A$ by $\exp(O(k^{3+o(1)}))$ translates of a symmetric convex progression of dimension $O(k^{3+o(1)})$ and size $\exp(O(k^{3+o(1)})) |A|$. Following the entropic resolution of Marton's conjecture over $\F_2^n$ by Gowers, Green, Manners, and Tao~\cite{GGMT25} (whose~\cite[Theorem~1.3]{GGMT25}, via the torsion-free reduction of Green--Manners--Tao~\cite[Theorem~1.11 and Corollary~1.12]{GMT25}, also gives a weak Polynomial Freiman--Ruzsa theorem over $\Z^m$ extracting a subset of density $K^{-O(1)}$ and affine dimension $O(\log K)$), Raghavan~\cite{Raghavan26} (v2, February 2026) adapted the entropic $\tau$-functional to arbitrary abelian groups $G$, covering $A$ by $\exp(O(k\log_2(2k)))$ translates of a convex coset progression of size $\exp(O(k\log_2(2k))) |A|$ and dimension $O(k\log_2(2k))$ (\cite[Theorem~1.4]{Raghavan26}; stated in the abstract of~\cite{Raghavan26} as $\exp(C_\varepsilon k^{1+\varepsilon})$ and $C_\varepsilon k^{1+\varepsilon}$ for every $\varepsilon > 0$).
+
+Dimension $O(k) = O(\log_2(2K))$ has long been known at exponential covering cost: Green and Tao~\cite{GT06} cover $A$ by $\exp(K^{O(1)})$ translates of a progression of dimension $\lfloor \log_2 K + \varepsilon\rfloor$ and size $\le |A|$ (see also Sanders~\cite[\S 12.7]{Sanders13}, discussing reducing dimension to $O(k)$ at exponential covering cost). On the other hand, the $O(k\log_2(2k))$ dimension bound in~\cite[Theorem~B.9]{Raghavan26} (following~\cite[Proposition~9.2 and Lemma~5.2]{Sanders13}, arXiv numbering; cited as Proposition~9.1 in~\cite{Raghavan26}) arises from a binary packing comparison: comparing $2^r$ disjoint translates inside $(3r + 1) B_\delta$ against a quasipolynomial Bohr volume ratio $2^{O(k\log_2(2k))}$ forces $r = O(k\log_2(2k))$ in that black-box step.
+
+In this note we observe that over $\Z$, the entropic Bohr-set extraction tolerates a polynomial decrease in the Bohr radius (from $\Theta((k\log_2(2k))^{-1})$ to $\Theta(k^{-2})$) with only a constant-factor change in the exponent of the $\exp(O(k\log_2(2k)))$ volume ratio. Replacing binary coefficients by $M$-ary coefficients in $\{0, \dots, M - 1\}$ at $M = \Theta(k)$ boosts the packing base from $2^r$ to $M^r = 2^{\Theta(r\log_2(2k))}$ and reduces the ambient dimension of the full-set cover to linear $d_{\Z} = O(k)$, while maintaining a proper centered convex progression and the $\exp(O(k\log_2(2k)))$ translate and size bounds. Our improvement concerns only the ambient dimension; reducing the quasipolynomial translate count and progression size to polynomial remains open and faces the discrete-Gaussian and Shannon--Stam stability barriers discussed in~\cite[\S 5]{Raghavan26}.
+
+\emph{Scope.} We work over $\Z$. Extending Theorem~\ref{thm:main} to abelian groups with torsion would require replacing the one-coordinate $\Z/P\Z \to \Z$ lift in Section~\ref{sec:mary-sanders} by a coset-progression lift; for higher-rank torsion-free groups $\Z^m$, note that a Freiman-$2$ embedding into $\Z$ alone does not automatically pull back an ambient covering progression.
+
+For an odd prime $P \ge 3$ and $u \in \Z/P\Z$, let $\lift_P(u) \in \{-\frac{P-1}{2}, \dots, \frac{P-1}{2}\}$ denote the unique centered integer representative of $u$. For a nonempty frequency set $\Gamma \subseteq \Z/P\Z$ and rational radius $\delta > 0$, define the integer Bohr set
+\[
+  \BZ(\Gamma, \delta) \;:=\; \bigl\{x \in \Z/P\Z \;:\; |\lift_P(\gamma x)| \le \delta P \;\;\forall\, \gamma \in \Gamma\bigr\}.
+\]
+Throughout, all random variables are finitely supported on the indicated discrete abelian groups (chiefly $\Z$, $\Z^2$, or $\Z/P\Z$), and unconditioned sums or differences of named random variables (such as $X - U_A$) are formed from independent copies unless a joint distribution is explicitly specified. We write $\diam(A) := \max A - \min A$, $h A := \{a_1 + \cdots + a_h : a_i \in A\}$ for the $h$-fold iterated sumset of a set $A$, and $\lambda \cdot A := \{\lambda a : a \in A\}$ for scalar dilation. Logarithms are base~$2$, $H(X) := -\sum_{x \in \supp(X)} \PP(X = x)\log_2\PP(X = x)$ is base-$2$ Shannon entropy, for any integer $n \ge 1$ we let $n X$ denote the sum of $n$ independent copies of $X$, and the entropic Ruzsa distance between the laws of $X$ and $Y$ is $d[X; Y] := H(X' - Y') - \frac{1}{2}H(X') - \frac{1}{2}H(Y')$, where $X', Y'$ are independent copies of $X, Y$.
+
+Inspired by Raghavan's entropic $\tau$-descent~\cite{Raghavan26}, we first give a finite-step potential descent valid for every integer $N \ge 2$ (proved in Section~\ref{sec:proof-main} using only the fibring inequality~\cite[Proposition~4.1]{GGMT25} (cf.~\cite[Proposition~1.4]{GMT25}), Madiman's submodularity~\cite{Madiman08}, and Ruzsa's entropic~\cite{Ruzsa09, Tao10} and set-theoretic~\cite{Ruzsa78, Ruzsa96} triangle inequalities):
+
+\begin{proposition}[Finite-Horizon Entropic Potential Descent]
+\label{prop:raghavan-tau}
+With $C_0 := 150$, for every finite nonempty $A \subset \Z$ with $|A + A| \le K|A|$ ($K \ge 1$, $k := \log_2(2K) \ge 1$) and every integer $N \ge 2$, there exists a random variable $X$ supported on $A$ satisfying
+\begin{equation}
+\label{eq:raghavan-tau}
+  H(n X) - H(X) \;\le\; C_0 k \log_2(2n) \quad (1 \le n \le N),
+  \qquad
+  d[X; U_A] \;\le\; C_0 k \log_2(2N),
+\end{equation}
+where $U_A$ is uniform on $A$.
+\end{proposition}
+
+Combining Proposition~\ref{prop:raghavan-tau} with a Bohr-set extraction at any prescribed radius $\delta = 1/(32 J)$ ($J \ge 1$) (Lemma~\ref{lem:bohr-from-tau}) and the $M$-ary packing rank theorem (Theorem~\ref{thm:mary-sanders}) gives the following:
+
+\begin{theorem}[Linear-Dimension Quasipolynomial Freiman--Ruzsa Cover over $\Z$]
+\label{thm:main}
+Let $A \subset \Z$ be a finite nonempty subset with $|A + A| \le K |A|$ ($K \ge 1$, $k := \log_2(2K)$). Set $C_0 := 150$, $C_2 := \lceil 2000\, C_0 \log_2(2000\, C_0)\rceil$, $r := \lceil C_2 k \rceil$, $M := \lceil 2k \rceil$, $J := 3(M - 1)r + 1$, $N := \lceil 2^{40}(C_0 k J)^6 \rceil$, and $E_1 := 2 C_0 k \log_2(2N)$. Then there exist an integer dimension
+\begin{equation}
+\label{eq:main-linear-dim}
+  d_{\Z} \;\le\; r \;=\; \lceil C_2 k \rceil \;=\; O\bigl(\log_2(2K)\bigr),
+\end{equation}
+a bounded convex polytope $\widehat{C} \subset \R^{d_{\Z}}$ symmetric about the origin and defined by a finite system of integer linear inequalities, a linear map $\Phi : \Z^{d_{\Z}} \to \Z$ injective on $\widehat{C} \cap \Z^{d_{\Z}}$ (so $\mathcal{P} := \Phi(\widehat{C} \cap \Z^{d_{\Z}}) \subset \Z$ is a proper centered convex progression), and a translate set $T \subseteq A$ such that:
+\begin{enumerate}
+  \item $A \subseteq T + \mathcal{P}$;
+  \item $|T| \le 4 K \cdot 2^{2 E_1} = 2^{O(k\log_2(2k))}$; and
+  \item $|\mathcal{P}| \le 6 \cdot 2^{E_1} |A| = 2^{O(k\log_2(2k))} |A|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Asymptotic Nature of $C_2$]
+With $C_0 = 150$, we have $C_2 = \lceil 3\cdot 10^5 \log_2(3\cdot 10^5) \rceil = 5{,}458{,}381$ (unoptimized; the final verification has $> 25\times$ slack at $k = 1$, where $E_1 \approx 68{,}449$). Against a binary-packing analogue built from the same lemma constants (effective leading factor $\approx 1.12 \times 10^4$), the $M$-ary dimension bound improves on $O(k\log_2(2k))$ only for $k \gtrsim 2^{487}$ (and for $k > 2^{C_2/c_R - 1}$ against $c_R k\log_2(2k)$); Theorem~\ref{thm:main} is therefore a purely asymptotic dimension improvement.
+\end{remark}
+
+For completeness, we recall the classical high-base box lower bound (cf.~\cite{Bilu99, GT06}) showing that the $O(\log_2(2K))$ order of dimension in Theorem~\ref{thm:main} cannot be improved asymptotically, even if arbitrary fixed translate and progression-size budgets are permitted (note that the upper constant $C_2 \approx 5.46 \times 10^6$ remains far from the lower constant~$1$):
+
+\begin{proposition}[Classical Lower Bound on Covering Dimension]
+\label{prop:optimality}
+Fix an integer $d \ge 1$ and real budgets $t, V \ge 1$. Then there exists a finite set $A \subset \Z$ with $|A + A| \le 2^d |A|$ such that whenever $A \subseteq T + \mathcal{P}$ for a centered convex progression $\mathcal{P} = \Phi(C \cap \Z^s)$ (with $s \in \Z_{\ge 0}$, $C \subset \R^s$ bounded, convex, and symmetric about the origin, and $\Phi : \Z^s \to \Z$ linear, not necessarily injective) satisfying $|T| \le t$ and $|\mathcal{P}| \le V |A|$, one must have $s \ge d$.
+\end{proposition}
+
+\begin{proof}
+Choose an integer $L \ge 1$ sufficiently large so that $(2L + 1)^d > t^2 V (4L + 4)^{d-1}$, set $h := 2L + 2$, pick an integer $B > 2 h L$, and let
+\[
+  A \;:=\; \left\{\sum_{i=0}^{d-1} x_i B^i \;:\; -L \le x_i \le L,\;\; x_i \in \Z\right\} \;\subset\; \Z.
+\]
+By base-$B$ uniqueness (as $B > 2 h L$), the representation is injective on the $h$-fold sumset of $[-L, L]^d$, so $|A| = (2L + 1)^d$ and $|A + A|/|A| = ((4L + 1)/(2L + 1))^d < 2^d$. Suppose $A \subseteq T + \mathcal{P}$ with $|T| \le t$, $|\mathcal{P}| \le V |A|$, and $\mathcal{P} = \Phi(C \cap \Z^s)$. Some translate contains a subset $Y \subseteq A$ with $|Y| \ge |A|/t$. The map $(y, z) \mapsto (h - 1)y + z$ is injective on $Y^2$: in $[-L, L]^d$ coordinates, any collision forces $(h - 1) \mid (z_i - z_i')$ with $|z_i - z_i'| \le 2L < h - 1$, hence $z = z'$ and $y = y'$. Thus $|h Y| \ge |Y|^2 \ge |A|^2 / t^2$. On the other hand, by convexity, $h \mathcal{P} = \Phi(h(C \cap \Z^s)) \subseteq \Phi(h C \cap \Z^s)$. Partition $h C \cap \Z^s$ into residue classes modulo $2h \Z^s$. In each nonempty class, fixing one representative $v_0$, every element $v$ in that class satisfies $w := (v - v_0)/(2h) \in C \cap \Z^s$ (by origin symmetry and convexity of $C$), so $\Phi(v) = \Phi(v_0) + 2h\,\Phi(w) \in \Phi(v_0) + 2h \cdot \mathcal{P}$. Summing over the at most $(2h)^s$ residue classes yields $|h \mathcal{P}| \le (2h)^s |\mathcal{P}| \le (4L + 4)^s V |A|$. Since $h Y$ lies in a single translate of $h \mathcal{P}$, we get $|A|^2 / t^2 \le (4L + 4)^s V |A|$, i.e., $(2L + 1)^d \le t^2 V (4L + 4)^s$, which forces $s \ge d$.
+\end{proof}
+
+% =============================================================================
+\section{\texorpdfstring{$M$}{M}-Ary Packing Rank Bound on the Bohr Phase Lattice and \texorpdfstring{$\Z$}{Z}-Lift}
+\label{sec:mary-sanders}
+% =============================================================================
+
+We now prove the Bohr-to-progression upgrade, using only finite-dimensional integer and rational linear algebra. (For a symmetric integer box $Q_d(L) = [-L, L]^d \cap \Z^d$ with integers $d, L \ge 1$, the binary test $|(3r + 1)Q_d(L)| < 2^r|Q_d(L)|$ requires $r = \Omega(d\log_2(2d))$, whereas at $M = 6d + 1$ the $M$-ary test $|(3(M-1)r+1)Q_d(L)| < M^r|Q_d(L)|$ holds at linear rank $r = 2d$.)
+
+\begin{theorem}[From Integer Bohr Sets to Proper Convex Progressions at Linear Dimension]
+\label{thm:mary-sanders}
+Let $P \ge 3$ be an odd prime, let $\Gamma \subseteq \Z/P\Z$ contain a nonzero residue, let $M \ge 2$ and $r \ge 1$ be integers, put $J := 3(M - 1) r + 1$, and let $\delta = p/q \in \Q_{>0}$ (with $p, q \in \Z_{>0}$) satisfy $2 J \delta < \frac{1}{2}$ ($4 J p < q$) and
+\begin{equation}
+\label{eq:mary-hyp}
+  \bigl|\BZ(\Gamma, J\delta)\bigr| \;<\; M^r \, \bigl|\BZ(\Gamma, \delta)\bigr|.
+\end{equation}
+Define the phase map $\tilde{R}_\Gamma : \Z/P\Z \to \Z^\Gamma$ by $(\tilde{R}_\Gamma(x))_\gamma := \lift_P(\gamma x)$. Then:
+\begin{enumerate}
+  \item \emph{Phase lattice of rank $d_{\mathrm{Bohr}} \le r - 1$.} Restricted to $B_\delta := \BZ(\Gamma, \delta)$, $\tilde{R}_\Gamma$ is injective and $J$-additive ($\tilde{R}_\Gamma(\sum_{i=1}^J x_i) = \sum_{i=1}^J \tilde{R}_\Gamma(x_i)$ for all $x_1, \dots, x_J \in B_\delta$), and $\Lbohr := \operatorname{span}_{\Z}(\tilde{R}_\Gamma(B_\delta)) \le \Z^\Gamma$ is free abelian of rank $d_{\mathrm{Bohr}} \le r - 1$.
+  \item \emph{Proper centered convex progression in $\Z/P\Z$.} Let $v_1, \dots, v_{d_{\mathrm{Bohr}}} \in \Z^\Gamma$ be a $\Z$-basis of $\Lbohr$ with $v_j = \sum_{x \in B_\delta} z_{j, x} \tilde{R}_\Gamma(x)$ for some integers $z_{j, x} \in \Z$ (empty basis and $C = \{0\}$ if $d_{\mathrm{Bohr}} = 0$), set $h_j := \sum_{x \in B_\delta} z_{j, x} x \in \Z/P\Z$, $\phi(n) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j h_j \bmod P$, and
+  \[
+    C \;:=\; \left\{n \in \R^{d_{\mathrm{Bohr}}} \;:\; q \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j (v_j)_\gamma\right| \le p P \;\;\forall\, \gamma \in \Gamma\right\}.
+  \]
+  Then $C$ is a bounded convex polytope symmetric about the origin and $\phi$ maps $C \cap \Z^{d_{\mathrm{Bohr}}}$ bijectively onto $B_\delta$.
+  \item \emph{Cardinality-preserving lift to $\Z$ of dimension $d_{\Z} \le r$.} Put $\hat{h}_j := \lift_P(h_j) \in \Z$, $\Phi(n, w) := \sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - w P$ on $\Z^{d_{\mathrm{Bohr}} + 1}$ (when $d_{\mathrm{Bohr}} = 0$, the empty sum is $0$, $\Phi(w) = -w P$, and $\widehat{C} = \{w \in \R : |w P| \le (P - 1)/2\}$), and
+  \begin{equation}
+  \label{eq:z-lift-polytope}
+    \widehat{C} \;:=\; \left\{(n, w) \in \R^{d_{\mathrm{Bohr}}} \times \R \;:\; n \in C,\;\; \left|\sum_{j=1}^{d_{\mathrm{Bohr}}} n_j \hat{h}_j - w P\right| \le \frac{P - 1}{2}\right\}.
+  \end{equation}
+  Then $\widehat{C}$ is a bounded convex polytope symmetric about the origin and defined by a finite system of integer linear inequalities, and with $d_{\Z} := d_{\mathrm{Bohr}} + 1 \le r$, $\Phi$ maps $\widehat{C} \cap \Z^{d_{\Z}}$ bijectively onto $\lift_P(B_\delta) \subset \Z$, with $|\widehat{C} \cap \Z^{d_{\Z}}| = |B_\delta|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $B_\delta := \BZ(\Gamma, \delta)$ and $U := \tilde{R}_\Gamma(B_\delta) \subset \Z^\Gamma$. Oddness of $P$ gives $\lift_P(-u) = -\lift_P(u)$, so $0 \in U = -U$.
+
+\emph{Step~1 (Freiman-$J$ additivity and injectivity).}
+For $x_1, \dots, x_J \in B_\delta$ and $\gamma \in \Gamma$, $\bigl|\sum_{i=1}^J \lift_P(\gamma x_i)\bigr| \le J \delta P < P/4 < (P - 1)/2$, so no wrap modulo $P$ occurs: $\lift_P(\gamma \sum_i x_i) = \sum_i \lift_P(\gamma x_i)$, giving $J B_\delta \subseteq \BZ(\Gamma, J\delta)$ and Freiman-$J$ additivity of $\tilde{R}_\Gamma$. If $\tilde{R}_\Gamma(x) = \tilde{R}_\Gamma(y)$, then $\gamma(x - y) \equiv 0 \pmod P$ for the nonzero $\gamma \in \Gamma$, forcing $x = y$ since $P$ is prime. Thus $\tilde{R}_\Gamma$ is injective on $\Z/P\Z$, so $|U| = |B_\delta|$ and $|J U| = |\tilde{R}_\Gamma(J B_\delta)| = |J B_\delta| \le |\BZ(\Gamma, J\delta)| < M^r |U|$ by~\eqref{eq:mary-hyp}.
+
+\emph{Step~2 (Linear rank $d_{\mathrm{Bohr}} \le r - 1$ via maximal-determinant packing).}
+Being a finitely generated subgroup of $\Z^\Gamma$, $\Lbohr = \operatorname{span}_{\Z}(U)$ is free abelian of finite rank $d := d_{\mathrm{Bohr}}$. If $d = 0$, then $d \le r - 1$ trivially, so suppose $d \ge r \ge 1$. Express $\Lbohr \cong \Z^d$ in a fixed $\Z$-basis, and choose $u_1, \dots, u_d \in U$ maximizing $|\det(u_1, \dots, u_d)| > 0$. By Cramer's rule, every $u \in U$ writes uniquely as $u = \sum_{i=1}^d a_i u_i$ with $a_i \in \Q$ and $|a_i| \le 1$ for all $1 \le i \le d$. Consider the $M^r$ translates
+\[
+  3\sum_{i=1}^r c_i u_i + U \qquad \bigl(c = (c_1, \dots, c_r) \in \{0, \dots, M - 1\}^r\bigr).
+\]
+Since $0 \in U$, every point of every such translate lies in $(3(M - 1)r + 1) U = J U$. Moreover, the translates are pairwise disjoint: if $3\sum_{i=1}^r c_i u_i + s_1 = 3\sum_{i=1}^r c'_i u_i + s_2$ with $s_1, s_2 \in U$, comparing the $i$-th coordinate ($1 \le i \le r$) in the basis $(u_1, \dots, u_d)$ gives $3|c_i - c'_i| \le 1 + 1 = 2$, forcing $c_i = c'_i$ for all $i$. Hence $M^r |U| \le |J U| < M^r |U|$, a contradiction. Thus $d_{\mathrm{Bohr}} \le r - 1$.
+
+\emph{Step~3 (Bijection modulo $P$).}
+Linear independence of $v_1, \dots, v_{d_{\mathrm{Bohr}}}$ over $\R$ (via a nonsingular $d_{\mathrm{Bohr}} \times d_{\mathrm{Bohr}}$ integer minor) makes $C$ bounded and symmetric about the origin. Since $v_j = \sum_{x \in B_\delta} z_{j, x} \tilde{R}_\Gamma(x)$, reducing coordinate $\gamma$ modulo $P$ gives $(v_j)_\gamma \equiv \gamma h_j \pmod P$ for all $j$ and $\gamma \in \Gamma$.
+\begin{itemize}
+  \item \emph{Surjectivity:} Any $x_0 \in B_\delta$ satisfies $\tilde{R}_\Gamma(x_0) = \sum_j n_j v_j$ for a unique $n \in \Z^{d_{\mathrm{Bohr}}}$, and $q|(\tilde{R}_\Gamma(x_0))_\gamma| \le p P$ gives $n \in C \cap \Z^{d_{\mathrm{Bohr}}}$. Reducing modulo $P$ gives $\gamma x_0 \equiv \gamma \phi(n) \pmod P$, and choosing a nonzero $\gamma \in \Gamma$ forces $x_0 = \phi(n)$.
+  \item \emph{Well-definedness and injectivity:} For $n \in C \cap \Z^{d_{\mathrm{Bohr}}}$, put $v_0 := \sum_j n_j v_j \in \Z^\Gamma$. Then $(v_0)_\gamma \equiv \gamma \phi(n) \pmod P$ and $|(v_0)_\gamma| \le \delta P < (P - 1)/2$, so $(v_0)_\gamma = \lift_P(\gamma \phi(n))$ for all $\gamma \in \Gamma$. Thus $\phi(n) \in B_\delta$ and $\tilde{R}_\Gamma(\phi(n)) = v_0$. If $\phi(n) = \phi(n')$, then $\sum_j n_j v_j = \sum_j n'_j v_j$, forcing $n = n'$.
+\end{itemize}
+
+\emph{Step~4 (Cardinality-preserving lift to $\Z$).}
+Since $C$ is bounded and symmetric about the origin and $P \ge 3$ is odd, $\widehat{C}$ in~\eqref{eq:z-lift-polytope} is bounded, symmetric about the origin in $\R^{d_{\mathrm{Bohr}} + 1}$, and defined by integer linear inequalities (as $(P - 1)/2 \in \Z$). For each $n \in C \cap \Z^{d_{\mathrm{Bohr}}}$, oddness of $P$ determines a unique integer $w(n) \in \Z$ with $\bigl|\sum_j n_j \hat{h}_j - w(n) P\bigr| \le (P - 1)/2$, namely $\Phi(n, w(n)) = \lift_P(\phi(n))$. Hence $\Phi$ maps $\widehat{C} \cap \Z^{d_{\mathrm{Bohr}} + 1}$ bijectively onto $\lift_P(B_\delta)$ with $|\widehat{C} \cap \Z^{d_{\Z}}| = |B_\delta|$ and $d_{\Z} = d_{\mathrm{Bohr}} + 1 \le r$.
+\end{proof}
+
+% =============================================================================
+\section{Potential Descent, Bohr Extraction, and Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1.2}}
+\label{sec:proof-main}
+% =============================================================================
+
+We first prove Proposition~\ref{prop:raghavan-tau} for every integer $N \ge 2$ without compactness, using a finite-step entropic potential descent inspired by~\cite{Raghavan26}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:raghavan-tau}]
+Put $a := |A|$. If $a = 1$, taking $X$ deterministic on $A$ gives $H(nX) - H(X) = 0$ and $d[X; U_A] = 0$, so assume $a \ge 2$. Let $h_s := \sum_{i=1}^s \frac{1}{i}$ ($1 \le s \le N$), $h := h_N$, and $\varepsilon := \frac{1}{144 h}$. For random variables $X$ supported on $A$ and $Y$ supported on $-A$, set $D_j := d[jX; jY]$ ($j \ge 1$), $D := D_1$, and
+\[
+  \Psi(X, Y) \;:=\; D + \varepsilon\left(\log_2 a - \frac{H(X) + H(Y)}{2}\right) \;\ge\; 0.
+\]
+Since $d[X; Y] \ge 0$ (as $H(X' - Y') \ge \max(H(X'), H(Y'))$) and $H(X), H(Y) \le \log_2 a$, we have $\Psi(X, Y) \ge 0$. Initialize $(X, Y) := (U_A, U_{-A})$, so $\Psi(U_A, U_{-A}) = H(U_A + \widetilde{U}_A) - \log_2 a \le \log_2 K < k$ (with $\widetilde{U}_A$ an independent copy of $U_A$). Repeat the following update while both $D > k/N$ and there exists $s \in \{2, \dots, N\}$ with $D_s > D(1 + \frac{h_s - 1}{2h})$: let $s$ be the least such index, so $D_s - D_{s-1} > D/(2 h s)$ and $D_j \le \frac{3}{2} D$ for all $1 \le j < s$. Let $X_1, \dots, X_s$ be i.i.d.\ copies of $X$ and $Y_1, \dots, Y_s$ i.i.d.\ copies of $Y$ (with the two families mutually independent), set $U_j := X_1 + \cdots + X_j$ and $V_j := Y_1 + \cdots + Y_j$ ($1 \le j \le s$), and for $(t, u) \in \supp(U_s) \times \supp(V_s)$ let $X^{(t)}$ have the law of $(X_1 \mid U_s = t)$ and $Y^{(u)}$ have the law of $(Y_1 \mid V_s = u)$ (supported on $A$ and $-A$, respectively). Applying the fibring inequality~\cite[Proposition~4.1]{GGMT25} to $Z_1 := (X_1, X_2 + \cdots + X_s)$ and $Z_2 := (Y_1, Y_2 + \cdots + Y_s)$ along $\pi(v, w) := v + w$ (noting $(Z_1 \mid U_s = t) = (X_1, t - X_1) \mid (U_s = t)$ is a bijective image of $X^{(t)}$, and similarly for $Y^{(u)}$ and their difference) yields
+\[
+  \E_{(t, u) \sim (U_s, V_s)}\bigl[d[X^{(t)}; Y^{(u)}]\bigr] \;\le\; d[Z_1; Z_2] - d[U_s; V_s] \;=\; D + D_{s-1} - D_s \;<\; D - \frac{D}{2 h s}.
+\]
+Since $H(X_1, U_s) = H(X_1) + H(X_2 + \cdots + X_s) = H(X_1) + H(U_{s-1})$ and $H(X_1, U_s) = H(U_s) + H(X_1 \mid U_s)$, the mean entropy loss on $X$ is $\E_t[H(X) - H(X^{(t)})] = H(X_1) - H(X_1 \mid U_s) = H(U_s) - H(U_{s-1})$. By Madiman's submodularity~\cite{Madiman08} (together with $H(2X) - H(X) \le H(X)$), the increments $H(jX) - H((j-1)X)$ are nonincreasing in $j \ge 1$. Let $\tilde{m} := 2\lfloor s/2\rfloor \ge \frac{2}{3} s$ ($1 \le \tilde{m}/2 < s$). For any i.i.d.\ $W_1, W_2, W_3$ and independent $W'$, monotonicity of entropy under addition of an independent variable ($H(W_1 + W_2) \le H(W_1 + W_2 - W_3)$) together with $H(W_1) = H(-W_3)$ and Madiman's submodularity on $(W_1, -W_3, W_2)$ gives $H(W_1 + W_2) + H(W_1) \le H(W_1 + W_2 - W_3) + H(-W_3) \le H(W_1 - W_3) + H(W_2 - W_3) = 2 H(W_1 - W_3)$, so $H(W_1 + W_2) - H(W_1) \le 2 d[W_1; W_1] \le 4 d[W_1; W']$ by the entropic Ruzsa triangle inequality~\cite{Ruzsa09, Tao10}. Applying this to $W_1 = (\tilde{m}/2)X$, $W' = (\tilde{m}/2)Y$ yields
+\[
+  H(U_s) - H(U_{s-1}) \;\le\; \frac{2}{\tilde{m}}\bigl(H(\tilde{m}X) - H((\tilde{m}/2)X)\bigr) \;\le\; \frac{8}{\tilde{m}}\, D_{\tilde{m}/2} \;\le\; \frac{12}{s}\cdot \frac{3}{2} D \;=\; \frac{18 D}{s},
+\]
+and symmetrically for $Y$. Hence $\E_{t, u}[\Psi(X^{(t)}, Y^{(u)})] - \Psi(X, Y) < -\frac{D}{2hs} + \varepsilon\frac{18D}{s} = -\frac{3D}{8hs} < -\frac{k}{4 h N^2}$. Replacing $(X, Y)$ by a pair $(X^{(t)}, Y^{(u)})$ achieving at most this average strictly lowers $\Psi \ge 0$ by more than $k/(4 h N^2)$ per step, so the loop halts in at most $\lceil 4 h N^2 \rceil$ steps.
+
+At the halting pair $(X, Y)$, $\Psi(X, Y) < k$ gives $D < k$ and $\log_2 a - H(X) \le 2\log_2 a - H(X) - H(Y) < 2k/\varepsilon = 288 h k$. Since $X - U_A$ is supported on $A - A$ and $|A - A| \le K^2 a$ by Ruzsa's triangle inequality~\cite{Ruzsa78, Ruzsa96},
+\[
+  d[X; U_A] \;=\; H(X - U_A) - \frac{1}{2}H(X) - \frac{1}{2}\log_2 a \;\le\; 2\log_2 K + \frac{1}{2}(\log_2 a - H(X)) \;<\; (2 + 144 h) k.
+\]
+Grouping $\{2, \dots, N\}$ into dyadic blocks $\{2^j, \dots, 2^{j+1} - 1\}$ (each summing to $< 1$) gives $h \le 1 + \lfloor\log_2 N\rfloor \le \log_2(2N)$, so $d[X; U_A] < 146 k \log_2(2N) < C_0 k \log_2(2N)$. Finally, for $1 \le n \le N$: if $D \le k/N$, Madiman's submodularity gives $H(nX) - H(X) \le (n - 1)(H(2X) - H(X)) \le 4(n - 1) D < 4k < C_0 k \log_2(2n)$; otherwise $D_s \le \frac{3}{2} D < \frac{3}{2} k$ for all $1 \le s \le N$, so for $n \ge 2$ and $q_n := \lceil\log_2 n\rceil$ (where $2^j \le 2^{q_n - 1} < n \le N$ for every $0 \le j < q_n$),
+\begin{align*}
+  H(nX) - H(X)
+  &\;\le\; H(2^{q_n} X) - H(X)
+  \;=\; \sum_{j=0}^{q_n - 1} \bigl(H(2^{j+1}X) - H(2^j X)\bigr) \\
+  &\;\le\; \sum_{j=0}^{q_n - 1} 4 D_{2^j}
+  \;<\; 6 q_n k
+  \;\le\; 6 k \log_2(2n),
+\end{align*}
+establishing~\eqref{eq:raghavan-tau} with $C_0 = 150$.
+\end{proof}
+
+Adapting the Fourier-analytic Bohr extraction of~\cite[Propositions~4.1--4.3]{Raghavan26} to track the dependence on an arbitrary radius $\delta = 1/(32 J)$ ($J \ge 1$) explicitly, we now pass from Proposition~\ref{prop:raghavan-tau} to an integer Bohr set of radius $\delta = 1/(32 J)$.
+
+\begin{lemma}[Bohr-Set Inclusion and Plancherel Size Bound at Scale $J$]
+\label{lem:bohr-from-tau}
+Let $C_0 = 150$ be the constant of Proposition~\ref{prop:raghavan-tau}. Let $A \subset \Z$ be finite nonempty with $|A + A| \le K |A|$ ($K \ge 1$, $k := \log_2(2K) \ge 1$), let $J \ge 1$ be any integer, put $\delta := 1/(32 J)$, $R := C_0 k J \ge 1$, $N := \lceil 2^{40} R^6 \rceil$, and $E_1 := 2 C_0 k \log_2(2N)$. Then for every odd prime $P > \max(2\diam(A) + 1,\, 6 \cdot 2^{E_1} |A|)$, there exist $S \subseteq A$ and a frequency set $\Gamma \subseteq \Z/P\Z$ containing a nonzero residue such that:
+\begin{enumerate}
+  \item $(S - S) \bmod P \subseteq \BZ(\Gamma, \delta)$;
+  \item $|S| \ge \frac{1}{4}\, 2^{-2 E_1} |A|$; and
+  \item $|\BZ(\Gamma, 1/16)| \le 6 \cdot 2^{E_1} |A|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $u := 256 C_0 k \ge 256$, $\ell := \lceil 4 u \log_2 u \rceil$, and $m := \lceil 2048 J^2 (E_1 + 2) \rceil$. We first verify $\ell + 1 \le N$ and $\ell m \le N$. Since $u \ge 256$, $u - 8\log_2 u - 4/u$ is strictly increasing and positive at $u = 256$ ($256 - 64 - 1/64 > 0$), so $2(\ell + 1) < 8 u \log_2 u + 4 < u^2$ and $\ell \le 4 u^2 + 1 \le 2^{19} (C_0 k)^2 \le 2^{19} R^2$. Likewise $2N \le 2^{42} R^6$ gives $\log_2(2N) \le 42 + 6\log_2 R \le 48 R$, whence $E_1 + 2 \le 96 C_0 k R + 2 \le 98 R^2$ and $m \le 2048 \cdot 98 J^2 R^2 + 1 < 2^{18} R^4$. Hence $\ell m < 2^{37} R^6 < N$ and $\ell + 1 < N$.
+
+Invoke Proposition~\ref{prop:raghavan-tau} at scale $N$ to obtain $X$ supported on $A$ obeying~\eqref{eq:raghavan-tau}. Let $p_U$ denote the probability mass function of a finitely supported random variable $U$, and let $\DKL(p \| q) := \sum_{x : p(x) > 0} p(x)\log_2(p(x)/q(x))$ be base-$2$ Kullback--Leibler divergence (finite whenever $\supp(p) \subseteq \supp(q)$).
+
+\emph{Step~1 (Almost-periodicity and Bohr inclusion).}
+Expanding the expectation gives the exact identity
+\[
+  \E_{x \sim X}\bigl[\DKL(p_{x + \ell X} \,\|\, p_{(\ell + 1)X})\bigr] \;=\; H\bigl((\ell + 1)X\bigr) - H(\ell X).
+\]
+By Madiman's entropic submodularity~\cite{Madiman08} ($H(U + V + W) + H(V) \le H(U + V) + H(V + W)$ for independent $U, V, W$), the increments $H((j + 1)X) - H(j X)$ are nonincreasing in $j \ge 1$. Averaging over $j = 1, \dots, \ell$, applying~\eqref{eq:raghavan-tau} at $n = \ell + 1 \le N$, and using $2(\ell + 1) < u^2$ gives
+\begin{align*}
+  H\bigl((\ell + 1)X\bigr) - H(\ell X)
+  &\;\le\; \frac{H((\ell + 1)X) - H(X)}{\ell}
+  \;\le\; \frac{C_0 k \log_2(2(\ell + 1))}{\ell} \\
+  &\;<\; \frac{(u/256)\cdot 2\log_2 u}{4 u \log_2 u}
+  \;=\; \frac{1}{512}
+  \;<\; \frac{1}{128}.
+\end{align*}
+Set $S := \{x \in \supp(X) : \DKL(p_{x + \ell X} \| p_{(\ell + 1)X}) \le 1/64\}$. By Markov's inequality, $\PP(X \in S) \ge 1/2$ (in particular $S \neq \emptyset$). Letting $I := \mathbf{1}_{X \in S}$, the chain rule yields $H(X) = H(X, I) \le H(I) + \PP(X \in S)\log_2|S| + (1 - \PP(X \in S))\log_2|A| \le 1 + \log_2|A| - \frac{1}{2}\log_2(|A|/|S|)$. Since $H(X - U_A) \ge H(U_A) = \log_2|A|$, we have $\log_2|A| - H(X) \le 2 d[X; U_A] \le 2 C_0 k \log_2(2N) = E_1$, whence $\log_2(|A|/|S|) \le 2 + 2 E_1$ and $|S| \ge \frac{1}{4}\, 2^{-2 E_1} |A|$, proving~(ii).
+
+For $x_1, x_2 \in S$, Pinsker's inequality gives $\|p_{x_i + \ell X} - p_{(\ell + 1)X}\|_1^2 \le (2\ln 2)\DKL(p_{x_i + \ell X} \| p_{(\ell + 1)X}) \le (2\ln 2)/64 < 1/16$, so $\|p_{x_i + \ell X} - p_{(\ell + 1)X}\|_1 < 1/4$ and by the triangle inequality $\|p_{x_1 + \ell X} - p_{x_2 + \ell X}\|_1 < 1/2$. Since reduction modulo $P$ ($Y := \ell X \bmod P$) contracts the $\ell^1$ distance, $\|p_{x_1 + Y} - p_{x_2 + Y}\|_1 < 1/2$, whence $\sum_{z \in \Z/P\Z} \min(p_{x_1 + Y}(z), p_{x_2 + Y}(z)) = 1 - \frac{1}{2}\|p_{x_1 + Y} - p_{x_2 + Y}\|_1 > 3/4 > 1/2$. Put $e_P(t) := e^{2\pi i t / P}$, $\widehat{p}(\gamma) := \sum_{y \in \Z/P\Z} p(y) e_P(\gamma y)$, and
+\[
+  \Gamma \;:=\; \bigl\{\gamma \in \Z/P\Z \;:\; |\widehat{p_Y}(\gamma)|^2 \ge 1 - \delta^2/2\bigr\}.
+\]
+For any $\gamma \in \Gamma$, put $\mu_\gamma := \widehat{p_Y}(\gamma)$. Then $\sum_y p_Y(y)|e_P(\gamma y) - \mu_\gamma|^2 = 1 - |\mu_\gamma|^2 \le \delta^2/2$, and shifting by $x_i$ gives $\sum_z p_{x_i + Y}(z)|e_P(\gamma z) - e_P(\gamma x_i)\mu_\gamma|^2 \le \delta^2/2$. Weighting $|e_P(\gamma x_1)\mu_\gamma - e_P(\gamma x_2)\mu_\gamma|^2 \le 2|e_P(\gamma z) - e_P(\gamma x_1)\mu_\gamma|^2 + 2|e_P(\gamma z) - e_P(\gamma x_2)\mu_\gamma|^2$ by $\min(p_{x_1 + Y}(z), p_{x_2 + Y}(z))$ gives $\frac{1}{2}|e_P(\gamma(x_1 - x_2)) - 1|^2 |\mu_\gamma|^2 \le 2\delta^2$. Using $|\mu_\gamma|^2 \ge 1 - \delta^2/2 \ge 1/2$ and $|e_P(t) - 1|^2 = 4\sin^2(\pi|\lift_P(t)|/P) \ge 16(|\lift_P(t)|/P)^2$ (as $\sin(\pi \theta) \ge 2\theta$ on $[0, 1/2]$), we obtain $16(|\lift_P(\gamma(x_1 - x_2))|/P)^2 \le 8\delta^2 < 16\delta^2$, proving~(i).
+
+\emph{Step~2 (Plancherel upper bound on $|\BZ(\Gamma, 1/16)|$).}
+Put $W_m := (\ell m X - U_A) \bmod P$ and let $U_A' := U_A \bmod P$. Since $P > 2\diam(A) + 1$, reduction modulo $P$ is injective on $A$, so $U_A'$ is uniform on $A \bmod P$ with $\|p_{U_A'}\|_2^2 = 1/|A|$. Applying Madiman's submodularity to $((\ell m - 1)X, X, -U_A)$ and using $H(X) \le \log_2|A|$ and $\ell m \le N$ gives
+\[
+  H(W_m) \;\le\; H(\ell m X - U_A)
+  \;\le\; \log_2|A| + \bigl(H(\ell m X) - H(X)\bigr) + d[X; U_A]
+  \;\le\; \log_2|A| + E_1.
+\]
+By Jensen's inequality on $-\log_2$, $\|p_{W_m}\|_2^2 \ge 2^{-E_1}/|A|$. Since $p_{W_m} = p_Y^{*m} * p_{-U_A'}$ on $\Z/P\Z$, Parseval gives
+\[
+  \frac{1}{P}\sum_{\gamma \in \Z/P\Z} |\widehat{p_Y}(\gamma)|^{2m} |\widehat{p_{U_A'}}(\gamma)|^2 \;=\; \|p_{W_m}\|_2^2 \;\ge\; \frac{2^{-E_1}}{|A|}.
+\]
+For $\gamma \notin \Gamma$, $|\widehat{p_Y}(\gamma)|^{2m} < (1 - \delta^2/2)^m \le 2^{-m \delta^2 / 2} \le 2^{-(E_1 + 2)} = \frac{1}{4}\, 2^{-E_1}$ (using $1 - t \le e^{-t} < 2^{-t}$ for $t \in (0, 1)$ and $m \ge 2048 J^2(E_1 + 2)$). Since $\frac{1}{P}\sum_{\gamma} |\widehat{p_{U_A'}}(\gamma)|^2 = \|p_{U_A'}\|_2^2 = 1/|A|$, subtracting the contribution of $\Gamma^c$ leaves
+\[
+  \frac{1}{P}\sum_{\gamma \in \Gamma} |\widehat{p_{U_A'}}(\gamma)|^2
+  \;\ge\; \frac{1}{P}\sum_{\gamma \in \Gamma} |\widehat{p_Y}(\gamma)|^{2m} |\widehat{p_{U_A'}}(\gamma)|^2
+  \;\ge\; \frac{3}{4}\,\frac{2^{-E_1}}{|A|}.
+\]
+Let $B_{\mathrm{large}} := \BZ(\Gamma, 1/16)$ (nonempty since $0 \in B_{\mathrm{large}}$) and let $u_B$ be uniform on $B_{\mathrm{large}}$. For every $\gamma \in \Gamma$ and $x \in B_{\mathrm{large}}$, $\operatorname{Re} e_P(\gamma x) \ge \cos(\pi/8) > 1/2$, so $|\widehat{u_B}(\gamma)|^2 \ge (\operatorname{Re}\widehat{u_B}(\gamma))^2 > 1/4$. By Parseval and $\|p_{U_A'} * u_B\|_2^2 \le \|p_{U_A'} * u_B\|_\infty \le 1/|B_{\mathrm{large}}|$,
+\[
+  \frac{1}{|B_{\mathrm{large}}|}
+  \;\ge\; \frac{1}{P}\sum_{\gamma \in \Z/P\Z} |\widehat{p_{U_A'}}(\gamma)|^2 |\widehat{u_B}(\gamma)|^2
+  \;\ge\; \frac{1}{4}\cdot \frac{3}{4}\,\frac{2^{-E_1}}{|A|}
+  \;=\; \frac{3}{16}\,\frac{2^{-E_1}}{|A|},
+\]
+yielding $|B_{\mathrm{large}}| \le \frac{16}{3}\, 2^{E_1} |A| < 6 \cdot 2^{E_1} |A|$, which is~(iii). Finally, $P > 6 \cdot 2^{E_1} |A|$ forces $B_{\mathrm{large}} \subsetneq \Z/P\Z$, so $\Gamma$ contains at least one nonzero residue.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Put $a_0 := \min A$ and replace $A$ by $A - a_0$, so that $0 = \min A \le \max A = \Delta := \diam(A)$. With $C_0, C_2, r, M, J, N, E_1$ as in the statement and $\delta := 1/(32 J)$, we have $M - 1 \le 2k$ and $r \le C_2 k + 1 \le 2 C_2 k$, so $J \le 12 C_2 k^2 + 1 \le 13 C_2 k^2$. Invoke Lemma~\ref{lem:bohr-from-tau} at scale $J$ with an odd prime $P > \max(2\Delta + 1,\, 6 \cdot 2^{E_1} |A|)$ (which exists by Euclid's theorem) to obtain $S \subseteq A$ and $\Gamma \subseteq \Z/P\Z$ containing a nonzero residue.
+
+Since $J \delta = 1/32 < 1/16$, we have $\BZ(\Gamma, J\delta) \subseteq \BZ(\Gamma, 1/16)$ and $2 J \delta = 1/16 < 1/2$. Fixing $s_0 \in S$, injectivity of reduction modulo $P$ on $S \subseteq [0, \Delta]$ (as $P > 2\Delta + 1$) gives $|\BZ(\Gamma, \delta)| \ge |(S - s_0)\bmod P| = |S| \ge \frac{1}{4}\, 2^{-2 E_1}|A|$. Hence
+\[
+  \frac{|\BZ(\Gamma, J\delta)|}{|\BZ(\Gamma, \delta)|}
+  \;\le\; \frac{|\BZ(\Gamma, 1/16)|}{|S|}
+  \;\le\; 24 \cdot 2^{3 E_1}.
+\]
+Using $2N \le 2^{42} (C_0 k J)^6 \le 2^{42} (13 C_0 C_2 k^3)^6$, we have $\log_2(2N) \le 42 + 6\log_2(13 C_0 C_2) + 18\log_2 k$. Putting $X_0 := 2000 C_0 = 3\cdot 10^5$, we have $C_2 \ge X_0 \log_2 X_0$ and $13 C_0 C_2 \le 13 C_0 (X_0 \log_2 X_0 + 1) < X_0^3$, so $\log_2(13 C_0 C_2) < 3\log_2 X_0$. Therefore, using $\log_2(2k) = 1 + \log_2 k \ge 1$,
+\begin{align*}
+  \log_2 24 + 3 E_1
+  &\;<\; 5 + 6 C_0 k \bigl(42 + 18\log_2 X_0 + 18\log_2 k\bigr) \\
+  &\;\le\; \bigl(5 + 360 C_0 + 108 C_0 \log_2 X_0\bigr) k \log_2(2k)
+  \;<\; X_0 (\log_2 X_0)\, k \log_2(2k)
+  \;\le\; r \log_2 M,
+\end{align*}
+since $5 + 360 C_0 + 108 C_0 \log_2 X_0 = 5 + \frac{360}{2000} X_0 + \frac{108}{2000} X_0 \log_2 X_0 < X_0 \log_2 X_0$ for $X_0 = 3\cdot 10^5$. Thus $24 \cdot 2^{3 E_1} < M^r$, so~\eqref{eq:mary-hyp} holds for every $k \ge 1$.
+
+Theorem~\ref{thm:mary-sanders} therefore produces a proper centered convex progression
+\[
+  \mathcal{P} \;:=\; \lift_P\bigl(\BZ(\Gamma, \delta)\bigr) \;=\; \Phi\bigl(\widehat{C} \cap \Z^{d_{\Z}}\bigr) \;\subset\; \Z
+\]
+of linear dimension $d_{\Z} \le r = \lceil C_2 k \rceil = O(k)$ and cardinality
+\[
+  |\mathcal{P}| \;=\; |\BZ(\Gamma, \delta)| \;\le\; |\BZ(\Gamma, 1/16)| \;\le\; 6 \cdot 2^{E_1}|A| \;=\; 2^{O(k\log_2(2k))}|A|.
+\]
+Because $S - S \subseteq [-\Delta, \Delta]$ and $P > 2\Delta + 1$, $(S - S)\bmod P \subseteq \BZ(\Gamma, \delta)$ lifts without wrap to $S - S \subseteq \mathcal{P}$ in $\Z$. By Ruzsa's covering lemma~\cite{Ruzsa99} (taking a maximal $T \subseteq A$ whose translates $t + S$ are pairwise disjoint), $A \subseteq T + (S - S) \subseteq T + \mathcal{P}$ with
+\[
+  |T| \;\le\; \frac{|A + S|}{|S|} \;\le\; \frac{|A + A|}{|S|} \;\le\; 4 K \cdot 2^{2 E_1} \;=\; 2^{O(k\log_2(2k))}.
+\]
+Shifting $T$ back by $+a_0$ completes the proof.
+\end{proof}
+
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Bilu99}
+Y.~Bilu,
+\emph{Structure of sets with small sumset},
+Ast\'erisque \jvol{258} (1999), 77--108.
+
+\bibitem{Chang02}
+M.-C.~Chang,
+\emph{A polynomial bound in Freiman's theorem},
+Duke Math.\ J.\ \jvol{113} (2002), no.~3, 399--419.
+
+\bibitem{Freiman66}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Kazan State Pedagogical Institute (1966); English transl., Translations of Mathematical Monographs, vol.~37, Amer.\ Math.\ Soc., Providence, RI, 1973.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762v2 (numbering refers to arXiv~v2).
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, e21252, arXiv:2306.13403v3.
+
+\bibitem{GR07}
+B.~Green and I.~Z.~Ruzsa,
+\emph{Freiman's theorem in an arbitrary abelian group},
+J.\ Lond.\ Math.\ Soc.\ (2) \jvol{75} (2007), no.~1, 163--175.
+
+\bibitem{GT06}
+B.~Green and T.~Tao,
+\emph{Compressions, convex geometry and the Freiman--Bilu theorem},
+Q.\ J.\ Math.\ \jvol{57} (2006), no.~4, 495--504.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in: IEEE Information Theory Workshop (ITW 2008), Porto, 2008, pp.~303--307.
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217v2 (December 2025; revised February 2026).
+
+\bibitem{Ruzsa78}
+I.~Z.~Ruzsa,
+\emph{On the cardinality of $A + A$ and $A - A$},
+in: Combinatorics (Proc.\ Fifth Hungarian Colloq., Keszthely, 1976), Colloq.\ Math.\ Soc.\ J\'anos Bolyai, vol.~18, North-Holland, Amsterdam, 1978, pp.~933--938.
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Ruzsa96}
+I.~Z.~Ruzsa,
+\emph{Sums of finite sets},
+in: Number Theory: New York Seminar 1991--1995 (D.~V.~Chudnovsky, G.~V.~Chudnovsky, and M.~B.~Nathanson, eds.), Springer, New York, 1996, pp.~281--293.
+
+\bibitem{Ruzsa99}
+I.~Z.~Ruzsa,
+\emph{An analog of Freiman's theorem in groups},
+Ast\'erisque \jvol{258} (1999), 323--326.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms \jvol{34} (2009), no.~1, 1--10.
+
+\bibitem{Sanders12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655, arXiv:1011.0107.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Schoen11}
+T.~Schoen,
+\emph{Near optimal bounds in Freiman's theorem},
+Duke Math.\ J.\ \jvol{158} (2011), no.~1, 1--12.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639, arXiv:0906.4387.
+
+\end{thebibliography}
+
+\end{document}

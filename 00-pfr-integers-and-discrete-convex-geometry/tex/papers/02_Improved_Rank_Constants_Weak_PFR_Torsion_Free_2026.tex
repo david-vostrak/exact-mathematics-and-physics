@@ -1,0 +1,335 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdfencoding=auto,
+  pdftitle={Improved Rank Constants and a Density-Rank Trade-Off for Weak Polynomial Freiman-Ruzsa in Torsion-Free Abelian Groups},
+  pdfauthor={David Vost\v{r}\'ak}
+}
+
+\geometry{margin=2.2cm}
+\emergencystretch=2.5em
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{14pt}
+\setlist[enumerate]{label=(\roman*), leftmargin=*, itemsep=2pt, topsep=3pt}
+\setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=3pt}
+
+% -----------------------------------------------------------------------------
+% Theorem Environments
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\newcommand{\jvol}[1]{\textbf{#1}}
+
+% -----------------------------------------------------------------------------
+% Notation
+% -----------------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\supp}{supp}
+
+% -----------------------------------------------------------------------------
+% Title, Author, Date, Abstract
+% -----------------------------------------------------------------------------
+\title[Improved Weak PFR Constants in Torsion-Free Abelian Groups]{%
+  Improved Rank Constants and a Density--Rank Trade-Off\\
+  for Weak Polynomial Freiman--Ruzsa in Torsion-Free Abelian Groups}
+
+\author{David Vost\v{r}\'ak}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 17, 2026}
+\subjclass[2020]{Primary 11B30; Secondary 94A17, 11P70}
+\keywords{Weak Polynomial Freiman--Ruzsa theorem, entropic Ruzsa distance, torsion-free abelian groups, mod-$2$ entropy}
+
+\begin{document}
+
+\begin{abstract}
+Let $G$ be a torsion-free abelian group and let $A \subseteq G$ be a finite nonempty subset with either $|A + A| \le K |A|$ or $|A - A| \le K |A|$ ($K \ge 1$). From the entropic Polynomial Freiman--Ruzsa theorem over $\F_2^n$ with constant $C_{\mathrm{PFR}} > 0$ ($C_{\mathrm{PFR}} = 11$ by Gowers--Green--Manners--Tao; $C_{\mathrm{PFR}} = 10$ by Liao), we deduce a bipartite joint density--rank inequality via a density-increment branching argument on fibres, repeated application of entropic PFR in $\Lambda/2\Lambda$, and a $4 d[X; Y]$ upper bound on mod-$2$ entropy. For every real $c \ge C_{\mathrm{PFR}}$, there exists a nonempty subset $A_1 \subseteq A$ with
+\[
+  |A_1| \;\ge\; K^{-c}|A|
+  \qquad\text{and}\qquad
+  \rk\langle A_1 - A_1\rangle \;\le\; 4\left(1 + \frac{C_{\mathrm{PFR}}}{c}\right)\log_2 K.
+\]
+For comparison, the Lean PFR blueprint (using $C_{\mathrm{PFR}} = 10$) gives $K^{-17}|A|$ and $40\log_2 K$ for difference doubling, and $K^{-34}|A|$ and $80\log_2 K$ for sum doubling. At $c = 17$, our bound gives $|A_1| \ge K^{-17}|A|$ and rank at most $\frac{108}{17}\log_2 K \le 6.36\log_2 K$ (with $C_{\mathrm{PFR}} = 10$, or $\frac{112}{17}\log_2 K \le 6.59\log_2 K$ with $C_{\mathrm{PFR}} = 11$) for either sum or difference doubling; at the endpoint $c = 10$, it gives $|A_1| \ge K^{-10}|A|$ and rank at most $8\log_2 K$.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+% =============================================================================
+
+Following the resolution of Marton's conjecture over $\F_2^n$ by Gowers, Green, Manners, and Tao~\cite{GGMT25}, the torsion-free reduction of Green, Manners, and Tao~\cite{GMT25} yields a \emph{weak Polynomial Freiman--Ruzsa (PFR) theorem} in torsion-free abelian groups: every finite nonempty $A \subseteq \Z^D$ with $|A + A| \le K |A|$ contains a subset $A_1 \subseteq A$ of density $|A_1| \ge K^{-C_1}|A|$ whose affine dimension $\dim A_1 := \dim_{\R}\operatorname{span}_{\R}(A_1 - A_1) = \rk\langle A_1 - A_1\rangle$ satisfies $\dim A_1 \le C_2 \log_2 K$. Tracing the argument of~\cite{GMT25} with the entropic $\F_2^n$-PFR constant $C_{\mathrm{PFR}} = 11$ of~\cite[Theorem~1.8]{GGMT25}, Gowers--Green--Manners--Tao~\cite[Theorem~1.3 and Footnote~2]{GGMT25} record $|A_1| \ge K^{-110}|A|$ and $\dim A_1 \le 40\log_2 K$. Subsequently, Liao~\cite[Theorem~4]{Liao24} improved the entropic $\F_2^n$-PFR constant to $C_{\mathrm{PFR}} = 10$; using $C_{\mathrm{PFR}} = 10$ (via its Theorem~8.9), the Lean PFR formalization blueprint~\cite[Chapter~11]{PFRBlueprint} (specifically \texttt{weak\_PFR\_int} and \texttt{weak\_PFR\_int\_sumset}) improves the density exponent to $17$ ($|A_1| \ge K^{-17}|A|$, $\dim A_1 \le 40\log_2 K$) under difference doubling $|A - A| \le K|A|$, and gives $|A_1| \ge K^{-34}|A|$, $\dim A_1 \le 80\log_2 K$ under sum doubling $|A + A| \le K|A|$.
+
+In this note we give a short deduction from entropic $\F_2^n$-PFR over any torsion-free abelian group $G$ that improves the rank constant by a factor of more than~$6$ at density $K^{-17}$ for difference doubling (from $40$ to $\frac{112}{17} \le 6.59$ using $C_{\mathrm{PFR}} = 11$, or $\frac{108}{17} \le 6.36$ using $C_{\mathrm{PFR}} = 10$), and treats sum doubling directly at the same constants without squaring~$K$. The argument rests on three ingredients:
+\begin{enumerate}
+  \item \emph{A single subset-preserving potential.} Branching directly on fibre pairs of uniform distributions on pairs of subsets $(S, T)$ under a combined density--distance potential keeps every leaf a pair of genuine subsets (avoiding level-set extraction) and yields a finite branching tree.
+  \item \emph{Improved mod-$2$ entropy bound $4 d[X; Y]$.} In any torsion-free abelian group $\Lambda$, three elementary entropy inequalities yield $H(X \bmod 2\Lambda) \le 2 d[X; Y] + d[Y; Y] \le 4 d[X; Y]$ (Lemma~\ref{lem:mod2-4d}). An equivalent intermediate estimate $H(X - 2Y) \le 4 d[X; Y] + H(Y)$ already appears inside the proof of~\cite[Lemma~7.1]{GMT25}; avoiding the subsequent detour through $d[\pi X; 0] \le d[X; 2Y]$ in~\cite[Lemma~7.2]{GMT25} eliminates a factor of~$2.5$ (from $10 d[X; Y]$ to $4 d[X; Y]$).
+  \item \emph{Exact $\F_2$-quotient peeling.} At a terminal leaf, applying Proposition~\ref{prop:ggmt-f2} iteratively along an exact coset-distance identity peels the full mod-$2$ quotient $\Lambda / 2\Lambda$ with total loss factor $1 + C_{\mathrm{PFR}}/c$.
+\end{enumerate}
+
+Throughout, logarithms are base~$2$, $H(X) := -\sum_{x \in \supp(X)} \PP(X = x)\log_2\PP(X = x)$ denotes base-$2$ Shannon entropy for finitely supported random variables, $I(X; Y) := H(X) + H(Y) - H(X, Y)$ is mutual information, and for finitely supported $G$-valued random variables $X, Y$, their entropic Ruzsa distance is
+\[
+  d[X; Y] \;:=\; H(X' - Y') - \frac{1}{2}H(X') - \frac{1}{2}H(Y') \;\ge\; 0,
+\]
+where $X', Y'$ are independent copies of $X, Y$. It is symmetric and satisfies the entropic Ruzsa triangle inequality $d[X; Z] \le d[X; Y] + d[Y; Z]$~\cite{Tao10}. For any finite nonempty $S \subseteq G$, let $\rk(S) := \rk\langle S - S\rangle$ denote the free-abelian rank of the finitely generated torsion-free subgroup $\langle S - S\rangle \le G$ (which coincides with $\dim_{\R}\operatorname{span}_{\R}(S - S)$ whenever $G = \Z^D$).
+
+Our sole external input beyond standard Shannon entropy inequalities~\cite{Madiman08, Tao10} is the entropic PFR theorem over $\F_2^n$:
+
+\begin{proposition}[Entropic PFR over $\F_2^n$;~{\cite[Theorem~1.8]{GGMT25}, \cite[Theorem~4]{Liao24}}]
+\label{prop:ggmt-f2}
+There is an absolute constant $C_{\mathrm{PFR}} > 0$ (unconditionally $C_{\mathrm{PFR}} = 11$ by~\cite[Theorem~1.8]{GGMT25} and $C_{\mathrm{PFR}} = 10$ by~\cite[Theorem~4]{Liao24}) such that for every finite-dimensional $\F_2$-vector space $W$ (including $W = \{0\}$) and all $W$-valued random variables $P, Q$, there exists a subspace $J \le W$ obeying
+\begin{equation}
+\label{eq:ggmt-f2}
+  d[P; U_J] + d[Q; U_J] \;\le\; C_{\mathrm{PFR}}\, d[P; Q],
+\end{equation}
+where $U_J$ is uniform on $J$.
+\end{proposition}
+
+\noindent (The inequality~\eqref{eq:ggmt-f2} is homogeneous in the logarithm base, so it holds verbatim in base~$2$.)
+
+\begin{theorem}[Bipartite Weak PFR with Explicit Trade-Off]
+\label{thm:weak-pfr}
+Let $G$ be a torsion-free abelian group, let $A, B \subseteq G$ be finite nonempty subsets, and put $\delta := d[U_A; U_B]$, where $U_A, U_B$ are uniform on $A, B$. Let $C_{\mathrm{PFR}} > 0$ be any constant for which~\eqref{eq:ggmt-f2} holds. Then for every real $c \ge C_{\mathrm{PFR}}$, there exist nonempty subsets $A_1 \subseteq A$ and $B_1 \subseteq B$ satisfying the joint trade-off
+\begin{equation}
+\label{eq:joint-tradeoff}
+  \frac{1}{2}\log_2\!\left(\frac{|A|\,|B|}{|A_1|\,|B_1|}\right)
+  + \frac{c}{4\bigl(1 + C_{\mathrm{PFR}}/c\bigr)}\,\rk\bigl\langle (A_1 - A_1) \cup (B_1 - B_1)\bigr\rangle
+  \;\le\; c \delta;
+\end{equation}
+in particular,
+\begin{enumerate}
+  \item $\log_2\!\left(\dfrac{|A|\,|B|}{|A_1|\,|B_1|}\right) \;\le\; 2 c \delta$; and
+  \item $\rk\bigl\langle (A_1 - A_1) \cup (B_1 - B_1)\bigr\rangle \;\le\; 4\left(1 + \dfrac{C_{\mathrm{PFR}}}{c}\right)\delta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Single-Set Weak PFR for Sum or Difference Doubling]
+\label{cor:single-set}
+Let $G$ be a torsion-free abelian group and let $A \subseteq G$ be a finite nonempty subset satisfying either $|A + A| \le K |A|$ or $|A - A| \le K |A|$ ($K \ge 1$). For any constant $C_{\mathrm{PFR}} > 0$ satisfying~\eqref{eq:ggmt-f2} and every real $c \ge C_{\mathrm{PFR}}$, there exists a nonempty subset $A_1 \subseteq A$ satisfying
+\begin{equation}
+\label{eq:single-set-joint}
+  \log_2\frac{|A|}{|A_1|} + \frac{c}{4(1 + C_{\mathrm{PFR}}/c)}\,\rk(A_1) \;\le\; c\log_2 K,
+\end{equation}
+and in particular
+\begin{equation}
+\label{eq:single-set}
+  |A_1| \;\ge\; K^{-c}|A|
+  \qquad\text{and}\qquad
+  \rk(A_1) \;\le\; 4\left(1 + \frac{C_{\mathrm{PFR}}}{c}\right)\log_2 K.
+\end{equation}
+With $C_{\mathrm{PFR}} = 11$: $c = 17$ gives $|A_1| \ge K^{-17}|A|$ and $\rk(A_1) \le \frac{112}{17}\log_2 K \le 6.59\log_2 K$, $c = 44$ gives $|A_1| \ge K^{-44}|A|$ and $\rk(A_1) \le 5\log_2 K$, and the endpoint $c = 11$ gives $|A_1| \ge K^{-11}|A|$ and $\rk(A_1) \le 8\log_2 K$. With $C_{\mathrm{PFR}} = 10$~\cite{Liao24}: $c = 17$ gives $|A_1| \ge K^{-17}|A|$ and $\rk(A_1) \le \frac{108}{17}\log_2 K \le 6.36\log_2 K$, and $c = 10$ gives $|A_1| \ge K^{-10}|A|$ and $\rk(A_1) \le 8\log_2 K$ (see Table~\ref{tab:comparison}).
+\end{corollary}
+
+\begin{remark}[Box lower bound on the rank coefficient]
+For fixed integers $d \ge 1$ and $m \ge 2$, the box $A = \{0, 1, \dots, m - 1\}^d \subset \Z^d$ has sum and difference doubling $K = (2 - 1/m)^d < 2^d$. Every subset $S \subseteq A$ of rank $s < d$ lies in a translate of an $s$-dimensional $\Q$-subspace, on which projection to some $s$ coordinate axes is injective, so $|S| \le m^s \le m^{d - 1}$. Hence for any fixed $c > 0$ and any integer $m > 2^{c d}$, we have $K^{-c}|A| > 2^{-c d} m^d > m^{d - 1}$, forcing $\rk(A_1) = d > \log_2 K$. In particular, for fixed $c > 0$, no universal rank coefficient $\le 1$ is possible (taking $d = 1$ gives $1 / \log_2(2 - 1/m) > 1$), and $1$ is a lower bound on any universal limiting rank coefficient. In Corollary~\ref{cor:single-set} (at $C_{\mathrm{PFR}} = 11$), the upper coefficient $4(1 + 11/c)$ lies in $(4, 8]$ for $c \ge 11$, is at most $\frac{112}{17} < 6.59$ for $c \ge 17$, and tends to~$4$ as $c \to \infty$.
+\end{remark}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference / choice & Doubling & Density & Rank upper bound \\
+\midrule
+GGMT~\cite[Thm.~1.3, fn.~2]{GGMT25} ($C_{\mathrm{PFR}} = 11$, via~\cite{GMT25}) & $|A + A| \le K|A|$ & $K^{-110}|A|$ & $40\log_2 K$ \\
+PFR Blueprint~\cite[Thm.~11.10]{PFRBlueprint} ($C_{\mathrm{PFR}} = 10$~\cite{Liao24}) & $|A - A| \le K|A|$ & $K^{-17}|A|$ & $40\log_2 K$ \\
+PFR Blueprint~\cite[Cor.~11.11]{PFRBlueprint} ($C_{\mathrm{PFR}} = 10$~\cite{Liao24}) & $|A + A| \le K|A|$ & $K^{-34}|A|$ & $80\log_2 K$ \\
+Corollary~\ref{cor:single-set} ($c = 17$, $C_{\mathrm{PFR}} = 11$) & $|A \pm A| \le K|A|$ & $K^{-17}|A|$ & $\frac{112}{17}\log_2 K \le 6.59\log_2 K$ \\
+Corollary~\ref{cor:single-set} ($c = 17$, $C_{\mathrm{PFR}} = 10$~\cite{Liao24}) & $|A \pm A| \le K|A|$ & $K^{-17}|A|$ & $\frac{108}{17}\log_2 K \le 6.36\log_2 K$ \\
+Corollary~\ref{cor:single-set} ($c = 44$, $C_{\mathrm{PFR}} = 11$) & $|A \pm A| \le K|A|$ & $K^{-44}|A|$ & $5\log_2 K$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of explicit weak PFR constants in torsion-free abelian groups. Note that~\cite[Chapter~11]{PFRBlueprint} imports $C_{\mathrm{PFR}} = 10$ from~\cite{Liao24} (its Theorem~11.8 uses a bipartite density bound of the same form $\log_2(|A||B|/(|A_1||B_1|)) \le 34\delta$).}
+\label{tab:comparison}
+\end{table}
+
+% =============================================================================
+\section{Mod-\texorpdfstring{$2$}{2} Entropy Bound in Torsion-Free Groups}
+\label{sec:mod2}
+% =============================================================================
+
+We first record the $4 d[X; Y]$ mod-$2$ entropy bound (sharpening the factor $10 d[X; Y]$ of~\cite[Lemma~7.2]{GMT25}; the intermediate bound $H(X - 2Y) \le 4 d[X; Y] + H(Y)$ also occurs inside the proof of~\cite[Lemma~7.1]{GMT25}).
+
+\begin{lemma}[Mod-$2$ Entropy Bound $4 d$]
+\label{lem:mod2-4d}
+Let $\Lambda$ be a torsion-free abelian group and let $X, Y$ be independent finitely supported $\Lambda$-valued random variables. Then
+\begin{equation}
+\label{eq:mod2-4d}
+  H(X \bmod 2\Lambda) \;\le\; 2 d[X; Y] + d[Y; Y] \;\le\; 4 d[X; Y],
+\end{equation}
+and symmetrically $H(Y \bmod 2\Lambda) \le 2 d[X; Y] + d[X; X] \le 4 d[X; Y]$.
+\end{lemma}
+
+\begin{proof}
+Let $Y'$ be an independent copy of $Y$ (independent of $(X, Y)$). We chain three elementary inequalities:
+\begin{enumerate}
+  \item \emph{$H(X \bmod 2\Lambda) \le H(X - 2Y) - H(Y)$.} Let $R := X \bmod 2\Lambda$. Since $2Y \in 2\Lambda$, $R$ is a deterministic function both of $X - 2Y$ and of $X$. Conditioning on $R$ and then refining to $(R, X)$ (which is equivalent to conditioning on $X$), and using that multiplication by~$2$ is injective on the torsion-free group $\Lambda$, gives
+  \[
+    H(X - 2Y) \;=\; H(R) + H(X - 2Y \mid R) \;\ge\; H(R) + H(X - 2Y \mid X) \;=\; H(R) + H(Y).
+  \]
+  \item \emph{$H(X - 2Y) \le H(X - Y - Y') + H(Y' - Y) - H(Y)$.} (Steps~(ii)--(iii) follow the proof of~\cite[Lemma~7.1]{GMT25}; the new input is step~(i), which avoids passing through~\cite[Proposition~1.4]{GMT25} as in~\cite[Lemma~7.2]{GMT25}.) Put $W := X - Y - Y'$ and $Z := Y' - Y$, so $W + Z = X - 2Y$ is a deterministic function of $(X, Y)$ and $(W, Z) \leftrightarrow (W + Z, Z)$ is a bijection. By subadditivity $H(W + Z) + H(Z \mid W + Z) = H(W, Z) \le H(W) + H(Z)$, together with $H(Z \mid W + Z) \ge H(Z \mid X, Y) = H(Y' - Y \mid X, Y) = H(Y') = H(Y)$, we obtain $H(X - 2Y) \le H(W) + H(Z) - H(Y)$.
+  \item \emph{$H(X - Y - Y') \le 2 H(X - Y) - H(X)$.} By Madiman's submodularity inequality~\cite{Madiman08} ($H(U_1 + U_2 + U_3) + H(U_2) \le H(U_1 + U_2) + H(U_2 + U_3)$ for independent $U_1, U_2, U_3$) applied to $(-Y, X, -Y')$, we have $H(X - Y - Y') + H(X) \le H(X - Y) + H(X - Y') = 2 H(X - Y)$.
+\end{enumerate}
+Combining~(i)--(iii) yields
+\begin{align*}
+  H(X \bmod 2\Lambda)
+  &\;\le\; 2 H(X - Y) - H(X) + H(Y' - Y) - 2 H(Y) \\
+  &\;=\; 2\Bigl(H(X - Y) - \frac{H(X) + H(Y)}{2}\Bigr) + \bigl(H(Y' - Y) - H(Y)\bigr)
+   \;=\; 2 d[X; Y] + d[Y; Y].
+\end{align*}
+Finally, the entropic Ruzsa triangle inequality~\cite{Tao10} gives $d[Y; Y] \le d[Y; X] + d[X; Y] = 2 d[X; Y]$, completing the proof of~\eqref{eq:mod2-4d}. The bound for $Y$ follows by symmetry.
+\end{proof}
+
+% =============================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:weak-pfr}}{Theorem 1.2} and \texorpdfstring{Corollary~\ref{cor:single-set}}{Corollary 1.3}}
+\label{sec:proof}
+% =============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak-pfr}]
+Fix $c \ge C_{\mathrm{PFR}} > 0$ and put $n := \sqrt{|A|\,|B|}$. Define a \emph{node} to be a pair $(S, T)$ of finite nonempty subsets $S \subseteq A$ and $T \subseteq B$. With independent $U \sim U_S$ and $V \sim U_T$, associate to $(S, T)$ the quantities
+\[
+  D \;:=\; U - V,
+  \qquad
+  b(S, T) \;:=\; \frac{\log_2|S| + \log_2|T|}{2},
+  \qquad
+  d(S, T) \;:=\; d[U; V],
+\]
+the subgroup $\Lambda(S, T) := \langle (S - S) \cup (T - T)\rangle \le G$ (finitely generated and torsion-free, hence free abelian of finite rank $r(S, T) := \rk(\Lambda(S, T))$), and the potential
+\[
+  \Phi_c(S, T) \;:=\; \bigl(\log_2 n - b(S, T)\bigr) + c\, d(S, T) \;\ge\; 0.
+\]
+Both summands are nonnegative because $S \subseteq A$, $T \subseteq B$ imply $b(S, T) \le \log_2 n$, and $d(S, T) \ge 0$. At the root $(A, B)$, we have $\Phi_c(A, B) = c \delta$.
+
+\emph{Step~1 (Monotone-in-expectation fibre-branching potential).}
+At a node $(S, T)$, consider any pair of label maps $P = P(U)$ and $Q = Q(V)$ (functions on $S$ and $T$, respectively) with mean entropy $h := \frac{1}{2}(H(P) + H(Q))$. If there exists a pair $(P, Q)$ satisfying
+\begin{equation}
+\label{eq:branch-rule}
+  h \;>\; 0
+  \qquad\text{and}\qquad
+  I(D; (P, Q)) \;\ge\; \left(1 + \frac{1}{c}\right) h,
+\end{equation}
+we select one such pair and branch $(S, T)$ into all nonempty fibre pairs $(S_p, T_q)$, where $S_p := \{x \in S : P(x) = p\}$ and $T_q := \{y \in T : Q(y) = q\}$, assigning child $(S_p, T_q)$ the product probability $\PP(P = p)\PP(Q = q)$. Otherwise $(S, T)$ is declared \emph{terminal} (so~\eqref{eq:branch-rule} fails for every tested label pair, which includes all canonical quotient labels below). (For Step~2 below, it suffices to test only the finitely many canonical quotient labels $P(x) = \psi(x - s_0)$, $Q(y) = \psi(y - t_0)$ induced by quotients $\psi : \Lambda(S, T) \to (\Lambda(S, T)/2\Lambda(S, T))/M$ over all subspaces $M \le \Lambda(S, T)/2\Lambda(S, T)$, for fixed basepoints $(s_0, t_0) \in S \times T$; the resulting fibres are independent of the basepoint choice.)
+
+Conditioned on $(P, Q) = (p, q)$, the variables $U$ and $V$ remain independent and uniform on $S_p$ and $T_q$, respectively. Hence the expectations over a random child $(S_p, T_q)$ are exact:
+\begin{align*}
+  \E\bigl[b(S_p, T_q)\bigr]
+  &\;=\; \frac{H(U \mid P) + H(V \mid Q)}{2} \;=\; b(S, T) - h, \\
+  \E\bigl[d(S_p, T_q)\bigr]
+  &\;=\; H(D \mid P, Q) - \bigl(b(S, T) - h\bigr) \;=\; d(S, T) - I(D; (P, Q)) + h.
+\end{align*}
+Consequently,
+\[
+  \E\bigl[\Phi_c(S_p, T_q)\bigr] - \Phi_c(S, T)
+  \;=\; h + c\bigl(h - I(D; (P, Q))\bigr)
+  \;=\; (c + 1) h - c\, I(D; (P, Q)) \;\le\; 0.
+\]
+Because $h > 0$ in~\eqref{eq:branch-rule}, at least one of $P, Q$ is nonconstant on its support, so every nonempty child strictly decreases $|S| + |T|$. Every root-to-leaf path therefore has length at most $|A| + |B| - 2$, so the branching tree is finite.
+
+By finite induction on the tree, the expected value of $\Phi_c$ over the leaves is at most $\Phi_c(A, B) = c\delta$. Hence there exists a terminal leaf $(A_1, B_1)$ obeying $\Phi_c(A_1, B_1) \le c\delta$. Since both terms of $\Phi_c(A_1, B_1)$ are nonnegative, this immediately gives
+\begin{equation}
+\label{eq:leaf-bounds}
+  \log_2\!\left(\frac{|A|\,|B|}{|A_1|\,|B_1|}\right) \;=\; 2\bigl(\log_2 n - b(A_1, B_1)\bigr) \;\le\; 2 c \delta
+  \qquad\text{and}\qquad
+  d(A_1, B_1) \;\le\; \delta,
+\end{equation}
+which establishes~(i).
+
+\emph{Step~2 (Iterated $\F_2$-quotient peeling at the leaf).}
+Fix the terminal leaf $(A_1, B_1)$, let $\Lambda := \Lambda(A_1, B_1)$ of rank $r := r(A_1, B_1)$, fix basepoints $s_0 \in A_1$ and $t_0 \in B_1$, and define the $\Lambda$-valued independent variables $X := U_{A_1} - s_0$ and $Y := U_{B_1} - t_0$. Then $D = X - Y + (s_0 - t_0)$ and $d_{\mathrm{leaf}} := d[X; Y] = d(A_1, B_1) \le \delta$. If $r = 0$, then~\eqref{eq:joint-tradeoff} holds directly from~\eqref{eq:leaf-bounds}, so assume $r \ge 1$.
+
+Let $\psi : \Lambda \to W$ be any surjective homomorphism onto a finite-dimensional $\F_2$-vector space $W$ of dimension $t := \dim_{\F_2} W > 0$ (automatically $2\Lambda \subseteq \ker\psi$), and put $P := \psi(X)$, $Q := \psi(Y)$, with mean entropy $a := \frac{1}{2}(H(P) + H(Q))$. We have $a > 0$: otherwise $P$ and $Q$ are constant, and since $0 \in \supp(X) \cap \supp(Y)$, $\psi$ vanishes on $(A_1 - s_0) \cup (B_1 - t_0)$, hence on all generators of $\Lambda$, contradicting surjectivity onto $W \neq \{0\}$. In characteristic~$2$, $P + Q = \psi(X - Y) = \psi(D - (s_0 - t_0))$ is a deterministic function both of $D$ and of $(P, Q)$, so $H(P + Q) = I(P + Q; (P, Q)) \le I(D; (P, Q))$. Because $(A_1, B_1)$ is terminal and $a > 0$ (and~\eqref{eq:branch-rule} is invariant under relabelling values of $(P, Q)$),~\eqref{eq:branch-rule} fails for $(P, Q)$, yielding the strict inequality
+\begin{equation}
+\label{eq:f2-dist}
+  d[P; Q] \;=\; H(P + Q) - a \;\le\; I(D; (P, Q)) - a \;<\; \frac{a}{c}.
+\end{equation}
+
+Applying Proposition~\ref{prop:ggmt-f2} to $(P, Q)$ yields a subspace $J \le W$ of dimension $\ell := \dim_{\F_2} J$ obeying $d[P; U_J] + d[Q; U_J] \le C_{\mathrm{PFR}}\, d[P; Q]$, where $U_J$ is uniform on $J$ and independent of $(P, Q)$. Let $\pi_J : W \to W / J$ be the quotient map and set $a' := \frac{1}{2}(H(\pi_J P) + H(\pi_J Q))$. Because $P + U_J$ is uniform on each coset of $J$ weighted by the law of $\pi_J P$, we have $H(P + U_J) = H(\pi_J P) + \ell$, whence $d[P; U_J] = H(\pi_J P) + \frac{\ell}{2} - \frac{1}{2}H(P)$, and similarly for $Q$. Summing gives
+\[
+  2 a' + \ell - a \;=\; d[P; U_J] + d[Q; U_J] \;\le\; C_{\mathrm{PFR}}\, d[P; Q] \;<\; \frac{C_{\mathrm{PFR}}}{c}\, a.
+\]
+(Unlike the halving argument of~\cite[Lemma~9.1]{GMT25} and~\cite[Chapter~11]{PFRBlueprint}, which bounds $\log_2|J| \le 2(H(P) + H(Q))$, this exact coset-distance identity yields a telescoping sum with total loss $1 + C_{\mathrm{PFR}}/c$.)
+Since $a \le a' + \ell$ (as $H(P \mid \pi_J P) \le \ell$ and $H(Q \mid \pi_J Q) \le \ell$), it follows that $a' < \frac{C_{\mathrm{PFR}}}{c} a \le a$ and $\ell \le (1 + \frac{C_{\mathrm{PFR}}}{c})a - 2 a'$. In particular $\ell \ge 1$ (otherwise $a' = a$ contradicts $a' < a$).
+
+Now start with the canonical surjection $\psi_0 : \Lambda \to W_0 := \Lambda / 2\Lambda$ (since $\Lambda \cong \Z^r$, $\dim_{\F_2} W_0 = r$), and inductively replace $\psi_i : \Lambda \to W_i$ by the surjective composite $\psi_{i+1} := \pi_{J_i} \circ \psi_i : \Lambda \to W_{i+1} := W_i / J_i$ until $W_N = \{0\}$ at some finite step $1 \le N \le r$ (as $\ell_i := \dim_{\F_2} J_i \ge 1$ at every step). Letting $a_i$ denote the mean entropy at step $i$ ($a_N = 0$) and $\varepsilon := C_{\mathrm{PFR}}/c \le 1$, we have $\ell_i \le (1 + \varepsilon) a_i - 2 a_{i+1}$ and $r = \sum_{i=0}^{N-1} \ell_i$. Summing over $0 \le i \le N - 1$ yields
+\[
+  r \;=\; \sum_{i=0}^{N-1} \ell_i \;\le\; (1 + \varepsilon) a_0 + \sum_{i=1}^{N-1} (\varepsilon - 1) a_i - 2 a_N \;\le\; \left(1 + \frac{C_{\mathrm{PFR}}}{c}\right) a_0,
+\]
+where $a_0 = \frac{1}{2}\bigl(H(X \bmod 2\Lambda) + H(Y \bmod 2\Lambda)\bigr)$. Applying Lemma~\ref{lem:mod2-4d} gives $a_0 \le 4 d_{\mathrm{leaf}}$, and therefore
+\[
+  r \;\le\; 4\left(1 + \frac{C_{\mathrm{PFR}}}{c}\right) d_{\mathrm{leaf}}.
+\]
+Substituting $d_{\mathrm{leaf}} \ge r / \bigl(4(1 + C_{\mathrm{PFR}}/c)\bigr)$ into $\Phi_c(A_1, B_1) = \frac{1}{2}\log_2\frac{|A|\,|B|}{|A_1|\,|B_1|} + c\, d_{\mathrm{leaf}} \le c\delta$ yields~\eqref{eq:joint-tradeoff}, and discarding either nonnegative summand gives~(i) and~(ii).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:single-set}]
+If $|A - A| \le K |A|$, apply Theorem~\ref{thm:weak-pfr} to $(A, A)$: then $\delta = H(U_A - U_A') - \log_2|A| \le \log_2|A - A| - \log_2|A| \le \log_2 K$. Taking $A_1$ to be the larger of the resulting subsets $A_1', B_1' \subseteq A$ gives $\log_2(|A|/|A_1|) \le \frac{1}{2}\log_2(|A|^2/(|A_1'||B_1'|))$ and $\rk(A_1) \le \rk\langle (A_1' - A_1') \cup (B_1' - B_1')\rangle$, so~\eqref{eq:joint-tradeoff} yields~\eqref{eq:single-set-joint} and hence~\eqref{eq:single-set} (combining parts~(i) and~(ii)).
+
+If $|A + A| \le K |A|$, apply Theorem~\ref{thm:weak-pfr} to $(A, -A)$: then $U_A - U_{-A}$ has the law of $U_A + U_A'$, so again $\delta = H(U_A + U_A') - \log_2|A| \le \log_2|A + A| - \log_2|A| \le \log_2 K$. Taking $A_1$ to be the larger of $A_1' \subseteq A$ and $-B_1' \subseteq A$ (which has the same rank as $B_1'$) yields~\eqref{eq:single-set-joint} and~\eqref{eq:single-set}.
+\end{proof}
+
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762v2 (numbering refers to arXiv~v2).
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, e21252, arXiv:2306.13403v3.
+
+\bibitem{Liao24}
+J.-J.~Liao,
+\emph{Improved exponent for Marton's conjecture in $\F_2^n$},
+arXiv:2404.09639v1 (April 2024).
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in: IEEE Information Theory Workshop (ITW 2008), Porto, 2008, pp.~303--307.
+
+\bibitem{PFRBlueprint}
+T.~Tao et~al.,
+\emph{Polynomial Freiman--Ruzsa conjecture Lean~4 formalization blueprint},
+Chapter~11 (Weak PFR over the integers; \texttt{weak\_PFR\_int}, \texttt{weak\_PFR\_int\_sumset}), \url{https://teorth.github.io/pfr/} (accessed December 2026).
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639, arXiv:0906.4387.
+
+\end{thebibliography}
+
+\end{document}

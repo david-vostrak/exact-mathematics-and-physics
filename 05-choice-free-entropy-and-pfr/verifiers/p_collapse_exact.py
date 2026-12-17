@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval verification of the p -> infinity entropic torsion-collapse bound (zero floats).
 
 For X uniform on {0, ..., L-1} inside Z/pZ (p prime), subgroups of Z/pZ are {0} and Z/pZ.

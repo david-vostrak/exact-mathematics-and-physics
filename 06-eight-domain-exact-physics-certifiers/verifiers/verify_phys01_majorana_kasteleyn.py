@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostrak. All rights reserved.
+# Copyright (c) 2026 David Vostrak. Licensed under the Apache License, Version 2.0.
 """
 Zero-Float Exact Rational Verifier: Physics #1
 Topological Superconductors (Disordered Kitaev Majorana BdG Z2 Pfaffian),

@@ -119,7 +119,7 @@ Every polymatroid below was verified to satisfy $H(\emptyset)=0$, monotonicity, 
 
 ---
 
-## 4. Choice-Free Pair-Decrement Constants & LP Certificates
+## 4. Finitary Pair-Decrement Constants & LP Certificates
 
 All rational constants across `PairDecrementCoreW11.lean` and the companion JSON LP certificates cross-check identically in exact `Fraction` arithmetic:
 
@@ -141,14 +141,14 @@ All rational constants across `PairDecrementCoreW11.lean` and the companion JSON
 
 ### 5.1 Audited Constants for Heisenberg $H_n(\mathbb{F}_2)$ and Finite 2-Groups
 
-All constants use symmetric entropic constant $c = 319/63 \approx 5.063492$ ($2c = 638/63 \approx 10.126984$, $1 + 2c = 701/63 \approx 11.126984$) from the $\eta = 63/512$ pair-decrement corollary, together with $\kappa = 7213/10000 \le 1/(2\ln 2)$:
+The standalone manuscript (`04_Entropic_Quotient_Contraction_and_Linear_PFR_in_Finite_2_Groups_2026.tex`) and Section 7 of the unified monograph (`00_Complete_Monograph_Finitary_Entropy_and_PFR_2026.tex`) use solely the published GGMT (2023) constant $c = 11/2$ ($1 + 2c = 12$) together with $\kappa = 7213/10000 \le 1/(2\ln 2)$, $x_0 = 18/25$, and $\delta_0 = 27/200000 = 1.35 \times 10^{-4}$ (verified in exact `Fraction` arithmetic by `verifiers/verify_2group_regimes.py`):
 
-- **Section obstruction & coset/quotient regimes:** $\sigma[U_S] \ge 1/2$ ($\ge 9/16$ if $V$ non-isotropic); binary entropy $h(1/4) = 2 - \frac{3}{4}\log_2 3 \approx 0.811278$; Parseval quotient bounds $\frac{1}{2(1/(2\ln 2)-1/2)} \approx 2.258891 < 2.26$ (isotropic, not totally singular) and $5.19$ (non-isotropic). Exact value: $319/63 = 5.063492\dots$ (two-decimal rounding: $5.06$).
-- **All finite 2-groups / $H_n(\mathbb{F}_2)$ covering & entropic bounds:** $2K^{701/63}$ and $|\Phi(G)| K^{701/63}$; $d \le \frac{319}{63}\sigma + \frac{1}{2}(\log_2|\Phi| - H(X \mid X \bmod \Phi))$.
-- **Linear PFR on 2-groups with $|\Phi(G)| \le 2$:**
-  - *Original certified (`cert_heis_linear_constants.py`, $x_0 = 7/10$, $\delta_0 = 4\times 10^{-5}$):* $\max(\text{caseA}=12505.0635,\, \text{caseB}=28.5377,\, \text{caseTS}=17.1970) \le \mathbf{12506}$, covering exponent $1 + 2\cdot 12506 = \mathbf{25013}$.
-  - *Refined certified (`cert_heis_linear_constants_refined.py`, $x_0 = 141/200$, $\delta_0 = 1.4\times 10^{-4}$):* $\max(\text{caseA}=3576.4921,\, \text{caseB}=35.7383,\, \text{caseTS}=17.2134) \le \mathbf{3577}$, covering exponent $1 + 2\cdot 3577 = \mathbf{7155}$.
-- **Central elementary abelian extensions $\Phi = \mathbb{F}_2^m$:** For $\sigma < \delta_0$, $d \le 17.20\sigma + 11.13\sigma = 28.33\sigma \le \mathbf{28.4}\sigma$; globally $d \le (28.4 + 12500m)\sigma$ (refined: $(28.4 + 3572m)\sigma$).
+- **Section obstruction & coset/quotient regimes:** $\sigma[U_S] \ge 1/2$ ($\ge 9/16$ if $V$ non-isotropic); binary entropy $h(1/4) = 2 - \frac{3}{4}\log_2 3 \approx 0.811278$; $\delta_{\mathrm{TV}} \le 0.023430$, $P_{\mathrm{err}} \le 0.192607$, $\varphi_1 \ge 0.001057 > \delta_0$, $\varphi_2 \ge 0.011793 > \delta_0$.
+- **All finite 2-groups / $H_n(\mathbb{F}_2)$ Frattini lifting:** $d \le \frac{11}{2}\sigma + \frac{1}{2}(\log_2|\Phi| - H(X \mid X \bmod \Phi))$, giving covering $2|\Phi(G)| K^{12}$ ($4K^{12}$ for $|\Phi(G)| \le 2$).
+- **Linear entropic PFR on 2-groups with $|\Phi(G)| \le 2$ (published $c = 11/2$):**
+  - *Primary verified constants (`verify_2group_regimes.py`, $x_0 = 18/25$, $\delta_0 = 27/200000$):* $\max(\text{RegA}=3709.2038,\, \text{RegB}=390.1154,\, \text{RegC}=13.0138) < \mathbf{3710}$, covering exponent $1 + 2\cdot 3710 = \mathbf{7421}$.
+  - *Central elementary abelian extensions $\Phi = \mathbb{F}_2^m$:* For $\sigma < \delta_0$, $d \le 13.0138\sigma + 12\sigma < \mathbf{25.02}\sigma$; globally $d \le (\mathbf{25.02} + \mathbf{3704}m)\sigma$.
+  - *Conditional archived-certificate variant ($c = 319/63$ from $\eta = 4033/32768$, $x_0 = 141/200$, $\delta_0 = 1.4 \times 10^{-4}$):* yields $\max(3576.4921, 35.7384, 12.1392) < 3577$ ($2K^{7155}$) and $23.27\sigma$ / $(28.4 + 3572m)\sigma$.
 
 ### 5.2 Primary PFR Literature Benchmark (Unpacked arXiv `.tex` Verified)
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Certified interval lower bounds for entropic PFR constants on finite groups with high-order elements
 (100% Python stdlib, zero third-party packages; uses directed-rounding Decimal atanh-series intervals).
 

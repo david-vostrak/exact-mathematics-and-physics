@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: Apache-2.0
--- Copyright (c) 2026 David Vostřák. All rights reserved.
+-- Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 import Sub5FarkasSlot
 import F2SpaceV8
 import Z4AndStep2ExtensionBridge

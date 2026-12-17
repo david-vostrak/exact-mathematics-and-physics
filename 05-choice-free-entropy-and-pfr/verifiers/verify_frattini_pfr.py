@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Exact rational-interval checks for Frattini-quotient entropic PFR on finite 2-groups (zero floats).
 
 With Phi = Frattini subgroup (so G/Phi is elementary abelian), verifies on D4, Q8, H_2(F_2), D8, Q16, D16, Q32:
   (i)   Lifting identity d(X, U_H) = d(X mod Phi, U_{H/Phi}) + (log2|Phi| - H(X | X mod Phi))/2 for every H >= Phi;
   (ii)  Doubling monotonicity sigma[X mod Phi] <= sigma[X] (iterated along the central chain Phi cap Z_j(G));
-  (iii) Explicit bound min_{H >= Phi} d(X, U_H) <= (319/63) sigma[X] + (log2|Phi| - H(X | X mod Phi))/2.
+  (iii) Explicit bound min_{H >= Phi} d(X, U_H) <= (11/2) sigma[X] + (log2|Phi| - H(X | X mod Phi))/2.
 """
 import os
 import sys
@@ -62,7 +62,7 @@ def main():
         ("D16 (order 32, class 4)", dihedral(16)[1]),
         ("Q32 (order 32, class 4)", quaternion(8)[1]),
     ]
-    CM = F(319, 63)
+    CM = F(11, 2)
     state = [29]
 
     def nxt(m):

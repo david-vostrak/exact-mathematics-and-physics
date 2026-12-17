@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 David Vostřák. All rights reserved.
+# Copyright (c) 2026 David Vostřák. Licensed under the Apache License, Version 2.0.
 """Stand-alone exact-Fraction checker for split-penalty decrement certificates on F_2^4.
 
 Setting: four independent copies c0 = X1, c1 = X2, c2 = X1~, c3 = X2~ (X_i~ ~ X_i); linear forms are 4-bit masks.
