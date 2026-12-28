@@ -3,7 +3,7 @@
 
 # *The Cost of Entropy* — Thirteen-Volume Treatise (Volumes 0–XII)
 
-**Author:** David Vostřák · **Release:** `v6.1.0` · **License:** [Apache-2.0](../../LICENSE) · **Parent Suite:** [`00-pfr-integers-and-discrete-convex-geometry/`](../README.md)
+**Author:** David Vostřák ([ORCID `0009-0007-1519-031X`](https://orcid.org/0009-0007-1519-031X)) · **Zenodo Book DOI:** [`10.5281/zenodo.25728395`](https://doi.org/10.5281/zenodo.25728395) · **Release:** `v6.1.0` · **License:** [Apache-2.0](../../LICENSE) · **Parent Suite:** [`00-pfr-integers-and-discrete-convex-geometry/`](../README.md)
 
 This directory contains the complete thirteen-volume treatise ***The Cost of Entropy*** (**14 PDFs, `2,651 pp.` total**: the Master Treatise Index, the Volume 0 Overture placed before Volume I, and Volumes I through XII across four acts). For focused single-problem journal manuscripts extracted from this programme, see the 16 standalone papers [`01`–`16`](../README.md); for the 102-page illustrated introduction (*Shapes on a Grid*, 33 miniatures, 46 diagrams), see [`00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`](../00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf).
 
