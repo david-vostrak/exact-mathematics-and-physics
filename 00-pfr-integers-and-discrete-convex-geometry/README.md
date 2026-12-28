@@ -3,17 +3,20 @@
 
 # Additive Combinatorics, Information Theory, Discrete Geometry, and Lie-Type Fourier Analysis
 
-**Author:** David Vostřák · **Release:** `v6.0.1` · **License:** [Apache-2.0](../LICENSE) · **TeX Sources:** [`tex/`](tex/) · **Python Verifiers:** [`verifiers/`](verifiers/)
+**Author:** David Vostřák · **Release:** `v6.1.0` · **License:** [Apache-2.0](../LICENSE) · **13-Volume Treatise:** [`the-cost-of-entropy-treatise/`](the-cost-of-entropy-treatise/) · **TeX Sources:** [`tex/`](tex/) · **Python Verifiers:** [`verifiers/`](verifiers/)
 
-This directory contains **17 standalone PDFs (`529 pp.` total)**: the **102-page illustrated expository companion *The Cost of Entropy*** (`00`, 33 miniatures, 46 diagrams, and 3 open problems) followed by **16 self-contained research manuscripts (`01`–`16`, `427 pp.`)** in additive combinatorics, information theory, functional inequalities, discrete convex geometry, and finite groups of Lie type, with full LaTeX sources in [`tex/`](tex/) and **7 companion Python 3 verification scripts** in [`verifiers/`](verifiers/).
+This directory contains **31 PDFs (`3,180 pp.` total)**:
 
-Every manuscript is standalone and self-contained. Files are numbered `00`–`16` so that *The Cost of Entropy* appears first, followed by the twelve primary papers (`01`–`12`) and four additional standalone papers (`13`–`16`).
+1. **The Thirteen-Volume Treatise — *The Cost of Entropy* (Index + Volumes 0–XII, `14` PDFs, `2,651 pp.`):** Located in [`the-cost-of-entropy-treatise/`](the-cost-of-entropy-treatise/), opening with [`CoE_00_Master_Treatise_Index.pdf`](the-cost-of-entropy-treatise/CoE_00_Master_Treatise_Index.pdf) (`19 pp.`) and [`CoE_Vol00_Overture_Anti_CLT_and_Flagship_Results.pdf`](the-cost-of-entropy-treatise/CoE_Vol00_Overture_Anti_CLT_and_Flagship_Results.pdf) (`55 pp.`, placed before Volume I), followed by Volumes I–XII (`2,577 pp.`).
+2. **Illustrated Visual Booklet (`00`, `102 pp.`):** [`00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`](00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf) (*Shapes on a Grid* — 33 miniatures, 46 diagrams, and 3 open problems; [TeX sources](tex/guides/shapes-on-a-grid/)).
+3. **16 Self-Contained Standalone Research Manuscripts (`01`–`16`, `427 pp.`):** Twelve primary papers (`01`–`12`, `313 pp.`) and four additional standalone papers (`13`–`16`, `114 pp.`) in additive combinatorics, information theory, functional inequalities, discrete convex geometry, and finite groups of Lie type, with full LaTeX sources in [`tex/`](tex/) and **7 companion Python 3 verification scripts** in [`verifiers/`](verifiers/).
 
 ---
 
-## Visual Expository Companion (`00`)
+## *The Cost of Entropy* — Thirteen-Volume Treatise & Visual Booklet
 
-- **[`00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`](00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf) (`102 pp.`) — *The Cost of Entropy: Shapes on a Grid*** ([TeX sources](tex/guides/shapes-on-a-grid/)): An illustrated introduction to discrete convex geometry, entropy, lattice embeddings, and structural obstructions across 33 self-contained miniatures, 46 diagrams, and a closing bonus section on three open problems.
+- **[`the-cost-of-entropy-treatise/`](the-cost-of-entropy-treatise/README.md) (`14` PDFs, `2,651 pp.`) — *The Cost of Entropy* (Master Treatise Index + Volumes 0–XII):** Full thirteen-volume treatise opening with [`CoE_00_Master_Treatise_Index.pdf`](the-cost-of-entropy-treatise/CoE_00_Master_Treatise_Index.pdf) (`19 pp.`) and [`CoE_Vol00_Overture_Anti_CLT_and_Flagship_Results.pdf`](the-cost-of-entropy-treatise/CoE_Vol00_Overture_Anti_CLT_and_Flagship_Results.pdf) (`55 pp.`), followed by Volumes I–XII (`CoE_Vol01.pdf` through `CoE_Vol12.pdf`).
+- **[`00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf`](00_Guide_The_Cost_of_Entropy_Visual_Booklet_2026.pdf) (`102 pp.`) — *The Cost of Entropy: Shapes on a Grid* (Visual Booklet)** ([TeX sources](tex/guides/shapes-on-a-grid/)): An illustrated introduction to discrete convex geometry, entropy, lattice embeddings, and structural obstructions across 33 self-contained miniatures, 46 diagrams, and a closing bonus section on three open problems.
 
 ---
 
