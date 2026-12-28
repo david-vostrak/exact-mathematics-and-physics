@@ -1,0 +1,1595 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Reciprocal Truncation, Inverse Maassen-Uffink Uncertainty for the Discrete Fourier Transform, and Universal Transport Bounds}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\mono}{\mathrm{mono}}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\far}{\mathrm{far}}
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\cost}{\mathsf{c}}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\RePart}{Re}
+\renewcommand{\Re}{\RePart}
+
+\title[Reciprocal Truncation, Inverse Maassen--Uffink, and Transport]{%
+  Reciprocal Truncation, Inverse Maassen--Uffink\\
+  Uncertainty for the Discrete Fourier Transform,\\
+  and Universal Transport Bounds}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 11B30, 43A25; Secondary 94A17, 49Q22}
+\keywords{Maassen--Uffink inequality, entropic uncertainty principle, discrete Fourier transform, inverse theorem, finite abelian groups, Balog--Szemer\'edi--Gowers theorem, optimal transport, polynomial Freiman--Ruzsa conjecture}
+
+\begin{document}
+
+\begin{abstract}
+We establish a reciprocal-truncation integral identity, a quantitative inverse Maassen--Uffink uncertainty theorem for the discrete Fourier transform and finite abelian groups, and universal optimal transport bounds for flat unitary matrices. For any unitary $U \in \C^{T \times T}$ with $|U_{yx}| = T^{-1/2}$, unit vector $f \in \C^T$, and $g = Uf$, put $p_x = |f_x|^2$, $q_y = |g_y|^2$, $a_x = -\log p_x$ ($p_x > 0$), $b_y = \log(T q_y)$ ($q_y > 0$), and $D = H(p) + H(q) - \log T$. First, an exact integral identity bounds $\int_{\R} \|U f_{a \le t} - g_{b \le t}\|_2^2\,dt \le D + 4/e$. Second, for the unitary Fourier transform on any finite abelian group $G$ of order $T$ (including the discrete Fourier transform on $\Z/T\Z$), for $0 < \epsilon < 1$ and $L = 12(1+D)/\epsilon$, each of $p$ and $q$ places mass at least $1-\epsilon$ on at most $e^{4L}$ disjoint flat pieces $S$ with $|S+S| \le e^{80L}|S|$ (and ordinary integer doubling $|S+_{\Z} S| \le e^{81L}|S|$ on $\Z/T\Z$); this doubling bound carries non-vacuous additive content only when $\log T > 1{,}920(1+D)/\epsilon$ (for pieces satisfying $2e^{80L} - 1 < |S| < T e^{-80L}$), while an explicit $D = 2$ construction shows that exponential piece counts in $1/\epsilon$ are unavoidable under exponential-in-$1/\epsilon$ flatness tolerances. Third, for arbitrary support partitions $X = \bigsqcup_i S_i$ and $Y = \bigsqcup_j R_j$ with cell masses $P_i = p(S_i)$ and $Q_j = q(R_j)$, finite linear-programming duality yields couplings $\Pi$ satisfying $\E_\Pi[(b_y - a_x)_+ + \tau_{i(x)j(y)}] \le 12/e$ and $\E_\Pi[|b_y - a_x| + 2\tau_{i(x)j(y)}] \le D + 24/e$, where $\tau_{ij} := \log^+(\sqrt{P_i Q_j}/\kappa_{ij})$ measures the block-correlation deficit relative to $\kappa_{ij} := \max_{\emptyset \neq A \subseteq S_i,\, \emptyset \neq B \subseteq R_j} |\langle U f_A, g_B \rangle|/\sqrt{p(A)q(B)}$, together with exponential-tail bounds at the sharp exponents $1/2$ and $1$. Finally, we deduce coupled decompositions, an $\F_2^n$ subspace-coset upgrade with approximate annihilator commensurability, and an equivalence over $\Z$ between DFT convex-progression structure and polynomial convex Freiman--Ruzsa.
+\end{abstract}
+
+\maketitle
+
+% =============================================================================
+\section{Introduction and main results}
+\label{sec:intro}
+% =============================================================================
+
+Entropic formulations of the uncertainty principle originate in the Euclidean setting with Hirschman~\cite{Hir57} and Beckner's sharp Hausdorff--Young inequality~\cite{Bec75} (see also Dembo, Cover, and Thomas~\cite{DCT91} for information-theoretic formulations of uncertainty inequalities), and in the finite-dimensional setting with Deutsch~\cite{Deu83} and the sharp inequality of Maassen and Uffink~\cite{MU88} (see~\cite{CBTW17} for a comprehensive survey of entropic uncertainty relations and Wigderson and Wigderson~\cite{WW21} for a broad functional-analytic perspective on uncertainty principles). Let $U \in \C^{T \times T}$ be a unitary matrix with constant entry modulus $|U_{yx}| = T^{-1/2}$, called a \emph{flat} unitary matrix. The canonical example is the unitary Fourier transform $\mathcal{F}_G : \C^G \to \C^{\widehat{G}}$ on a finite abelian group $G$ of order $T = |G| \ge 1$,
+\[
+  (\mathcal{F}_G f)(\chi) := T^{-1/2} \sum_{x \in G} \chi(x) f(x)
+  \qquad (\chi \in \widehat{G}),
+\]
+which specializes to the discrete Fourier transform (DFT) on $G = \Z/T\Z$ and the Walsh--Hadamard transform on $G = \F_2^n$. For any unit vector $f \in \C^T$ with image $g = Uf$, define the induced probability distributions $p$ and $q$ by
+\[
+  p_x := |f_x|^2, \qquad q_y := |g_y|^2,
+\]
+and write $H(p) := -\sum_{p_x > 0} p_x \log p_x$ for the Shannon entropy (with the natural logarithm throughout). The Maassen--Uffink inequality~\cite{MU88} asserts that the \emph{entropic uncertainty deficit}
+\[
+  D := H(p) + H(q) - \log T
+\]
+is nonnegative. Since $H(p) \le \log|\supp(p)|$ and $H(q) \le \log|\supp(q)|$, this immediately strengthens the multiplicative support-size uncertainty principle $|\supp(f)| \cdot |\supp(g)| \ge T$ of Donoho and Stark~\cite{DS89} (see also Landau and Pollak~\cite{LP61} for classical time--frequency concentration bounds via submatrix operator norms, and Meshulam~\cite{Mes92,Mes06} and Tao~\cite{Tao05} for sharp additive-combinatorial refinements of the support-size inequality on finite abelian groups).
+
+For the Fourier transform on a finite abelian group $G$, exact equality $D = 0$ holds if and only if $f$ is a scalar multiple of a modulated indicator of a coset $t + H$ of a subgroup $H \le G$ (that is, on $t + H$, $f$ equals a constant phase times the restriction of a character of $G$, and $g$ is then a modulated indicator of a coset of the annihilator $H^\perp \le \widehat{G}$), as proved by \"Ozayd\i n and Przebinda~\cite{OP04} (more generally, for locally compact abelian groups possessing compact open subgroups under compatible Haar normalizations). For general finite-dimensional quantum measurements (POVMs), extensions of the Maassen--Uffink bound and analyses of equality conditions appear in Krishna and Parthasarathy~\cite{KP02} (see also~\cite{CBTW17}). A natural inverse question is what structural conclusion survives when $D$ is merely bounded (not necessarily close to zero) for an \emph{arbitrary} complex unit vector $f \in \C^G$.
+
+This question sits at the intersection of two lines of prior work. On the additive-combinatorial side, Tao~\cite{Tao10} developed a systematic sumset and inverse sumset theory for Shannon entropy (which also underlies the entropic resolution of Marton's conjecture by Gowers, Green, Manners, and Tao~\cite{GGMT25}); however, those inverse theorems take small entropic doubling $H(X + X') - H(X)$ of independent copies (or small entropic Ruzsa distance $d(X, Y)$) as input, whereas here the input is the Fourier-analytic deficit $D = H(p) + H(q) - \log T$ of a complex vector $f$ and its unitary transform $g = \mathcal{F}_G f$. On the quantum-information side, Pucha\l a, Rudnicki, and \.Zyczkowski~\cite{PRZ13} and Friedland, Gheorghiu, and Gour~\cite{FGG13} established tensor-product majorization uncertainty relations for $p \otimes q$, while Rudnicki, Pucha\l a, and \.Zyczkowski~\cite{RPZ14} established direct-sum majorization relations for $p \oplus q$, bounding arbitrary Schur-concave functionals via singular values of submatrices of $U$. While majorization relations constrain the sorted probability profiles of $p$ and $q$, they operate on $p \otimes q$ or $p \oplus q$ without comparing reciprocal probability level sets of $f$ and $g$ in $L^2$ under the unitary operator $U$, and without producing couplings or additive structure on $G$ and $\widehat{G}$. (In Euclidean space, sharp quantitative stability near Gaussian extremizers of the Hausdorff--Young inequality was established by Christ~\cite{Chr14}; the finite-group multiscale bounded-deficit regime studied here is complementary to that near-extremizer setting.)
+
+In attempting to pass from a bound on $D$ to additive structure on $G$ and $\widehat{G}$, two genuine obstructions arise beyond the support-size regime:
+\begin{enumerate}
+  \item \emph{Multiscale mass distributions.} A vector $f$ may distribute its $\ell^2$ mass across many widely separated amplitude scales (for example, a superposition of indicators of subgroups or sets of vastly different cardinalities), so that neither $p$ nor $q$ is flat on any single scale and $|\supp(p)| \cdot |\supp(q)|$ may be exponentially larger than $T e^D$.
+  \item \emph{Arbitrary complex phases.} Because $D$ depends only on the moduli $|f_x|$ and $|g_y|$, any inverse argument must handle arbitrary phase cancellation without assuming $f \ge 0$, without assuming a single large Fourier coefficient, and without knowing \emph{a priori} which amplitude scales in $p$ correspond to which amplitude scales in $q$.
+\end{enumerate}
+
+Indeed, in the single-scale flat case $p_x = |A|^{-1}\one_A(x)$ (even with arbitrary complex phases on $A$), monotonicity of the R\'enyi $2$-entropy $H_2(q) := -\log\sum_\chi q_\chi^2 \le H(q) = D + \log(T/|A|)$ combined with the $L^4$ (additive-energy) identity
+\[
+  \sum_{\chi \in \widehat{G}} q_\chi^2
+  = \frac{1}{T} \sum_{x_1 + x_2 = x_3 + x_4} f(x_1) f(x_2) \overline{f(x_3) f(x_4)}
+  \le \frac{\Lambda(A)}{T |A|^2}
+\]
+(where $\Lambda(A) := |\{(x_1, x_2, x_3, x_4) \in A^4 : x_1 + x_2 = x_3 + x_4\}|$ is the additive energy of $A$) yields $\Lambda(A) \ge |A|^3 e^{-D}$ immediately. In the multiscale setting, however, $\sum_\chi q_\chi^2$ can be dominated by a high-amplitude frequency scale and fail to control lower-amplitude components separately. What Theorem~\ref{thm:integral-id} adds over both the $L^4$ single-scale argument and level-set majorization relations~\cite{PRZ13,FGG13,RPZ14} is an exact Hilbert-space $L^2$ identity comparing the unitary image of the superlevel truncation $\{p_x \ge e^{-t}\}$ directly against the reciprocal sublevel truncation $\{q_y \le e^t / T\}$, with phases intact, integrated over all scales $t \in \R$. This integrated $L^2$ control over all scales simultaneously resolves both obstructions above and motivates our transport inequalities linking the physical and frequency scales for arbitrary flat unitaries.
+
+\subsection{Notation}
+\label{subsec:notation}
+
+For a finite set $\Omega$ of cardinality $T$, we equip $\C^\Omega$ with the standard Hermitian inner product $\langle u, v \rangle = \sum_{y \in \Omega} u_y \overline{v_y}$, linear in the first argument and conjugate-linear in the second, and norm $\|u\|_2 = \langle u, u \rangle^{1/2}$. For a vector $f \in \C^\Omega$ and a subset $A \subseteq \Omega$, we write $f_A \in \C^\Omega$ for the restriction of $f$ to $A$, extended by zero outside $A$.
+
+When $G$ is a finite abelian group of order $T = |G| \ge 1$ (written additively), $\widehat{G} := \Hom(G, \{z \in \C : |z| = 1\})$ denotes its Pontryagin dual group (also of order $T$, written additively via $(\chi_1 + \chi_2)(x) := \chi_1(x)\chi_2(x)$, with identity element $\one$). The unitary Fourier transform $U = \mathcal{F}_G : \C^G \to \C^{\widehat{G}}$ has matrix entries $U_{\chi, x} = T^{-1/2} \chi(x)$ of constant modulus $T^{-1/2}$. When $G = \Z/T\Z$, we identify both $G$ and $\widehat{G}$ with $\{0, 1, \dots, T-1\} \subset \Z$ via $\chi_y(x) = e^{2\pi i xy / T}$, so $U_{yx} = T^{-1/2} e^{2\pi i xy / T}$. For subsets $A, B$ of an abelian group $G$, we write $A +_G B := \{a + b : a \in A, b \in B\}$ and $A -_G B := \{a - b : a \in A, b \in B\}$, omitting the subscript $G$ when the ambient group is clear; for subsets of $\Z$, $A +_{\Z} B$ (or simply $A + B$ in Section~\ref{sec:pcfr}) denotes ordinary integer addition. For a finite subset $A$ of an abelian group, we denote its additive energy by $\Lambda(A) := |\{(x_1, x_2, x_3, x_4) \in A^4 : x_1 + x_2 = x_3 + x_4\}|$.
+
+Throughout, $U \in \C^{T \times T}$ (or $U : \C^G \to \C^{\widehat{G}}$) is unitary with $|U_{yx}| = T^{-1/2}$, $f$ is a unit vector ($\|f\|_2 = 1$), $g = Uf$, $p_x = |f_x|^2$, $q_y = |g_y|^2$, and we set
+\[
+  X := \supp(p) = \{x : p_x > 0\}, \qquad Y := \supp(q) = \{y : q_y > 0\}.
+\]
+When stating a bound that applies identically to $p$ on $G$ and $q$ on $\widehat{G}$, we write $\Pr(x)$ for the corresponding atom probability ($p_x$ for $x \in G$, or $q_\chi$ for $\chi \in \widehat{G}$), and reserve $\PP_p$, $\PP_q$, or $\PP$ for probabilities of events (for example, $\PP_p(a \le t) := p(\{x \in X : a_x \le t\})$). On the positive supports $X$ and $Y$, define the logarithmic probability scales
+\[
+  a_x := -\log p_x \quad (x \in X), \qquad b_y := \log(T q_y) \quad (y \in Y).
+\]
+Then $\E_p[a] = H(p)$ and $\E_q[b] = \log T - H(q)$, so the entropic deficit takes the symmetric form
+\[
+  D = H(p) + H(q) - \log T = \E_p[a] - \E_q[b].
+\]
+For $t \in \R$, we abbreviate $f_{a \le t} := f_{\{x \in X : a_x \le t\}}$ and $g_{b \le t} := g_{\{y \in Y : b_y \le t\}}$, and similarly $f_{a \in I}$ and $g_{b \in I}$ for an interval $I \subseteq \R$. Notice that $a_x \le t$ is equivalent to $p_x \ge e^{-t}$, whereas $b_y \le t$ is equivalent to $q_y \le e^t / T$: the two truncations occur at \emph{reciprocal} probability thresholds whose product is $1/T$. We write $u_+ := \max(u, 0)$ for $u \in \R$, and $\log^+ u := \max(\log u, 0)$ for $u > 0$.
+
+\subsection{Main theorems}
+\label{subsec:main-theorems}
+
+Our first theorem is an exact identity relating the $L^2$ discrepancy between reciprocal truncations of $f$ and $g$ to the entropic deficit $D$.
+
+\begin{theorem}[Reciprocal-truncation integral identity]
+\label{thm:integral-id}
+Let $U \in \C^{T \times T}$ be any unitary matrix with constant entry modulus $|U_{yx}| = T^{-1/2}$, let $f \in \C^T$ satisfy $\|f\|_2 = 1$, and let $g = Uf$. Then
+\begin{equation}
+\label{eq:integral-id}
+  \int_{\R} \|U f_{a \le t} - g_{b \le t}\|_2^2\,dt
+  = D + 2\Re \sum_{x \in X} \sum_{y \in Y} (b_y - a_x)_+ \overline{g_y} U_{yx} f_x
+  \le D + \frac{4}{e}.
+\end{equation}
+\end{theorem}
+
+The integrand $E(t) := \|U f_{a \le t} - g_{b \le t}\|_2^2$ is piecewise constant and compactly supported on $\R$. Identity~\eqref{eq:integral-id} shows that integrated over the logarithmic scale $t \in \R$ (though without a pointwise-in-$t$ guarantee at every individual scale), the unitary transform $U$ maps the superlevel slice $\{p_x \ge e^{-t}\}$ onto the sublevel slice $\{q_y \le e^t / T\}$ with total squared $L^2$ error at most $D + 4/e$, independently of $T$ and of how many amplitude scales $p$ and $q$ occupy.
+
+Averaging~\eqref{eq:integral-id} over shifted intervals of length $L$, extracting high-correlation subsets on each surviving scale block, and passing through a self-contained four-edge walk version of the Balog--Szemer\'edi--Gowers theorem~\cite{BS94,Gow98} together with Petridis's doubling lemma~\cite{Pet12} yields our main inverse theorem for Fourier transforms on finite abelian groups.
+
+\begin{theorem}[Quantitative inverse Maassen--Uffink theorem]
+\label{thm:inverse-mu}
+Let $G$ be a finite abelian group of order $T \ge 1$, let $U = \mathcal{F}_G : \C^G \to \C^{\widehat{G}}$ be the unitary Fourier transform on $G$, let $f \in \C^G$ be an arbitrary unit vector with $g = Uf$, and let $D = H(p) + H(q) - \log T$. For every $0 < \epsilon < 1$, set $L := 12(1 + D)/\epsilon$. Then:
+\begin{enumerate}
+  \item The probability law $p$ assigns total probability at least $1 - \epsilon$ to a disjoint union of at most $e^{O(L)}$ subsets $S \subseteq G$ such that every piece $S$ satisfies
+  \begin{equation}
+  \label{eq:inverse-mu-bounds}
+    |S +_G S| \le e^{O(L)} |S|
+    \qquad\text{and}\qquad
+    \frac{e^{-O(L)}}{|S|} \le p_x \le \frac{e^{O(L)}}{|S|}
+    \quad (x \in S).
+  \end{equation}
+  \item The identical conclusion holds for $q$ on $\widehat{G}$ (with $+_{\widehat{G}}$ in place of $+_G$). When $G = \Z/T\Z$ is identified with $\{0, 1, \dots, T-1\} \subset \Z$, every piece $S$ on either side additionally satisfies the ordinary integer doubling bound $|S +_{\Z} S| \le e^{O(L)} |S|$. All implied constants are absolute.
+\end{enumerate}
+\end{theorem}
+
+More explicitly, the proof establishes~\eqref{eq:inverse-mu-bounds} with at most $e^{4L}$ disjoint pieces on each side, atom bounds $e^{-4L}/|S| \le \Pr(x) \le e^L/|S|$, and group doubling $|S +_G S| \le e^{80L}|S|$ (giving integer doubling $|S +_{\Z} S| \le e^{81L}|S|$ for $G = \Z/T\Z$). The cardinalities $|S|$ need not be comparable across the list, reflecting the genuine multiscale freedom of arbitrary vectors $f$. As discussed in Remark~\ref{rem:scope}, because $|S +_G S| \le \min(T, |S|(|S|+1)/2)$ for every nonempty $S \subseteq G$, the doubling bound $|S +_G S| \le e^{80L}|S|$ is non-vacuous for a piece $S$ only if $2e^{80L} - 1 < |S| < T e^{-80L}$; in particular, it imposes the necessary condition $T > e^{80L}(2e^{80L} - 1)$, hence $\log T > 160L = 1{,}920(1 + D)/\epsilon$ (a loose necessary threshold, not a sufficient condition for nontriviality).
+
+Our next two theorems address the coupling between $p$ and $q$ for \emph{arbitrary} constant-modulus unitary matrices $U$ and \emph{arbitrary} partitions of the supports $X$ and $Y$. Let $X = \bigsqcup_{i=1}^r S_i$ and $Y = \bigsqcup_{j=1}^s R_j$ be arbitrary partitions into nonempty cells, with cell masses $P_i := p(S_i) > 0$ and $Q_j := q(R_j) > 0$. Write $i(x)$ and $j(y)$ for the cell indices containing $x \in X$ and $y \in Y$. Define the \emph{restricted block correlation}
+\begin{equation}
+\label{eq:def-kappa-tau}
+  \kappa_{ij} := \max_{\substack{\emptyset \neq A \subseteq S_i \\ \emptyset \neq B \subseteq R_j}}
+  \frac{|\langle U f_A, g_B \rangle|}{\sqrt{p(A) q(B)}}
+  \qquad\text{and}\qquad
+  \tau_{ij} := \log^+\!\left(\frac{\sqrt{P_i Q_j}}{\kappa_{ij}}\right).
+\end{equation}
+Testing singletons shows $\kappa_{ij} \ge T^{-1/2} > 0$, while Cauchy--Schwarz gives $\kappa_{ij} \le \|U_{R_j, S_i}\|_{\op} \le 1$, where $U_{R_j, S_i}$ denotes the submatrix of $U$ with rows in $R_j$ and columns in $S_i$ (compare the Landau--Pollak concentration norm~\cite{LP61}). Thus $\tau_{ij} \in [0, \infty)$ is always finite. Maximizing over nonempty subsets $A \subseteq S_i$ and $B \subseteq R_j$ in~\eqref{eq:def-kappa-tau} prevents artificial intra-cell phase cancellation (which could make $|\langle U f_{S_i}, g_{R_j} \rangle|$ vanish even when sub-blocks of $S_i$ and $R_j$ interact strongly) and matches the arbitrary level-set strips $A_{ij, t} \subseteq S_i$ and $B_{ij, t} \subseteq R_j$ arising in the dual proof. Moreover, because $\kappa_{ij} \le \|U_{R_j, S_i}\|_{\op}$ universally, setting $\tau_{ij}^{\op} := \log^+(\sqrt{P_i Q_j}/\|U_{R_j, S_i}\|_{\op}) \le \tau_{ij}$ yields an immediate \emph{phase-free spectral corollary} of Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp}: every bound in~\eqref{eq:ot-log}--\eqref{eq:ot-exp-cor} remains valid verbatim with $\kappa_{ij}$ replaced by $\|U_{R_j, S_i}\|_{\op}$ and $\tau_{ij}$ replaced by $\tau_{ij}^{\op}$ (see Remark~\ref{rem:ot-variants}(i)). Write $\Gamma(p, q)$ for the set of couplings of $p$ and $q$, i.e., probability measures $\Pi$ on $X \times Y$ with marginals $\sum_y \Pi_{xy} = p_x$ and $\sum_x \Pi_{xy} = q_y$.
+
+\begin{theorem}[Universal optimal transport bound for flat unitaries]
+\label{thm:ot-log}
+Let $U \in \C^{T \times T}$ be any unitary matrix with $|U_{yx}| = T^{-1/2}$, let $f \in \C^T$ be a unit vector with $g = Uf$, and let $X = \bigsqcup_{i=1}^r S_i$ and $Y = \bigsqcup_{j=1}^s R_j$ be arbitrary partitions of the positive supports. There exists a coupling $\Pi \in \Gamma(p, q)$ such that
+\begin{equation}
+\label{eq:ot-log}
+  \E_\Pi\bigl[(b_y - a_x)_+ + \tau_{i(x) j(y)}\bigr] \le \frac{12}{e},
+  \qquad
+  \E_\Pi\bigl[|b_y - a_x| + 2\tau_{i(x) j(y)}\bigr] \le D + \frac{24}{e}.
+\end{equation}
+In particular, writing $H(P) = -\sum_i P_i \log P_i$ and $H(Q) = -\sum_j Q_j \log Q_j$,
+\begin{equation}
+\label{eq:ot-kappa-entropy}
+  \E_\Pi\bigl[\log(1/\kappa_{i(x) j(y)})\bigr]
+  \le \frac{1}{2}\bigl(H(P) + H(Q)\bigr) + \frac{12}{e}.
+\end{equation}
+\end{theorem}
+
+The bound $12/e$ in~\eqref{eq:ot-log} is independent of $T$, of $D$, of the number of partition cells, and of their probability scales. A variation of the same dual layer-cake argument controls exponential moments at the two exponents $1/2$ and $1$:
+
+\begin{theorem}[Exponential-tail optimal transport bound]
+\label{thm:ot-exp}
+Under the hypotheses of Theorem~\ref{thm:ot-log}, there exists a coupling $\Pi \in \Gamma(p, q)$ such that
+\begin{equation}
+\label{eq:ot-exp}
+  \E_\Pi\!\left[\bigl(e^{(b_y - a_x)/2} - 1\bigr)_+ + \bigl(e^{\tau_{i(x) j(y)}} - 1\bigr)\right] \le 8.
+\end{equation}
+In particular, for this coupling,
+\begin{equation}
+\label{eq:ot-exp-cor}
+  \E_\Pi\bigl[\sqrt{T p_x q_y}\bigr] \le 9
+  \qquad\text{and}\qquad
+  \E_\Pi\!\left[\frac{\sqrt{P_{i(x)} Q_{j(y)}}}{\kappa_{i(x) j(y)}}\right] \le 9.
+\end{equation}
+\end{theorem}
+
+Explicit constructions in Section~\ref{subsec:sharpness} show that the exponents $1/2$ and $1$ in~\eqref{eq:ot-exp} are sharp, that the exponent $\beta = 1/2$ in the normalization $(P_i Q_j)^{1/2} / \kappa_{ij}$ cannot be lowered to any $\beta < 1/2$, and that the one-dimensional comonotone coupling of $(a, b)$ fails for the $\tau_{ij}$-cost; the numerical constants $4/e$, $12/e$, $24/e$, $8$, and $9$ in Theorems~\ref{thm:integral-id}, \ref{thm:ot-log}, and~\ref{thm:ot-exp} are not claimed to be optimal.
+
+Applying Theorem~\ref{thm:ot-log} to the two small-doubling lists supplied by Theorem~\ref{thm:inverse-mu} couples the physical and frequency decompositions on matching scales with large Fourier transfer norm:
+
+\begin{corollary}[Coupled small-doubling decompositions]
+\label{cor:coupled}
+Let $G$ be a finite abelian group of order $T \ge 1$, let $U = \mathcal{F}_G$ be its unitary Fourier transform, let $f \in \C^G$ be a unit vector with deficit $D$, and let $0 < \epsilon < 1$. Put $L_0 := (1 + D)/\epsilon$. There exist pairwise disjoint nonempty subsets $S_1, \dots, S_r \subseteq X \subseteq G$ and $R_1, \dots, R_s \subseteq Y \subseteq \widehat{G}$ with $r, s \le e^{O(L_0)}$, together with a nonnegative measure $\widetilde{\Pi}$ on $X \times Y$ bounded above by a coupling $\Pi \in \Gamma(p, q)$ and supported on $\supp(\widetilde{\Pi}) \subseteq \bigl(\bigcup_{i=1}^r S_i\bigr) \times \bigl(\bigcup_{j=1}^s R_j\bigr)$, such that $\widetilde{\Pi}(X \times Y) \ge 1 - \epsilon$ and every pair $(S_i, R_j)$ with $\widetilde{\Pi}(S_i \times R_j) > 0$ satisfies:
+\begin{enumerate}
+  \item Flatness and small doubling: $e^{-O(L_0)}/|S_i| \le p_x \le e^{O(L_0)}/|S_i|$ ($x \in S_i$), $e^{-O(L_0)}/|R_j| \le q_\chi \le e^{O(L_0)}/|R_j|$ ($\chi \in R_j$), $|S_i +_G S_i| \le e^{O(L_0)} |S_i|$, and $|R_j +_{\widehat{G}} R_j| \le e^{O(L_0)} |R_j|$ (and ordinary integer doubling when $G = \Z/T\Z$);
+  \item Matched cardinality product: $e^{-O(L_0)} T \le |S_i| |R_j| \le e^{O(L_0)} T$;
+  \item Large Fourier transfer norm: $\|U_{R_j, S_i}\|_{\op} \ge \kappa_{ij} \ge e^{-O(L_0)}$.
+\end{enumerate}
+\end{corollary}
+
+In characteristic $2$, where the polynomial Freiman--Ruzsa conjecture was proved by Gowers, Green, Manners, and Tao~\cite{GGMT25}, Theorem~\ref{thm:inverse-mu} and Corollary~\ref{cor:coupled} upgrade immediately to affine cosets of linear subspaces, in contrast with the open integer case analyzed in Section~\ref{sec:pcfr}.
+
+\begin{corollary}[Walsh--Hadamard subspace-coset structure on $\F_2^n$]
+\label{cor:f2}
+Let $G = \F_2^n$ ($T = 2^n$), let $U$ be the unitary Walsh--Hadamard transform $U_{yx} = 2^{-n/2}(-1)^{x \cdot y}$, let $f \in \C^{\F_2^n}$ be a unit vector with deficit $D = H(p) + H(q) - n\log 2$, let $0 < \epsilon < 1$, and set $L_0 := (1 + D)/\epsilon$. Then:
+\begin{enumerate}
+  \item Each of $p$ and $q$ assigns total probability at least $1 - \epsilon$ to a disjoint union of at most $e^{O(L_0)}$ nonempty subsets $S' \subseteq \F_2^n$ such that each $S'$ is contained in a single affine coset $t + H$ of a linear subspace $H \le \F_2^n$ with
+  \begin{equation}
+  \label{eq:f2-coset-flat}
+    e^{-O(L_0)} |H| \le |S'| \le |H|
+    \qquad\text{and}\qquad
+    \frac{e^{-O(L_0)}}{|H|} \le \Pr(x) \le \frac{e^{O(L_0)}}{|H|}
+    \quad (x \in S').
+  \end{equation}
+  \item Moreover, there exist such pairwise disjoint nonempty subsets $S'_1, \dots, S'_r \subseteq X$ (with $S'_i \subseteq t_i + H_i$) and $R'_1, \dots, R'_s \subseteq Y$ (with $R'_j \subseteq u_j + W_j$) with $r, s \le e^{O(L_0)}$, together with a subcoupling $\widetilde{\Pi} \le \Pi \in \Gamma(p, q)$ of total mass at least $1 - \epsilon$ supported on $\supp(\widetilde{\Pi}) \subseteq \bigl(\bigcup_{i=1}^r S'_i\bigr) \times \bigl(\bigcup_{j=1}^s R'_j\bigr)$, such that every pair $(S'_i, R'_j)$ with $\widetilde{\Pi}(S'_i \times R'_j) > 0$ satisfies~\eqref{eq:f2-coset-flat}, matched cardinality product $e^{-O(L_0)} 2^n \le |H_i| |W_j| \le e^{O(L_0)} 2^n$, transfer norm $\|U_{R'_j, S'_i}\|_{\op} \ge \kappa_{ij} \ge e^{-O(L_0)}$, and approximate annihilator commensurability
+  \[
+    [H_i : H_i \cap W_j^\perp] = [W_j : W_j \cap H_i^\perp] \le e^{O(L_0)},
+    \qquad
+    \dim(H_i + W_j^\perp) - \dim(H_i \cap W_j^\perp) = O(L_0)
+  \]
+  (equivalently, $\dim(W_j + H_i^\perp) - \dim(W_j \cap H_i^\perp) = O(L_0)$).
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Scope, quantitative regime, piece-count obstruction, $D \to 0$, and phase structure]
+\label{rem:scope}
+Several limitations of Theorems~\ref{thm:inverse-mu}--\ref{thm:ot-exp} and Corollaries~\ref{cor:coupled}--\ref{cor:f2} deserve explicit emphasis:
+\begin{itemize}
+  \item \emph{Quantitative regime and vacuity threshold.} Because $L = 12(1+D)/\epsilon$ enters exponentially in Theorem~\ref{thm:inverse-mu}, the genuine content of Theorem~\ref{thm:inverse-mu} lies in combining flatness with small doubling. In any abelian group $G$ of order $T$, every nonempty subset $S \subseteq G$ satisfies the trivial bound $|S +_G S| \le \min\bigl(T,\, |S|(|S|+1)/2\bigr)$, so $|S +_G S| / |S| \le \min(T/|S|,\, (|S|+1)/2) \le \sqrt{T}$. Consequently, the doubling bound $|S +_G S| \le e^{80L}|S|$ is non-vacuous for a piece $S$ only if
+  \[
+    2 e^{80L} - 1 < |S| < T e^{-80L},
+  \]
+  which requires $T > e^{80L}(2e^{80L} - 1)$ and in particular $\log T > 160 L = 1{,}920(1 + D)/\epsilon$ (a necessary condition, not a sufficient threshold; after the additive-energy sharpenings of Remark~\ref{rem:energy}, the exponent $160L$ drops to $56L + O(1) = 672 L_0 + O(1)$, or further to $(1400/27 + o(1))L \approx 51.85L \approx 622.2 L_0$ via the recent preprint~\cite{Blo25}). Moreover, throughout the entire range $T \le e^{160L}$ (and indeed whenever $\log T \le L(\frac{\epsilon}{2}e^{3L} - 1) - \log(2/\epsilon)$, in which case the bin count $N_b \le \log(2T/\epsilon)/L + 1$ still satisfies $N_b e^{-3L} \le \epsilon/2$ and $N_b < e^{4L}$), the flat level-set part of Theorem~\ref{thm:inverse-mu} holds automatically for \emph{every} probability distribution on $G$, with no dependence on $D$ or the Fourier transform: discarding all atoms with $p_x < \epsilon/(2T)$ loses mass at most $\epsilon/2$, partitioning the remaining atoms into logarithmic bins $a_x \in [kL, (k+1)L)$ yields at most $161 < e^{4L}$ bins (since $\log(2/\epsilon) < 0.07 L$ when $L \ge 12/\epsilon$), and discarding bins of mass below $e^{-3L}$ loses at most $161 e^{-3L} < \epsilon/2$ additional mass (as $322\epsilon^{-1} e^{-36/\epsilon} \le 322 e^{-36} < 1$), while every surviving bin $S$ automatically satisfies $e^{-4L}/|S| \le p_x \le e^L/|S|$. Thus Theorem~\ref{thm:inverse-mu} is vacuous in its entirety whenever $T \le e^{160L}$. The constants hidden in $O(L_0)$ in Corollaries~\ref{cor:coupled} and~\ref{cor:f2} are correspondingly large: at the self-contained baseline, Corollary~\ref{cor:coupled} (proved at internal parameter $L' = 48 L_0$) gives piece counts $\le e^{192 L_0}$, doubling $\le e^{3{,}840 L_0}$ ($e^{3{,}888 L_0}$ over $\Z$), matched product $e^{-404 L_0} T \le |S_i||R_j| \le e^{116 L_0} T$, and $\kappa_{ij} \ge e^{-202 L_0}$, while the $12$-th power in~\cite[Theorem~1.2]{GGMT25} brings the exponents in Corollary~\ref{cor:f2} to $\approx 2.33 \times 10^4 L_0$ in part~(i) (at $L' = 24 L_0$) and up to $\approx 9.33 \times 10^4 L_0$ for piece counts, densities, and inverse transfer norms (with dimension gap $\le 8.1 \times 10^5 L_0$) in part~(ii) (at $L' = 96 L_0$). Substituting the $L^4$ additive-energy route of Remark~\ref{rem:energy} (via~\cite{RS24}) cuts the doubling exponent from $80L$ to $28L + O(1)$ and the vacuity threshold from $1{,}920 L_0$ down to $672 L_0 + O(1)$, improving the doubling exponent of Corollary~\ref{cor:coupled} (to $1{,}344 L_0 + O(1)$) and the coset/dimension exponents of Corollary~\ref{cor:f2} by roughly a factor of $3$ (specifically $80/28 = 20/7$). For fixed $D = O(1)$ and fixed $\epsilon \in (0, 1)$, however, all doubling constants, piece counts, and dimension gaps are $O_{D, \epsilon}(1)$, independent of the group order $T \to \infty$.
+  \item \emph{Decoupling $D$ and $1/\epsilon$, and unavoidability of exponential piece counts.} The coupling of $1/\epsilon$ with $D$ in the exponent arises from the uniform grid averaging in Lemma~\ref{lem:grid}, which forces $L \asymp (1 + D)/\epsilon$. Specifically, because Theorem~\ref{thm:integral-id} only bounds the total integral $\int_{\R} E(t)\,dt \le D + 4/e$ (which remains $\Theta(1)$ even at $D = 0$), guaranteeing a shift $\theta \in [0, L)$ whose cutpoints incur total $L^2$ error $< \epsilon/2$ uniformly across the strip requires an averaging window of length $L = 12(1+D)/\epsilon$, and this window length enters directly into the within-block amplitude ratio $e^L$ and hence into the doubling exponent even when $D = 0$. Along the $1/\epsilon$-axis at fixed deficit $D = 2$, Proposition~\ref{prop:piece-lower-bound} constructs an explicit family of vectors for which \emph{any} covering of mass $1 - \epsilon$ by pieces with within-piece probability ratio at most $\exp(O(1/\epsilon))$ must use at least $\frac{1}{2}\exp\bigl(\frac{1-\log 2}{2\epsilon}\bigr)$ pieces, even without imposing any doubling bound; yet every support block $A_i$ in Proposition~\ref{prop:piece-lower-bound} is an exact affine coset of a subgroup and therefore has doubling constant $1$. Along the $D$-axis at fixed $\epsilon = 1/2$, take a flat indicator $f = N^{-1/2}\one_A$ of a Sidon set $A \subset \Z/T\Z$ of cardinality $N \ge 2$ (for instance $A = \{2^k : 0 \le k < N\}$ with $T > 2^N$). Then $H(p) = \log N$ and $H(q) \le \log T$, so $D \le \log N$; conversely, because $A$ is a Sidon set, its additive energy satisfies $\Lambda(A) = 2N^2 - N < 2N^2$, so R\'enyi entropy monotonicity and the $L^4$ identity give $H(q) \ge H_2(q) = -\log\sum_y q_y^2 = \log T - \log(\Lambda(A)/N^2) > \log T - \log 2$, whence $\log N - \log 2 < D \le \log N$ (and $D = \log N - O(1) \to \infty$ as $N \to \infty$). Any covering of total $p$-mass at least $1/2$ by $r$ subsets $S_1, \dots, S_r \subseteq \supp(p) = A$ of maximum doubling constant $K_0 := \max_i |S_i + S_i|/|S_i|$ satisfies $\sum_{i=1}^r |S_i| \ge N/2$, so some $S_i$ has $|S_i| \ge N/(2r)$; since $S_i \subseteq A$ is also a Sidon set, $|S_i + S_i| = |S_i|(|S_i|+1)/2$, yielding $K_0 \ge (|S_i|+1)/2 > N/(4r)$ and therefore $r K_0 > N/4 \ge e^D / 4 = \exp(\Omega(D))$. This forces an $\exp(\Omega(D))$ doubling constant whenever $r$ is sub-exponential in $D$ (while trivially allowing $K_0 = 1$ at $r = \exp(\Omega(D))$ via singletons). Thus exponential piece counts in $1/\epsilon$ are unavoidable under the stated flatness tolerance, whereas decoupling $D$ and $1/\epsilon$ in the doubling exponent (for example, attaining doubling $e^{O(D)}$ or $\mathrm{poly}(1/\epsilon)\,e^{O(D)}$ while keeping exponential-in-$1/\epsilon$ piece counts) remains a natural open problem.
+  \item \emph{The $D \to 0$ stability regime.} Because Theorem~\ref{thm:integral-id} drops unitary cancellation in the final $4/e$ bound, Theorem~\ref{thm:inverse-mu} applies uniformly across the whole regime $0 \le D \ll \epsilon \log T$, but does \emph{not} recover $o(1)$ stability near the $D = 0$ extremizers~\cite{OP04} (even at $D = 0$, the parameter $L = 12/\epsilon$ remains $O(1/\epsilon)$). Extracting sharp $D \to 0$ stability directly from the exact identity~\eqref{eq:integral-id} (analogous to Christ's quantitative stability theorem~\cite{Chr14} for Beckner's Hausdorff--Young inequality around Lieb's Gaussian extremizers~\cite{Lie90}) remains open.
+  \item \emph{Complex phases and duality.} Theorem~\ref{thm:inverse-mu} and Corollaries~\ref{cor:coupled}--\ref{cor:f2} provide necessary structural conditions on the probability laws $p, q$, the additive structure of their support pieces, their matched cardinality products, and the submatrix operator norms $\|U_{R_j, S_i}\|_{\op}$. On $\F_2^n$, Corollary~\ref{cor:f2}(ii) upgrades the operator-norm lower bound to approximate annihilator commensurability between paired subspaces $H_i$ and $W_j^\perp$. Over general finite abelian groups and $\Z$, however, establishing an explicit Bohr-set duality between paired pieces $S_i$ and $R_j$, as well as classifying the complex phases of $f|_{S_i}$ (which for $D = 0$ are character restrictions up to a constant phase on each coset~\cite{OP04}), remains open.
+\end{itemize}
+\end{remark}
+
+Table~\ref{tab:summary} summarizes the main results, distinguishing the self-contained bounds proved internally from upgrades that invoke external quantitative theorems.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of results, external inputs, and quantitative bounds ($L_0 = (1+D)/\epsilon$, $L = 12L_0$).}
+\label{tab:summary}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & External input & Quantitative bound \\
+\midrule
+Thm.~\ref{thm:integral-id} & None (self-contained) & $\int_{\R} \|Uf_{a\le t}-g_{b\le t}\|_2^2\,dt \le D + 4/e$ \\
+Thm.~\ref{thm:inverse-mu} & None (self-contained) & $\le e^{4L}$ pieces, $|S+S|\le e^{80L}|S|$ ($\Z$: $e^{81L}$) \\
+Rem.~\ref{rem:energy} & \cite{Sch15}, \cite{RS24}, or prepr.~\cite{Blo25} & $|S+S|\ll e^{28L}|S|$ (or $e^{(700/27+o(1))L}|S|$) \\
+Prop.~\ref{prop:piece-lower-bound} & None (self-contained) & $D=2$: $\ge \frac{1}{2}\exp\bigl(\frac{1-\log 2}{2\epsilon}\bigr)$ pieces required \\
+Thms.~\ref{thm:ot-log}--\ref{thm:ot-exp} & Finite LP duality & Log cost $\le 12/e$ ($D+24/e$); exp cost $\le 8$ \\
+Cor.~\ref{cor:coupled} & Thms.~\ref{thm:inverse-mu}, \ref{thm:ot-log} & Coupled pieces, $|S_i||R_j|\asymp_{L_0} T$, $\kappa_{ij}\ge e^{-O(L_0)}$ \\
+Cor.~\ref{cor:f2} & \cite[Conj.~1.1, Thm.~1.2]{GGMT25} & $\F_2^n$ cosets ($\le 2e^{960L}$ per piece), $\dim$ gap $O(L_0)$ \\
+Props.~\ref{prop:dft-to-pcfr}--\ref{prop:pcfr-to-dft} & None (conditional equiv.) & Equivalence with polynomial convex PFR over $\Z$ \\
+Rem.~\ref{rem:sanders} & \cite{San12,San13}; prepr.~\cite{Rag26} & $\Z$ rank $O(L_0^{3+o(1)})$ (or $O(L_0\log(2L_0))$ via~\cite{Rag26}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization of the paper}
+\label{subsec:org}
+
+Section~\ref{sec:identity} gives a short proof of $D \ge 0$ and proves Theorem~\ref{thm:integral-id}. Section~\ref{sec:addcomb} collects the self-contained additive-combinatorial lemmas needed for the inverse theorem: Petridis's lemma~\cite{Pet12} and an elementary four-edge walk Balog--Szemer\'edi--Gowers lemma. Section~\ref{sec:inverse} proves Theorem~\ref{thm:inverse-mu} on arbitrary finite abelian groups, notes the additive-energy sharpening in Remark~\ref{rem:energy}, and establishes the exponential piece-count obstruction in Proposition~\ref{prop:piece-lower-bound}. Section~\ref{sec:transport} develops the unitary layer-cake inequality, proves Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} along with singleton, one-dimensional, and general-unitary specializations, deduces Corollaries~\ref{cor:coupled} and~\ref{cor:f2}, and presents explicit constructions demonstrating exponent sharpness and failure of one-dimensional rearrangement. Finally, Section~\ref{sec:pcfr} proves that upgrading the small-doubling pieces of Theorem~\ref{thm:inverse-mu} on $\Z/T\Z$ to dense subsets of translates of symmetric convex progressions (at the single-piece level of Proposition~\ref{prop:dft-to-pcfr}, and hence also at the full coupled level of Proposition~\ref{prop:pcfr-to-dft}) is equivalent to the polynomial convex Freiman--Ruzsa conjecture over $\Z$, and records in Remark~\ref{rem:sanders} the unconditional quasipolynomial counterpart supplied by the Sanders--Konyagin bound~\cite{San12,San13} and its recent preprint refinement by Raghavan~\cite{Rag26}.
+
+% =============================================================================
+\section{Entropic deficit and the reciprocal-truncation identity}
+\label{sec:identity}
+% =============================================================================
+
+For completeness, we begin with a short proof of the Maassen--Uffink inequality~\cite{MU88} in our notation.
+
+\begin{proposition}
+\label{prop:mu}
+If $U \in \C^{T \times T}$ is unitary with $|U_{yx}| = T^{-1/2}$ and $\|f\|_2 = 1$, then $D = H(p) + H(q) - \log T \ge 0$.
+\end{proposition}
+
+\begin{proof}
+Define the entire function
+\[
+  F(z) := T^{z/2} \sum_{x \in X} \sum_{y \in Y} \overline{g_y}\, q_y^{z/2}\, U_{yx}\, f_x\, p_x^{z/2}
+  \qquad (z \in \C).
+\]
+Since $X$ and $Y$ are finite and $p_x, q_y > 0$ on $X, Y$, the function $F$ is bounded on the closed strip $0 \le \Re z \le 1$. On the left boundary $z = it$ ($t \in \R$), define $\tilde{f}, \tilde{g} \in \C^T$ by $\tilde{f}_x := f_x p_x^{it/2}$ for $x \in X$ and $\tilde{f}_x := 0$ for $x \notin X$, and $\tilde{g}_y := g_y q_y^{-it/2}$ for $y \in Y$ and $\tilde{g}_y := 0$ for $y \notin Y$. Then $\|\tilde{f}\|_2 = \|f\|_2 = 1$ and $\|\tilde{g}\|_2 = \|g\|_2 = 1$, so by unitarity of $U$ and $|T^{it/2}| = 1$,
+\[
+  |F(it)| = |\langle U \tilde{f}, \tilde{g} \rangle| \le \|U \tilde{f}\|_2 \|\tilde{g}\|_2 = 1.
+\]
+On the right boundary $z = 1 + it$ ($t \in \R$), the entry bound $|U_{yx}| = T^{-1/2}$ yields
+\[
+  |F(1 + it)|
+  \le T^{1/2} \sum_{x \in X} \sum_{y \in Y} |g_y| q_y^{1/2} \cdot T^{-1/2} \cdot |f_x| p_x^{1/2}
+  = \left(\sum_{y \in Y} q_y\right)\left(\sum_{x \in X} p_x\right) = 1.
+\]
+By the Hadamard three-lines theorem, $|F(z)| \le 1$ throughout the strip $0 \le \Re z \le 1$. At $z = 0$ we have $F(0) = \langle Uf, g \rangle = \|g\|_2^2 = 1$. Differentiating at $z = 0$ and using $\sum_{x \in X} U_{yx} f_x = g_y$ and $\sum_{y \in Y} \overline{U_{yx}} g_y = f_x$ gives
+\begin{align*}
+  F'(0)
+  &= \frac{1}{2} \sum_{x \in X} \sum_{y \in Y} \overline{g_y} U_{yx} f_x (\log T + \log q_y + \log p_x) \\
+  &= \frac{1}{2} \left(\log T \sum_{y \in Y} q_y + \sum_{y \in Y} q_y \log q_y + \sum_{x \in X} p_x \log p_x\right)
+  = -\frac{D}{2}.
+\end{align*}
+Since $\Re F(s) \le |F(s)| \le 1 = F(0)$ for all $s \in [0, 1]$, it follows that $-D/2 = F'(0) \le 0$, so $D \ge 0$.
+\end{proof}
+
+We now prove Theorem~\ref{thm:integral-id}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:integral-id}]
+For $x \in X$ and $y \in Y$, define the complex amplitude
+\[
+  c_{yx} := \overline{g_y} U_{yx} f_x.
+\]
+Since $U^* g = f$, the column sums of $(c_{yx})$ satisfy the exact identity
+\begin{equation}
+\label{eq:col-sum}
+  \sum_{y \in Y} c_{yx}
+  = f_x \, \overline{\sum_{y \in Y} \overline{U_{yx}} g_y}
+  = f_x \overline{f_x} = p_x
+  \qquad (x \in X).
+\end{equation}
+For any $t \in \R$, set $E(t) := \|U f_{a \le t} - g_{b \le t}\|_2^2$. Expanding the squared norm and using unitarity of $U$ gives
+\[
+  E(t)
+  = \|f_{a \le t}\|_2^2 + \|g_{b \le t}\|_2^2 - 2\Re \langle U f_{a \le t}, g_{b \le t} \rangle
+  = \PP_p(a \le t) + \PP_q(b \le t) - 2\Re \sum_{\substack{x \in X:\, a_x \le t \\ y \in Y:\, b_y \le t}} c_{yx}.
+\]
+Applying~\eqref{eq:col-sum} to each $x \in X$ with $a_x \le t$, we rewrite the double sum as
+\[
+  \sum_{\substack{x \in X:\, a_x \le t \\ y \in Y:\, b_y \le t}} c_{yx}
+  = \sum_{a_x \le t} \left(p_x - \sum_{b_y > t} c_{yx}\right)
+  = \PP_p(a \le t) - \sum_{a_x \le t < b_y} c_{yx}.
+\]
+Substituting this into the expansion of $E(t)$ yields the exact pointwise formula
+\begin{equation}
+\label{eq:pointwise-E}
+  E(t) = \PP_q(b \le t) - \PP_p(a \le t) + 2\Re \sum_{a_x \le t < b_y} c_{yx}.
+\end{equation}
+Choose $M > 0$ so large that all values $a_x$ ($x \in X$) and $b_y$ ($y \in Y$) lie strictly inside $(-M, M)$. For $t < -M$ we have $f_{a \le t} = 0$ and $g_{b \le t} = 0$, while for $t \ge M$ we have $f_{a \le t} = f$ and $g_{b \le t} = g = Uf$; hence $E(t) = 0$ outside $[-M, M]$. Integrating the first two terms of~\eqref{eq:pointwise-E} over $[-M, M]$ gives
+\[
+  \int_{-M}^M \PP_q(b \le t)\,dt = \sum_{y \in Y} q_y (M - b_y) = M - \E_q[b],
+\]
+\[
+  \int_{-M}^M \PP_p(a \le t)\,dt = \sum_{x \in X} p_x (M - a_x) = M - \E_p[a],
+\]
+whose difference is $\E_p[a] - \E_q[b] = D$. Integrating the final term of~\eqref{eq:pointwise-E} gives
+\[
+  \int_{\R} 2\Re \sum_{a_x \le t < b_y} c_{yx}\,dt
+  = 2\Re \sum_{x \in X} \sum_{y \in Y} c_{yx} \int_{\R} \one_{a_x \le t < b_y}\,dt
+  = 2\Re \sum_{x \in X} \sum_{y \in Y} (b_y - a_x)_+ c_{yx},
+\]
+which establishes the equality in~\eqref{eq:integral-id}.
+
+For the inequality in~\eqref{eq:integral-id}, observe that for every $x \in X$ and $y \in Y$, the constant-modulus assumption $|U_{yx}| = T^{-1/2}$ gives
+\begin{equation}
+\label{eq:cyx-bound}
+  |c_{yx}| = T^{-1/2} p_x^{1/2} q_y^{1/2} = p_x q_y (T p_x q_y)^{-1/2} = p_x q_y e^{(a_x - b_y)/2}.
+\end{equation}
+Setting $u := (b_y - a_x)_+ \ge 0$, we have $(b_y - a_x)_+ |c_{yx}| = p_x q_y u e^{-u/2}$ whenever $b_y > a_x$ (and $0$ otherwise). Since $\sup_{u \ge 0} u e^{-u/2} = 2/e$ (attained at $u = 2$), it follows that
+\[
+  2\Re \sum_{x \in X} \sum_{y \in Y} (b_y - a_x)_+ c_{yx}
+  \le 2 \sum_{x \in X} \sum_{y \in Y} (b_y - a_x)_+ |c_{yx}|
+  \le 2 \sum_{x \in X} \sum_{y \in Y} \frac{2}{e} p_x q_y
+  = \frac{4}{e}.
+\]
+This completes the proof of Theorem~\ref{thm:integral-id}.
+\end{proof}
+
+\begin{remark}
+\label{rem:signed-sum}
+The correction term in~\eqref{eq:integral-id} is a signed sum of complex amplitudes $c_{yx}$ rather than a sum over the independent product measure $p \otimes q$. Indeed, the exact identity relies on the unitary cancellation~\eqref{eq:col-sum}, whereas the elementary upper bound $4/e$ enters only at the final step through~\eqref{eq:cyx-bound}.
+\end{remark}
+
+% =============================================================================
+\section{Self-contained additive combinatorics toolkit}
+\label{sec:addcomb}
+% =============================================================================
+
+To keep the proof of Theorem~\ref{thm:inverse-mu} self-contained with explicit constants, we prove two elementary lemmas in arbitrary abelian groups: Petridis's doubling lemma~\cite{Pet12} and a four-edge walk version of the Balog--Szemer\'edi--Gowers theorem~\cite{BS94,Gow98} (see also~\cite{SSV05,TV06,Sch15,RS24}, and the recent preprint~\cite{Blo25}, for quantitative refinements).
+
+\begin{lemma}[Petridis's lemma~\cite{Pet12}]
+\label{lem:petridis}
+Let $G$ be an abelian group, and let $A, B \subset G$ be finite nonempty subsets. Choose a nonempty subset $Z \subseteq A$ minimizing the ratio $K_0 := |Z + B| / |Z|$. Then for every finite subset $C \subset G$,
+\begin{equation}
+\label{eq:petridis}
+  |Z + B + C| \le K_0 |Z + C|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We induct on $|C|$. For $C = \emptyset$, both sides vanish; for $|C| = 1$, $|Z + B + C| = |Z + B| = K_0 |Z| = K_0 |Z + C|$. Suppose $|C| \ge 2$ and~\eqref{eq:petridis} holds for all proper subsets of $C$. Fix $c \in C$, set $C' := C \setminus \{c\}$, and define
+\[
+  Z_0 := \{z \in Z : z + c \in Z + C'\}.
+\]
+By definition of $Z_0$, the translate $(Z \setminus Z_0) + c$ is disjoint from $Z + C'$, and their union is $Z + C$. Hence
+\[
+  |Z + C| = |Z + C'| + |Z \setminus Z_0| = |Z + C'| + |Z| - |Z_0|.
+\]
+On the other hand, $Z + B + C = (Z + B + C') \cup (Z + B + c)$. For every $z \in Z_0$ and $b \in B$, we have $z + b + c = (z + c) + b \in Z + C' + B = Z + B + C'$, so $Z_0 + B + c \subseteq (Z + B + C') \cap (Z + B + c)$. Therefore
+\begin{align*}
+  |Z + B + C|
+  &= |Z + B + C'| + |Z + B + c| - |(Z + B + C') \cap (Z + B + c)| \\
+  &\le |Z + B + C'| + |Z + B| - |Z_0 + B|.
+\end{align*}
+By the induction hypothesis, $|Z + B + C'| \le K_0 |Z + C'|$. By the minimality of $K_0$ over nonempty subsets of $A$ (and trivially when $Z_0 = \emptyset$), we have $|Z_0 + B| \ge K_0 |Z_0|$. Using $|Z + B| = K_0 |Z|$, we obtain
+\[
+  |Z + B + C| \le K_0 |Z + C'| + K_0 |Z| - K_0 |Z_0| = K_0 |Z + C|. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Sumset from difference set]
+\label{cor:sumset-diff}
+For every finite nonempty subset $S$ of an abelian group $G$,
+\begin{equation}
+\label{eq:sumset-diff}
+  |S + S| \le \left(\frac{|S - S|}{|S|}\right)^2 |S|.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:petridis} with $A = -S$, $B = S$, and $C = S$, choosing a nonempty subset $Z \subseteq -S$ minimizing $K_0 = |Z + S| / |Z|$. Testing $Z = -S$ gives $K_0 \le |(-S) + S| / |-S| = |S - S| / |S|$. Picking any $z_0 \in Z$, we have $|S + S| = |z_0 + S + S| \le |Z + S + S|$, while Lemma~\ref{lem:petridis} and $|Z| \le |-S| = |S|$ yield
+\[
+  |S + S| \le |Z + S + S| \le K_0 |Z + S| = K_0^2 |Z| \le \left(\frac{|S - S|}{|S|}\right)^2 |S|. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Elementary four-edge walk BSG lemma]
+\label{lem:bsg}
+Let $G$ be an abelian group, let $A \subset G$ be a finite nonempty subset of cardinality $n = |A|$, and let $\Delta \subset G$ be a finite subset. Suppose that
+\[
+  |\{(x, y) \in A \times A : x - y \in \Delta\}| \ge \eta_0 n^2
+\]
+for some $\eta_0 \in (0, 1]$. Then there exists a nonempty subset $S \subseteq A$ such that
+\begin{equation}
+\label{eq:bsg}
+  |S| \ge \frac{\eta_0}{2} n
+  \qquad\text{and}\qquad
+  |S - S| \le \frac{2^{23}}{45 \eta_0^6} \left(\frac{|\Delta|}{n}\right)^4 |S|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Form the bipartite graph $\Gamma$ with vertex classes $V_1 = A$ and $V_2 = A$, joining $x \in V_1$ to $y \in V_2$ whenever $x - y \in \Delta$, and denote its edge set by $\mathcal{E}(\Gamma)$. By assumption, $|\mathcal{E}(\Gamma)| \ge \eta_0 n^2$. For $x \in V_1$ and $y \in V_2$, denote their neighborhood sets by $N(x) := \{y \in V_2 : (x, y) \in \mathcal{E}(\Gamma)\}$ and $N(y) := \{x \in V_1 : (x, y) \in \mathcal{E}(\Gamma)\}$.
+
+Set $\rho := \eta_0^2 / 256$. Call an ordered pair $(x, x') \in V_1 \times V_1$ \emph{bad} if the number of common neighbors $d(x, x') := |N(x) \cap N(x')|$ is strictly less than $\rho n$, and let $\mathcal{B} \subseteq V_1 \times V_1$ be the set of bad pairs. Note that $\mathcal{B}$ is symmetric: $(x, x') \in \mathcal{B}$ if and only if $(x', x) \in \mathcal{B}$.
+
+Choose $y \in V_2$ uniformly at random and let $W := N(y) \subseteq V_1$. Then $\E[|W|] = |\mathcal{E}(\Gamma)| / n \ge \eta_0 n$, so Cauchy--Schwarz gives
+\[
+  \E[|W|^2] \ge (\E[|W|])^2 \ge \eta_0^2 n^2.
+\]
+On the other hand, each bad pair $(x, x') \in \mathcal{B}$ lies in $W \times W$ with probability $d(x, x') / n < \rho$, so
+\[
+  \E\bigl[|(W \times W) \cap \mathcal{B}|\bigr]
+  = \sum_{(x, x') \in \mathcal{B}} \frac{d(x, x')}{n}
+  \le \rho |\mathcal{B}| \le \rho n^2 = \frac{\eta_0^2}{256} n^2.
+\]
+Consequently,
+\[
+  \E\bigl[|W|^2 - 128 |(W \times W) \cap \mathcal{B}|\bigr]
+  \ge \eta_0^2 n^2 - \frac{\eta_0^2}{2} n^2 = \frac{\eta_0^2}{2} n^2.
+\]
+Fix a vertex $y_0 \in V_2$ whose neighborhood $W = N(y_0) \subseteq A$ attains at least this expectation:
+\begin{equation}
+\label{eq:bsg-W}
+  |W|^2 - 128 |(W \times W) \cap \mathcal{B}| \ge \frac{\eta_0^2}{2} n^2.
+\end{equation}
+In particular, $|W|^2 \ge \frac{\eta_0^2}{2} n^2 > 0$, so $|W| \ge \frac{\eta_0}{\sqrt{2}} n$ (and $|W| \ge 1$), while $|(W \times W) \cap \mathcal{B}| \le |W|^2 / 128$.
+
+For each $x \in W$, let $b_W(x) := |\{x' \in W : (x, x') \in \mathcal{B}\}|$, and define the cleaned subset
+\[
+  S := \left\{x \in W : b_W(x) \le \frac{|W|}{8}\right\}.
+\]
+By double counting,
+\[
+  \frac{|W|}{8} |W \setminus S|
+  \le \sum_{x \in W \setminus S} b_W(x)
+  \le \sum_{x \in W} b_W(x)
+  = |(W \times W) \cap \mathcal{B}|
+  \le \frac{|W|^2}{128},
+\]
+whence $|W \setminus S| \le |W| / 16$ and therefore
+\[
+  |S| \ge \frac{15}{16} |W| \ge \frac{15}{16\sqrt{2}} \eta_0 n > \frac{\eta_0}{2} n.
+\]
+In particular, $S$ is nonempty.
+
+Now fix any pair $(x, z) \in S \times S$. By definition of $S$ and symmetry of $\mathcal{B}$, at most $|W|/8$ vertices $w \in W$ satisfy $(x, w) \in \mathcal{B}$ and at most $|W|/8$ vertices $w \in W$ satisfy $(z, w) \in \mathcal{B}$. Hence at least $\frac{3}{4} |W|$ vertices $w \in W$ satisfy both $(x, w) \notin \mathcal{B}$ and $(w, z) \notin \mathcal{B}$. For each such $w$, there are $d(x, w) \ge \rho n$ choices of $y_1 \in N(x) \cap N(w)$ and $d(w, z) \ge \rho n$ choices of $y_2 \in N(w) \cap N(z)$. Thus, for every $(x, z) \in S \times S$, there are at least $\frac{3}{4} |W| (\rho n)^2$ distinct triples $(y_1, w, y_2) \in V_2 \times W \times V_2$ forming a four-edge walk $x - y_1 - w - y_2 - z$ in $\Gamma$.
+
+For each difference $r \in S - S$, fix a single representative pair $(x_r, z_r) \in S \times S$ with $x_r - z_r = r$. Consider the map $\Phi$ sending a tuple $(r, y_1, w, y_2)$ (where $r \in S - S$ and $x_r - y_1 - w - y_2 - z_r$ is a four-edge walk in $\Gamma$) to the quadruple
+\[
+  \Phi(r, y_1, w, y_2) := (x_r - y_1,\ w - y_1,\ w - y_2,\ z_r - y_2) \in \Delta^4.
+\]
+We claim that $\Phi$ is injective. Indeed, given $(d_1, d_2, d_3, d_4) = \Phi(r, y_1, w, y_2)$, the difference $r$ is recovered uniquely via
+\[
+  d_1 - d_2 + d_3 - d_4 = (x_r - y_1) - (w - y_1) + (w - y_2) - (z_r - y_2) = x_r - z_r = r.
+\]
+Knowing $r$ fixes the chosen pair $(x_r, z_r)$, and then $y_1 = x_r - d_1$, $w = y_1 + d_2$, and $y_2 = w - d_3$ are all uniquely determined. Comparing domain and codomain cardinalities gives
+\[
+  |S - S| \cdot \frac{3}{4} |W| (\rho n)^2 \le |\Delta|^4.
+\]
+Using $|S| \ge \frac{15}{16}|W|$, $|W|^2 \ge \frac{\eta_0^2}{2} n^2$ from~\eqref{eq:bsg-W}, and $\rho = \eta_0^2 / 256$, we obtain
+\[
+  \frac{|S - S|}{|S|}
+  \le \frac{|\Delta|^4}{\frac{3}{4} |W| |S| \rho^2 n^2}
+  \le \frac{|\Delta|^4}{\frac{45}{64} |W|^2 \cdot \frac{\eta_0^4}{2^{16}} n^2}
+  \le \frac{|\Delta|^4}{\frac{45}{128} \eta_0^2 n^2 \cdot \frac{\eta_0^4}{2^{16}} n^2}
+  = \frac{2^{23}}{45 \eta_0^6} \left(\frac{|\Delta|}{n}\right)^4,
+\]
+which proves~\eqref{eq:bsg}.
+\end{proof}
+
+\begin{remark}[Modular to integer doubling on $\Z/T\Z$]
+\label{rem:mod-to-int}
+If $S \subseteq \{0, 1, \dots, T-1\}$ is viewed simultaneously as a subset of $\Z/T\Z$ and as a subset of $\Z$, then every integer in the ordinary sumset $S +_{\Z} S$ lies in $\{0, 1, \dots, 2T - 2\}$. Each residue class modulo $T$ has at most two representatives in $\{0, 1, \dots, 2T - 2\}$, so
+\begin{equation}
+\label{eq:mod-to-int}
+  |S +_{\Z} S| \le 2 |S +_{\Z/T\Z} S|.
+\end{equation}
+\end{remark}
+
+% =============================================================================
+\section{Proof of the quantitative inverse Maassen--Uffink theorem}
+\label{sec:inverse}
+% =============================================================================
+
+Throughout this section, $G$ is a finite abelian group of order $T \ge 1$, $U = \mathcal{F}_G : \C^G \to \C^{\widehat{G}}$ is its unitary Fourier transform, $f \in \C^G$ is a unit vector with $g = Uf$, $0 < \epsilon < 1$, and $L := 12(1 + D)/\epsilon$. Note that since $D \ge 0$ (Proposition~\ref{prop:mu}) and $\epsilon < 1$, we have $L \ge 12/\epsilon > 12$, and because $u \mapsto (\log u)/u$ is strictly decreasing on $[e, \infty)$ while $4/\epsilon > 4 > e$,
+\begin{equation}
+\label{eq:log-alpha-L}
+  \log\!\left(\frac{4}{\epsilon}\right) < \frac{\log 4}{\epsilon} \le \frac{\log 4}{12} L = \frac{\log 2}{6} L.
+\end{equation}
+
+\subsection{Simultaneous multiscale blocks}
+\label{subsec:grid}
+
+\begin{lemma}
+\label{lem:grid}
+There exists a partition $\mathcal{I}$ of $\R$ into half-open intervals $I = (l, l + L]$ of length $L$ such that
+\begin{equation}
+\label{eq:grid-l2}
+  \sum_{I \in \mathcal{I}} \|U f_{a \in I} - g_{b \in I}\|_2^2
+  \le \frac{4(D + 4/e)}{L} < \frac{\epsilon}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each offset $\theta \in [0, L)$, let $\mathcal{I}_\theta := \{(\theta + kL, \theta + (k+1)L] : k \in \Z\}$. For any interval $I = (l, l + L]$, we have $f_{a \in I} = f_{a \le l+L} - f_{a \le l}$ and $g_{b \in I} = g_{b \le l+L} - g_{b \le l}$. By $\|v - w\|_2^2 \le 2\|v\|_2^2 + 2\|w\|_2^2$,
+\[
+  \|U f_{a \in I} - g_{b \in I}\|_2^2 \le 2 E(l + L) + 2 E(l),
+\]
+where $E(t) = \|U f_{a \le t} - g_{b \le t}\|_2^2$. Summing over $k \in \Z$ (a finite sum since $E$ is compactly supported) yields
+\[
+  \sum_{I \in \mathcal{I}_\theta} \|U f_{a \in I} - g_{b \in I}\|_2^2
+  \le 4 \sum_{k \in \Z} E(\theta + kL).
+\]
+Averaging over $\theta \in [0, L)$ and applying Theorem~\ref{thm:integral-id} gives
+\[
+  \frac{1}{L} \int_0^L \sum_{I \in \mathcal{I}_\theta} \|U f_{a \in I} - g_{b \in I}\|_2^2\,d\theta
+  \le \frac{4}{L} \int_{\R} E(t)\,dt
+  \le \frac{4(D + 4/e)}{L}.
+\]
+Since $E$ is piecewise constant, the sum over $\mathcal{I}_\theta$ takes at most finitely many values, so there exists $\theta \in [0, L)$ achieving at most the average. Because $16/e < 6$ and $L = 12(1 + D)/\epsilon$, we have
+\[
+  \frac{4(D + 4/e)}{L} = \epsilon \frac{4D + 16/e}{12(1 + D)} < \frac{6(1 + D)}{12(1 + D)}\epsilon = \frac{\epsilon}{2},
+\]
+establishing~\eqref{eq:grid-l2} for $\mathcal{I} := \mathcal{I}_\theta$.
+\end{proof}
+
+\subsection{Extracting a flat small-doubling piece by correlations}
+\label{subsec:extract}
+
+For each interval $I \in \mathcal{I}$, write $P_I := p(\{x \in X : a_x \in I\})$ and $Q_I := q(\{\chi \in Y : b_\chi \in I\})$. Using a mass-proportional correlation threshold keeps the block masses $P_I, Q_I$ coupled throughout the extraction, avoiding both any bad-block pruning in Lemma~\ref{lem:grid} and exponential mass losses in the doubling constant.
+
+\begin{lemma}
+\label{lem:extract}
+Fix an interval $I = (l, l + L] \in \mathcal{I}$ with $P_I > 0$ and $Q_I > 0$, set $m := e^l$, $g_I := g_{b \in I}$, and $\alpha := \epsilon / 4$. Suppose $R \subseteq \{x \in X : a_x \in I\}$ satisfies
+\begin{equation}
+\label{eq:corr-hyp}
+  |\langle U f_R, g_I \rangle| \ge \alpha \sqrt{P_I Q_I}.
+\end{equation}
+Then there exists a nonempty subset $S \subseteq R$ such that
+\begin{equation}
+\label{eq:extract-concl}
+  p(S) > e^{-4L},
+  \qquad
+  \frac{e^{-4L}}{|S|} < p_x \le \frac{e^L}{|S|} \quad (x \in S),
+  \qquad
+  |S +_G S| \le e^{80L} |S|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every $x \in R$ satisfies $l < -\log p_x \le l + L$, i.e.,
+\begin{equation}
+\label{eq:px-range}
+  \frac{e^{-L}}{m} \le p_x < \frac{1}{m}.
+\end{equation}
+In particular, $|R| \cdot e^{-L}/m \le p(R) \le P_I$, so $|R| \le e^L P_I m$. On the dual side, let $Y_I := \{\chi \in Y : b_\chi \in I\} \subseteq \widehat{G}$ and $n_q := |Y_I| \ge 1$ (as $Q_I > 0$). Every $\chi \in Y_I$ satisfies $l < \log(T q_\chi) \le l + L$, i.e.,
+\[
+  \frac{m}{T} < q_\chi \le e^L \frac{m}{T}.
+\]
+Summing over $\chi \in Y_I$ yields the exact mass-proportional cardinality bound
+\begin{equation}
+\label{eq:nq-range}
+  e^{-L} Q_I \frac{T}{m} \le n_q < Q_I \frac{T}{m}.
+\end{equation}
+
+Equip $Y_I$ with the uniform probability measure $\mu_I$ and the Hermitian inner product $\langle \phi, \psi \rangle_{\mu_I} := n_q^{-1} \sum_{\chi \in Y_I} \phi(\chi) \overline{\psi(\chi)}$. For each $x \in G$, define the evaluation character $\psi_x(\chi) := \chi(x)$ ($\chi \in Y_I$), and set $v(\chi) := \sqrt{n_q / Q_I}\, g_I(\chi)$ ($\chi \in Y_I$). Then
+\[
+  \|v\|_{L^2(\mu_I)}^2 = \frac{1}{n_q} \sum_{\chi \in Y_I} \frac{n_q}{Q_I} |g_I(\chi)|^2 = 1,
+\]
+so $|\langle \psi_x, v \rangle_{\mu_I}| \le \|\psi_x\|_{L^2(\mu_I)} \|v\|_{L^2(\mu_I)} = 1$ for every $x \in G$. Expanding the Fourier inner product gives
+\[
+  \langle U f_R, g_I \rangle
+  = T^{-1/2} \sum_{x \in R} f(x) \sum_{\chi \in Y_I} \chi(x) \overline{g_I(\chi)}
+  = \sqrt{\frac{n_q Q_I}{T}} \sum_{x \in R} f(x) \langle \psi_x, v \rangle_{\mu_I}.
+\]
+Using~\eqref{eq:px-range} and~\eqref{eq:nq-range}, we have $\sqrt{n_q Q_I / T} \cdot |f(x)| < (Q_I / \sqrt{m}) \cdot m^{-1/2} = Q_I / m$ for every $x \in R$. Combining this with~\eqref{eq:corr-hyp} yields
+\[
+  \alpha \sqrt{P_I Q_I} \le |\langle U f_R, g_I \rangle|
+  \le \frac{Q_I}{m} \sum_{x \in R} |\langle \psi_x, v \rangle_{\mu_I}|,
+\]
+and dividing by $Q_I / m > 0$ gives
+\begin{equation}
+\label{eq:sum-corr}
+  \sum_{x \in R} |\langle \psi_x, v \rangle_{\mu_I}| \ge \alpha m \sqrt{\frac{P_I}{Q_I}}.
+\end{equation}
+Since each summand is at most $1$ and $|R| \le e^L P_I m$, inequality~\eqref{eq:sum-corr} also forces $\alpha m \sqrt{P_I / Q_I} \le e^L P_I m$, i.e., $\alpha e^{-L} / \sqrt{P_I Q_I} \le 1$.
+
+Set
+\[
+  \delta := \frac{\alpha e^{-L}}{2 \sqrt{P_I Q_I}} \in \left(0, \frac{1}{2}\right]
+\]
+and define the high-correlation subset
+\[
+  A := \{x \in R : |\langle \psi_x, v \rangle_{\mu_I}| \ge \delta\}.
+\]
+Splitting~\eqref{eq:sum-corr} over $A$ and $R \setminus A$ and using $|R| \le e^L P_I m$ gives
+\[
+  \alpha m \sqrt{\frac{P_I}{Q_I}}
+  \le |A| + |R| \delta
+  \le |A| + e^L P_I m \cdot \frac{\alpha e^{-L}}{2 \sqrt{P_I Q_I}}
+  = |A| + \frac{1}{2} \alpha m \sqrt{\frac{P_I}{Q_I}}.
+\]
+Hence $n := |A|$ satisfies
+\begin{equation}
+\label{eq:n-range}
+  n \ge \frac{1}{2} \alpha m \sqrt{\frac{P_I}{Q_I}} > 0,
+\end{equation}
+and because $n$ is an integer, $n \ge 1$.
+
+For each $x \in A$, choose a unit complex scalar $\omega_x$ ($|\omega_x| = 1$) such that $\omega_x \langle \psi_x, v \rangle_{\mu_I} = |\langle \psi_x, v \rangle_{\mu_I}| \ge \delta$, and consider the aligned average $F := n^{-1} \sum_{x \in A} \omega_x \psi_x \in L^2(\mu_I)$. Then $\langle F, v \rangle_{\mu_I} \ge \delta$. By Cauchy--Schwarz and $\|v\|_{L^2(\mu_I)} = 1$,
+\[
+  \delta^2 \le |\langle F, v \rangle_{\mu_I}|^2 \le \|F\|_{L^2(\mu_I)}^2
+  = \frac{1}{n^2} \sum_{x, x' \in A} \omega_x \overline{\omega_{x'}} \langle \psi_x, \psi_{x'} \rangle_{\mu_I}
+  \le \frac{1}{n^2} \sum_{x, x' \in A} |\widehat{\mu_I}(x - x')|,
+\]
+where $\widehat{\mu_I}(d) := n_q^{-1} \sum_{\chi \in Y_I} \chi(d)$ for $d \in G$. Let
+\[
+  \Delta := \{d \in G : |\widehat{\mu_I}(d)| \ge \delta^2 / 2\}
+\]
+and $\mathcal{E} := \{(x, x') \in A \times A : x - x' \in \Delta\}$. Since $|\widehat{\mu_I}(d)| \le 1$ everywhere,
+\[
+  \delta^2 \le \frac{|\mathcal{E}|}{n^2} + \frac{n^2 - |\mathcal{E}|}{n^2} \cdot \frac{\delta^2}{2}
+  \le \frac{|\mathcal{E}|}{n^2} + \frac{\delta^2}{2},
+\]
+so the edge density satisfies $|\mathcal{E}| / n^2 \ge \eta_0 := \delta^2 / 2 = \frac{\alpha^2 e^{-2L}}{8 P_I Q_I} \in (0, 1/8]$.
+
+By character orthogonality on $G$,
+\[
+  \sum_{d \in G} |\widehat{\mu_I}(d)|^2
+  = \frac{1}{n_q^2} \sum_{\chi, \chi' \in Y_I} \sum_{d \in G} (\chi - \chi')(d)
+  = \frac{T}{n_q}.
+\]
+Hence Markov's inequality together with~\eqref{eq:nq-range} gives
+\[
+  |\Delta| \le \frac{4}{\delta^4} \cdot \frac{T}{n_q}
+  \le \frac{4}{\delta^4} \cdot \frac{e^L m}{Q_I}
+  = \frac{64 e^{5L}}{\alpha^4} P_I^2 Q_I m.
+\]
+Dividing by~\eqref{eq:n-range} cancels $m$ completely:
+\[
+  \frac{|\Delta|}{n} \le \frac{128 e^{5L}}{\alpha^5} (P_I Q_I)^{3/2}.
+\]
+
+Applying Lemma~\ref{lem:bsg} in $G$ with $\eta_0 = \frac{\alpha^2 e^{-2L}}{8 P_I Q_I}$ produces a nonempty subset $S \subseteq A \subseteq R$ satisfying
+\begin{equation}
+\label{eq:S-size}
+  |S| \ge \frac{\eta_0}{2} n
+  \ge \frac{\alpha^2 e^{-2L}}{16 P_I Q_I} \cdot \frac{1}{2} \alpha m \sqrt{\frac{P_I}{Q_I}}
+  = \frac{\alpha^3 e^{-2L}}{32 P_I^{1/2} Q_I^{3/2}} m
+  \ge \frac{\alpha^3 e^{-2L}}{32} m
+\end{equation}
+(since $P_I, Q_I \le 1$), and
+\[
+  \frac{|S -_G S|}{|S|}
+  \le \frac{2^{23}}{45 \eta_0^6} \left(\frac{|\Delta|}{n}\right)^4
+  \le \frac{2^{23} \cdot 8^6 \cdot 128^4}{45} \frac{e^{32L}}{\alpha^{32}} (P_I Q_I)^{12}
+  \le \frac{2^{69}}{45} \left(\frac{4}{\epsilon}\right)^{32} e^{32L}.
+\]
+By~\eqref{eq:log-alpha-L} and $1 < L/12$, we have
+\[
+  \log\!\left(\frac{2^{69}}{45}\left(\frac{4}{\epsilon}\right)^{32}\right)
+  < \frac{69 \log 2 - \log 45 + 32\log 4}{12} L
+  = \frac{133\log 2 - \log 45}{12} L
+  < 8L
+\]
+(as $133\log 2 - \log 45 < 88.4 < 96$), so $|S -_G S| \le e^{40L} |S|$. Applying Corollary~\ref{cor:sumset-diff} in $G$ gives
+\[
+  |S +_G S| \le e^{80L} |S|.
+\]
+Similarly, by~\eqref{eq:log-alpha-L} and $1 < L/12$,
+\[
+  \log\!\left(\frac{32}{\alpha^3}\right)
+  = 5\log 2 + 3\log\!\left(\frac{4}{\epsilon}\right)
+  < \frac{11\log 2}{12} L < L,
+\]
+so $\alpha^3 / 32 > e^{-L}$. Combining~\eqref{eq:px-range}, \eqref{eq:S-size}, and $|S| \le |R| \le e^L P_I m \le e^L m$ yields, for every $x \in S$,
+\[
+  p_x \ge \frac{e^{-L}}{m} \ge \frac{\alpha^3 e^{-3L}}{32 |S|} > \frac{e^{-4L}}{|S|},
+  \qquad
+  p_x < \frac{1}{m} \le \frac{e^L}{|S|},
+\]
+and $p(S) \ge |S| \cdot e^{-L}/m \ge \frac{\alpha^3}{32} e^{-3L} > e^{-4L}$. This proves~\eqref{eq:extract-concl}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:inverse-mu}}
+\label{subsec:proof-inverse}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inverse-mu}]
+Let $\mathcal{I}$ be the partition from Lemma~\ref{lem:grid}. For each interval $I \in \mathcal{I}$, initialize $R_I := \{x \in X : a_x \in I\}$ and set $g_I := g_{b \in I}$ (only finitely many intervals $I \in \mathcal{I}$ have $P_I > 0$ or $Q_I > 0$). For each $I \in \mathcal{I}$ with $P_I > 0$ and $Q_I > 0$, while $|\langle U f_{R_I}, g_I \rangle| \ge \frac{\epsilon}{4}\sqrt{P_I Q_I}$, apply Lemma~\ref{lem:extract} to $R_I$ (keeping $g_I$ fixed), record the resulting set $S \subseteq R_I$, and replace $R_I$ by $R_I \setminus S$.
+
+The recorded sets $S$ are pairwise disjoint across all iterations and all intervals $I \in \mathcal{I}$, and each satisfies~\eqref{eq:extract-concl}. Because every extracted piece carries mass $p(S) > e^{-4L}$, the total number of pieces extracted across all intervals is strictly less than $e^{4L}$, and the process terminates in finitely many steps.
+
+At termination, let $R_I$ denote the residual subset in each interval $I \in \mathcal{I}$. Every interval $I \in \mathcal{I}$ satisfies $|\langle U f_{R_I}, g_I \rangle| \le \frac{\epsilon}{4}\sqrt{P_I Q_I}$ (trivially when $P_I = 0$ or $Q_I = 0$, and by the stopping condition otherwise). Define the total residual mass
+\[
+  z := \sum_{I \in \mathcal{I}} \|f_{R_I}\|_2^2 = \sum_{I \in \mathcal{I}} p(R_I).
+\]
+For each $I \in \mathcal{I}$, because $R_I \subseteq \{x \in X : a_x \in I\}$, the vector $f_{R_I}$ is orthogonal to $f_{a \in I} - f_{R_I}$. By unitarity of $U$,
+\[
+  \|f_{R_I}\|_2^2 = \langle f_{R_I}, f_{a \in I} \rangle = \langle U f_{R_I}, U f_{a \in I} \rangle
+  = \langle U f_{R_I}, g_I \rangle + \langle U f_{R_I}, U f_{a \in I} - g_I \rangle.
+\]
+Summing over $I \in \mathcal{I}$ and applying Cauchy--Schwarz to both sums, together with $\sum_I P_I = \sum_I Q_I = 1$, $\|U f_{R_I}\|_2 = \|f_{R_I}\|_2$, and~\eqref{eq:grid-l2}, we obtain
+\begin{align*}
+  z
+  &\le \sum_{I \in \mathcal{I}} |\langle U f_{R_I}, g_I \rangle|
+  + \left(\sum_{I \in \mathcal{I}} \|f_{R_I}\|_2^2\right)^{1/2}
+    \left(\sum_{I \in \mathcal{I}} \|U f_{a \in I} - g_I\|_2^2\right)^{1/2} \\
+  &\le \frac{\epsilon}{4} \sum_{I \in \mathcal{I}} \sqrt{P_I Q_I} + \sqrt{\frac{\epsilon}{2} z}
+  \le \frac{\epsilon}{4} + \sqrt{\frac{\epsilon}{2} z}.
+\end{align*}
+If $z \ge \epsilon$, then $\sqrt{(\epsilon/2) z} \le z / \sqrt{2} < \frac{3}{4} z$, yielding $z < \frac{\epsilon}{4} + \frac{3}{4} z$ and hence $z < \epsilon$, a contradiction. Therefore the total $p$-mass outside the extracted pieces satisfies $z < \epsilon$. This establishes the decomposition~\eqref{eq:inverse-mu-bounds} for $p$ on $G$.
+
+To obtain the identical decomposition for $q$ on $\widehat{G}$, identify $G$ canonically with the bidual $\widehat{\widehat{G}}$ via $x \leftrightarrow (\chi \mapsto \chi(x))$, and define the unit vector $\tilde{f} := \overline{g} \in \C^{\widehat{G}}$. Under the unitary Fourier transform $\mathcal{F}_{\widehat{G}} : \C^{\widehat{G}} \to \C^{G}$, we have
+\[
+  (\mathcal{F}_{\widehat{G}} \tilde{f})(x)
+  = T^{-1/2} \sum_{\chi \in \widehat{G}} \chi(x) \overline{g(\chi)}
+  = \overline{T^{-1/2} \sum_{\chi \in \widehat{G}} \overline{\chi(x)} g(\chi)}
+  = \overline{(\mathcal{F}_G^* g)(x)}
+  = \overline{f(x)}
+  \qquad (x \in G).
+\]
+Thus $\tilde{f}$ is a unit vector on $\widehat{G}$ whose physical law is $|\tilde{f}(\chi)|^2 = q_\chi$, whose Fourier law on $G \cong \widehat{\widehat{G}}$ is $|(\mathcal{F}_{\widehat{G}} \tilde{f})(x)|^2 = p_x$, and whose entropic deficit is $H(q) + H(p) - \log T = D$. Applying the result already proved for $p$ to $(\widehat{G}, \tilde{f})$ yields the identical decomposition for $q$ on $\widehat{G}$ with the exact same constants.
+
+Finally, when $G = \Z/T\Z$ is identified with $\{0, 1, \dots, T-1\} \subset \Z$, Remark~\ref{rem:mod-to-int} upgrades $|S +_{\Z/T\Z} S| \le e^{80L} |S|$ to $|S +_{\Z} S| \le 2 e^{80L} |S| < e^{81L} |S|$ on both sides (since $L > 12 > \log 2$).
+\end{proof}
+
+\begin{remark}[Sharper doubling exponent via additive energy]
+\label{rem:energy}
+If self-containment is traded for tighter constants, the doubling exponent $80L$ in Lemma~\ref{lem:extract} can be reduced by passing directly through the additive energy $\Lambda(R)$. Indeed, under~\eqref{eq:corr-hyp} and $\|g_I\|_2^2 = Q_I > 0$, Cauchy--Schwarz gives $\sum_{\chi \in Y_I} |(U f_R)(\chi)|^2 \ge \alpha^2 P_I$ and $p(R) = \|f_R\|_2^2 \ge \alpha^2 P_I$, whence $|R| > \alpha^2 P_I m$ by~\eqref{eq:px-range}. A second Cauchy--Schwarz together with~\eqref{eq:nq-range} and the $L^4$ (additive-energy) identity $\sum_{\chi \in \widehat{G}} |(U f_R)(\chi)|^4 = T^{-1}\sum_{x_1+x_2=x_3+x_4} f_R(x_1) f_R(x_2) \overline{f_R(x_3) f_R(x_4)}$ yields
+\begin{align*}
+  \alpha^4 P_I^2
+  \le \left(\sum_{\chi \in Y_I} |(U f_R)(\chi)|^2\right)^2
+  &\le |Y_I| \sum_{\chi \in Y_I} |(U f_R)(\chi)|^4 \\
+  &< \frac{Q_I T}{m} \sum_{\chi \in \widehat{G}} |(U f_R)(\chi)|^4
+  \le \frac{Q_I T}{m} \cdot \frac{\Lambda(R)}{T m^2}
+  = \frac{Q_I \Lambda(R)}{m^3},
+\end{align*}
+where the final bound uses $|f(x)| < m^{-1/2}$ on $R$ from~\eqref{eq:px-range}. Since $|R| \le e^L P_I m$, this gives $\Lambda(R) > K^{-1} |R|^3$ with $K := (P_I Q_I / \alpha^4) e^{3L}$. Because $\Lambda(R) \le |R|^3$, $P_I Q_I \le 1$, and $\alpha^{-4} = (4/\epsilon)^4 < e^{L/2}$ by~\eqref{eq:log-alpha-L} (as $4\log 4 / 12 = (2\log 2)/3 < 1/2$), we have $1 < K < e^{3.5 L}$. Invoking Schoen's quantitative Balog--Szemer\'edi--Gowers theorem~\cite[Theorem~1.1]{Sch15} produces a subset $S \subseteq R$ with $|S| \gg K^{-1} |R| > (\alpha^6 e^{-3L} / Q_I) m \ge \alpha^6 e^{-3L} m$ and $|S -_G S| \ll K^4 |S| < e^{14L} |S|$, and hence by Corollary~\ref{cor:sumset-diff} a doubling bound $|S +_G S| \ll e^{28L} |S|$. This replaces the self-contained doubling exponent $80L$ by $28L + O(1)$ (lowering the necessary non-vacuity threshold of Remark~\ref{rem:scope} from $160L = 1{,}920 L_0$ to $56L + O(1) = 672 L_0 + O(1)$), with piece-mass lower bound $p(S) \gg \alpha^6 e^{-4L} > e^{-5L}$ (using $6\log(4/\epsilon) < (\log 2)L < L$), atom lower bound $p_x \gg e^{-5L}/|S|$, and piece count $O(e^{5L})$. Using instead the sharper subset-size theorem of Reiher and Schoen~\cite[Theorem~1.1]{RS24} at $\eta = 1/2$ yields $|S| \ge \frac{1}{2} K^{-1/2} |R| > \frac{1}{2} \alpha^4 e^{-1.5L} \sqrt{P_I / Q_I}\, m$. Moreover, summing~\eqref{eq:cyx-bound} over $R \times Y_I$ gives $\alpha\sqrt{P_I Q_I} \le |\langle U f_R, g_I \rangle| \le e^{L/2} P_I Q_I$, so $\sqrt{P_I / Q_I} = \sqrt{P_I Q_I} / Q_I \ge \alpha e^{-L/2}$; thus $|S| > \frac{1}{2} \alpha^5 e^{-2L} m$, giving $p(S) > \frac{1}{2} \alpha^5 e^{-3L} > e^{-4L}$ (as $\log 2 + 5\log 4 = 11\log 2 < 12$), piece count $< e^{4L}$, and the same doubling bound $|S +_G S| \ll e^{28L} |S|$; propagating this bound into Corollaries~\ref{cor:coupled} and~\ref{cor:f2} cuts their doubling, coset-count, and dimension-gap exponents by roughly a factor of $3$ (specifically $80/28 = 20/7$). Finally, as an optional further upgrade confined solely to this remark (and not used in any main theorem, corollary, or proposition), invoking the recent preprint of Bloom~\cite{Blo25} (via $L^3$-control), which for any fixed $\eta > 0$ gives $|S| \gg_\eta K^{-100/81 - \eta} |R|$ and $|S -_G S| \ll_\eta K^{100/27 + \eta} |S|$, reduces the doubling exponent via Corollary~\ref{cor:sumset-diff} to $(700/27 + 7\eta)L \approx 25.93L + 7\eta L$ (and the necessary non-vacuity threshold to $(1400/27 + 14\eta)L \approx 51.85L \approx 622.2 L_0$), with piece-mass lower bound $p(S) \gg_\eta e^{-(154/27 + 4\eta)L}$ and piece count $O_\eta(e^{(154/27 + 4\eta)L})$ (since $P_I$ and $Q_I$ enter $|S|$ with negative exponents $-19/81 - \eta$ and $-100/81 - \eta$).
+\end{remark}
+
+\subsection{Exponential piece-count obstruction as \texorpdfstring{$\epsilon \to 0$}{epsilon -> 0}}
+\label{subsec:piece-obstruction}
+
+The following construction shows that the exponential growth in $1/\epsilon$ of the number of flat pieces in Theorem~\ref{thm:inverse-mu} cannot be reduced to polynomial in $1/\epsilon$ under exponential-in-$1/\epsilon$ flatness tolerances (indeed, as the proof shows, under any tolerance $\tau(\epsilon) \le 2^{\exp((1 - \log 2)/(2\epsilon))}$), even at fixed entropic deficit $D = 2$ and without imposing any doubling condition.
+
+\begin{proposition}[Exponential piece-count lower bound at fixed deficit]
+\label{prop:piece-lower-bound}
+For every integer $N \ge 2$, let $\delta \in (0, 1/2)$ be the unique solution of $h(\delta) + \delta \log N = 1$, where $h(\delta) := -\delta \log \delta - (1 - \delta)\log(1 - \delta)$, and set $\epsilon := \delta / 2 \in (0, 1/4)$. On the finite abelian group
+\[
+  G := (\Z/(N+1)\Z)^2 \times \F_2^{N^2}
+\]
+of order $T = (N+1)^2 2^{N^2}$, there exists a unit vector $f \in \C^G$ with exact Fourier entropic deficit $D = H(p) + H(q) - \log T = 2$ such that for every constant $C > 0$, once $N$ is sufficiently large depending on $C$, any collection of subsets $S_1, \dots, S_r \subseteq G$ covering total $p$-mass at least $1 - \epsilon$ and satisfying the flatness bound $\max_{x \in S_i} p_x \le e^{C/\epsilon} \min_{x \in S_i} p_x$ for every $1 \le i \le r$ must have
+\begin{equation}
+\label{eq:piece-lower-bound}
+  r \ge \frac{N}{2} \ge \frac{1}{2} \exp\!\left(\frac{1 - \log 2}{2\epsilon}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $\phi(\delta) := h(\delta) + \delta \log N$ is continuous and strictly increasing on $[0, 1/2]$ with $\phi(0) = 0$ and $\phi(1/2) = \log 2 + \frac{1}{2}\log N > 1$ for every $N \ge 2$, there is a unique $\delta \in (0, 1/2)$ satisfying $h(\delta) + \delta \log N = 1$. Since $0 < h(\delta) < \log 2$, we have $1 - \log 2 < \delta \log N < 1$, whence
+\begin{equation}
+\label{eq:delta-logN}
+  \frac{1 - \log 2}{2\epsilon} < \log N < \frac{1}{2\epsilon}
+  \qquad\text{and}\qquad
+  \frac{1}{\epsilon} < \frac{2}{1 - \log 2}\log N.
+\end{equation}
+
+Identify $\widehat{G}$ with $G$ via the character pairing $\chi_{(v_1, v_2, y)}(u_1, u_2, x) := \zeta^{u_1 v_1 + u_2 v_2}(-1)^{x \cdot y}$, where $\zeta := e^{2\pi i / (N+1)}$. For $0 \le i \le N$, choose linear subspaces $H_i \le \F_2^{N^2}$ with $\dim_{\F_2}(H_i) = iN$, and define the pairwise disjoint subsets
+\[
+  A_i := \{i\} \times (\Z/(N+1)\Z) \times H_i \subseteq G,
+  \qquad
+  B_i := (\Z/(N+1)\Z) \times \{i\} \times H_i^\perp \subseteq \widehat{G}.
+\]
+Then $|A_i| = (N+1) 2^{iN}$, $|B_i| = (N+1) 2^{N^2 - iN}$, and $|A_i|\,|B_i| = T$ for every $0 \le i \le N$. For each $i$, define the unit vector $f_i \in \C^G$ by $f_i(u_1, u_2, x) := |A_i|^{-1/2} \zeta^{-i u_2} \one_{A_i}(u_1, u_2, x)$. By character orthogonality on $\Z/(N+1)\Z$ and $H_i$,
+\begin{align*}
+  (\mathcal{F}_G f_i)(v_1, v_2, y)
+  &= \frac{\zeta^{i v_1}}{\sqrt{T |A_i|}}
+    \left(\sum_{u_2 \in \Z/(N+1)\Z} \zeta^{u_2(v_2 - i)}\right)
+    \left(\sum_{x \in H_i} (-1)^{x \cdot y}\right) \\
+  &= |B_i|^{-1/2} \zeta^{i v_1} \one_{B_i}(v_1, v_2, y).
+\end{align*}
+Set $w_0 := 1 - \delta$ and $w_i := \delta / N$ for $1 \le i \le N$, and form the unit vector $f := \sum_{i=0}^N \sqrt{w_i}\, f_i$. Because the supports $A_0, \dots, A_N$ are pairwise disjoint and $B_0, \dots, B_N$ are pairwise disjoint, $p$ is constant with value $w_i / |A_i|$ on each $A_i$ and $q$ is constant with value $w_i / |B_i|$ on each $B_i$. Therefore
+\[
+  H(p) = H(w) + \sum_{i=0}^N w_i \log|A_i|,
+  \qquad
+  H(q) = H(w) + \sum_{i=0}^N w_i \log|B_i|,
+\]
+where $H(w) = h(\delta) + \delta \log N = 1$, and summing gives $D = H(p) + H(q) - \log T = 2 H(w) = 2$.
+
+For any two distinct indices $0 \le i < j \le N$, we have $w_i \ge w_j$ and $|A_j| / |A_i| = 2^{(j-i)N} \ge 2^N$, so the atom probabilities on $A_i$ and $A_j$ satisfy $(w_i / |A_i|) / (w_j / |A_j|) \ge 2^N$. By~\eqref{eq:delta-logN}, $e^{C/\epsilon} < N^{2C/(1-\log 2)}$, which is strictly smaller than $2^N$ for all sufficiently large $N$ depending on $C$. For any such $N$, no subset $S_k$ obeying the flatness bound $\max_{x \in S_k} p_x \le e^{C/\epsilon} \min_{x \in S_k} p_x$ can intersect two distinct blocks $A_i, A_j$. Hence each $S_k$ meets at most one of the $N$ small blocks $A_1, \dots, A_N$. If fewer than $N/2$ of the blocks $A_1, \dots, A_N$ are intersected by $\bigcup_{k=1}^r S_k$, then strictly more than $N/2$ of them are completely uncovered, leaving uncovered mass strictly exceeding $(N/2)(\delta/N) = \delta/2 = \epsilon$, a contradiction. Consequently, at least $N/2$ pieces are needed, and~\eqref{eq:delta-logN} yields~\eqref{eq:piece-lower-bound}.
+\end{proof}
+
+% =============================================================================
+\section{Optimal transport for flat unitary matrices}
+\label{sec:transport}
+% =============================================================================
+
+In this section, $U \in \C^{T \times T}$ is an \emph{arbitrary} unitary matrix with constant entry modulus $|U_{yx}| = T^{-1/2}$, $f \in \C^T$ is a unit vector, $g = Uf$, and $X = \bigsqcup_{i=1}^r S_i$, $Y = \bigsqcup_{j=1}^s R_j$ are arbitrary partitions of the positive supports into nonempty cells with masses $P_i = p(S_i)$ and $Q_j = q(R_j)$.
+
+First observe that the restricted block correlation $\kappa_{ij}$ in~\eqref{eq:def-kappa-tau} satisfies
+\begin{equation}
+\label{eq:kappa-bounds}
+  T^{-1/2} \le \kappa_{ij} \le \|U_{R_j, S_i}\|_{\op} \le 1.
+\end{equation}
+Indeed, choosing any singletons $A = \{x\} \subseteq S_i$ and $B = \{y\} \subseteq R_j$ gives
+\[
+  \frac{|\langle U f_{\{x\}}, g_{\{y\}} \rangle|}{\sqrt{p_x q_y}}
+  = \frac{|g_y| |U_{yx}| |f_x|}{\sqrt{p_x q_y}} = T^{-1/2},
+\]
+while for arbitrary nonempty $A \subseteq S_i$ and $B \subseteq R_j$, Cauchy--Schwarz gives $|\langle U f_A, g_B \rangle| = |\langle U_{R_j, S_i} f_A, g_B \rangle| \le \|U_{R_j, S_i}\|_{\op} \sqrt{p(A) q(B)}$. Thus $\tau_{ij} = \log^+(\sqrt{P_i Q_j}/\kappa_{ij}) \in [0, \infty)$ is well-defined and finite.
+
+Both Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} rest on the following unitary layer-cake inequality for arbitrary dual potentials.
+
+\begin{lemma}[Unitary layer-cake inequality]
+\label{lem:layer-cake}
+For any real-valued functions $u : X \to \R$ and $v : Y \to \R$, define the level sets $A_t := \{x \in X : u_x \le t\}$ and $B_t := \{y \in Y : v_y > t\}$ for $t \in \R$. Then
+\begin{equation}
+\label{eq:layer-cake}
+  \E_q[v] - \E_p[u] \le 2 \int_{\R} |\langle U f_{A_t}, g_{B_t} \rangle|\,dt.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose $M > \max\bigl(\max_{x \in X} |u_x|, \max_{y \in Y} |v_y|\bigr)$. For $t < -M$, we have $A_t = \emptyset$ and $B_t = Y$, so $q(B_t) - (1 - p(A_t)) = 1 - 1 = 0$; for $t \ge M$, we have $A_t = X$ and $B_t = \emptyset$, so $q(B_t) - (1 - p(A_t)) = 0$. On $[-M, M]$, Tonelli's theorem gives
+\[
+  \int_{-M}^M q(B_t)\,dt = \sum_{y \in Y} q_y (v_y + M) = \E_q[v] + M,
+\]
+\[
+  \int_{-M}^M (1 - p(A_t))\,dt = \int_{-M}^M \PP_p(u > t)\,dt = \sum_{x \in X} p_x (u_x + M) = \E_p[u] + M,
+\]
+and subtracting gives
+\begin{equation}
+\label{eq:layer-cake-diff}
+  \E_q[v] - \E_p[u] = \int_{\R} \bigl(q(B_t) - (1 - p(A_t))\bigr)\,dt.
+\end{equation}
+At each fixed $t \in \R$, decompose $f = f_{A_t} + f_{X \setminus A_t}$. Since $g = Uf$, unitarity of $U$ and Cauchy--Schwarz yield
+\[
+  q(B_t) = \langle Uf, g_{B_t} \rangle
+  = \langle U f_{A_t}, g_{B_t} \rangle + \langle U f_{X \setminus A_t}, g_{B_t} \rangle
+  \le |\langle U f_{A_t}, g_{B_t} \rangle| + \sqrt{(1 - p(A_t)) q(B_t)}.
+\]
+Applying the arithmetic--geometric mean inequality $\sqrt{(1 - p(A_t)) q(B_t)} \le \frac{1}{2}(1 - p(A_t)) + \frac{1}{2} q(B_t)$, subtracting $\frac{1}{2} q(B_t)$, and multiplying by $2$ gives
+\[
+  q(B_t) - (1 - p(A_t)) \le 2 |\langle U f_{A_t}, g_{B_t} \rangle|.
+\]
+Integrating over $t \in \R$ and substituting~\eqref{eq:layer-cake-diff} proves~\eqref{eq:layer-cake}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:ot-log}}
+\label{subsec:proof-ot-log}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ot-log}]
+Define the finite transport cost $\cost(x, y) := (b_y - a_x)_+ + \tau_{i(x) j(y)}$ on $X \times Y$. Minimizing $\E_\Pi[\cost]$ over $\Pi \in \Gamma(p, q)$ is a feasible, bounded finite-dimensional linear program. By strong linear-programming duality (finite Kantorovich duality; cf.~\cite[Chapter~5, Theorem~5.10]{Vil09}),
+\[
+  \min_{\Pi \in \Gamma(p, q)} \E_\Pi[\cost]
+  = \max\bigl\{\E_q[v] - \E_p[u] : u \in \R^X,\ v \in \R^Y,\ v_y - u_x \le \cost(x, y)\ \forall (x, y) \in X \times Y\bigr\}.
+\]
+It therefore suffices to prove that $\E_q[v] - \E_p[u] \le 12/e$ whenever
+\begin{equation}
+\label{eq:dual-log}
+  v_y - u_x \le (b_y - a_x)_+ + \tau_{i(x) j(y)}
+  \qquad \forall (x, y) \in X \times Y.
+\end{equation}
+
+Fix such potentials $u, v$. For each cell pair $(i, j)$ and each $t \in \R$, define the strip subsets
+\[
+  A_{ij, t} := S_i \cap \{x : t - 2\tau_{ij} \le u_x \le t\},
+  \qquad
+  B_{ij, t} := R_j \cap \{y : t < v_y \le t + 2\tau_{ij}\},
+\]
+and let $\mathcal{F}_{ij, t}^{\far} := \bigl((A_t \cap S_i) \times (B_t \cap R_j)\bigr) \setminus (A_{ij, t} \times B_{ij, t})$. Observe that every pair $(x, y) \in \mathcal{F}_{ij, t}^{\far}$ satisfies $u_x \le t < v_y$ and either $u_x < t - 2\tau_{ij}$ or $v_y > t + 2\tau_{ij}$; in either case,
+\begin{equation}
+\label{eq:far-gap}
+  s_{xy} := v_y - u_x > 2\tau_{ij}.
+\end{equation}
+(When $\tau_{ij} = 0$, the strip $B_{ij, t}$ is empty and every crossed pair in $(A_t \cap S_i) \times (B_t \cap R_j)$ lies in $\mathcal{F}_{ij, t}^{\far}$ with $s_{xy} > 0 = 2\tau_{ij}$.) Summing $c_{yx} = \overline{g_y} U_{yx} f_x$ over all cells and applying the triangle inequality gives
+\begin{equation}
+\label{eq:strip-far-split}
+  |\langle U f_{A_t}, g_{B_t} \rangle|
+  \le \sum_{i=1}^r \sum_{j=1}^s |\langle U f_{A_{ij, t}}, g_{B_{ij, t}} \rangle|
+  + \sum_{i=1}^r \sum_{j=1}^s \sum_{(x, y) \in \mathcal{F}_{ij, t}^{\far}} |c_{yx}|.
+\end{equation}
+We integrate each of the two sums over $t \in \R$.
+
+\emph{Strip-pair integral.} Fix $(i, j)$. If $\tau_{ij} = 0$, then $B_{ij, t} = \emptyset$ for all $t$, so the integral vanishes. If $\tau_{ij} > 0$, then by definition of $\kappa_{ij}$ we have $|\langle U f_{A_{ij, t}}, g_{B_{ij, t}} \rangle| \le \kappa_{ij} \sqrt{p(A_{ij, t}) q(B_{ij, t})}$ for every $t$ (trivially when either set is empty). By Cauchy--Schwarz and Tonelli's theorem,
+\begin{align*}
+  \int_{\R} |\langle U f_{A_{ij, t}}, g_{B_{ij, t}} \rangle|\,dt
+  &\le \kappa_{ij} \left(\int_{\R} p(A_{ij, t})\,dt\right)^{1/2}
+    \left(\int_{\R} q(B_{ij, t})\,dt\right)^{1/2} \\
+  &= \kappa_{ij} (2\tau_{ij} P_i)^{1/2} (2\tau_{ij} Q_j)^{1/2}
+  = 2\tau_{ij} \kappa_{ij} \sqrt{P_i Q_j}.
+\end{align*}
+Because $\tau_{ij} > 0$, we have $\kappa_{ij} = \sqrt{P_i Q_j}\, e^{-\tau_{ij}}$, so $2\tau_{ij} \kappa_{ij} \sqrt{P_i Q_j} = 2\tau_{ij} e^{-\tau_{ij}} P_i Q_j \le (2/e) P_i Q_j$, using $\sup_{\tau \ge 0} \tau e^{-\tau} = 1/e$. Summing over all $(i, j)$ gives
+\begin{equation}
+\label{eq:strip-int}
+  \sum_{i=1}^r \sum_{j=1}^s \int_{\R} |\langle U f_{A_{ij, t}}, g_{B_{ij, t}} \rangle|\,dt
+  \le \frac{2}{e} \sum_{i=1}^r \sum_{j=1}^s P_i Q_j = \frac{2}{e}.
+\end{equation}
+
+\emph{Far-entry integral.} Fix any pair $(x, y) \in X \times Y$ with $i = i(x)$ and $j = j(y)$ that belongs to $\mathcal{F}_{ij, t}^{\far}$ for at least one $t \in \R$. By~\eqref{eq:dual-log} and~\eqref{eq:far-gap}, we have $s_{xy} > 2\tau_{ij} \ge 0$ and
+\[
+  (b_y - a_x)_+ \ge s_{xy} - \tau_{ij} > \frac{s_{xy}}{2} > 0,
+\]
+so $b_y - a_x > s_{xy} / 2$. Moreover, $(x, y) \in \mathcal{F}_{ij, t}^{\far}$ implies $t \in [u_x, v_y)$, an interval of length $s_{xy}$. Using~\eqref{eq:cyx-bound} and setting $w = s_{xy}/4$, we have $s_{xy} e^{-s_{xy}/4} = 4w e^{-w} \le 4/e$ (since $\sup_{w \ge 0} w e^{-w} = 1/e$), so the integrated contribution of $(x, y)$ is bounded by
+\[
+  s_{xy} |c_{yx}| = s_{xy} p_x q_y e^{(a_x - b_y)/2} \le s_{xy} e^{-s_{xy}/4} p_x q_y \le \frac{4}{e} p_x q_y.
+\]
+Summing over all $(x, y) \in X \times Y$ yields
+\begin{equation}
+\label{eq:far-int}
+  \sum_{i=1}^r \sum_{j=1}^s \int_{\R} \sum_{(x, y) \in \mathcal{F}_{ij, t}^{\far}} |c_{yx}|\,dt
+  \le \frac{4}{e} \sum_{x \in X} \sum_{y \in Y} p_x q_y = \frac{4}{e}.
+\end{equation}
+
+Combining Lemma~\ref{lem:layer-cake} with~\eqref{eq:strip-far-split}, \eqref{eq:strip-int}, and~\eqref{eq:far-int} gives
+\[
+  \E_q[v] - \E_p[u] \le 2\left(\frac{2}{e} + \frac{4}{e}\right) = \frac{12}{e},
+\]
+which proves the first inequality of~\eqref{eq:ot-log}.
+
+For the second inequality of~\eqref{eq:ot-log}, use the pointwise identity $|b_y - a_x| = (a_x - b_y) + 2(b_y - a_x)_+$ to write
+\[
+  \E_\Pi\bigl[|b_y - a_x| + 2\tau_{i(x) j(y)}\bigr]
+  = (\E_p[a] - \E_q[b]) + 2\E_\Pi\bigl[(b_y - a_x)_+ + \tau_{i(x) j(y)}\bigr]
+  \le D + \frac{24}{e}.
+\]
+Finally, since $\log(1/\kappa_{ij}) \le \tau_{ij} - \frac{1}{2}\log P_i - \frac{1}{2}\log Q_j$ by definition of $\tau_{ij}$, taking expectations under $\Pi$ and using $-\E_p[\log P_{i(x)}] = H(P)$ and $-\E_q[\log Q_{j(y)}] = H(Q)$ yields~\eqref{eq:ot-kappa-entropy}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:ot-exp}}
+\label{subsec:proof-ot-exp}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ot-exp}]
+Apply finite linear-programming duality to the exponential cost
+\[
+  \cost_{\exp}(x, y) := \bigl(e^{(b_y - a_x)/2} - 1\bigr)_+ + \bigl(e^{\tau_{i(x) j(y)}} - 1\bigr).
+\]
+It suffices to show $\E_q[v] - \E_p[u] \le 8$ whenever $u \in \R^X$ and $v \in \R^Y$ satisfy
+\begin{equation}
+\label{eq:dual-exp}
+  v_y - u_x \le \bigl(e^{(b_y - a_x)/2} - 1\bigr)_+ + \bigl(e^{\tau_{i(x) j(y)}} - 1\bigr)
+  \qquad \forall (x, y) \in X \times Y.
+\end{equation}
+For each cell pair $(i, j)$, set the strip width $w_{ij} := 2(e^{\tau_{ij}} - 1) \ge 0$, and define
+\[
+  \widetilde{A}_{ij, t} := S_i \cap \{x : t - w_{ij} \le u_x \le t\},
+  \qquad
+  \widetilde{B}_{ij, t} := R_j \cap \{y : t < v_y \le t + w_{ij}\},
+\]
+and $\widetilde{\mathcal{F}}_{ij, t}^{\far} := \bigl((A_t \cap S_i) \times (B_t \cap R_j)\bigr) \setminus (\widetilde{A}_{ij, t} \times \widetilde{B}_{ij, t})$. By the same cell-wise triangle inequality as in~\eqref{eq:strip-far-split},
+\begin{equation}
+\label{eq:strip-far-exp}
+  |\langle U f_{A_t}, g_{B_t} \rangle|
+  \le \sum_{i=1}^r \sum_{j=1}^s |\langle U f_{\widetilde{A}_{ij, t}}, g_{\widetilde{B}_{ij, t}} \rangle|
+  + \sum_{i=1}^r \sum_{j=1}^s \sum_{(x, y) \in \widetilde{\mathcal{F}}_{ij, t}^{\far}} |c_{yx}|.
+\end{equation}
+
+For each $(i, j)$ with $\tau_{ij} > 0$, we have $\kappa_{ij} e^{\tau_{ij}} = \sqrt{P_i Q_j}$, so Cauchy--Schwarz and Tonelli's theorem give
+\begin{align*}
+  \int_{\R} |\langle U f_{\widetilde{A}_{ij, t}}, g_{\widetilde{B}_{ij, t}} \rangle|\,dt
+  &\le \kappa_{ij} \sqrt{(w_{ij} P_i)(w_{ij} Q_j)} \\
+  &= 2(e^{\tau_{ij}} - 1) \kappa_{ij} \sqrt{P_i Q_j}
+  \le 2 e^{\tau_{ij}} \kappa_{ij} \sqrt{P_i Q_j} = 2 P_i Q_j
+\end{align*}
+(and the left-hand side is $0 \le 2 P_i Q_j$ when $\tau_{ij} = 0$). Summing over $(i, j)$ gives at most $2$.
+
+For any pair $(x, y) \in \widetilde{\mathcal{F}}_{ij, t}^{\far}$, its potential gap satisfies $s_{xy} := v_y - u_x > w_{ij} = 2(e^{\tau_{ij}} - 1) \ge 0$. By~\eqref{eq:dual-exp},
+\[
+  \bigl(e^{(b_y - a_x)/2} - 1\bigr)_+ \ge s_{xy} - (e^{\tau_{ij}} - 1) > \frac{s_{xy}}{2} > 0,
+\]
+which implies $e^{(b_y - a_x)/2} > 1 + s_{xy}/2 > s_{xy}/2$, and hence $s_{xy} e^{(a_x - b_y)/2} < 2$. Integrating $|c_{yx}|$ over $t \in [u_x, v_y)$ and using~\eqref{eq:cyx-bound} gives
+\[
+  s_{xy} |c_{yx}| = s_{xy} p_x q_y e^{(a_x - b_y)/2} \le 2 p_x q_y.
+\]
+Summing over all $(x, y) \in X \times Y$ gives at most $2$. Applying Lemma~\ref{lem:layer-cake} and~\eqref{eq:strip-far-exp} therefore yields
+\[
+  \E_q[v] - \E_p[u] \le 2(2 + 2) = 8,
+\]
+establishing~\eqref{eq:ot-exp}.
+
+To deduce~\eqref{eq:ot-exp-cor}, observe that $e^{(b_y - a_x)/2} = \sqrt{T p_x q_y} \le 1 + (e^{(b_y - a_x)/2} - 1)_+$ and $\sqrt{P_i Q_j}/\kappa_{ij} \le e^{\tau_{ij}} = 1 + (e^{\tau_{ij}} - 1)$ pointwise; taking expectations under $\Pi$ bounds each term individually by $1 + 8 = 9$.
+\end{proof}
+
+\begin{remark}[Phase-free spectral corollary, singleton specializations, 1D comonotone bounds, Jensen implication, and general unitary matrices]
+\label{rem:ot-variants}
+\mbox{}
+\begin{enumerate}
+  \item \emph{Phase-free spectral corollary.} Because $\kappa_{ij} \le \|U_{R_j, S_i}\|_{\op}$ by~\eqref{eq:kappa-bounds}, defining the vector-independent spectral deficit $\tau_{ij}^{\op} := \log^+(\sqrt{P_i Q_j}/\|U_{R_j, S_i}\|_{\op})$ gives $0 \le \tau_{ij}^{\op} \le \tau_{ij}$ pointwise. Consequently, every inequality in Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} holds verbatim with $\kappa_{ij}$ replaced by $\|U_{R_j, S_i}\|_{\op}$ and $\tau_{ij}$ replaced by $\tau_{ij}^{\op}$, yielding transport bounds that depend on $f$ and $g$ solely through the probability laws $p, q$ and the submatrix operator norms $\|U_{R_j, S_i}\|_{\op}$. Retaining the finer subset-maximized quantity $\kappa_{ij}$ in~\eqref{eq:def-kappa-tau} avoids artificial intra-cell phase cancellation while matching the level-set strips $A_{ij, t} \subseteq S_i$ and $B_{ij, t} \subseteq R_j$ in the dual proofs.
+  \item \emph{Singleton partitions.} Specializing Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} to the discrete singleton partitions $S_x = \{x\}$ ($x \in X$) and $R_y = \{y\}$ ($y \in Y$) gives $\kappa_{xy} = T^{-1/2}$ and therefore $\tau_{xy} = \log^+(\sqrt{T p_x q_y}) = \frac{1}{2}(b_y - a_x)_+$ and $e^{\tau_{xy}} - 1 = (e^{(b_y - a_x)/2} - 1)_+$. Hence Theorem~\ref{thm:ot-log} yields $\E_\Pi[(b_y - a_x)_+] \le 8/e$, while Theorem~\ref{thm:ot-exp} yields $\E_\Pi[(e^{(b_y - a_x)/2} - 1)_+] \le 4$ and $\E_\Pi[\sqrt{T p_x q_y}] \le 5$.
+  \item \emph{Pure 1D comonotone bounds.} Dropping $\tau_{ij}$ altogether and applying Lemma~\ref{lem:layer-cake} directly to potentials satisfying $v_y - u_x \le (b_y - a_x)_+$ gives $\int_{\R} |\langle U f_{A_t}, g_{B_t} \rangle|\,dt \le \sum_{x, y} (v_y - u_x)_+ |c_{yx}| \le \frac{2}{e} \sum_{x, y} p_x q_y = \frac{2}{e}$ via~\eqref{eq:cyx-bound} and $\sup_{s \ge 0} s e^{-s/2} = 2/e$. For any convex $\varphi : \R \to \R$ and any $a_1 \le a_2$, $b_1 \le b_2$, the points $b_1 - a_1$ and $b_2 - a_2$ lie in $[b_1 - a_2, b_2 - a_1]$ with the same sum, giving the elementary uncrossing inequality $\varphi(b_1 - a_1) + \varphi(b_2 - a_2) \le \varphi(b_2 - a_1) + \varphi(b_1 - a_2)$. Consequently, lifting the 1D comonotone coupling of the score laws of $a$ and $b$ to a coupling $\Pi_{\mono} \in \Gamma(p, q)$ on $X \times Y$ (by taking independent conditional products within tied level sets $\{x \in X : a_x = \alpha\}$ and $\{y \in Y : b_y = \beta\}$) minimizes $\E_\Pi[\varphi(b_y - a_x)]$ over $\Gamma(p, q)$, yielding the sharper pure 1D bounds
+  \[
+    \E_{\Pi_{\mono}}\bigl[(b_y - a_x)_+\bigr] \le \frac{4}{e},
+    \qquad
+    \E_{\Pi_{\mono}}\bigl[|b_y - a_x|\bigr] \le D + \frac{8}{e}.
+  \]
+  Similarly, for potentials satisfying $v_y - u_x \le (e^{(b_y - a_x)/2} - 1)_+$, whenever $s_{xy} = v_y - u_x > 0$ we have $s_{xy} e^{(a_x - b_y)/2} < 1$, giving $\E_{\Pi_{\mono}}[(e^{(b_y - a_x)/2} - 1)_+] \le 2$ and $\E_{\Pi_{\mono}}[\sqrt{T p_x q_y}] \le 3$.
+  \item \emph{Jensen implication from Theorem~\ref{thm:ot-exp}.} For the coupling $\Pi$ of Theorem~\ref{thm:ot-exp}, setting $A := \E_\Pi[e^{\frac{1}{2}(b_y - a_x)_+}] \ge 1$ and $B := \E_\Pi[e^{\tau_{i(x) j(y)}}] \ge 1$ gives $A + B \le 10$ by~\eqref{eq:ot-exp}. By Jensen's inequality and AM--GM on $(A/2, A/2, B)$,
+  \[
+    \E_\Pi\bigl[(b_y - a_x)_+ + \tau_{i(x) j(y)}\bigr]
+    \le 2\log A + \log B = \log(A^2 B) \le \log\!\left(\frac{4000}{27}\right) < 5,
+  \]
+  which recovers a logarithmic transport bound of the form~\eqref{eq:ot-log} on the same coupling (with constant $\log(4000/27) \approx 5.00$ in place of $12/e \approx 4.41$).
+  \item \emph{Extension to arbitrary unitary matrices.} Proposition~\ref{prop:mu} and Theorems~\ref{thm:integral-id}, \ref{thm:ot-log}, and~\ref{thm:ot-exp} extend to \emph{any} unitary matrix $U \in \C^{T \times T}$ upon replacing $T^{-1/2}$ by $c_U := \max_{x, y} |U_{yx}| \in [T^{-1/2}, 1]$, that is, setting $b_y := \log(c_U^{-2} q_y)$ and $D := H(p) + H(q) - \log(c_U^{-2}) = H(p) + H(q) + 2\log c_U \ge 0$~\cite{MU88} (proved as in Proposition~\ref{prop:mu} with $c_U^{-z}$ in place of $T^{z/2}$). Indeed,~\eqref{eq:cyx-bound} becomes $|c_{yx}| \le c_U p_x^{1/2} q_y^{1/2} = p_x q_y e^{(a_x - b_y)/2}$, so Theorem~\ref{thm:integral-id} holds with the same upper bound $D + 4/e$. For Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp}, a cell pair $(i, j)$ may have $\kappa_{ij} = 0$, in which case we set $\tau_{ij} := +\infty$ (and $e^{\tau_{ij}} - 1 := +\infty$), adopting the standard measure-theoretic convention $0 \cdot \infty = 0$. For each integer $M \ge 1$, define the finite truncation $\tau_{ij}^{(M)} := \min(\tau_{ij}, M)$. Whenever $\tau_{ij}^{(M)} > 0$, we still have $\kappa_{ij} \le \sqrt{P_i Q_j}\, e^{-\tau_{ij}^{(M)}}$ (trivially when $\kappa_{ij} = 0$, and because $\tau_{ij}^{(M)} \le \tau_{ij}$ when $\kappa_{ij} > 0$). Hence the dual strip-pair and far-entry bounds in the proofs of Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} hold with $\tau_{ij}^{(M)}$ in place of $\tau_{ij}$, yielding for each $M \ge 1$ couplings $\Pi_{\log}^{(M)}, \Pi_{\exp}^{(M)} \in \Gamma(p, q)$ satisfying $\E_{\Pi_{\log}^{(M)}}[(b_y - a_x)_+ + \tau_{i(x) j(y)}^{(M)}] \le 12/e$ and $\E_{\Pi_{\exp}^{(M)}}[(e^{(b_y - a_x)/2} - 1)_+ + (e^{\tau_{i(x) j(y)}^{(M)}} - 1)] \le 8$. Because $\Gamma(p, q)$ is a compact polytope in $\R^{X \times Y}$, passing to convergent subsequences $\Pi_{\log}^{(M_k)} \to \Pi_{\log}$ and $\Pi_{\exp}^{(M'_k)} \to \Pi_{\exp}$ in $\Gamma(p, q)$ forces
+  \[
+    \Pi_{\log}(S_i \times R_j) = \lim_{k \to \infty} \Pi_{\log}^{(M_k)}(S_i \times R_j) \le \lim_{k \to \infty} \frac{12/e}{M_k} = 0
+  \]
+  for every cell pair with $\kappa_{ij} = 0$, and analogously $\Pi_{\exp}(S_i \times R_j) \le \lim_{k \to \infty} 8/(e^{M'_k} - 1) = 0$. Thus both limiting couplings assign zero mass to all pairs with $\kappa_{ij} = 0$. For every fixed $M_0 \ge 1$ and all $M_k \ge M_0$, monotonicity $\tau_{ij}^{(M_0)} \le \tau_{ij}^{(M_k)}$ yields $\E_{\Pi_{\log}^{(M_k)}}[(b_y - a_x)_+ + \tau_{i(x) j(y)}^{(M_0)}] \le 12/e$; letting $k \to \infty$ gives the same inequality for $\Pi_{\log}$, and letting $M_0 \to \infty$ (using $\Pi_{\log}(S_i \times R_j) = 0$ whenever $\kappa_{ij} = 0$ together with $0 \cdot \infty = 0$) recovers~\eqref{eq:ot-log}--\eqref{eq:ot-kappa-entropy} with the $c_U$-versions of $b_y$ and $D$. By the identical argument for $\Pi_{\exp}$,~\eqref{eq:ot-exp} holds with the $c_U$-version of $b_y$, and~\eqref{eq:ot-exp-cor} becomes
+  \[
+    \E_{\Pi_{\exp}}\bigl[c_U^{-1}\sqrt{p_x q_y}\bigr] \le 9
+    \qquad\text{and}\qquad
+    \E_{\Pi_{\exp}}\!\left[\frac{\sqrt{P_{i(x)} Q_{j(y)}}}{\kappa_{i(x) j(y)}}\right] \le 9.
+  \]
+\end{enumerate}
+\end{remark}
+
+\subsection{Partition refinement, transport coupling, and proofs of Corollaries~\ref{cor:coupled} and~\ref{cor:f2}}
+\label{subsec:proof-cor}
+
+To avoid repeating the same disjointification, mass-pruning, and Markov-coupling steps in Corollaries~\ref{cor:coupled}, \ref{cor:f2}, and Proposition~\ref{prop:pcfr-to-dft}, we isolate them in a single general lemma.
+
+\begin{lemma}[Partition refinement and transport coupling]
+\label{lem:refine-couple}
+Let $U \in \C^{T \times T}$ be a flat unitary matrix ($|U_{yx}| = T^{-1/2}$), let $f \in \C^T$ be a unit vector with $g = Uf$ and deficit $D = H(p) + H(q) - \log T$, and let $\mu \in (0, 1]$ and $A_1, A_2 \ge 1$.
+\begin{enumerate}
+  \item \emph{Covering refinement and mass pruning.} Let $\eta \in (0, 1/2)$ and let $S_1, \dots, S_r \subseteq X$ be pairwise disjoint nonempty subsets covering total $p$-mass at least $1 - \eta$ such that every $S_i$ satisfies $p(S_i) \ge \mu$ and $A_1^{-1}/|S_i| \le p_x \le A_2/|S_i|$ for all $x \in S_i$. Suppose each $S_i$ is covered by $M_i \le M_0$ sets $C_{i, 1}, \dots, C_{i, M_i}$ (for a positive integer $M_0$). Then there exists a collection of at most $r M_0$ pairwise disjoint nonempty subsets $S' \subseteq X$ covering total $p$-mass at least $1 - 2\eta$ such that each $S'$ is contained in $S_i \cap C_{i, m}$ for some $(i, m)$ and satisfies
+  \begin{equation}
+  \label{eq:refine-bounds}
+    p(S') \ge \frac{\eta \mu}{M_0},
+    \qquad
+    |S'| \ge \frac{\eta \mu}{A_2 M_0} |S_i|,
+    \qquad
+    \frac{\eta \mu}{A_1 A_2 M_0 |S'|} \le \frac{1}{A_1 |S_i|} \le p_x \le \frac{A_2}{|S_i|} \le \frac{A_2}{|S'|}
+  \end{equation}
+  for all $x \in S'$. The identical statement holds for $q$ on $Y$.
+  \item \emph{Transport coupling and Markov pruning.} Let $0 < \epsilon < 1$ and $L_0 := (1 + D)/\epsilon$. Suppose $S_1, \dots, S_r \subseteq X$ and $R_1, \dots, R_s \subseteq Y$ are pairwise disjoint nonempty families covering total mass at least $1 - \epsilon/4$ of $p$ and $q$ respectively, such that every $S_i$ satisfies $p(S_i) \ge \mu$ and $A_1^{-1}/|S_i| \le p_x \le A_2/|S_i|$ ($x \in S_i$), and every $R_j$ satisfies $q(R_j) \ge \mu$ and $A_1^{-1}/|R_j| \le q_y \le A_2/|R_j|$ ($y \in R_j$). Then there exists a subcoupling $\widetilde{\Pi} \le \Pi \in \Gamma(p, q)$ of total mass at least $1 - \frac{19}{20}\epsilon > 1 - \epsilon$ supported on $\supp(\widetilde{\Pi}) \subseteq \bigl(\bigcup_{i=1}^r S_i\bigr) \times \bigl(\bigcup_{j=1}^s R_j\bigr)$ such that every pair $(S_i, R_j)$ with $\widetilde{\Pi}(S_i \times R_j) > 0$ satisfies
+  \begin{equation}
+  \label{eq:couple-bounds}
+    A_1^{-2} e^{-20 L_0} T \le |S_i|\,|R_j| \le A_2^2 e^{20 L_0} T
+    \qquad\text{and}\qquad
+    \|U_{R_j, S_i}\|_{\op} \ge \kappa_{ij} \ge \mu\, e^{-10 L_0}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(i), disjointify each covering by setting
+\[
+  S'_{i, m} := \bigl(S_i \cap C_{i, m}\bigr) \setminus \bigcup_{u=1}^{m-1} C_{i, u}
+  \qquad (1 \le i \le r,\ 1 \le m \le M_i).
+\]
+After discarding empty sets, the subsets $S'_{i, m}$ are pairwise disjoint, partition $\bigcup_{i=1}^r S_i$, and satisfy $S'_{i, m} \subseteq S_i \cap C_{i, m}$. Discard every $S'_{i, m}$ with $p(S'_{i, m}) < (\eta / M_0) p(S_i)$. The total mass discarded is strictly less than $\sum_{i=1}^r M_i (\eta / M_0) p(S_i) \le \eta \sum_{i=1}^r p(S_i) \le \eta$, leaving at most $r M_0$ pairwise disjoint nonempty pieces of total $p$-mass at least $1 - 2\eta$. Every retained piece $S' = S'_{i, m}$ satisfies $p(S') \ge (\eta / M_0) p(S_i) \ge \eta \mu / M_0$. Comparing this with $p(S') \le |S'| A_2 / |S_i|$ gives $|S'| \ge (\eta \mu / (A_2 M_0)) |S_i|$. Since $|S'| \le |S_i| \le (A_2 M_0 / (\eta \mu)) |S'|$, every $x \in S'$ satisfies~\eqref{eq:refine-bounds}.
+
+For part~(ii), adjoin residual cells $S_0 := X \setminus \bigcup_{i=1}^r S_i$ (if nonempty) and $R_0 := Y \setminus \bigcup_{j=1}^s R_j$ (if nonempty) of mass at most $\epsilon/4$ each to form partitions of $X$ and $Y$. Apply Theorem~\ref{thm:ot-log} to obtain $\Pi \in \Gamma(p, q)$ satisfying
+\[
+  \E_\Pi\bigl[|b_y - a_x| + 2\tau_{i(x) j(y)}\bigr] \le D + \frac{24}{e} < 9(1 + D).
+\]
+By Markov's inequality, the event $\mathcal{B}_{\bad} := \{(x, y) : |b_y - a_x| + 2\tau_{i(x) j(y)} > 20 L_0\}$ has probability $\Pi(\mathcal{B}_{\bad}) < 9(1 + D)/(20 L_0) = \frac{9}{20}\epsilon$. By a union bound, the subset $\Omega \subseteq \bigl(\bigcup_{i=1}^r S_i\bigr) \times \bigl(\bigcup_{j=1}^s R_j\bigr)$ of pairs $(x, y)$ with $i(x) \ge 1$, $j(y) \ge 1$, and $|b_y - a_x| + 2\tau_{i(x) j(y)} \le 20 L_0$ has measure $\Pi(\Omega) \ge 1 - \frac{\epsilon}{4} - \frac{\epsilon}{4} - \frac{9}{20}\epsilon = 1 - \frac{19}{20}\epsilon > 1 - \epsilon$. Set $\widetilde{\Pi} := \Pi|_{\Omega}$. For any pair $(S_i, R_j)$ with $\widetilde{\Pi}(S_i \times R_j) > 0$, pick $(x, y) \in (S_i \times R_j) \cap \Omega$. The flatness hypotheses give $\log|S_i| - \log A_2 \le a_x \le \log|S_i| + \log A_1$ and $\log(T/|R_j|) - \log A_1 \le b_y \le \log(T/|R_j|) + \log A_2$, so combining with $|a_x - b_y| \le 20 L_0$ yields
+\[
+  -20 L_0 - 2\log A_1 \le \log\!\left(\frac{|S_i|\,|R_j|}{T}\right) \le 20 L_0 + 2\log A_2.
+\]
+Finally, combining $\tau_{ij} \le 10 L_0$ with~\eqref{eq:kappa-bounds} and $P_i, Q_j \ge \mu$ gives $\|U_{R_j, S_i}\|_{\op} \ge \kappa_{ij} \ge \sqrt{P_i Q_j}\, e^{-\tau_{ij}} \ge \mu\, e^{-10 L_0}$, establishing~\eqref{eq:couple-bounds}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:coupled}]
+Apply Theorem~\ref{thm:inverse-mu} with exceptional probability $\epsilon/4$ on each side, so the internal parameter is $L' := 12(1 + D)/(\epsilon/4) = 48 L_0$. This produces pairwise disjoint nonempty families $S_1, \dots, S_r \subseteq X$ and $R_1, \dots, R_s \subseteq Y$ with $r, s \le e^{4L'} = e^{O(L_0)}$ covering at least $1 - \epsilon/4$ of $p$ and $q$ respectively, each piece satisfying~\eqref{eq:extract-concl} at parameter $L'$ (and integer doubling for $G = \Z/T\Z$ via Remark~\ref{rem:mod-to-int}). Invoking Lemma~\ref{lem:refine-couple}(ii) with $\mu = e^{-4L'}$, $A_1 = e^{4L'}$, and $A_2 = e^{L'}$ immediately yields $\widetilde{\Pi}$ with Properties~(i)--(iii).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:f2}]
+By the theorem of Gowers, Green, Manners, and Tao~\cite[Conjecture~1.1 and Theorem~1.2]{GGMT25}, every finite nonempty subset $S \subseteq \F_2^n$ with $|S + S| \le K |S|$ can be covered by at most $2 K^{12}$ cosets of a linear subspace $H \le \F_2^n$ of cardinality $|H| \le |S|$. (In particular, every piece $S$ with $|S + S| \le e^{80 L}|S|$ from Theorem~\ref{thm:inverse-mu} is covered by at most $2 e^{960 L}$ cosets of a subspace $H \le \F_2^n$ with $|H| \le |S|$.)
+
+For part~(i), apply Theorem~\ref{thm:inverse-mu} to $p$ with exceptional probability $\eta := \epsilon/2$, so the internal parameter is $L' := 24 L_0 \ge 24/\epsilon > 24$. This yields pairwise disjoint nonempty pieces $S_1, \dots, S_r \subseteq X$ ($r \le e^{4L'}$) of total mass at least $1 - \eta$ satisfying~\eqref{eq:extract-concl} at parameter $L'$. By~\cite{GGMT25}, each $S_i$ is covered by at most $M_0 := \lfloor 2 e^{960 L'} \rfloor$ cosets of a subspace $H_i \le \F_2^n$ with $|H_i| \le |S_i|$. Applying Lemma~\ref{lem:refine-couple}(i) with $\mu = e^{-4L'}$, $A_1 = e^{4L'}$, $A_2 = e^{L'}$, and $M_0$ produces at most $r M_0 \le 2 e^{964 L'} = e^{O(L_0)}$ pairwise disjoint nonempty pieces $S' \subseteq t + H_i$ covering total $p$-mass at least $1 - \epsilon$. Since $1/\epsilon < e^{L'}$ (as $L' \ge 24/\epsilon > 24$), we have $\eta \mu / (A_2 M_0) \ge \frac{1}{4} e^{-966 L'} > e^{-967 L'}$. Because $S' \subseteq t + H_i$ and $|H_i| \le |S_i|$, equation~\eqref{eq:refine-bounds} yields
+\[
+  e^{-967 L'} |H_i| \le e^{-967 L'} |S_i| \le |S'| \le |H_i| \le |S_i|
+\]
+and, for every $x \in S'$,
+\[
+  \frac{e^{-971 L'}}{|H_i|} \le \frac{e^{-4L'}}{|S_i|} \le p_x \le \frac{e^{L'}}{|S_i|} \le \frac{e^{L'}}{|H_i|},
+\]
+as well as $p(S') \ge \eta \mu / M_0 > e^{-966 L'}$. This proves~\eqref{eq:f2-coset-flat} for $p$, and the identical argument applies to $q$.
+
+For part~(ii), run part~(i) with exceptional probability $\epsilon/4$ on each side (replacing $L_0$ by $4 L_0$ and $L'$ by $96 L_0$). By part~(i) and $|S'_i| \le |H_i| \le e^{O(L_0)} |S'_i|$ (and similarly for $R'_j, W_j$), the retained families $S'_1, \dots, S'_r$ and $R'_1, \dots, R'_s$ satisfy the hypotheses of Lemma~\ref{lem:refine-couple}(ii) with $\mu = e^{-O(L_0)}$ and $A_1, A_2 = e^{O(L_0)}$. Invoking Lemma~\ref{lem:refine-couple}(ii) yields a subcoupling $\widetilde{\Pi}$ of mass at least $1 - \epsilon$ on which every paired $(S'_i, R'_j)$ satisfies $e^{-O(L_0)} 2^n \le |S'_i|\,|R'_j| \le |H_i|\,|W_j| \le e^{O(L_0)} 2^n$ and $\|U_{R'_j, S'_i}\|_{\op} \ge \kappa_{ij} \ge e^{-O(L_0)}$.
+
+To deduce the approximate annihilator commensurability, compute $\|U_{u+W, t+H}\|_{\op}$ exactly for arbitrary affine cosets $t + H$ and $u + W$ in $\F_2^n$. For any $v \in \C^{t+H}$ indexed as $v_x := v(t + x)$ ($x \in H$), set $\tilde{v}_x := (-1)^{u \cdot x} v_x$ (so $\|\tilde{v}\|_2 = \|v\|_2$); by character orthogonality on $W$,
+\begin{align*}
+  \langle U_{u+W, t+H} v, U_{u+W, t+H} v \rangle
+  &= \frac{1}{2^n} \sum_{x, x' \in H} v_x \overline{v_{x'}} \sum_{y \in W} (-1)^{(u+y)\cdot(x-x')} \\
+  &= \frac{|W|}{2^n} \sum_{\substack{x, x' \in H \\ x - x' \in W^\perp}} \tilde{v}_x \overline{\tilde{v}_{x'}} \\
+  &= \frac{|W|}{2^n} \sum_{c \in H / (H \cap W^\perp)} \left|\sum_{x \in c} \tilde{v}_x\right|^2
+  \le \frac{|W|\,|H \cap W^\perp|}{2^n} \|v\|_2^2,
+\end{align*}
+with equality attained by $v_x = |H \cap W^\perp|^{-1/2} (-1)^{u \cdot x} \one_{H \cap W^\perp}(x)$. Hence
+\[
+  \|U_{u+W, t+H}\|_{\op}
+  = \sqrt{\frac{|W|\,|H \cap W^\perp|}{2^n}}
+  = \sqrt{\frac{|H|\,|W|}{2^n}\,[H : H \cap W^\perp]^{-1}}.
+\]
+For every paired $(S'_i, R'_j)$, since $S'_i \subseteq t_i + H_i$ and $R'_j \subseteq u_j + W_j$, we have $\|U_{u_j+W_j, t_i+H_i}\|_{\op} \ge \|U_{R'_j, S'_i}\|_{\op} \ge e^{-O(L_0)}$ and $|H_i| |W_j| \le 2^n e^{O(L_0)}$. Consequently,
+\[
+  [W_j^\perp : H_i \cap W_j^\perp]
+  = \frac{2^n}{|W_j|\,|H_i \cap W_j^\perp|}
+  = \|U_{u_j+W_j, t_i+H_i}\|_{\op}^{-2} \le e^{O(L_0)},
+\]
+and by symmetry ($U^* = U$),
+\[
+  [H_i : H_i \cap W_j^\perp] = [W_j : W_j \cap H_i^\perp]
+  = \frac{|H_i|\,|W_j|}{2^n} \|U_{u_j+W_j, t_i+H_i}\|_{\op}^{-2} \le e^{O(L_0)}.
+\]
+Taking base-$2$ logarithms yields $\dim(H_i + W_j^\perp) - \dim(H_i \cap W_j^\perp) = \log_2[H_i : H_i \cap W_j^\perp] + \log_2[W_j^\perp : H_i \cap W_j^\perp] = O(L_0)$ (and the same value for $\dim(W_j + H_i^\perp) - \dim(W_j \cap H_i^\perp)$ by taking orthogonal complements).
+\end{proof}
+
+\subsection{Exponent sharpness and failure of 1D rearrangement}
+\label{subsec:sharpness}
+
+We record three explicit constructions showing that the optimal transport formulation of Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} cannot be replaced by the independent or one-dimensional comonotone coupling, that the exponential exponents $1/2$ and $1$ in Theorem~\ref{thm:ot-exp} are sharp, and that the exponent $\beta = 1/2$ in the block-correlation normalization $(P_i Q_j)^\beta / \kappa_{ij}$ cannot be lowered. (We do not optimize the numerical constants $12/e$ and $8$.)
+
+\subsubsection*{1. Failure of the independent coupling and sharpness of the exponents $1/2$ and $1$ in Theorem~\ref{thm:ot-exp}}
+Let $G$ be any finite abelian group of order $T \ge 4$, let $e_0 := \delta_0 \in \C^G$ be the point mass at $0 \in G$, and let $e_{\unif} := T^{-1/2} \one_G \in \C^G$. Under $U = \mathcal{F}_G$, we have $U e_0 = T^{-1/2} \one_{\widehat{G}}$ and $U e_{\unif} = \delta_{\one}$, where $\one \in \widehat{G}$ is the trivial character. Consider the unit vector
+\begin{equation}
+\label{eq:ex1-vec}
+  f := \frac{e_0 + e_{\unif}}{\|e_0 + e_{\unif}\|_2},
+  \qquad
+  \|e_0 + e_{\unif}\|_2^2 = 2(1 + T^{-1/2}).
+\end{equation}
+Direct evaluation gives $p_0 = q_{\one} = \frac{1}{2} + \frac{1}{2\sqrt{T}}$ and $p_x = q_\chi = \frac{1}{2(T + \sqrt{T})}$ for all $x \neq 0$ and $\chi \neq \one$. Since $p_0 > 1/2$, we have
+\begin{align*}
+  H(p)
+  &= -p_0 \log p_0 + (1 - p_0)\log\bigl(2T(1 + T^{-1/2})\bigr) \\
+  &= \log 2 + (1 - p_0)\log T + (1 - 2p_0)\log(1 + T^{-1/2})
+  < \frac{1}{2}\log T + \log 2,
+\end{align*}
+and the same holds for $H(q)$, so $D = H(p) + H(q) - \log T < 2\log 2$ for every $T \ge 4$.
+
+\begin{itemize}
+  \item \emph{Failure of $p \otimes q$ by $\Omega(\log T)$.} We have $a_0 = -\log p_0 < \log 2$, $b_{\one} = \log(T q_{\one}) > \log T - \log 2$, and $a_x = \log(2T(1 + T^{-1/2}))$, $b_\chi = -\log(2(1 + T^{-1/2}))$ for $x \neq 0, \chi \neq \one$. Under the independent coupling $p \otimes q$, the pair $(0, \one)$ has probability $p_0 q_{\one} > 1/4$ with $b_{\one} - a_0 > \log T - 2\log 2$, while $\{x \neq 0\} \times \{\chi \neq \one\}$ has probability $(1 - p_0)^2 = (\frac{1}{2} - \frac{1}{2\sqrt{T}})^2$ with $a_x - b_\chi > \log T + 2\log 2$. Hence
+  \[
+    \E_{p \otimes q}\bigl[(b_\chi - a_x)_+\bigr] > \frac{1}{4}(\log T - 2\log 2),
+    \qquad
+    \E_{p \otimes q}\bigl[|b_\chi - a_x|\bigr] = \frac{1}{2}\log T + \log 2 + O(T^{-1/2}\log T),
+  \]
+  diverging as $\Omega(\log T)$ despite $D < 2\log 2$, whereas Theorem~\ref{thm:ot-log} guarantees a coupling with $\E_\Pi[(b_\chi - a_x)_+] \le 12/e$ and $\E_\Pi[|b_\chi - a_x|] \le D + 24/e$.
+  \item \emph{Sharpness of the exponents $1/2$ and $1$ in Theorem~\ref{thm:ot-exp}.} For \emph{every} coupling $\Pi \in \Gamma(p, q)$, the marginal constraints force
+  \[
+    \Pi(0, \one) \ge p_0 + q_{\one} - 1 = \frac{1}{\sqrt{T}},
+  \]
+  while $T p_0 q_{\one} = T\bigl(\frac{1}{2} + \frac{1}{2\sqrt{T}}\bigr)^2 > \frac{T}{4}$. Consequently, for every exponent $\gamma > 1/2$ and every coupling $\Pi \in \Gamma(p, q)$,
+  \begin{equation}
+  \label{eq:ex1-sharp}
+    \E_\Pi\bigl[e^{\gamma(b_\chi - a_x)}\bigr]
+    = \E_\Pi\bigl[(T p_x q_\chi)^\gamma\bigr]
+    \ge \Pi(0, \one)\,(T p_0 q_{\one})^\gamma
+    > 4^{-\gamma} T^{\gamma - 1/2} \longrightarrow \infty
+    \qquad (T \to \infty).
+  \end{equation}
+  Furthermore, equipping $X$ and $Y$ with the singleton partitions $S_x = \{x\}$, $R_\chi = \{\chi\}$ (so that $e^{\tau_{x\chi}} = \max(1, \sqrt{T p_x q_\chi})$ by Remark~\ref{rem:ot-variants}(ii)), for every $\beta > 1$ and every coupling $\Pi \in \Gamma(p, q)$,
+  \[
+    \E_\Pi\bigl[e^{\beta \tau_{x\chi}}\bigr]
+    \ge \Pi(0, \one)\,(T p_0 q_{\one})^{\beta/2}
+    > 2^{-\beta} T^{(\beta - 1)/2} \longrightarrow \infty
+    \qquad (T \to \infty).
+  \]
+  Thus neither exponent ($1/2$ on $b_y - a_x$ nor $1$ on $\tau_{ij}$) in Theorem~\ref{thm:ot-exp} can be increased by any positive amount while maintaining a $T$-independent bound.
+\end{itemize}
+
+\subsubsection*{2. Failure of the 1D comonotone coupling for the $\tau_{ij}$-cost}
+Consider the finite abelian group $G := (\Z/2\Z)^2 \times (\Z/M\Z)^2$ of order $T = 4M^2$ ($M \ge 5$), with elements $(u_1, u_2, x_1, x_2)$ and characters $(v_1, v_2, y_1, y_2)$ paired by $U_{(v_1, v_2, y_1, y_2), (u_1, u_2, x_1, x_2)} = (2M)^{-1} (-1)^{u_1 v_1 + u_2 v_2} e^{2\pi i (x_1 y_1 + x_2 y_2)/M}$. Define the disjoint subsets of cardinality $2M$,
+\[
+  S_1 := \{0\} \times \Z/2\Z \times \{0\} \times \Z/M\Z,
+  \qquad
+  S_2 := \{1\} \times \Z/2\Z \times \Z/M\Z \times \{0\},
+\]
+and on $\widehat{G}$,
+\[
+  R_1 := \Z/2\Z \times \{0\} \times \Z/M\Z \times \{0\},
+  \qquad
+  R_2 := \Z/2\Z \times \{1\} \times \{0\} \times \Z/M\Z.
+\]
+Let $f_1 := (2M)^{-1/2} \one_{S_1}$ and $f_2(u_1, u_2, x_1, x_2) := (2M)^{-1/2}(-1)^{u_2} \one_{S_2}(u_1, u_2, x_1, x_2)$. Direct computation gives $g_1 := U f_1 = (2M)^{-1/2} \one_{R_1}$ and $g_2(v_1, v_2, y_1, y_2) := (U f_2)(v_1, v_2, y_1, y_2) = (2M)^{-1/2}(-1)^{v_1} \one_{R_2}(v_1, v_2, y_1, y_2)$. Now form the unit vector
+\[
+  f := \sqrt{\frac{3}{5}}\, f_1 + \sqrt{\frac{2}{5}}\, f_2,
+  \qquad
+  g = Uf = \sqrt{\frac{3}{5}}\, g_1 + \sqrt{\frac{2}{5}}\, g_2,
+\]
+and partition $X = S_1 \sqcup S_2$ and $Y = R_1 \sqcup R_2$ (with $P_1 = Q_1 = 3/5$ and $P_2 = Q_2 = 2/5$). On these cells, the logarithmic scales are strictly ordered in \emph{opposite} directions:
+\[
+  a|_{S_1} = \log(2M) - \log\!\left(\frac{3}{5}\right) < \log(2M) - \log\!\left(\frac{2}{5}\right) = a|_{S_2},
+\]
+\[
+  b|_{R_2} = \log(2M) + \log\!\left(\frac{2}{5}\right) < \log(2M) + \log\!\left(\frac{3}{5}\right) = b|_{R_1}.
+\]
+Consequently, every 1D comonotone coupling $\Pi_{\mono} \in \Gamma(p, q)$ of $(a, b)$ has the same unique coarse cell-pair masses $(2/5, 1/5, 2/5)$ on $(S_1 \times R_2, S_1 \times R_1, S_2 \times R_1)$, placing total mass $4/5$ on the cross blocks $(S_1 \times R_2) \cup (S_2 \times R_1)$. On $S_1 \times R_2$ we have
+\[
+  (U_{R_2, S_1})_{(v_1, 1, 0, y_2), (0, u_2, 0, x_2)} = \frac{1}{2M} (-1)^{u_2} e^{2\pi i x_2 y_2 / M},
+\]
+which is the Kronecker product of the $2 \times 2$ rank-$1$ matrix $\frac{1}{2}((-1)^{u_2})_{v_1, u_2}$ (operator norm $1$) and $M^{-1/2}$ times the unitary DFT on $\Z/M\Z$ (operator norm $M^{-1/2}$). Hence $\|U_{R_2, S_1}\|_{\op} = M^{-1/2}$, and identically $\|U_{R_1, S_2}\|_{\op} = M^{-1/2}$. By~\eqref{eq:kappa-bounds}, $\kappa_{12}, \kappa_{21} \le M^{-1/2}$, while $\sqrt{P_1 Q_2} = \sqrt{P_2 Q_1} = \sqrt{6}/5$, so $\tau_{12}, \tau_{21} \ge \log(\sqrt{6M}/5)$. Therefore every 1D comonotone coupling $\Pi_{\mono}$ satisfies
+\begin{equation}
+\label{eq:ex2-mono}
+  \E_{\Pi_{\mono}}[\tau_{ij}] \ge \frac{4}{5}\log\!\left(\frac{\sqrt{6M}}{5}\right)
+  = \frac{1}{5}\log T - O(1) \longrightarrow \infty
+  \qquad (T = 4M^2 \to \infty),
+\end{equation}
+even though $\E_{\Pi_{\mono}}[(b_y - a_x)_+] = 0$. By contrast, the block-diagonal coupling pairing $S_1 \to R_1$ (mass $3/5$) and $S_2 \to R_2$ (mass $2/5$) satisfies $(b_y - a_x)_+ + \tau_{ij} \equiv 0$. Thus the one-dimensional comonotone coupling fails for the $\tau_{ij}$-cost, so Theorems~\ref{thm:ot-log} and~\ref{thm:ot-exp} cannot be obtained from the one-dimensional comonotone coupling of $(a, b)$.
+
+\subsubsection*{3. Unimprovability of the normalization exponent $\beta = 1/2$ in $\sqrt{P_i Q_j}/\kappa_{ij}$}
+Let $N \ge 1$ be a positive integer, set $T = N^2$ and $G = \Z/N^2\Z$, and let $f = N^{-1/2} \one_{N\Z/N^2\Z}$, so $g = Uf = f$ ($D = 0$). For any positive divisor $k \mid N$, partition $X = Y = N\Z/N^2\Z$ into $k$ equal cells $S_1, \dots, S_k$ and $R_1, \dots, R_k$ of cardinality $N/k$, so $P_i = Q_j = 1/k$. Since $xy \equiv 0 \pmod{N^2}$ for all $x \in S_i, y \in R_j$, every entry of $U_{R_j, S_i}$ equals $1/N$. Hence $U_{R_j, S_i}$ is rank-$1$ with operator norm $(N/k)/N = 1/k$, attained by $A = S_i, B = R_j$, giving
+\[
+  \kappa_{ij} = \|U_{R_j, S_i}\|_{\op} = \frac{1}{k} = \sqrt{P_i Q_j},
+  \qquad
+  \tau_{ij} = 0 \qquad (1 \le i, j \le k).
+\]
+In particular, if $\sqrt{P_i Q_j}$ in~\eqref{eq:def-kappa-tau} were replaced by $(P_i Q_j)^\beta$ for any $\beta < 1/2$, then on this $D = 0$ extremizer every coupling $\Pi \in \Gamma(p, q)$ would suffer $\E_\Pi[\log^+((P_i Q_j)^\beta / \kappa_{ij})] = (1 - 2\beta)\log k \to \infty$ as $k = N \to \infty$. Thus $\beta = 1/2$ cannot be lowered.
+
+% =============================================================================
+\section{Equivalence with polynomial convex Freiman--Ruzsa over \texorpdfstring{$\Z$}{Z}}
+\label{sec:pcfr}
+% =============================================================================
+
+Theorem~\ref{thm:inverse-mu} decomposes almost all mass of both $p$ and $q$ on $\Z/T\Z$ into flat pieces $S \subseteq \{0, \dots, T-1\}$ with ordinary integer doubling $|S + S| \le e^{O(L)} |S|$. By Freiman's theorem~\cite{Fre73} and its quantitative refinements~\cite{Ruz94,San12,San13} (as well as the recent preprint~\cite{Rag26}), small-doubling sets of integers are structured by generalized arithmetic progressions and convex progressions, and in characteristic $2$ the polynomial Freiman--Ruzsa theorem~\cite{GGMT25} already yields the subspace-coset structure of Corollary~\ref{cor:f2}. Over $\Z$, however, the polynomial convex Freiman--Ruzsa conjecture remains open; for finite lattice-point sets in $\R^n$, Lovett and Regev~\cite[Theorem~1.4]{LR17} constructed a counterexample refuting the variant asking for a polynomial-density intersection with a generalized arithmetic (box) progression $G \subset \R^n$ of dimension $O(\log K)$ and size $|G| \le |A|$, which rules out genuine boxes in general and motivates the convex-progression formulation below (without asserting uniqueness of convex progressions among possible structural models).
+
+Formally, a \emph{symmetric convex progression} of \emph{rank} (or \emph{dimension}) $r \ge 1$ in $\Z$ is a finite set of the form
+\[
+  \mathcal{P} = \Phi(C \cap \Z^r),
+\]
+where $C \subset \R^r$ is a bounded centrally symmetric convex body (or, allowing degenerate lower-dimensional cases uniformly, any nonempty bounded centrally symmetric convex set $C = -C \subset \R^r$) and $\Phi : \Z^r \to \Z$ is a group homomorphism. We begin with an elementary doubling estimate for symmetric convex progressions that holds without assuming $\Phi$ is injective.
+
+\begin{lemma}[Doubling of symmetric convex progressions]
+\label{lem:conv-prog-dbl}
+Let $\mathcal{P} = \Phi(C \cap \Z^r) \subset \Z$ be a symmetric convex progression of rank $r \ge 1$. Then $\mathcal{Q} := \Phi(2C \cap \Z^r)$ is a symmetric convex progression of the same rank $r$ satisfying
+\begin{equation}
+\label{eq:conv-prog-dbl}
+  \mathcal{P} - \mathcal{P} \subseteq \mathcal{Q}
+  \qquad\text{and}\qquad
+  |\mathcal{Q}| \le 4^r |\mathcal{P}|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $C$ is convex and centrally symmetric ($C = -C$), for any $u, v \in C \cap \Z^r$ we have $u - v = 2 \cdot \frac{u + (-v)}{2} \in 2C \cap \Z^r$, so $\mathcal{P} - \mathcal{P} = \Phi((C \cap \Z^r) - (C \cap \Z^r)) \subseteq \Phi(2C \cap \Z^r) = \mathcal{Q}$. To bound $|\mathcal{Q}|$, partition $2C \cap \Z^r$ according to the $4^r$ cosets of $4\Z^r$ in $\Z^r$. For each coset $\gamma \in \Z^r / 4\Z^r$ meeting $2C \cap \Z^r$, pick one representative $v_\gamma \in (2C \cap \Z^r) \cap \gamma$. For any $v \in (2C \cap \Z^r) \cap \gamma$, we have $w := (v - v_\gamma)/4 \in \Z^r$, and by convexity and central symmetry of $C$,
+\[
+  w = \frac{1}{2}\!\left(\frac{v}{2}\right) + \frac{1}{2}\!\left(-\frac{v_\gamma}{2}\right) \in C \cap \Z^r.
+\]
+Writing $4 \cdot \mathcal{P} := \{4z : z \in \mathcal{P}\}$ for the scalar dilate (distinct from a fourfold sumset), because $\Phi : \Z^r \to \Z$ is a homomorphism we have $\Phi(v) = \Phi(v_\gamma) + 4\Phi(w) \in \Phi(v_\gamma) + 4 \cdot \mathcal{P}$. Taking the union over all nonempty cosets $\gamma$ gives $\mathcal{Q} \subseteq \bigcup_\gamma (\Phi(v_\gamma) + 4 \cdot \mathcal{P})$. Since $\Z$ is torsion-free, the map $z \mapsto \Phi(v_\gamma) + 4z$ is injective on $\Z$, so $|\Phi(v_\gamma) + 4 \cdot \mathcal{P}| = |\mathcal{P}|$ for every $\gamma$, and hence $|\mathcal{Q}| \le 4^r |\mathcal{P}|$.
+\end{proof}
+
+We say that the \emph{polynomial convex Freiman--Ruzsa conjecture} holds over $\Z$ if there exist absolute constants $C_1, C_3 > 0$ and $C_2 \ge 1$ such that every finite nonempty set $A \subset \Z$ with $|A + A| \le K |A|$ ($K \ge 1$) and $k := \max(1, \log K)$ can be covered by at most $e^{C_1 k}$ translates of a symmetric convex progression $\mathcal{P} \subset \Z$ of rank at most $C_2 k$ and image cardinality $|\mathcal{P}| \le |A| e^{C_3 k}$. Note that this formulation bounds the \emph{image} cardinality $|\Phi(C \cap \Z^r)|$ of a possibly non-injective homomorphism $\Phi$ (matching the formulation in the recent preprint~\cite[Question~1.2 and Definition~2.6]{Rag26}) rather than requiring $\Phi$ to be injective or bounding $|C \cap \Z^r|$; requiring $m_0$-properness for an integer $m_0 \ge 1$ (injectivity of $\Phi$ on $m_0 C \cap \Z^r$ with $|\mathcal{P}| \le |A|$) is formally stronger and implies the image-cardinality version above. The next two propositions establish that the image-cardinality conjecture above is equivalent to the \emph{single-piece} DFT convex-progression hypothesis of Proposition~\ref{prop:dft-to-pcfr}, and in turn to the full coupled convex-progression decomposition of Proposition~\ref{prop:pcfr-to-dft}.
+
+\begin{proposition}[Single-piece DFT convex-progression structure $\implies$ polynomial convex PFR over $\Z$]
+\label{prop:dft-to-pcfr}
+Suppose there exist absolute constants $C_1, C_3 > 0$ and $C_2 \ge 1$ such that for every integer $T \ge 1$ and every unit vector $f \in \C^T$ with DFT deficit $D = H(p) + H(q) - \log T$ and $d := 1 + D$, there exists a nonempty subset $S \subseteq \supp(p)$ with $p(S) \ge e^{-C_1 d}$ that is contained in a translate of a symmetric convex progression $\mathcal{P} \subset \Z$ of rank $1 \le r \le C_2 d$ and cardinality $|\mathcal{P}| \le |S| e^{C_3 d}$. Then there exist absolute constants $C'_1, C'_3 > 0$ and $C'_2 \ge 1$ (depending only on $C_1, C_2, C_3$) such that every finite nonempty set $A \subset \Z$ of cardinality $N = |A|$ with $|A + A| = K N$ ($K \ge 1$) and $k := \max(1, \log K)$ can be covered by at most $e^{C'_1 k}$ translates of a symmetric convex progression $\mathcal{Q} \subset \Z$ of rank at most $C'_2 k$ and cardinality $|\mathcal{Q}| \le N e^{C'_3 k}$.
+\end{proposition}
+
+\begin{proof}
+Translate $A$ so that $\min A = 0$, pick an integer $T > 2\diam(A)$, and let $r_{A+A}(s) := |\{(a, a') \in A \times A : a + a' = s\}|$. Define the unit vector
+\[
+  f := \frac{\one_A * \one_A}{\sqrt{\Lambda}}, \qquad \Lambda := \sum_{s \in A + A} r_{A+A}(s)^2 = \Lambda(A).
+\]
+By Cauchy--Schwarz, $N^4 = \bigl(\sum_{s \in A+A} r_{A+A}(s)\bigr)^2 \le |A + A| \Lambda = K N \Lambda$, so $\Lambda \ge N^3 / K$. Since $p_s = |f_s|^2$ is supported on $A + A$, concavity of the logarithm gives $H(p) \le \log |A + A| = \log(KN)$.
+
+Because $T > 2\diam(A)$, ordinary integer convolution agrees with cyclic convolution modulo $T$, so the DFT $g = Uf$ satisfies $g_y = (T \Lambda)^{-1/2} \bigl(\sum_{a \in A} e^{2\pi i ay / T}\bigr)^2$ for all $0 \le y \le T - 1$ (note that this reduction requires the hypothesis only for nonnegative vectors $f \ge 0$). Taking moduli gives
+\[
+  \sqrt{q_y} = |g_y| = \frac{1}{\sqrt{T \Lambda}} \left|\sum_{a \in A} e^{2\pi i ay / T}\right|^2
+  \qquad (0 \le y \le T - 1).
+\]
+By Parseval's identity for $\one_A$, $\sum_{y \in Y} \sqrt{q_y} = T N / \sqrt{T \Lambda} = N \sqrt{T/\Lambda}$. Applying Jensen's inequality with weights $q_y$ gives
+\[
+  \frac{1}{2} H(q) = \sum_{y \in Y} q_y \log\!\left(\frac{1}{\sqrt{q_y}}\right)
+  \le \log\!\left(\sum_{y \in Y} \sqrt{q_y}\right)
+  = \log\!\left(N \sqrt{\frac{T}{\Lambda}}\right),
+\]
+and hence $H(q) \le \log(T N^2 / \Lambda) \le \log(T K / N)$. Consequently,
+\[
+  D = H(p) + H(q) - \log T \le \log(KN) + \log\!\left(\frac{TK}{N}\right) - \log T = 2 \log K \le 2k,
+\]
+so $d = 1 + D \le 3k$.
+
+By hypothesis, there exists a nonempty subset $S \subseteq \supp(p) = A + A$ with $p(S) \ge e^{-C_1 d} \ge e^{-3 C_1 k}$ contained in a translate $x_0 + \mathcal{P}$ of a symmetric convex progression $\mathcal{P} = \Phi(C \cap \Z^r)$ of rank $r \le C_2 d \le 3 C_2 k$ and cardinality
+\[
+  |\mathcal{P}| \le |S| e^{C_3 d} \le |A + A| e^{3 C_3 k} = K N e^{3 C_3 k} \le N e^{(1 + 3 C_3) k}.
+\]
+Let $X_1, X_2$ be independent random variables uniformly distributed on $A$. Since $r_{A+A}(s) \le N$ for every $s$, we have pointwise
+\[
+  p_s = \frac{r_{A+A}(s)^2}{\Lambda}
+  \le \frac{N r_{A+A}(s)}{N^3 / K}
+  = K \frac{r_{A+A}(s)}{N^2} = K\,\PP(X_1 + X_2 = s).
+\]
+Summing over $s \in S$ yields $\PP(X_1 + X_2 \in S) \ge K^{-1} p(S) \ge e^{-(1 + 3 C_1) k}$. Fixing a value $a_0 \in A$ of $X_2$ that attains at least the average gives a subset $A' := A \cap (S - a_0) \subseteq A$ of cardinality $|A'| \ge N e^{-(1 + 3 C_1) k}$ contained in the translate $(x_0 - a_0) + \mathcal{P}$.
+
+We conclude by Ruzsa's covering argument~\cite{Ruz94} and Lemma~\ref{lem:conv-prog-dbl}. Let $Z \subseteq A$ be a maximal subset such that the translates $\{z + A' : z \in Z\}$ are pairwise disjoint. Because $Z + A' \subseteq A + A$, disjointness gives
+\[
+  |Z| \le \frac{|A + A|}{|A'|} \le \frac{K N}{N e^{-(1 + 3 C_1) k}} \le e^{(2 + 3 C_1) k}.
+\]
+By maximality of $Z$, every $a \in A$ satisfies $(a + A') \cap (z + A') \neq \emptyset$ for some $z \in Z$, so $a \in z + A' - A'$. Since $A' \subseteq (x_0 - a_0) + \mathcal{P}$, we have $A' - A' \subseteq \mathcal{P} - \mathcal{P} \subseteq \mathcal{Q} := \Phi(2C \cap \Z^r)$ by Lemma~\ref{lem:conv-prog-dbl}, and thus $A \subseteq \bigcup_{z \in Z} (z + \mathcal{Q})$. Moreover, $\mathcal{Q}$ is a symmetric convex progression of rank $r \le 3 C_2 k$ and, by~\eqref{eq:conv-prog-dbl},
+\[
+  |\mathcal{Q}| \le 4^r |\mathcal{P}| \le N e^{(1 + 3 C_3 + 3 C_2 \log 4) k}.
+\]
+Setting $C'_1 := 2 + 3 C_1$, $C'_2 := 3 C_2$, and $C'_3 := 1 + 3 C_3 + 3 C_2 \log 4$ completes the proof (translating $A$ back by $\min A$ merely shifts the covering translates $z + \mathcal{Q}$ to $(z + \min A) + \mathcal{Q}$, leaving the translate count, rank, and cardinality of $\mathcal{Q}$ unchanged).
+\end{proof}
+
+\begin{proposition}[Polynomial convex PFR over $\Z$ $\implies$ coupled convex-progression structure]
+\label{prop:pcfr-to-dft}
+Assume the polynomial convex Freiman--Ruzsa conjecture holds over $\Z$ with absolute constants $C_1, C_3 > 0$ and $C_2 \ge 1$. Then for every integer $T \ge 1$, every unit vector $f \in \C^T$ with DFT $g = Uf$ and deficit $D = H(p) + H(q) - \log T$, and every $0 < \epsilon < 1$, setting $L_0 := (1 + D)/\epsilon$ and $L := 12 L_0$:
+\begin{enumerate}
+  \item Each of $p$ and $q$ assigns total probability at least $1 - \epsilon$ to a disjoint union of at most $e^{O(L)}$ nonempty subsets $S' \subseteq \{0, \dots, T-1\}$ such that every $S'$ satisfies $e^{-O(L)}/|S'| \le \Pr(x) \le e^{O(L)}/|S'|$ ($x \in S'$) and is contained in a translate of a symmetric convex progression $\mathcal{P} \subset \Z$ of rank $O(L)$ and cardinality $|\mathcal{P}| \le |S'| e^{O(L)}$.
+  \item Moreover, there exist such pairwise disjoint nonempty subsets $S'_1, \dots, S'_r \subseteq X$ (with $S'_i \subseteq x_i + \mathcal{P}_i$) and $R'_1, \dots, R'_s \subseteq Y$ (with $R'_j \subseteq y_j + \mathcal{Q}_j$) with $r, s \le e^{O(L_0)}$, together with a subcoupling $\widetilde{\Pi} \le \Pi \in \Gamma(p, q)$ of total mass at least $1 - \epsilon$ supported on $\supp(\widetilde{\Pi}) \subseteq \bigl(\bigcup_{i=1}^r S'_i\bigr) \times \bigl(\bigcup_{j=1}^s R'_j\bigr)$, such that every pair $(S'_i, R'_j)$ with $\widetilde{\Pi}(S'_i \times R'_j) > 0$ has matched cardinality products $e^{-O(L_0)} T \le |S'_i| |R'_j| \le |\mathcal{P}_i| |\mathcal{Q}_j| \le e^{O(L_0)} T$ and transfer norm $\|U_{R'_j, S'_i}\|_{\op} \ge \kappa_{ij} \ge e^{-O(L_0)}$. All implied constants depend only on $C_1, C_2, C_3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(i), apply Theorem~\ref{thm:inverse-mu} on $\Z/T\Z$ to $p$ with exceptional probability $\eta := \epsilon/2$, so $L' := 24 L_0 = 2L \ge 24/\epsilon > 24$. We obtain pairwise disjoint nonempty subsets $S_1, \dots, S_r \subseteq X \subseteq \{0, \dots, T-1\}$ ($r \le e^{4L'}$) covering mass at least $1 - \eta$, each satisfying $p(S_i) > e^{-4L'}$, $e^{-4L'}/|S_i| < p_x \le e^{L'}/|S_i|$ ($x \in S_i$), and $|S_i +_{\Z} S_i| < e^{81 L'} |S_i|$. Applying the polynomial convex PFR hypothesis to each $S_i$ with $K = e^{81 L'}$ ($k = 81 L'$) covers $S_i$ by at most $M_0 := \lfloor e^{81 C_1 L'} \rfloor$ translates of a symmetric convex progression $\mathcal{P}_i \subset \Z$ of rank at most $81 C_2 L'$ and cardinality $|\mathcal{P}_i| \le |S_i| e^{81 C_3 L'}$. Invoking Lemma~\ref{lem:refine-couple}(i) with $\mu = e^{-4L'}$, $A_1 = e^{4L'}$, $A_2 = e^{L'}$, and $M_0$ (using $1/\epsilon < e^{L'}$, so $\eta \mu / (A_2 M_0) \ge \frac{1}{2} e^{-(6 + 81 C_1) L'}$) produces at most $r M_0 \le e^{(4 + 81 C_1) L'} = e^{O(L)}$ pairwise disjoint nonempty pieces $S' \subseteq x + \mathcal{P}_i$ of total $p$-mass at least $1 - \epsilon$, each satisfying $p(S') \ge e^{-O(L)}$, $e^{-O(L)}/|S'| \le p_x \le e^{L'}/|S'|$ ($x \in S'$), and $|\mathcal{P}_i| \le |S_i| e^{81 C_3 L'} \le 2 e^{(6 + 81 C_1 + 81 C_3) L'} |S'| = |S'| e^{O(L)}$. The identical argument applies to $q$.
+
+For part~(ii), run part~(i) with exceptional probability $\epsilon/4$ on each side (replacing $L_0$ by $4 L_0$) and invoke Lemma~\ref{lem:refine-couple}(ii) directly with $\mu = e^{-O(L_0)}$ and $A_1, A_2 = e^{O(L_0)}$ to obtain a subcoupling $\widetilde{\Pi}$ of total mass at least $1 - \epsilon$ on which every paired $(S'_i, R'_j)$ satisfies $e^{-O(L_0)} T \le |S'_i|\,|R'_j| \le e^{O(L_0)} T$ and $\|U_{R'_j, S'_i}\|_{\op} \ge \kappa_{ij} \ge e^{-O(L_0)}$. Because $|S'_i| \le |\mathcal{P}_i| \le |S'_i| e^{O(L_0)}$ and $|R'_j| \le |\mathcal{Q}_j| \le |R'_j| e^{O(L_0)}$, the matched cardinality-product bound immediately extends to $|\mathcal{P}_i|\,|\mathcal{Q}_j| \le e^{O(L_0)} T$.
+\end{proof}
+
+Finally, Proposition~\ref{prop:pcfr-to-dft}(i) directly implies the single-piece hypothesis of Proposition~\ref{prop:dft-to-pcfr}, closing the equivalence loop among the polynomial convex Freiman--Ruzsa conjecture over $\Z$, the single-piece DFT hypothesis of Proposition~\ref{prop:dft-to-pcfr}, and the full coupled decomposition of Proposition~\ref{prop:pcfr-to-dft}. Indeed, applying Proposition~\ref{prop:pcfr-to-dft}(i) at $\epsilon = 1/2$ (so $L = 24 d$ with $d = 1 + D \ge 1$) produces at most $e^{O(d)}$ pairwise disjoint nonempty subsets $S' \subseteq \supp(p)$ carrying total $p$-mass at least $1/2$, each contained in a translate of a symmetric convex progression $\mathcal{P} \subset \Z$ of rank $O(d)$ and cardinality $|\mathcal{P}| \le |S'| e^{O(d)}$; by the pigeonhole principle, at least one retained piece $S'$ satisfies $p(S') \ge \frac{1}{2} e^{-O(d)} = e^{-O(d)}$.
+
+\begin{remark}[Unconditional quasipolynomial bounds]
+\label{rem:sanders}
+While the polynomial convex Freiman--Ruzsa conjecture over $\Z$ remains open, published unconditional Freiman--Ruzsa covering theorems already supply a quasipolynomial counterpart of Proposition~\ref{prop:pcfr-to-dft} with the exact same image-cardinality formulation. Specifically, Sanders's Bogolyubov--Ruzsa theorem~\cite{San12,San13} (incorporating Konyagin's refinement; see also~\cite[Theorem~1.3]{Rag26}) covers any finite nonempty $A \subset \Z$ with $|A + A| \le K |A|$ ($K \ge 1$) by at most $\exp\bigl(O(\log^{3+o(1)}(2K))\bigr)$ translates of a symmetric convex progression $\mathcal{P} \subset \Z$ of rank $O(\log^{3+o(1)}(2K))$ and image cardinality $|\mathcal{P}| \le |A|\exp\bigl(O(\log^{3+o(1)}(2K))\bigr)$ (the subgroup factor in a convex coset progression being trivial since $\Z$ is torsion-free). Substituting this published bound with $K = e^{81 L'}$ into Lemma~\ref{lem:refine-couple} as in the proof of Proposition~\ref{prop:pcfr-to-dft} already yields an unconditional coupled convex-progression decomposition of $p$ and $q$ with rank $O(L_0^{3+o(1)})$ and piece counts, density ratios $|\mathcal{P}_i|/|S'_i|$, $|\mathcal{Q}_j|/|R'_j|$, cardinality-product ratio $|\mathcal{P}_i||\mathcal{Q}_j|/T$, and inverse transfer norm $\|U_{R'_j, S'_i}\|_{\op}^{-1}$ all bounded by $\exp\bigl(O(L_0^{3+o(1)})\bigr)$. As an optional quantitative upgrade confined solely to this remark (and not used in any main theorem, corollary, or equivalence proposition), the recent preprint of Raghavan~\cite[Question~1.2 and Theorem~1.4]{Rag26} improves the exponent from $\log^{3+o(1)}(2K)$ to $O(\log(3K)\log\log(3K))$ for the translate count, rank, and relative image cardinality simultaneously; substituting~\cite[Theorem~1.4]{Rag26} with $K = e^{81 L'}$ ($\log(3K) \asymp L_0$) and $M_0 = \exp\bigl(O(L_0 \log(2L_0))\bigr)$ into Lemma~\ref{lem:refine-couple} sharpens all of the exponents above from $O(L_0^{3+o(1)})$ to $O(L_0 \log(2L_0))$.
+\end{remark}
+
+% =============================================================================
+\begin{thebibliography}{99}
+% =============================================================================
+
+\bibitem{BS94}
+A.~Balog and E.~Szemer\'edi,
+\emph{A statistical theorem of set addition},
+Combinatorica \jvol{14} (1994), no.~3, 263--268.
+
+\bibitem{Bec75}
+W.~Beckner,
+\emph{Inequalities in Fourier analysis},
+Ann.\ of Math.\ (2) \jvol{102} (1975), no.~1, 159--182.
+
+\bibitem{Blo25}
+T.~F.~Bloom,
+\emph{Control and its applications in additive combinatorics},
+preprint (2025), arXiv:2501.09470.
+
+\bibitem{Chr14}
+M.~Christ,
+\emph{A sharpened Hausdorff--Young inequality},
+preprint (2014), arXiv:1406.1210.
+
+\bibitem{CBTW17}
+P.~J.~Coles, M.~Berta, M.~Tomamichel, and S.~Wehner,
+\emph{Entropic uncertainty relations and their applications},
+Rev.\ Modern Phys.\ \jvol{89} (2017), no.~1, 015002 (58~pp.).
+
+\bibitem{DCT91}
+A.~Dembo, T.~M.~Cover, and J.~A.~Thomas,
+\emph{Information theoretic inequalities},
+IEEE Trans.\ Inform.\ Theory \jvol{37} (1991), no.~6, 1501--1518.
+
+\bibitem{Deu83}
+D.~Deutsch,
+\emph{Uncertainty in quantum measurements},
+Phys.\ Rev.\ Lett.\ \jvol{50} (1983), no.~9, 631--633.
+
+\bibitem{DS89}
+D.~L.~Donoho and P.~B.~Stark,
+\emph{Uncertainty principles and signal recovery},
+SIAM J.\ Appl.\ Math.\ \jvol{49} (1989), no.~3, 906--931.
+
+\bibitem{Fre73}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Translations of Mathematical Monographs, vol.~\jvol{37},
+American Mathematical Society, Providence, RI, 1973 (Russian original, Kazan, 1966).
+
+\bibitem{FGG13}
+S.~Friedland, V.~Gheorghiu, and G.~Gour,
+\emph{Universal uncertainty relations},
+Phys.\ Rev.\ Lett.\ \jvol{111} (2013), no.~23, 230401;
+erratum, \emph{ibid.}\ \jvol{112} (2014), no.~11, 119905.
+
+\bibitem{Gow98}
+W.~T.~Gowers,
+\emph{A new proof of Szemer\'edi's theorem for arithmetic progressions of length four},
+Geom.\ Funct.\ Anal.\ \jvol{8} (1998), no.~3, 529--551.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549.
+
+\bibitem{Hir57}
+I.~I.~Hirschman, Jr.,
+\emph{A note on entropy},
+Amer.\ J.\ Math.\ \jvol{79} (1957), no.~1, 152--156.
+
+\bibitem{KP02}
+M.~Krishna and K.~R.~Parthasarathy,
+\emph{An entropic uncertainty principle for quantum measurements},
+Sankhy\=a Ser.\ A \jvol{64} (2002), 842--852.
+
+\bibitem{LP61}
+H.~J.~Landau and H.~O.~Pollak,
+\emph{Prolate spheroidal wave functions, Fourier analysis and uncertainty. II},
+Bell System Tech.\ J.\ \jvol{40} (1961), no.~1, 65--84.
+
+\bibitem{Lie90}
+E.~H.~Lieb,
+\emph{Gaussian kernels have only Gaussian maximizers},
+Invent.\ Math.\ \jvol{102} (1990), no.~1, 179--208.
+
+\bibitem{LR17}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ (2017), Paper No.~8, 6~pp.
+
+\bibitem{MU88}
+H.~Maassen and J.~B.~M.~Uffink,
+\emph{Generalized entropic uncertainty relations},
+Phys.\ Rev.\ Lett.\ \jvol{60} (1988), no.~12, 1103--1106.
+
+\bibitem{Mes92}
+R.~Meshulam,
+\emph{An uncertainty inequality for groups of order $pq$},
+European J.\ Combin.\ \jvol{13} (1992), no.~5, 401--407.
+
+\bibitem{Mes06}
+R.~Meshulam,
+\emph{An uncertainty inequality for finite abelian groups},
+European J.\ Combin.\ \jvol{27} (2006), no.~1, 63--67.
+
+\bibitem{OP04}
+M.~\"Ozayd\i n and T.~Przebinda,
+\emph{An entropy-based uncertainty principle for a locally compact abelian group},
+J.\ Funct.\ Anal.\ \jvol{215} (2004), no.~1, 241--252.
+
+\bibitem{Pet12}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \jvol{32} (2012), no.~6, 721--733.
+
+\bibitem{PRZ13}
+Z.~Pucha\l a, \L.~Rudnicki, and K.~\.Zyczkowski,
+\emph{Majorization entropic uncertainty relations},
+J.\ Phys.\ A \jvol{46} (2013), no.~27, 272002.
+
+\bibitem{Rag26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+preprint (December 2025; revised February 2026), arXiv:2512.11217v2.
+
+\bibitem{RS24}
+C.~Reiher and T.~Schoen,
+\emph{Note on the theorem of Balog, Szemer\'edi, and Gowers},
+Combinatorica \jvol{44} (2024), no.~3, 691--698.
+
+\bibitem{RPZ14}
+\L.~Rudnicki, Z.~Pucha\l a, and K.~\.Zyczkowski,
+\emph{Strong majorization entropic uncertainty relations},
+Phys.\ Rev.\ A \jvol{89} (2014), no.~5, 052115.
+
+\bibitem{Ruz94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{San12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655.
+
+\bibitem{San13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127.
+
+\bibitem{Sch15}
+T.~Schoen,
+\emph{New bounds in Balog--Szemer\'edi--Gowers theorem},
+Combinatorica \jvol{35} (2015), no.~6, 695--701.
+
+\bibitem{SSV05}
+B.~Sudakov, E.~Szemer\'edi, and V.~H.~Vu,
+\emph{On a question of Erd\H{o}s and Moser},
+Duke Math.\ J.\ \jvol{129} (2005), no.~1, 129--155.
+
+\bibitem{Tao05}
+T.~Tao,
+\emph{An uncertainty principle for cyclic groups of prime order},
+Math.\ Res.\ Lett.\ \jvol{12} (2005), no.~1, 121--127.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\bibitem{TV06}
+T.~Tao and V.~H.~Vu,
+\emph{Additive Combinatorics},
+Cambridge Studies in Advanced Mathematics, vol.~\jvol{105},
+Cambridge University Press, Cambridge, 2006.
+
+\bibitem{Vil09}
+C.~Villani,
+\emph{Optimal Transport: Old and New},
+Grundlehren der mathematischen Wissenschaften, vol.~\jvol{338},
+Springer-Verlag, Berlin, 2009.
+
+\bibitem{WW21}
+A.~Wigderson and Y.~Wigderson,
+\emph{The uncertainty principle: variations on a theme},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{58} (2021), no.~2, 225--261.
+
+\end{thebibliography}
+
+\end{document}

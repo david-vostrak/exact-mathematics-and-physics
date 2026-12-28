@@ -1,0 +1,1279 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Sharp Quadratic Transport, Late-Time Log-Sobolev Inequalities, and Concentration Under Contractive Markov Kernels}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\dd}{\mathsf{d}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Lip}{\mathrm{Lip}}
+\newcommand{\etaKL}{\eta_{\mathrm{KL}}}
+\newcommand{\etachisq}{\eta_{\chi^2}}
+\newcommand{\Id}{I_d}
+\newcommand{\Gauss}{\mathcal{N}}
+
+\title[Transport, Late-Time LSI, and Contractive Kernels]{%
+  Sharp Quadratic Transport, Late-Time Log-Sobolev Inequalities,\\
+  and Concentration Under Contractive Markov Kernels}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 60E15, 49Q22; Secondary 26D10, 60J05, 94A17}
+\keywords{Talagrand transportation-cost inequality, strong data processing inequality, logarithmic Sobolev inequality, Poincar\'e inequality, Gaussian convolution, concentration of measure, relative Fisher information}
+
+\begin{document}
+
+\begin{abstract}
+We establish sharp, dimension-free transportation-cost, concentration, and logarithmic Sobolev inequalities for probability measures arising as the output of a Markov kernel that contracts Kullback--Leibler divergence at a given input law $P$. No log-concavity, curvature, bounded-support, or input logarithmic Sobolev hypothesis is assumed. While our quadratic transport theorem and exponential dual inequality hold for general contractive Markov kernels (into Polish metric spaces and general measurable spaces, respectively), our concentration, late-time logarithmic Sobolev, heat-flow, smoothing-necessity, and gap-exclusion theorems specialize to the additive Gaussian channel on $\R^d$.
+
+First, if a Markov kernel $K$ from a measurable space into a Polish metric space $(\cY, \dd)$ satisfies $D(\alpha K \| PK) \le b\, D(\alpha \| P)$ for all input laws $\alpha$ with $D(\alpha \| P) < \infty$ ($0 \le b < 1$) and $K(x, \cdot)$ satisfies Talagrand's quadratic transport inequality $T_2(c)$ for $P$-almost every $x$, then the output measure $PK$ automatically has finite quadratic moments and satisfies $T_2(c/(1 - b))$. For the unit-variance additive Gaussian kernel on $\R^d$, the constant $(1 - b)^{-1}$ is attained by $P = \Gauss(0, \frac{b}{1-b}\Id)$. The proof is a self-contained reverse-forward coupling iteration that uses truncated Kantorovich duality to avoid measurable selection and a priori moment hypotheses.
+
+Second, specializing to the unit-variance additive Gaussian channel on $\R^d$, the Donsker--Varadhan dual form of the KL strong data processing inequality yields sharp subgaussianity of $P$ with variance proxy $\frac{b}{1-b}$, the exact covariance cap $\Cov(P) \preceq \frac{b}{1-b}\Id$, the dimension-free smoothed Poincar\'e constant $C_P(P_1) \le (1 - b)^{-1}$, the radial fourth-moment ceiling $\Var_P(\|X - \E_P X\|^2) \le \frac{2b(1+b)}{(1-b)^2} d$, $1$-Lipschitz subgaussian concentration for $P_1 = P * \gamma_1$, and an asymptotically sharp total-variation decay bound $\TV(R_t, P_t)^2 \le \frac{b D(R \| P)}{\pi(1 - b)(t - 1)}$ ($t > 1$) along Gaussian heat flow.
+
+Third, combining $P_1 \in T_2(C)$ ($C = (1 - b)^{-1}$) with semiconvexity of Gaussian convolutions yields a dimension-free late-time logarithmic Sobolev inequality for $P_u = P * \gamma_u$ whenever $u > 1 + C$, with constant $(u - 1) + \frac{4C}{(1 - C/(u - 1))^2}$. Together with a rigorous integral de Bruijn identity for arbitrary $b$-contractive priors, this implies that $(u + 16C) D(R_u \| P_u)$ is nonincreasing for $u \ge 1 + 2C$ and yields explicit $O(C) D(R_1 \| P_1)$ cumulative integral and discrete bounds on the excess $[D(R_u \| P_u) - \frac{u}{2} I(R_u \| P_u)]_+$.
+
+Finally, we show that one-step smoothing in the quadratic transport theorem is strictly necessary: for every $b \in (0, 1)$ and $d \ge 6$, the mixture $P = \frac{1}{2}\delta_0 + \frac{1}{2}\sigma_L$ on the origin and the sphere of radius $L = \sqrt{2b}\, d^{1/4}$ satisfies $\etaKL(P, \gamma_1) \le b$ while unsmoothed $W_2^2(\sigma_L, P) = b\sqrt{d} \to \infty$ at fixed divergence $D(\sigma_L \| P) = \ln 2$, whereas one-step smoothing collapses $W_2^2(\sigma_L * \gamma_1, P * \gamma_1)$ into $[\frac{b^2}{4} - o(1), \frac{b^2}{2} + O(d^{-1/2})]$. In dimension one, where no macroscopic blowup can occur, we prove a sharp no-deep-valley gap theorem forcing $c - a \le \sqrt{2b\ln(1/q)} + O_b(\sqrt{\ln\ln(1/q)})$ across any zero-mass interval $(a, c)$ with tail mass $q = P([c, \infty))$, improving on the subgaussian bound by a factor $\sqrt{1 - b}$ and proved optimal on asymmetric two-point laws.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+A central theme linking optimal transport, functional inequalities, and information theory is the interplay between Talagrand's quadratic transportation-cost inequality $T_2(C)$, the logarithmic Sobolev inequality (LSI), the Poincar\'e inequality, and strong data processing inequalities (SDPIs) for Markov kernels. Recall that a probability measure $\mu$ on a Polish metric space $(\cY, \dd)$ satisfies $T_2(C)$ ($C > 0$) if
+\begin{equation}
+\label{eq:def-T2}
+  W_2(\nu, \mu)^2 \;\le\; 2C\, D(\nu \| \mu)
+  \qquad\text{for all } \nu \in \cP(\cY),
+\end{equation}
+where $D(\nu \| \mu) := \int \ln\frac{d\nu}{d\mu}\, d\nu$ when $\nu \ll \mu$ (and $+\infty$ otherwise) is the Kullback--Leibler divergence in nats, and
+\[
+  W_p(\nu, \mu) \;:=\; \inf_{\pi \in \Pi(\nu, \mu)}
+  \left(\int_{\cY \times \cY} \dd(y, y')^p\, d\pi(y, y')\right)^{1/p}
+  \;\in\; [0, \infty] \qquad (p \ge 1)
+\]
+is the extended $L^p$-Wasserstein distance over all couplings $\pi \in \Pi(\nu, \mu)$. Similarly, $\mu$ satisfies Talagrand's $L^1$-transportation inequality $T_1(C)$ ($C > 0$) if $W_1(\nu, \mu)^2 \le 2C\, D(\nu \| \mu)$ for all $\nu \in \cP(\cY)$. For $\nu, \mu \in \cP(\cY)$, the total variation distance is $\TV(\nu, \mu) := \sup_{A \in \cB(\cY)} |\nu(A) - \mu(A)| = \frac{1}{2}\|\nu - \mu\|_1$, where $\|\nu - \mu\|_1$ denotes the total variation norm of the signed measure $\nu - \mu$, and the $\chi^2$-divergence is $\chi^2(\nu \| \mu) := \int \bigl(\frac{d\nu}{d\mu} - 1\bigr)^2 d\mu$ when $\nu \ll \mu$ (and $+\infty$ otherwise). Throughout the paper, $\ln$ denotes the natural logarithm, $\gamma_t := \Gauss(0, t\Id)$ is the centered Gaussian measure on $\R^d$ with covariance $t\Id$ ($t > 0$), and for any $P \in \cP(\R^d)$ we write $P_t := P * \gamma_t$ and $(\cP_t h)(x) := \int_{\R^d} h(x + z)\, d\gamma_t(z)$.
+
+Given a measurable space $(\cX, \cF)$, a Markov kernel $K : \cX \times \cB(\cY) \to [0, 1]$, and a reference input law $P \in \cP(\cX)$, the input-dependent Kullback--Leibler contraction coefficient of $K$ at $P$ is
+\begin{equation}
+\label{eq:def-etaKL}
+  \etaKL(P, K) \;:=\; \sup\left\{\frac{D(\alpha K \| PK)}{D(\alpha \| P)} \,:\, \alpha \in \cP(\cX),\; 0 < D(\alpha \| P) < \infty\right\} \;\in\; [0, 1],
+\end{equation}
+with the convention $\etaKL(P, K) := 0$ if $P$ is $\{0, 1\}$-valued on $\cF$. Here $(PK)(B) := \int_{\cX} K(x, B)\, dP(x)$. Analogously, the $\chi^2$-contraction coefficient of $K$ at $P$ is
+\[
+  \etachisq(P, K) \;:=\; \sup\left\{\frac{\chi^2(\alpha K \| PK)}{\chi^2(\alpha \| P)} \,:\, \alpha \in \cP(\cX),\; 0 < \chi^2(\alpha \| P) < \infty\right\} \;\in\; [0, 1],
+\]
+with $\etachisq(P, K) := 0$ if $P$ is $\{0, 1\}$-valued on $\cF$. When $\cX = \cY = \R^d$ and $K(x, \cdot) = \Gauss(x, \Id)$ is the unit-variance additive Gaussian channel, we write $\etaKL(P, \gamma_1) := \etaKL(P, K)$ and $\etachisq(P, \gamma_1) := \etachisq(P, K)$.
+
+By the classical theorems of Talagrand~\cite{Talagrand96}, Bobkov and G\"otze~\cite{BG99}, and Otto and Villani~\cite{OV00}, an LSI implies $T_2$, which in turn implies $T_1$, subgaussian concentration, and a Poincar\'e inequality. Conversely, Cattiaux and Guillin~\cite{CG06} showed that $T_2$ is strictly weaker than LSI in general, while Gozlan, Roberto, and Samson~\cite{GRS11,GRS14} characterized $T_2$ via restricted logarithmic Sobolev inequalities and Hamilton--Jacobi semigroups. For Gaussian convolutions $P * \gamma_t$ of general (possibly non-log-concave, multimodal, or discrete) priors $P$, existing dimension-free LSI results~\cite{BGMZ18,CCNW21} require $P$ to have compact support (or uniform pairwise $\chi^2$-bounds across mixture components), with constants growing exponentially in $\operatorname{diam}(\supp P)^2 / t$.
+
+In this paper we study a different, purely information-theoretic hypothesis: a single-step KL contraction $\etaKL(P, K) \le b < 1$. This condition imposes neither log-concavity, nor curvature, nor bounded support, nor an LSI on $P$, and it makes sense on arbitrary input spaces and in arbitrary dimension. While our quadratic transport theorem (Theorem~\ref{thm:T2}) holds for general contractive Markov kernels into Polish spaces (and the exponential dual inequality of Theorem~\ref{thm:master}(i) holds on general measurable spaces), our concentration, late-time LSI, heat-flow, smoothing-necessity, and gap-exclusion theorems specialize to the additive Gaussian channel on $\R^d$. Specifically, the one-step contraction hypothesis combined with uniform conditional $T_2(c)$ for the rows of $K$ automatically transfers the exact quadratic transport inequality $T_2(c/(1 - b))$ to the smoothed output $PK$; for the unit-variance additive Gaussian channel on $\R^d$, it forces sharp subgaussianity, smoothed Poincar\'e, and total-variation concentration, upgrades to a dimension-free late-time LSI for $P_u = P * \gamma_u$ whenever $u > 1 + (1 - b)^{-1}$ (that is, after additional Gaussian convolution of variance $t > (1 - b)^{-1}$ applied to $P_1$), and governs cumulative relative-entropy decay against relative Fisher information along the Gaussian heat flow. At the same time, we prove that the one-step smoothing cannot be removed: a $b$-contractive prior $P$ in dimension $d \ge 6$ can violate unsmoothed $T_2(P)$ at macroscopic divergence $D(R \| P) = \ln 2$ with $W_2^2(R, P) = b\sqrt{d} \to \infty$, while in dimension one it obeys a sharp gap exclusion bound strictly stronger than subgaussianity.
+
+\subsection{Main theorems}
+
+Our first theorem establishes exact inheritance of Talagrand's quadratic transport inequality by the output of a contractive Markov kernel.
+
+\begin{theorem}[Sharp quadratic transport after a contractive kernel]
+\label{thm:T2}
+Let $(\cX, \cF)$ be a measurable space, let $(\cY, \dd)$ be a Polish metric space, let $P \in \cP(\cX)$, and let $K : \cX \times \cB(\cY) \to [0, 1]$ be a Markov kernel. Put $\mu := PK \in \cP(\cY)$. Assume:
+\begin{enumerate}
+  \item there exists $b \in [0, 1)$ such that $D(\alpha K \| PK) \le b\, D(\alpha \| P)$ for all $\alpha \in \cP(\cX)$ with $D(\alpha \| P) < \infty$ (equivalently, $\etaKL(P, K) \le b$);
+  \item there exists $c > 0$ such that for $P$-almost every $x \in \cX$, the measure $K(x, \cdot)$ satisfies $T_2(c)$ on $(\cY, \dd)$.
+\end{enumerate}
+Then $\mu$ has finite quadratic moments (indeed $\int_{\cY} e^{\varepsilon \dd(y, y_0)^2}\, d\mu(y) < \infty$ for every $y_0 \in \cY$ and every $\varepsilon < \frac{1 - b}{2c}$) and satisfies $T_2\bigl(\frac{c}{1 - b}\bigr)$:
+\begin{equation}
+\label{eq:T2-main}
+  W_2(\nu, \mu)^2 \;\le\; \frac{2c}{1 - b}\, D(\nu \| \mu)
+  \qquad\text{for all } \nu \in \cP(\cY).
+\end{equation}
+In particular, for the unit-variance additive Gaussian kernel $K(x, \cdot) = \Gauss(x, \Id)$ on $\R^d$ ($c = 1$), $P_1 = P * \gamma_1$ satisfies $T_2\bigl(\frac{1}{1 - b}\bigr)$. Moreover, the constant $\frac{1}{1 - b}$ is sharp for every $b \in [0, 1)$ and $d \ge 1$: the prior $P = \Gauss\bigl(0, \frac{b}{1 - b}\Id\bigr)$ satisfies $\etaKL(P, \gamma_1) \le b$, and its output $P_1 = \Gauss\bigl(0, \frac{1}{1 - b}\Id\bigr)$ attains equality in~\eqref{eq:T2-main} along all translations $\nu = \Gauss\bigl(v, \frac{1}{1 - b}\Id\bigr)$, $v \in \R^d$.
+\end{theorem}
+
+\begin{remark}[Alternative dual-iteration route]
+\label{rem:dual-route}
+One can also reach~\eqref{eq:T2-main} via a dual iteration combining the Bobkov--G\"otze infimal-convolution characterization of $T_2$~\cite{BG99,GL10} with the exponential dual inequality~\eqref{eq:master-dv} in Theorem~\ref{thm:master}(i) below: setting $(R_s \psi)(y) := \inf_{y' \in \cY}\{\psi(y') + \frac{1}{2s}\dd(y, y')^2\}$, conditional $T_2(c)$ and~\eqref{eq:master-dv} yield $\ln \E_\mu[e^{R_c \psi}] \le \frac{1}{b}\ln \E_\mu[e^{b\psi}]$, which iterates to $\ln \E_\mu[e^{R_{C_n}\psi}] \le b^{-n}\ln \E_\mu[e^{b^n \psi}] \to \int \psi\, d\mu$ with $C_n = c\frac{1 - b^n}{1 - b} \uparrow \frac{c}{1 - b}$. Our primal reverse-forward coupling proof in Section~\ref{sec:T2} provides a self-contained alternative that avoids Bobkov--G\"otze duality and infimal-convolution measurability subtleties, constructs an explicit telescoping transport trajectory~\eqref{eq:telescope} from $\nu$ to $\mu$ via truncated Kantorovich duality (Lemma~\ref{lem:kant-mix}), and yields the automatic quadratic exponential integrability of $\mu$ directly without a priori moment hypotheses.
+\end{remark}
+
+Next, we recall the exponential Donsker--Varadhan dual form of the KL strong data processing inequality (due to Raginsky~\cite{Raginsky16} and Polyanskiy and Wu~\cite{PW17}; we include its short proof in Section~\ref{sec:master} for completeness) and deduce from it a suite of sharp, dimension-free concentration, moment, spectral-gap, and total-variation bounds for $P$ and $P_t$.
+
+\begin{theorem}[Master dual inequality, sharp subgaussianity, smoothed Poincar\'e, and concentration]
+\label{thm:master}
+Let $(\cX, \cF)$ and $(\cY, \cB(\cY))$ be measurable spaces, and let $K$ be a Markov kernel from $\cX$ to $\cY$ satisfying $D(\alpha K \| PK) \le b\, D(\alpha \| P)$ for all $\alpha \in \cP(\cX)$ with $D(\alpha \| P) < \infty$ and $b \in (0, 1)$.
+\begin{enumerate}
+  \item \emph{(Exponential dual inequality; cf.~\cite{Raginsky16,PW17})} For every bounded measurable function $h : \cY \to \R$, with $(Kh)(x) := \int_{\cY} h(y)\, K(x, dy)$,
+  \begin{equation}
+  \label{eq:master-dv}
+    b\ln \E_P\!\left[\exp\!\left(\frac{1}{b}(Kh)(X)\right)\right]
+    \;\le\; \ln \E_{PK}\!\left[e^{h(Y)}\right].
+  \end{equation}
+\end{enumerate}
+Now specialize to $\cX = \cY = \R^d$ and the additive Gaussian kernel $K(x, \cdot) = \Gauss(x, \Id)$ with $\etaKL(P, \gamma_1) \le b \in [0, 1)$. Let $X \sim P$, $Y \sim P_1$, and $m := \E_P[X]$. Then:
+\begin{enumerate}[resume]
+  \item \emph{(Sharp subgaussianity, covariance cap, and mean shift)} For all $u \in S^{d-1}$, $s \in \R$, and $R \in \cP(\R^d)$,
+  \begin{equation}
+  \label{eq:subgauss}
+    \ln \E_P\!\left[e^{s\langle u, X - m\rangle}\right] \le \frac{b}{2(1 - b)}\, s^2,
+    \quad
+    \Cov(P) \preceq \frac{b}{1 - b}\Id,
+    \quad
+    \|\E_R[X] - m\|^2 \le \frac{2b}{1 - b}\, D(R \| P).
+  \end{equation}
+  \item \emph{(Dimension-free smoothed Poincar\'e inequality)} For every locally Lipschitz function $g \in L^2(P_1)$ with $\nabla g \in L^2(P_1)$,
+  \begin{equation}
+  \label{eq:poincare}
+    \Var_{P_1}(g) \;\le\; \frac{1}{1 - b}\, \E_{P_1}\!\left[\|\nabla g\|^2\right].
+  \end{equation}
+  \item \emph{(Sharp quadratic exponential threshold and radial fourth-moment ceiling)} For every $\mu < \frac{1 - b}{2b}$ (interpreted as all $\mu \in \R$ when $b = 0$, in which case $P = \delta_m$), $\E_P[e^{\mu\|X\|^2}] < \infty$ (with $\frac{1 - b}{2b}$ sharp on $\Gauss(0, \frac{b}{1 - b}\Id)$ for $b \in (0, 1)$), and
+  \begin{equation}
+  \label{eq:radial-4th}
+    \Var_P\!\left(\|X - m\|^2\right) \;\le\; \frac{2b(1 + b)}{(1 - b)^2}\, d.
+  \end{equation}
+  \item \emph{(Dimension-free $1$-Lipschitz concentration and sharp distinguishing horizon)} For every $1$-Lipschitz function $f : \R^d \to \R$ and every $s \in \R$,
+  \begin{equation}
+  \label{eq:lip-conc}
+    \ln \E_{P_1}\!\left[e^{s(f(Y) - \E_{P_1}[f])}\right] \;\le\; \frac{s^2}{2(1 - b)},
+  \end{equation}
+  and hence $P_1$ satisfies $T_1\bigl(\frac{1}{1 - b}\bigr)$. Consequently, for every $R \in \cP(\R^d)$ with $D(R \| P) \le L < \infty$ and every $t > 1$,
+  \begin{equation}
+  \label{eq:tv-decay}
+    \TV(R_t, P_t)^2 \;\le\; \frac{W_1(R_1, P_1)^2}{2\pi(t - 1)} \;\le\; \frac{b L}{\pi(1 - b)(t - 1)}.
+  \end{equation}
+  In particular, for every $\delta \in (0, 1)$, $\TV(R_t, P_t) \le \delta$ whenever $t \ge 1 + \frac{b L}{\pi(1 - b)\delta^2}$. The leading constant $\frac{b}{\pi(1 - b)}$ in~\eqref{eq:tv-decay} is asymptotically sharp as $t \to \infty$ (equivalently $\delta \downarrow 0$) on translated Gaussians $P = \Gauss\bigl(0, \frac{b}{1 - b}\Id\bigr)$ and $R = \Gauss\bigl(v, \frac{b}{1 - b}\Id\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+Our third theorem upgrades the quadratic transport inequality $T_2(C)$ to a full, dimension-free logarithmic Sobolev inequality after additional Gaussian convolution of variance $t > C$, and applies this to establish nonincreasing reweighted divergence and explicit cumulative bounds relating relative entropy to relative Fisher information along the Gaussian heat flow.
+
+For $P, R \in \cP(\R^d)$, set $D_0 := D(R \| P)$, and for $u > 0$ denote the smooth positive Lebesgue densities of $P_u = P * \gamma_u$ and $R_u = R * \gamma_u$ by $p_u$ and $r_u$, respectively, writing
+\[
+  D_u \;:=\; D(R_u \| P_u),
+  \qquad
+  I_u \;:=\; I(R_u \| P_u) \;:=\; \int_{\R^d} \left\|\nabla \ln\frac{r_u(y)}{p_u(y)}\right\|^2 r_u(y)\, dy,
+  \qquad
+  F_u \;:=\; \frac{u}{2}\, I_u.
+\]
+By Tweedie's formula~\cite{Robbins56,Efron11}, $F_u = \frac{1}{2u}\E_{Y_u \sim R_u}\bigl\|\E_R[X \mid Y_u] - \E_P[X \mid Y_u]\bigr\|^2$ equals the expected squared discrepancy between the posterior Gaussian-noise predictors under $R$ and $P$ at variance $u$.
+
+\begin{theorem}[Late-time log-Sobolev inequality and Gaussian heat-flow cumulative bounds]
+\label{thm:LSI}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Late-time LSI from $T_2$)} Let $\mu \in \cP(\R^d)$ satisfy $T_2(C)$ with $C > 0$, and let $t > C$. Then $\sigma := \mu * \gamma_t$ satisfies the logarithmic Sobolev inequality
+  \begin{equation}
+  \label{eq:late-lsi}
+    \Ent_\sigma(f) \;\le\; \frac{1}{2}\!\left(t + \frac{4C}{(1 - C/t)^2}\right) \int_{\R^d} \frac{\|\nabla f\|^2}{f}\, d\sigma
+  \end{equation}
+  for every locally Lipschitz function $f : \R^d \to (0, \infty)$ with $\int f\, d\sigma < \infty$, where $\Ent_\sigma(f) := \int f\ln f\, d\sigma - (\int f\, d\sigma)\ln(\int f\, d\sigma)$.
+  \item \emph{(Gaussian heat-flow decay and cumulative relative-Fisher bounds)} Let $P \in \cP(\R^d)$ satisfy $\etaKL(P, \gamma_1) \le b \in [0, 1)$, and let $R \in \cP(\R^d)$ satisfy $D_0 = D(R \| P) < \infty$. Set $C := (1 - b)^{-1}$, $u_0 := 1 + 2C$, and $K_0 := 16C$. Then $u \mapsto D_u$ is locally absolutely continuous on $(0, \infty)$ with $D'_u = -\frac{1}{2} I_u$ for Lebesgue-almost every $u > 0$, and for all $v \ge u \ge u_0$,
+  \begin{equation}
+  \label{eq:heat-decay}
+    D_u \;\le\; \frac{u + K_0}{2}\, I_u,
+    \qquad\qquad
+    D_v \;\le\; \frac{u + K_0}{v + K_0}\, D_u.
+  \end{equation}
+  Furthermore, the excess $[D_u - F_u]_+$ obeys the dimension-free cumulative integral and discrete bounds
+  \begin{equation}
+  \label{eq:pos-diff-sum}
+    \int_1^\infty \bigl[D_u - F_u\bigr]_+\, du \;\le\; 18C\, D_1,
+    \qquad
+    \sum_{m=1}^\infty \bigl[D_m - F_m\bigr]_+
+    \;\le\; \left(18C + \frac{17}{9}\right) D_1 \;\le\; 20C\, D_1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Constants, the threshold $t > C$, and motivation of~\eqref{eq:pos-diff-sum}]
+\label{rem:lsi-remarks}
+In Theorem~\ref{thm:LSI}(i), for the extremal Gaussian law $\mu = \Gauss(0, C\Id)$ satisfying $T_2(C)$, the convolved law $\sigma = \Gauss(0, (t + C)\Id)$ has exact LSI constant $t + C$. For large $t$, the constant in~\eqref{eq:late-lsi} expands as $t + 4C + O(C^2 / t)$, matching the leading linear growth $t$ while differing by a factor of $4$ on the $C$-term from the Gaussian benchmark $t + C$. Whether the threshold $t > C$ is necessary for $\mu * \gamma_t$ to satisfy a dimension-free polynomial-constant LSI for every $\mu \in T_2(C)$ remains an open question.
+
+In Theorem~\ref{thm:LSI}(ii), the bounds~\eqref{eq:pos-diff-sum} compare $D_u$ against the pure-noise Gaussian LSI benchmark $F_u = \frac{u}{2} I_u$ (for which $D_u \le F_u$ holds identically when $P = \delta_0$, i.e., $b = 0$) and control the cumulative excess $[D_u - F_u]_+$ over both continuous heat-flow time $u \in [1, \infty)$ and integer heat-flow steps $m = 1, 2, \dots$. Notably,~\eqref{eq:pos-diff-sum} requires neither convexity of $u \mapsto D_u$, nor an LSI at $P$, nor any dimension dependence, nor any logarithmic factor in $D_0$ (with $D_1 \le b D_0$).
+\end{remark}
+
+Our fourth theorem demonstrates that the one-step smoothing $P \mapsto P_1$ in Theorem~\ref{thm:T2} is essential in high dimension, while characterizing the exact geometric restriction forced on unsmoothed one-dimensional $b$-contractive laws. Let $\sigma_L$ denote the normalized uniform surface measure on the sphere $L S^{d-1} := \{x \in \R^d : \|x\| = L\}$, and let $\Phi(z) := \int_{-\infty}^z (2\pi)^{-1/2} e^{-u^2/2}\, du$ and $\bar{\Phi}(z) := 1 - \Phi(z)$ be the standard normal distribution and tail functions.
+
+\begin{theorem}[Necessity of smoothing and sharp one-dimensional gap exclusion]
+\label{thm:necessity}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Macroscopic $\Omega(\sqrt{d})$ refutation of unsmoothed $T_2(P)$ and smoothing collapse)} Fix $b \in (0, 1)$ and an integer $d \ge 6$. Set $L := \sqrt{2b}\, d^{1/4}$ and $P := \frac{1}{2}\delta_0 + \frac{1}{2}\sigma_L \in \cP(\R^d)$. Then
+  \begin{equation}
+  \label{eq:sphere-sdpi}
+    \etaKL(P, \gamma_1) \;\le\; b.
+  \end{equation}
+  Taking $R := \sigma_L$, we have $D(R \| P) = \ln 2$ while the unsmoothed quadratic transport cost diverges as
+  \begin{equation}
+  \label{eq:sphere-unsmoothed}
+    W_2^2(R, P) \;=\; \frac{1}{2} L^2 \;=\; b\sqrt{d},
+    \qquad\qquad
+    \frac{W_2^2(R, P)}{2 D(R \| P)} \;=\; \frac{b}{2\ln 2}\,\sqrt{d}.
+  \end{equation}
+  In contrast, after a single unit-variance Gaussian smoothing ($R_1 = \sigma_L * \gamma_1$, $P_1 = P * \gamma_1$),
+  \begin{equation}
+  \label{eq:sphere-smoothed}
+    W_2^2(R_1, P_1) \;\le\; \frac{b^2 d + 2b\sqrt{d}}{2(d - 3)}
+    \qquad (d \ge 6),
+  \end{equation}
+  and as $d \to \infty$,
+  \begin{equation}
+  \label{eq:sphere-limit}
+    \lim_{d \to \infty} W_2^2(R_1, P_1)
+    \;=\; W_2^2\!\left(\Gauss\!\left(b, \tfrac{1}{2}\right),\; \tfrac{1}{2}\Gauss\!\left(0, \tfrac{1}{2}\right) + \tfrac{1}{2}\Gauss\!\left(b, \tfrac{1}{2}\right)\right)
+    \;\in\; \left[\frac{b^2}{4},\; \frac{b^2}{2}\right].
+  \end{equation}
+  \item \emph{(One-dimensional no-deep-valley gap theorem)} Let $P \in \cP(\R)$ satisfy $\etaKL(P, \gamma_1) \le b \in (0, 1)$, and suppose $(a, c) \subset \R$ is an open interval with $P((a, c)) = 0$ and $q := P([c, \infty)) \in (0, 1)$. Then for every $\alpha \in (b, 1)$, setting $\delta_\alpha := \Phi^{-1}(\alpha)$ (note that $\delta_\alpha > 0$ whenever $\alpha > \frac{1}{2}$, as in~\eqref{eq:gap-fixed-alpha}--\eqref{eq:gap-opt}) and $c_\alpha := \alpha(1 - \alpha)^{(1 - \alpha)/\alpha}$,
+  \begin{equation}
+  \label{eq:gap-exact}
+    \bar{\Phi}(c - a - \delta_\alpha) + q \;\ge\; c_\alpha\, q^{b/\alpha}.
+  \end{equation}
+  In particular, choosing $\alpha = \frac{1 + b}{2}$ yields, for every $q \le (\frac{1}{2} c_{(1+b)/2})^{(1+b)/(1-b)}$,
+  \begin{equation}
+  \label{eq:gap-fixed-alpha}
+    (c - a - \delta_{(1+b)/2})_+^2 \;\le\; \frac{4b}{1 + b}\ln\frac{1}{q} + 2\ln\frac{1}{c_{(1+b)/2}},
+  \end{equation}
+  and optimizing $\alpha \uparrow 1$ as $q \downarrow 0$ yields the asymptotically sharp gap bound
+  \begin{equation}
+  \label{eq:gap-opt}
+    c - a \;\le\; \sqrt{2b\ln\frac{1}{q}} + O_b\!\left(\sqrt{\ln\ln\frac{1}{q}}\right)
+    \qquad (q \downarrow 0).
+  \end{equation}
+  \item \emph{(Sharpness of the gap exponent $2b$)} For every $\lambda > \frac{1}{2}$, the two-point law $P^{(h)} := (1 - q_h)\delta_0 + q_h\delta_h$ with $q_h := e^{-\lambda h^2}$ satisfies
+  \begin{equation}
+  \label{eq:twopoint-sharp}
+    \lim_{h \to \infty} \etaKL\bigl(P^{(h)}, \gamma_1\bigr) \;=\; \frac{1}{2\lambda}.
+  \end{equation}
+  Consequently, the leading coefficient $\sqrt{2b}$ in~\eqref{eq:gap-opt} cannot be reduced. Moreover, while $W_2^2(\delta_0, P^{(h)})/(2 D(\delta_0 \| P^{(h)})) \sim \frac{1}{2} h^2 \to \infty$ at vanishing divergence $D(\delta_0 \| P^{(h)}) \sim q_h \to 0$, for any fixed $b \in (0, 1)$ and $d = 1$ the unsmoothed quantity $W_2^2(R, P)$ remains bounded by $O_b(1 + D(R \| P))$ for all $R \ll P$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:necessity} reveals a genuine dimension-dependent phenomenon. In dimension one (or any fixed dimension, as shown at the end of Section~\ref{sec:necessity}), the subgaussian bound~\eqref{eq:subgauss} forces $W_2^2(R, P) \le O_{b, d}(1 + D(R \| P))$, so unsmoothed $T_2(P)$ can only fail at vanishing divergence $D(R \| P) \to 0$ (as happens trivially for any discrete atomic measure under infinitesimal mass shifts, or for $R = \delta_0$ against $P^{(h)}$). In high dimension $d \ge 6$, by contrast, $P = \frac{1}{2}\delta_0 + \frac{1}{2}\sigma_L$ refutes every dimension-free unsmoothed transport-entropy inequality $W_2(R, P) \le \psi_b(D(R \| P))$ at fixed macroscopic divergence $D(R \| P) = \ln 2$, while one Gaussian convolution collapses $W_2^2(R_1, P_1)$ by a factor $\Omega(\sqrt{d}/b)$. Notice also the exact link with Theorem~\ref{thm:master}(iv): for any balanced two-shell mixture $P = \frac{1}{2}\delta_0 + \frac{1}{2}\sigma_L$ (with mean $m = 0$), one has $\Var_P(\|X - m\|^2) = \frac{1}{4} L^4$, so the radial fourth-moment ceiling~\eqref{eq:radial-4th} ($\Var_P(\|X - m\|^2) \le \frac{2b(1 + b)}{(1 - b)^2} d = O_b(d)$) forces $L \le \bigl(\frac{8b(1 + b)}{(1 - b)^2}\bigr)^{1/4} d^{1/4} = O_b(d^{1/4})$. Thus $L = \Theta_b(d^{1/4})$ is the exact maximal radius possible for a balanced two-shell obstruction. Furthermore, the one-dimensional gap bound~\eqref{eq:gap-opt} beats the subgaussian tail bound $c - a \le \sqrt{\frac{2b}{1 - b}\ln(1/q)} + O_b(1)$ by the factor $\sqrt{1 - b}$, remaining bounded even as $b \uparrow 1$: a Gaussian prior fills its own tail transition smoothly, whereas an empty valley $(a, c)$ amplifies KL separation under unit-variance noise.
+
+\subsection{Relation to earlier work}
+
+Talagrand~\cite{Talagrand96} proved $T_2(1)$ for the standard Gaussian measure $\gamma_1$ and established its connection to concentration of measure; Bobkov and G\"otze~\cite{BG99} characterized $T_1$ via $1$-Lipschitz exponential integrability and connected $T_2$ to logarithmic Sobolev inequalities; Otto and Villani~\cite{OV00} proved that LSI implies $T_2$ (and $T_2$ implies the Poincar\'e inequality) via gradient flows of entropy in Wasserstein space. Comprehensive accounts of transportation-cost inequalities appear in Villani~\cite{Villani09} and the survey of Gozlan and L\'eonard~\cite{GL10}.
+
+Cattiaux and Guillin~\cite{CG06} demonstrated that $T_2$ is strictly weaker than LSI. Gozlan, Roberto, and Samson~\cite{GRS11} proved that $T_2(C)$ is equivalent to a restricted logarithmic Sobolev inequality evaluated on functions whose logarithms are semiconvex with Hessian bounded below by $-t^{-1}\Id$ ($t > C$), and extended this framework to metric spaces via Hamilton--Jacobi semigroups in~\cite{GRS14}. Part~(i) of Theorem~\ref{thm:LSI} builds directly on the semiconvexity mechanism of~\cite{GRS11}: because $\ln(\cP_t f)$ is automatically $(-t^{-1})$-semiconvex for every positive test function $f$, combining the restricted LSI at $\mu$ with Gross's Gaussian LSI~\cite{Gross75} upgrades $T_2(C)$ on $\mu$ to an unrestricted LSI on $\mu * \gamma_t$ for all $t > C$, with explicit constant $t + \frac{4C}{(1 - C/t)^2}$.
+
+For Gaussian convolutions of general measures, Bardet, Gozlan, Malrieu, and Zitt~\cite{BGMZ18} and Chen, Chewi, and Niles-Weed~\cite{CCNW21} established dimension-free LSIs for $P * \gamma_t$ under compact support (or uniform pairwise $\chi^2$-bounds between mixture components), obtaining constants with exponential dependence $\exp(O(\operatorname{diam}(\supp P)^2/t))$. Theorem~\ref{thm:T2} and Theorem~\ref{thm:LSI} replace compact support with the single-step KL contraction hypothesis $\etaKL(P, \gamma_1) \le b < 1$: the prior $P$ may have unbounded support, arbitrary dimension, and no log-concavity, yet $P_1$ satisfies the sharp inequality $T_2(C)$ with $C = (1 - b)^{-1}$, and $P_u$ satisfies a dimension-free LSI for every $u > 1 + C$ whose constant is linear in $u$ and $(1 - b)^{-1}$ bounded away from the threshold (for example, at most $u - 1 + 16C$ for $u \ge 1 + 2C$), whereas as $u \downarrow 1 + C$ the bound diverges as $O\bigl(C^3 / (u - 1 - C)^2\bigr)$. In a complementary direction, Chen and Niles-Weed~\cite{CNW22} studied the quantitative convergence rate of smoothed Wasserstein distances $W_p(R * \gamma_t, P * \gamma_t)$ as $t \to 0$ and $t \to \infty$ under moment or compact-support conditions; Theorem~\ref{thm:necessity}(i) exhibits a sharp dimension-driven discontinuity at $t = 0$ versus $t = 1$ under uniform KL contraction, where $W_2^2(R, P) = b\sqrt{d}$ collapses to $W_2^2(R_1, P_1) \le \frac{b^2}{2} + O(d^{-1/2})$ immediately upon unit smoothing.
+
+On the information-theoretic side, strong data processing inequalities go back to Ahlswede and G\'acs~\cite{AG76}, and systematic functional-inequality formulations for discrete and continuous channels were developed by Raginsky~\cite{Raginsky16} and Polyanskiy and Wu~\cite{PW17} (see also~\cite{PW16} for Wasserstein continuity of differential entropy). Raginsky~\cite{Raginsky16} and Polyanskiy and Wu~\cite{PW17} established the exponential dual formulation~\eqref{eq:master-dv} of the KL SDPI and showed how SDPIs propagate across Bayesian networks and yield concentration inequalities for functions of noisy observations; combining~\eqref{eq:master-dv} with the reverse-forward transport iteration of Theorem~\ref{thm:T2} provides a direct bridge from a single-step KL contraction coefficient $\etaKL(P, K) \le b$ to exact $T_2$, Poincar\'e, subgaussian, radial fourth-moment, total-variation, and late-time LSI constants.
+
+\subsection{Organization of the paper}
+
+Section~\ref{sec:T2} proves Theorem~\ref{thm:T2}, starting with a truncated Kantorovich mixing lemma that bypasses measurable selection and a priori moment hypotheses, and concludes with a remark explaining why discrete atomic components cannot inherit Euclidean $T_2$. Section~\ref{sec:master} proves Theorem~\ref{thm:master}. Section~\ref{sec:LSI} proves Theorem~\ref{thm:LSI}, including the complete truncation argument for the late-time LSI and a self-contained proof of the integral de Bruijn identity for arbitrary $b$-contractive priors. Section~\ref{sec:necessity} proves Theorem~\ref{thm:necessity}.
+
+\section{Sharp quadratic transport via reverse-forward coupling}
+\label{sec:T2}
+
+In this section we prove Theorem~\ref{thm:T2}. To avoid both measurable-selection subtleties for optimal conditional couplings and any a priori second-moment assumption on $\nu$ or $\mu$, we first establish a mixing inequality for extended Wasserstein distances via truncated Kantorovich duality.
+
+\begin{lemma}[Truncated Kantorovich mixing]
+\label{lem:kant-mix}
+Let $(\cX, \cF)$ be a measurable space, let $(\cY, \dd)$ be a Polish metric space, let $\alpha \in \cP(\cX)$, and let $K, K' : \cX \times \cB(\cY) \to [0, 1]$ be Markov kernels with output marginals $\nu' := \alpha K$ and $\nu := \alpha K'$. Suppose there exists a measurable function $\psi : \cX \to [0, \infty]$ with $\int_{\cX} \psi(x)\, d\alpha(x) < \infty$ such that
+\[
+  W_2\bigl(K'(x, \cdot),\, K(x, \cdot)\bigr)^2 \;\le\; \psi(x)
+  \qquad\text{for $\alpha$-almost every } x \in \cX.
+\]
+Then
+\begin{equation}
+\label{eq:kant-mix}
+  W_2(\nu, \nu')^2 \;\le\; \int_{\cX} \psi(x)\, d\alpha(x).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $M > 0$, define the bounded continuous cost $c_M(y, y') := \min\{\dd(y, y')^2, M\}$ on $\cY \times \cY$ and its optimal transport cost
+\[
+  W_{2, M}(\nu, \nu')^2 \;:=\; \inf_{\pi \in \Pi(\nu, \nu')} \int_{\cY \times \cY} c_M(y, y')\, d\pi(y, y').
+\]
+Since $c_M$ is bounded, nonnegative, and continuous on the Polish space $\cY \times \cY$, Kantorovich duality~\cite[Theorem~5.10]{Villani09} gives
+\[
+  W_{2, M}(\nu, \nu')^2 \;=\; \sup\left\{\int_{\cY} \varphi\, d\nu + \int_{\cY} \psi_0\, d\nu'\right\},
+\]
+where the supremum runs over all bounded continuous functions $\varphi, \psi_0 \in C_b(\cY)$ satisfying $\varphi(y) + \psi_0(y') \le c_M(y, y')$ for all $y, y' \in \cY$.
+
+Fix any such admissible pair $(\varphi, \psi_0)$. Then $W_2(K'(x, \cdot), K(x, \cdot))^2 \le \psi(x) < \infty$ holds for $\alpha$-almost every $x \in \cX$, and every coupling $\pi_x \in \Pi(K'(x, \cdot), K(x, \cdot))$ satisfies
+\begin{align*}
+  \int_{\cY} \varphi(y)\, K'(x, dy) + \int_{\cY} \psi_0(y')\, K(x, dy')
+  &\;=\; \int_{\cY \times \cY} \bigl(\varphi(y) + \psi_0(y')\bigr)\, d\pi_x(y, y') \\
+  &\;\le\; \int_{\cY \times \cY} \dd(y, y')^2\, d\pi_x(y, y').
+\end{align*}
+Taking the infimum over $\pi_x \in \Pi(K'(x, \cdot), K(x, \cdot))$ yields
+\[
+  \int_{\cY} \varphi(y)\, K'(x, dy) + \int_{\cY} \psi_0(y')\, K(x, dy')
+  \;\le\; W_2\bigl(K'(x, \cdot),\, K(x, \cdot)\bigr)^2 \;\le\; \psi(x)
+\]
+for $\alpha$-almost every $x$. Both integrals on the left-hand side are bounded measurable functions of $x$. Integrating with respect to $\alpha(dx)$ and applying Fubini's theorem for Markov kernels gives
+\[
+  \int_{\cY} \varphi\, d\nu + \int_{\cY} \psi_0\, d\nu' \;\le\; \int_{\cX} \psi(x)\, d\alpha(x).
+\]
+Taking the supremum over admissible $(\varphi, \psi_0)$ shows that $W_{2, M}(\nu, \nu')^2 \le \int_{\cX} \psi\, d\alpha$ for every $M > 0$.
+
+For each integer $M \ge 1$, choose a coupling $\pi^{(M)} \in \Pi(\nu, \nu')$ with $\int c_M\, d\pi^{(M)} \le W_{2, M}(\nu, \nu')^2 + 1/M$. Because $\cY$ is Polish, the singletons $\{\nu\}$ and $\{\nu'\}$ are tight, so $\Pi(\nu, \nu')$ is tight and therefore relatively weakly compact by Prokhorov's theorem. Let $\pi \in \Pi(\nu, \nu')$ be a weak limit point of a subsequence $\pi^{(M_k)}$. For every fixed $R > 0$ and all $M_k \ge R$, boundedness and continuity of $c_R$ give
+\[
+  \int_{\cY \times \cY} c_R\, d\pi
+  \;=\; \lim_{k \to \infty} \int_{\cY \times \cY} c_R\, d\pi^{(M_k)}
+  \;\le\; \liminf_{k \to \infty} \int_{\cY \times \cY} c_{M_k}\, d\pi^{(M_k)}
+  \;\le\; \int_{\cX} \psi(x)\, d\alpha(x).
+\]
+Letting $R \uparrow \infty$ by monotone convergence yields $\int \dd(y, y')^2\, d\pi(y, y') \le \int_{\cX} \psi\, d\alpha$, proving~\eqref{eq:kant-mix}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:T2}]
+Set $C := c / (1 - b)$ and let $\nu \in \cP(\cY)$ be arbitrary. If $D(\nu \| \mu) = \infty$,~\eqref{eq:T2-main} is trivial, so assume $D := D(\nu \| \mu) < \infty$. In particular $\nu \ll \mu$; let $f := d\nu / d\mu \ge 0$ be a measurable version of the Radon--Nikodym derivative.
+
+\emph{Step 1: One reverse-forward step.}
+Define the nonnegative $\cF$-measurable function
+\[
+  g(x) \;:=\; \int_{\cY} f(y)\, K(x, dy) \qquad (x \in \cX).
+\]
+Since $\int_{\cX} g(x)\, dP(x) = \int_{\cY} f(y)\, d\mu(y) = 1$, $g$ is finite $P$-almost everywhere and defines a probability measure $\alpha \ll P$ via $d\alpha(x) := g(x)\, dP(x)$. Define an explicit Markov kernel $K' : \cX \times \cB(\cY) \to [0, 1]$ by
+\[
+  K'(x, B) \;:=\;
+  \begin{cases}
+    \dfrac{1}{g(x)} \displaystyle\int_B f(y)\, K(x, dy) & \text{if } 0 < g(x) < \infty, \\[8pt]
+    K(x, B) & \text{otherwise.}
+  \end{cases}
+\]
+By construction, $K'(x, \cdot)$ is a probability measure for every $x \in \cX$, and $\alpha K' = \nu$: for every $B \in \cB(\cY)$,
+\begin{align*}
+  (\alpha K')(B)
+  &\;=\; \int_{\{0 < g < \infty\}} \left(\frac{1}{g(x)}\int_B f(y)\, K(x, dy)\right) g(x)\, dP(x) \\
+  &\;=\; \int_{\cX}\int_B f(y)\, K(x, dy)\, dP(x) \;=\; \nu(B),
+\end{align*}
+where the second equality uses that $g(x) = 0$ implies $f(y) = 0$ for $K(x, \cdot)$-almost every $y$.
+
+We now compute the KL decomposition. Since $u\ln u \ge -e^{-1}$ for all $u \ge 0$ and $\int f\ln f\, d\mu = D < \infty$, the function $f\ln f$ belongs to $L^1(\mu)$, hence $x \mapsto \int_{\cY} f(y)\ln f(y)\, K(x, dy)$ is finite $P$-almost everywhere and belongs to $L^1(P)$. By Jensen's inequality applied to the convex function $u \mapsto u\ln u$,
+\[
+  g(x)\ln g(x) \;\le\; \int_{\cY} f(y)\ln f(y)\, K(x, dy)
+  \qquad\text{for $P$-almost every } x \in \cX,
+\]
+so $r := D(\alpha \| P) = \int g\ln g\, dP \le D < \infty$. On $\{0 < g < \infty\}$ we have $dK'(x, \cdot)/dK(x, \cdot) = f / g(x)$, so
+\[
+  D\bigl(K'(x, \cdot) \,\|\, K(x, \cdot)\bigr)
+  \;=\; \frac{1}{g(x)}\int_{\cY} f(y)\ln f(y)\, K(x, dy) - \ln g(x) \;\ge\; 0
+\]
+is $\cF$-measurable, and integrating against $\alpha(dx) = g(x)\, dP(x)$ yields the exact identity
+\begin{equation}
+\label{eq:kl-decomp}
+  D \;=\; r + \int_{\cX} D\bigl(K'(x, \cdot) \,\|\, K(x, \cdot)\bigr)\, d\alpha(x).
+\end{equation}
+
+Now resample the output from $K$ at the same input law $\alpha$, setting $\nu' := \alpha K$ and $D' := D(\nu' \| \mu)$. By hypothesis~(i),
+\begin{equation}
+\label{eq:kl-step}
+  D' \;=\; D(\alpha K \| PK) \;\le\; b\, D(\alpha \| P) \;=\; b r.
+\end{equation}
+Since $\alpha \ll P$, hypothesis~(ii) gives $W_2(K'(x, \cdot), K(x, \cdot))^2 \le 2c\, D(K'(x, \cdot) \| K(x, \cdot))$ for $\alpha$-almost every $x \in \cX$. Applying Lemma~\ref{lem:kant-mix} with $\psi(x) := 2c\, D(K'(x, \cdot) \| K(x, \cdot))$ and using~\eqref{eq:kl-decomp}, we obtain
+\begin{equation}
+\label{eq:w2-step}
+  W_2(\nu, \nu') \;\le\; \sqrt{2c(D - r)}.
+\end{equation}
+
+\emph{Step 2: Iteration, Cauchy--Schwarz telescoping, and limit.}
+If $b = 0$, then~\eqref{eq:kl-step} forces $D' = 0$, hence $\nu' = \mu$, and~\eqref{eq:w2-step} immediately gives $W_2(\nu, \mu) \le \sqrt{2c(D - r)} \le \sqrt{2c D}$.
+
+Assume henceforth $b \in (0, 1)$. Iterating Step~1 starting from $\nu_0 := \nu$ produces sequences $\nu_0, \nu_1, \nu_2, \dots \in \cP(\cY)$ and $\alpha_0, \alpha_1, \dots \in \cP(\cX)$ with $\nu_{j+1} = \alpha_j K$, $D_j := D(\nu_j \| \mu)$, and $r_j := D(\alpha_j \| P)$ satisfying, for every $j \ge 0$,
+\[
+  0 \;\le\; r_j \;\le\; D_j,
+  \qquad
+  D_{j+1} \;\le\; b r_j \;\le\; b^{j+1} D_0,
+  \qquad
+  W_2(\nu_j, \nu_{j+1}) \;\le\; \sqrt{2c(D_j - r_j)}.
+\]
+Since $c + bC = c + \frac{bc}{1 - b} = C$, the Cauchy--Schwarz inequality gives at every index $j \ge 0$,
+\begin{align*}
+  \sqrt{2c(D_j - r_j)} + \sqrt{2C D_{j+1}}
+  &\;\le\; \sqrt{2c(D_j - r_j)} + \sqrt{2bC r_j} \\
+  &\;\le\; \sqrt{(2c + 2bC)\bigl((D_j - r_j) + r_j\bigr)}
+  \;=\; \sqrt{2C D_j}.
+\end{align*}
+Summing this inequality over $j = 0, 1, \dots, N - 1$ telescopes to
+\begin{equation}
+\label{eq:telescope}
+  \sum_{j=0}^{N-1} W_2(\nu_j, \nu_{j+1})
+  \;\le\; \sum_{j=0}^{N-1} \sqrt{2c(D_j - r_j)}
+  \;\le\; \sqrt{2C D_0} - \sqrt{2C D_N}
+  \;\le\; \sqrt{2C D_0}
+\end{equation}
+for every integer $N \ge 1$.
+
+By the gluing lemma on the Polish space $\cY$~\cite[Chapter~1]{Villani09}, for each $N \ge 1$ and each $\eta > 0$ we may construct random variables $(Y_0, Y_1, \dots, Y_N)$ with $Y_j \sim \nu_j$ and $(\E[\dd(Y_j, Y_{j+1})^2])^{1/2} \le W_2(\nu_j, \nu_{j+1}) + \eta/N$. Minkowski's inequality in $L^2$ and letting $\eta \downarrow 0$ yield
+\[
+  W_2(\nu_0, \nu_N) \;\le\; \sum_{j=0}^{N-1} W_2(\nu_j, \nu_{j+1}) \;\le\; \sqrt{2C D_0}.
+\]
+Because $D_N \le b^N D_0 \to 0$, Pinsker's inequality $\TV(\nu_N, \mu) \le \sqrt{D_N / 2}$ implies $\nu_N \to \mu$ in total variation, hence weakly. Choose couplings $\gamma_N \in \Pi(\nu_0, \nu_N)$ with $\int \dd(y, y')^2\, d\gamma_N \le 2C D_0 + 1/N$. Since $\{\nu_0\}$ is tight and $\{\nu_N\}$ converges weakly (hence is tight), $\{\gamma_N\}$ is tight in $\cP(\cY \times \cY)$. Extracting a weakly convergent subsequence $\gamma_{N_k} \Rightarrow \gamma \in \Pi(\nu_0, \mu)$ and applying the Portmanteau theorem to the bounded continuous truncations $c_R(y, y') = \min\{\dd(y, y')^2, R\}$ followed by monotone convergence as $R \uparrow \infty$, we conclude that
+\[
+  W_2(\nu, \mu)^2 \;\le\; \int_{\cY \times \cY} \dd(y, y')^2\, d\gamma(y, y') \;\le\; 2C D_0 \;=\; \frac{2c}{1 - b}\, D(\nu \| \mu).
+\]
+
+\emph{Step 3: Automatic Gaussian integrability of $\mu$.}
+Fix any $y_0 \in \cY$ and pick $R_0 > 0$ so that $p_0 := \mu(B_{R_0}(y_0)) > 0$, where $B_R(y_0) := \{y \in \cY : \dd(y, y_0) \le R\}$. Let $\nu_0 := \mu(\cdot \mid B_{R_0}(y_0))$. For any $r > 0$ with $p_r := \mu(\cY \setminus B_{R_0 + r}(y_0)) > 0$, let $\nu_r := \mu(\cdot \mid \cY \setminus B_{R_0 + r}(y_0))$. Every point of $\cY \setminus B_{R_0 + r}(y_0)$ lies at distance at least $r$ from $B_{R_0}(y_0)$, so $W_2(\nu_r, \nu_0) \ge r$. Applying~\eqref{eq:T2-main} to $\nu_0$ and $\nu_r$ and using the triangle inequality for $W_2$ gives
+\[
+  r \;\le\; W_2(\nu_r, \nu_0) \;\le\; W_2(\nu_r, \mu) + W_2(\mu, \nu_0)
+  \;\le\; \sqrt{2C\ln(1/p_r)} + \sqrt{2C\ln(1/p_0)}.
+\]
+Setting $r_0 := \sqrt{2C\ln(1/p_0)}$, we obtain $\mu(\dd(y, y_0) > R_0 + r) \le \exp\bigl(-(r - r_0)_+^2 / (2C)\bigr)$ for all $r > 0$. Integrating this tail bound yields $\int_{\cY} e^{\varepsilon \dd(y, y_0)^2}\, d\mu(y) < \infty$ for every $\varepsilon < \frac{1}{2C} = \frac{1 - b}{2c}$, and in particular $\mu$ has finite second moment.
+
+\emph{Step 4: Gaussian specialization and sharpness.}
+For $K(x, \cdot) = \Gauss(x, \Id)$ on $\R^d$, Talagrand's theorem~\cite{Talagrand96} gives $T_2(1)$ for every $K(x, \cdot)$, so~\eqref{eq:T2-main} yields $T_2\bigl(\frac{1}{1 - b}\bigr)$ for $P_1 = P * \gamma_1$. To see sharpness, take $b \in (0, 1)$ (for $b = 0$, $P = \delta_0$ and $P_1 = \gamma_1$ attain equality directly) and set $P := \Gauss(0, \sigma^2\Id)$ with $\sigma^2 := \frac{b}{1 - b}$. Writing $X \sim P$, $Z \sim \gamma_1$ independent, and rescaling $\widetilde{X} := \sigma^{-1} X \sim \gamma_1$ and $\widetilde{Y} := (1 + \sigma^2)^{-1/2}(X + Z) = \sqrt{b}\,\widetilde{X} + \sqrt{1 - b}\, Z$, the channel $X \mapsto X + Z$ is affinely conjugate to the Ornstein--Uhlenbeck semigroup at time $t = \frac{1}{2}\ln(1/b)$ (with $e^{-2t} = b$). By the Gaussian logarithmic Sobolev inequality~\cite{Gross75,BGL14}, relative entropy contracts along the Ornstein--Uhlenbeck semigroup by $e^{-2t} = b$, and affine invariance of KL divergence gives $D(\alpha K \| PK) \le b\, D(\alpha \| P)$ for all $\alpha \in \cP(\R^d)$. Finally, $P_1 = \Gauss(0, \frac{1}{1 - b}\Id)$ and any translate $\nu = \Gauss(v, \frac{1}{1 - b}\Id)$ satisfy $W_2(\nu, P_1)^2 = \|v\|^2$ and $D(\nu \| P_1) = \frac{1 - b}{2}\|v\|^2$, achieving exact equality in~\eqref{eq:T2-main}.
+\end{proof}
+
+\begin{remark}[Scope boundary for discrete components]
+\label{rem:discrete-boundary}
+Hypothesis~(ii) of Theorem~\ref{thm:T2} requires uniform conditional $T_2(c)$ on the output rows $K(x, \cdot)$. A nontrivial discrete atomic measure on $\R^d$ cannot satisfy Euclidean $T_2(c)$ for any finite $c$: transferring probability mass $\varepsilon \downarrow 0$ between two distinct atoms at distance $\Delta > 0$ incurs squared Wasserstein cost $\varepsilon\Delta^2$, whereas the Kullback--Leibler divergence scales quadratically as $\Theta(\varepsilon^2)$. Consequently, for a mixed discrete-and-continuous kernel $K(x, \cdot)$, Theorem~\ref{thm:T2} applies only to components whose conditional transition laws satisfy $T_2(c)$ (such as continuous Gaussian or uniformly log-concave channels), and not to unsmoothed atomic coordinates.
+\end{remark}
+
+\section{Donsker--Varadhan master inequality and concentration}
+\label{sec:master}
+
+We now prove Theorem~\ref{thm:master}.
+
+\subsection{Master dual inequality}
+
+We include the short proof of~\eqref{eq:master-dv} (cf.~\cite{Raginsky16,PW17}) for completeness.
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(i)]
+Fix a bounded measurable function $h : \cY \to \R$, and set $g(x) := \frac{1}{b}(Kh)(x)$ for $x \in \cX$. Because $h$ is bounded, $g$ is bounded, so $Z_g := \E_P[e^{g(X)}] \in (0, \infty)$. Define the tilted input probability measure $R_g \ll P$ by $dR_g(x) := Z_g^{-1} e^{g(x)}\, dP(x)$. Then
+\[
+  D(R_g \| P) \;=\; \E_{R_g}[g(X)] - \ln Z_g.
+\]
+On the other hand, the Donsker--Varadhan variational formula for $D(R_g K \| PK)$ evaluated at the bounded function $h$ gives
+\[
+  D(R_g K \| PK) \;\ge\; \E_{R_g K}[h(Y)] - \ln \E_{PK}\!\left[e^{h(Y)}\right].
+\]
+By Fubini's theorem, $\E_{R_g K}[h(Y)] = \E_{R_g}[(Kh)(X)] = b\, \E_{R_g}[g(X)]$. Combining the two displays with the strong data processing inequality $D(R_g K \| PK) \le b\, D(R_g \| P)$ yields
+\[
+  b\, \E_{R_g}[g(X)] - \ln \E_{PK}\!\left[e^{h(Y)}\right]
+  \;\le\; D(R_g K \| PK)
+  \;\le\; b\bigl(\E_{R_g}[g(X)] - \ln Z_g\bigr).
+\]
+Canceling the finite linear term $b\,\E_{R_g}[g(X)]$ from both sides and rearranging gives~\eqref{eq:master-dv}.
+\end{proof}
+
+Before proving parts~(ii)--(v), we note the degenerate case $b = 0$: if $\etaKL(P, \gamma_1) = 0$, then $P$ is a Dirac mass $\delta_m$ (for if there existed a Borel set $A \subset \R^d$ with $0 < P(A) < 1$, then $R := P(\cdot \mid A)$ would satisfy $R \neq P$ and $0 < D(R \| P) = \ln(1/P(A)) < \infty$, and injectivity of Gaussian convolution, immediate from multiplying characteristic functions by $e^{-\|\xi\|^2/2} > 0$, would yield $R_1 \neq P_1$ and hence $D(R_1 \| P_1) > 0$, contradicting $\etaKL(P, \gamma_1) = 0$; any $\{0, 1\}$-valued Borel probability measure on $\R^d$ is a Dirac mass $\delta_m$). For $P = \delta_m$, parts~(ii)--(v) reduce to standard properties of $\Gauss(m, \Id)$ and hold immediately. Throughout the remainder of this section we therefore assume $b \in (0, 1)$.
+
+\subsection{Sharp subgaussianity, covariance cap, and mean shift}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(ii)]
+By Theorem~\ref{thm:T2}, $P_1$ satisfies $T_2\bigl(\frac{1}{1 - b}\bigr)$ and $\E_{P_1}[e^{\alpha \|Y\|^2}] < \infty$ for every $\alpha < \frac{1 - b}{2}$. For any $\alpha \in (0, \frac{1 - b}{2})$, computing the Gaussian integral over $G \sim \gamma_1$ conditionally on $X \sim P$ yields
+\begin{equation}
+\label{eq:gauss-quad-mgf}
+  \E_{P_1}\!\left[e^{\alpha \|Y\|^2}\right]
+  \;=\; \E_P\!\left[\E_G\!\left[e^{\alpha \|X + G\|^2} \mid X\right]\right]
+  \;=\; (1 - 2\alpha)^{-d/2}\, \E_P\!\left[\exp\!\left(\frac{\alpha}{1 - 2\alpha}\|X\|^2\right)\right]
+  \;<\; \infty.
+\end{equation}
+Since $\alpha \mapsto \frac{\alpha}{1 - 2\alpha}$ maps $(0, \frac{1 - b}{2})$ bijectively onto $(0, \frac{1 - b}{2b})$, we already obtain $\E_P[e^{\mu\|X\|^2}] < \infty$ for every $\mu < \frac{1 - b}{2b}$. In particular, $P$ has finite mean $m = \E_P[X]$ and finite exponential moments $\E_P[e^{s\langle u, X\rangle}]$ for all $u \in S^{d-1}$ and $s \in \R$.
+
+By translation invariance of $\etaKL(\cdot, \gamma_1)$, assume without loss of generality that $m = 0$. Fix $u \in S^{d-1}$ and define $\psi_P(s) := \ln \E_P[e^{s\langle u, X\rangle}]$ for $s \in \R$. For any $M > 0$ and $s \in \R$, consider the bounded truncation $h_M(y) := \max(-M, \min(M, b s\langle u, y\rangle))$. Since $|h_M(y)| \le b|s|\,\|y\|$, we have $e^{h_M(Y)} \le e^{b|s|\,\|Y\|} \in L^1(P_1)$ and $|(\cP_1 h_M)(x)| \le b|s|(\|x\| + \sqrt{d})$, so $\exp(\frac{1}{b}(\cP_1 h_M)(X)) \le \exp(|s|(\|X\| + \sqrt{d})) \in L^1(P)$. Applying~\eqref{eq:master-dv} to $h_M$ and letting $M \to \infty$ by dominated convergence yields
+\[
+  b\ln\E_P\!\left[\exp\!\left(\frac{1}{b}\E_G[b s\langle u, X + G\rangle \mid X]\right)\right]
+  \;\le\; \ln\E_{P_1}\!\left[e^{b s\langle u, Y\rangle}\right].
+\]
+Because $\E_G[b s\langle u, x + G\rangle] = b s\langle u, x\rangle$ and $Y = X + G$ with $X \perp G$, this simplifies to
+\[
+  b\,\psi_P(s) \;\le\; \psi_P(bs) + \frac{b^2 s^2}{2},
+  \qquad\text{or equivalently}\qquad
+  \psi_P(s) \;\le\; \frac{1}{b}\,\psi_P(bs) + \frac{b}{2} s^2.
+\]
+Iterating $n$ times gives
+\[
+  \psi_P(s) \;\le\; \frac{1}{b^n}\,\psi_P(b^n s) + \frac{b}{2} s^2 \sum_{k=0}^{n-1} b^k.
+\]
+Since $\psi_P$ is smooth near $0$ with $\psi_P(0) = 0$ and $\psi_P'(0) = \E_P[\langle u, X\rangle] = 0$, we have $\psi_P(t) = O(t^2)$ as $t \to 0$, so $b^{-n}\psi_P(b^n s) = O(b^n s^2) \to 0$ as $n \to \infty$. Passing to the limit establishes the first inequality in~\eqref{eq:subgauss}:
+\[
+  \psi_P(s) \;\le\; \frac{b}{2(1 - b)}\, s^2 \qquad (s \in \R,\; u \in S^{d-1}).
+\]
+
+Comparing the $s^2$ coefficients as $s \to 0$ yields $\Var_P(\langle u, X\rangle) = \psi_P''(0) \le \frac{b}{1 - b}$ for every $u \in S^{d-1}$, which is the covariance cap $\Cov(P) \preceq \frac{b}{1 - b}\Id$. Finally, let $R \in \cP(\R^d)$ satisfy $D(R \| P) < \infty$. Since $\E_P[e^{\mu\|X\|^2}] < \infty$ for $\mu > 0$, Young's inequality $ab \le a\ln a - a + e^b$ implies $\E_R[\|X\|^2] < \infty$, and by dominated convergence the Donsker--Varadhan inequality applies to $s\langle u, X\rangle$:
+\[
+  s\langle u, \E_R[X]\rangle \;\le\; D(R \| P) + \psi_P(s) \;\le\; D(R \| P) + \frac{b}{2(1 - b)}\, s^2.
+\]
+Optimizing over $s \in \R$ and $u \in S^{d-1}$ yields $\|\E_R[X]\|^2 \le \frac{2b}{1 - b} D(R \| P)$, completing the proof of~\eqref{eq:subgauss}.
+\end{proof}
+
+\subsection{Dimension-free smoothed Poincar\'e inequality and radial fourth moment}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(iii)--(iv)]
+We first deduce the $L^2$ contraction inequality from~\eqref{eq:master-dv}. Let $g : \R^d \to \R$ be bounded and measurable with $\E_{P_1}[g] = 0$, so that $\E_P[\cP_1 g] = 0$ as well. Testing~\eqref{eq:master-dv} with $h = \varepsilon g$ and expanding both sides as $\varepsilon \to 0$ gives
+\[
+  b\left(\frac{\varepsilon^2}{2b^2}\,\Var_P(\cP_1 g) + O(\varepsilon^3)\right)
+  \;\le\; \frac{\varepsilon^2}{2}\,\Var_{P_1}(g) + O(\varepsilon^3),
+\]
+whence dividing by $\varepsilon^2 / 2$ and letting $\varepsilon \to 0$ yields
+\begin{equation}
+\label{eq:L2-contract}
+  \Var_P(\cP_1 g) \;\le\; b\, \Var_{P_1}(g).
+\end{equation}
+By density of bounded measurable functions in $L^2(P_1)$ and contractivity of $\cP_1 : L^2(P_1) \to L^2(P)$ (via Jensen's inequality),~\eqref{eq:L2-contract} holds for all $g \in L^2(P_1)$.
+
+For part~(iii), let $g \in L^2(P_1)$ be locally Lipschitz with $\nabla g \in L^2(P_1)$. Applying the law of total variance to $Y = X + G$,~\eqref{eq:L2-contract}, and the standard Gaussian Poincar\'e inequality $\Var_G(g(x + G)) \le \E_G[\|\nabla g(x + G)\|^2]$ conditionally on $X = x$, we obtain
+\[
+  \Var_{P_1}(g) \;=\; \Var_P(\cP_1 g) + \E_P\!\left[\Var_G(g(X + G) \mid X)\right]
+  \;\le\; b\,\Var_{P_1}(g) + \E_{P_1}\!\left[\|\nabla g\|^2\right].
+\]
+Rearranging gives~\eqref{eq:poincare}. (Note that~\eqref{eq:poincare} is also consistent with Theorem~\ref{thm:T2} via the Otto--Villani implication $T_2(C) \implies C_P \le C$~\cite{OV00}, while the derivation above is direct and elementary.)
+
+For part~(iv), the finiteness of $\E_P[e^{\mu\|X\|^2}]$ for every $\mu < \frac{1 - b}{2b}$ was already proved in~\eqref{eq:gauss-quad-mgf}, and sharpness of the threshold $\frac{1 - b}{2b}$ is immediate from $P = \Gauss(0, \frac{b}{1 - b}\Id)$. To prove~\eqref{eq:radial-4th}, translate $P$ so that $m = \E_P[X] = 0$, and apply~\eqref{eq:L2-contract} to $g(y) := \|y\|^2 \in L^2(P_1)$. Then $(\cP_1 g)(x) = \E_G[\|x + G\|^2] = \|x\|^2 + d$, so $\Var_P(\cP_1 g) = \Var_P(\|X\|^2)$. Conditionally on $X = x$, we write $\|x + G\|^2 = \|x\|^2 + 2\langle x, G\rangle + \|G\|^2$. Because $G$ is symmetric, $\Cov_G(2\langle x, G\rangle, \|G\|^2) = 2\sum_{i=1}^d x_i \E[G_i(\|G\|^2 - d)] = 0$, so
+\[
+  \Var_G(\|x + G\|^2) \;=\; \Var_G(2\langle x, G\rangle) + \Var_G(\|G\|^2) \;=\; 4\|x\|^2 + 2d.
+\]
+The law of total variance therefore gives
+\[
+  \Var_{P_1}(\|Y\|^2) \;=\; \Var_P(\|X\|^2) + 4\,\E_P[\|X\|^2] + 2d.
+\]
+Substituting into~\eqref{eq:L2-contract} yields $(1 - b)\Var_P(\|X\|^2) \le 4b\,\E_P[\|X\|^2] + 2bd$. Finally, the covariance cap~\eqref{eq:subgauss} gives $\E_P[\|X\|^2] = \tr\Cov(P) \le \frac{b}{1 - b} d$, whence
+\[
+  (1 - b)\Var_P(\|X\|^2) \;\le\; \frac{4b^2}{1 - b}\, d + 2bd \;=\; \frac{2b(1 + b)}{1 - b}\, d,
+\]
+and dividing by $1 - b$ proves~\eqref{eq:radial-4th}.
+\end{proof}
+
+\subsection{Dimension-free \texorpdfstring{$1$}{1}-Lipschitz concentration and distinguishing horizon}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(v)]
+We give a direct self-contained proof of~\eqref{eq:lip-conc} from~\eqref{eq:master-dv} (avoiding any appeal to Theorem~\ref{thm:T2} or Bobkov--G\"otze duality; alternatively,~\eqref{eq:lip-conc} follows from $T_2(\frac{1}{1 - b}) \implies T_1(\frac{1}{1 - b})$). First suppose $f : \R^d \to \R$ is bounded and $1$-Lipschitz with $\E_{P_1}[f] = 0$, and put $\Lambda(s) := \ln \E_{P_1}[e^{s f(Y)}]$ for $s \in \R$. For each $x \in \R^d$, the map $z \mapsto f(x + z)$ is $1$-Lipschitz, so Gaussian concentration (via Gross's LSI and the Herbst argument~\cite{BGL14}) gives
+\[
+  \E_G\!\left[e^{s(f(x + G) - (\cP_1 f)(x))}\right] \;\le\; e^{s^2 / 2}.
+\]
+Averaging over $X \sim P$ yields
+\[
+  \E_{P_1}\!\left[e^{s f(Y)}\right]
+  \;=\; \E_P\!\left[e^{s(\cP_1 f)(X)}\,\E_G\!\left[e^{s(f(X + G) - (\cP_1 f)(X))} \mid X\right]\right]
+  \;\le\; e^{s^2 / 2}\, \E_P\!\left[e^{s(\cP_1 f)(X)}\right].
+\]
+Taking logarithms and applying~\eqref{eq:master-dv} to the bounded function $h := b s f$ (so that $\frac{1}{b}(\cP_1 h)(x) = s(\cP_1 f)(x)$), we obtain
+\[
+  \Lambda(s) \;\le\; \frac{s^2}{2} + \ln \E_P\!\left[e^{s(\cP_1 f)(X)}\right]
+  \;\le\; \frac{s^2}{2} + \frac{1}{b}\,\Lambda(b s).
+\]
+Iterating $n$ times yields $\Lambda(s) \le \frac{s^2}{2}\sum_{k=0}^{n-1} b^k + b^{-n}\Lambda(b^n s)$. Since $f$ is bounded with $\E_{P_1}[f] = 0$, we have $\Lambda(t) = O(t^2)$ as $t \to 0$, so $b^{-n}\Lambda(b^n s) \to 0$ as $n \to \infty$, establishing~\eqref{eq:lip-conc} for every bounded $1$-Lipschitz function. For an arbitrary $1$-Lipschitz function $f$, apply the bound to the bounded $1$-Lipschitz truncations $f_M := \max(-M, \min(M, f))$; since $f \in L^1(P_1)$ (as $|f(y)| \le |f(0)| + \|y\|$), Fatou's lemma as $M \to \infty$ gives~\eqref{eq:lip-conc} in full generality. By the Bobkov--G\"otze theorem~\cite[Theorem~1.3]{BG99},~\eqref{eq:lip-conc} is equivalent to $T_1\bigl(\frac{1}{1 - b}\bigr)$ for $P_1$.
+
+Now let $R \in \cP(\R^d)$ satisfy $D(R \| P) \le L < \infty$ and let $t > 1$. Put $s := t - 1 > 0$, so $R_t = R_1 * \gamma_s$ and $P_t = P_1 * \gamma_s$. By $T_1\bigl(\frac{1}{1 - b}\bigr)$ at $P_1$ and the SDPI $D(R_1 \| P_1) \le b\, D(R \| P) \le b L$,
+\[
+  W_1(R_1, P_1)^2 \;\le\; \frac{2}{1 - b}\, D(R_1 \| P_1) \;\le\; \frac{2b L}{1 - b}.
+\]
+Let $(Y, Y')$ be an optimal $W_1$-coupling of $(R_1, P_1)$. By convexity of total variation,
+\[
+  \TV(R_t, P_t) \;=\; \TV\bigl(\E[\Gauss(Y, s\Id)],\; \E[\Gauss(Y', s\Id)]\bigr)
+  \;\le\; \E\!\left[\TV\bigl(\Gauss(Y, s\Id),\, \Gauss(Y', s\Id)\bigr)\right].
+\]
+By rotational and translational invariance, for any $y, y' \in \R^d$,
+\[
+  \TV\bigl(\Gauss(y, s\Id),\, \Gauss(y', s\Id)\bigr)
+  \;=\; 2\Phi\!\left(\frac{\|y - y'\|}{2\sqrt{s}}\right) - 1
+  \;=\; \frac{2}{\sqrt{2\pi}}\int_0^{\|y - y'\|/(2\sqrt{s})} e^{-z^2/2}\, dz
+  \;\le\; \frac{\|y - y'\|}{\sqrt{2\pi s}}.
+\]
+Taking expectations and squaring gives
+\[
+  \TV(R_t, P_t)^2 \;\le\; \frac{W_1(R_1, P_1)^2}{2\pi(t - 1)} \;\le\; \frac{b L}{\pi(1 - b)(t - 1)},
+\]
+which is~\eqref{eq:tv-decay}. In particular, $\TV(R_t, P_t) \le \delta$ whenever $t \ge 1 + \frac{b L}{\pi(1 - b)\delta^2}$.
+
+To check asymptotic sharpness of the constant $\frac{b}{\pi(1 - b)}$, take $P = \Gauss(0, \frac{b}{1 - b}\Id)$ and $R = \Gauss(v, \frac{b}{1 - b}\Id)$ with $\|v\|^2 = \frac{2b L}{1 - b}$, so that $D(R \| P) = L$. Then $R_t = \Gauss(v, (t + \frac{b}{1 - b})\Id)$ and $P_t = \Gauss(0, (t + \frac{b}{1 - b})\Id)$, hence
+\[
+  \TV(R_t, P_t) \;=\; 2\Phi\!\left(\frac{\|v\|}{2\sqrt{t + \frac{b}{1 - b}}}\right) - 1
+  \;=\; \frac{\|v\|}{\sqrt{2\pi t}}\bigl(1 + O(t^{-1})\bigr)
+  \;=\; \sqrt{\frac{b L}{\pi(1 - b)t}}\bigl(1 + O(t^{-1})\bigr)
+\]
+as $t \to \infty$, matching~\eqref{eq:tv-decay} with exact leading constant.
+\end{proof}
+
+\section{Late-time log-Sobolev inequality and Gaussian heat-flow bounds}
+\label{sec:LSI}
+
+This section proves Theorem~\ref{thm:LSI}.
+
+\subsection{Late-time logarithmic Sobolev inequality from \texorpdfstring{$T_2(C)$}{T2(C)}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:LSI}(i)]
+Set $K(t, C) := t + \frac{4C}{(1 - C/t)^2}$. We first establish~\eqref{eq:late-lsi} for a smooth test function $f \in C^\infty(\R^d)$ satisfying $0 < m \le f \le M < \infty$, $\|\nabla f\|_\infty < \infty$, and $\int_{\R^d} f\, d\sigma = 1$.
+
+Define $g(x) := (\cP_t f)(x) = \int_{\R^d} f(x + z)\, d\gamma_t(z)$. Then $g \in C^\infty(\R^d)$, $m \le g \le M$, and $\int_{\R^d} g\, d\mu = \int_{\R^d} f\, d\sigma = 1$. Put $r := \Ent_\mu(g) = \int g\ln g\, d\mu \ge 0$ and $I := \int_{\R^d} \frac{\|\nabla f\|^2}{f}\, d\sigma < \infty$.
+
+By the entropy chain rule for the mixture $\sigma(dy) = \int \gamma_t(dy - x)\, d\mu(x)$ and Gross's Gaussian logarithmic Sobolev inequality~\cite{Gross75} on $\gamma_t = \Gauss(0, t\Id)$,
+\begin{align}
+\label{eq:ent-decomp}
+  \Ent_\sigma(f)
+  &\;=\; \Ent_\mu(g) + \int_{\R^d} \Ent_{\gamma_t}\!\bigl(f(x + \cdot)\bigr)\, d\mu(x) \notag \\
+  &\;\le\; r + \frac{t}{2}\int_{\R^d}\int_{\R^d} \frac{\|\nabla f(x + z)\|^2}{f(x + z)}\, d\gamma_t(z)\, d\mu(x)
+  \;=\; r + \frac{t}{2}\, I.
+\end{align}
+Differentiating under the integral sign gives $\nabla g(x) = \int \nabla f(x + z)\, d\gamma_t(z)$. Applying Cauchy--Schwarz in $z$ yields
+\[
+  \|\nabla g(x)\|^2
+  \;=\; \left\|\int_{\R^d} \frac{\nabla f(x + z)}{\sqrt{f(x + z)}}\sqrt{f(x + z)}\, d\gamma_t(z)\right\|^2
+  \;\le\; g(x)\int_{\R^d} \frac{\|\nabla f(x + z)\|^2}{f(x + z)}\, d\gamma_t(z).
+\]
+Dividing by $g(x) \ge m > 0$ and integrating against $\mu(dx)$ gives the Fisher-information contraction
+\begin{equation}
+\label{eq:fisher-contract}
+  \int_{\R^d} \|\nabla \ln g(x)\|^2 g(x)\, d\mu(x) \;=\; \int_{\R^d} \frac{\|\nabla g(x)\|^2}{g(x)}\, d\mu(x) \;\le\; I.
+\end{equation}
+
+Next, rewrite $g(x)$ as
+\[
+  g(x) \;=\; e^{-\|x\|^2 / (2t)} \int_{\R^d} e^{\langle x, y\rangle / t}\, d\lambda(y),
+  \qquad d\lambda(y) \;:=\; (2\pi t)^{-d/2} f(y) e^{-\|y\|^2 / (2t)}\, dy.
+\]
+Since $0 < f \le M$, $\lambda$ is a finite positive measure with Gaussian tails, so $x \mapsto \ln\int e^{\langle x, y\rangle / t}\, d\lambda(y)$ is smooth and convex on $\R^d$ (its Hessian at $x$ is $t^{-2}\Cov_{\lambda_x}(Y) \succeq 0$, where $d\lambda_x(y) \propto e^{\langle x, y\rangle / t}\, d\lambda(y)$). Therefore $\ln g$ is $(-t^{-1})$-semiconvex:
+\[
+  \nabla^2 \ln g(x) \;\succeq\; -\frac{1}{t}\Id \qquad \text{for all } x \in \R^d.
+\]
+By Taylor's formula along the segment joining $x$ to $y$, for all $x, y \in \R^d$,
+\begin{equation}
+\label{eq:semiconvex}
+  \ln g(x) - \ln g(y) \;\le\; \langle \nabla \ln g(x),\, x - y\rangle + \frac{1}{2t}\|x - y\|^2.
+\end{equation}
+
+Let $(X, Y)$ be an optimal $W_2$-coupling of $(g\mu, \mu)$ (which exists since $\mu$ and $g\mu$ have finite second moments by $T_2(C)$ and $g \le M$). By Jensen's inequality, $\E[\ln g(Y)] = \int \ln g\, d\mu \le \ln\int g\, d\mu = 0$. Taking expectations in~\eqref{eq:semiconvex}, applying Cauchy--Schwarz,~\eqref{eq:fisher-contract}, and the hypothesis $W_2(g\mu, \mu)^2 \le 2C D(g\mu \| \mu) = 2C r$, we obtain
+\begin{align*}
+  r \;=\; \E[\ln g(X)]
+  &\;\le\; \E[\ln g(X) - \ln g(Y)] \\
+  &\;\le\; \bigl(\E[\|\nabla\ln g(X)\|^2]\bigr)^{1/2} \bigl(\E[\|X - Y\|^2]\bigr)^{1/2} + \frac{1}{2t}\E[\|X - Y\|^2] \\
+  &\;\le\; \sqrt{2C r I} + \frac{C}{t}\, r.
+\end{align*}
+Rearranging gives $(1 - C/t) r \le \sqrt{2C r I}$. Since $t > C$, whether $r = 0$ or $r > 0$ this implies
+\[
+  r \;\le\; \frac{2C}{(1 - C/t)^2}\, I.
+\]
+Substituting into~\eqref{eq:ent-decomp} yields $\Ent_\sigma(f) \le \frac{1}{2} K(t, C) I$, proving~\eqref{eq:late-lsi} for bounded smooth $f$ bounded away from zero with bounded gradient.
+
+\emph{Extension to general locally Lipschitz $f > 0$.}
+We pass to the equivalent form $\Ent_\sigma(u^2) \le 2 K(t, C)\int \|\nabla u\|^2\, d\sigma$.
+\begin{enumerate}
+  \item If $u \in C^\infty(\R^d)$ is bounded with bounded gradient, apply~\eqref{eq:late-lsi} to $f_\varepsilon := (u^2 + \varepsilon) / \int(u^2 + \varepsilon)\, d\sigma$ ($\varepsilon > 0$). Because $\frac{\|\nabla(u^2 + \varepsilon)\|^2}{u^2 + \varepsilon} = \frac{4 u^2 \|\nabla u\|^2}{u^2 + \varepsilon} \le 4\|\nabla u\|^2$, letting $\varepsilon \downarrow 0$ by dominated convergence yields $\Ent_\sigma(u^2) \le 2 K(t, C)\int \|\nabla u\|^2\, d\sigma$.
+  \item If $u : \R^d \to \R$ is bounded and globally Lipschitz, let $u_\delta := u * \rho_\delta$ be its standard smooth mollification. Then $\|u_\delta\|_\infty \le \|u\|_\infty$, $\|\nabla u_\delta\|_\infty \le \|u\|_{\Lip}$, $u_\delta \to u$ everywhere, and $\nabla u_\delta \to \nabla u$ Lebesgue-almost everywhere, hence $\sigma$-almost everywhere (since $\sigma = \mu * \gamma_t$ is absolutely continuous with respect to Lebesgue measure). Dominated convergence as $\delta \downarrow 0$ extends the inequality to all bounded globally Lipschitz $u$.
+  \item If $u : \R^d \to \R$ is locally Lipschitz with $\int (u^2 + \|\nabla u\|^2)\, d\sigma < \infty$, define for $M, R > 0$ the bounded globally Lipschitz functions $u_{M, R}(y) := \max(-M, \min(M, u(y)))\,\chi_R(y)$, where $\chi_R(y) := \max(0, \min(1, R + 1 - \|y\|))$. Then $\|\nabla u_{M, R}\| \le \|\nabla u\|\1_{\{|u| \le M\}} + M\1_{\{R \le \|y\| \le R + 1\}}$ Lebesgue-almost everywhere. Letting $R \to \infty$ first for fixed $M$ by dominated convergence gives $\Ent_\sigma(u_M^2) \le 2 K(t, C)\int_{\{|u| \le M\}} \|\nabla u\|^2\, d\sigma$, where $u_M := \max(-M, \min(M, u))$. Letting $M \to \infty$, the right-hand side increases to $2 K(t, C)\int \|\nabla u\|^2\, d\sigma$, while on the left-hand side $\int u_M^2\, d\sigma \uparrow \int u^2\, d\sigma$ and Fatou's lemma applied to $u_M^2\ln(u_M^2) + e^{-1} \ge 0$ gives $\Ent_\sigma(u^2) \le \liminf_{M \to \infty} \Ent_\sigma(u_M^2)$.
+\end{enumerate}
+Finally, for any locally Lipschitz $f : \R^d \to (0, \infty)$ with $\int f\, d\sigma < \infty$ (and assuming without loss of generality that $\int \frac{\|\nabla f\|^2}{f}\, d\sigma < \infty$), continuity of $f > 0$ implies that $f$ is locally bounded away from zero, so $u := \sqrt{f}$ is locally Lipschitz with $\|\nabla u\|^2 = \frac{\|\nabla f\|^2}{4f}$. Substituting $u = \sqrt{f}$ yields~\eqref{eq:late-lsi}.
+\end{proof}
+
+\subsection{Integral de Bruijn identity for arbitrary \texorpdfstring{$b$}{b}-contractive priors}
+
+Before proving part~(ii) of Theorem~\ref{thm:LSI}, we verify that the classical de Bruijn identity~\cite{Stam59,Barron86,GSV05} holds in integral form for every prior $P$ with a finite quadratic exponential moment (in particular, every $b$-contractive prior) and every finite-divergence perturbation $R \ll P$, without assuming finite or compact support.
+
+\begin{lemma}[Integral de Bruijn identity under finite quadratic exponential moment]
+\label{lem:debruijn}
+Let $P \in \cP(\R^d)$ satisfy $\E_P[e^{\mu\|X\|^2}] < \infty$ for some $\mu > 0$, and let $R \in \cP(\R^d)$ satisfy $D(R \| P) < \infty$. Then $s \mapsto I_s = I(R_s \| P_s)$ is finite and bounded on every compact subinterval of $(0, \infty)$, and for all $0 < u \le v < \infty$,
+\begin{equation}
+\label{eq:int-debruijn}
+  D(R_v \| P_v) - D(R_u \| P_u) \;=\; -\frac{1}{2}\int_u^v I(R_s \| P_s)\, ds.
+\end{equation}
+In particular, $u \mapsto D_u = D(R_u \| P_u)$ is locally absolutely continuous on $(0, \infty)$ with $D'_u = -\frac{1}{2} I_u$ for Lebesgue-almost every $u > 0$.
+\end{lemma}
+
+\begin{proof}
+Let $w := dR / dP \ge 0$. As noted in the proof of Theorem~\ref{thm:master}(ii), $\E_P[e^{\mu\|X\|^2}] < \infty$ and $D(R \| P) < \infty$ imply $\E_R[\|X\|^2] < \infty$. For every $s > 0$, differentiating $q_s(y) = (2\pi s)^{-d/2}\int e^{-\|y - x\|^2 / (2s)}\, dQ(x)$ under the integral sign gives Tweedie's formula~\cite{Robbins56,Efron11}
+\[
+  \nabla\ln q_s(y) \;=\; -\frac{1}{s}\bigl(y - \E_Q[X \mid Y_s = y]\bigr)
+  \qquad (Q \in \{P, R\}),
+\]
+and hence
+\begin{equation}
+\label{eq:tweedie-score}
+  \nabla\ln\frac{r_s(y)}{p_s(y)} \;=\; \frac{1}{s}\Bigl(\E_R[X \mid Y_s = y] - \E_P[X \mid Y_s = y]\Bigr).
+\end{equation}
+By conditional Jensen's inequality, $\E_{P_s}[e^{\mu\|\E_P[X \mid Y_s]\|^2}] \le \E_P[e^{\mu\|X\|^2}] < \infty$, so the Donsker--Varadhan inequality applied to $D(R_s \| P_s) \le D(R \| P)$ yields
+\begin{equation}
+\label{eq:post-P-L2}
+  \mu\,\E_{R_s}\!\left[\|\E_P[X \mid Y_s]\|^2\right]
+  \;\le\; D(R \| P) + \ln\E_P\!\left[e^{\mu\|X\|^2}\right] \;<\; \infty
+\end{equation}
+uniformly in $s > 0$. Likewise, $\E_{R_s}[\|\E_R[X \mid Y_s]\|^2] \le \E_R[\|X\|^2] < \infty$. Thus $I_s < \infty$ and is uniformly bounded on every compact interval $[u, v] \subset (0, \infty)$.
+
+\emph{Step 1: Bounded density ratios.}
+Suppose first that $0 < c_1 \le w(x) \le c_2 < \infty$ for $P$-almost every $x$. Then $f_s := r_s / p_s$ satisfies $c_1 \le f_s \le c_2$ everywhere on $\R^d$. For any $Q \in \cP(\R^d)$ and $s > 0$, Tonelli's theorem gives
+\[
+  \int_{\R^d} \|\nabla q_s(y)\|\, dy \;\le\; \frac{1}{s}\iint \|y - x\|\gamma_s(y - x)\, dy\, dQ(x) \;\le\; \sqrt{\frac{d}{s}},
+  \qquad
+  \int_{\R^d} |\Delta q_s(y)|\, dy \;\le\; \frac{2d}{s}.
+\]
+In particular, $\partial_s p_s = \frac{1}{2}\Delta p_s$ and $\partial_s r_s = \frac{1}{2}\Delta r_s$ belong to $L^1([u, v] \times \R^d)$, with locally uniform $L^1(\R^d)$ bounds on $s \in [u, v]$. For every $(s, y) \in [u, v] \times \R^d$, differentiating $r_s \ln f_s$ in $s$ yields
+\[
+  \partial_s(r_s \ln f_s) \;=\; (\partial_s r_s)\ln f_s + \partial_s r_s - f_s \partial_s p_s.
+\]
+Since $c_1 \le f_s \le c_2$ (so $|\ln f_s|$ and $f_s$ are uniformly bounded) and $\partial_s r_s, \partial_s p_s \in L^1([u, v] \times \R^d)$, we have $\partial_s(r_s \ln f_s) \in L^1([u, v] \times \R^d)$. Applying the fundamental theorem of calculus in $s$ for each $y \in \R^d$ and Fubini's theorem on $[u, v] \times \R^d$ gives
+\begin{equation}
+\label{eq:debruijn-fubini}
+  D(R_v \| P_v) - D(R_u \| P_u)
+  \;=\; \int_u^v \int_{\R^d} \Bigl((\partial_s r_s)\ln f_s + \partial_s r_s - f_s \partial_s p_s\Bigr)\, dy\, ds.
+\end{equation}
+Choose a smooth radial cutoff $\chi \in C_c^\infty(\R^d)$ with $0 \le \chi \le 1$, $\chi = 1$ on $B_1(0)$, and $\chi = 0$ outside $B_2(0)$, and put $\chi_A(y) := \chi(y / A)$ ($A \ge 1$). For each $s \in [u, v]$, integrating by parts on $\R^d$ gives
+\[
+  \int_{\R^d} \chi_A \partial_s r_s\, dy
+  \;=\; \frac{1}{2}\int_{\R^d} \chi_A \Delta r_s\, dy
+  \;=\; -\frac{1}{2}\int_{\R^d} \langle \nabla\chi_A, \nabla r_s\rangle\, dy
+  \;\xrightarrow[A \to \infty]{}\; 0
+\]
+because $\|\nabla\chi_A\| \le C_\chi / A$ and $\|\nabla r_s\| \in L^1(\R^d)$; since $\partial_s r_s \in L^1(\R^d)$, dominated convergence gives $\int_{\R^d} \partial_s r_s\, dy = 0$. Similarly, integrating by parts yields
+\begin{align*}
+  \int_{\R^d} \chi_A \Bigl((\partial_s r_s)\ln f_s - f_s\partial_s p_s\Bigr)\, dy
+  &\;=\; \frac{1}{2}\int_{\R^d} \chi_A \bigl((\Delta r_s)\ln f_s - f_s\Delta p_s\bigr)\, dy \\
+  &\;=\; -\frac{1}{2}\int_{\R^d} \chi_A \left\langle \nabla r_s - f_s\nabla p_s,\, \nabla\ln f_s\right\rangle dy \\
+  &\qquad - \frac{1}{2}\int_{\R^d} \left\langle \nabla\chi_A,\, (\nabla r_s)\ln f_s - f_s\nabla p_s\right\rangle dy.
+\end{align*}
+Since $\nabla r_s - f_s\nabla p_s = p_s\nabla f_s$, the first integral on the right-hand side equals $-\frac{1}{2}\int_{\R^d} \chi_A \frac{\|\nabla f_s\|^2}{f_s}\, p_s\, dy$, and the boundary integral tends to $0$ as $A \to \infty$ because $\|\nabla\chi_A\| \le C_\chi / A$, $|\ln f_s|$ and $f_s$ are uniformly bounded, and $\|\nabla r_s\|, \|\nabla p_s\| \in L^1(\R^d)$. Letting $A \to \infty$ by dominated convergence (using $(\partial_s r_s)\ln f_s - f_s\partial_s p_s \in L^1(\R^d)$ and $I(R_s \| P_s) < \infty$) shows that the inner spatial integral in~\eqref{eq:debruijn-fubini} equals $-\frac{1}{2} I(R_s \| P_s)$ for every $s \in [u, v]$, establishing~\eqref{eq:int-debruijn} in the bounded-ratio case.
+
+\emph{Step 2: General $R \ll P$ with $D(R \| P) < \infty$.}
+For $M \ge 1$ large enough that $Z_M := \E_P[\min(w, M)] \ge \frac{1}{2}$, set $dR^{(M)} := Z_M^{-1}\min(w, M)\, dP$, and for $\varepsilon \in (0, \frac{1}{2})$ set $R^{(M, \varepsilon)} := (1 - \varepsilon) R^{(M)} + \varepsilon P$. Then $dR^{(M, \varepsilon)} / dP$ is bounded above and below away from $0$, so Step~1 gives~\eqref{eq:int-debruijn} for $R^{(M, \varepsilon)}$.
+
+Write $r_s^{(M)} := (R^{(M)} * \gamma_s)(y)$ and $r_s^{(M, \varepsilon)} := (1 - \varepsilon) r_s^{(M)} + \varepsilon p_s$. For every fixed $M$, as $\varepsilon \downarrow 0$, we have $r_s^{(M, \varepsilon)} \to r_s^{(M)}$ and $\nabla r_s^{(M, \varepsilon)} \to \nabla r_s^{(M)}$ pointwise, while convexity of $D(\cdot \| P_s)$ and of relative Fisher information $I(\cdot \| P_s)$ gives $D(R_s^{(M, \varepsilon)} \| P_s) \le (1 - \varepsilon) D(R_s^{(M)} \| P_s)$ and $I(R_s^{(M, \varepsilon)} \| P_s) \le (1 - \varepsilon) I(R_s^{(M)} \| P_s)$. Using $0 \le r_s^{(M)} \le 2 r_s$ and the pointwise upper bound $(r_s^{(M)}/p_s)\ln(r_s^{(M)}/p_s) \le \max(0, (2r_s/p_s)\ln(2r_s/p_s)) \in L^1(P_s)$ (with uniform lower bound $-e^{-1}$, and similarly for $r_s^{(M, \varepsilon)}/p_s$ by convexity of $u \mapsto u\ln u$), dominated convergence as $\varepsilon \downarrow 0$ and then $M \to \infty$ gives $D(R_s^{(M, \varepsilon)} \| P_s) \to D(R_s \| P_s)$ for every $s > 0$.
+
+For the Fisher-information integrand, note that for any $s \in [u, v]$,
+\[
+  r_s^{(M)}(y)\left\|\nabla\ln\frac{r_s^{(M)}(y)}{p_s(y)}\right\|^2
+  \;\le\; \frac{2}{s^2}\Bigl(r_s^{(M)}(y)\|\E_{R^{(M)}}[X \mid Y_s = y]\|^2 + r_s^{(M)}(y)\|\E_P[X \mid Y_s = y]\|^2\Bigr).
+\]
+By conditional Jensen's inequality and $dR^{(M)} \le 2\, dR$,
+\[
+  r_s^{(M)}(y)\|\E_{R^{(M)}}[X \mid Y_s = y]\|^2
+  \;\le\; 2\int_{\R^d} \|x\|^2 \gamma_s(y - x)\, dR(x),
+\]
+and $r_s^{(M)}(y)\|\E_P[X \mid Y_s = y]\|^2 \le 2 r_s(y)\|\E_P[X \mid Y_s = y]\|^2$. Integrating over $[u, v] \times \R^d$ gives at most $\frac{4}{u^2}(v - u)\bigl(\E_R[\|X\|^2] + \sup_{s \in [u, v]} \E_{R_s}[\|\E_P[X \mid Y_s]\|^2]\bigr) < \infty$ by~\eqref{eq:post-P-L2}. Likewise, since $(r, \xi) \mapsto \|\xi - (r/p_s)\nabla p_s\|^2 / r$ is convex on $(0, \infty) \times \R^d$, the integrand of $I(R_s^{(M, \varepsilon)} \| P_s)$ is bounded pointwise by $(1 - \varepsilon)$ times that of $I(R_s^{(M)} \| P_s)$ (the $P_s$ component having zero relative score), hence by the same integrable dominating function on $[u, v] \times \R^d$. Because this dominating function is independent of $\varepsilon$ and $M$, passing to the limit $\varepsilon \downarrow 0$ and then $M \to \infty$ by dominated convergence on $[u, v] \times \R^d$ yields~\eqref{eq:int-debruijn} for $R$. Since $s \mapsto I_s$ is bounded on every compact subinterval of $(0, \infty)$ (hence locally integrable),~\eqref{eq:int-debruijn} directly implies that $u \mapsto D_u$ is locally absolutely continuous on $(0, \infty)$ with $D'_u = -\frac{1}{2} I_u$ for Lebesgue-almost every $u > 0$.
+\end{proof}
+
+\subsection{Divergence decay and cumulative relative-Fisher bounds}
+
+\begin{proof}[Proof of Theorem~\ref{thm:LSI}(ii)]
+By Theorem~\ref{thm:T2}, $P_1 = P * \gamma_1$ satisfies $T_2(C)$ with $C = (1 - b)^{-1}$, and by Theorem~\ref{thm:master}(iv), $\E_P[e^{\mu\|X\|^2}] < \infty$ for some $\mu > 0$ (indeed all $\mu < \frac{1 - b}{2b}$, or all $\mu \in \R$ when $b = 0$). Hence Lemma~\ref{lem:debruijn} applies and shows that $u \mapsto D_u$ is locally absolutely continuous on $(0, \infty)$ with $D'_u = -\frac{1}{2} I_u$ for Lebesgue-almost every $u > 0$.
+
+For any $u \ge u_0 = 1 + 2C$, put $t := u - 1 \ge 2C$. Then $P_u = P_1 * \gamma_t$ and $1 - C/t \ge \frac{1}{2}$, so
+\[
+  t + \frac{4C}{(1 - C/t)^2} \;\le\; u - 1 + 16C \;<\; u + K_0,
+\]
+where $K_0 = 16C$. Applying Theorem~\ref{thm:LSI}(i) with $\mu = P_1$ and the smooth positive function $f := r_u / p_u$ (which satisfies $\int f\, dP_u = 1$, $\Ent_{P_u}(f) = D_u$, and $\int \frac{\|\nabla f\|^2}{f}\, dP_u = I_u < \infty$) yields the first inequality in~\eqref{eq:heat-decay}:
+\[
+  D_u \;\le\; \frac{u + K_0}{2}\, I_u \qquad (u \ge u_0).
+\]
+Consequently, the locally absolutely continuous function $u \mapsto (u + K_0) D_u$ satisfies
+\[
+  \frac{d}{du}\bigl((u + K_0) D_u\bigr) \;=\; D_u + (u + K_0) D'_u \;=\; D_u - \frac{u + K_0}{2}\, I_u \;\le\; 0
+\]
+for Lebesgue-almost every $u \ge u_0$. Integrating over $[u, v]$ shows that $u \mapsto (u + K_0) D_u$ is nonincreasing on $[u_0, \infty)$, giving $D_v \le \frac{u + K_0}{v + K_0} D_u$ for all $v \ge u \ge u_0$. Since $u_0 > 1$ and $u \mapsto D_u$ is nonincreasing, we obtain in particular
+\begin{equation}
+\label{eq:Du-from-D1}
+  D_u \;\le\; \frac{u_0 + K_0}{u + K_0}\, D_{u_0} \;\le\; \frac{u_0 + K_0}{u + K_0}\, D_1
+  \qquad (u \ge u_0).
+\end{equation}
+
+Now recall $F_u = \frac{u}{2} I_u$. For every $u \ge u_0$, the first inequality in~\eqref{eq:heat-decay} gives $F_u \ge \frac{u}{u + K_0} D_u$, and combining this with~\eqref{eq:Du-from-D1} yields
+\[
+  \bigl[D_u - F_u\bigr]_+ \;\le\; \frac{K_0}{u + K_0}\, D_u \;\le\; \frac{K_0(u_0 + K_0)}{(u + K_0)^2}\, D_1
+  \qquad (u \ge u_0).
+\]
+For $u \in [1, u_0)$, we have $[D_u - F_u]_+ \le D_u \le D_1$ because $u \mapsto D_u$ is nonincreasing and $F_u \ge 0$. Integrating over $[1, \infty)$ therefore yields
+\begin{align*}
+  \int_1^\infty \bigl[D_u - F_u\bigr]_+\, du
+  &\;\le\; \left((u_0 - 1) + K_0(u_0 + K_0)\int_{u_0}^\infty \frac{du}{(u + K_0)^2}\right) D_1 \\
+  &\;=\; (u_0 - 1 + K_0) D_1 \;=\; 18C\, D_1.
+\end{align*}
+For the discrete sum, there are $\lceil u_0 \rceil - 1 < u_0 = 1 + 2C$ integers $m$ with $1 \le m < u_0$, each contributing at most $D_m \le D_1$. Summing over $m \ge \lceil u_0 \rceil$ by integral comparison against the decreasing function $x \mapsto (x + K_0)^{-2}$ (using $\lceil u_0 \rceil - 1 \ge u_0 - 1$) yields
+\begin{align*}
+  \sum_{m = \lceil u_0 \rceil}^\infty \frac{K_0(u_0 + K_0)}{(m + K_0)^2}
+  &\;\le\; K_0(u_0 + K_0)\int_{u_0 - 1}^\infty \frac{dx}{(x + K_0)^2}
+  \;=\; \frac{K_0(u_0 + K_0)}{u_0 - 1 + K_0} \\
+  &\;=\; \frac{16C(1 + 18C)}{18C}
+  \;=\; 16C + \frac{8}{9}.
+\end{align*}
+Adding the contribution $(1 + 2C) D_1$ from $1 \le m < u_0$ gives
+\[
+  \sum_{m=1}^\infty \bigl[D_m - F_m\bigr]_+
+  \;\le\; \left((1 + 2C) + 16C + \frac{8}{9}\right) D_1
+  \;=\; \left(18C + \frac{17}{9}\right) D_1 \;\le\; 20C\, D_1,
+\]
+since $C = (1 - b)^{-1} \ge 1$ and $D_1 \ge 0$. This establishes~\eqref{eq:pos-diff-sum}.
+\end{proof}
+
+\section{Necessity of smoothing and the one-dimensional gap theorem}
+\label{sec:necessity}
+
+This section proves Theorem~\ref{thm:necessity}. We begin by recording two classical elementary lemmas needed for part~(i), with short self-contained proofs included for completeness.
+
+\subsection{Binary Dobrushin contraction and spherical moments}
+
+\begin{lemma}[Binary Dobrushin bound; classical, cf.~\cite{PW17}]
+\label{lem:dobrushin}
+Let $Q_0, Q_1$ be probability measures on a measurable space and let $\tau := \TV(Q_0, Q_1) \in [0, 1]$. Then for all $p, q \in [0, 1]$,
+\begin{equation}
+\label{eq:dobrushin}
+  D\bigl((1 - q) Q_0 + q Q_1 \,\|\, (1 - p) Q_0 + p Q_1\bigr)
+  \;\le\; \tau\, D\bigl(\Ber(q) \,\|\, \Ber(p)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\tau = 1$,~\eqref{eq:dobrushin} is the ordinary data processing inequality; if $\tau = 0$, $Q_0 = Q_1$ and both sides vanish. Suppose $\tau \in (0, 1)$, and let $q_0, q_1$ be the densities of $Q_0, Q_1$ with respect to $\nu := Q_0 + Q_1$. Define three probability measures via their $\nu$-densities:
+\[
+  \frac{dQ_\wedge}{d\nu} \;:=\; \frac{\min(q_0, q_1)}{1 - \tau},
+  \qquad
+  \frac{d\widetilde{Q}_0}{d\nu} \;:=\; \frac{(q_0 - q_1)_+}{\tau},
+  \qquad
+  \frac{d\widetilde{Q}_1}{d\nu} \;:=\; \frac{(q_1 - q_0)_+}{\tau}.
+\]
+Then $Q_0 = (1 - \tau) Q_\wedge + \tau \widetilde{Q}_0$ and $Q_1 = (1 - \tau) Q_\wedge + \tau \widetilde{Q}_1$, so for every $r \in [0, 1]$,
+\[
+  (1 - r) Q_0 + r Q_1 \;=\; (1 - \tau) Q_\wedge + \tau\bigl((1 - r)\widetilde{Q}_0 + r\widetilde{Q}_1\bigr).
+\]
+By joint convexity of Kullback--Leibler divergence and the data processing inequality,
+\begin{align*}
+  D\bigl((1 - q) Q_0 + q Q_1 \,\|\, (1 - p) Q_0 + p Q_1\bigr)
+  &\;\le\; (1 - \tau) D(Q_\wedge \| Q_\wedge) \\
+  &\qquad + \tau\, D\bigl((1 - q)\widetilde{Q}_0 + q\widetilde{Q}_1 \,\|\, (1 - p)\widetilde{Q}_0 + p\widetilde{Q}_1\bigr) \\
+  &\;\le\; \tau\, D\bigl(\Ber(q) \,\|\, \Ber(p)\bigr). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Spherical exponential moment; classical]
+\label{lem:sphere-mgf}
+Let $U = (U_1, \dots, U_d) \sim \Unif(S^{d-1})$ with $d \ge 1$. Then for every $t \in \R$,
+\begin{equation}
+\label{eq:sphere-mgf}
+  \E\bigl[e^{t U_1}\bigr] \;\le\; \exp\!\left(\frac{t^2}{2d}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By symmetry, all odd moments of $U_1$ vanish. For every integer $k \ge 0$, representing $U_1 = G_1 / \|G\|$ for $G \sim \gamma_1$ (so $U_1^2 \sim \operatorname{Beta}(\frac{1}{2}, \frac{d-1}{2})$ is independent of $\|G\|^2$) yields
+\[
+  \E[U_1^{2k}] \;=\; \frac{\E[G_1^{2k}]}{\E[\|G\|^{2k}]}
+  \;=\; \frac{(2k - 1)!!}{d(d + 2)\cdots(d + 2k - 2)}
+  \;\le\; \frac{(2k - 1)!!}{d^k}
+  \;=\; \frac{(2k)!}{2^k k!\, d^k},
+\]
+with the empty product equal to $1$ for $k = 0$. Summing the Taylor series gives
+\[
+  \E\bigl[e^{t U_1}\bigr] \;=\; \sum_{k=0}^\infty \frac{t^{2k}}{(2k)!}\,\E[U_1^{2k}]
+  \;\le\; \sum_{k=0}^\infty \frac{1}{k!}\left(\frac{t^2}{2d}\right)^k
+  \;=\; \exp\!\left(\frac{t^2}{2d}\right). \qedhere
+\]
+\end{proof}
+
+\subsection{Macroscopic \texorpdfstring{$\Omega(\sqrt{d})$}{Omega(sqrt(d))} refutation of unsmoothed \texorpdfstring{$T_2(P)$}{T2(P)}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:necessity}(i)]
+Fix $b \in (0, 1)$, $d \ge 6$, $L := \sqrt{2b}\, d^{1/4}$, and $P := \frac{1}{2}\delta_0 + \frac{1}{2}\sigma_L$. Write $Q_0 := \gamma_1$ and $Q_1 := \sigma_L * \gamma_1$, so that $P_1 = \frac{1}{2} Q_0 + \frac{1}{2} Q_1$.
+
+\emph{Step 1: Proof of $\etaKL(P, \gamma_1) \le b$.}
+Let $R \in \cP(\R^d)$ satisfy $D(R \| P) < \infty$. Since $\delta_0$ and $\sigma_L$ are mutually singular, $R$ decomposes uniquely as
+\[
+  R \;=\; (1 - q)\delta_0 + q\,\nu,
+  \qquad q \in [0, 1],\quad \nu \ll \sigma_L,
+\]
+with
+\begin{equation}
+\label{eq:sphere-input-kl}
+  D(R \| P) \;=\; D\bigl(\Ber(q) \,\|\, \Ber(1/2)\bigr) + q\, D(\nu \| \sigma_L).
+\end{equation}
+Introduce the radially symmetric intermediate law $M := (1 - q)\delta_0 + q\,\sigma_L$, whose Gaussian smoothing is $M_1 := M * \gamma_1 = (1 - q) Q_0 + q Q_1$, while $R_1 = (1 - q) Q_0 + q(\nu * \gamma_1)$.
+
+For every $x \in L S^{d-1}$, rotational invariance of $\gamma_1$ implies that the law of $\|x + G\|$ is identical to the radial marginal of $Q_1$. Averaging over $x \sim \nu$ shows that $R_1$ and $M_1$ have the exact same radial marginal (the distribution of $\|Y\|$). Because both $M_1$ and $P_1$ are radially symmetric, the log-density ratio $\ln\frac{dM_1}{dP_1}(y)$ depends only on $\|y\|$. Moreover, $\frac{dM_1}{dP_1} \le 2$ everywhere and $-u\ln u \le e^{-1}$ on $(0, 1)$, so $(\ln\frac{dM_1}{dP_1})_+ \le \ln 2$ and $\int (\ln\frac{dM_1}{dP_1})_-\, dM_1 \le e^{-1}$; hence $\ln\frac{dM_1}{dP_1} \in L^1(M_1)$ (and therefore $\in L^1(R_1)$) for every $q \in [0, 1]$, including $q = 1$. Consequently,
+\[
+  \int_{\R^d} \ln\frac{dM_1}{dP_1}(y)\, dR_1(y) \;=\; \int_{\R^d} \ln\frac{dM_1}{dP_1}(y)\, dM_1(y) \;=\; D(M_1 \| P_1).
+\]
+This yields the exact radial Pythagorean identity
+\begin{equation}
+\label{eq:radial-pyth}
+  D(R_1 \| P_1) \;=\; D(R_1 \| M_1) + D(M_1 \| P_1).
+\end{equation}
+
+We bound each term in~\eqref{eq:radial-pyth} separately.
+For the angular term $D(R_1 \| M_1)$, joint convexity of KL divergence gives
+\[
+  D(R_1 \| M_1) \;\le\; q\, D(\nu * \gamma_1 \| \sigma_L * \gamma_1).
+\]
+For any coupling $\pi \in \Pi(\nu, \sigma_L)$, joint convexity of KL divergence again gives
+\[
+  D(\nu * \gamma_1 \| \sigma_L * \gamma_1)
+  \;\le\; \int D\bigl(\Gauss(x, \Id) \,\|\, \Gauss(x', \Id)\bigr)\, d\pi(x, x')
+  \;=\; \frac{1}{2}\int \|x - x'\|^2\, d\pi(x, x'),
+\]
+so taking the infimum over $\pi$ yields $D(\nu * \gamma_1 \| \sigma_L * \gamma_1) \le \frac{1}{2} W_{2, \R^d}(\nu, \sigma_L)^2 \le \frac{1}{2} W_{2, L S^{d-1}}(\nu, \sigma_L)^2$, where $W_{2, L S^{d-1}}$ denotes quadratic Wasserstein distance with respect to the geodesic metric on $L S^{d-1}$ (which dominates Euclidean chord distance). The $(d - 1)$-dimensional sphere $L S^{d-1}$ ($d \ge 3$) satisfies the curvature-dimension condition $\mathrm{CD}\bigl(\frac{d - 2}{L^2}, d - 1\bigr)$, hence satisfies the sharp logarithmic Sobolev inequality with constant $\frac{L^2}{d - 1}$~\cite{MW82,BE85} (see~\cite[Theorem~5.7.4]{BGL14}). By Otto--Villani~\cite{OV00}, $\sigma_L$ satisfies geodesic $T_2\bigl(\frac{L^2}{d - 1}\bigr)$, so
+\[
+  D(R_1 \| M_1) \;\le\; \frac{q}{2}\cdot \frac{2 L^2}{d - 1}\, D(\nu \| \sigma_L)
+  \;=\; \frac{2b\sqrt{d}}{d - 1}\, q\, D(\nu \| \sigma_L).
+\]
+For every $d \ge 6$, $(d - 1)^2 - 4d = d(d - 6) + 1 \ge 1 > 0$, whence $\frac{2\sqrt{d}}{d - 1} < 1$ and therefore
+\begin{equation}
+\label{eq:angular-bound}
+  D(R_1 \| M_1) \;\le\; b\, q\, D(\nu \| \sigma_L).
+\end{equation}
+
+For the radial mixture term $D(M_1 \| P_1)$, we compute the $\chi^2$-divergence $\chi^2(Q_1 \| Q_0)$. Writing the density ratio $\frac{dQ_1}{dQ_0}(y) = \int_{S^{d-1}} \exp(L\langle u, y\rangle - \frac{1}{2} L^2)\, d\sigma_1(u)$, Tonelli's theorem, the Gaussian MGF, and Lemma~\ref{lem:sphere-mgf} give
+\begin{align*}
+  1 + \chi^2(Q_1 \| Q_0)
+  &\;=\; \E_{Y \sim \gamma_1}\!\left[\left(\frac{dQ_1}{dQ_0}(Y)\right)^2\right] \\
+  &\;=\; \iint_{S^{d-1} \times S^{d-1}} \E_{Y \sim \gamma_1}\!\left[\exp\bigl(L\langle u + v, Y\rangle - L^2\bigr)\right] d\sigma_1(u)\, d\sigma_1(v) \\
+  &\;=\; \iint_{S^{d-1} \times S^{d-1}} \exp\bigl(L^2\langle u, v\rangle\bigr)\, d\sigma_1(u)\, d\sigma_1(v)
+  \;=\; \E_{U \sim \sigma_1}\!\left[e^{L^2 U_1}\right] \\
+  &\;\le\; \exp\!\left(\frac{L^4}{2d}\right) \;=\; e^{2b^2}.
+\end{align*}
+By Jensen's inequality, $D(Q_1 \| Q_0) = \E_{Q_1}[\ln(dQ_1/dQ_0)] \le \ln(1 + \chi^2(Q_1 \| Q_0)) \le 2b^2$. Pinsker's inequality then gives
+\[
+  \TV(Q_0, Q_1) \;\le\; \sqrt{\frac{1}{2}\, D(Q_1 \| Q_0)} \;\le\; b.
+\]
+Applying Lemma~\ref{lem:dobrushin} yields
+\begin{equation}
+\label{eq:radial-bound}
+  D(M_1 \| P_1) \;\le\; \TV(Q_0, Q_1)\, D\bigl(\Ber(q) \,\|\, \Ber(1/2)\bigr)
+  \;\le\; b\, D\bigl(\Ber(q) \,\|\, \Ber(1/2)\bigr).
+\end{equation}
+Substituting~\eqref{eq:angular-bound} and~\eqref{eq:radial-bound} into~\eqref{eq:radial-pyth} and comparing with~\eqref{eq:sphere-input-kl} gives $D(R_1 \| P_1) \le b\, D(R \| P)$, proving~\eqref{eq:sphere-sdpi}.
+
+\emph{Step 2: Unsmoothed $W_2^2(R, P)$ versus smoothed $W_2^2(R_1, P_1)$.}
+Take $R := \sigma_L$, so $D(R \| P) = \ln 2$. For any coupling $(X, X') \in \Pi(\sigma_L, P)$, on the event $\{X' = 0\}$ (of probability $\frac{1}{2}$) we have $\|X - X'\|^2 = \|X\|^2 = L^2$, while on $\{X' \in L S^{d-1}\}$ we have $\|X - X'\|^2 \ge 0$, with equality attained by the coupling that sets $X' = X$ with probability $\frac{1}{2}$ and $X' = 0$ with probability $\frac{1}{2}$. This proves~\eqref{eq:sphere-unsmoothed}.
+
+Next, let $\rho_0 := \Law(\|G\|)$, $\rho_1 := \Law(\|L e_1 + G\|)$, and $\rho_P := \frac{1}{2}\rho_0 + \frac{1}{2}\rho_1$ be the radial marginals of $Q_0$, $Q_1$, and $P_1$ on $[0, \infty)$. Because $R_1 = Q_1$ and $P_1$ are radially symmetric, coupling along a common random direction $\Theta \sim \Unif(S^{d-1})$ with an optimal $W_2$-coupling of $(\rho_1, \rho_P)$ yields $W_2^2(R_1, P_1) \le W_2^2(\rho_1, \rho_P)$, while the reverse triangle inequality $\|y - y'\| \ge \bigl|\|y\| - \|y'\|\bigr|$ gives $W_2^2(R_1, P_1) \ge W_2^2(\rho_1, \rho_P)$. Thus $W_2^2(R_1, P_1) = W_2^2(\rho_1, \rho_P)$.
+
+To prove~\eqref{eq:sphere-smoothed}, use convexity of $W_2^2(\rho_1, \cdot)$ to bound $W_2^2(\rho_1, \rho_P) \le \frac{1}{2} W_2^2(\rho_1, \rho_0)$, and couple $\rho_0, \rho_1$ through the same standard Gaussian $G = (G_1, \dots, G_d)$. Putting $S := \sum_{j=2}^d G_j^2 \sim \chi^2_{d-1}$ (independent of $G_1$), we have
+\[
+  \|L e_1 + G\| - \|G\| \;=\; \frac{L^2 + 2 L G_1}{\sqrt{S + (L + G_1)^2} + \sqrt{S + G_1^2}}.
+\]
+Since the denominator is at least $2\sqrt{S}$ pointwise and $\E[S^{-1}] = (d - 3)^{-1}$ for $d \ge 4$,
+\[
+  W_2^2(R_1, P_1) \;\le\; \frac{1}{2}\E\!\left[\bigl(\|L e_1 + G\| - \|G\|\bigr)^2\right]
+  \;\le\; \frac{\E[(L^2 + 2 L G_1)^2]}{8(d - 3)}
+  \;=\; \frac{L^4 + 4 L^2}{8(d - 3)}
+  \;=\; \frac{b^2 d + 2b\sqrt{d}}{2(d - 3)},
+\]
+establishing~\eqref{eq:sphere-smoothed}.
+
+Finally, for~\eqref{eq:sphere-limit}, shift all radial laws by $-\sqrt{d}$, writing $\widetilde{\rho}_0^{(d)} := \Law(\|G\| - \sqrt{d})$, $\widetilde{\rho}_1^{(d)} := \Law(\|L e_1 + G\| - \sqrt{d})$, and $\widetilde{\rho}_P^{(d)} := \frac{1}{2}\widetilde{\rho}_0^{(d)} + \frac{1}{2}\widetilde{\rho}_1^{(d)}$. By the central limit theorem and Slutsky's theorem,
+\begin{align*}
+  \|G\| - \sqrt{d}
+  &\;=\; \frac{\|G\|^2 - d}{\|G\| + \sqrt{d}} \;\Longrightarrow\; \Gauss\!\left(0, \tfrac{1}{2}\right), \\
+  \|L e_1 + G\| - \sqrt{d}
+  &\;=\; \frac{2b\sqrt{d} + 2\sqrt{2b}\, d^{1/4} G_1 + \|G\|^2 - d}{\|L e_1 + G\| + \sqrt{d}} \;\Longrightarrow\; \Gauss\!\left(b, \tfrac{1}{2}\right)
+\end{align*}
+as $d \to \infty$. Moreover, both $g \mapsto \|g\|$ and $g \mapsto \|L e_1 + g\|$ are $1$-Lipschitz, so Gaussian concentration gives $\PP(|\|G\| - \E\|G\|| \ge t) \le 2 e^{-t^2/2}$ and $\PP(|\|L e_1 + G\| - \E\|L e_1 + G\|| \ge t) \le 2 e^{-t^2/2}$, while the Gaussian Poincar\'e inequality bounds their means within $O(d^{-1/2})$ of $\sqrt{d}$ and $\sqrt{d + L^2} = \sqrt{d} + b + O(d^{-1/2})$, respectively. Hence the squares of both shifted variables are uniformly integrable across $d \ge 6$. By characterization of convergence in $W_2$~\cite[Theorem~6.9]{Villani09},
+\[
+  W_2\bigl(\widetilde{\rho}_0^{(d)},\, \Gauss(0, \tfrac{1}{2})\bigr) \;\to\; 0,
+  \qquad
+  W_2\bigl(\widetilde{\rho}_1^{(d)},\, \Gauss(b, \tfrac{1}{2})\bigr) \;\to\; 0,
+\]
+and by convexity of $W_2^2$ on mixtures, $W_2\bigl(\widetilde{\rho}_P^{(d)},\, \frac{1}{2}\Gauss(0, \tfrac{1}{2}) + \frac{1}{2}\Gauss(b, \tfrac{1}{2})\bigr) \to 0$ as well. Translation invariance $W_2(\rho_1, \rho_P) = W_2(\widetilde{\rho}_1^{(d)}, \widetilde{\rho}_P^{(d)})$ and the triangle inequality then yield the limit in~\eqref{eq:sphere-limit}. The enclosing interval $[\frac{b^2}{4}, \frac{b^2}{2}]$ follows immediately from the mean-difference lower bound $W_2^2(\nu, \mu) \ge (\E[\nu] - \E[\mu])^2 = (b - \frac{b}{2})^2 = \frac{b^2}{4}$ and the mixture convexity upper bound $\frac{1}{2} W_2^2(\Gauss(b, \frac{1}{2}), \Gauss(0, \frac{1}{2})) = \frac{b^2}{2}$.
+\end{proof}
+
+\subsection{One-dimensional no-deep-valley gap theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:necessity}(ii)]
+Let $R := P(\cdot \mid [c, \infty))$ and $P_- := P(\cdot \mid (-\infty, a])$, so that $P = (1 - q) P_- + q R$ and $D(R \| P) = \ln(1/q)$. By $\etaKL(P, \gamma_1) \le b$, we have $D(R_1 \| P_1) \le b\ln(1/q)$.
+
+Fix any $\alpha \in (b, 1)$, set $\delta_\alpha := \Phi^{-1}(\alpha)$, and consider the half-line $E := [c - \delta_\alpha, \infty)$. Put $r_E := R_1(E)$ and $p_E := P_1(E)$. Since $\supp(R) \subseteq [c, \infty)$, every $x \in \supp(R)$ satisfies $\PP(x + G \ge c - \delta_\alpha) = \bar{\Phi}(c - \delta_\alpha - x) \ge \bar{\Phi}(-\delta_\alpha) = \alpha$, so $r_E \ge \alpha$. Likewise, since $\supp(P_-) \subseteq (-\infty, a]$, every $x \in \supp(P_-)$ satisfies $\PP(x + G \ge c - \delta_\alpha) \le \bar{\Phi}(c - a - \delta_\alpha)$, whence
+\begin{equation}
+\label{eq:pE-ub}
+  p_E \;=\; (1 - q) P_{-, 1}(E) + q r_E \;\le\; \bar{\Phi}(c - a - \delta_\alpha) + q.
+\end{equation}
+
+We claim that
+\begin{equation}
+\label{eq:pE-lb}
+  p_E \;\ge\; c_\alpha\, q^{b/\alpha},
+  \qquad c_\alpha \;=\; \alpha(1 - \alpha)^{(1 - \alpha)/\alpha} \;=\; e^{-h(\alpha)/\alpha},
+\end{equation}
+where $h(\alpha) := -\alpha\ln\alpha - (1 - \alpha)\ln(1 - \alpha)$. If $p_E > \alpha$, then~\eqref{eq:pE-lb} holds automatically because $c_\alpha < \alpha$ and $q^{b/\alpha} \le 1$. If $p_E \le \alpha$, then $p_E \le \alpha \le r_E$, so monotonicity of $r \mapsto D(\Ber(r) \| \Ber(p_E))$ on $[p_E, 1]$ and the data processing inequality for $\1_E$ yield
+\begin{align*}
+  \alpha\ln\frac{1}{p_E} - h(\alpha)
+  &\;\le\; \alpha\ln\frac{\alpha}{p_E} + (1 - \alpha)\ln\frac{1 - \alpha}{1 - p_E}
+  \;=\; D\bigl(\Ber(\alpha) \,\|\, \Ber(p_E)\bigr) \\
+  &\;\le\; D\bigl(\Ber(r_E) \,\|\, \Ber(p_E)\bigr)
+  \;\le\; D(R_1 \| P_1)
+  \;\le\; b\ln\frac{1}{q}.
+\end{align*}
+Dividing by $\alpha$ and exponentiating yields~\eqref{eq:pE-lb}. Combining~\eqref{eq:pE-ub} and~\eqref{eq:pE-lb} proves~\eqref{eq:gap-exact}.
+
+Setting $\alpha = \frac{1 + b}{2}$ gives $b/\alpha = \frac{2b}{1 + b} < 1$. Whenever $q \le (\frac{1}{2} c_{(1+b)/2})^{(1+b)/(1-b)}$, we have $q \le \frac{1}{2} c_{(1+b)/2} q^{2b/(1+b)}$, so~\eqref{eq:gap-exact} yields $\bar{\Phi}(c - a - \delta_{(1+b)/2}) \ge \frac{1}{2} c_{(1+b)/2} q^{2b/(1+b)}$. Applying the standard Gaussian tail bound $\bar{\Phi}(u) \le \frac{1}{2} e^{-u^2/2}$ for $u \ge 0$ (and noting that~\eqref{eq:gap-fixed-alpha} is trivial if $c - a \le \delta_{(1+b)/2}$) gives~\eqref{eq:gap-fixed-alpha}.
+
+Finally, to prove~\eqref{eq:gap-opt}, let $q \downarrow 0$ with $\ln(1/q) \ge 4(1 - b)^{-2}$, and choose $\alpha = 1 - \varepsilon$ with $\varepsilon := (\ln(1/q))^{-1/2} \in (0, \frac{1 - b}{2}]$ (so $\alpha > \frac{1}{2}$ and $\delta_\alpha > 0$). Since $\bar{\Phi}(\delta_\alpha) = \varepsilon$, the tail bound $\bar{\Phi}(u) \le \frac{1}{2} e^{-u^2/2}$ gives $\delta_\alpha \le \sqrt{2\ln(1/(2\varepsilon))} = O(\sqrt{\ln\ln(1/q)})$, while $h(\alpha) = h(\varepsilon) = O(\varepsilon\ln(1/\varepsilon)) \to 0$, so $c_\alpha = e^{-h(\varepsilon)/(1 - \varepsilon)} \to 1$. Since $1 - \frac{b}{1 - \varepsilon} \ge \frac{1 - b}{2} > 0$, we have $q \le \frac{1}{2} c_\alpha q^{b/(1 - \varepsilon)}$ for all sufficiently small $q$, and~\eqref{eq:gap-exact} implies
+\[
+  \frac{1}{2}\exp\!\left(-\frac{(c - a - \delta_\alpha)_+^2}{2}\right)
+  \;\ge\; \frac{1}{2} c_\alpha\, q^{b/(1 - \varepsilon)}.
+\]
+Taking logarithms gives
+\[
+  (c - a - \delta_\alpha)_+^2 \;\le\; \frac{2b}{1 - \varepsilon}\ln\frac{1}{q} + \frac{2h(\varepsilon)}{1 - \varepsilon}
+  \;=\; 2b\ln\frac{1}{q} + O_b\!\left(\sqrt{\ln\frac{1}{q}}\right),
+\]
+whence $c - a \le \sqrt{2b\ln(1/q)} + \delta_\alpha + O_b(1) = \sqrt{2b\ln(1/q)} + O_b(\sqrt{\ln\ln(1/q)})$, establishing~\eqref{eq:gap-opt}.
+\end{proof}
+
+\subsection{Sharpness of the gap exponent and one-dimensional contrast}
+
+\begin{proof}[Proof of Theorem~\ref{thm:necessity}(iii)]
+Fix $\lambda > \frac{1}{2}$ and set $q := q_h = e^{-\lambda h^2}$ ($h > 0$), $P := P^{(h)} = (1 - q)\delta_0 + q\delta_h$. Write $\phi_0(y) := (2\pi)^{-1/2} e^{-y^2/2}$ and $\phi_h(y) := \phi_0(y - h)$, so $P_1$ has density $p_1 = (1 - q)\phi_0 + q\phi_h$. Any $R \ll P$ has the form $R^{(r)} = (1 - r)\delta_0 + r\delta_h$ with $r \in [0, 1]$, and its smoothed density is $r_1 = (1 - r)\phi_0 + r\phi_h$.
+
+\emph{Lower bound.}
+Evaluate at $r = 1$ ($R^{(1)} = \delta_h$): $D(R^{(1)} \| P) = \ln(1/q) = \lambda h^2$. Setting $y_* := \frac{h}{2} + \frac{1}{h}\ln\frac{1 - q}{q} = (\lambda + \frac{1}{2})h + o(1)$, we have $q\phi_h(y) \le (1 - q)\phi_0(y)$ for all $y \le y_*$, so $p_1(y) \le 2(1 - q)\phi_0(y)$ on $(-\infty, y_*]$. Conversely, for all sufficiently large $h$ we have $q < \frac{1}{2}$, so on $(y_*, \infty)$ we have $(1 - q)\phi_0(y) < q\phi_h(y)$ and hence $p_1(y) < 2q\phi_h(y) < \phi_h(y)$; thus $\ln(\phi_h / p_1) > 0$ on $(y_*, \infty)$, and the tail integral over $(y_*, \infty)$ is nonnegative and may be dropped. Since $y_* - h = (\lambda - \frac{1}{2})h + o(1) \to +\infty$, writing $Y = h + Z$ ($Z \sim \Gauss(0, 1)$) gives
+\begin{align*}
+  D(\phi_h \| P_1)
+  &\;\ge\; \int_{-\infty}^{y_*} \phi_h(y)\ln\frac{\phi_h(y)}{2(1 - q)\phi_0(y)}\, dy \\
+  &\;=\; \E\!\left[\left(\frac{h^2}{2} + h Z - \ln\bigl(2(1 - q)\bigr)\right)\1_{\{Z \le y_* - h\}}\right]
+  \;=\; \frac{h^2}{2} - O(1).
+\end{align*}
+Hence $\liminf_{h \to \infty} \etaKL(P^{(h)}, \gamma_1) \ge \lim_{h \to \infty} \frac{D(\phi_h \| P_1)}{\lambda h^2} = \frac{1}{2\lambda}$.
+
+\emph{Upper bound.}
+First compute the $\chi^2$-contraction coefficient $\etachisq(P, \gamma_1) = q(1 - q)\int_{\R} \frac{(\phi_h - \phi_0)^2}{p_1}\, dy$. Taking $h$ sufficiently large that $q \le \frac{1}{2}$ and splitting the integral at $y_*$:
+\begin{itemize}
+  \item on $[y_*, \infty)$, $p_1 \ge q\phi_h$ and $0 < \phi_0 \le \frac{q}{1 - q}\phi_h \le \phi_h$, so $(\phi_h - \phi_0)^2 \le \phi_h^2$ and $q(1 - q)\frac{(\phi_h - \phi_0)^2}{p_1} \le (1 - q)\phi_h \le \phi_h$, integrating to $\bar{\Phi}(y_* - h) \le \exp\bigl(-\frac{1}{2}(y_* - h)^2\bigr)$;
+  \item on $(-\infty, y_*]$, $p_1 \ge (1 - q)\phi_0$, so
+  \[
+    q(1 - q)\int_{-\infty}^{y_*} \frac{(\phi_h - \phi_0)^2}{p_1}\, dy
+    \;\le\; q\int_{-\infty}^{y_*} \frac{\phi_h^2}{\phi_0}\, dy + q
+    \;=\; q e^{h^2}\Phi(y_* - 2h) + q.
+  \]
+\end{itemize}
+If $\lambda \le \frac{3}{2}$, then $2h - y_* = (\frac{3}{2} - \lambda)h + o(1)$, so $q e^{h^2}\Phi(y_* - 2h) \le \exp\bigl((-\lambda + 1 - \frac{1}{2}(\frac{3}{2} - \lambda)^2)h^2 + o(h^2)\bigr) = \exp\bigl(-\frac{1}{2}(\lambda - \frac{1}{2})^2 h^2 + o(h^2)\bigr)$; if $\lambda > \frac{3}{2}$, then $q e^{h^2} = e^{-(\lambda - 1)h^2} \le e^{-\frac{1}{2} h^2}$. Setting $c_\lambda := \frac{1}{5}\min\{(\lambda - \frac{1}{2})^2, 1\} > 0$, we have $2 c_\lambda < \min\bigl\{\frac{1}{2}(\lambda - \frac{1}{2})^2,\, \frac{1}{2},\, \lambda\bigr\}$ strictly, and therefore $\etachisq(P, \gamma_1) \le e^{-2 c_\lambda h^2}$ for all sufficiently large $h$.
+
+Now fix any $r \in [0, 1] \setminus \{q\}$. We consider two regimes.
+
+\emph{Case 1: $0 \le r \le q e^{c_\lambda h^2}$.}
+Since $(1 + v)\ln(1 + v) - v \le v^2$ for all $v \ge -1$, we have $D(R_1 \| P_1) \le \chi^2(R_1 \| P_1) = \frac{(r - q)^2}{q(1 - q)}\etachisq(P, \gamma_1)$.
+For $0 \le r \le 2q$, elementary Taylor bounds give $D(\Ber(r) \| \Ber(q)) \ge \frac{(r - q)^2}{4q}$ (for $q \le \frac{1}{4}$), so $D(R_1 \| P_1) / D(\Ber(r) \| \Ber(q)) \le \frac{4}{1 - q}\etachisq(P, \gamma_1) \to 0$.
+For $2q \le r \le q e^{c_\lambda h^2}$, using $(1 - r)\ln\frac{1 - r}{1 - q} \ge q - r$ gives $D(\Ber(r) \| \Ber(q)) \ge r\bigl(\ln(r/q) - 1 + q/r\bigr) \ge r(\ln 2 - \frac{1}{2}) \ge \frac{1}{6} r$ (since $u \mapsto \ln u - 1 + 1/u$ is increasing on $[2, \infty)$ and $\ln 2 - \frac{1}{2} > \frac{1}{6}$), while $\chi^2(R_1 \| P_1) \le \frac{r^2}{q(1 - q)} e^{-2c_\lambda h^2} \le \frac{r}{1 - q} e^{-c_\lambda h^2}$, so $D(R_1 \| P_1) / D(\Ber(r) \| \Ber(q)) \le \frac{6}{1 - q} e^{-c_\lambda h^2} \to 0$.
+
+\emph{Case 2: $q e^{c_\lambda h^2} < r \le 1$.}
+Define the crossover threshold $y_r := \frac{h}{2} + \frac{1}{h}\ln\frac{1 - q}{r} \ge \frac{h}{2} + \frac{1}{h}\ln(1 - q)$ so that $u(y) := \frac{r\phi_h(y)}{(1 - q)\phi_0(y)} = e^{h(y - y_r)}$ equals $1$ at $y = y_r$. Write $D(R_1 \| P_1) = \int_{\R} J(y)\, dy$ where $J(y) := r_1(y)\ln\frac{r_1(y)}{p_1(y)} - r_1(y) + p_1(y) \ge 0$.
+\begin{itemize}
+  \item On $(-\infty, y_r]$, we have $u(y) \le 1$, $p_1 \ge (1 - q)\phi_0$, and $0 < r - q \le r$, so $(1 + v)\ln(1 + v) - v \le v^2$ gives
+  \[
+    J(y) \;\le\; \frac{r^2(\phi_h(y) - \phi_0(y))^2}{(1 - q)\phi_0(y)}
+    \;\le\; r\phi_h(y)\, u(y) + \frac{r^2}{1 - q}\phi_0(y)
+    \;\le\; r\phi_h(y) + \frac{r^2}{1 - q}\phi_0(y),
+  \]
+  whose integral over $(-\infty, y_r]$ is at most $r + \frac{r^2}{1 - q} \le \frac{2r}{1 - q}$.
+  \item On $(y_r, \infty)$, we have $u(y) > 1$ and $\frac{1 - r}{1 - q} \le 1$, hence
+  \[
+    \ln\frac{r_1(y)}{p_1(y)} \;\le\; \ln\bigl(1 + u(y)\bigr) \;\le\; \ln 2 + \ln u(y) \;=\; \ln 2 + h(y - y_r).
+  \]
+  Moreover, $\int_{y_r}^\infty p_1(y)\, dy = (1 - q)\bar{\Phi}(y_r) + q\bar{\Phi}(y_r - h) \le r\bar{\Phi}(y_r - h) + q \le 2r$ (since $(1 - q)\phi_0 \le r\phi_h$ on $(y_r, \infty)$). Splitting $r_1 = r\phi_h + (1 - r)\phi_0$ in $\int_{y_r}^\infty r_1(y)(\ln 2 + h(y - y_r))\, dy$:
+  \begin{enumerate}
+    \item for the $r\phi_h$ part, putting $y = h + Z$ gives at most $r\ln 2 + r h\,\E[(h - y_r + Z)_+] \le r\ln 2 + r h((h - y_r)_+ + 1) \le r\ln 2 + r\ln\frac{1}{1 - q} + r(\frac{h^2}{2} - \ln\frac{1}{r})_+ + r h$;
+    \item for the $(1 - r)\phi_0$ part, since $y_r \ge \frac{h}{4}$ for large $h$ and $\phi_0(y_r + s) \le \phi_0(y_r) e^{-y_r s}$ ($s \ge 0$) with $(1 - q)\phi_0(y_r) = r\phi_h(y_r) \le r(2\pi)^{-1/2}$,
+    \[
+      \int_{y_r}^\infty (1 - r)\phi_0(y)\bigl(\ln 2 + h(y - y_r)\bigr)\, dy
+      \;\le\; \frac{r}{\sqrt{2\pi}}\left(\frac{\ln 2}{y_r} + \frac{h}{y_r^2}\right)
+      \;=\; O\!\left(\frac{r}{h}\right).
+    \]
+  \end{enumerate}
+\end{itemize}
+Summing both regions yields
+\[
+  D(R_1 \| P_1) \;\le\; r\left[\left(\frac{h^2}{2} - \ln\frac{1}{r}\right)_+ + h + O(1)\right],
+\]
+while $D(\Ber(r) \| \Ber(q)) \ge r(\ln(r/q) - 1) = r(\lambda h^2 - \ln(1/r) - 1)$ with $\lambda h^2 - \ln(1/r) \ge c_\lambda h^2$. If $\ln(1/r) \ge \frac{h^2}{2}$, the ratio $D(R_1 \| P_1) / D(\Ber(r) \| \Ber(q))$ is $O(1/(c_\lambda h)) \to 0$. If $\ln(1/r) = \gamma h^2$ with $\gamma \in [0, \frac{1}{2})$, then since $\lambda > \frac{1}{2}$ the map $\gamma \mapsto \frac{1/2 - \gamma}{\lambda - \gamma}$ is decreasing on $[0, \frac{1}{2}]$, so
+\[
+  \frac{D(R_1 \| P_1)}{D(\Ber(r) \| \Ber(q))}
+  \;\le\; \frac{(\frac{1}{2} - \gamma) h^2 + h + O(1)}{(\lambda - \gamma) h^2 - 1}
+  \;\le\; \frac{1}{2\lambda} + O_\lambda\!\left(\frac{1}{h}\right).
+\]
+Combining Cases~1 and~2 proves $\limsup_{h \to \infty} \etaKL(P^{(h)}, \gamma_1) \le \frac{1}{2\lambda}$, completing~\eqref{eq:twopoint-sharp}.
+
+Finally, for $P^{(h)}$ and $R = \delta_0$, we have $W_2^2(\delta_0, P^{(h)}) = q_h h^2$ and $D(\delta_0 \| P^{(h)}) = -\ln(1 - q_h) \sim q_h$, so $W_2^2(\delta_0, P^{(h)}) / (2 D(\delta_0 \| P^{(h)})) \sim \frac{1}{2} h^2 \to \infty$ as $h \to \infty$ (at vanishing divergence $q_h \to 0$). By contrast, for any dimension $d \ge 1$ and any $P \in \cP(\R^d)$ with $\etaKL(P, \gamma_1) \le b$ and mean $m$, setting $\mu := \frac{1 - b}{4b}$ and taking $Z \sim \Gauss(0, \Id)$ independent of $X \sim P$, Tonelli's theorem and~\eqref{eq:subgauss} yield
+\[
+  \E_P\!\left[e^{\mu\|X - m\|^2}\right]
+  \;=\; \E_Z\!\left[\E_P\!\left[e^{\sqrt{2\mu}\,\langle Z, X - m\rangle}\right]\right]
+  \;\le\; \E_Z\!\left[e^{\frac{\mu b}{1 - b}\|Z\|^2}\right]
+  \;=\; \left(1 - \frac{2\mu b}{1 - b}\right)^{-d/2} \;=\; 2^{d/2}.
+\]
+Applying Donsker--Varadhan to $\min(\mu\|X - m\|^2, M)$ and letting $M \uparrow \infty$ by monotone convergence gives $\E_R[\|X - m\|^2] \le \frac{4b}{1 - b}\bigl(D(R \| P) + \frac{d}{2}\ln 2\bigr)$ for every $R \ll P$. Using the independent coupling of $X \sim R$ and $X' \sim P$ (with $\E_P[X' - m] = 0$ and $\E_P[\|X' - m\|^2] = \tr\Cov(P) \le \frac{b}{1 - b} d$ by~\eqref{eq:subgauss}) yields
+\[
+  W_2^2(R, P) \;\le\; \E_R[\|X - m\|^2] + \E_P[\|X' - m\|^2]
+  \;\le\; \frac{4b}{1 - b}\, D(R \| P) + \frac{b(1 + 2\ln 2)}{1 - b}\, d,
+\]
+establishing the $O_b(1 + D(R \| P))$ bound for $d = 1$ and confirming that no macroscopic fixed-divergence blowup can occur in any fixed dimension $d$.
+\end{proof}
+
+\begin{thebibliography}{24}
+\setlength{\itemsep}{0pt plus 0.3pt}
+
+\bibitem{AG76}
+R.~Ahlswede and P.~G\'acs,
+\emph{Spreading of sets in product spaces and hypercontraction of the Markov operator},
+Ann.\ Probab.\ \jvol{4} (1976), no.~6, 925--939.
+
+\bibitem{BE85}
+D.~Bakry and M.~\'Emery,
+\emph{Diffusions hypercontractives},
+in \emph{S\'eminaire de Probabilit\'es XIX, 1983/84},
+Lecture Notes in Math., vol.~\jvol{1123}, Springer, Berlin, 1985, pp.~177--206.
+
+\bibitem{BGL14}
+D.~Bakry, I.~Gentil, and M.~Ledoux,
+\emph{Analysis and Geometry of Markov Diffusion Operators},
+Grundlehren der mathematischen Wissenschaften, vol.~\jvol{348},
+Springer, Cham, 2014.
+
+\bibitem{BGMZ18}
+J.-B.~Bardet, N.~Gozlan, F.~Malrieu, and P.-A.~Zitt,
+\emph{Functional inequalities for Gaussian convolutions of compactly supported measures: explicit bounds and dimension dependence},
+Bernoulli \jvol{24} (2018), no.~1, 333--353.
+
+\bibitem{Barron86}
+A.~R.~Barron,
+\emph{Entropy and the central limit theorem},
+Ann.\ Probab.\ \jvol{14} (1986), no.~1, 336--342.
+
+\bibitem{BG99}
+S.~G.~Bobkov and F.~G\"otze,
+\emph{Exponential integrability and transportation cost related to logarithmic Sobolev inequalities},
+J.\ Funct.\ Anal.\ \jvol{163} (1999), no.~1, 1--28.
+
+\bibitem{CG06}
+P.~Cattiaux and A.~Guillin,
+\emph{On quadratic transportation cost inequalities},
+J.\ Math.\ Pures Appl.\ (9) \jvol{86} (2006), no.~4, 341--361.
+
+\bibitem{CCNW21}
+H.-B.~Chen, S.~Chewi, and J.~Niles-Weed,
+\emph{Dimension-free log-Sobolev inequalities for mixture distributions},
+J.\ Funct.\ Anal.\ \jvol{281} (2021), no.~11, 109236, arXiv:2102.11476.
+
+\bibitem{CNW22}
+H.-B.~Chen and J.~Niles-Weed,
+\emph{Asymptotics of smoothed Wasserstein distances},
+Potential Anal.\ \jvol{56} (2022), no.~4, 571--595, arXiv:2005.00738.
+
+\bibitem{Efron11}
+B.~Efron,
+\emph{Tweedie's formula and selection bias},
+J.\ Amer.\ Statist.\ Assoc.\ \jvol{106} (2011), no.~496, 1602--1614.
+
+\bibitem{GL10}
+N.~Gozlan and C.~L\'eonard,
+\emph{Transport inequalities. A survey},
+Markov Process.\ Related Fields \jvol{16} (2010), no.~4, 635--736.
+
+\bibitem{GRS11}
+N.~Gozlan, C.~Roberto, and P.-M.~Samson,
+\emph{A new characterization of Talagrand's transport-entropy inequalities and applications},
+Ann.\ Probab.\ \jvol{39} (2011), no.~3, 857--880, arXiv:1104.1303.
+
+\bibitem{GRS14}
+N.~Gozlan, C.~Roberto, and P.-M.~Samson,
+\emph{Hamilton--Jacobi equations on metric spaces and transport-entropy inequalities},
+Rev.\ Mat.\ Iberoam.\ \jvol{30} (2014), no.~1, 133--163.
+
+\bibitem{Gross75}
+L.~Gross,
+\emph{Logarithmic Sobolev inequalities},
+Amer.\ J.\ Math.\ \jvol{97} (1975), no.~4, 1061--1083.
+
+\bibitem{GSV05}
+D.~Guo, S.~Shamai (Shitz), and S.~Verd\'u,
+\emph{Mutual information and minimum mean-square error in Gaussian channels},
+IEEE Trans.\ Inform.\ Theory \jvol{51} (2005), no.~4, 1261--1282.
+
+\bibitem{MW82}
+C.~E.~Mueller and F.~B.~Weissler,
+\emph{Hypercontractivity for the heat semigroup for ultraspherical polynomials and on the $n$-sphere},
+J.\ Funct.\ Anal.\ \jvol{48} (1982), no.~2, 252--283.
+
+\bibitem{OV00}
+F.~Otto and C.~Villani,
+\emph{Generalization of an inequality by Talagrand and links with the logarithmic Sobolev inequality},
+J.\ Funct.\ Anal.\ \jvol{173} (2000), no.~2, 361--400.
+
+\bibitem{PW16}
+Y.~Polyanskiy and Y.~Wu,
+\emph{Wasserstein continuity of entropy and outer bounds for interference channels},
+IEEE Trans.\ Inform.\ Theory \jvol{62} (2016), no.~7, 3992--4002.
+
+\bibitem{PW17}
+Y.~Polyanskiy and Y.~Wu,
+\emph{Strong data-processing inequalities for channels and Bayesian networks},
+in \emph{Convexity and Concentration} (E.~Carlen, M.~Madiman, and E.~M.~Werner, eds.),
+IMA Vol.\ Math.\ Appl., vol.~\jvol{161}, Springer, New York, 2017, pp.~211--249.
+
+\bibitem{Raginsky16}
+M.~Raginsky,
+\emph{Strong data processing inequalities and $\Phi$-Sobolev inequalities for discrete channels},
+IEEE Trans.\ Inform.\ Theory \jvol{62} (2016), no.~6, 3355--3389.
+
+\bibitem{Robbins56}
+H.~Robbins,
+\emph{An empirical Bayes approach to statistics},
+in \emph{Proc.\ Third Berkeley Symp.\ Math.\ Statist.\ Probab.}, vol.~\jvol{1},
+Univ.\ California Press, Berkeley, CA, 1956, pp.~157--163.
+
+\bibitem{Stam59}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of Fisher and Shannon},
+Information and Control \jvol{2} (1959), no.~2, 101--112.
+
+\bibitem{Talagrand96}
+M.~Talagrand,
+\emph{Transportation cost for Gaussian and other product measures},
+Geom.\ Funct.\ Anal.\ \jvol{6} (1996), no.~3, 587--600.
+
+\bibitem{Villani09}
+C.~Villani,
+\emph{Optimal Transport: Old and New},
+Grundlehren der mathematischen Wissenschaften, vol.~\jvol{338},
+Springer, Berlin, 2009.
+
+\end{thebibliography}
+
+\end{document}

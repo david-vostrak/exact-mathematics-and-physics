@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 David Vostřák
-"""Offline quickstart verifier (< 20 s, Python 3 stdlib only, zero floats).
+"""Offline quickstart verifier (< 15 s, Python 3 stdlib only).
 
 Checks:
   1. SHA-256 integrity of 00-pfr-integers-and-discrete-convex-geometry/ against SHA256SUMS.txt
      (or every tracked file in SHA256SUMS.txt when --full-hash is passed).
-  2. Fast exact-arithmetic Python verifiers for the flagship PFR(Z)
-     and discrete convex geometry monograph (Sections 4-9 & Paper 12).
+  2. All 6 pure-stdlib companion Python verifiers for the primary standalone paper suite
+     in 00-pfr-integers-and-discrete-convex-geometry/verifiers/.
   3. The eight-domain exact rational physics certifier suite (8/8 domains).
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ def run_verifier(cmd: list[str], cwd: pathlib.Path) -> tuple[bool, int, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Offline exact-arithmetic quickstart verifier (zero floats)."
+        description="Offline quickstart verifier (Python 3 stdlib only)."
     )
     parser.add_argument(
         "--full-hash",
@@ -95,36 +95,28 @@ def main() -> int:
 
     fast_verifiers = [
         (
-            "Flagship Sec 4: M-ary universal embedding",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec04_mary_universal_lift_klogk_verify.py",
+            "Linear-dimension QPFR constants & witnesses",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_linear_dim_qpfr_constants.py",
         ),
         (
-            "Flagship Sec 5: Rational DFT & Bohr closure",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec05_rational_dft_bohr_closure_verify.py",
+            "Ellipsoidal covers rational certificates",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_rational_certificates.py",
         ),
         (
-            "Flagship Sec 6: General symmetric Cov-LLL",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec06_general_symmetric_covlll_verify.py",
+            "Additive Laplacians & soft Freiman rank constants",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_additive_laplacians_rank.py",
         ),
         (
-            "Flagship Sec 7: Reverse Minkowski bounds",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec07_zero_c2_reverse_minkowski_verify.py",
+            "Skellam small-entropy minimum certificate",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_skellam_minimum.py",
         ),
         (
-            "Flagship Sec 8: Barnes-Wall barrier & parity",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/sec08_bw_ambient_barrier_parity_verify.py",
+            "Lie-type additive Fourier: 2F4/V26 finite checks",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_2F4_V26.py",
         ),
         (
-            "Flagship Paper 12: Interleaved Lyapunov & spectral core (8/8)",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_strong_pfr_interleaved_lyapunov.py",
-        ),
-        (
-            "Flagship Paper 12: Half-space w<=1 & non-comm gates (6/6)",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_halfspace_w_le_1_and_noncomm.py",
-        ),
-        (
-            "Flagship Paper 12: Holonomy & odd s-rank (6/6)",
-            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_12_holonomy_and_odd_srank.py",
+            "Lie-type additive Fourier: classical & char-2 bounds",
+            "00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_classical_bounds.py",
         ),
         (
             "Eight-domain exact physics (8/8)",
@@ -154,11 +146,11 @@ def main() -> int:
         return 1
 
     print("\nAdditional full offline verification commands:")
-    print("  Flagship Lean 4 index:    python -I -B 00-pfr-integers-and-discrete-convex-geometry/lean4/verify_lean4.py")
-    print("  Atomic Lean 4 seed (406): python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only")
-    print("  Quantum physics (10/10):  python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py")
-    print("  Full SHA-256 manifest:    python -I -B -u verify_quickstart.py --full-hash")
-    print("  Historical .ots (8b2dc54): git show 8b2dc54:SHA256SUMS.txt > SHA256SUMS.8b2dc54.txt && ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots -f SHA256SUMS.8b2dc54.txt")
+    print("  Contractive transport (NumPy): python 00-pfr-integers-and-discrete-convex-geometry/verifiers/verify_contractive_transport.py")
+    print("  Atomic Lean 4 seed (406):      python -I -X utf8 -B 02-atomic-lean4/audit_all_atomic_packages.py --check-only")
+    print("  Quantum physics (10/10):       python -I -X utf8 -B -W error 03-quantum-physics-certifiers/verify_all_physics.py")
+    print("  Full SHA-256 manifest:         python -I -B -u verify_quickstart.py --full-hash")
+    print("  Historical .ots (8b2dc54):     git show 8b2dc54:SHA256SUMS.txt > SHA256SUMS.8b2dc54.txt && ots verify OPENTIMESTAMPS/SHA256SUMS.txt.ots -f SHA256SUMS.8b2dc54.txt")
     return 0
 
 

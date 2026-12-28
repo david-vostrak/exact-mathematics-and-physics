@@ -1,0 +1,1168 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Single-Exponential Proper Convex Coverings, Voronoi Geometry, and Basis-Independent Cube-Smoothing Barriers}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=\textup{(\roman*)}, topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Bball}{\mathbb{B}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Vor}{\mathcal{V}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Sym}{\mathcal{S}}
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\relint}{relint}
+
+\title[Single-Exponential Proper Convex Coverings and Cube-Smoothing Barriers]{%
+  Single-Exponential Proper Convex Coverings,\\
+  Voronoi Geometry, and Basis-Independent\\
+  Cube-Smoothing Barriers}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 11B30, 11H06; Secondary 52C07, 42A05, 94A17}
+\keywords{Freiman--Ruzsa theorem, proper convex progressions, Voronoi cells, lattice coverings, entropic Ruzsa distance, Fourier submatrices, Thunder lattices}
+
+\begin{document}
+
+\begin{abstract}
+We develop a geometric framework for covering finite integer sets of small doubling by strictly proper symmetric convex progressions at single-exponential cost in the rank, together with matching metric and analytic obstructions. First, we establish two mechanisms for covering an improper rank-$r$ symmetric convex progression by $m_0$-proper symmetric convex progressions at $e^{O_{m_0}(r)}$ translate cost, avoiding both the $r^{\Omega(r)}$ loss of proper box progressions and the $2^{O(r^2)}$ cost of iterative rank-dropping: a prime-index linear-hash refinement canceling kernel multiplicity at translate cost $34(108 m_0 + 9)^r$, and Euclidean Voronoi-cylinder reductions giving exact factor-$1$ ellipsoid properization (via non-probabilistic generic-position perturbation), single-container $1$-proper convex factor $(\frac{3}{2}\sqrt{2\pi e})^r < 6.20^r$ for improper symmetric box progressions, and translate base below $4.83^r$ ($m = 1$) or $5^r$ ($m = 2$) under bounded regularized covariance entropy.
+
+Second, we prove that augmenting a lattice lift by a translation-invariant Euclidean Voronoi quantizer incurs a $2^{-m}$ predictability loss and an asymptotically sharp $m\ln 2$ conditional carry entropy, and that for every convex fundamental tile containing $0$ of any full-rank lattice $\Lambda \subset \R^D$ the sum-fiber carry alphabet injects into $\Lambda / 2\Lambda$, yielding the conditional carry-entropy bound $\frac{1}{D} H(C_\Lambda(X, X') \mid X + X') \le \frac{h_2(p_w)}{D} + p_w \frac{\ln(2^D - 1)}{D}$ in terms of the pair-wrap probability $p_w$. Third, using a two-torsion-free parity-doubling identity and dyadic sublattice compression, we compress any $2$-proper symmetric convex progression of arbitrary ambient dimension $D$ to a $2$-proper central slice of rank $O(\delta)$ and entropic distance $O(\delta)$ independently of $D$. Fourth, we combine quotient-torus $L^2$ energy lifting with bidirectional Fourier-submatrix transfer across near-extremal uncertainty submatrices, proving that every small-doubling set admits a moderate-spectrum dual partner at shared parameter $h = O(k)$. Finally, we prove a basis-independent $\frac{9}{128} r\ln r - O(r)$ cube-smoothing barrier on unimodular Thunder lattices, showing that the basis-dependent regularization penalty in covariance-entropy properization cannot be removed by lattice basis reduction alone.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+\subsection{Setting and conventions}
+
+Let $A \subset \Z$ be a finite nonempty set with cardinality $N := |A|$, doubling constant $K := |A + A|/N \ge 1$, and logarithmic doubling parameter $k := \max(1, \ln(2K))$. Throughout this paper all logarithms are natural ($\ln$), all Shannon entropies $H(\cdot)$ and mutual informations $I(\cdot;\,\cdot)$ are measured in nats with $0\ln 0 := 0$, we write $e(z) := \exp(2\pi i z)$, and $\|t\|_{\R/\Z} := \min_{n \in \Z} |t - n|$ denotes the distance to the nearest integer. For $p \in [1, \infty]$, $\Bball_p^r := \{x \in \R^r : \|x\|_p \le 1\}$ is the closed unit $\ell_p$-ball, and $B_2^r(x_0, R) := x_0 + R\Bball_2^r$ (abbreviated $B_2^r(R)$ when $x_0 = 0$). For a discrete random variable $X$ and an independent copy $X'$, the entropic Ruzsa distance between independent finite-entropy random variables $X, Y$ in an abelian group is
+\[
+  d[X;\, Y] \;:=\; H(X - Y) - \frac{1}{2}\bigl(H(X) + H(Y)\bigr),
+  \qquad
+  d_\pm(X) \;:=\; H(X \pm X') - H(X),
+\]
+so that $d_-(X) = d[X; X]$ and $d_+(X) = d[X; -X]$. We write $h_2(p) := -p\ln p - (1 - p)\ln(1 - p)$ for the binary entropy function on $[0, 1]$, and $U_S$ for the uniform random variable on a finite nonempty set $S$.
+
+By a \emph{centrally symmetric convex body} (or \emph{origin-symmetric convex body}) $C \subset \R^r$ ($r \ge 1$) we mean a compact convex set with nonempty interior satisfying $C = -C$. More generally, in any torsion-free abelian group $G$ (our primary case being $G = \Z$), a \emph{symmetric convex progression} of \emph{rank at most $r$} in $G$ is a set of the form $P = w(\Gamma \cap C)$, where $\Gamma \subset \R^r$ is a full-rank lattice, $C \subset \R^r$ is an origin-symmetric convex body, and $w : \Gamma \to G$ is a group homomorphism (which extends uniquely to an $\R$-linear functional $\R^r \to \R$ when $G = \Z$); we call $(\Gamma, C, w)$ a \emph{presentation} of $P$ of rank $r$. The singleton $\{0\}$ is regarded as a symmetric convex progression of rank $0$. For an integer $m_0 \ge 1$, a presentation $(\Gamma, C, w)$ is \emph{strictly $m_0$-proper} (or simply \emph{$m_0$-proper}) if $w$ is injective on $\Gamma \cap m_0 C$; the rank-$0$ progression $\{0\}$ is $m_0$-proper for every $m_0 \ge 1$. When $w$ fails to be injective on $\Gamma \cap C$, the progression is \emph{improper}. A \emph{symmetric generalized arithmetic progression} (or \emph{box progression}) is the special case $\Gamma = \Z^r$ and $C = \prod_{j=1}^r [-L_j, L_j]$ with $L_j > 0$.
+
+For a full-rank lattice $\Lambda \subset \R^r$, we write $\covol(\Lambda)$ (also denoted $\det\Lambda$) for the covolume of $\Lambda$, $\Lambda^* := \{\theta \in (\R^r)^* : \theta(\Lambda) \subseteq \Z\}$ for its dual lattice (identified with a lattice in $\R^r$ once an inner product is fixed), $\lambda_1(\Lambda) := \min_{v \in \Lambda \setminus \{0\}} \|v\|_2$ for its first successive minimum, $\mu(\Lambda) := \sup_{x \in \R^r} \dist_2(x, \Lambda)$ for its Euclidean covering radius, and
+\[
+  \Vor(\Lambda) \;:=\; \bigl\{x \in \R^r : \|x\|_2 \le \|x - \lambda\|_2 \text{ for all } \lambda \in \Lambda\bigr\}
+\]
+for its closed Euclidean Dirichlet--Voronoi cell. Given an integer $m_0 \ge 1$ and constants $C_1, C_2 \ge 1$, we say that $A \subset \Z$ admits an \emph{$(m_0, C_1, C_2)$-convex PFR covering} at parameter $h \ge 1$ if there exists an $m_0$-proper symmetric convex progression $Q \subset \Z$ of rank at most $C_1 h$ and cardinality $|Q| \le |A|$ such that $A$ is covered by at most $e^{C_2 h}$ translates of $Q$. We abbreviate $(m_0, C, C)$ to $(m_0, C)$ and speak of \emph{strong convex PFR} when such coverings exist with absolute constants at $h = k$.
+
+\subsection{Main results}
+
+A central obstacle in the structural theory of integer sumsets with small doubling is turning an improper or high-rank geometric model into a strictly proper progression of cardinality at most $|A|$ without incurring super-exponential loss in the rank $r$. For proper \emph{box} progressions (generalized arithmetic progressions), classical rectification arguments via Minkowski's second theorem~\cite{TaoVu2006,TaoVu2008,Sanders2008} embed an improper box progression $P$ of rank $r$ into a proper box progression of size $r^{O(r)} |P|$ (and an $r^{\Omega(r)}$ volume penalty is unavoidable when enclosing a Euclidean ball in a parallelotope; see Remark~\ref{rem:box-barrier}). For proper \emph{symmetric convex} progressions, the classical baseline is Tao and Vu's iterative rank-dropping~\cite{TaoVu2008}, which achieves $t$-properness at size cost $2^{O_t(r^2)}$; both losses become super-exponential in $k$ as soon as $r = O(k)$. Our first two theorems replace these super-exponential penalties by single-exponential $e^{O_{m_0}(r)}$ coverings by $m_0$-proper symmetric convex progressions (using $e^{O_{m_0}(r)}$ translates for $m_0 \ge 2$, rather than a single container) via two independent mechanisms: finite linear hashing onto a prime-index sublattice, and Euclidean Voronoi-cylinder slicing.
+
+\begin{theorem}[Prime-index and linear-hash properization]
+\label{thm:hash-proper}
+Fix an integer $m_0 \ge 1$.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em]
+  \item Let $L \subset \R^r$ \textup{(}$r \ge 1$\textup{)} be a full-rank lattice, $C \subset \R^r$ an origin-symmetric convex body, $w : L \to \Z$ a homomorphism, and $P := w(L \cap C)$. Then $|P + P| \le |w(L \cap 2C)| \le 9^r |P|$, and $P$ is covered by at most $34\,(108 m_0 + 9)^r$ translates of an $m_0$-proper symmetric convex progression $Q \subset \Z$ of rank at most $r$ and cardinality $|Q| \le |P|$.
+  \item More generally, let $A \subset \Z$ be finite nonempty with $N := |A|$ and $|A + A| = K N$. Suppose $P_0 := w(L \cap C)$ satisfies $|P_0| \le M N$ \textup{(}$M \ge 1$\textup{)} and some translate $a + P_0$ contains at least $\epsilon N$ elements of $A$ \textup{(}$\epsilon \in (0, 1]$\textup{)}. Then there exists a prime-index sublattice $L' \le L$ such that $Q := w(L' \cap 6C)$ is an $m_0$-proper symmetric convex progression of rank at most $r$ and cardinality $|Q| \le N$, and $A$ is covered by at most
+  \[
+    17\, K \epsilon^{-1}\bigl((12 m_0 + 1)^r + 13^r M\bigr)
+  \]
+  translates of $Q$.
+  \item In particular, let $k := \max(1, \ln(2K))$ where $K := |A + A|/N$. If $A$ admits an $(m_0, C_1, C_2)$-convex PFR covering at parameter $k$ \textup{(}$C_1, C_2 \ge 1$\textup{)}, then there exist an $m_0$-proper symmetric convex progression $P$ of rank at most $C_1 k$ with $|P| \le N$ and a shift $x_0 \in \Z$ with $|A \cap (x_0 + P)| \ge e^{-C_2 k} N$. Conversely, for any $C'_1, C'_2 \ge 1$ there exists $C_2 = C_2(m_0, C'_1, C'_2) \ge 1$ such that if there exist a possibly improper symmetric convex progression $P$ of rank at most $C'_1 k$ with $|P| \le e^{C'_1 k} N$ and a shift $x_0 \in \Z$ with $|A \cap (x_0 + P)| \ge e^{-C'_2 k} N$, then $A$ admits an $(m_0, C'_1, C_2)$-convex PFR covering at parameter $k$. Equivalently, a family of finite nonempty sets $A \subset \Z$ admits $(m_0, C_1, C_2)$-convex PFR coverings at parameter $k$ for some uniform constants $C_1, C_2 \ge 1$ if and only if there exist uniform constants $C'_1, C'_2 \ge 1$ such that each $A$ in the family admits a possibly improper symmetric convex progression $P$ of rank at most $C'_1 k$ with $|P| \le e^{C'_1 k} N$ and a shift $x_0 \in \Z$ with $|A \cap (x_0 + P)| \ge e^{-C'_2 k} N$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:hash-proper} cancels arbitrary kernel multiplicity $u = |L \cap \ker w \cap 2C|$ exactly using only Bertrand's postulate and no basis reduction. When one works directly in Euclidean geometry, Dirichlet--Voronoi cylinders yield sharper exponential bases, exact factor-$1$ properization for ellipsoids (via a non-probabilistic generic-existence perturbation avoiding finitely many hyperplanes, rather than an explicit deterministic construction), and single-container $1$-proper convex wrapping for improper symmetric box progressions (contrasted in Remark~\ref{rem:box-barrier} with the classical $r^{r/2}$ volume barrier for enclosing a Euclidean ball in a parallelotope).
+
+For a finite set $W \subset \Z^r$ ($r \ge 1$) with positive-definite population covariance matrix $\Sigma_W := \Cov(U_W) \succ 0$, define its \emph{regularized covariance entropy}
+\begin{equation}
+\label{eq:KW-def}
+  K_W \;:=\; \frac{1}{2}\ln\det\!\left(2\pi e\Bigl(\Sigma_W + \frac{1}{12} I_r\Bigr)\right) - \ln|W| \;\ge\; 0,
+\end{equation}
+and define the covering-density upper bound $\theta_1^+ := 1$, $\theta_2^+ := 2$, and $\theta_r^+ := r\ln r + r\ln\ln r + 5r + 1$ for $r \ge 3$ (from F\'ary~\cite{Fary1950} and Rogers~\cite{Rogers1957}).
+
+\begin{theorem}[Voronoi-cylinder properization]
+\label{thm:voronoi-proper}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em]
+  \item \emph{Covariance-free Voronoi properization.} Let $G$ be a torsion-free abelian group, $w : \Z^r \to G$ a homomorphism ($r \ge 1$), and $P := w(C \cap \Z^r)$ for an origin-symmetric convex body $C \subset \R^r$.
+  \begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em]
+    \item \emph{Factor-$1$ ellipsoid properization.} If $C = E = \{x \in \R^r : x^\top Q x \le 1\}$ ($Q \succ 0$), there exists an origin-symmetric convex body $\widetilde{C} \subset \R^r$ such that $w(\widetilde{C} \cap \Z^r) = P$ and $w$ is $1$-proper on $\widetilde{C} \cap \Z^r$. For every integer $m \ge 1$, $Q_m := w((\frac{1}{m}\widetilde{C}) \cap \Z^r)$ is $m$-proper and $P$ is covered by at most $(2m + 1)^r$ translates of $Q_m$.
+    \item \emph{Single-container $6.20^r$ box properization.} If $C = \prod_{j=1}^r [-L_j, L_j]$ ($L_j > 0$), then $P$ is contained in a single $1$-proper symmetric convex progression $Q_{\mathrm{wrap}}$ of rank at most $r$ satisfying
+    \[
+      |Q_{\mathrm{wrap}}| \;\le\; \left(\frac{3}{2}\sqrt{2\pi e}\right)^r |P| \;<\; 6.20^r |P|,
+      \qquad
+      |Q_{\mathrm{wrap}} + Q_{\mathrm{wrap}}| \;\le\; \left(\frac{5}{2}\sqrt{2\pi e}\right)^r |P| \;<\; 10.34^r |P|.
+    \]
+    \item \emph{General symmetric convex body.} For any origin-symmetric convex body $C \subset \R^r$, $P$ is covered by at most $e^{c_M r}$ translates of a $1$-proper symmetric convex progression $Q$ of rank at most $r$ with $|Q| \le |Q + Q| \le 45^r e^{c_M r} |P|$, where $c_M > 0$ is the absolute constant in Milman's $M$-ellipsoid theorem.
+  \end{enumerate}
+  \item \emph{Open-Voronoi properization under bounded regularized covariance entropy.} Let $A \subset \Z$ be finite with $N := |A| \ge 2$, $K := |A + A|/N$, and $k := \max(1, \ln(2K))$. Suppose $E = w(W) \subseteq A$ with $|E| = |W| \ge e^{-ck} N$ ($c \ge 0$) is lifted injectively via $w : \Z^r \to \Z$ from $W \subset \Z^r$ with $\Sigma_W \succ 0$ and regularized covariance entropy $K_W$. For every integer $m \ge 1$ and every $\beta_0 > 0$, putting $a(\beta_0) := (1 + \beta_0/2)^2$ and $c(\beta_0) := \frac{a(\beta_0)}{2(a(\beta_0) + 1)}$, there exists a strictly $m$-proper symmetric convex progression $Q_{\mathrm{small}} \subset \Z$ of rank at most $r$ with $|Q_{\mathrm{small}}| \le N$ such that $A$ is covered by at most $T$ translates of $Q_{\mathrm{small}}$, where
+  \[
+    T \;<\; (r + 1)\,\theta_r^+\, e^k \cdot
+    \max\!\left\{e^{ck}\max\!\left(2m + 1,\, 1 + \frac{2}{\beta_0}\right)^r,\;\;
+    e^{c(\beta_0) + K_W}\Bigl(3\sqrt{(1 + \beta_0/2)^2 + 1}\Bigr)^r\right\}.
+  \]
+  In particular, the exponential base in $r$ is strictly less than $4.83^r$ for $m = 1$ \textup{(}at $\beta_0 = 0.5224$, with $e^{c(\beta_0)} < 1.36$\textup{)}, $5^r$ for $m = 2$ \textup{(}at $\beta_0 = \frac{1}{2}$\textup{)}, and $7^r$ for $m = 3$ \textup{(}at $\beta_0 = \frac{1}{3}$\textup{)}, with no boundary tie-breaking perturbation required.
+\end{enumerate}
+\end{theorem}
+
+The same parity geometry modulo $2\Lambda$ governs both the lifting of integer sets into higher-rank lattices by Euclidean Voronoi quantization and the unwrapping of torus-wrapped representations by arbitrary convex fundamental tiles. For an injective map $F : A \to \Lambda$ from a finite nonempty set $A \subset \Z$ into an abelian group $\Lambda$, define its \emph{derivative predictability} by
+\[
+  \mathfrak{p}(F) \;:=\; \frac{1}{|A|^2}\sum_{t \in A - A} m_F(t),
+  \qquad
+  m_F(t) \;:=\; \max_{z \in \Lambda}\bigl|\{x \in A : x + t \in A,\, F(x + t) - F(x) = z\}\bigr|.
+\]
+Replacing independent scalar floors by a single $m$-dimensional Euclidean Voronoi quantizer controls both derivative predictability and conditional carry entropy at rate $2^{-m}$ and $m\ln 2$, while for arbitrary convex fundamental tiles of a full-rank lattice $\Lambda \subset \R^D$ the same parity mechanism bounds every sum-fiber carry alphabet by $2^D$.
+
+\begin{theorem}[Sharp $2^{-m}$ Voronoi augmentation and $2^D$-fiber convex-tile carry reduction]
+\label{thm:voronoi-aug}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em]
+  \item \emph{Euclidean Voronoi augmentation.} Let $F : A \to \Lambda$ be an injective map from a finite nonempty set $A \subset \Z$ into an abelian group $\Lambda$, let $E$ be an $m$-dimensional real vector space \textup{(}$m \ge 1$\textup{)} equipped with a Euclidean inner product $\langle \cdot, \cdot \rangle$ and norm $\|\cdot\|$, let $\Phi : \Lambda \to E$ be an affine map \textup{(}that is, $\Phi(\lambda) = \Phi_0(\lambda) + c_0$ for a group homomorphism $\Phi_0 : \Lambda \to E$ and a shift $c_0 \in E$\textup{)}, and let $\Gamma \subset E$ be any full-rank lattice with closed Voronoi cell $\Vor(\Gamma) := \{w \in E : \|w\| \le \|w - \gamma\| \text{ for all } \gamma \in \Gamma\}$. For any nearest-lattice-point map $Q_\Gamma : E \to \Gamma$ with residual $r_\Gamma(w) := w - Q_\Gamma(w) \in \Vor(\Gamma)$, define $F_{\Phi, \Gamma}(x) := (F(x),\, Q_\Gamma(\Phi(F(x)))) \in \Lambda \oplus \Gamma$. Then:
+  \begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em]
+    \item For every tie-breaking rule $Q_\Gamma$, $\mathfrak{p}(F_{\Phi, \Gamma}) \ge 3^{-m}\,\mathfrak{p}(F)$.
+    \item Fix any translation-invariant strict total order $\succ$ on $E$ \textup{(}for instance, the coordinate lexicographic order in any orthonormal basis of $E$\textup{)}. If $Q_\Gamma(y)$ chooses the $\succ$-smallest minimizer of $\|y - \lambda\|$ over $\lambda \in \Gamma$, then for every fixed $z_t \in \Lambda$ the realized differences $Q_\Gamma(\Phi(F(x + t))) - Q_\Gamma(\Phi(F(x)))$ over $F(x + t) - F(x) = z_t$ inject into $\Gamma / 2\Gamma$. Consequently, $\mathfrak{p}(F_{\Phi, \Gamma}) \ge 2^{-m}\,\mathfrak{p}(F)$ and, for every independent pair of random variables $(X, Y)$ on $A$,
+    \[
+      H\bigl(Q_\Gamma(\Phi(F(X))) - Q_\Gamma(\Phi(F(Y))) \,\big|\, F(X) - F(Y)\bigr) \;\le\; m\ln 2,
+    \]
+    which is asymptotically sharp on $E = \R^m$ with the standard Euclidean inner product, coordinate lexicographic order, and $\Gamma = \Z^m$ as $|A| \to \infty$.
+    \item When $\Lambda$ is embedded as a subgroup of a real vector space $V$ and $\Phi$ extends to an affine map $V \to E$, then for any convex set $W \subseteq \Vor(\Gamma)$ containing $\{r_\Gamma(\Phi(F(x))) : x \in A\}$, every $(v, \gamma) \in \conv(F_{\Phi, \Gamma}(A)) \cap (\Lambda \oplus \Gamma)$ obeys $\Phi(v) - \gamma \in W$. In particular, on $E = \R^{d-1}$ with the standard Euclidean inner product, for any integers $d \ge 2$ and $P \ge 1$, any reals $L, L_d > 0$, and any $\vec{u} = (u_1, \dots, u_{d-1}) \in \Z^{d-1}$ with $u_1 = 1$ whose kernel lattice $\Gamma(\vec{u}) := \{w \in \Z^{d-1} : \langle \vec{u}, w \rangle \equiv 0 \pmod P\}$ satisfies $\lambda_1(\Gamma(\vec{u})) > \sqrt{d - 1}\, L$, the folded box $A_0 := \{\langle \vec{u}, y' \rangle + P y_d : y' \in [0, L]^{d-1} \cap \Z^{d-1},\, y_d \in [0, L_d] \cap \Z\} \subset \Z$ augmented by $\Gamma := \Gamma(\vec{u})$ with $F(x) = x$ and $\Phi(x) = (x, 0, \dots, 0) - \frac{L}{2}\mathbf{1}$ achieves zero hull excess $|\conv(F_{\Phi, \Gamma}(A_0)) \cap (\Z \oplus \Gamma)| = |A_0|$ at predictability cost at most $(d - 1)\ln 2$.
+  \end{enumerate}
+  \item \emph{$2^D$-fiber convex-tile carry reduction.} Let $\Lambda \subset \R^D$ \textup{(}$D \ge 1$\textup{)} be any full-rank lattice, and let $\mathcal{T} \subset \R^D$ be any convex fundamental tile of $\Lambda$ containing $0$ \textup{(}a convex set with $0 \in \mathcal{T}$ meeting every coset $x + \Lambda$ in a unique point\textup{)}. For a group homomorphism $\pi : G \to \R^D / \Lambda$ from an abelian group $G$ with principal-tile unwrapper $Y_\Lambda : G \to \mathcal{T}$ \textup{(}the unique lift satisfying $Y_\Lambda(x) + \Lambda = \pi(x)$\textup{)} and sum carry $C_\Lambda(x, x') := Y_\Lambda(x) + Y_\Lambda(x') - Y_\Lambda(x + x') \in \Lambda$, define the fiber carry alphabet $\mathcal{C}_r(\Lambda) := \{\lambda \in \Lambda : \exists\, u, v \in \mathcal{T},\; u + v = \lambda + r\}$ for $r \in \mathcal{T}$. Then for every $r \in \mathcal{T}$, reduction modulo $2\Lambda$ injects $\mathcal{C}_r(\Lambda)$ into $\Lambda / 2\Lambda$, so $|\mathcal{C}_r(\Lambda)| \le 2^D$. Consequently, for any pair of $G$-valued random variables $(X, X')$ with $S := X + X'$ and pair-wrap probability $p_w := \Prob(C_\Lambda(X, X') \neq 0)$,
+  \begin{equation}
+  \label{eq:voronoi-carry-tax}
+    \frac{1}{D}\,H\bigl(C_\Lambda(X, X') \,\big|\, S\bigr)
+    \;\le\; \frac{h_2(p_w)}{D} + p_w\,\frac{\ln(2^D - 1)}{D}
+    \;\le\; \frac{h_2(p_w)}{D} + p_w\ln 2,
+  \end{equation}
+  with strict right-hand inequality whenever $p_w > 0$.
+\end{enumerate}
+\end{theorem}
+
+The next theorem collapses an arbitrarily high ambient dimension $D$ of a $2$-proper symmetric convex progression down to rank $O(\delta)$ without any dependence on $D$. Building on a four-line universal parity-doubling identity on $2$-torsion-free groups and the resolution of Marton's conjecture over $\F_2^D$ by Gowers, Green, Manners, and Tao~\cite{GGMT2025}, Proposition~\ref{prop:dyadic-compress} and Theorem~\ref{thm:slice-align} go beyond the ambient-sublattice approximation in~\cite[Theorem~1.3]{GGMT2025} by preserving the $2$-proper convex-progression slice geometry $W \cap C \cap \Lambda$ and obtaining explicit $D$-free entropic distance bounds for an arbitrary $\Z$-valued random variable $X$ without assuming support containment $\supp(X) \subseteq P$.
+
+\begin{theorem}[Dimension-free convex-progression central slice]
+\label{thm:slice-align}
+Let $X$ be any finitely supported $\Z$-valued random variable, and let $P = \phi(C \cap \Lambda) \subset \Z$ be any $2$-proper symmetric convex progression of arbitrary ambient dimension $D \ge 1$, with $\delta := d[X;\, U_P]$. Then there exist a primitive sublattice $\Lambda_W = \Lambda \cap W$ of rank
+\[
+  r_* \;\le\; \left\lfloor \frac{40}{\ln 2}\,\delta \right\rfloor
+\]
+and a coset shift $b \in \Lambda$ such that the affine convex slice $P_b := \phi((b + W) \cap C \cap \Lambda) \subseteq P$ \textup{(}which is nonempty and $2$-proper in the sense that $\phi$ is injective on $((b + W) \cap C \cap \Lambda) + ((b + W) \cap C \cap \Lambda) \subseteq 2C \cap \Lambda$, so $P_b$ is Freiman-$2$-isomorphic to $(b + W) \cap C \cap \Lambda$\textup{)} and the centrally symmetric $2$-proper convex slice $P_0 := \phi(W \cap C \cap \Lambda) \subseteq P$, both of rank at most $r_*$, satisfy
+\[
+  d\bigl[X;\, U_{P_b}\bigr] \;\le\; 217\,\delta,
+  \qquad
+  d\bigl[X;\, U_{P_0}\bigr] \;\le\; \left(425 + \frac{40\ln 7}{\ln 2}\right)\delta \;<\; 537.3\,\delta,
+\]
+with no support assumption $\supp(X) \subseteq P$ and no dependence on $D$.
+\end{theorem}
+
+When a progression is improper and lives in an arbitrarily large ambient dimension $s$, or when a small-doubling set $A \subset \Z$ interacts with a dual frequency set $B$ through a Fourier submatrix, two harmonic-analytic mechanisms collapse ambient rank or transfer proper coverings across Fourier duality.
+
+For a full-rank lattice $\Gamma \subset \R^s$, put $G := \R^s/\Gamma$ with normalized Haar measure and quotient map $\pi_\Gamma : \R^s \to G$. For a finite nonempty set $A \subset \Z$ and an integer $T \ge 1$, write $\widehat{U_A}(t) := |A|^{-1}\sum_{a \in A} e(a t / T)$ ($t \in \Z/T\Z$).
+
+\begin{theorem}[Quotient-torus energy lifting and bidirectional Fourier-submatrix transfer]
+\label{thm:fourier-lift}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2em]
+  \item \emph{Covering-torus $L^2$ energy lifting.} Let $\Gamma \subset \R^s$ \textup{(}$s \ge 1$\textup{)} be a full-rank lattice, $w : \Gamma \to \Z$ a surjective homomorphism, $C \subset \R^s$ an origin-symmetric convex body, $A := w(\Gamma \cap C)$ with $N := |A|$, $K := |A + A|/N$, and $k := \max(1, \ln(2K))$. Suppose $f \in L^2(G)$ is a nonnegative probability density supported in $\pi_\Gamma(C/4)$, and set
+  \[
+    \delta \;:=\; \frac{\|f * f\|_2^2}{\|f\|_2^2} \;\in\; (0, 1],
+    \qquad
+    h \;:=\; k + \ln(1/\delta).
+  \]
+  Then for every integer $m_0 \ge 1$, $A$ is covered by $\exp(O_{m_0}(h))$ translates of an $m_0$-proper symmetric convex progression $Q \subset \Z$ of rank $O(h)$ and cardinality $|Q| \le N$, with implied constants independent of $s$.
+  \item \emph{Bidirectional Fourier-submatrix transfer and moderate-spectrum partners.} Let $A, B \subset \Z$ be finite nonempty sets of sizes $N, M$, each of diameter strictly less than a positive integer $T$, fix a unit $q \bmod T$, and define the unnormalized Fourier submatrix $D_{a,b} := e(q a b / T)$ \textup{(}$a \in A$, $b \in B$\textup{)}. Suppose that at a shared parameter $h \ge 1$,
+  \begin{equation}
+  \label{eq:submatrix-hyp}
+    N M \;\le\; T e^h, \qquad \|D\|_{\mathrm{op}} \;\ge\; e^{-h}\sqrt{T},
+    \qquad |A + A| \;\le\; N e^h, \qquad |B + B| \;\le\; M e^h.
+  \end{equation}
+  \begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em]
+    \item For any $C_1, C_2 \ge 1$ and every integer $m_0 \ge 1$, there exists $C_3 = C_3(C_1, C_2, m_0) \ge 1$ such that if $A$ is covered by at most $e^{C_2 h}$ translates of a $1$-proper symmetric convex progression of rank $r \le C_1 h$ \textup{(}$r \ge 0$\textup{)} and cardinality at most $N$, then $B$ is covered by at most $e^{C_3 h}$ translates of an $m_0$-proper symmetric convex progression of rank at most $r + 1 \le (C_1 + 1) h$ and cardinality at most $M$. Symmetrically, the reverse transfer holds with $A$ and $B$ exchanged.
+    \item For every finite nonempty $A \subset \Z$ with $N = |A|$, $K = |A + A|/N$, $k = \max(1, \ln(2K))$, every integer $T > \diam(A)$, and every invertible dilation $u \bmod T$, there exists a subset $C \subseteq \{t \bmod T : |\widehat{U_A}(t)| \ge (2K)^{-1/2}\}$ such that the standard integer representatives $B \subset [0, T)$ of $u C$ satisfy~\eqref{eq:submatrix-hyp} with $q = u^{-1} \bmod T$ and $h = O(k)$ \textup{(}with an absolute implied constant\textup{)}.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:fourier-lift}\textup{(a)} also exhibits a sharp analytic limitation on a fixed ambient presentation: whenever $\operatorname{int}(C) \cap \Gamma = \{0\}$, the sharp Beckner--Brascamp--Lieb Young inequality forces $\delta \le (4/(3\sqrt{3}))^s$ (Proposition~\ref{prop:young-barrier}).
+
+Our final theorem provides a matching geometric obstruction directly confronting the regularized covariance entropy $K_W$ in Theorem~\ref{thm:voronoi-proper}\textup{(b)}. Notice that $K_W$ splits identically into a $\GL_r(\Z)$-invariant term and a coordinate-dependent unit-cube smoothing penalty:
+\begin{equation}
+\label{eq:KW-split}
+  K_W \;=\; \left[\frac{1}{2}\ln\det(2\pi e \Sigma_W) - \ln|W|\right]
+  + \frac{1}{2}\ln\det\!\left(I_r + \frac{1}{12}\Sigma_W^{-1}\right).
+\end{equation}
+If one starts from a lattice progression $S \subset \Delta^*$ in a full-rank Euclidean lattice $\Delta^* \subset \R^r$ and expresses it in integer coordinates via a $\Z$-basis $B \in \GL_r(\R)$ of $\Delta^*$ (so $W = B^{-1} S \subset \Z^r$ and $\Sigma_B := \Cov(U_W) = B^{-1}\Sigma_Z B^{-\top}$), one might hope that passing to a Minkowski-, Hermite--Korkine--Zolotareff (HKZ)-, or LLL-reduced basis $B$ keeps the cube-smoothing penalty $\frac{1}{2}\ln\det(I_r + \frac{1}{12}\Sigma_B^{-1})$ bounded by $O(r)$. Using Thunder's unimodular lattices with large generalized Hermite constants~\cite{Thunder1998}, we prove that this fails universally in every $\Z$-basis.
+
+\begin{theorem}[Basis-independent cube-smoothing barrier on Thunder lattices]
+\label{thm:thunder-barrier}
+Fix $\theta \in (\frac{1}{2}, 1)$ and $C_0 > 0$. Let $\Delta^* \subset \R^r$ \textup{(}$r \ge 2$\textup{)} be a unimodular Thunder lattice \textup{(}$\covol(\Delta^*) = 1$\textup{)} satisfying
+\begin{equation}
+\label{eq:thunder-def}
+  \covol(\Delta'') \;\ge\; (c_0 r)^{\frac{s(r - s)}{2r}}
+\end{equation}
+for every rank-$s$ sublattice $\Delta'' \le \Delta^*$ at the two ranks $s \in \{\max(1, \lfloor (1 - \theta) r \rfloor),\, r - 1\}$, where $c_0 > 0$ is an absolute constant \textup{(}existence of such unimodular lattices uniformly for all $r \ge 2$ follows simultaneously at both values of $s$ from the Schmidt--Thunder mean-value formula over primitive sublattices~\cite{Schmidt1967,Schmidt1968,Thunder1998}, a union bound, and primitive saturation\textup{)}. Set $R := C_0 r^\theta$, and let $Z$ be any probability distribution supported in $S_{\mathrm{Th}} := B_2^r(R) \cap \Delta^*$ with positive-definite covariance $\Sigma_Z \succ 0$. Then for every $\Z$-basis $B$ of $\Delta^*$ \textup{(}including HKZ-, Minkowski-, and LLL-reduced bases\textup{)}, writing $\Sigma_B := B^{-1} \Sigma_Z B^{-\top}$,
+\begin{equation}
+\label{eq:thunder-bound}
+  \frac{1}{2}\ln\det\!\left(I_r + \frac{1}{12}\Sigma_B^{-1}\right)
+  \;=\; \frac{1}{2}\ln\frac{\det(\Sigma_Z + \frac{1}{12} B B^\top)}{\det(\Sigma_Z)}
+  \;\ge\; \frac{(1 - \theta)^2}{2}\, r\ln r - O_{c_0, C_0, \theta}(r).
+\end{equation}
+In particular, for $C_0$ large enough that $B_2^r(R) \cap \Delta^*$ spans $\R^r$ \textup{(}which holds for all $r \ge 2$ since $\mu(\Delta^*) = O(\sqrt{r})$\textup{)}, the uniform law $Z = U_{S_{\mathrm{Th}}}$ on $S_{\mathrm{Th}} = B_2^r(C_0 r^{5/8}) \cap \Delta^*$ \textup{(}at $\theta = \frac{5}{8}$\textup{)} has $|S_{\mathrm{Th}}| = r^{\frac{1}{8}r + O(r)}$, satisfies the doubling bound $|S_{\mathrm{Th}} + S_{\mathrm{Th}}| \le 9^r |S_{\mathrm{Th}}|$ directly in $\Delta^*$ \textup{(}and hence in $\Z$ under any homomorphism $w : \Delta^* \to \Z$ injective on $B_2^r(2R) \cap \Delta^*$, yielding a $2$-proper symmetric convex progression\textup{)}, and obeys
+\[
+  \frac{1}{2}\ln\det\!\left(I_r + \frac{1}{12}\Sigma_B^{-1}\right)
+  \;\ge\; \frac{9}{128}\, r\ln r - O(r)
+\]
+in every $\Z$-basis $B$ of $\Delta^*$.
+\end{theorem}
+
+Theorem~\ref{thm:thunder-barrier} shows that the coordinate-dependent regularization $K_W$ in Theorem~\ref{thm:voronoi-proper}\textup{(b)} cannot be made $O(r)$ on all proper progressions solely by $\GL_r(\Z)$ basis reduction, underscoring the geometric necessity of basis-free mechanisms such as prime-index sublattices (Theorem~\ref{thm:hash-proper}), covariance-free Voronoi cylinders (Theorem~\ref{thm:voronoi-proper}\textup{(a)}), and canonical sublattice slices (Theorem~\ref{thm:slice-align}).
+
+\subsection{Relation to earlier work and organization}
+
+Freiman's theorem~\cite{Freiman1973} and Ruzsa's geometric proof~\cite{Ruzsa1994} classify integer sets of small doubling inside generalized arithmetic progressions; Green and Ruzsa~\cite{GreenRuzsa2007} extended this structure theory to arbitrary abelian groups, and Tao and Vu~\cite{TaoVu2006,TaoVu2008} developed convex-progression and John-type properness reductions (at cost $r^{O(r)}$ for proper box progressions and $2^{O(r^2)}$ for $t$-proper convex progressions via repeated rank drops). Quasi-polynomial bounds were proved by Schoen~\cite{Schoen2011} and Sanders~\cite{Sanders2012}. More recently, Gowers, Green, Manners, and Tao~\cite{GGMT2025} resolved Marton's conjecture in characteristic $2$ and deduced weak polynomial Freiman--Ruzsa structure in $\Z^D$ (\cite[Theorem~1.3]{GGMT2025}), while Raghavan~\cite{Raghavan2025} achieved $\exp(O_\varepsilon((\ln 2K)^{1+\varepsilon}))$ convex coset progression coverings in arbitrary abelian groups.
+
+On the lattice-geometry side, selecting Voronoi-reduced coset leaders inside a shaping region originates in lattice coding~\cite{ConwaySloane1983,ConwaySloane1999,Forney1989}, and translational covering densities of convex bodies go back to F\'ary~\cite{Fary1950}, Rogers~\cite{Rogers1957}, and Rogers--Zong~\cite{RogersZong1997}. The $r^{\Omega(r)}$ barriers of Lovett and Regev~\cite{LovettRegev2017} govern containment in ambient-lattice hulls or proper coordinate boxes and do not conflict with our single-exponential $e^{O(r)}$ convex-progression coverings on sublattices. Existence of unimodular lattices satisfying~\eqref{eq:thunder-def} was proved by Thunder~\cite{Thunder1998} using the mean-value formula of W.~M.~Schmidt~\cite{Schmidt1967,Schmidt1968}, and transference bounds linking $\mu(\Delta^*)$ and $\lambda_1(\Delta)$ are due to Banaszczyk~\cite{Banaszczyk1993}.
+
+The paper is organized as follows. Section~\ref{sec:hash} proves Theorem~\ref{thm:hash-proper}, records its immediate corollary for centered-density subsets of translated Bohr sets (Corollary~\ref{cor:bohr-centered}), and collects the abelian Pl\"unnecke--Ruzsa bounds used later. Section~\ref{sec:voronoi-proper} proves Theorem~\ref{thm:voronoi-proper} and contrasts single-exponential convex properization with the parallelotope volume barrier (Remark~\ref{rem:box-barrier}). Section~\ref{sec:voronoi-aug} proves Theorem~\ref{thm:voronoi-aug} together with the kernel-section representation for primitive dictionaries. Section~\ref{sec:slice} establishes the fibring lemma, the $2$-torsion-free parity-doubling identity, $D$-free dyadic sublattice compression, and Theorem~\ref{thm:slice-align}. Section~\ref{sec:fourier} proves Theorem~\ref{thm:fourier-lift} and the sharp Young barrier (Proposition~\ref{prop:young-barrier}). Finally, Section~\ref{sec:thunder} proves Theorem~\ref{thm:thunder-barrier}.
+
+\section{Prime-index sublattice refinement and linear-hash properization}
+\label{sec:hash}
+
+We begin with the elementary sublattice refinement lemma that drives Theorem~\ref{thm:hash-proper} and later serves as the properization step in Theorems~\ref{thm:fourier-lift}\textup{(a)} and~\ref{thm:fourier-lift}\textup{(b)}.
+
+\begin{lemma}[Prime-index sublattice refinement]
+\label{lem:proper-refinement}
+Let $L \subset \R^r$ \textup{(}$r \ge 1$\textup{)} be a full-rank lattice, $C \subset \R^r$ an origin-symmetric convex body, and $w : L \to \Z$ a homomorphism. Put $Y := w(L \cap C)$. For every integer $m_0 \ge 1$ and every integer $M_0 \ge 1$, there exists a sublattice $L' \le L$ of prime index $p$ such that $Q := w(L' \cap 6C)$ is an $m_0$-proper symmetric convex progression \textup{(}via the presentation $(L', 6C, w)$ of rank $r$, hence of rank at most $r$\textup{)} with cardinality $|Q| \le M_0$, and for every subset $S \subseteq Y$ there exists $S_0 \subseteq S$ satisfying $S_0 - S_0 \subseteq Q$ and
+\begin{equation}
+\label{eq:refinement-size}
+  |S_0| \;\ge\; \frac{|S|}{17\bigl((12 m_0 + 1)^r + 13^r\,|Y|/M_0\bigr)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $u := |L \cap \ker w \cap 2C| \ge 1$. Two points of $L \cap \ker w \cap 12 m_0 C$ lying in the same residue class modulo $(12 m_0 + 1) L$ have difference in $(12 m_0 + 1)(L \cap \ker w \cap 2C)$ (because $\Z$ is torsion-free, so $(12 m_0 + 1) w(v) = 0$ implies $w(v) = 0$), and therefore $|L \cap \ker w \cap 12 m_0 C| \le (12 m_0 + 1)^r u$. Similarly, if $x, y \in L \cap 6C$ satisfy $x \equiv y \pmod{13 L}$, then $(x - y)/13 \in L \cap \frac{12}{13} C \subseteq L \cap C$. Fixing one representative $x_c \in c \cap 6C$ in each nonempty coset $c \in L / 13 L$ therefore injects $c \cap 6C$ into $L \cap C$ via $x \mapsto (x - x_c)/13$, yielding $|L \cap 6C| \le 13^r |L \cap C|$. Since each fiber of $w$ in $L \cap C$ has size at most $|L \cap \ker w \cap 2C| = u$, we obtain
+\[
+  |L \cap \ker w \cap 12 m_0 C| \;\le\; (12 m_0 + 1)^r u,
+  \qquad
+  |L \cap 6C| \;\le\; 13^r |L \cap C| \;\le\; 13^r |Y|\, u.
+\]
+
+Set $X := \lceil 8((12 m_0 + 1)^r + 13^r |Y|/M_0) u \rceil \ge 104$. By Bertrand's postulate, choose a prime $p$ with $X < p < 2X$. Since $((12 m_0 + 1)^r + 13^r |Y|/M_0) u \ge 13$, we have
+\[
+  8\Bigl((12 m_0 + 1)^r + 13^r\,\frac{|Y|}{M_0}\Bigr) u
+  \;<\; p \;\le\;
+  17\Bigl((12 m_0 + 1)^r + 13^r\,\frac{|Y|}{M_0}\Bigr) u.
+\]
+No nonzero $v \in L \cap \ker w \cap 12 m_0 C$ lies in $p L$: otherwise $\{j(v/p) : 0 \le j \le p\}$ would yield $p + 1 > (12 m_0 + 1)^r u$ distinct points in $L \cap \ker w \cap 12 m_0 C$. Draw $\psi$ uniformly from $\mathrm{Hom}(L, \F_p) \setminus \{0\}$, so $L' := \ker\psi$ is always an index-$p$ full-rank sublattice of $L$. Every $v \in L \setminus p L$ satisfies
+\[
+  \Prob\bigl(\psi(v) = 0\bigr) \;=\; \frac{p^{r-1} - 1}{p^r - 1} \;<\; \frac{1}{p}.
+\]
+By the union bound, $L'$ avoids $(L \cap \ker w \cap 12 m_0 C) \setminus \{0\}$ with probability strictly greater than $7/8$. Moreover, every nonzero $v \in p L \cap 6C$ writes as $p v_0$ with $v_0 \in T \setminus \{0\}$, where $T := L \cap (6/p) C$. Choosing any total order on the torsion-free abelian group $L$, the $p$-fold sumset $p T \subseteq L \cap 6C$ has size at least $p(|T| - 1) + 1$, forcing $|(p L \cap 6C) \setminus \{0\}| = |T| - 1 < |L \cap 6C|/p$. Therefore
+\[
+  \E\bigl|(L' \cap 6C) \setminus \{0\}\bigr|
+  \;<\; \frac{2 |L \cap 6C|}{p}
+  \;\le\; \frac{2 \cdot 13^r |Y|\, u}{p}
+  \;<\; \frac{M_0}{4}.
+\]
+Since $M_0$ is a positive integer and $0 \in L' \cap 6C$, Markov's inequality implies that $|L' \cap 6C| \le M_0$ holds with probability strictly greater than $3/4$. Consequently, there exists an index-$p$ sublattice $L' \le L$ satisfying both $L' \cap \ker w \cap 12 m_0 C = \{0\}$ and $|L' \cap 6C| \le M_0$. Then $Q := w(L' \cap 6C)$ is $m_0$-proper (since $w(z_1) = w(z_2)$ for $z_1, z_2 \in L' \cap 6 m_0 C$ implies $z_1 - z_2 \in L' \cap \ker w \cap 12 m_0 C = \{0\}$) of rank at most $r$ and cardinality $|Q| = |L' \cap 6C| \le M_0$.
+
+Now let $S \subseteq Y$. Lift each $a \in S$ to a single point $z_a \in L \cap C$ and form the $|S|\, u$ distinct points $z_a + v \in L \cap 3C$ ($a \in S$, $v \in L \cap \ker w \cap 2C$). By pigeonhole, some coset of $L'$ in $L$ contains at least $|S|\, u / p$ of these points. Their $w$-images are pairwise distinct: if $z_{a_1} + v_1$ and $z_{a_2} + v_2$ lie in the same coset of $L'$ with $a_1 = a_2$, then $z_{a_1} = z_{a_2}$ and $v_1 - v_2 \in L' \cap \ker w \cap 4C = \{0\}$. These images form a subset $S_0 \subseteq S$ with $|S_0| \ge |S|\, u / p$ and $S_0 - S_0 \subseteq w(L' \cap 6C) = Q$. Substituting the upper bound on $p$ cancels $u$ and yields~\eqref{eq:refinement-size}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hash-proper}]
+\emph{Part~\textup{(a)}.} Choose a maximal subset $\{z_1, \dots, z_J\} \subset 2C$ with pairwise disjoint open translates $z_j + \frac{1}{4}\operatorname{int}(C) \subseteq \frac{9}{4} C$. Comparing volumes in $\R^r$ yields $J \le 9^r$, and maximality gives $2C \subseteq \bigcup_{j=1}^J (z_j + \frac{1}{2} C)$. Picking one $\gamma_j \in (z_j + \frac{1}{2} C) \cap L$ whenever this intersection is nonempty places every $\gamma \in (z_j + \frac{1}{2} C) \cap L$ into $\gamma_j + (L \cap C)$, whence $|P + P| \le |w(L \cap 2C)| \le 9^r |P|$.
+
+Applying Lemma~\ref{lem:proper-refinement} to $(L, C, w)$ with $Y = S = P$ and $M_0 = |P|$ gives an $m_0$-proper symmetric convex progression $Q = w(L' \cap 6C)$ of rank at most $r$ and cardinality $|Q| \le |P|$, together with $P_0 \subseteq P$ obeying $P_0 - P_0 \subseteq Q$ and (since $12 m_0 + 1 \ge 13$)
+\[
+  |P_0| \;\ge\; \frac{|P|}{17\bigl((12 m_0 + 1)^r + 13^r\bigr)} \;\ge\; \frac{|P|}{34\,(12 m_0 + 1)^r}.
+\]
+A maximal pairwise disjoint family of translates $t_j + P_0$ ($t_j \in P$) inside $P + P$ has at most $|P + P|/|P_0| \le 9^r \cdot 34(12 m_0 + 1)^r = 34(108 m_0 + 9)^r$ centers and satisfies $P \subseteq \bigcup_j (t_j + Q)$.
+
+\emph{Part~\textup{(b)}.} Apply Lemma~\ref{lem:proper-refinement} to $(L, C, w)$ with $Y = P_0$, $S := (A - a) \cap P_0$ (so $|S| \ge \epsilon N$), and $M_0 = N$. This yields an $m_0$-proper symmetric convex progression $Q = w(L' \cap 6C)$ of rank at most $r$ and cardinality $|Q| \le N$, together with $S_0 \subseteq S$ satisfying $S_0 - S_0 \subseteq Q$ and
+\[
+  |S_0| \;\ge\; \frac{\epsilon N}{17\bigl((12 m_0 + 1)^r + 13^r M\bigr)}.
+\]
+Setting $A' := a + S_0 \subseteq A$ gives $A' - A' \subseteq Q$. Taking a maximal subset $T \subseteq A$ such that the translates $t + A'$ ($t \in T$) are pairwise disjoint inside $A + A$ yields $A \subseteq T + (A' - A') \subseteq T + Q$ with $|T| \le |A + A|/|A'| = K N / |S_0| \le 17 K \epsilon^{-1}((12 m_0 + 1)^r + 13^r M)$.
+
+\emph{Part~\textup{(c)}.} If $A$ is covered by at most $e^{C_2 k}$ translates of an $m_0$-proper symmetric convex progression $Q$ of rank at most $C_1 k$ and cardinality $|Q| \le N$, then by pigeonhole some translate $x_0 + Q$ satisfies $|A \cap (x_0 + Q)| \ge e^{-C_2 k} N$; taking $P := Q$ yields the forward implication. Conversely, suppose $P$ is a possibly improper symmetric convex progression of rank at most $C'_1 k$ with $|P| \le e^{C'_1 k} N$ and $|A \cap (x_0 + P)| \ge e^{-C'_2 k} N$. Set $C_2 := 1 + C'_2 + \ln 34 + C'_1(1 + \ln(12 m_0 + 1)) \ge C'_2$. If $P = \{0\}$, then $1 \ge |A \cap \{x_0\}| \ge e^{-C'_2 k} N$, so $N \le e^{C'_2 k} \le e^{C_2 k}$ and $Q = \{0\}$ (of rank $0 \le C'_1 k$ and $|Q| = 1 \le N$) covers $A$ with at most $e^{C_2 k}$ translates. Otherwise, pass to a presentation $(L, C, w)$ of $P$ of rank $1 \le r \le C'_1 k$ and apply part~\textup{(b)} with $K \le e^k$, $\epsilon = e^{-C'_2 k}$, and $M = e^{C'_1 k}$: since $12 m_0 + 1 \ge 13$ and $k \ge 1$, the resulting $m_0$-proper symmetric convex progression $Q$ of rank at most $r \le C'_1 k$ and cardinality $|Q| \le N$ covers $A$ by at most
+\[
+  17\, e^{(1 + C'_2) k}\bigl((12 m_0 + 1)^{C'_1 k} + 13^{C'_1 k} e^{C'_1 k}\bigr)
+  \;\le\; 34\, e^{(1 + C'_2) k}\bigl(e(12 m_0 + 1)\bigr)^{C'_1 k}
+  \;\le\; e^{C_2 k}
+\]
+translates. The family equivalence follows immediately by combining the two implications (taking $(C'_1, C'_2) = (C_1, C_2)$ forward and $(C_1, C_2) = (C'_1, C_2(m_0, C'_1, C'_2))$ backward).
+\end{proof}
+
+As an immediate application of Theorem~\ref{thm:hash-proper}\textup{(b)}, subsets of translated Bohr sets of rank $O(k)$ with polynomial density in their centered symmetric counterparts automatically admit $m_0$-proper convex PFR coverings, with no rational-independence assumption on the frequencies.
+
+\begin{corollary}[Centered-density subsets of translated Bohr sets]
+\label{cor:bohr-centered}
+Let $L \ge 1$, $d \ge 1$, $\alpha_1, \dots, \alpha_d \in \R/\Z$, $\beta_1, \dots, \beta_d \in \R/\Z$, and $0 < \rho_i \le 1/2$ \textup{(}$1 \le i \le d$\textup{)}. Set
+\begin{align*}
+  A_0 &\;:=\; \bigl\{x \in \Z \cap [0, L) : \|\alpha_i x - \beta_i\|_{\R/\Z} \le \rho_i \text{ for all } 1 \le i \le d\bigr\}, \\
+  A_{\mathrm{sym}} &\;:=\; \bigl\{t \in \Z \cap [-L, L] : \|\alpha_i t\|_{\R/\Z} \le \rho_i \text{ for all } 1 \le i \le d\bigr\}.
+\end{align*}
+Let $A \subseteq A_0$ be nonempty with $N := |A|$, $k := \max(1, \ln(2|A+A|/N))$, $C \ge 1$, $d \le C k$, and $|A_{\mathrm{sym}}| \le e^{C k} N$. Then for every integer $m_0 \ge 1$, $A$ is covered by $\exp(O_{C, m_0}(k))$ translates of an $m_0$-proper symmetric convex progression of rank at most $d + 1 = O_C(k)$ and cardinality at most $N$.
+\end{corollary}
+
+\begin{proof}
+For each $i \in \{1, \dots, d\}$ and $x \in A$, let $g_i(x) \in [-\rho_i, \rho_i]$ represent $\alpha_i x - \beta_i \bmod 1$ (choosing $+1/2$ at ties). Partitioning each $[-\rho_i, \rho_i]$ into three equal subintervals of length $\frac{2}{3}\rho_i \le \frac{1}{3}$ yields by pigeonhole a cell $B \subseteq A$ with $|B| \ge 3^{-d} N$. Fix $x_0 \in B$; for every $x \in B$, putting $t := x - x_0$ and $z_i := g_i(x) - g_i(x_0)$ gives $|t| \le L$, $|z_i| \le \frac{2}{3}\rho_i$, and $z_i \equiv \alpha_i t \pmod 1$.
+
+Fix real lifts $\tilde{\alpha}_1, \dots, \tilde{\alpha}_d \in \R$ of $\alpha_1, \dots, \alpha_d$, define the unimodular automorphism
+\[
+  \Phi(t, y_1, \dots, y_d) \;:=\; (t,\, \tilde{\alpha}_1 t + y_1, \dots, \tilde{\alpha}_d t + y_d)
+\]
+on $\R^{d+1}$, let $K_0 := [-L, L] \times \prod_{i=1}^d [-\frac{2}{3}\rho_i, \frac{2}{3}\rho_i]$, set $C_{\mathrm{pre}} := \Phi^{-1}(K_0)$, and define $w(t, n_1, \dots, n_d) := t$ on $\Z^{d+1}$. Then $B \subseteq x_0 + w(C_{\mathrm{pre}} \cap \Z^{d+1})$ and $w(C_{\mathrm{pre}} \cap \Z^{d+1}) \subseteq A_{\mathrm{sym}}$, so $|w(C_{\mathrm{pre}} \cap \Z^{d+1})| \le e^{C k} N$. Applying Theorem~\ref{thm:hash-proper}\textup{(b)} with rank $d + 1$, $\epsilon = 3^{-d}$, and $M = e^{C k}$ completes the proof.
+\end{proof}
+
+We also record Petridis's form of the abelian Pl\"unnecke--Ruzsa inequalities~\cite{Petridis2012} for use in Section~\ref{sec:fourier}.
+
+\begin{lemma}[Abelian Pl\"unnecke--Ruzsa growth]
+\label{lem:plunnecke}
+Let $G$ be an abelian group and $C \subset G$ a finite nonempty set. If $|C + C| \le L_0 |C|$, then $|r C - s C| \le L_0^{r + s} |C|$ for all integers $r, s \ge 0$. If $|C - C| \le L_0 |C|$, then $|C + C| \le L_0^2 |C|$.
+\end{lemma}
+
+\begin{proof}
+In the first case, choose nonempty $C_0 \subseteq C$ minimizing $L := |C_0 + C|/|C_0| \le L_0$. By~\cite[Proposition~2.1]{Petridis2012}, $|C_0 + C + Y| \le L |C_0 + Y|$ for every finite $Y \subset G$, whence $|C_0 + rC| \le L^r |C_0|$ by induction. Fixing one representation $x = u_x - v_x$ ($u_x \in rC$, $v_x \in sC$) for each $x \in rC - sC$, the map $(x, c) \mapsto (u_x + c, v_x + c)$ injects $(rC - sC) \times C_0$ into $(C_0 + rC) \times (C_0 + sC)$, giving $|rC - sC| \le L^{r + s} |C_0| \le L_0^{r + s} |C|$. In the second case, choosing nonempty $C_0 \subseteq -C$ minimizing $L := |C_0 + C|/|C_0| \le L_0$ gives $|C + C| \le |C_0 + C + C| \le L |C_0 + C| = L^2 |C_0| \le L_0^2 |C|$.
+\end{proof}
+
+\section{Voronoi-cylinder properization}
+\label{sec:voronoi-proper}
+
+In this section we prove Theorem~\ref{thm:voronoi-proper}. Part~\textup{(a)} achieves covariance-free properization via a non-probabilistic generic-existence perturbation of the Euclidean Voronoi cylinder (avoiding finitely many hyperplanes in the space of symmetric quadratic forms, rather than an explicit deterministic construction), while part~\textup{(b)} uses the open Dirichlet--Voronoi cylinder directly together with a unit-cube Gaussian maximum-entropy lattice count to obtain bases below $4.83^r$ ($m = 1$) and $5^r$ ($m = 2$) with no boundary tie-breaking perturbation.
+
+\subsection{Covariance-free Voronoi properization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:voronoi-proper}\textup{(a)}]
+\emph{Part~\textup{(1)}.} Let $K_w := \ker w \subseteq \Z^r$ and $F := E \cap \Z^r$ (finite). Because $\Z^r \setminus E$ is closed and discrete, $\delta_0 := \min_{z \in \Z^r \setminus E}(z^\top Q z - 1) > 0$. Set $\eta := \delta_0 / 4$, and let $\mathcal{U}$ be the open neighborhood of $Q$ in the space $\Sym^r$ of real symmetric $r \times r$ matrices consisting of matrices $M$ satisfying $\|Q^{-1/2}(M - Q) Q^{-1/2}\|_{\mathrm{op}} < \frac{\delta_0}{4(1 + \delta_0)}$. Since $\frac{\delta_0}{4(1 + \delta_0)} < 1$, every $Q_\eta \in \mathcal{U}$ is positive definite, and putting $u := Q^{1/2} z$ gives $|z^\top(Q_\eta - Q) z| = |u^\top Q^{-1/2}(Q_\eta - Q) Q^{-1/2} u| \le \frac{\delta_0}{4(1 + \delta_0)} z^\top Q z$ for all $z \in \R^r$. Setting $E_\eta := \{x \in \R^r : x^\top Q_\eta x \le 1 + \eta\}$ therefore gives:
+\begin{itemize}
+  \item if $z \in F$, then $z^\top Q_\eta z \le \bigl(1 + \frac{\delta_0}{4(1 + \delta_0)}\bigr) z^\top Q z \le 1 + \eta$, so $z \in E_\eta$;
+  \item if $z \in \Z^r \setminus E$, then $z^\top Q_\eta z \ge \bigl(1 - \frac{\delta_0}{4(1 + \delta_0)}\bigr)(1 + \delta_0) = 1 + \frac{3}{4}\delta_0 > 1 + \eta$, so $z \notin E_\eta$.
+\end{itemize}
+Thus $E_\eta \cap \Z^r = F$ identically. For each pair $(z_1, z_2) \in F^2$ with $z_1 \neq \pm z_2$, put $s := z_1 + z_2 \neq 0$ and $v := z_1 - z_2 \neq 0$; the symmetric matrix $v s^\top + s v^\top$ is nonzero, so $\{M \in \Sym^r : s^\top M v = 0\}$ is a proper hyperplane in $\Sym^r$. Since $F^2$ is finite, the complement of this finite union of hyperplanes is open and dense in $\mathcal{U}$, so we may fix a generic $Q_\eta \in \mathcal{U}$ avoiding all such hyperplanes. Define the closed Euclidean Voronoi cylinder of $K_w$ in the norm $\|x\|_{Q_\eta} := (x^\top Q_\eta x)^{1/2}$:
+\begin{align*}
+  \mathcal{C}_{Q_\eta}(K_w)
+  &\;:=\; \bigl\{x \in \R^r : \|x\|_{Q_\eta} \le \|x - v\|_{Q_\eta} \text{ for all } v \in K_w\bigr\} \\
+  &\;=\; \bigcap_{v \in K_w} \bigl\{x \in \R^r : |x^\top Q_\eta v| \le \tfrac{1}{2} v^\top Q_\eta v\bigr\},
+\end{align*}
+which is closed, origin-symmetric, and convex. Hence $\widetilde{C} := E_\eta \cap \mathcal{C}_{Q_\eta}(K_w)$ is an origin-symmetric convex body (containing a neighborhood of $0$ since $K_w$ is discrete).
+
+Clearly $\widetilde{C} \cap \Z^r \subseteq F$, so $w(\widetilde{C} \cap \Z^r) \subseteq P$. Conversely, for any $y \in P$, let $F_y := F \cap w^{-1}(y) \neq \emptyset$ and choose $z_y^* \in \arg\min_{z \in F_y} z^\top Q_\eta z$. For every $v \in K_w$, the vector $z_y^* - v$ lies in $\Z^r \cap w^{-1}(y)$: if $z_y^* - v \in F$, then $z_y^* - v \in F_y$ and $\|z_y^*\|_{Q_\eta} \le \|z_y^* - v\|_{Q_\eta}$; if $z_y^* - v \notin F = E_\eta \cap \Z^r$, then $\|z_y^* - v\|_{Q_\eta}^2 > 1 + \eta \ge \|z_y^*\|_{Q_\eta}^2$. Thus $z_y^* \in \widetilde{C} \cap \Z^r$ with $w(z_y^*) = y$, proving $w(\widetilde{C} \cap \Z^r) = P$.
+
+To verify $1$-properness, suppose $z_1, z_2 \in \widetilde{C} \cap \Z^r$ satisfy $w(z_1) = w(z_2)$ and $z_1 \neq z_2$. Then $v := z_1 - z_2 \in K_w \setminus \{0\}$, and membership of both points in $\mathcal{C}_{Q_\eta}(K_w)$ forces $\|z_1\|_{Q_\eta} \le \|z_2\|_{Q_\eta} \le \|z_1\|_{Q_\eta}$, i.e., $(z_1 + z_2)^\top Q_\eta (z_1 - z_2) = 0$. If $z_1 = -z_2$, then $2 w(z_1) = w(z_1) - w(z_2) = 0$, so $w(z_1) = 0$ (as $G$ is torsion-free) and $z_1 \in K_w \setminus \{0\}$, contradicting $\|z_1\|_{Q_\eta} \le \|z_1 - z_1\|_{Q_\eta} = 0$. If $z_1 \neq -z_2$, this contradicts the choice of $Q_\eta$. Hence $z_1 = z_2$. Finally, for any integer $m \ge 1$, $Q_m := w((\frac{1}{m}\widetilde{C}) \cap \Z^r)$ is $m$-proper because $m(\frac{1}{m}\widetilde{C}) = \widetilde{C}$. Choosing a maximal subset $S \subseteq \widetilde{C} \cap \Z^r$ with pairwise disjoint open translates $s + \frac{1}{2m}\operatorname{int}(\widetilde{C}) \subseteq (1 + \frac{1}{2m})\widetilde{C}$ yields $|S| \le (2m + 1)^r$ and $\widetilde{C} \cap \Z^r \subseteq \bigcup_{s \in S}(s + (\frac{1}{m}\widetilde{C} \cap \Z^r))$, hence $P \subseteq \bigcup_{s \in S}(w(s) + Q_m)$.
+
+\emph{Part~\textup{(2)}.} Set $E := \{x \in \R^r : \sum_{j=1}^r (x_j/L_j)^2 \le r\} \supseteq C$ and apply part~\textup{(1)} to $E$, producing a $1$-proper symmetric convex progression $Q_{\mathrm{wrap}} := w(\widetilde{C} \cap \Z^r) = w(E \cap \Z^r) \supseteq P$ of rank at most $r$. Rescale coordinates by $y_j = x_j/L_j$, turning $C$ into $[-1, 1]^r$, $E$ into $B_2^r(\sqrt{r})$, and $\Z^r$ into the lattice $\Lambda_L := \prod_{j=1}^r L_j^{-1}\Z$. Choose a maximal subset $S \subseteq B_2^r(\sqrt{r}) \cap \Lambda_L$ such that the open unit cubes $\{s + (-\frac{1}{2}, \frac{1}{2})^r : s \in S\}$ are pairwise disjoint. Every $s + u$ with $s \in B_2^r(\sqrt{r})$ and $u \in (-\frac{1}{2}, \frac{1}{2})^r$ satisfies $\|s + u\|_2 < \sqrt{r} + \frac{1}{2}\sqrt{r} = \frac{3}{2}\sqrt{r}$, so these cubes lie inside $B_2^r(\frac{3}{2}\sqrt{r})$. Using Stirling's lower bound $\Gamma(r/2 + 1) > \sqrt{\pi r}(r/(2e))^{r/2}$ (valid for all $r \ge 1$), volume comparison yields
+\[
+  |S| \;\le\; \vol_r\!\bigl(B_2^r(\tfrac{3}{2}\sqrt{r})\bigr)
+  \;=\; \frac{\pi^{r/2}(\frac{3}{2}\sqrt{r})^r}{\Gamma(r/2 + 1)}
+  \;<\; \left(\frac{3}{2}\sqrt{2\pi e}\right)^r \;<\; 6.20^r,
+\]
+as $\frac{3}{2}\sqrt{2\pi e} \approx 6.1991$. By maximality, every $y \in B_2^r(\sqrt{r}) \cap \Lambda_L$ admits $s \in S$ with $y - s \in (-1, 1)^r \cap \Lambda_L \subseteq [-1, 1]^r \cap \Lambda_L$. Rescaling back and applying $w$ gives $Q_{\mathrm{wrap}} \subseteq \bigcup_{s \in S}(w(s) + P)$, whence $|Q_{\mathrm{wrap}}| \le (\frac{3}{2}\sqrt{2\pi e})^r |P| < 6.20^r |P|$. Repeating with $2E$ (radius $2\sqrt{r} + \frac{1}{2}\sqrt{r} = \frac{5}{2}\sqrt{r}$) yields $|Q_{\mathrm{wrap}} + Q_{\mathrm{wrap}}| \le |w(2E \cap \Z^r)| \le (\frac{5}{2}\sqrt{2\pi e})^r |P| < 10.34^r |P|$.
+
+\emph{Part~\textup{(3)}.} By Milman's $M$-ellipsoid theorem~\cite{Milman1986} (see~\cite[Chapter~7]{Pisier1989}), there is an origin-symmetric ellipsoid $E_M \subset \R^r$ covered by at most $e^{c_M r}$ translates of $C$ and covering $C$ by at most $e^{c_M r}$ translates of $E_M$. Picking one lattice point $z_i \in (c_i + E_M) \cap C \cap \Z^r$ per nonempty translate covering $C$ yields $C \cap \Z^r \subseteq \bigcup_i (z_i + (2 E_M \cap \Z^r))$. Applying part~\textup{(1)} to $2 E_M$ produces a $1$-proper symmetric convex progression $Q = w(2 E_M \cap \Z^r)$ of rank at most $r$ covering $P$ by at most $e^{c_M r}$ translates. Conversely, covering $4 E_M$ by at most $9^r$ translates of $E_M$ (via a maximal packing of $\frac{1}{2} E_M$ in $\frac{9}{2} E_M$), each translate of $E_M$ by at most $e^{c_M r}$ translates of $C$, and each translate of $C$ by at most $5^r$ translates of $\frac{1}{2} C$ (each nonempty lattice intersection translating into $C \cap \Z^r$) yields $|Q + Q| \le |w(4 E_M \cap \Z^r)| \le 45^r e^{c_M r} |P|$.
+\end{proof}
+
+\begin{remark}[Box-rectification volume barrier]
+\label{rem:box-barrier}
+By contrast with the single-exponential convex properizations of Theorem~\ref{thm:voronoi-proper}\textup{(a)}, any parallelotope $B = x_0 + L([-1, 1]^r) \supseteq B_2^r(R)$ ($x_0 \in \R^r$, $L \in \GL_r(\R)$) has centered symmetrization $\frac{1}{2}(B - B) = L([-1, 1]^r) \supseteq \frac{1}{2}(B_2^r(R) - B_2^r(R)) = B_2^r(R)$ of the same volume $\vol_r(B) = 2^r |\det L|$. Hence $L^{-1}(B_2^r(R)) \subseteq [-1, 1]^r$, so every row $u_j^\top$ of $L^{-1}$ obeys $R\|u_j\|_2 \le 1$, and Hadamard's inequality gives $|\det L^{-1}| \le \prod_{j=1}^r \|u_j\|_2 \le R^{-r}$, i.e.,
+\[
+  \frac{\vol_r(B)}{\vol_r(B_2^r(R))}
+  \;\ge\; \frac{2^r \Gamma(r/2 + 1)}{\pi^{r/2}}
+  \;\sim\; \sqrt{\pi r}\left(\frac{2r}{\pi e}\right)^{r/2}.
+\]
+\end{remark}
+
+\subsection{Open-Voronoi properization under regularized covariance entropy}
+
+We first record a short lattice-point counting lemma.
+
+\begin{lemma}[Unit-cube Gaussian maximum-entropy lattice count]
+\label{lem:unit-cube-count}
+Let $W \subset \Z^r$ \textup{(}$r \ge 1$\textup{)} be finite with $\Sigma_W := \Cov(U_W) \succ 0$, norm $\|y\|_* := (y^\top \Sigma_W^{-1} y)^{1/2}$, ellipsoid $E_c := \{y \in \R^r : \|y\|_* \le c\sqrt{r}\}$, and regularized covariance entropy $K_W$ as in~\eqref{eq:KW-def}. Then for every $c > 0$, every center $x_0 \in \R^r$, and every subset $S \subseteq (x_0 + E_c) \cap \Z^r$,
+\[
+  |S| \;\le\; \bigl(\sqrt{c^2 + 1}\bigr)^r\, e^{K_W}\, |W|.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $Z \sim U_S$ and $U \sim \Unif([-\frac{1}{2}, \frac{1}{2})^r)$ be independent. Because the unit cubes $z + [-\frac{1}{2}, \frac{1}{2})^r$ ($z \in S$) are pairwise disjoint of volume $1$, the sum $Z + U$ has differential entropy $h(Z + U) = \ln|S|$. Setting $M_S := \E[(Z - x_0)(Z - x_0)^\top] \succeq \Cov(Z)$, we have $\Cov(Z + U) \preceq M_S + \frac{1}{12} I_r$. By the Gaussian maximum-entropy inequality,
+\[
+  |S| \;=\; e^{h(Z + U)} \;\le\; \det\!\left(2\pi e\Bigl(M_S + \frac{1}{12} I_r\Bigr)\right)^{1/2}.
+\]
+Set $A_W := \Sigma_W + \frac{1}{12} I_r$, so that $A_W^{-1} \preceq \Sigma_W^{-1}$ and $\frac{1}{12} A_W^{-1} \preceq I_r$. Applying AM--GM to the eigenvalues of $A_W^{-1/2}(M_S + \frac{1}{12} I_r) A_W^{-1/2}$ gives
+\[
+  \frac{\det(M_S + \frac{1}{12} I_r)}{\det(A_W)}
+  \;\le\; \left(\frac{1}{r}\tr\!\Bigl(A_W^{-1} M_S + \frac{1}{12} A_W^{-1}\Bigr)\right)^r
+  \;\le\; \left(\frac{1}{r}\E\bigl[\|Z - x_0\|_*^2\bigr] + 1\right)^r
+  \;\le\; (c^2 + 1)^r.
+\]
+Taking square roots and substituting $\det(2\pi e A_W)^{1/2} = e^{K_W} |W|$ finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:voronoi-proper}\textup{(b)}]
+Let $\mu := \E[U_W]$, $\lambda := \sqrt{1 + 1/r}$, and $W_0 := \{z \in W : \|z - \mu\|_* \le \lambda\sqrt{r}\}$. Since $\E[\|U_W - \mu\|_*^2] = r$, Markov's inequality yields
+\[
+  |W_0| \;>\; \frac{\lambda^2 - 1}{\lambda^2}\,|W| \;=\; \frac{|W|}{r + 1} \;\ge\; \frac{e^{-ck} N}{r + 1}.
+\]
+Let $K_w := \ker w \cap \Z^r$, let $\mathcal{H} := \Span_\R(K_w)$ with $\Sigma_W^{-1}$-orthogonal projection $\pi_{\mathcal{H}}$, and let
+\[
+  V_0 \;:=\; \bigl\{u \in \mathcal{H} : \|u\|_* < \|u - \gamma\|_* \text{ for all } \gamma \in K_w \setminus \{0\}\bigr\}
+\]
+be the open Dirichlet--Voronoi cell of $K_w$ in $(\mathcal{H}, \|\cdot\|_*)$. Since $V_0$ is open, origin-symmetric, and convex with $(V_0 - V_0) \cap K_w = \{0\}$, for every $R > 0$ the open origin-symmetric convex cylinder
+\[
+  D_m(R) \;:=\; \left\{x \in \R^r : \|x\|_* < R\sqrt{r},\; \pi_{\mathcal{H}}(x) \in \frac{1}{m} V_0\right\}
+\]
+obeys $(m D_m(R) - m D_m(R)) \cap K_w = \{0\}$, so $w$ is injective on $m D_m(R) \cap \Z^r$ without any tie-breaking perturbation. Because $D_m(R) \cap \Z^r$ is finite, replacing $D_m(R)$ by the compact origin-symmetric convex body $(1 - \delta)\overline{D_m(R)}$ for sufficiently small $\delta > 0$ preserves its lattice intersection and strict $m$-properness. Put $R_{\mathrm{cov}} := \sup\{R > 0 : |D_m(R) \cap \Z^r| \le N\}$. Then $R_{\mathrm{cov}} > 0$ since $D_m(R) \cap \Z^r = \{0\}$ for small $R > 0$ while $N \ge 2$. Conversely, $\Sigma_W \succ 0$ implies $|W| \ge r + 1 \ge 2$, so injectivity of $w$ on $W$ forces $w \neq 0$ and hence $\dim\mathcal{H} \le r - 1$; because $\mathcal{H}^\perp \neq \{0\}$ and $\frac{1}{m} V_0$ contains an open ball around $0$ in $\mathcal{H}$, we have $\vol_r(D_m(R)) \to \infty$ as $R \to \infty$. For any integer $M \ge 1$, taking $R$ large enough that $\vol_r(\frac{1}{M} D_m(R)) > 2^r$, Minkowski's convex body theorem yields a nonzero $v \in (\frac{1}{M} D_m(R)) \cap \Z^r$, whence $\{j v : -M \le j \le M\} \subseteq D_m(R) \cap \Z^r$ by convexity and symmetry; thus $|D_m(R) \cap \Z^r| \to \infty$ and $R_{\mathrm{cov}} \in (0, \infty)$. Set $\beta := \beta_0 \lambda$. By openness of $D_m(R)$, we have $|D_m(R_{\mathrm{cov}}) \cap \Z^r| \le N$ and $|D_m((1 + \varepsilon) R_{\mathrm{cov}}) \cap \Z^r| > N$ for all $\varepsilon > 0$.
+
+For any origin-symmetric convex body $C \subset \R^r$, its translational covering density satisfies $\theta(C) = 1$ for $r = 1$, $\theta(C) \le \frac{3}{2} < 2 = \theta_2^+$ for $r = 2$~\cite{Fary1950}, and $\theta(C) \le r\ln r + r\ln\ln r + 5r < \theta_r^+$ for $r \ge 3$~\cite{Rogers1957}. By Rogers--Zong~\cite[Lemma~1]{RogersZong1997}, the covering number of a convex body $C_1$ by translates of $C_2$ satisfies $N(C_1, C_2) \le \theta(C_2)\,\vol_r(C_1 - C_2)/\vol_r(C_2)$. We split into two cases.
+
+\emph{Case A ($R_{\mathrm{cov}} \le \beta = \beta_0 \lambda$).} Set $D := D_m(R_{\mathrm{cov}})$ and $Q_{\mathrm{small}} := w(D \cap \Z^r)$, which is strictly $m$-proper of rank at most $r$ with $|Q_{\mathrm{small}}| \le N$. Since $V_0$ is convex and contains $0$, $D_m((1 + \varepsilon) R_{\mathrm{cov}}) \subseteq (1 + \varepsilon) D$, so $|(1 + \varepsilon) D \cap \Z^r| > N$ for all $\varepsilon > 0$. Because $D$ is open, bounded, convex, and contains $0$, every $\eta \in (0, 1)$ satisfies $C_2 := \frac{1 - \eta}{2}\overline{D} \subset \frac{1}{2} D$. For $r \ge 2$, applying Rogers--Zong with $C_1 = (1 + \varepsilon)\overline{D}$ and $C_2 = \frac{1 - \eta}{2}\overline{D}$ gives
+\[
+  N(C_1, C_2) \;\le\; \theta(\overline{D})\,\frac{\vol_r(C_1 - C_2)}{\vol_r(C_2)}
+  \;=\; \theta(\overline{D})\left(\frac{3 + 2\varepsilon - \eta}{1 - \eta}\right)^r.
+\]
+Since $\theta(\overline{D}) < \theta_r^+$ strictly for all $r \ge 2$, choosing $\varepsilon > 0$ and $\eta \in (0, 1)$ sufficiently small covers $(1 + \varepsilon) D \subseteq C_1$ by at most $3^r \theta_r^+$ translates of $C_2 \subset \frac{1}{2} D$, and hence of the open set $\frac{1}{2} D$. For $r = 1$ (where $\theta_1^+ = 1$), writing $D = (-L, L)$ ($L > 0$) and taking $\varepsilon = \frac{1}{4}$, the three open translates of $\frac{1}{2} D = (-\frac{1}{2} L, \frac{1}{2} L)$ centered at $-\frac{3}{4} L$, $0$, and $\frac{3}{4} L$ explicitly cover $(-\frac{5}{4} L, \frac{5}{4} L) = (1 + \frac{1}{4}) D$.
+
+By pigeonhole, some translate $T_0 := (x_0 + \frac{1}{2} D) \cap \Z^r$ satisfies
+\[
+  |T_0| \;>\; \frac{N}{3^r \theta_r^+},
+  \qquad
+  T_0 - T_0 \;\subseteq\; \bigl(\tfrac{1}{2} D - \tfrac{1}{2} D\bigr) \cap \Z^r \;=\; D \cap \Z^r.
+\]
+Every $z \in W_0$ obeys $\|z - \mu\|_* \le \lambda\sqrt{r}$ and every $v \in T_0$ obeys $\|v - x_0\|_* < \frac{1}{2} R_{\mathrm{cov}} \sqrt{r} \le \frac{1}{2}\beta_0 \lambda\sqrt{r}$, so $W_0 + T_0 \subseteq ((\mu + x_0) + E_{\lambda(1 + \beta_0/2)}) \cap \Z^r$. By Lemma~\ref{lem:unit-cube-count} with $c = \lambda(1 + \beta_0/2)$,
+\[
+  |W_0 + T_0| \;\le\; \bigl(\sqrt{\lambda^2 a(\beta_0) + 1}\bigr)^r\, e^{K_W}\, |W|.
+\]
+Choosing $s_0 \in W_0 + T_0$ maximizing the fiber $S_0 := W_0 \cap (s_0 - T_0) \subseteq W_0$ cancels $|W|$:
+\[
+  |S_0| \;\ge\; \frac{|W_0|\,|T_0|}{|W_0 + T_0|}
+  \;>\; \frac{N}{(r + 1)\,\theta_r^+\, e^{K_W}\bigl(3\sqrt{\lambda^2 a(\beta_0) + 1}\bigr)^r}.
+\]
+Since $S_0 - S_0 \subseteq T_0 - T_0 \subseteq D \cap \Z^r$, the image $E_0 := w(S_0) \subseteq A$ satisfies $|E_0| = |S_0|$ and $E_0 - E_0 \subseteq Q_{\mathrm{small}}$. Choosing a maximal disjoint family of translates $t_j + E_0$ ($t_j \in A$) inside $A + A$ covers $A$ by at most $|A + A|/|S_0| = K N / |S_0| \le e^k N / |S_0|$ translates of $Q_{\mathrm{small}}$. Finally, substituting $\lambda^2 = 1 + 1/r$ and $(1 + x)^r \le e^{rx}$ gives
+\[
+  \bigl(\lambda^2 a(\beta_0) + 1\bigr)^{r/2}
+  \;=\; \bigl(a(\beta_0) + 1\bigr)^{r/2}\left(1 + \frac{a(\beta_0)}{(a(\beta_0) + 1) r}\right)^{r/2}
+  \;\le\; e^{c(\beta_0)}\bigl(a(\beta_0) + 1\bigr)^{r/2},
+\]
+completing Case~A.
+
+\emph{Case B ($R_{\mathrm{cov}} > \beta = \beta_0 \lambda$).} Set $D_B := D_m(\beta)$ and $Q_{\mathrm{small}} := w(D_B \cap \Z^r)$, which is strictly $m$-proper with $|Q_{\mathrm{small}}| \le N$ since $\beta < R_{\mathrm{cov}}$. For each $z \in W_0$, choose $\gamma_z \in K_w$ minimizing $\|\pi_{\mathcal{H}}(z - \mu) - \gamma_z\|_*$, and set $\tilde{z} := z - \gamma_z \in \Z^r$. Then $w(\tilde{z}) = w(z)$, so $\widetilde{W}_0 := \{\tilde{z} : z \in W_0\}$ has cardinality $|W_0|$. By $\Sigma_W^{-1}$-orthogonality of $\mathcal{H}$ and $\mathcal{H}^\perp$, we have $\|\tilde{z} - \mu\|_* \le \|z - \mu\|_* \le \lambda\sqrt{r}$ (comparing against $\gamma = 0 \in K_w$) and $\pi_{\mathcal{H}}(\tilde{z} - \mu) \in \overline{V_0}$, so $\widetilde{W}_0 - \mu \subseteq \overline{D_1(\lambda)}$.
+
+Set $s := \max(2m, 2/\beta_0)$. Because $s\cdot(\frac{1}{2} D_B) = D_m(s \beta_0 \lambda / 2) \supseteq D_1(\lambda)$, taking closures gives $\overline{D_1(\lambda)} \subseteq \frac{s}{2}\overline{D_B}$. For $r \ge 2$, setting $C_1 := \frac{s}{2}\overline{D_B}$ and $C_2 := \frac{1 - \eta}{2}\overline{D_B} \subset \frac{1}{2} D_B$ ($\eta \in (0, 1)$), Rogers--Zong yields
+\[
+  N(C_1, C_2) \;\le\; \theta(\overline{D_B})\left(\frac{s + 1 - \eta}{1 - \eta}\right)^r.
+\]
+Since $\theta(\overline{D_B}) < \theta_r^+$ strictly for $r \ge 2$, choosing $\eta \in (0, 1)$ sufficiently small covers $\overline{D_1(\lambda)} \subseteq C_1$ by at most $\theta_r^+ (s + 1)^r = \theta_r^+ \max(2m + 1, 1 + 2/\beta_0)^r$ translates of $C_2 \subset \frac{1}{2} D_B$, and hence of the open set $\frac{1}{2} D_B$. For $r = 1$ (where $\theta_1^+ = 1$), write $\frac{1}{2} D_B = (-L_B, L_B)$ ($L_B > 0$), so $\overline{D_1(\lambda)} \subseteq [-s L_B, s L_B]$. Put $n := \lfloor s \rfloor + 1 \le s + 1$ and $h := \frac{s}{n} L_B < L_B$; the closed intervals $[x_j - h, x_j + h]$ with centers $x_j := -s L_B + (2j - 1) h$ ($1 \le j \le n$) partition $[-s L_B, s L_B]$ and satisfy $[x_j - h, x_j + h] \subset x_j + (-L_B, L_B) = x_j + \frac{1}{2} D_B$, explicitly covering $\overline{D_1(\lambda)}$ by $n \le s + 1 = \theta_1^+ \max(2m + 1, 1 + 2/\beta_0)$ translates of the open interval $\frac{1}{2} D_B$. By pigeonhole, some translate captures a subset $S_B \subseteq \widetilde{W}_0$ with
+\[
+  |S_B| \;>\; \frac{e^{-ck} N}{(r + 1)\,\theta_r^+\, \max(2m + 1,\, 1 + 2/\beta_0)^r}
+\]
+and $S_B - S_B \subseteq D_B \cap \Z^r$. Putting $E_B := w(S_B) \subseteq A$ yields $|E_B| = |S_B|$ and $E_B - E_B \subseteq Q_{\mathrm{small}}$, and a maximal disjoint packing of translates of $E_B$ inside $A + A$ covers $A$ by at most $|A + A|/|S_B| = K N / |S_B| \le e^k N / |S_B|$ translates of $Q_{\mathrm{small}}$.
+
+Evaluating the constants directly gives: at $(m, \beta_0) = (1, 0.5224)$, $e^{c(\beta_0)} < 1.3594 < 1.36$, $1 + 2/\beta_0 < 4.8285 < 4.83$, and $3\sqrt{(1 + \beta_0/2)^2 + 1} < 4.8287 < 4.83$; at $(m, \beta_0) = (2, \frac{1}{2})$, $e^{c(1/2)} < 1.3565 < 1.36$, $2m + 1 = 1 + 2/\beta_0 = 5$, and $3\sqrt{41}/4 < 4.8024 < 5$; at $(m, \beta_0) = (3, \frac{1}{3})$, $2m + 1 = 7$ and $\sqrt{85}/2 < 4.6098 < 7$.
+\end{proof}
+
+\section{Sharp \texorpdfstring{$2^{-m}$}{2\textasciicircum(-m)} Voronoi augmentation and \texorpdfstring{$2^D$}{2\textasciicircum D}-fiber convex-tile carry reduction}
+\label{sec:voronoi-aug}
+
+In this section we prove Theorem~\ref{thm:voronoi-aug} and its kernel-section corollary for primitive integer weight vectors.
+
+\begin{proof}[Proof of Theorem~\ref{thm:voronoi-aug}\textup{(a)}]
+Write $\Phi(\lambda) = \Phi_0(\lambda) + c_0$, where $\Phi_0 : \Lambda \to E$ is a group homomorphism and $c_0 \in E$.
+
+\emph{Part~\textup{(1)}.} The Euclidean Voronoi cell $\Vor(\Gamma) = \bigcap_{\gamma \in \Gamma}\{w \in E : 2\langle w, \gamma \rangle \le \|\gamma\|^2\}$ is an origin-symmetric convex polytope of Euclidean volume $\det(\Gamma)$ in $(E, \langle \cdot, \cdot \rangle)$ whose open translates $\{\gamma + \operatorname{int}(\Vor(\Gamma)) : \gamma \in \Gamma\}$ are pairwise disjoint. Fix $t \in A - A$ and let $C_t \subseteq A \cap (A - t)$ be a maximal derivative class of $F$ of size $m_F(t)$, with constant difference $F(x + t) - F(x) = z_t$ on $C_t$. Because $\Phi$ is affine with linear part $\Phi_0$, $\Phi(F(x + t)) - \Phi(F(x)) = \Phi_0(z_t)$ on $C_t$, so for every $x \in C_t$,
+\begin{align*}
+  Q_\Gamma(\Phi(F(x + t))) - Q_\Gamma(\Phi(F(x)))
+  &\;=\; \Phi_0(z_t) - \bigl(r_\Gamma(\Phi(F(x + t))) - r_\Gamma(\Phi(F(x)))\bigr) \\
+  &\;\in\; \bigl(\Phi_0(z_t) + 2\Vor(\Gamma)\bigr) \cap \Gamma,
+\end{align*}
+since $\Vor(\Gamma) - \Vor(\Gamma) = 2\Vor(\Gamma)$. Put $S_t := (\Phi_0(z_t) + 2\Vor(\Gamma)) \cap \Gamma$. For every $\gamma \in S_t$, we have $\gamma + \operatorname{int}(\Vor(\Gamma)) \subseteq \Phi_0(z_t) + 3\Vor(\Gamma)$. Disjointness of these open translates yields $|S_t|\det(\Gamma) \le \vol_m(3\Vor(\Gamma)) = 3^m \det(\Gamma)$, so $|S_t| \le 3^m$. By pigeonhole on $C_t$, $m_{F_{\Phi, \Gamma}}(t) \ge 3^{-m} m_F(t)$ for every $t \in A - A$, giving $\mathfrak{p}(F_{\Phi, \Gamma}) \ge 3^{-m}\mathfrak{p}(F)$.
+
+\emph{Part~\textup{(2)}.} Because $\succ$ is a translation-invariant strict total order on $E$, for every $\gamma \in \Gamma \setminus \{0\}$ exactly one of $\gamma \succ 0$ or $-\gamma \succ 0$ holds (indeed, $0 \succ \gamma$ is equivalent to $-\gamma \succ 0$ by adding $-\gamma$). Because the set of minimizers of $\|y - \lambda\|$ over $\lambda \in \Gamma$ is finite and nonempty and $Q_\Gamma(y)$ selects its $\succ$-smallest element, translation invariance of $\succ$ gives $Q_\Gamma(y + \gamma) = Q_\Gamma(y) + \gamma$, and the residual fundamental tile $V := \{y - Q_\Gamma(y) : y \in E\} \subseteq \Vor(\Gamma)$ satisfies the half-open boundary condition: for every $w \in V$ and every $\lambda \in \Gamma \setminus \{0\}$, comparing $Q_\Gamma(y)$ with $Q_\Gamma(y) + \lambda$ gives
+\[
+  2\langle w, \lambda \rangle \;\le\; \|\lambda\|^2,
+  \qquad \text{with equality possible only if } \lambda \succ 0.
+\]
+Fix $z := \Phi_0(z_t) \in E$ and set $S_z := \{Q_\Gamma(u) - Q_\Gamma(v) : u, v \in E,\, u - v = z\}$. Suppose for contradiction that two distinct elements $\gamma_1, \gamma_2 \in S_z$ satisfy $\gamma_1 \equiv \gamma_2 \pmod{2\Gamma}$, so $\gamma_1 - \gamma_2 = 2\gamma$ for some $\gamma \in \Gamma \setminus \{0\}$. Writing $Q_\Gamma(u_i) - Q_\Gamma(v_i) = (u_i - r_\Gamma(u_i)) - (v_i - r_\Gamma(v_i)) = z + a_i - b_i$ with $a_i := r_\Gamma(v_i) \in V$ and $b_i := r_\Gamma(u_i) \in V$ ($i = 1, 2$), we have $2\gamma = a_1 - b_1 - a_2 + b_2$. Taking $2\langle \cdot, \gamma \rangle$ gives
+\[
+  4\|\gamma\|^2
+  \;=\; 2\langle a_1, \gamma \rangle + 2\langle b_1, -\gamma \rangle + 2\langle a_2, -\gamma \rangle + 2\langle b_2, \gamma \rangle
+  \;\le\; \|\gamma\|^2 + \|\gamma\|^2 + \|\gamma\|^2 + \|\gamma\|^2 \;=\; 4\|\gamma\|^2.
+\]
+Hence equality holds in all four terms simultaneously. In particular, $2\langle a_1, \gamma \rangle = \|\gamma\|^2$ forces $\gamma \succ 0$, whereas $2\langle b_1, -\gamma \rangle = \|\gamma\|^2$ forces $-\gamma \succ 0$, a contradiction. Thus $S_z$ injects into $\Gamma / 2\Gamma$ and has cardinality at most $2^m$. Pigeonhole over $C_t$ gives $\mathfrak{p}(F_{\Phi, \Gamma}) \ge 2^{-m}\mathfrak{p}(F)$, and conditioning on $F(X) - F(Y)$ yields $H(Q_\Gamma(\Phi(F(X))) - Q_\Gamma(\Phi(F(Y))) \mid F(X) - F(Y)) \le \ln 2^m = m\ln 2$.
+
+To verify asymptotic sharpness on $E = \R^m$ with the standard Euclidean inner product, coordinate lexicographic order, and $\Gamma = \Z^m$ as $|A| \to \infty$, let $M \ge 4$ be an even integer, take $\Lambda = \Z^m$, let $A \subset \Z$ have cardinality $M^m$ with a bijection $F : A \xrightarrow{\sim} \{0, \dots, M - 1\}^m$, and set $\Phi(z) := M^{-1} z$. In dimension $m = 1$, $Q_\Z(u) = \lceil u - \frac{1}{2} \rceil$, so $Q_\Z(x/M) = \one_{\{x > M/2\}}$ for $x \in \{0, \dots, M - 1\}$. Taking independent $X_1 \sim U_{\{0, \dots, M - 1\}}$ and $Y_1 \sim U_{\{M/2, M/2 + 1\}}$, each of the $M - 2$ differences $d \in \{-M/2, \dots, M/2 - 2\} \setminus \{0\}$ has exactly two representations $(d + M/2, M/2)$ and $(d + M/2 + 1, M/2 + 1)$, on which $Q_\Z(X_1/M)$ agrees while $Q_\Z(Y_1/M)$ takes the distinct values $0$ and $1$. Thus $H(Q_\Z(X_1/M) - Q_\Z(Y_1/M) \mid X_1 - Y_1) = \frac{2(M - 2)}{2M}\ln 2 = (1 - \frac{2}{M})\ln 2$. Taking the $m$-fold independent product $F(X) \sim U_{\{0, \dots, M - 1\}^m}$ and $F(Y) \sim U_{\{M/2, M/2 + 1\}^m}$ yields
+\[
+  H\bigl(Q_{\Z^m}(\Phi(F(X))) - Q_{\Z^m}(\Phi(F(Y))) \,\big|\, F(X) - F(Y)\bigr)
+  \;=\; m\left(1 - \frac{2}{M}\right)\ln 2 \;\longrightarrow\; m\ln 2
+\]
+as $|A| = M^m \to \infty$.
+
+\emph{Part~\textup{(3)}.} Since $\Phi(F(x)) - Q_\Gamma(\Phi(F(x))) \in W$ for all $x \in A$, affinity of $\Phi$ and convexity of $W$ imply $\Phi(v) - \gamma \in W$ for every $(v, \gamma) \in \conv(F_{\Phi, \Gamma}(A))$. On $E = \R^{d-1}$ with the standard Euclidean inner product and the folded box $A_0$ with $u_1 = 1$ and $\lambda_1(\Gamma(\vec{u})) > \sqrt{d - 1}\, L$, put $m := d - 1$, $\Gamma := \Gamma(\vec{u})$, $F(x) := x$, and $\Phi(x) := (x, 0, \dots, 0) - \frac{L}{2}\mathbf{1} \in \R^{d-1}$. For every $x = \langle \vec{u}, y' \rangle + P y_d \in A_0$ ($y' \in [0, L]^{d-1} \cap \Z^{d-1}$, $y_d \in [0, L_d] \cap \Z$), we have $(x, 0, \dots, 0) - y' \in \Gamma(\vec{u})$ (since $u_1 = 1$), so $\Phi(x) \equiv y' - \frac{L}{2}\mathbf{1} \pmod{\Gamma(\vec{u})}$. Because $\|y' - \frac{L}{2}\mathbf{1}\|_2 \le \frac{1}{2}\sqrt{d - 1}\, L < \frac{1}{2}\lambda_1(\Gamma(\vec{u}))$, the vector $y' - \frac{L}{2}\mathbf{1}$ is the unique shortest representative of its $\Gamma(\vec{u})$-coset, giving $r_{\Gamma(\vec{u})}(\Phi(x)) = y' - \frac{L}{2}\mathbf{1} \in [-\frac{L}{2}, \frac{L}{2}]^{d-1} \subset \Vor(\Gamma(\vec{u}))$ and $Q_{\Gamma(\vec{u})}(\Phi(x)) = (x, 0, \dots, 0) - y'$. In particular, on $F_{\Phi, \Gamma}(A_0)$, the affine map
+\[
+  (x, \gamma) \;\longmapsto\; \Bigl(y'(x, \gamma),\, y_d(x, \gamma)\Bigr)
+  \;:=\; \left((x, 0, \dots, 0) - \gamma,\;\; \frac{x - \langle \vec{u}, (x, 0, \dots, 0) - \gamma \rangle}{P}\right)
+\]
+recovers $(y', y_d) \in [0, L]^{d-1} \times [0, L_d]$. Therefore every $(x, \gamma) \in \conv(F_{\Phi, \Gamma}(A_0)) \cap (\Z \oplus \Gamma(\vec{u}))$ satisfies $y'(x, \gamma) \in [0, L]^{d-1} \cap \Z^{d-1}$ and $y_d(x, \gamma) = \langle \vec{u}, \gamma \rangle / P \in [0, L_d] \cap \Z$ (integrality holds because $u_1 = 1$ and $\gamma \in \Gamma(\vec{u})$), whence $x = \langle \vec{u}, y' \rangle + P y_d \in A_0$ and $\gamma = (x, 0, \dots, 0) - y' = Q_{\Gamma(\vec{u})}(\Phi(x))$. Thus $|\conv(F_{\Phi, \Gamma}(A_0)) \cap (\Z \oplus \Gamma(\vec{u}))| = |A_0|$, while part~\textup{(2)} gives $\ln(1/\mathfrak{p}(F_{\Phi, \Gamma})) \le (d - 1)\ln 2$ (as $\mathfrak{p}(F) = 1$).
+\end{proof}
+
+Theorem~\ref{thm:voronoi-aug}\textup{(a)} yields an intrinsic kernel-section representation for any primitive integer weight vector.
+
+\begin{corollary}[Kernel-section Voronoi representation]
+\label{cor:kernel-section}
+Let $w \in \Z^r$ \textup{(}$r \ge 2$\textup{)} be primitive \textup{(}$\gcd(w_1, \dots, w_r) = 1$\textup{)}, choose any B\'ezout section $b \in \Z^r$ with $w \cdot b = 1$, and put $K_w := \{v \in \Z^r : w \cdot v = 0\}$. For any positive-definite matrix $G \succ 0$ with inner product $\langle u, v \rangle_G := u^\top G v$ and norm $\|u\|_G := (u^\top G u)^{1/2}$, let $P_G : \R^r \to w^\perp$ be the $G$-orthogonal projection onto $w^\perp$, let $Q_{K_w, G} : w^\perp \to K_w$ be the nearest-lattice-point map in $(w^\perp, \|\cdot\|_G)$ breaking ties by any fixed translation-invariant strict total order on $w^\perp$ \textup{(}for example, the coordinate lexicographic order inherited from $\R^r$ or in any $G$-orthonormal basis of $w^\perp$\textup{)}, and set $z_*(x) := x b - Q_{K_w, G}(x P_G b)$ for $x \in \Z$. Then $z_*(x)$ is independent of $b$, satisfies $w \cdot z_*(x) = x$, attains $\min\{\|z\|_G : z \in \Z^r,\, w \cdot z = x\}$, and obeys, for every finite nonempty $A \subset \Z$ and every independent pair $(X, Y)$ on $A$,
+\[
+  \mathfrak{p}(z_*|_A) \;\ge\; 2^{-(r - 1)},
+  \qquad
+  H\bigl(z_*(X) - z_*(Y) \,\big|\, X - Y\bigr) \;\le\; (r - 1)\ln 2.
+\]
+\end{corollary}
+
+\begin{proof}
+For every $x \in \Z$, the fiber $\{z \in \Z^r : w \cdot z = x\}$ equals $x b - K_w$. By $G$-orthogonality of $x(I - P_G) b$ and $w^\perp$, $\|x b - \gamma\|_G^2 = \|x(I - P_G) b\|_G^2 + \|x P_G b - \gamma\|_G^2$ for all $\gamma \in K_w$, so $z_*(x)$ minimizes $\|z\|_G$ on the fiber. Shifting $b \mapsto b + \gamma_0$ ($\gamma_0 \in K_w$) shifts $x P_G b$ by $x\gamma_0 \in K_w$, which cancels in $z_*(x)$ by translation consistency of $Q_{K_w, G}$. Since $(x, \gamma) \mapsto x b - \gamma$ is an isomorphism $\Z \oplus K_w \xrightarrow{\sim} \Z^r$, Theorem~\ref{thm:voronoi-aug}\textup{(a)(2)} applied on the $(r - 1)$-dimensional Euclidean space $E = (w^\perp, \langle \cdot, \cdot \rangle_G)$ with $F_0(x) = x$, $\Phi(x) = x P_G b$, and $\Gamma = K_w$ yields both bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:voronoi-aug}\textup{(b)}]
+Because $\pi : G \to \R^D/\Lambda$ is a group homomorphism, $Y_\Lambda(x) + Y_\Lambda(x') - Y_\Lambda(x + x')$ projects to $\pi(x) + \pi(x') - \pi(x + x') = 0$ in $\R^D/\Lambda$, so indeed $C_\Lambda(x, x') \in \Lambda$ for all $x, x' \in G$.
+
+Fix $r \in \mathcal{T}$ and let $\lambda_1, \lambda_2 \in \mathcal{C}_r(\Lambda)$ satisfy $u_i + v_i = \lambda_i + r$ with $u_i, v_i \in \mathcal{T}$ ($i = 1, 2$). By convexity of $\mathcal{T}$, both midpoints $m_i := \frac{1}{2}(u_i + v_i) = \frac{1}{2}(\lambda_i + r)$ lie in $\mathcal{T}$. If $\lambda_1 \equiv \lambda_2 \pmod{2\Lambda}$, write $\lambda_1 - \lambda_2 = 2\mu$ with $\mu \in \Lambda$; then $m_1 - m_2 = \mu \in \Lambda$ with $m_1, m_2 \in \mathcal{T}$. Because $\mathcal{T}$ meets every $\Lambda$-coset in a unique point, this forces $\mu = 0$, i.e., $\lambda_1 = \lambda_2$. Hence $\lambda \mapsto \lambda \bmod 2\Lambda$ injects $\mathcal{C}_r(\Lambda)$ into $\Lambda / 2\Lambda$, proving $|\mathcal{C}_r(\Lambda)| \le [\Lambda : 2\Lambda] = 2^D$.
+
+Now put $q(s) := \Prob(C_\Lambda(X, X') \neq 0 \mid S = s)$, so $\E_S[q(S)] = p_w$. Conditional on $S = s$ (which fixes $r = Y_\Lambda(s) \in \mathcal{T}$), the hypothesis $0 \in \mathcal{T}$ ensures $r + 0 = 0 + r$ and hence $0 \in \mathcal{C}_r(\Lambda)$, so the zero carry occurs with probability $1 - q(s)$ and the remaining mass $q(s)$ is supported on $\mathcal{C}_r(\Lambda) \setminus \{0\}$ of cardinality $|\mathcal{C}_r(\Lambda)| - 1 \le 2^D - 1$. By the grouping property of Shannon entropy and the maximum-entropy bound,
+\[
+  H\bigl(C_\Lambda(X, X') \,\big|\, S = s\bigr) \;\le\; h_2(q(s)) + q(s)\ln(2^D - 1).
+\]
+Averaging over $S$, applying Jensen's inequality to the concave function $h_2$, dividing by $D$, and using $\ln(2^D - 1) < D\ln 2$ proves~\eqref{eq:voronoi-carry-tax}, with strict right-hand inequality whenever $p_w > 0$.
+\end{proof}
+
+\section{Dimension-free central slices of convex progressions}
+\label{sec:slice}
+
+\subsection{Fibring, parity-doubling, and \texorpdfstring{$D$}{D}-free dyadic compression}
+
+We collect three short entropic lemmas before proving Theorem~\ref{thm:slice-align}. Throughout this section, all random variables are finitely supported in an abelian group.
+
+\begin{lemma}[Quotient fibring and Ruzsa triangle inequality]
+\label{lem:fibring}
+Let $G$ be an abelian group, let $\pi : G \to Q$ be a homomorphism, and let $X, Y$ be independent finitely supported $G$-valued random variables. Put $A := \pi(X)$, $B := \pi(Y)$, $X_a := (X \mid A = a)$, and $Y_b := (Y \mid B = b)$. Then
+\begin{equation}
+\label{eq:fibring}
+  d[X;\, Y] \;=\; d[A;\, B] + \E_{a, b}\bigl[d[X_a;\, Y_b]\bigr] + I(X - Y;\, A, B \mid A - B).
+\end{equation}
+In particular, $d[\pi(X);\, \pi(Y)] \le d[X;\, Y]$ and $\E_{a, b}[d[X_a;\, Y_b]] \le d[X;\, Y]$. Moreover, for any three independent $G$-valued random variables $X, Y, Z$, $d[X;\, Z] \le d[X;\, Y] + d[Y;\, Z]$.
+\end{lemma}
+
+\begin{proof}
+Since $A - B = \pi(X - Y)$ is a function of $X - Y$,
+\begin{align*}
+  H(X - Y) &\;=\; H(A - B) + H(X - Y \mid A - B) \\
+  &\;=\; H(A - B) + H(X - Y \mid A, B) + I(X - Y;\, A, B \mid A - B) \\
+  &\;=\; H(A - B) + \E_{a, b}\bigl[H(X_a - Y_b)\bigr] + I(X - Y;\, A, B \mid A - B).
+\end{align*}
+Subtracting $\frac{1}{2}(H(X) + H(Y)) = \frac{1}{2}(H(A) + H(B)) + \frac{1}{2}\E_a[H(X_a)] + \frac{1}{2}\E_b[H(Y_b)]$ yields~\eqref{eq:fibring}. For the entropic Ruzsa triangle inequality~\cite{Tao2010}, independence of $Y$ from $(X, Z)$, the chain rule, and the bijection $(X - Z,\, X - Y) \leftrightarrow (X - Y,\, Y - Z)$ give
+\begin{align*}
+  H(X - Z) + H(Y)
+  &\;=\; H(X - Z) + H(X - Y \mid X, Z)
+  \;\le\; H(X - Z) + H(X - Y \mid X - Z) \\
+  &\;=\; H(X - Z,\, X - Y)
+  \;=\; H(X - Y,\, Y - Z)
+  \;\le\; H(X - Y) + H(Y - Z),
+\end{align*}
+and subtracting $\frac{1}{2}(H(X) + H(Z)) + H(Y)$ proves $d[X; Z] \le d[X; Y] + d[Y; Z]$.
+\end{proof}
+
+\begin{lemma}[Universal $2$-torsion-free parity-doubling identity]
+\label{lem:parity-doubling}
+Let $\Lambda$ be a $2$-torsion-free abelian group, and let $A, B$ be independent finitely supported $\Lambda$-valued random variables. Put $R := (A - B) \bmod 2\Lambda = (A + B) \bmod 2\Lambda \in \Lambda / 2\Lambda$. Then
+\[
+  d[A;\, B] + d[A;\, -B]
+  \;=\; H(R) + I(A - B;\, A + B \mid R)
+  \;\ge\; H(R).
+\]
+\end{lemma}
+
+\begin{proof}
+Because $\Lambda$ has no $2$-torsion, the map $(a, b) \mapsto (a - b, a + b)$ is injective (since $2a = (a + b) + (a - b)$ and $2b = (a + b) - (a - b)$ determine $(a, b)$ uniquely). Hence $H(A - B, A + B) = H(A, B) = H(A) + H(B)$. Because $R$ is determined by $A - B$ and also by $A + B$,
+\begin{align*}
+  I(A - B;\, A + B \mid R)
+  &\;=\; \bigl(H(A - B) - H(R)\bigr) + \bigl(H(A + B) - H(R)\bigr) \\
+  &\qquad -\; \bigl(H(A - B, A + B) - H(R)\bigr) \\
+  &\;=\; H(A - B) + H(A + B) - H(A) - H(B) - H(R) \\
+  &\;=\; d[A;\, B] + d[A;\, -B] - H(R).
+\end{align*}
+Nonnegativity of conditional mutual information gives $d[A; B] + d[A; -B] \ge H(R)$.
+\end{proof}
+
+\begin{lemma}[Family subspace extraction over $\F_2^D$]
+\label{lem:f2-family}
+Let $\{Z_a\}_{a \in \supp(Q)}$ be a family of $\F_2^D$-valued random variables indexed by the support of a finitely supported random variable $Q$. For any subspace $H \le \F_2^D$, define
+\[
+  E(H) \;:=\; \E_{a \sim Q}\bigl[H(Z_a \bmod H)\bigr],
+  \qquad
+  \Delta(H) \;:=\; \E_{(a, b) \sim Q \times Q}\bigl[d[Z_a \bmod H;\, Z_b \bmod H]\bigr],
+\]
+where $a, b \sim Q$ are drawn independently and, for each $(a, b)$, the entropic Ruzsa distance $d[Z_a \bmod H;\, Z_b \bmod H]$ is evaluated on independent copies of $Z_a$ and $Z_b$.
+Then there exists a subspace $H_* \le \F_2^D$ such that
+\[
+  \dim(H_*)\ln 2 \;\le\; 5\, E(\{0\})
+  \qquad\text{and}\qquad
+  E(H_*) \;\le\; 104\,\Delta(H_*).
+\]
+\end{lemma}
+
+\begin{proof}
+Initialize $H_0 := \{0\}$. While $E(H_i) > 104\,\Delta(H_i)$ (so in particular $E(H_i) > 0$), let $\pi_i : \F_2^D \to \F_2^D / H_i$ be the quotient map and consider two cases.
+
+If $\Delta(H_i) = 0$, then $d[Z_a \bmod H_i;\, Z_b \bmod H_i] = 0$ for all $a, b \in \supp(Q)$, so every $Z_a \bmod H_i$ is uniform on a coset of the same subspace $\bar{K}_i \le \F_2^D / H_i$. Setting $H_{i+1} := \pi_i^{-1}(\bar{K}_i)$ yields $\dim(\bar{K}_i)\ln 2 = E(H_i)$ and $E(H_{i+1}) = 0$, terminating immediately.
+
+Suppose now $\Delta(H_i) > 0$. Define on $\supp(Q)$ the nonnegative function
+\[
+  f(a) \;:=\; \frac{H(Z_a \bmod H_i)}{2 E(H_i)} + \frac{\E_{b \sim Q}\bigl[d[Z_a \bmod H_i;\, Z_b \bmod H_i]\bigr]}{2 \Delta(H_i)}.
+\]
+Since $\E_{a \sim Q}[f(a)] = 1$, pick $a_* \in \supp(Q)$ with $f(a_*) \le 1$ and put $W := Z_{a_*} \bmod H_i$. Then $H(W) \le 2 E(H_i)$ and $\E_b[d[W;\, Z_b \bmod H_i]] \le 2\Delta(H_i)$. By the Ruzsa triangle inequality, $d_-(W) \le 2\, d[W;\, Z_b \bmod H_i]$ for every $b$, so averaging over $b$ gives $d_-(W) \le 4\Delta(H_i)$. By the entropic polynomial Freiman--Ruzsa theorem over $\F_2^m$ of Gowers, Green, Manners, and Tao~\cite[Theorem~1.2]{GGMT2025}, there exists a subspace $\bar{K}_i \le \F_2^D / H_i$ with
+\[
+  d[W;\, U_{\bar{K}_i}] \;\le\; 6\, d_-(W) \;\le\; 24\,\Delta(H_i).
+\]
+Set $H_{i+1} := \pi_i^{-1}(\bar{K}_i)$. Since $d[W; U_{\bar{K}_i}] \ge \frac{1}{2}(H(U_{\bar{K}_i}) - H(W))$ and $\Delta(H_i) < E(H_i)/104$,
+\[
+  \dim(\bar{K}_i)\ln 2 \;=\; H(U_{\bar{K}_i})
+  \;\le\; H(W) + 2\, d[W;\, U_{\bar{K}_i}]
+  \;\le\; 2 E(H_i) + 48\Delta(H_i) \;<\; \frac{5}{2} E(H_i).
+\]
+Moreover, for any $\F_2^m$-valued variable $U$ and any subspace $K \le \F_2^m$, we have $H(U + U_K) = H(U \bmod K) + H(U_K)$ and $H(U) \le H(U \bmod K) + H(U_K)$, whence $2\, d[U; U_K] = 2 H(U \bmod K) + H(U_K) - H(U) \ge H(U \bmod K)$. Applying this to $U = Z_b \bmod H_i$ and $K = \bar{K}_i$ together with the Ruzsa triangle inequality gives
+\begin{align*}
+  E(H_{i+1}) &\;=\; \E_b\bigl[H((Z_b \bmod H_i) \bmod \bar{K}_i)\bigr] \\
+  &\;\le\; 2\,\E_b\bigl[d[Z_b \bmod H_i;\, W] + d[W;\, U_{\bar{K}_i}]\bigr] \\
+  &\;\le\; 2\bigl(2\Delta(H_i) + 24\Delta(H_i)\bigr) \;=\; 52\,\Delta(H_i) \;<\; \frac{1}{2} E(H_i).
+\end{align*}
+Since $E(H_{i+1}) < E(H_i)$, the subspace $H_i$ grows strictly in dimension at each step and the procedure halts in at most $D$ steps at some $H_*$ with $E(H_*) \le 104\,\Delta(H_*)$. Summing the geometric series yields $\dim(H_*)\ln 2 = \sum_{i \ge 0} \dim(\bar{K}_i)\ln 2 \le \frac{5}{2}\sum_{i \ge 0} 2^{-i} E(\{0\}) = 5 E(\{0\})$.
+\end{proof}
+
+\begin{proposition}[$D$-free dyadic sublattice compression on $\Z^D$]
+\label{prop:dyadic-compress}
+Let $D \ge 1$ be arbitrary and let $X$ be any finitely supported random variable on $\Z^D$. Put
+\[
+  K(X) \;:=\; \left\lfloor \frac{5}{\ln 2}\bigl(d_-(X) + d_+(X)\bigr) \right\rfloor.
+\]
+Then there exists a primitive sublattice $\Lambda_W = \Z^D \cap W$ of rank $r_* \le K(X)$ such that
+\[
+  H(X \bmod \Lambda_W) \;\le\; 104\, d_-(X)
+  \qquad\text{and}\qquad
+  \E_{a \sim X \bmod \Lambda_W}\bigl[d[X;\, X_a]\bigr] \;\le\; 53\, d_-(X),
+\]
+where $X_a := (X \mid X \bmod \Lambda_W = a)$.
+\end{proposition}
+
+\begin{proof}
+If $K(X) \ge D$, take $\Lambda_W = \Z^D$. Assume $K(X) < D$, and choose $R > 0$ so that $\|x - x'\|_2 \le R$ for all $x, x' \in \supp(X)$. We build a nested chain of full-rank sublattices $\Z^D = \Lambda_0 \supset \Lambda_1 \supset \Lambda_2 \supset \cdots$ inductively.
+
+At step $j \ge 0$, set $Q_j := X \bmod \Lambda_j$. For each $a \in \supp(Q_j)$, fix a representative $r(a) \in a$, write $X_a := (X \mid Q_j = a) = r(a) + \widetilde{X}_a$ with $\widetilde{X}_a \in \Lambda_j$, and set $Z_a := \widetilde{X}_a \bmod 2\Lambda_j \in \Lambda_j / 2\Lambda_j \cong \F_2^D$. For every $a, b \in \supp(Q_j)$, Lemma~\ref{lem:parity-doubling} on the $2$-torsion-free lattice $\Lambda_j$ gives
+\[
+  H(Z_a) \;\le\; H(Z_a + Z_b) \;=\; H\bigl((\widetilde{X}_a - \widetilde{X}_b) \bmod 2\Lambda_j\bigr)
+  \;\le\; d[\widetilde{X}_a;\, \widetilde{X}_b] + d[\widetilde{X}_a;\, -\widetilde{X}_b].
+\]
+Averaging over $(a, b) \sim Q_j \times Q_j$ and applying Lemma~\ref{lem:fibring} to $\Z^D \to \Z^D/\Lambda_j$ yields
+\[
+  E_j(\{0\}) \;=\; \E_a[H(Z_a)] \;\le\; \E_{a, b}\bigl[d[X_a;\, X_b] + d[X_a;\, -X_b]\bigr] \;\le\; d_-(X) + d_+(X).
+\]
+By Lemma~\ref{lem:f2-family}, choose a subspace $H_j \le \Lambda_j / 2\Lambda_j$ with $\dim(H_j) \le \lfloor \frac{5}{\ln 2} E_j(\{0\}) \rfloor \le K(X)$ and $E_j(H_j) \le 104\,\Delta_j(H_j)$. Define $\Lambda_{j+1} := \pi_j^{-1}(H_j)$, where $\pi_j : \Lambda_j \to \Lambda_j / 2\Lambda_j$. Then $2\Lambda_j \subseteq \Lambda_{j+1} \subseteq \Lambda_j$ and $[\Lambda_j : \Lambda_{j+1}] = 2^{D - \dim(H_j)} \ge 2^{D - K(X)}$.
+
+For each $(a, b) \in \supp(Q_j)^2$, $(X_a \bmod \Lambda_{j+1})$ is a deterministic shift of $Z_a \bmod H_j$, so Lemma~\ref{lem:fibring} applied to $(X_a, X_b)$ and $\Z^D \to \Z^D / \Lambda_{j+1}$ gives
+\[
+  d[X_a;\, X_b] \;\ge\; d[Z_a \bmod H_j;\, Z_b \bmod H_j] + \E_{u, v}\bigl[d[X_u;\, X_v]\bigr],
+\]
+where $(u, v)$ is drawn from $(X_a \bmod \Lambda_{j+1}) \times (X_b \bmod \Lambda_{j+1})$. Averaging over $(a, b) \sim Q_j \times Q_j$ yields $\E_{Q_j^2}[d[X_a; X_b]] \ge \Delta_j(H_j) + \E_{Q_{j+1}^2}[d[X_u; X_v]]$. Telescoping from $j = 0$ to $L - 1$ gives $\sum_{j=0}^{L-1} \Delta_j(H_j) \le d_-(X)$. Since $H(Q_{j+1} \mid Q_j) = E_j(H_j) \le 104\,\Delta_j(H_j)$, the chain rule yields, for every $L \ge 1$,
+\[
+  H(X \bmod \Lambda_L) \;=\; \sum_{j=0}^{L-1} H(Q_{j+1} \mid Q_j) \;\le\; 104 \sum_{j=0}^{L-1} \Delta_j(H_j) \;\le\; 104\, d_-(X).
+\]
+
+By induction, $\Lambda_L \supseteq 2^L \Z^D$ (so all $D$ successive Euclidean minima of $\Lambda_L$ are at most $2^L$) and $\covol(\Lambda_L) = [\Z^D : \Lambda_L] \ge 2^{(D - K(X)) L}$. Put $S_L := \{v \in \Lambda_L : \|v\|_2 \le R\}$ and $r_L := \dim\Span_\R(S_L)$. Choosing $D$ linearly independent vectors $v_1, \dots, v_D \in \Lambda_L$ whose first $r_L$ lie in $S_L$ and whose remaining $D - r_L$ have length at most $2^L$ (from $2^L \Z^D$), Hadamard's inequality yields
+\[
+  2^{(D - K(X)) L} \;\le\; \covol(\Lambda_L) \;\le\; |\det(v_1, \dots, v_D)| \;\le\; \prod_{i=1}^D \|v_i\|_2 \;\le\; R^{r_L}\,(2^L)^{D - r_L}.
+\]
+Taking $\log_2$ gives $r_L (L - \log_2 R) \le K(X)\, L$, forcing $r_L \le K(X)$ for all sufficiently large $L$. Because $S_0 \supseteq S_1 \supseteq \cdots$ is a decreasing chain of finite sets, it stabilizes at some $L_0$ with $r_{L_0} \le K(X)$. Put $W := \Span_\R(S_{L_0})$ and $\Lambda_W := \Z^D \cap W$, a primitive sublattice of rank $r_* = r_{L_0} \le K(X)$. Whenever $x, x' \in \supp(X)$ satisfy $x \equiv x' \pmod{\Lambda_{L_0}}$, we have $x - x' \in \Lambda_{L_0} \cap B_2^D(R) = S_{L_0} \subseteq \Lambda_W$, so $X \bmod \Lambda_W$ is a function of $X \bmod \Lambda_{L_0}$. Thus $H(X \bmod \Lambda_W) \le H(X \bmod \Lambda_{L_0}) \le 104\, d_-(X)$.
+
+Finally, let $X'$ be an independent copy of $X$ and put $Q' := X' \bmod \Lambda_W$. Then $\E_a[H(X - X_a)] = H(X - X' \mid Q') \le H(X - X')$ and $\E_a[H(X_a)] = H(X \mid Q') = H(X) - H(Q')$, whence
+\[
+  \E_a\bigl[d[X;\, X_a]\bigr]
+  \;\le\; H(X - X') - H(X) + \frac{1}{2} H(Q')
+  \;=\; d_-(X) + \frac{1}{2} H(X \bmod \Lambda_W) \;\le\; 53\, d_-(X). \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:slice-align}}
+
+Compared with the ambient-sublattice deduction in~\cite[Theorem~1.3]{GGMT2025}, Proposition~\ref{prop:dyadic-compress} yields explicit $D$-free entropic coset and fiber bounds for arbitrary $\Z^D$-valued random variables, and Theorem~\ref{thm:slice-align} leverages this to preserve the $2$-proper convex-progression slice $W \cap C \cap \Lambda$ while removing any support containment requirement $\supp(X) \subseteq P$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:slice-align}]
+Let $Y \sim U_P$ be independent of $X$, put $W_{\mathrm{rv}} := X - Y$, and for each $w \in \supp(W_{\mathrm{rv}})$ let $X_w := (X \mid W_{\mathrm{rv}} = w)$. Clearly $\supp(X_w) \subseteq w + P$. Let $Y'$ be an independent copy of $Y$, independent of $(X, Y)$. Then $\E_w[H(X_w - Y')] = H(X - Y' \mid X - Y) \le H(X - Y') = H(X - Y)$, while $\E_w[H(X_w)] = H(X \mid X - Y) = H(X) + H(Y) - H(X - Y)$ because $(X, Y) \mapsto (X, X - Y)$ is bijective. Moreover, $H(X - Y) \ge H(X)$ implies $H(X) - H(Y) \le 2\, d[X; Y] = 2\delta$. Therefore
+\begin{align*}
+  \E_w\bigl[d[X_w;\, Y]\bigr]
+  &\;\le\; H(X - Y) - \frac{1}{2}\bigl(H(X) + H(Y) - H(X - Y)\bigr) - \frac{1}{2} H(Y) \\
+  &\;=\; \frac{3}{2}\, d[X;\, Y] + \frac{1}{4}\bigl(H(X) - H(Y)\bigr) \;\le\; 2\delta.
+\end{align*}
+Fix $w \in \supp(W_{\mathrm{rv}})$ with $d[X_w; U_P] \le 2\delta$. By Lemma~\ref{lem:fibring}, $d[X; X_w] \le d[X; U_P] + d[U_P; X_w] \le 3\delta$. Because $P = -P$ is symmetric ($-U_P \stackrel{d}{=} U_P$), the Ruzsa triangle inequality also gives
+\begin{align*}
+  d_-(X_w) &\;\le\; 2\, d[X_w;\, U_P] \;\le\; 4\delta, \\
+  d_+(X_w) &\;=\; d[X_w;\, -X_w] \;\le\; d[X_w;\, U_P] + d[-U_P;\, -X_w] \;\le\; 4\delta,
+\end{align*}
+so $d_-(X_w) + d_+(X_w) \le 8\delta$.
+
+Since $P = \phi(C \cap \Lambda)$ is $2$-proper, $\phi$ is injective on $2C \cap \Lambda \supseteq (C \cap \Lambda) \pm (C \cap \Lambda)$. Thus the unique lift $\widetilde{X}_w := (\phi|_{C \cap \Lambda})^{-1}(X_w - w) \in C \cap \Lambda$ satisfies $d_\pm(\widetilde{X}_w) = d_\pm(X_w) \le 4\delta$ and $d[\widetilde{X}_w; U_{C \cap \Lambda}] = d[X_w; U_P] \le 2\delta$. Identifying $\Lambda \cong \Z^D$ and applying Proposition~\ref{prop:dyadic-compress} to $\widetilde{X}_w$ produces a primitive sublattice $\Lambda_W = \Lambda \cap W$ of rank $r_* \le \lfloor \frac{5}{\ln 2}(8\delta) \rfloor = \lfloor \frac{40}{\ln 2}\delta \rfloor$ such that $H(\widetilde{X}_w \bmod \Lambda_W) \le 104\, d_-(\widetilde{X}_w)$ and $\E_a[d[\widetilde{X}_w; \widetilde{X}_{w, a}]] \le 53\, d_-(\widetilde{X}_w)$.
+
+For the affine slice $P_b$, apply Lemma~\ref{lem:fibring} to $(\widetilde{X}_w, U_{C \cap \Lambda})$ and $\Lambda \to \Lambda/\Lambda_W$: writing $Q_b := (b + W) \cap C \cap \Lambda$ for each coset $b \in \Lambda/\Lambda_W$ meeting $C$, we have $\E_{a, b}[d[\widetilde{X}_{w, a}; U_{Q_b}]] \le d[\widetilde{X}_w; U_{C \cap \Lambda}]$. By the Ruzsa triangle inequality,
+\[
+  \E_b\bigl[d[\widetilde{X}_w;\, U_{Q_b}]\bigr]
+  \;\le\; \E_{a, b}\bigl[d[\widetilde{X}_w;\, \widetilde{X}_{w, a}] + d[\widetilde{X}_{w, a};\, U_{Q_b}]\bigr]
+  \;\le\; 53\, d_-(\widetilde{X}_w) + d[\widetilde{X}_w;\, U_{C \cap \Lambda}]
+  \;\le\; 214\delta.
+\]
+Choose a coset representative $b \in \Lambda$ of a coset meeting $C \cap \Lambda$ such that $Q_b = (b + W) \cap C \cap \Lambda$ is nonempty and satisfies $d[\widetilde{X}_w; U_{Q_b}] \le 214\delta$. Since $Q_b + Q_b \subseteq 2C \cap \Lambda$ and $P$ is $2$-proper, $\phi$ is injective on $Q_b + Q_b$ (in particular on $Q_b$), so $P_b = \phi(Q_b)$ is $2$-proper (Freiman-$2$-isomorphic to $Q_b$) and $\phi$ sends $U_{Q_b}$ to $U_{P_b}$. Data processing (Lemma~\ref{lem:fibring} on $\phi$) gives $d[X_w; U_{P_b}] = d[X_w - w; U_{P_b}] \le d[\widetilde{X}_w; U_{Q_b}] \le 214\delta$, and hence $d[X; U_{P_b}] \le d[X; X_w] + d[X_w; U_{P_b}] \le 217\delta$.
+
+For the centrally symmetric slice $P_0 = \phi(Q_0)$ with $Q_0 := W \cap C \cap \Lambda$ (which is $2$-proper since $2(C \cap W) \cap \Lambda_W \subseteq 2C \cap \Lambda$), set $C_W := C \cap W$ and choose a maximal subset $S \subseteq 3 C_W \cap \Lambda_W$ such that the relatively open translates $\{s + \frac{1}{2}\relint_W(C_W) : s \in S\}$ are pairwise disjoint in $W$. Each translate lies in $\frac{7}{2} C_W$, so comparing $r_*$-dimensional volumes in $W$ yields $|S| \le 7^{r_*}$ (with $7^0 = 1$ if $r_* = 0$). By maximality, every $x \in 3 C_W \cap \Lambda_W$ admits $s \in S$ with $x - s \in \frac{1}{2} C_W - \frac{1}{2} C_W = C_W$, hence $x \in s + Q_0$, proving $|3 C_W \cap \Lambda_W| \le 7^{r_*} |Q_0|$. For each coset $a \in \supp(\widetilde{X}_w \bmod \Lambda_W) \subseteq \Lambda/\Lambda_W$, fixing a coset representative $x_a \in a \cap C$ \textup{(}so $a = x_a + \Lambda_W$\textup{)} gives $\widetilde{X}_{w, a} - x_a \in 2 C_W \cap \Lambda_W$, so $\widetilde{X}_{w, a} - U_{Q_0} \in x_a + (3 C_W \cap \Lambda_W)$ and therefore
+\[
+  d[\widetilde{X}_{w, a};\, U_{Q_0}]
+  \;\le\; \ln|3 C_W \cap \Lambda_W| - \frac{1}{2}\bigl(H(\widetilde{X}_{w, a}) + \ln|Q_0|\bigr)
+  \;\le\; \frac{1}{2}\bigl(\ln|Q_0| - H(\widetilde{X}_{w, a})\bigr) + r_*\ln 7.
+\]
+Since $Q_0 \subseteq C \cap \Lambda$, we have $\ln|Q_0| - \E_a[H(\widetilde{X}_{w, a})] \le \ln|C \cap \Lambda| - H(\widetilde{X}_w) + H(\widetilde{X}_w \bmod \Lambda_W) \le 2\, d[\widetilde{X}_w; U_{C \cap \Lambda}] + 104\, d_-(\widetilde{X}_w)$. Averaging over $a$ and applying the Ruzsa triangle inequality gives
+\begin{align*}
+  d[\widetilde{X}_w;\, U_{Q_0}]
+  &\;\le\; \E_a\bigl[d[\widetilde{X}_w;\, \widetilde{X}_{w, a}] + d[\widetilde{X}_{w, a};\, U_{Q_0}]\bigr] \\
+  &\;\le\; 53\, d_-(\widetilde{X}_w) + d[\widetilde{X}_w;\, U_{C \cap \Lambda}] + 52\, d_-(\widetilde{X}_w) + r_*\ln 7 \\
+  &\;\le\; 2\delta + 105(4\delta) + \frac{40\ln 7}{\ln 2}\,\delta \;=\; \left(422 + \frac{40\ln 7}{\ln 2}\right)\delta.
+\end{align*}
+Data processing under $\phi$ together with $d[X; X_w] \le 3\delta$ yields $d[X; U_{P_0}] \le (425 + \frac{40\ln 7}{\ln 2})\delta < 537.3\,\delta$.
+\end{proof}
+
+\section{Quotient-torus energy lifting and bidirectional Fourier-submatrix transfer}
+\label{sec:fourier}
+
+\subsection{Covering-torus energy lifting and the sharp Young barrier}
+
+In this subsection we prove Theorem~\ref{thm:fourier-lift}\textup{(a)} and its matching sharp-Young obstruction. Let $\Gamma \subset \R^s$ ($s \ge 1$) be a full-rank lattice, $w : \Gamma \to \Z$ a surjective homomorphism extended linearly to $\R^s$, $C \subset \R^s$ an origin-symmetric convex body, $A := w(\Gamma \cap C)$, $N := |A|$, $K := |A + A|/N$, $k := \max(1, \ln(2K))$, $G := \R^s/\Gamma$, and $p(r) := \mathrm{Haar}_G(\pi_\Gamma(rC))$.
+
+Fix an integer $M > 10 + 10\sup_{x \in C} |w(x)|$, so $w(C) \subset (-M/10, M/10)$ and elements of $w(\Gamma \cap C)$ occupy distinct residues modulo $M$. Define $\Gamma_M := \ker(w \bmod M) \le \Gamma$, the covering torus $H := \R^s/\Gamma_M$, the projection $\pi_M : \R^s \to H$, and the $M$-sheeted covering map $q : H \to G$ with $\ker q = \Gamma/\Gamma_M \cong \Z/M\Z$ via $w \bmod M$. Ordering the finitely many translates of a fixed half-open fundamental parallelepiped of $\Gamma$ meeting the compact set $C/4$ defines a Borel section $\sigma : \pi_\Gamma(C/4) \to C/4$ of $\pi_\Gamma$.
+
+\begin{proposition}[Covering-torus energy lift]
+\label{prop:lift}
+Let $f \in L^2(G)$ be a nonnegative Borel probability density vanishing outside $\pi_\Gamma(C/4)$ with $\delta := \|f * f\|_2^2 / \|f\|_2^2$. Let $g \in L^2(H)$ be the Borel probability density of $\pi_M(\sigma(U)) + \iota(Y)$, where $U \sim f$ and $Y \sim U_A$ are independent and $\iota : A \hookrightarrow \ker q \cong \Z/M\Z$ is reduction modulo $M$. Then $\{g > 0\} \subseteq \iota(A) + \pi_M(C/4)$ and
+\begin{equation}
+\label{eq:lift-energy}
+  \|g\|_2^2 \;=\; \frac{M}{N}\,\|f\|_2^2,
+  \qquad
+  \|g * g\|_2^2 \;\ge\; \frac{M}{|3A|}\,\|f * f\|_2^2 \;\ge\; e^{-3k}\,\delta\,\|g\|_2^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $A \subset (-M/10, M/10)$, $\iota$ is injective on $A$, so $g(h) = (M/N) f(q(h))$ on $N$ of the $M$ sheets over each $u \in \{f > 0\}$ and $0$ elsewhere. Integrating over $H$ gives $\|g\|_2^2 = \frac{M}{N}\|f\|_2^2$.
+
+Fix $z \in G$. For any $(u_1, u_2), (u_1', u_2') \in \pi_\Gamma(C/4)^2$ with $u_1 + u_2 = u_1' + u_2' = z$ in $G$, both $\sigma(u_1) + \sigma(u_2)$ and $\sigma(u_1') + \sigma(u_2')$ lie in $C/2$ and project to $z$, so their difference lies in $\Gamma \cap (C/2 - C/2) = \Gamma \cap C$. Relative to one reference lift over $z$, every lifted sum differs by an element of $\iota(A)$. Adding two independent shifts from $\iota(A)$ confines $\{g * g > 0\} \cap q^{-1}(z)$ to at most $|3A|$ sheets. Because $(f * f)(z) = M^{-1}\sum_{h \in q^{-1}(z)} (g * g)(h)$, Cauchy--Schwarz over the at most $|3A|$ occupied sheets gives $M^{-1}\sum_{h \in q^{-1}(z)} (g * g)(h)^2 \ge (M/|3A|)(f * f)(z)^2$. Integrating over $z \in G$ and applying Lemma~\ref{lem:plunnecke} ($|3A| \le e^{3k} N$) yields~\eqref{eq:lift-energy}.
+\end{proof}
+
+\begin{proposition}[Dense subtorus fiber from a large $L^4$ spectrum]
+\label{prop:dense-fiber}
+Let $g \in L^2(H)$ be a nonnegative Borel probability density with $\|g * g\|_2^2 \ge \epsilon\,\|g\|_2^2$ for some $\epsilon \in (0, 1]$, and set $t := 1 + \ln(1/\epsilon)$. Then there exists a subspace $E \subseteq (\R^s)^*$ of dimension $d = O(t)$ spanned by elements of $\Gamma_M^*$ such that, writing $P : \R^s \to E^*$ for evaluation on $E$ and $\pi : H \to H_E := E^*/P(\Gamma_M)$ for the quotient torus map, there exists a fiber $\pi^{-1}(z_*)$ on which $\{g > 0\}$ has relative Haar measure at least $e^{-O(t)}$.
+\end{proposition}
+
+\begin{proof}
+Set $R := \|g\|_2^2$ and $a_\theta := \widehat{g}(\theta)$ for $\theta \in \Gamma_M^*$. Then $|a_\theta| \le 1$, $\sum |a_\theta|^2 = R$, and $\sum |a_\theta|^4 = \|g * g\|_2^2 \ge \epsilon R$. Putting $T := \{\theta \in \Gamma_M^* : |a_\theta|^2 \ge \epsilon/2\}$ gives $\sum_{\theta \in T} |a_\theta|^4 \ge (\epsilon/2) R$, so $n := |T| \ge \epsilon R / 2$. For independent uniform $\theta, \phi \in T$ and independent $X, X' \sim g$, Jensen's inequality yields
+\[
+  \E_{\theta, \phi}\bigl[|a_{\theta - \phi}|^2\bigr]
+  \;=\; \E_{X, X'}\!\left[\left|\frac{1}{n}\sum_{\theta \in T} e\bigl(\langle \theta, X - X'\rangle\bigr)\right|^2\right]
+  \;\ge\; \bigl(\E_\theta[|a_\theta|^2]\bigr)^2 \;\ge\; \frac{\epsilon^2}{4}.
+\]
+Set $\beta := \epsilon^2/8$ and $D := \{\xi \in \Gamma_M^* : |a_\xi|^2 \ge \beta\}$; Parseval gives $|D| \le R/\beta$. Joining $(\theta, \phi) \in T \times T$ whenever $\theta - \phi \in D$ forms a bipartite graph of edge density at least $\beta$.
+
+For a uniform left vertex $\theta \in T$, its right neighborhood $U \subseteq T$ satisfies $\E[|U|^2] \ge \beta^2 n^2$. Call an ordered pair $(\phi_1, \phi_2) \in T^2$ \emph{bad} if it has fewer than $\beta^2 n / 32$ common left neighbors; the number $B$ of bad pairs in $U^2$ obeys $\E[B] < \beta^2 n^2 / 32$. Choose $U$ with $|U|^2 - 16 B \ge \beta^2 n^2 / 2$, so $|U| \ge \beta n / \sqrt{2}$ and $B \le |U|^2/16$. Deleting vertices in $U$ with more than $|U|/4$ bad partners leaves $T_0 \subseteq U$ with $|T_0| \ge \frac{3}{4}|U| \ge e^{-O(t)} R$. Every pair $(\phi_1, \phi_2) \in T_0^2$ has at least $(|U|/2)(\beta^2 n / 32)^2$ four-edge walks $\phi_1 \leftarrow \theta_1 \rightarrow u \leftarrow \theta_2 \rightarrow \phi_2$ with $u \in U$. Fixing one representative pair $(\phi_1(d), \phi_2(d)) \in T_0^2$ with $\phi_1(d) - \phi_2(d) = d$ for each $d \in T_0 - T_0$, the quadruple of edge differences $(\delta_1, \delta_2, \delta_3, \delta_4) := (\theta_1 - \phi_1,\, \theta_1 - u,\, \theta_2 - u,\, \theta_2 - \phi_2) \in D^4$ recovers $d = -\delta_1 + \delta_2 - \delta_3 + \delta_4$ and hence uniquely reconstructs the entire walk. Thus
+\[
+  |T_0 - T_0|\cdot\frac{|U|}{2}\left(\frac{\beta^2 n}{32}\right)^2 \;\le\; |D|^4 \;\le\; \left(\frac{R}{\beta}\right)^4,
+\]
+whence $|T_0 - T_0| \le e^{O(t)} |T_0|$, and $|T_0 + T_0| \le e^{O(t)} |T_0|$ by Lemma~\ref{lem:plunnecke}.
+
+Identifying $\Gamma_M^* \cong \Z^s$ and setting $X := U_{T_0}$, we have $d_\pm(X) \le \ln(|T_0 \pm T_0|/|T_0|) = O(t)$. Applying Proposition~\ref{prop:dyadic-compress} to $X$ yields a primitive sublattice $\Lambda_W = \Gamma_M^* \cap W$ of rank $r_* \le \lfloor \frac{5}{\ln 2}(d_-(X) + d_+(X)) \rfloor = O(t)$ with $H(X \bmod \Lambda_W) \le 104\, d_-(X) = O(t)$. Since $H(X \bmod \Lambda_W) \ge \ln(|T_0| / \max_a |T_0 \cap (a + \Lambda_W)|)$, some coset $a + \Lambda_W$ captures a subset $T_1 := T_0 \cap (a + \Lambda_W) \subseteq T_0$ with $|T_1| \ge e^{-104\, d_-(X)} |T_0| \ge e^{-O(t)} R$. Set $E := \Span_\R(T_1) \subseteq \R a + W \subseteq (\R^s)^*$, so $d := \dim E \le r_* + 1 = O(t)$ and $E$ has a basis in $T_1 \subset \Gamma_M^*$. If $d = 0$, then $H_E = \{0\}$; if $d \ge 1$, then $P(\Gamma_M)$ is a full-rank lattice in $E^*$. Let $\bar{g}(z)$ be the average of $g$ over $\pi^{-1}(z)$. Because every $\theta \in T_1$ descends to $H_E$, Parseval gives $\int_{H_E} \bar{g}(z)^2\,dz \ge \sum_{\theta \in T_1} |a_\theta|^2 \ge |T_1|\,\epsilon/2 \ge e^{-O(t)} R$. By Cauchy--Schwarz on each fiber, $\bar{g}(z)^2 \le \mu_{\mathrm{fib}}(z)\int_{\pi^{-1}(z)} g^2\,d\mathrm{Haar}_{\mathrm{fib}}$, where $\mu_{\mathrm{fib}}(z)$ is the relative Haar measure of $\{g > 0\} \cap \pi^{-1}(z)$. Integrating over $H_E$ and dividing by $\int_H g^2 = R$ yields a fiber $\pi^{-1}(z_*)$ with $\mu_{\mathrm{fib}}(z_*) \ge e^{-O(t)}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourier-lift}\textup{(a)}]
+Apply Proposition~\ref{prop:dense-fiber} to the density $g$ of Proposition~\ref{prop:lift} with $\epsilon = e^{-3k}\delta$ and $t = 1 + 3k + \ln(1/\delta) = O(h)$. This yields $E \subseteq (\R^s)^*$ of dimension $d = O(h)$ spanned by $T_1 \subset \Gamma_M^*$ and $\pi : H \to H_E$ such that $S := \iota(A) + \pi_M(C/4)$ contains a slice $S_0 := \{g > 0\} \cap \pi^{-1}(z_*)$ of relative fiber measure $\tau \ge e^{-O(h)}$.
+
+Translating $S_0$ by $B := \pi_M(C/4)$ and writing $V_E(r) := \mathrm{Haar}_{H_E}(\pi(\pi_M(rC)))$ gives
+\begin{equation}
+\label{eq:cancel-lower}
+  \tau\, V_E(1/4) \;\le\; \mathrm{Haar}_H\bigl(\iota(A) + \pi_M(C/2)\bigr) \;\le\; \frac{p(1/2)\,|2A|}{M},
+\end{equation}
+since any two lifts in $C/2$ over a point of $\pi_\Gamma(C/2)$ differ in $\Gamma \cap C$, leaving at most $|2A|$ occupied sheets over $\pi_\Gamma(C/2)$.
+
+Set $E' := E + \R w \subseteq (\R^s)^*$, let $P' : \R^s \to (E')^*$ be evaluation on $E'$, and put $L := P'(\Gamma)$, $K' := P'(C)$, and $1 \le r := \dim E' \le d + 1 = O(h)$. Since $M\Gamma \subseteq \Gamma_M$, a basis of $E'$ from $T_1 \cup \{w\}$ takes values in $M^{-1}\Z$ on $\Gamma$, so $L$ is a full-rank lattice and $w$ descends to a surjective homomorphism $\bar{w} : L \to \Z$. Put $Y := \bar{w}(L \cap K') \supseteq A$. Because $Y \subseteq w(C) \subset (-M/10, M/10)$, all elements of $Y$ are distinct modulo $M$.
+
+For each $y \in Y$, choose $g_y \in \Gamma$ and $x_y \in C$ with $w(g_y) = y$ and $P'(g_y) = P'(x_y)$, so $\pi(\pi_M(g_y)) = \pi(\pi_M(x_y))$. Let $\sigma_2 : \pi_\Gamma(C/2) \to C/2$ be a Borel section of $\pi_\Gamma$ \textup{(}constructed like $\sigma$ above\textup{)}, and set $D := (\pi_M \circ \sigma_2)(\pi_\Gamma(C/2)) \subset H$; since $q$ maps $D$ bijectively onto $\pi_\Gamma(C/2)$, we have $\mathrm{Haar}_H(D) = p(1/2)/M$. Because $q(\pi_M(g_y)) = 0$ and the residues $y \bmod M$ are distinct, the translates $\{\pi_M(g_y) + D : y \in Y\}$ are pairwise disjoint in $H$ and project under $\pi$ into $\pi(\pi_M(3C/2))$. Taking the full $\pi$-preimage yields
+\begin{equation}
+\label{eq:cancel-upper}
+  \frac{|Y|\, p(1/2)}{M} \;\le\; V_E(3/2) \;\le\; 13^d\, V_E(1/4),
+\end{equation}
+where for $d \ge 1$ the right inequality follows by covering $6 P(C)$ with at most $13^d$ translates of $P(C)$ via a maximal packing of $\frac{1}{2} P(C)$ in $\frac{13}{2} P(C)$, rescaling by $1/4$, and projecting to $H_E$. Because $C$ has nonempty interior in $\R^s$, both $p(1/2) > 0$ and $V_E(1/4) > 0$ \textup{(}with $V_E(1/4) = 1$ when $d = 0$\textup{)}; combining~\eqref{eq:cancel-lower} and~\eqref{eq:cancel-upper} therefore cancels $p(1/2)/M$ and $V_E(1/4)$, leaving $|Y| \le 13^d \tau^{-1} |2A| \le e^{O(h)} N$. Applying Theorem~\ref{thm:hash-proper}\textup{(b)} to $(L, K', \bar{w})$ with $A \subseteq Y$ (density $\epsilon = 1$ and size ratio $M_* = e^{O(h)}$) yields the desired $m_0$-proper covering of rank $O(h)$ and cardinality at most $N$.
+\end{proof}
+
+\begin{proposition}[Sharp Young barrier for sparse ambient presentations]
+\label{prop:young-barrier}
+If $\operatorname{int}(C) \cap \Gamma = \{0\}$ \textup{(}so $\frac{1}{2}\operatorname{int}(C)$ embeds injectively into $G = \R^s/\Gamma$\textup{)}, then every nonnegative probability density $f \in L^2(G)$ supported in $\pi_\Gamma(C/4)$ satisfies
+\[
+  \frac{\|f * f\|_2^2}{\|f\|_2^2} \;\le\; \left(\frac{4}{3\sqrt{3}}\right)^s.
+\]
+\end{proposition}
+
+\begin{proof}
+Because $\frac{1}{2}\operatorname{int}(C)$ embeds injectively into $G$ and $\partial(C/2)$ has Lebesgue measure zero, $f$ lifts to a probability density $\tilde{f}$ on $C/4$ whose Euclidean convolution $\tilde{f} * \tilde{f}$ in $\R^s$ agrees almost everywhere with $f * f$ on $G$. By the sharp Beckner--Brascamp--Lieb Young inequality~\cite{Beckner1975,BrascampLieb1976} with exponents $(4/3, 4/3 \to 2)$, squaring gives $\|\tilde{f} * \tilde{f}\|_2^2 \le (4/(3\sqrt{3}))^s \|\tilde{f}\|_{4/3}^4$. By H\"older's inequality, $\|\tilde{f}\|_{4/3}^4 \le \|\tilde{f}\|_1^2 \|\tilde{f}\|_2^2$. Invariance of $\|f * f\|_2^2 / (\|f\|_1^2 \|f\|_2^2)$ under the $\covol(\Gamma)$ normalization completes the proof.
+\end{proof}
+
+\subsection{Bidirectional Fourier-submatrix transfer and moderate-spectrum partners}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourier-lift}\textup{(b)}]
+\emph{Part~\textup{(1)}.} By transposition of $D$, it suffices to prove the transfer from $A$ to $B$; implied constants in $O(\cdot)$ below may depend on $C_1, C_2$ (and on $m_0$ in the final invocation of Theorem~\ref{thm:hash-proper}\textup{(b)}). If $|B| = 1$, then $Q = \{0\}$ covers $B$ in one translate. Assume $|B| \ge 2$, so $1 \le \diam(B) < T$.
+
+\emph{Case $r = 0$.} Here $A$ is covered by at most $e^{C_2 h}$ translates of $\{0\}$, so $N \le e^{C_2 h}$. Since $N M = \|D\|_F^2 \ge \|D\|_{\mathrm{op}}^2 \ge T e^{-2h}$, we have $M \ge T e^{-(C_2 + 2) h}$. Fixing $b_0 \in B$, we have $B \subseteq b_0 + ([-\diam(B), \diam(B)] \cap \Z)$ with $|[-\diam(B), \diam(B)] \cap \Z| = 2\diam(B) + 1 \le 2T \le 2 e^{(C_2 + 2) h} M$. Theorem~\ref{thm:hash-proper}\textup{(b)} at rank $1 = r + 1$ produces an $m_0$-proper symmetric convex progression of rank at most $1 \le (C_1 + 1) h$ and cardinality at most $M$ covering $B$ in $\exp(O_{C_2, m_0}(h))$ translates.
+
+\emph{Case $r \ge 1$.} By hypothesis, $A$ is covered by at most $e^{C_2 h}$ translates of a $1$-proper symmetric convex progression $w_0(B_{\mathrm{conv}} \cap \Lambda_0)$ of rank $r \le C_1 h$ and size at most $N$, so some translate captures at least $N e^{-C_2 h}$ points of $A$. By Milman's $M$-ellipsoid theorem~\cite{Milman1986}, $B_{\mathrm{conv}} \subset \R^r$ admits an origin-symmetric ellipsoid $E$ with mutual covering numbers $e^{O(r)}$; subtracting one lattice point in the most populated translate of $E$ puts $N e^{-O(h)}$ points of $A$ into a translate of $w_0(2E \cap \Lambda_0)$, while covering $2E$ by $e^{O(r)}$ translates of $\frac{1}{2} B_{\mathrm{conv}}$ bounds $|w_0(2E \cap \Lambda_0)| \le N e^{O(h)}$. Applying Theorem~\ref{thm:hash-proper}\textup{(b)} (with $m_0 = 1$) to $(\Lambda_0, 2E, w_0)$ yields a full-rank sublattice $\Lambda_1 \le \Lambda_0$ such that $w_0(12 E \cap \Lambda_1)$ is $1$-proper of cardinality at most $N$ and covers $A$ by $e^{O(h)}$ translates; in particular $|12 E \cap \Lambda_1| \le N$. Applying a linear isomorphism sending $12 E$ to $B_2^r(\sqrt{h})$ gives a full-rank lattice $\Lambda \subset \R^r$ ($1 \le r \le C_1 h$), a functional $z \mapsto \langle w, z \rangle$ ($w \in \Lambda^*$), and a cover of $A$ by $e^{O(h)}$ translates of $w(\Lambda \cap B_2^r(\sqrt{h}))$ with $|\Lambda \cap B_2^r(\sqrt{h})| \le N$.
+
+Let $c \in \C^B$ be a unit right singular vector of $D$ attaining $\|D\|_{\mathrm{op}} \ge e^{-h}\sqrt{T}$. By pigeonhole over the $e^{O(h)}$ translates covering $A$, some translate $a_0$ yields $A_0 \subseteq A$ with $\sum_{a \in A_0} |\sum_{b \in B} c_b e(q a b / T)|^2 \ge T e^{-O(h)}$. Since each summand is at most $M$, $|A_0| \ge (T/M) e^{-O(h)} \ge N e^{-O(h)}$. Absorb $a_0$ into $c'_b := c_b e(q a_0 b / T)$. Equip $\Lambda$ with the discrete Gaussian distribution $Z$ proportional to $e^{-\pi \|z\|_2^2}$. Every $a \in A_0$ has a lift $z_a \in \Lambda \cap B_2^r(\sqrt{h})$ of weight at least $e^{-\pi h}$. Covering each ball $B_2^r((j + 1)\sqrt{h})$ ($j \ge 0$) by at most $(4j + 5)^r$ balls of radius $\sqrt{h}/2$ (each meeting $\Lambda$ in at most $|\Lambda \cap B_2^r(\sqrt{h})| \le N$ points) bounds the partition function $Z_\Lambda := \sum_{z \in \Lambda} e^{-\pi\|z\|_2^2} \le N e^{O(h)}$. Consequently,
+\begin{equation}
+\label{eq:submatrix-second-moment}
+  \E\Bigl|\sum_{b \in B} c'_b e\bigl(q b \langle w, Z \rangle / T\bigr)\Bigr|^2
+  \;\ge\; \frac{e^{-\pi h}}{Z_\Lambda}\, T e^{-O(h)}
+  \;\ge\; M e^{-O(h)}.
+\end{equation}
+By Poisson summation on $\Lambda$, the characteristic kernel
+\[
+  K(d) \;:=\; \E\bigl[e(q d \langle w, Z \rangle / T)\bigr]
+  \;=\; \frac{\sum_{\lambda \in \Lambda^*} e^{-\pi \|\lambda + q d w / T\|_2^2}}{\sum_{\lambda \in \Lambda^*} e^{-\pi \|\lambda\|_2^2}} \;\in\; [0, 1]
+\]
+is real and nonnegative. Expanding~\eqref{eq:submatrix-second-moment} via $2|c'_b c'_{b'}| \le |c'_b|^2 + |c'_{b'}|^2$ produces $b_0 \in B$ with $\sum_{b \in B} K(b - b_0) \ge M e^{-O(h)}$, and hence a subset $B_1 \subseteq B$ of size $|B_1| \ge M e^{-O(h)}$ on which $K(b - b_0) \ge e^{-O(h)}$.
+
+If every vector in $\Lambda^* + q(b - b_0) w / T$ had Euclidean norm exceeding $R$, then splitting $e^{-\pi \|v\|_2^2} \le e^{-\pi R^2 / 2} e^{-\pi \|v\|_2^2 / 2}$ and applying Banaszczyk's shift inequality~\cite{Banaszczyk1993} together with Poisson summation would give
+\begin{align*}
+  \sum_{\lambda \in \Lambda^*} e^{-\pi \|\lambda + q(b - b_0) w / T\|_2^2}
+  &\;\le\; e^{-\pi R^2/2} \sum_{\lambda \in \Lambda^*} e^{-\pi \|\lambda\|_2^2 / 2} \\
+  &\;=\; e^{-\pi R^2/2}\cdot\frac{2^{r/2}}{\covol(\Lambda^*)}\sum_{z \in \Lambda} e^{-2\pi\|z\|_2^2}
+  \;\le\; e^{-\pi R^2/2}\, 2^{r/2} \sum_{\lambda \in \Lambda^*} e^{-\pi\|\lambda\|_2^2}.
+\end{align*}
+Choosing $R = C_0 \sqrt{h}$ sufficiently large therefore guarantees that every $b \in B_1$ admits $v_b \in \Lambda^* + q(b - b_0) w / T$ with $\|v_b\|_2 \le C_0 \sqrt{h}$.
+
+Consider the rank-$(r + 1)$ sheared lattice $\mathcal{L} := \{(d, v) \in \Z \times \R^r : v - q d w / T \in \Lambda^*\}$ (independent of the integer lift of $q \bmod T$ because $w \in \Lambda^*$) and the origin-symmetric convex body $K_{\mathrm{dual}} := \{(d, v) : |d| \le \diam(B),\, \|v\|_2 \le C_0\sqrt{h}\}$. Its first-coordinate projection shifted by $b_0$ captures $B_1$. Every projected $d$ obeys $K(d) \ge e^{-\pi C_0^2 h}$ (pairing $\lambda$ and $-\lambda$ around the shift $v$ uses $\cosh \ge 1$). By orthogonality modulo $T$ (as $q$ is a unit), $\sum_{d \bmod T} K(d) = T\,\Prob(\langle w, Z \rangle \equiv 0 \pmod T)$. Because $\diam(A) < T$, distinct $a \in A_0$ determine disjoint cosets $z_a + \Lambda_{\ker}$ modulo $\Lambda_{\ker} := \{z \in \Lambda : \langle w, z \rangle \equiv 0 \pmod T\}$, and pairing $u$ with $-u$ in $\Lambda_{\ker}$ shows each coset carries weight at least $e^{-\pi\|z_a\|_2^2} \ge e^{-\pi h}$ times that of $\Lambda_{\ker}$. Hence $\Prob(\langle w, Z \rangle \equiv 0 \pmod T) \le e^{\pi h}/|A_0| \le e^{O(h)}/N$, giving $\sum_{d \bmod T} K(d) \le (T/N) e^{O(h)}$. Since each residue modulo $T$ has at most two representatives in $[-\diam(B), \diam(B)]$, the image of $K_{\mathrm{dual}} \cap \mathcal{L}$ has cardinality at most $2 e^{\pi C_0^2 h} (T/N) e^{O(h)} \le M e^{O(h)}$ (using $N M \ge \|D\|_{\mathrm{op}}^2 \ge T e^{-2h}$). Applying Theorem~\ref{thm:hash-proper}\textup{(b)} to $\mathcal{L}$ yields an $m_0$-proper symmetric convex progression of rank at most $r + 1 \le (C_1 + 1) h$ and size at most $M$ covering $B$ in $\exp(O_{C_1, C_2, m_0}(h))$ translates.
+
+\emph{Part~\textup{(2)}.} Set $U := T/N$, $\phi(t) := \widehat{U_A}(t)$, $\delta := (2K)^{-1/2}$, and $S := \{t \bmod T : |\phi(t)| \ge \delta\}$. By Parseval and Cauchy--Schwarz on $A + A$, $\sum_t |\phi(t)|^2 = U$ and $\sum_t |\phi(t)|^4 \ge U/K$, whence $U/(2K) \le n := |S| \le 2 K U$. Put $D_0 := \{v \bmod T : |\phi(v)| \ge \delta^2/2\}$; Parseval yields $|D_0| \le 16 K^2 U$. Following the path-counting proof of Balog--Szemer\'edi--Gowers~\cite{BalogSzemeredi1994,Gowers1998,SudakovSzemerediVu2005}, form the bipartite graph on $S \times S$ with edge $(s, t)$ whenever $s - t \in D_0$. Choosing unit phases $\omega_s$ with $\omega_s \phi(s) = |\phi(s)| \ge \delta$, averaging $|\frac{1}{n}\sum_{s \in S} \omega_s e(s x / T)|^2$ over $x \in A$ gives $\E_{s, t \in S}[|\phi(s - t)|] \ge \delta^2$, so the edge density is at least $\eta := \delta^2/2$.
+
+Call $(s_1, s_2) \in S^2$ \emph{bad} if it has fewer than $\epsilon n$ common right neighbors, where $\epsilon := \eta^2 / 256$. For a uniform right vertex, its left neighborhood $W$ satisfies $\E[|W|^2] \ge \eta^2 n^2$ and $\E[\#\{\text{bad pairs in } W^2\}] \le \epsilon n^2$, so some $W$ obeys $|W|^2 - 128\,\#\{\text{bad pairs in } W^2\} \ge \eta^2 n^2/2 > 0$. Keeping $C \subseteq W$ of vertices with at most $|W|/8$ bad partners in $W$ gives $|C| \ge \frac{15}{16}|W| \ge U e^{-O(k)}$. Every $(c_1, c_2) \in C^2$ has at least $(3|W|/4)(\epsilon n)^2$ four-edge walks $(c_1, r_1, w, r_2, c_2)$ with $w \in W$, and fixing one representative pair $(c_1(x), c_2(x)) \in C^2$ per difference $x \in C - C$ injects these walks into $D_0^4$ via $(c_1(x) - r_1,\, w - r_1,\, w - r_2,\, c_2(x) - r_2)$. Thus $|C - C|(3|W|/4)(\epsilon n)^2 \le |D_0|^4$, yielding $|C - C| \le e^{O(k)} |C|$ and hence $|C + C| \le e^{O(k)} |C|$ in $\Z/T\Z$ by Lemma~\ref{lem:plunnecke}.
+
+For any unit $u \bmod T$, let $B \subset [0, T)$ be the standard integer representatives of $u C$, and put $M := |B| = |C|$. Since $B \subseteq \{0, 1, \dots, T - 1\}$, we immediately have $\diam(B) \le T - 1 < T$; since $C \subseteq S$ and $|S| \le 2 K U = 2 K T / N$, we have $N M \le 2 K T \le T e^k$; and since integer doubling exceeds modular doubling by at most a factor of $2$, we have $|B + B| \le e^{O(k)} M$ alongside $|A + A| = K N \le N e^k$. With $q = u^{-1} \bmod T$, evaluating the adjoint $D^* : \C^A \to \C^B$ on $\one_A$ gives
+\[
+  \|D^* \one_A\|_2^2
+  \;=\; \sum_{b \in B} \Bigl|\sum_{a \in A} e(-q a b / T)\Bigr|^2
+  \;=\; N^2 \sum_{c \in C} |\phi(c)|^2
+  \;\ge\; N^2 M\,\delta^2.
+\]
+Dividing by $\|\one_A\|_2^2 = N$ and inserting $M = |C| \ge (T/N) e^{-O(k)}$ and $\delta = (2K)^{-1/2} \ge e^{-k/2}$ yields $\|D\|_{\mathrm{op}}^2 \ge N M \delta^2 \ge T e^{-O(k)}$, establishing all four inequalities of~\eqref{eq:submatrix-hyp} together with $\diam(B) < T$ at $h = O(k)$.
+\end{proof}
+
+\section{Basis-independent cube-smoothing barriers on Thunder lattices}
+\label{sec:thunder}
+
+We now prove Theorem~\ref{thm:thunder-barrier}, showing that the unit-cube regularization term $\frac{1}{2}\ln\det(I_r + \frac{1}{12}\Sigma_B^{-1})$ in~\eqref{eq:KW-split} grows as $\Omega(r\ln r)$ in every $\Z$-basis of a unimodular Thunder lattice.
+
+\begin{proof}[Proof of Theorem~\ref{thm:thunder-barrier}]
+Let $B = [b_1, \dots, b_r] \in \GL_r(\R)$ be any $\Z$-basis of $\Delta^*$, so $\Sigma_B = B^{-1}\Sigma_Z B^{-\top}$ and
+\[
+  \det\!\left(I_r + \frac{1}{12}\Sigma_B^{-1}\right)
+  \;=\; \det\!\left(I_r + \frac{1}{12} B^\top \Sigma_Z^{-1} B\right)
+  \;=\; \det(I_r + X),
+\]
+where $X := \frac{1}{12}\Sigma_Z^{-1/2} B B^\top \Sigma_Z^{-1/2} \succ 0$ has eigenvalues $\lambda_1(X) \ge \dots \ge \lambda_r(X) > 0$.
+
+Fix $s := \max\bigl(1,\, \lfloor (1 - \theta) r \rfloor\bigr) \in \{1, \dots, r - 1\}$, let $B_s := [b_1, \dots, b_s] \in \R^{r \times s}$ be the matrix formed by the first $s$ columns of $B$, and let $\Delta_s := \Z b_1 + \dots + \Z b_s \le \Delta^*$ be the rank-$s$ sublattice they span, so $\covol(\Delta_s) = \det(B_s^\top B_s)^{1/2} \ge (c_0 r)^{s(r - s)/(2r)}$ by~\eqref{eq:thunder-def}. Let $W := \operatorname{im}(B_s) \subset \R^r$ ($\dim W = s$), let $P_W \in \R^{r \times s}$ have orthonormal columns spanning $W$, and let $Q \in \R^{r \times s}$ have orthonormal columns spanning $\Sigma_Z^{1/2} W$. Write $Q = \Sigma_Z^{1/2} P_W M$ for an invertible $M \in \GL_s(\R)$. Then $I_s = Q^\top Q = M^\top (P_W^\top \Sigma_Z P_W) M$, so $(\det M)^2 = \det(P_W^\top \Sigma_Z P_W)^{-1}$.
+
+By Cauchy's eigenvalue interlacing theorem, the $s$ eigenvalues of $Q^\top X Q \succ 0$ are bounded above by $\lambda_1(X), \dots, \lambda_s(X)$, whence
+\[
+  \det(I_r + X) \;=\; \prod_{j=1}^r \bigl(1 + \lambda_j(X)\bigr)
+  \;\ge\; \prod_{j=1}^s \lambda_j(X)
+  \;\ge\; \det(Q^\top X Q)
+  \;=\; \frac{\det\bigl(\frac{1}{12} P_W^\top B B^\top P_W\bigr)}{\det(P_W^\top \Sigma_Z P_W)}.
+\]
+Because $B B^\top \succeq B_s B_s^\top$ and $P_W P_W^\top$ is the orthogonal projection onto $W = \operatorname{im}(B_s)$, we have $P_W^\top B_s B_s^\top P_W = (P_W^\top B_s)(P_W^\top B_s)^\top$ with $\det(P_W^\top B_s)^2 = \det(B_s^\top P_W P_W^\top B_s) = \det(B_s^\top B_s) = \covol(\Delta_s)^2$, and therefore
+\[
+  \det\!\left(\frac{1}{12} P_W^\top B B^\top P_W\right) \;\ge\; 12^{-s}\,\covol(\Delta_s)^2.
+\]
+On the other hand, since $Z$ is supported in $B_2^r(R)$, we have $\tr(\Sigma_Z) \le \E[\|Z\|_2^2] \le R^2$. Applying AM--GM to the positive eigenvalues of $P_W^\top \Sigma_Z P_W$ yields
+\[
+  \det(P_W^\top \Sigma_Z P_W)
+  \;\le\; \left(\frac{1}{s}\tr(P_W^\top \Sigma_Z P_W)\right)^s
+  \;\le\; \left(\frac{\tr(\Sigma_Z)}{s}\right)^s
+  \;\le\; \left(\frac{R^2}{s}\right)^s.
+\]
+Taking $\frac{1}{2}\ln$ and substituting~\eqref{eq:thunder-def} gives
+\begin{equation}
+\label{eq:thunder-exact-s}
+  \frac{1}{2}\ln\det\!\left(I_r + \frac{1}{12}\Sigma_B^{-1}\right)
+  \;\ge\; \frac{s(r - s)}{2r}\ln(c_0 r) - \frac{s}{2}\ln\!\left(\frac{12 R^2}{s}\right).
+\end{equation}
+For $r \ge (1 - \theta)^{-1}$ (smaller $r$ being absorbed into $-O(r)$), inserting $s = \lfloor (1 - \theta) r \rfloor$ and $R = C_0 r^\theta$ gives
+\begin{align*}
+  \frac{s(r - s)}{2r}\ln(c_0 r) - \frac{s}{2}\ln\!\left(\frac{12 C_0^2 r^{2\theta}}{s}\right)
+  &\;=\; \frac{(1 - \theta)\theta}{2}\, r\ln r - \frac{(1 - \theta)(2\theta - 1)}{2}\, r\ln r - O_{c_0, C_0, \theta}(r) \\
+  &\;=\; \frac{(1 - \theta)^2}{2}\, r\ln r - O_{c_0, C_0, \theta}(r),
+\end{align*}
+which proves~\eqref{eq:thunder-bound}.
+
+Finally, let $\Delta := (\Delta^*)^*$ be the dual lattice of $\Delta^*$. Because $\Delta^*$ is unimodular, orthogonal complementation $M \mapsto M^\perp \cap \Delta^*$ defines a covolume-preserving bijection between primitive rank-$1$ sublattices of $\Delta$ and primitive rank-$(r - 1)$ sublattices of $\Delta^*$; applying~\eqref{eq:thunder-def} at $s = r - 1$ therefore yields $\lambda_1(\Delta) \ge (c_0 r)^{(r - 1)/(2r)} \ge c_1 \sqrt{r}$ for an absolute constant $c_1 > 0$.
+
+To justify the uniform existence of unimodular lattices $\Delta^*$ satisfying~\eqref{eq:thunder-def} simultaneously at both ranks for all $r \ge 2$, let $V_j := \vol_j(\Bball_2^j) = \pi^{j/2}/\Gamma(j/2 + 1)$ and let $N_{r,s}(\Lambda; T)$ denote the number of primitive rank-$s$ sublattices of $\Lambda$ of covolume at most $T$. By the mean-value formula over primitive sublattices of W.~M.~Schmidt~\cite{Schmidt1967,Schmidt1968} and Thunder~\cite{Thunder1998} on the space $\SL_r(\R)/\SL_r(\Z)$ of unimodular lattices equipped with its normalized Haar probability measure, for every $r \ge 2$, every $1 \le s \le r - 1$, and every $T > 0$,
+\[
+  \E_\Lambda\bigl[N_{r,s}(\Lambda; T)\bigr]
+  \;=\; \frac{1}{r}\binom{r}{s}\,
+  \frac{\prod_{j=r-s+1}^r V_j}{\prod_{j=1}^s V_j}\,
+  \frac{\bigl(\prod_{j=2}^s \zeta(j)\bigr)\bigl(\prod_{j=2}^{r-s} \zeta(j)\bigr)}{\prod_{j=2}^r \zeta(j)}\, T^r,
+\]
+which is symmetric under $s \leftrightarrow r - s$. Assuming without loss of generality that $1 \le s \le r/2$, Stirling's inequality $\sqrt{\pi j}(j/(2e))^{j/2} < \Gamma(j/2 + 1) < \sqrt{\pi j}(j/(2e))^{j/2} e^{1/(6j)}$ (valid for all $j \ge 1$) together with $j + r - s > r/2$ and $j/(j + r - s) < 1$ yields
+\[
+  \frac{V_{j+r-s}}{V_j}
+  \;<\; e^{1/(6j)}\,(2\pi e)^{\frac{r-s}{2}}\left(\frac{2}{r}\right)^{\frac{r-s}{2}}
+  \;\le\; e^{1/6}\left(\frac{4\pi e}{r}\right)^{\frac{r-s}{2}}
+\]
+for $1 \le j \le s$, hence $\prod_{j=1}^s (V_{j+r-s}/V_j) < (4\pi e^{4/3}/r)^{s(r-s)/2}$. Moreover, the zeta factor is bounded by $\prod_{j=2}^\infty \zeta(j) < \exp\bigl(\sum_{m=2}^\infty \sum_{j=2}^\infty m^{-j}\bigr) = e$, while $\frac{1}{r}\binom{r}{s} \le 4^{s(r-s)/2}$ holds for all $r \ge 2$ and $1 \le s \le r - 1$ (being $1$ for $s \in \{1, r - 1\}$ and bounded by $2^r \le 2^{2(r-2)} \le 2^{s(r-s)}$ for $2 \le s \le r - 2$, $r \ge 4$). Substituting $T = (c_0 r)^{s(r-s)/(2r)}$ with the absolute constant $c_0 := (600\pi e^{4/3})^{-1}$ gives
+\[
+  \E_\Lambda\bigl[N_{r,s}\bigl(\Lambda;\, (c_0 r)^{\frac{s(r-s)}{2r}}\bigr)\bigr]
+  \;<\; e\cdot\bigl(16\pi e^{4/3} c_0\bigr)^{\frac{s(r-s)}{2}}
+  \;\le\; e\sqrt{\frac{2}{75}} \;<\; \frac{1}{2}
+\]
+uniformly for every $r \ge 2$ and every $1 \le s \le r - 1$ (since $s(r - s) \ge r - 1 \ge 1$). A union bound over the two ranks $s \in \{\max(1, \lfloor (1 - \theta) r \rfloor),\, r - 1\}$ therefore guarantees a unimodular lattice $\Delta^*$ whose primitive rank-$s$ sublattices all have covolume strictly greater than $(c_0 r)^{s(r-s)/(2r)}$ at both values of $s$. Finally, any possibly non-primitive rank-$s$ sublattice $\Delta'' \le \Delta^*$ has finite index $[\overline{\Delta''} : \Delta''] \ge 1$ in its primitive saturation $\overline{\Delta''} := \Delta^* \cap \Span_\R(\Delta'')$, whence $\covol(\Delta'') = [\overline{\Delta''} : \Delta'']\,\covol(\overline{\Delta''}) \ge \covol(\overline{\Delta''}) \ge (c_0 r)^{s(r-s)/(2r)}$.
+
+By Banaszczyk's transference theorem~\cite[Theorem~2.2]{Banaszczyk1993}, $\mu(\Delta^*) \le \frac{r}{2\lambda_1(\Delta)} \le C_1 \sqrt{r}$. Choosing $C_0 > 2 C_1$ ensures $R > 2\mu(\Delta^*)$ for all $r \ge 2$, so every point of $B_2^r(R/2)$ lies within distance $\mu(\Delta^*)$ of a point of $S_{\mathrm{Th}} = B_2^r(R) \cap \Delta^*$, forcing $\Span_\R(S_{\mathrm{Th}}) = \R^r$ and $\Sigma_Z \succ 0$ for $Z = U_{S_{\mathrm{Th}}}$. Comparing volumes of Voronoi translates gives
+\[
+  \vol_r\bigl(B_2^r(R - \mu(\Delta^*))\bigr) \;\le\; |S_{\mathrm{Th}}| \;\le\; \vol_r\bigl(B_2^r(R + \mu(\Delta^*))\bigr),
+\]
+so at $\theta = \frac{5}{8}$ we have $|S_{\mathrm{Th}}| = r^{\frac{1}{8} r + O(r)}$. Choosing a maximal subset $\{z_1, \dots, z_J\} \subset B_2^r(2R)$ with pairwise disjoint open balls $z_j + \operatorname{int}(B_2^r(R/4)) \subseteq B_2^r(\frac{9}{4} R)$ gives $J \le 9^r$ and $B_2^r(2R) \subseteq \bigcup_{j=1}^J (z_j + B_2^r(R/2))$, whence $|S_{\mathrm{Th}} + S_{\mathrm{Th}}| \le |B_2^r(2R) \cap \Delta^*| \le 9^r |S_{\mathrm{Th}}|$ directly in $\Delta^*$ (and the same cardinality and doubling hold in $\Z$ under any homomorphism $w : \Delta^* \to \Z$ injective on the finite set $B_2^r(2R) \cap \Delta^*$, producing a $2$-proper symmetric convex progression). Evaluating~\eqref{eq:thunder-bound} at $\theta = \frac{5}{8}$ yields $\frac{(3/8)^2}{2} r\ln r - O(r) = \frac{9}{128} r\ln r - O(r)$.
+\end{proof}
+
+\begin{remark}[Basis-dependent regularization versus intrinsic properization]
+\label{rem:thunder-contrast}
+On the Thunder progression $S_{\mathrm{Th}} = B_2^r(C_0 r^{5/8}) \cap \Delta^*$, the $\GL_r(\Z)$-invariant volume excess $\frac{1}{2}\ln\det(2\pi e \Sigma_Z) - \ln|S_{\mathrm{Th}}|$ is bounded above by $O(r)$ \textup{(}since AM--GM applied to $\tr(\Sigma_Z) \le R^2 = C_0^2 r^{5/4}$ yields $\frac{1}{2}\ln\det(2\pi e \Sigma_Z) \le \frac{r}{2}\ln(2\pi e R^2/r) = \frac{1}{8} r\ln r + O(r)$, matching $\ln|S_{\mathrm{Th}}| = \frac{1}{8} r\ln r + O(r)$\textup{)}, yet Theorem~\ref{thm:thunder-barrier} shows that the regularized covariance entropy $K_{B^{-1} S_{\mathrm{Th}}}$ appearing in Theorem~\ref{thm:voronoi-proper}\textup{(b)} blows up by at least $\frac{9}{128} r\ln r - O(r)$ in every $\Z$-basis $B$ of $\Delta^*$. This demonstrates that unit-cube coordinate smoothing is inherently basis-dependent on lattices with large generalized Hermite constants, whereas prime-index sublattice refinement (Theorem~\ref{thm:hash-proper}), covariance-free Voronoi-cylinder slicing (Theorem~\ref{thm:voronoi-proper}\textup{(a)}), and dyadic central-slice compression (Theorem~\ref{thm:slice-align}) operate intrinsically on the lattice and achieve single-exponential $e^{O(r)}$ bounds with no basis-conditioning requirement. By contrast, intrinsic Voronoi-cell smoothing with $U \sim \Unif(\Vor(\Delta^*))$ independent of $Z = U_{S_{\mathrm{Th}}}$ evades this cube-smoothing barrier on $S_{\mathrm{Th}}$: because $\Vor(\Delta^*) \subseteq B_2^r(\mu(\Delta^*))$ with $\mu(\Delta^*) = O(\sqrt{r}) \ll R = C_0 r^{5/8}$, we have $\tr(\Sigma_Z + \Cov(U)) \le R^2 + \mu(\Delta^*)^2 = (1 + O(r^{-1/4})) R^2$. Applying AM--GM as above therefore yields the Voronoi-regularized covariance entropy $\frac{1}{2}\ln\det(2\pi e(\Sigma_Z + \Cov(U))) - \ln|S_{\mathrm{Th}}| = O(r)$, confirming that the $\Omega(r\ln r)$ blow-up is specific to basis-dependent unit-cube smoothing rather than Gaussian maximum-entropy smoothing itself.
+\end{remark}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus 0.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BalogSzemeredi1994}
+A.~Balog and E.~Szemer\'edi,
+\emph{A statistical theorem of set addition},
+Combinatorica \jvol{14} (1994), no.~3, 263--268.
+
+\bibitem{Banaszczyk1993}
+W.~Banaszczyk,
+\emph{New bounds in some transference theorems in the geometry of numbers},
+Math.\ Ann.\ \jvol{296} (1993), 625--635.
+
+\bibitem{Beckner1975}
+W.~Beckner,
+\emph{Inequalities in Fourier analysis},
+Ann.\ of Math.\ (2) \jvol{102} (1975), 159--182.
+
+\bibitem{BrascampLieb1976}
+H.~J.~Brascamp and E.~H.~Lieb,
+\emph{Best constants in Young's inequality, its converse, and its generalization to more than three functions},
+Adv.\ Math.\ \jvol{20} (1976), 151--173.
+
+\bibitem{ConwaySloane1983}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{A fast encoding method for lattice codes and quantizers},
+IEEE Trans.\ Inform.\ Theory \jvol{29} (1983), no.~6, 820--824.
+
+\bibitem{ConwaySloane1999}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups},
+3rd ed., Grundlehren der mathematischen Wissenschaften, vol.~290, Springer, New York, 1999.
+
+\bibitem{Fary1950}
+I.~F\'ary,
+\emph{Sur la densit\'e des r\'eseaux de domaines convexes},
+Bull.\ Soc.\ Math.\ France \jvol{78} (1950), 152--161.
+
+\bibitem{Forney1989}
+G.~D.~Forney, Jr.,
+\emph{Multidimensional constellations. Part II: Voronoi constellations},
+IEEE J.\ Sel.\ Areas Commun.\ \jvol{7} (1989), no.~6, 941--958.
+
+\bibitem{Freiman1973}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Translations of Mathematical Monographs, vol.~37, American Mathematical Society, Providence, RI, 1973.
+
+\bibitem{Gowers1998}
+W.~T.~Gowers,
+\emph{A new proof of Szemer\'edi's theorem for arithmetic progressions of length four},
+Geom.\ Funct.\ Anal.\ \jvol{8} (1998), no.~3, 529--551.
+
+\bibitem{GGMT2025}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549.
+
+\bibitem{GreenRuzsa2007}
+B.~Green and I.~Z.~Ruzsa,
+\emph{Freiman's theorem in an arbitrary abelian group},
+J.\ Lond.\ Math.\ Soc.\ (2) \jvol{75} (2007), no.~1, 163--175.
+
+\bibitem{LovettRegev2017}
+S.~Lovett and O.~Regev,
+\emph{A counterexample to a strong variant of the polynomial Freiman--Ruzsa conjecture in Euclidean space},
+Discrete Anal.\ \jvol{2017}, Paper No.~8, 6~pp.
+
+\bibitem{Milman1986}
+V.~D.~Milman,
+\emph{In\'egalit\'e de Brunn--Minkowski inverse et applications \`a la th\'eorie locale des espaces norm\'es},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \jvol{302} (1986), 25--28.
+
+\bibitem{Petridis2012}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \jvol{32} (2012), no.~6, 721--733.
+
+\bibitem{Pisier1989}
+G.~Pisier,
+\emph{The Volume of Convex Bodies and Banach Space Geometry},
+Cambridge Tracts in Mathematics, vol.~94, Cambridge University Press, Cambridge, 1989.
+
+\bibitem{Raghavan2025}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217, 2025.
+
+\bibitem{Rogers1957}
+C.~A.~Rogers,
+\emph{A note on coverings},
+Mathematika \jvol{4} (1957), 1--6.
+
+\bibitem{RogersZong1997}
+C.~A.~Rogers and C.~Zong,
+\emph{Covering convex bodies by translates of convex bodies},
+Mathematika \jvol{44} (1997), no.~1, 215--218.
+
+\bibitem{Ruzsa1994}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Sanders2008}
+T.~Sanders,
+\emph{Appendix to ``Roth's theorem on progressions revisited'' by J.~Bourgain},
+J.\ Anal.\ Math.\ \jvol{104} (2008), 193--206.
+
+\bibitem{Sanders2012}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655.
+
+\bibitem{Schmidt1967}
+W.~M.~Schmidt,
+\emph{On heights of algebraic subspaces and diophantine approximations},
+Ann.\ of Math.\ (2) \jvol{85} (1967), 430--472.
+
+\bibitem{Schmidt1968}
+W.~M.~Schmidt,
+\emph{Asymptotic formulae for point lattices of bounded determinant and subspaces of bounded height},
+Duke Math.\ J.\ \jvol{35} (1968), 327--339.
+
+\bibitem{Schoen2011}
+T.~Schoen,
+\emph{Near optimal bounds in Freiman's theorem},
+Duke Math.\ J.\ \jvol{158} (2011), no.~1, 1--12.
+
+\bibitem{SudakovSzemerediVu2005}
+B.~Sudakov, E.~Szemer\'edi, and V.~H.~Vu,
+\emph{On a question of Erd\H{o}s and Moser},
+Duke Math.\ J.\ \jvol{129} (2005), no.~1, 129--155.
+
+\bibitem{Tao2010}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\bibitem{TaoVu2006}
+T.~Tao and V.~H.~Vu,
+\emph{Additive Combinatorics},
+Cambridge Studies in Advanced Mathematics, vol.~105, Cambridge University Press, Cambridge, 2006.
+
+\bibitem{TaoVu2008}
+T.~Tao and V.~H.~Vu,
+\emph{John-type theorems for generalized arithmetic progressions and iterated sumsets},
+Adv.\ Math.\ \jvol{219} (2008), no.~2, 428--449.
+
+\bibitem{Thunder1998}
+J.~L.~Thunder,
+\emph{Higher-dimensional analogs of Hermite's constant},
+Michigan Math.\ J.\ \jvol{45} (1998), no.~2, 301--314.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1663 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Nonlinear Entropy Prices and Proper Ellipsoidal Covers of Integer Sets with Small Doubling}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Ent}{\mathrm{H}}
+\newcommand{\mi}{\mathrm{I}}
+\newcommand{\dc}{\mathrm{d}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
+
+\title[Nonlinear Entropy Prices and Ellipsoidal Covers over $\Z$]{%
+  Nonlinear Entropy Prices and Proper Ellipsoidal Covers\\
+  of Integer Sets with Small Doubling}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 11B30; Secondary 11H06, 94A17}
+\keywords{Freiman--Ruzsa theorem, convex progressions, ellipsoidal covers, entropic Ruzsa distance, nonlinear entropy prices, binary polynomial Freiman--Ruzsa theorem}
+
+\begin{document}
+
+\begin{abstract}
+Let $A \subset \Z$ be a finite nonempty set of integers with cardinality $N := |A|$ and logarithmic doubling constant $k := \ln(|A + A| / N)$. We prove that $A$ can be covered by translates of the integer linear image $\Phi(B \cap \Z^r)$ of the lattice points of a single centered ellipsoid $B \subset \R^r$ of linear rank $r = O(k)$ (explicitly $r < 5.842\,k$ whenever $N \ge 2$) and parameter-set cardinality $|B \cap \Z^r| \le N$, using a translate set $T \subset \Z$ satisfying $\ln |T| \le 1.542\,k \ln(2 + k) + O(k)$. Moreover, the homomorphism $\Phi : \Z^r \to \Z$ may be taken injective on the lattice points of the growing dilate $m B \cap \Z^r$ for $m = \lceil (2 + k)^{10^{-6}} \rceil$ (and parametrically for $m = \lceil (2 + k)^\varepsilon \rceil$ at translate cost $(1.54188 + 5.842\,\varepsilon)\,k \ln(2 + k) + O(k)$ for any $\varepsilon > 0$).
+
+The argument minimizes a nonlinear entropy-price functional over pairs of independently conditioned lattice lifts of $A$ and $-A$, regularized by a binary parity reward governed by the entropic binary polynomial Freiman--Ruzsa theorem of Gowers, Green, Manners, and Tao. We show that the variational minimum is attained by a primitive model with at most two conditioning cells on each side. Pairing adjacent increments along a convolution walk controls cumulative entropy growth in terms of the local slope of the price function; random-cut rounding, binary parity lifting, and dyadic frequency halving yield quantitative Fourier peak localization at the lattice scale; and a dyadic discrete Gaussian construction controls the theta-function scaling of the minimizer's covariance. Optimizing the price function reduces to a one-dimensional autonomous differential equation whose optimal constant satisfies $C_* < 1.58645$ (and whose optimal price function turns out to be convex). Two-sample posterior resampling given a common sum reduces the initial doubling budget by the factor $0.9719$, lowering the covering coefficient below $1.542$, and passing to the kernel lattice of a linear functional modulo a prime enforces injectivity on $m B \cap \Z^r$ within the remaining slack.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $A \subset \Z$ be a finite nonempty set of integers of cardinality $N := |A|$, with doubling constant $K := |A + A| / N \ge 1$ and logarithmic doubling $k := \ln K \ge 0$. A central problem in additive combinatorics, originating in Freiman's theorem~\cite{Freiman66} and developed quantitatively by Ruzsa~\cite{Ruzsa94}, Bilu~\cite{Bilu99}, Chang~\cite{Chang02}, Green--Tao~\cite{GT06}, Tao--Vu~\cite{TV06}, Green--Ruzsa~\cite{GR07}, Schoen~\cite{Schoen11}, and Sanders~\cite{Sanders12,Sanders13}, is to cover $A$ by as few translates as possible of a low-dimensional structured set (such as a generalized arithmetic progression or a convex progression) whose size is controlled in terms of $N$. For over a decade, the strongest general covering bound over $\Z$ was due to Sanders~\cite{Sanders12,Sanders13} (incorporating a bootstrapping argument of Konyagin), covering $A$ by $\exp(O(k^{3 + o(1)}))$ translates of a symmetric convex progression of dimension $O(k^{3 + o(1)})$ and size $\exp(O(k^{3 + o(1)})) N$, while dimension $O(k)$ with size at most $N$ was available at exponential covering cost $\exp(K^{O(1)})$ via Green--Tao~\cite{GT06}.
+
+Following the entropic resolution of Marton's conjecture over $\F_2^n$ by Gowers, Green, Manners, and Tao~\cite{GGMT25} (building on the entropic sumset calculus of Ruzsa~\cite{Ruzsa09}, Madiman~\cite{Madiman08}, and Tao~\cite{Tao10}), Raghavan~\cite[Theorem~1.4]{Raghavan26} established a quasipolynomial Freiman--Ruzsa covering theorem in arbitrary abelian groups, covering a finite set $A$ with $|A + A| \le K |A|$ by $\exp(O(\ln(3K)\ln\ln(3K)))$ translates of a convex coset progression of size $\exp(O(\ln(3K)\ln\ln(3K))) |A|$ and dimension $O(\ln(3K)\ln\ln(3K))$.
+
+The purpose of the present paper is to develop a self-contained variational method over the integers $\Z$ that combines a nonlinear entropy penalty with the entropic binary polynomial Freiman--Ruzsa theorem~\cite[Theorem~1.8]{GGMT25} to obtain simultaneous control over the covering exponent (with an explicit leading constant), the ambient rank, the parameter-set cardinality, and injectivity on a growing dilation of the underlying convex body.
+
+\begin{theorem}[Proper Ellipsoidal Cover over $\Z$]
+\label{thm:main}
+Let $A \subset \Z$ be a finite nonempty set with $N := |A|$ and $k := \ln(|A + A| / N)$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Explicit growing-dilate cover.} There exist an integer $r \ge 0$, a centered ellipsoid $B \subset \R^r$, a group homomorphism $\Phi : \Z^r \to \Z$, and a finite translate set $T \subset \Z$ such that
+  \begin{equation}
+  \label{eq:main-bounds}
+    A \subseteq T + \Phi(B \cap \Z^r),
+    \quad |B \cap \Z^r| \le N,
+    \quad r = O(k),
+    \quad \ln |T| \le 1.542\,k \ln(2 + k) + O(k),
+  \end{equation}
+  where all implicit constants are absolute and independent of $A$, and $\Phi$ is injective on the lattice points of $m B \cap \Z^r$ for
+  \begin{equation}
+  \label{eq:main-m}
+    m := \bigl\lceil (2 + k)^{10^{-6}} \bigr\rceil.
+  \end{equation}
+  For $N \ge 2$, the ambient rank satisfies the explicit bound $r < 5.842\,k$; for a singleton $N = 1$, one takes $r = 0$, $B = \{0\}$, and $T = A$.
+  \item[\textup{(b)}] \emph{Parametric dilation trade-off.} More generally, for every real parameter $\varepsilon > 0$, there exist an integer $r \ge 0$ (satisfying $r < 5.842\,k$ whenever $N \ge 2$, and $r = 0$ when $N = 1$), a centered ellipsoid $B \subset \R^r$ with $|B \cap \Z^r| \le N$, a homomorphism $\Phi : \Z^r \to \Z$ injective on $m B \cap \Z^r$ for $m := \lceil (2 + k)^\varepsilon \rceil$, and a finite translate set $T \subset \Z$ satisfying $A \subseteq T + \Phi(B \cap \Z^r)$ and
+  \begin{equation}
+  \label{eq:main-parametric}
+    \ln |T| \le (1.54188 + 5.842\,\varepsilon)\,k \ln(2 + k) + O(k),
+  \end{equation}
+  where the implicit constant in $O(k)$ is absolute and independent of both $A$ and $\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Leading-constant trade-off and size of the $O(k)$ term]
+\label{rem:parametric-m}
+Part~\textup{(a)} of Theorem~\ref{thm:main} is the specialization of part~\textup{(b)} to $\varepsilon = 10^{-6}$ (with $r < 5.842\,k$ for $N \ge 2$), via the exact rational bound $0.9719 \cdot 1.58645 + 5.842 \cdot 10^{-6} = 1.541876597 < 1.542$. We note candidly that pushing the leading coefficient close to $q C_*$ carries a steep secondary cost in the linear $O(k)$ term: choosing $C = 1.58645$ within roughly $3 \cdot 10^{-5}$ of $C_*$ requires a large slope cap $\sup f'$ in Proposition~\ref{prop:price-ode}, and pairing this with $\eta_0 = 10^{-5}$ in~\eqref{eq:resamp-params} forces a very large threshold $k_0$ in~\eqref{eq:k0-resamp} and hence a very large implicit constant in the linear $O(k)$ term of~\eqref{eq:main-bounds} and~\eqref{eq:main-parametric}. Likewise, at $\varepsilon = 10^{-6}$ the dilation factor $m = \lceil (2 + k)^{10^{-6}} \rceil$ in~\eqref{eq:main-m} equals $2$ for all $k < 2^{10^6}$, whereas part~\textup{(b)} provides polynomial growth $m = \lceil (2 + k)^\varepsilon \rceil$ at any larger $\varepsilon > 0$. Relaxing $C$ slightly above $C_*$ (for example, using the elementary hand-verified bound $C_* < 2$ in Remark~\ref{rem:mech-cert} without the $2.8\%$ resampling reduction of Section~\ref{sec:resampling}) yields a substantially smaller linear $O(k)$ constant.
+\end{remark}
+
+\emph{Comparison with Raghavan's theorem and scope.}
+Raghavan's Theorem~1.4~\cite{Raghavan26} holds in general abelian groups and yields the same quasipolynomial order $O(k \ln(2 + k))$ for the logarithm of the number of translates. Restricted to $\Z$, Theorem~\ref{thm:main} differs in four concrete respects:
+\begin{enumerate}
+  \item \emph{Explicit leading coefficient:} the covering exponent is bounded explicitly by $1.542\,k \ln(2 + k) + O(k)$ rather than an unspecified $O(k \ln(2 + k))$.
+  \item \emph{Linear ambient rank:} the ellipsoid has dimension $r = O(k)$ (explicitly $r < 5.842\,k$ for $N \ge 2$), in contrast to the $O(k \ln(2 + k))$ dimension bound obtained in~\cite{Raghavan26} via Bohr-set extraction.
+  \item \emph{Parameter-set cardinality cap and ellipsoidal geometry:} the structured set is the linear image of the lattice points of a single centered ellipsoid $B \subset \R^r$ satisfying $|B \cap \Z^r| \le N$, rather than a general convex progression of size $\exp(O(k \ln(2 + k))) N$.
+  \item \emph{Growing-dilate injectivity:} the linear readout $\Phi$ is injective on $m B \cap \Z^r$ for the growing dilation factor $m = \lceil (2 + k)^{10^{-6}} \rceil$, without incurring the super-exponential $r^{O(r)}$ loss associated with box rectification.
+\end{enumerate}
+The proof mechanism is also distinct: rather than iterating a linear $\tau$-functional and extracting Bohr sets via Fourier analysis in $\Z/P\Z$, we minimize a nonlinear entropy-price functional directly over lattice lifts in $\Z^r$, extract geometric structure from the covariance matrix $\Sigma$ of the minimizer via binary PFR parity lifting and dyadic frequency halving, and control the covering loss through an autonomous differential equation for the optimal price function. No claim of optimality is made for the coefficient $1.542$, and achieving a polynomial covering bound $\ln |T| = O(k)$ remains outside the reach of this argument. As noted in Remark~\ref{rem:scope} (Section~\ref{sec:price}), the optimal constant $C_*$ of the variational differential equation reflects only the constraints of the present method and poses no obstruction to stronger covering theorems.
+
+\subsection{Notation and conventions}
+\label{subsec:notation}
+
+Throughout the paper, logarithms are natural unless explicitly indicated otherwise, and we write $\ell := \ln 2$. For any real number $u$, we write $u_+ := \max\{u, 0\}$. All discrete random variables considered below are finitely supported on the indicated abelian groups ($\Z$, $\Z^r$, or $\F_2^r$), with the sole exception of the auxiliary discrete Gaussian $G$ and dyadic mixture $X$ on $\Z^r$ introduced in Lemma~\ref{lem:lattice} (together with the shifted discrete Gaussian reference law $q_{\mathbf{t}}$ there); those distributions have Gaussian tail decay and hence finite Shannon entropy and finite moments of all orders, so the entropy chain rule, moment generating function expansion, and nonnegativity of the Kullback--Leibler divergence $\DKL$ apply verbatim. Unless a joint distribution is explicitly specified, sums and differences of distinct named random variables (such as $X - Y$) are taken with independent summands.
+
+For a discrete random variable $X$ with finite Shannon entropy, law $\Law(X)$, and probability mass function $p_X$, its Shannon entropy (measured in nats) is
+\[
+  \Ent(X) := -\sum_{x \in \supp(X)} p_X(x) \ln p_X(x).
+\]
+Conditional entropy $\Ent(X \mid I)$ and mutual information $\mi(X; Y) := \Ent(X) - \Ent(X \mid Y)$ (and $\mi(X; Y \mid Z)$) are defined in the standard way. For two discrete probability distributions $p, q$ on a common countable set with $\supp(p) \subseteq \supp(q)$ and finite $-\sum_{x : p(x) > 0} p(x)\ln q(x)$, the Kullback--Leibler divergence is $\DKL(p \,\Vert\, q) := \sum_{x : p(x) > 0} p(x) \ln(p(x) / q(x)) \ge 0$. For independent random variables $X, Y$ taking values in an abelian group, the entropic Ruzsa distance is
+\[
+  \dc[X; Y] := \Ent(X - Y) - \frac{1}{2}\Ent(X) - \frac{1}{2}\Ent(Y).
+\]
+For a vector-valued random variable $X$ in $\Z^r \subset \R^r$, we write $\Cov(X)$ for its covariance matrix, and for symmetric matrices $S_1, S_2 \in \R^{r \times r}$ we write $S_1 \preceq S_2$ if $S_2 - S_1$ is positive semidefinite.
+
+For $r \ge 1$, a \emph{centered ellipsoid} in $\R^r$ is a set of the form $B = \{x \in \R^r : x^\top \Omega x \le 1\}$ where $\Omega \in \R^{r \times r}$ is symmetric positive definite; for $t > 0$, its $t$-dilate is $t B = \{x \in \R^r : x^\top \Omega x \le t^2\}$. In dimension $r = 0$, we adopt the convention $\R^0 = \Z^0 = \{0\}$ and $B = \{0\}$. We write $\T^r := \R^r / \Z^r$ for the $r$-dimensional torus, $\|u\|_{\T} := \dist(u, \Z)$ for the distance of $u \in \R$ to the nearest integer, and $\varphi_X(\theta) := \E[e^{2\pi i \theta^\top X}]$ ($\theta \in \T^r$) for the characteristic function of a $\Z^r$-valued random variable $X$. For a symmetric positive definite matrix $S \in \R^{r \times r}$, we define the lattice theta sum
+\[
+  \Theta(S) := \sum_{x \in \Z^r} \exp\bigl(-\pi x^\top S^{-1} x\bigr),
+\]
+and the Euclidean norm $\|u\|_S := (u^\top S u)^{1/2}$ on $\R^r$. For a finite subset $A \subset \Z$ and an integer $j \ge 1$, we write $j A := \{a_1 + \cdots + a_j : a_1, \dots, a_j \in A\}$ for the $j$-fold iterated sumset.
+
+To prevent symbol collisions across sections, we fix distinct notations for recurring objects: $\Phi : \Z^r \to \Z$ denotes the integer readout homomorphism; $\mathcal{R}$ and $\mathcal{F}$ denote the binary parity reward and variational objective; $M \le \F_2^r$ denotes a binary subspace; $n \ge 1$ (especially $n = 2^\nu$) denotes a convolution walk length; $m \ge 1$ (specifically $m = \lceil (2 + k)^{10^{-6}} \rceil$ in Theorem~\ref{thm:main}) is reserved for the dilation factor in Theorem~\ref{thm:main} and Section~\ref{sec:inj}; and $K_{\mathrm{short}}, K_{\mathrm{long}}$ denote the short and long kernel lattice counts in Section~\ref{sec:inj}.
+
+\subsection{Overview of the proof}
+\label{subsec:overview}
+
+Assume $N \ge 2$, which implies $k = \ln(|A + A| / N) \ge \ln(3/2)$ since $|A + A| \ge 2 N - 1 \ge \frac{3}{2} N$ for any finite set of integers with $N \ge 2$. The proof proceeds in five stages.
+
+\emph{Stage 1: Nonlinear variational problem and two-cell minimizer (Sections~\ref{sec:entropy}--\ref{sec:variational}).}
+We consider probabilistic models consisting of two independent conditioned lattice lifts $(I, U)$ and $(J, V)$ in $\Z^r$ representing $A$ and $-A$ via a common linear readout $\Phi : \Z^r \to \Z$ (up to cell-dependent shifts). Writing $D := U - V$, let $h := 2\ln N - H_U - H_V$ be the total conditional entropy deficit of the two sides, and let $d := H_D - (H_U + H_V)/2$ be the conditional entropic Ruzsa distance. Fixing an increasing $C^1$ price function $f : [0, \infty) \to [0, \infty)$ with bounded nonnegative Lipschitz derivative and $f(0) = 0$, we minimize the objective
+\[
+  \mathcal{F} := d + k f\Bigl(\frac{h}{k L_0}\Bigr) - b \mathcal{R},
+\]
+where $L_0 = \ln(k + k_0)$ and $\mathcal{R}$ is a binary parity reward built from the subspace cost appearing in the entropic binary polynomial Freiman--Ruzsa theorem~\cite[Theorem~1.8]{GGMT25}. By compactness over finitely many incidence and parity patterns together with a Carath\'eodory reduction on cell weights, the minimum is attained by a primitive model with at most two conditioning cells on each side (Lemma~\ref{lem:min}). At this minimizer, every nonzero binary quotient $W = \F_2^r / M$ carries summed conditional parity entropy at least $(\ln |W|) / 0.52$, and the full space $M = \F_2^r$ is the strict unique minimizer in $\mathcal{R}$.
+
+\emph{Stage 2: Walk-increment pairing and lattice-scale entropy (Sections~\ref{sec:walk}--\ref{sec:lattice}).}
+Let $W_n$ be the sum of $n$ independent copies of $U - V$ (with fresh cell tags) and let $H_n$ be its conditional entropy given all tags. Enlarging the left and right tags by independent walk observations preserves the reward $\mathcal{R}$, and pairing odd and even increments cancels the single-input informations identically to yield $\Delta_{2j-1} + \Delta_{2j} \le \rho \Delta_j$ for $\Delta_j := H_j - H_{j-1}$, where $\rho = 1 + 2 f'(x)/L_0 + O(L_0^{-2})$ is governed by the local slope $v := f'(x)$ of the price function (Lemma~\ref{lem:walk}).
+
+To convert walk entropy into lattice-point counts governed by the average conditional covariance $\Sigma := \E[\Cov(U \mid I)] + \E[\Cov(V \mid J)]$, we prove two geometric estimates. First, a Fourier peak localization bound (Lemma~\ref{lem:fourier}) uses random-cut integer rounding, binary PFR parity lifting, and iterative dyadic frequency halving $\theta \mapsto (\theta - \zeta)/2$ to show that on a dimension-free peak set $\{P > 1 - c_0\}$, the characteristic function satisfies $\int_{\{P > 1 - c_0\}} P(\theta)^n \dd\theta \le K_0^r / \Theta(n \Sigma)$. Second, combining this with surprisal concentration and Parseval's identity reaches the scale $\ln\Theta(n\Sigma) - H_n \le C_3(1 + r + d_n)$ for $n \asymp k + k_0$ (Lemma~\ref{lem:end}), while a dyadic discrete Gaussian and binary-mixing block construction compares scales to give $\ln\Theta(n\Sigma) - \ln\Theta(\Sigma) \ge (r/2)\ln n - O(r)$ (Lemma~\ref{lem:lattice}).
+
+\emph{Stage 3: Preliminary ellipsoidal cover and price optimization (Sections~\ref{sec:cover}--\ref{sec:price}).}
+Write $z := \ln\Theta(\Sigma) - H_D$ for the logarithmic excess of the covariance lattice count over the difference entropy. First-order optimality of the joint cell masses bounds every conditional left atom by $\exp(-H_D + 6d)$, and Markov's inequality captures a dense subset $E \subseteq A$ inside a single cell's $\Sigma^{-1}$-ellipsoid. Covering $A$ by translates of $E - E$ and dyadically shrinking the resulting ellipsoid to the cardinality cap $|B \cap \Z^r| \le N$ yields a translate set of logarithmic size at most
+\begin{equation}
+\label{eq:max-cost}
+  \max\Bigl\{\frac{h}{2},\, z\Bigr\} + O(k).
+\end{equation}
+The maximum arises because a loss of input entropy $h$ simultaneously lowers the target lattice count before the final dyadic shrinking step. Choosing $f$ to keep both $h/2$ and $z$ below $C k L_0 + O(k)$ reduces to the differential inequality $(1 - f(x)) g(f'(x)) \le C$ with $f(2C) = 1$, where $g(v) = (e^{2v/\ell} - 1)/(2v)$. Solving the corresponding autonomous differential equation characterizes the infimal admissible constant $C_*$, and an explicit finite rational certificate establishes $C_* < 1.58645$ (Section~\ref{sec:price}).
+
+\emph{Stage 4: Initial budget saving by posterior resampling (Section~\ref{sec:resampling}).}
+Because Sections~\ref{sec:variational}--\ref{sec:cover} depend on $|A + A|$ only through the initial trial bound $\mathcal{F} \le k$ and the positive lower bound on $k$, any trial of objective at most $q k$ ($q < 1$) on $A$ or on a bounded sumset $7 A$ lowers the covering coefficient from $C$ to $q C$. By resampling two independent copies from the posterior law of a summand given a common sum $S_j$, we prove a dichotomy (Lemma~\ref{lem:dichotomy}) that either exhibits an improved trial on $A$ or forces $\Ent(S_{14}) - \Ent(S_7) < 0.9712\,k$, giving an improved trial on $7A$ with $q = 0.9719$ and lowering the coefficient to $0.9719 \cdot 1.58645 < 1.54188$.
+
+\emph{Stage 5: Injectivity on a growing dilate (Section~\ref{sec:inj}).}
+Finally, given a cover of $A$ by translates of $\Phi(B_1 \cap \Z^r)$ with rank $r < 5.842\,k$ and $|B_1 \cap \Z^r| \le N$, we pass to the kernel lattice $\Lambda = \ker\psi \le \Z^r$ of a suitably chosen linear functional $\psi : \Z^r \to \F_p$ avoiding all nonzero kernel points of $\Phi$ in $12 m B_1 \cap \Z^r$. This enforces injectivity on $m B \cap \Z^r$ for $m = \lceil (2 + k)^{10^{-6}} \rceil$ at an additional logarithmic translate cost of at most $r \ln m + O(k) < 5.842 \cdot 10^{-6} k \ln(2 + k) + O(k)$, which remains below $1.542\,k \ln(2 + k) + O(k)$ and completes Theorem~\ref{thm:main}.
+
+\section{Entropic inequalities and the binary input}
+\label{sec:entropy}
+
+We first record the standard entropic sumset inequalities (cf.~\cite{Madiman08,Ruzsa09,Tao10}) and deduce the conditioned common-subspace form of the binary polynomial Freiman--Ruzsa theorem~\cite{GGMT25}.
+
+\begin{lemma}[Basic properties of entropic Ruzsa distance and submodularity]
+\label{lem:ent-basics}
+Let $X, Y, Z$ be independent finitely supported random variables taking values in an abelian group.
+\begin{enumerate}
+  \item \emph{Nonnegativity:} $\dc[X; Y] \ge 0$.
+  \item \emph{Entropic Ruzsa triangle inequality:} $\dc[X; Z] \le \dc[X; Y] + \dc[Y; Z]$.
+  \item \emph{Diminishing increments (submodularity):}
+  \begin{equation}
+  \label{eq:submod}
+    \Ent(X + Y + Z) - \Ent(X + Y) \le \Ent(X + Z) - \Ent(X).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), conditioning on $Y$ gives $\Ent(X - Y) \ge \Ent(X - Y \mid Y) = \Ent(X)$, and similarly $\Ent(X - Y) \ge \Ent(Y)$; averaging the two inequalities yields $\dc[X; Y] \ge 0$.
+
+For~(ii), the pair $(X - Y, Y - Z)$ determines $X - Z$, so
+\[
+  \Ent(X - Z) + \Ent(X - Y, Y - Z \mid X - Z) = \Ent(X - Y, Y - Z) \le \Ent(X - Y) + \Ent(Y - Z).
+\]
+Conditioning further on $(X, Z)$ cannot increase entropy, and given $(X, Z)$ the pair $(X - Y, Y - Z)$ is bijectively equivalent to $Y$, which is independent of $(X, Z)$. Thus
+\[
+  \Ent(X - Y, Y - Z \mid X - Z) \ge \Ent(X - Y, Y - Z \mid X, Z) = \Ent(Y \mid X, Z) = \Ent(Y).
+\]
+Combining the two displays gives $\Ent(X - Z) + \Ent(Y) \le \Ent(X - Y) + \Ent(Y - Z)$; subtracting $(\Ent(X) + \Ent(Z))/2 + \Ent(Y)$ from both sides yields $\dc[X; Z] \le \dc[X; Y] + \dc[Y; Z]$.
+
+For~(iii), since $Z$ is independent of $(X, Y)$, we have $\Ent(X + Y + Z \mid Z) = \Ent(X + Y)$ and hence $\Ent(X + Y + Z) - \Ent(X + Y) = \mi(Z; X + Y + Z)$. Similarly, $\Ent(X + Z) - \Ent(X) = \mi(Z; X + Z)$. Because $Y$ is independent of $(X, Z)$, the triple $Z \to X + Z \to X + Y + Z$ forms a Markov chain, so the data processing inequality yields $\mi(Z; X + Y + Z) \le \mi(Z; X + Z)$, which is~\eqref{eq:submod}.
+\end{proof}
+
+We next invoke the entropic binary polynomial Freiman--Ruzsa theorem of Gowers, Green, Manners, and Tao~\cite[Theorem~1.8]{GGMT25}: for any finitely supported random variables $X, Y$ taking values in a finite binary vector space $G = \F_2^r$, there exists a subspace $M \le G$ with uniform distribution $U_M$ such that
+\begin{equation}
+\label{eq:ggmt}
+  \dc[X; U_M] + \dc[Y; U_M] \le 11\,\dc[X; Y].
+\end{equation}
+For any $G$-valued random variable $X$ and subspace $M \le G$, letting $X / M$ denote the coset $X + M \in G / M$, we note that $X - U_M$ (with $U_M$ independent of $X$) is uniformly distributed on the coset $X + M$ conditional on $X / M$, so $\Ent(X - U_M) = \ln |M| + \Ent(X / M)$. Hence
+\[
+  \dc[X; U_M] = \frac{1}{2}\ln |M| + \Ent(X / M) - \frac{1}{2}\Ent(X),
+\]
+and the left-hand side of~\eqref{eq:ggmt} equals $\ln |M| + \Ent(X / M) + \Ent(Y / M) - (\Ent(X) + \Ent(Y))/2$. (We remark that the structural proof of this paper works for any finite constant $C_{\mathrm{PFR}}$ in place of $11$ in~\eqref{eq:ggmt}, after replacing the numerical threshold $1/1500$ in Section~\ref{sec:variational} by a smaller constant depending on $C_{\mathrm{PFR}}$; the specific numerical constants $15$, $0.52$, and $45$ below correspond directly to $C_{\mathrm{PFR}} = 11$.)
+
+\begin{lemma}[Conditioned common-subspace binary PFR inequality]
+\label{lem:common-subspace}
+Let $G = \F_2^r$, and let $(X, I)$ and $(Y, J)$ be independent pairs where $I, J$ are finitely supported labels and $X, Y$ take values in $G$. Write $h_X := \Ent(X \mid I)$, $h_Y := \Ent(Y \mid J)$, $h_{X-Y} := \Ent(X - Y \mid I, J)$, and $d_{X,Y} := h_{X-Y} - (h_X + h_Y)/2$. Then there exists a single subspace $M \le G$ such that
+\begin{equation}
+\label{eq:binary}
+  \ln |M| + \Ent(X / M \mid I) + \Ent(Y / M \mid J) \le \frac{h_X + h_Y}{2} + 15\,d_{X,Y}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $i \in \supp(I)$ and $j \in \supp(J)$, write $X_i$ and $Y_j$ for independent random variables distributed as $\Law(X \mid I = i)$ and $\Law(Y \mid J = j)$. Applying~\eqref{eq:ggmt} to each fixed pair $(i, j)$ yields a subspace $M_{i,j} \le G$ with
+\[
+  \dc[X_i; U_{M_{i,j}}] + \dc[Y_j; U_{M_{i,j}}] \le 11\,\dc[X_i; Y_j].
+\]
+For any independent reference indices $(i_0, j_0)$ and any $i \in \supp(I)$ and $j \in \supp(J)$, applying the entropic Ruzsa triangle inequality twice gives
+\[
+  \dc[X_i; U_{M_{i_0, j_0}}] \le \dc[X_i; Y_{j_0}] + \dc[Y_{j_0}; X_{i_0}] + \dc[X_{i_0}; U_{M_{i_0, j_0}}],
+\]
+and symmetrically
+\[
+  \dc[Y_j; U_{M_{i_0, j_0}}] \le \dc[Y_j; X_{i_0}] + \dc[X_{i_0}; Y_{j_0}] + \dc[Y_{j_0}; U_{M_{i_0, j_0}}].
+\]
+Summing these two inequalities and using the bound on $\dc[X_{i_0}; U_{M_{i_0, j_0}}] + \dc[Y_{j_0}; U_{M_{i_0, j_0}}]$, we obtain
+\[
+  \dc[X_i; U_{M_{i_0, j_0}}] + \dc[Y_j; U_{M_{i_0, j_0}}]
+  \le \dc[X_i; Y_{j_0}] + \dc[Y_j; X_{i_0}] + 13\,\dc[X_{i_0}; Y_{j_0}].
+\]
+Now let $(I_0, J_0)$ be an independent copy of $(I, J)$ and take expectation over $(I, J, I_0, J_0)$. Because $\E[\dc[X_I; Y_{J_0}]] = \E[\dc[Y_J; X_{I_0}]] = \E[\dc[X_{I_0}; Y_{J_0}]] = d_{X,Y}$, the right-hand side has expectation $15\,d_{X,Y}$. Hence there exists a deterministic pair $(i_0, j_0)$ such that $M := M_{i_0, j_0}$ satisfies
+\[
+  \E_I\bigl[\dc[X_I; U_M]\bigr] + \E_J\bigl[\dc[Y_J; U_M]\bigr] \le 15\,d_{X,Y}.
+\]
+Expanding $\dc[X_i; U_M] = \frac{1}{2}\ln |M| + \Ent(X_i / M) - \frac{1}{2}\Ent(X_i)$ and averaging over $I$ and $J$ yields~\eqref{eq:binary}.
+\end{proof}
+
+\section{The nonlinear variational problem and two-cell minimizer}
+\label{sec:variational}
+
+Throughout Sections~\ref{sec:variational}--\ref{sec:cover}, we assume $N = |A| \ge 2$, so that $k = \ln(|A + A| / N) \ge \ln(3/2) > 0$. Fix an increasing $C^1$ price function $f : [0, \infty) \to [0, \infty)$ satisfying $f(0) = 0$ and having a bounded, nonnegative, globally Lipschitz derivative $f'$. Define the auxiliary function $g : [0, \infty) \to [1/\ell, \infty)$ and the reward weight $b > 0$ by
+\begin{equation}
+\label{eq:g-and-b}
+  g(v) := \int_0^{1/\ell} e^{2 v t}\dd t
+  = \begin{cases}
+      \dfrac{e^{2 v / \ell} - 1}{2 v} & (v > 0), \\[8pt]
+      \dfrac{1}{\ell} & (v = 0),
+    \end{cases}
+  \qquad
+  b := \min\left\{\frac{1}{1500},\; \frac{1}{2 \ell\,g(\sup f')}\right\}.
+\end{equation}
+Suppose $C > 0$ is a constant such that the price function $f$ satisfies the admissibility conditions
+\begin{equation}
+\label{eq:price-cond}
+  f(2C) = 1, \qquad
+  f(x) > 1 \;\;(x > 2C), \qquad
+  \bigl(1 - f(x)\bigr) g\bigl(f'(x)\bigr) \le C \;\;(0 \le x \le 2C).
+\end{equation}
+Set $L_0 := \ln(k + k_0)$, where $k_0 \ge 1$ is a sufficiently large constant depending only on $f$; in particular, we require $k_0$ large enough that
+\begin{equation}
+\label{eq:k0-basic}
+  \frac{\sup f'}{L_0} \le \frac{1}{1500}
+  \qquad \text{for all } k > 0.
+\end{equation}
+(The exact order in which the constants $C_3$, $C_4$, and $k_0$ are fixed is specified explicitly in Section~\ref{sec:cover}.) All implicit constants in Sections~\ref{sec:variational}--\ref{sec:cover} may depend on $f$ (and on $C$ via $f$), but never on $A$. We first establish the covering bound with coefficient $C$ in~\eqref{eq:main-bounds} without requiring injectivity; Sections~\ref{sec:price}--\ref{sec:inj} then optimize $C$, reduce it by posterior resampling, and enforce injectivity on $m B \cap \Z^r$.
+
+\begin{definition}[Variational model class]
+\label{def:model}
+A \emph{model} $\mathcal{M}$ of rank $r \in \Z_{\ge 0}$ for $(A, -A)$ consists of the following data:
+\begin{enumerate}
+  \item finite nonempty label sets $\mathcal{I}$ and $\mathcal{J}$ equipped with independent probability distributions for random labels $I \in \mathcal{I}$ and $J \in \mathcal{J}$;
+  \item for each $i \in \mathcal{I}$, a nonempty subset $A_i \subseteq A$, an integer shift $c_i \in \Z$, a lift map $\sigma_i : A_i \to \Z^r$, and a probability distribution $\mu_i$ on $A_i$;
+  \item for each $j \in \mathcal{J}$, a nonempty subset $A'_j \subseteq -A$, an integer shift $c'_j \in \Z$, a lift map $\tau_j : A'_j \to \Z^r$, and a probability distribution $\nu_j$ on $A'_j$;
+  \item a common group homomorphism (readout) $\Phi : \Z^r \to \Z$ satisfying
+  \begin{equation}
+  \label{eq:readout}
+    \Phi\bigl(\sigma_i(a)\bigr) = a + c_i \;\;(a \in A_i,\; i \in \mathcal{I}),
+    \qquad
+    \Phi\bigl(\tau_j(a')\bigr) = a' + c'_j \;\;(a' \in A'_j,\; j \in \mathcal{J}).
+  \end{equation}
+\end{enumerate}
+Given $(I, J) = (i, j)$, we draw $X_i \sim \mu_i$ and $Y_j \sim \nu_j$ independently and set $U := \sigma_I(X_I) \in \Z^r$ and $V := \tau_J(Y_J) \in \Z^r$, so that $(I, U)$ and $(J, V)$ are independent. Different cells $i_1, i_2 \in \mathcal{I}$ are permitted to have overlapping supports $A_{i_1}, A_{i_2} \subseteq A$, and similarly for $\mathcal{J}$.
+\end{definition}
+
+Observe that by~\eqref{eq:readout}, every lift $\sigma_i : A_i \to \Z^r$ is automatically injective: if $\sigma_i(a_1) = \sigma_i(a_2)$, applying $\Phi$ yields $a_1 + c_i = a_2 + c_i$, hence $a_1 = a_2$. The same holds for every $\tau_j$. Consequently, $\Ent(U \mid I = i) = \Ent(X_i) \le \ln |A_i| \le \ln N$ and $\Ent(V \mid J = j) = \Ent(Y_j) \le \ln |A'_j| \le \ln N$.
+
+For a model $\mathcal{M}$ as in Definition~\ref{def:model}, put $D := U - V$ and write
+\[
+  H_U := \Ent(U \mid I), \qquad H_V := \Ent(V \mid J), \qquad H_D := \Ent(D \mid I, J),
+\]
+together with
+\[
+  d := H_D - \frac{H_U + H_V}{2}, \qquad
+  h := 2\ln N - H_U - H_V \ge 0, \qquad
+  x := \frac{h}{k L_0} \ge 0.
+\]
+Writing $\bar U := U \bmod 2$ and $\bar V := V \bmod 2$ in $\F_2^r$, define the binary parity reward $\mathcal{R}$ and the variational objective $\mathcal{F}$ by
+\begin{align}
+  \mathcal{R} &:= \min_{M \le \F_2^r} \Bigl\{\frac{1}{2}\ln |M| + \Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J)\Bigr\},
+  \label{eq:reward} \\
+  \mathcal{F} &:= d + k f(x) - b \mathcal{R}.
+  \label{eq:objective}
+\end{align}
+
+\begin{definition}[Primitive normalized models]
+\label{def:primitive}
+A model $\mathcal{M}$ of rank $r \ge 0$ is called \emph{primitive and normalized} if:
+\begin{enumerate}
+  \item every cell $i \in \mathcal{I}$ has $\PP(I = i) > 0$, every cell $j \in \mathcal{J}$ has $\PP(J = j) > 0$, and every element of $A_i$ (respectively $A'_j$) has strictly positive conditional probability under $\mu_i$ (respectively $\nu_j$);
+  \item $0 \in \supp(U \mid I = i)$ for every $i \in \mathcal{I}$ and $0 \in \supp(V \mid J = j)$ for every $j \in \mathcal{J}$; and
+  \item the within-cell differences $\{u_1 - u_2 : i \in \mathcal{I},\; u_1, u_2 \in \supp(U \mid I = i)\}$ and $\{v_1 - v_2 : j \in \mathcal{J},\; v_1, v_2 \in \supp(V \mid J = j)\}$ together generate the entire lattice $\Z^r$.
+\end{enumerate}
+\end{definition}
+
+The next lemma shows that every model can be reduced to a primitive normalized model without increasing the objective $\mathcal{F}$, including the case in which the subgroup generated by within-cell differences is not saturated in $\Z^r$.
+
+\begin{lemma}[Primitive normalization]
+\label{lem:primitive-norm}
+For every model $\mathcal{M}$ of rank $r$, there exists a primitive normalized model $\widetilde{\mathcal{M}}$ of rank $r' \le r$ with the same cell-weight distributions (after discarding zero-probability cells and zero-mass atoms), the same values of $H_U, H_V, H_D, d, h$, and binary reward $\mathcal{R}(\widetilde{\mathcal{M}}) \ge \mathcal{R}(\mathcal{M})$. In particular, $\mathcal{F}(\widetilde{\mathcal{M}}) \le \mathcal{F}(\mathcal{M})$.
+\end{lemma}
+
+\begin{proof}
+Discard all cells of probability zero and restrict each $A_i, A'_j$ to the strictly positive support of $\mu_i, \nu_j$; this leaves $H_U, H_V, H_D, \mathcal{R}$ unchanged. For each remaining $i \in \mathcal{I}$ and $j \in \mathcal{J}$, fix a basepoint $u_i^0 \in \supp(U \mid I = i)$ and a basepoint $v_j^0 \in \supp(V \mid J = j)$. Let $\Lambda_{\mathrm{gen}} \le \Z^r$ be the subgroup generated by all within-cell differences $u_1 - u_2$ ($u_1, u_2 \in \supp(U \mid I = i)$, $i \in \mathcal{I}$) and $v_1 - v_2$ ($v_1, v_2 \in \supp(V \mid J = j)$, $j \in \mathcal{J}$). Then $U - u_I^0 \in \Lambda_{\mathrm{gen}}$ and $V - v_J^0 \in \Lambda_{\mathrm{gen}}$ almost surely.
+
+Since $\Lambda_{\mathrm{gen}}$ is a subgroup of the free abelian group $\Z^r$, it is free abelian of some rank $r' \le r$. Choose a $\Z$-basis of $\Lambda_{\mathrm{gen}}$ to obtain an injective homomorphism $\iota : \Z^{r'} \hookrightarrow \Z^r$ with image $\Lambda_{\mathrm{gen}}$. Define the normalized lifts $\tilde\sigma_i(a) := \iota^{-1}(\sigma_i(a) - u_i^0) \in \Z^{r'}$ and $\tilde\tau_j(a') := \iota^{-1}(\tau_j(a') - v_j^0) \in \Z^{r'}$, shifts $\tilde c_i := c_i - \Phi(u_i^0)$ and $\tilde c'_j := c'_j - \Phi(v_j^0)$, and readout $\widetilde\Phi := \Phi \circ \iota : \Z^{r'} \to \Z$. For every $a \in A_i$,
+\[
+  \widetilde\Phi\bigl(\tilde\sigma_i(a)\bigr) = \Phi\bigl(\sigma_i(a) - u_i^0\bigr) = a + c_i - \Phi(u_i^0) = a + \tilde c_i,
+\]
+and identically $\widetilde\Phi(\tilde\tau_j(a')) = a' + \tilde c'_j$. By construction, $0 \in \supp(\tilde U \mid I = i)$ (attained at $\sigma_i^{-1}(u_i^0)$), $0 \in \supp(\tilde V \mid J = j)$, and the within-cell differences of $\tilde U$ and $\tilde V$ generate $\Z^{r'}$. Moreover, for each fixed $(i, j)$, the map $(u, v) \mapsto (\iota^{-1}(u - u_i^0), \iota^{-1}(v - v_j^0))$ acts bijectively on supports and maps $u - v$ bijectively onto $\tilde u - \tilde v = \iota^{-1}((u - v) - (u_i^0 - v_j^0))$, so $H_U, H_V, H_D, d$, and $h$ are unchanged.
+
+It remains to verify $\mathcal{R}(\widetilde{\mathcal{M}}) \ge \mathcal{R}(\mathcal{M})$. Let $\bar\iota : \F_2^{r'} \to \F_2^r$ be the reduction of $\iota$ modulo~$2$; note that $\bar\iota$ need not be injective when $\Lambda_{\mathrm{gen}}$ is not saturated in $\Z^r$. Nevertheless, for any trial subspace $M' \le \F_2^{r'}$, its image $M := \bar\iota(M')$ is a subspace of $\F_2^r$ satisfying $|M| \le |M'|$, hence $\frac{1}{2}\ln |M| \le \frac{1}{2}\ln |M'|$. Furthermore, conditional on $I = i$, we have $\bar U = \bar\iota(\bar{\tilde U}) + \bar u_i^0$ in $\F_2^r$. Because $\bar\iota(M') = M$, two vectors in $\F_2^{r'}$ lying in the same coset of $M'$ map under $\bar\iota(\cdot) + \bar u_i^0$ into the same coset of $M$ in $\F_2^r$. Thus the coset $\bar U / M$ is a deterministic function of $(I, \bar{\tilde U} / M')$, which yields $\Ent(\bar U / M \mid I) \le \Ent(\bar{\tilde U} / M' \mid I)$. By the same reasoning, $\Ent(\bar V / M \mid J) \le \Ent(\bar{\tilde V} / M' \mid J)$. Taking the minimum over all $M' \le \F_2^{r'}$ shows that $\mathcal{R}(\mathcal{M}) \le \mathcal{R}(\widetilde{\mathcal{M}})$.
+\end{proof}
+
+We can now establish existence of a primitive normalized minimizer with at most two cells per side and derive its binary quotient lower bound.
+
+\begin{lemma}[Existence and structure of a two-cell minimizer]
+\label{lem:min}
+The infimum of the objective $\mathcal{F}$ in~\eqref{eq:objective} over all models of all finite ranks $r \ge 0$ is attained by a primitive normalized model with $|\mathcal{I}| \le 2$ and $|\mathcal{J}| \le 2$. At any primitive normalized minimizer (in fact, at any primitive normalized minimizer within any restricted class closed under deterministic cell refinements), for every binary quotient $W = \F_2^r / M$ with $|W| > 1$, the summed conditional parity entropy
+\[
+  \omega(W) := \Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J)
+\]
+satisfies $\omega(W) \ge (\ln |W|) / 0.52$. In particular, the full space $M = \F_2^r$ is the unique minimizer in the definition~\eqref{eq:reward} of $\mathcal{R}$, so $\mathcal{R} = \frac{1}{2} r \ell$.
+\end{lemma}
+
+\begin{proof}
+Fix positive integers $K_{\mathrm{L}}, K_{\mathrm{R}} \ge 1$, and consider the restricted class $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ of models obtained by starting with at most $K_{\mathrm{L}}$ original labels on the left and at most $K_{\mathrm{R}}$ original labels on the right, and allowing each original label to partition its supported subset of $A$ (respectively $-A$) deterministically into disjoint subcells. We first show that $\mathcal{F}$ attains its minimum on $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$.
+
+For any model in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$, the total number of supported atoms on the left is at most $K_{\mathrm{L}} N$ (since the subcells of each original label have disjoint supports inside $A$), and the total number of supported atoms on the right is at most $K_{\mathrm{R}} N$. By Lemma~\ref{lem:primitive-norm}, we may restrict attention to primitive normalized models in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ (note that normalization preserves the partition structure within each original label). Because $0$ lies in the support of every cell, every within-cell difference modulo~$2$ lies in the subspace $S_{\mathrm{par}} \le \F_2^r$ spanned by the supported parity vectors $\bar u, \bar v \in \F_2^r$. Primitivity of the model implies that these within-cell differences generate $\Z^r$ and hence span $\F_2^r$ modulo~$2$, so $S_{\mathrm{par}} = \F_2^r$ and therefore $r = \dim_{\F_2} S_{\mathrm{par}} \le (K_{\mathrm{L}} + K_{\mathrm{R}}) N$.
+
+Once the bounded number of cells and their subsets $A_i \subseteq A$, $A'_j \subseteq -A$ are specified, the values of $H_U, H_V, H_D$, and $\mathcal{R}$ depend on the lift maps $\sigma_i, \tau_j$ solely through: (a) the equality relation among differences $\sigma_i(a_1) - \tau_j(b_1) = \sigma_i(a_2) - \tau_j(b_2)$ within each cell pair $(i, j)$, and (b) the linear-algebraic isomorphism type of the configuration of parity vectors $\overline{\sigma_i(a)}, \overline{\tau_j(b)} \in \F_2^r$. Because the total number of atoms is at most $(K_{\mathrm{L}} + K_{\mathrm{R}}) N$, only finitely many such combinatorial patterns (incidence, difference-equality, and binary-parity patterns) are feasible with an integral readout $\Phi$. Retaining one concrete lift realization $(\sigma_i, \tau_j, \Phi)$ for each feasible pattern, the objective $\mathcal{F}$ is a continuous function of the cell weights and conditional atom probabilities on a compact product of closed simplices. Hence $\mathcal{F}$ attains a minimum on $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$. Applying Lemma~\ref{lem:primitive-norm} to a minimizer yields a primitive normalized minimizer in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$.
+
+Now let $\mathcal{M}$ be any primitive normalized minimizer in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ (or in the unrestricted class). Observe that $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ is closed under arbitrary deterministic refinements of cells: splitting any cell $i$ into disjoint subsets of $A_i$ (and similarly on the right) preserves the original-label partition property. Consider any deterministic cell refinement on both sides whose summed conditional label entropy (conditional on the old cell labels $I, J$) equals $u \ge 0$; that is, $H_U$ and $H_V$ decrease by a combined amount $u$. In the definition~\eqref{eq:reward}, conditioning on the refined cells decreases $\Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J)$ by at most $u$ for every subspace $M \le \F_2^r$, so $\mathcal{R}$ decreases by at most $u$. Meanwhile, $h$ increases by $u$, so $x = h / (k L_0)$ increases by $u / (k L_0)$, and hence the penalty $k f(x)$ increases by at most $k \cdot (\sup f') \cdot u / (k L_0) = (\sup f' / L_0) u$. By minimality of $\mathcal{F} = d + k f(x) - b\mathcal{R}$, the decrease in $H_D$ (namely, the information revealed about $D = U - V$ conditional on $(I, J)$) is bounded by
+\begin{equation}
+\label{eq:tag}
+  H_D - H_{D,\mathrm{ref}} \le \lambda u,
+  \qquad
+  \lambda := \frac{1}{2} + b + \frac{\sup f'}{L_0} \le \frac{1}{2} + \frac{2}{1500},
+\end{equation}
+where we used~\eqref{eq:g-and-b} and~\eqref{eq:k0-basic}.
+
+We now prove by induction on $\dim_{\F_2} W \ge 1$ that for every binary quotient $W = \F_2^r / M$ with $|W| > 1$, the summed conditional parity entropy $\omega(W) = \Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J)$ satisfies $\omega(W) \ge (\ln |W|) / 0.52$. Let $\pi_W : \F_2^r \to W$ be the quotient map, and refine the left and right cells deterministically by revealing $\pi_W(\bar U)$ and $\pi_W(\bar V)$, which has summed conditional entropy $u = \omega(W)$. Because $\pi_W(\bar D) = \pi_W(\bar U) - \pi_W(\bar V)$ is a deterministic function of $D$ and also of the revealed pair $(\pi_W(\bar U), \pi_W(\bar V))$, the chain rule (data processing) yields
+\[
+  \Ent(\pi_W(\bar D) \mid I, J)
+  = \mi\bigl(\pi_W(\bar D);\, D \mid I, J\bigr)
+  \le \mi\bigl(\pi_W(\bar U), \pi_W(\bar V);\, D \mid I, J\bigr)
+  = H_D - H_{D,\mathrm{ref}}
+  \le \lambda\,\omega(W)
+\]
+by~\eqref{eq:tag}. Applying Lemma~\ref{lem:common-subspace} in the binary vector space $W$ to $(\pi_W(\bar U), I)$ and $(\pi_W(\bar V), J)$ (whose conditional Ruzsa distance is at most $(\lambda - 1/2)\omega(W)$) gives a subspace $Q \le W$ such that the full-price cost satisfies
+\begin{equation}
+\label{eq:full-price-ub}
+  \ln |Q| + \omega(W / Q)
+  \le \Bigl(\frac{1}{2} + 15\Bigl(\lambda - \frac{1}{2}\Bigr)\Bigr)\omega(W)
+  \le \Bigl(\frac{1}{2} + \frac{30}{1500}\Bigr)\omega(W)
+  = 0.52\,\omega(W).
+\end{equation}
+Observe first that $Q \ne \{0\}$ in~\eqref{eq:full-price-ub}: indeed, we must have $\omega(W) > 0$, because if $\omega(W) = 0$ then $\pi_W(\bar U)$ and $\pi_W(\bar V)$ would be constant within every cell, forcing every within-cell difference into $\ker\pi_W = M \subsetneq \F_2^r$ and contradicting primitivity of $\mathcal{M}$; hence $Q = \{0\}$ has cost $\omega(W) > 0.52\,\omega(W)$ and cannot satisfy~\eqref{eq:full-price-ub}. For every nonzero subspace $Q \le W$, we verify that $\ln |Q| + \omega(W / Q) \ge \ln |W|$:
+\begin{itemize}
+  \item If $Q = W$, then $\ln |Q| + \omega(W / Q) = \ln |W| + 0 = \ln |W|$.
+  \item If $\{0\} \subsetneq Q \subsetneq W$, then $1 \le \dim_{\F_2}(W / Q) < \dim_{\F_2} W$, so the induction hypothesis gives $\omega(W / Q) \ge (\ln |W / Q|) / 0.52 > \ln |W / Q|$, and therefore
+  \[
+    \ln |Q| + \omega(W / Q) > \ln |Q| + \ln |W / Q| = \ln |W|.
+  \]
+\end{itemize}
+Combining this lower bound for the nonzero subspace $Q$ with~\eqref{eq:full-price-ub} yields $\ln |W| \le \ln |Q| + \omega(W / Q) \le 0.52\,\omega(W)$, which proves $\omega(W) \ge (\ln |W|) / 0.52$ for every nonzero quotient $W = \F_2^r / M$. In particular, for every proper subspace $M \subsetneq \F_2^r$,
+\[
+  \frac{1}{2}\ln |M| + \omega(\F_2^r / M)
+  \ge \frac{1}{2}\ln |M| + \frac{1}{0.52}\ln |\F_2^r / M|
+  > \frac{1}{2}\ln |M| + \frac{1}{2}\ln |\F_2^r / M|
+  = \frac{1}{2} r \ell,
+\]
+showing that $M = \F_2^r$ is the unique minimizer in~\eqref{eq:reward} and $\mathcal{R} = \frac{1}{2} r \ell$.
+
+Next, we reduce the number of cells of our primitive normalized minimizer $\mathcal{M} \in \mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ to at most two per side. Keep the right side $(J, V)$ and all conditional left distributions $\mu_i$ ($i \in \mathcal{I}$) fixed, and vary the positive left cell-weight vector $p = (p_i)_{i \in \mathcal{I}}$ subject to the two linear constraints
+\[
+  \sum_{i \in \mathcal{I}} p_i = 1, \qquad \sum_{i \in \mathcal{I}} p_i \Ent(U \mid I = i) = H_U.
+\]
+Every positive vector $p$ on this affine slice yields a valid model in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ with the same primitive lattice generation and the same $H_U, H_V, h$, and $x$. Consequently, the penalty $k f(x)$ is constant on the slice, while $H_D = \sum_{i \in \mathcal{I}} p_i \Ent(D \mid I = i, J)$ is an affine function of $p$. Moreover, because $M = \F_2^r$ is the strict unique minimizer in~\eqref{eq:reward} at the starting point, $\mathcal{R}$ remains constantly equal to $\frac{1}{2} r \ell$ in a neighborhood of $p$.
+
+If $|\mathcal{I}| \ge 3$, the affine slice has dimension at least $|\mathcal{I}| - 2 \ge 1$, so there exists a nonzero direction $v \in \R^{\mathcal{I}}$ tangent to the slice. Along the line $p(t) = p + t v$, the objective $\mathcal{F}(p(t))$ is affine near $t = 0$; by minimality at $t = 0$, its slope must vanish. Follow the ray $t \ge 0$ until the first value $t_1 > 0$ at which some coordinate of $p(t_1)$ reaches zero. We claim that $\mathcal{R}(p(t)) = \frac{1}{2} r \ell$ for all $t \in [0, t_1)$. Indeed, if there were a first $t_* \in (0, t_1)$ at which some proper subspace $M \subsetneq \F_2^r$ tied with $\F_2^r$ in~\eqref{eq:reward}, then on $[0, t_*]$ the reward would still equal $\frac{1}{2} r \ell$ and hence $\mathcal{F}(p(t_*)) = \mathcal{F}(p(0))$, so $p(t_*)$ would still be a minimizer in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$; since all coordinates of $p(t_*)$ are strictly positive, $p(t_*)$ would still be a primitive normalized minimizer, contradicting the strict uniqueness of $M = \F_2^r$ established above. By continuity of $\mathcal{F}$ up to the boundary $t = t_1$, we have $\mathcal{F}(p(t_1)) = \mathcal{F}(p(0))$. Discarding zero-weight cells and applying Lemma~\ref{lem:primitive-norm} yields a primitive normalized minimizer in $\mathcal{C}(K_{\mathrm{L}}, K_{\mathrm{R}})$ with strictly fewer left cells. Repeating on both sides produces a primitive normalized minimizer with $|\mathcal{I}| \le 2$ and $|\mathcal{J}| \le 2$.
+
+Finally, every model in the unrestricted class has finite label sets $\mathcal{I}, \mathcal{J}$ and thus belongs to $\mathcal{C}(|\mathcal{I}|, |\mathcal{J}|)$. By the preceding reduction, its objective is at least the minimum over $\mathcal{C}(2, 2)$ (where each of the at most two cells per side is regarded as its own original label). Hence a primitive normalized minimizer of $\mathcal{C}(2, 2)$ with $|\mathcal{I}| \le 2$ and $|\mathcal{J}| \le 2$ attains the unrestricted infimum of $\mathcal{F}$.
+\end{proof}
+
+We next derive the a priori bounds satisfied by the minimizer of Lemma~\ref{lem:min}.
+
+\begin{lemma}[A priori bounds at the minimizer]
+\label{lem:base-bounds}
+At a primitive normalized minimizer $\mathcal{M}$ of $\mathcal{F}$ (for which there exists a trial model with $\mathcal{F} \le k$), one has
+\begin{equation}
+\label{eq:base}
+  d + k f(x) - \frac{b r \ell}{2} \le k, \qquad
+  \frac{r \ell}{2} \le 2.08\,d, \qquad
+  d \le \frac{9375}{9362} k < 2 k, \qquad
+  x \le 2 C.
+\end{equation}
+In particular, $r \le 4.16\,d / \ell \le \frac{19500}{4681\,\ell} k < 6.02\,k$.
+\end{lemma}
+
+\begin{proof}
+The single-cell uniform identity trial on $(A, -A)$ in rank $r = 1$ (with $\sigma_1(a) = a$, $\tau_1(a') = a'$, $\Phi(z) = z$) has $H_U = H_V = \ln N$, $h = 0$, $x = 0$, $H_D = \Ent(U - V) \le \ln |A + A| = \ln N + k$, hence $d \le k$ and $\mathcal{R} \ge 0$, giving $\mathcal{F} \le k$. Since $\mathcal{R} = \frac{1}{2} r \ell$ at $\mathcal{M}$ by Lemma~\ref{lem:min}, this proves the first inequality in~\eqref{eq:base}.
+
+For the second inequality in~\eqref{eq:base}, the bound is trivial when $r = 0$ (since $d \ge 0$). When $r \ge 1$, applying Lemma~\ref{lem:min} to the full binary quotient $W = \F_2^r$ (with $M = \{0\}$) yields
+\[
+  \frac{r \ell}{0.52} \le \omega(\F_2^r) = \Ent(\bar U \mid I) + \Ent(\bar V \mid J).
+\]
+It therefore suffices to prove that $\Ent(\bar U \mid I) \le 4 d$ and $\Ent(\bar V \mid J) \le 4 d$. Fix any pair of cells $(i, j) \in \mathcal{I} \times \mathcal{J}$, and temporarily write $U_i, V_j$ for independent random variables with laws $\Law(U \mid I = i)$ and $\Law(V \mid J = j)$, together with an independent copy $V'_j$ of $V_j$ and $D_{i,j} := U_i - V_j$. First, because $\bar U_i = (U_i - 2 V_j) \bmod 2$ is a deterministic function of $U_i - 2 V_j$, conditioning on $\bar U_i$ and then further on $U_i$ yields
+\[
+  \Ent(U_i - 2 V_j) = \Ent(\bar U_i) + \Ent(U_i - 2 V_j \mid \bar U_i)
+  \ge \Ent(\bar U_i) + \Ent(U_i - 2 V_j \mid U_i)
+  = \Ent(\bar U_i) + \Ent(V_j).
+\]
+Second, consider the pair $(U_i - V_j - V'_j,\; V'_j - V_j)$, whose sum is $U_i - 2 V_j$. Given $(U_i, V_j)$, this pair determines and is determined by $V'_j$, which is independent of $(U_i, V_j)$. Therefore
+\begin{align*}
+  \Ent(U_i - 2 V_j) + \Ent(V_j)
+  &= \Ent(U_i - 2 V_j) + \Ent(V'_j \mid U_i, V_j) \\
+  &\le \Ent(U_i - 2 V_j) + \Ent(U_i - V_j - V'_j,\; V'_j - V_j \mid U_i - 2 V_j) \\
+  &= \Ent(U_i - V_j - V'_j,\; V'_j - V_j) \\
+  &\le \Ent(U_i - V_j - V'_j) + \Ent(V'_j - V_j).
+\end{align*}
+We bound each of the two terms on the right-hand side separately. By diminishing increments~\eqref{eq:submod} applied to $(U_i, -V_j, -V'_j)$,
+\[
+  \Ent(U_i - V_j - V'_j) \le \Ent(U_i - V_j) + \Ent(U_i - V'_j) - \Ent(U_i) = 2\Ent(D_{i,j}) - \Ent(U_i).
+\]
+By the entropic Ruzsa triangle inequality (Lemma~\ref{lem:ent-basics}(ii)) applied to $(V'_j, U_i, V_j)$,
+\[
+  \Ent(V'_j - V_j) \le \Ent(V'_j - U_i) + \Ent(U_i - V_j) - \Ent(U_i) = 2\Ent(D_{i,j}) - \Ent(U_i).
+\]
+Combining the preceding three displays gives
+\[
+  \Ent(\bar U_i) + 2\Ent(V_j) \le 4\Ent(D_{i,j}) - 2\Ent(U_i),
+\]
+and hence $\Ent(\bar U_i) \le 4\bigl(\Ent(D_{i,j}) - \frac{1}{2}\Ent(U_i) - \frac{1}{2}\Ent(V_j)\bigr)$. Averaging over $(I, J)$ yields $\Ent(\bar U \mid I) \le 4 d$. By symmetry, $\Ent(\bar V \mid J) \le 4 d$, so $r\ell / 0.52 \le 8 d$, i.e., $r\ell \le 4.16\,d$ and $r\ell / 2 \le 2.08\,d$.
+
+Substituting $r\ell / 2 \le 2.08\,d$ into the first inequality of~\eqref{eq:base} gives
+\[
+  (1 - 2.08\,b) d + k f(x) \le k.
+\]
+Since $b \le 1/1500$, we have $1 - 2.08\,b \ge 1 - \frac{52}{25 \cdot 1500} = \frac{9362}{9375} > \frac{1}{2}$. Because $f(x) \ge 0$, this implies $d \le \frac{9375}{9362} k < 2 k$; because $d \ge 0$, it also implies $f(x) \le 1$, which by~\eqref{eq:price-cond} forces $x \le 2 C$. Finally, using the lower bound $\ell > 0.69314$ (verified in Section~\ref{sec:price}), we obtain
+\[
+  r \le \frac{4.16\,d}{\ell} \le \frac{104 \cdot 9375}{25 \cdot 9362\,\ell} k = \frac{19500}{4681\,\ell} k < \frac{19500}{4681 \cdot 0.69314} k < 6.02\,k.
+\]
+\end{proof}
+
+Fix henceforth a primitive normalized minimizer $\mathcal{M}$ as in Lemma~\ref{lem:min}. If $r = 0$, then $U \equiv 0$ and $V \equiv 0$, so $H_U = H_V = 0$ and $h = 2 \ln N$. By~\eqref{eq:base}, $2\ln N = h = x k L_0 \le 2 C k L_0$, whence $N \le \exp(C k L_0)$; in this case $B = \{0\} \subset \R^0$ and $T = A$ immediately yield the covering bound with coefficient $C$. We therefore assume $r \ge 1$ throughout Sections~\ref{sec:walk}--\ref{sec:cover}.
+
+\section{Adjacent increments along the convolution walk}
+\label{sec:walk}
+
+For integers $n_1, n_2 \ge 0$, let $W_{n_1, n_2}$ denote the sum of $n_1$ independent copies of $U$ minus $n_2$ independent copies of $V$, all drawn with fresh independent cell tags $(I_1, \dots, I_{n_1}, J_1, \dots, J_{n_2})$, and let $H_{n_1, n_2}$ denote the conditional entropy of $W_{n_1, n_2}$ given all $n_1 + n_2$ tags. For $j \ge 1$, put
+\[
+  W_j := W_{j, j}, \qquad H_j := H_{j, j}, \qquad G_j := H_j - H_D, \qquad d_j := H_{2j} - H_j,
+\]
+and for $j \ge 2$, define the single-step increment $\Delta_j := H_j - H_{j-1}$.
+
+\begin{lemma}[Adjacent-increment pairing]
+\label{lem:walk}
+Let $L_{f'}$ be a Lipschitz constant for $f'$ on $[0, \infty)$, and put $C_f := 2 L_{f'}$. Writing $v := f'(x)$ at the minimizer $\mathcal{M}$ and setting
+\[
+  \alpha := \frac{1}{2} + \frac{v}{L_0} + \frac{C_f}{L_0^2}, \qquad \rho := 2\alpha,
+\]
+we have $\Delta_2 \le \rho d$ and $\Delta_{2j-1} + \Delta_{2j} \le \rho \Delta_j$ for every $j \ge 2$. Consequently, for every integer $\nu \ge 0$ and $n = 2^\nu$,
+\begin{equation}
+\label{eq:growth}
+  d_n \le \rho^{\nu + 1} d, \qquad G_n \le d \sum_{i=1}^{\nu} \rho^i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $n_1, n_2, n'_1, n'_2 \ge 1$ be positive integers with $n_1 + n'_1 = n_2 + n'_2 = n \ge 2$. Consider two independent experiments: a left walk
+\[
+  Z_{\mathrm{L}} := U_1 + \cdots + U_{n_1} - V_1 - \cdots - V_{n_2}
+\]
+with distinguished input $(I_1, U_1)$ and remaining tags $\mathbf{T}_{\mathrm{L}}$, and a negated right walk
+\[
+  Z_{\mathrm{R}} := -\bigl(U'_1 + \cdots + U'_{n'_1} - V'_1 - \cdots - V'_{n'_2}\bigr)
+\]
+with distinguished input $(J'_1, V'_1)$ and remaining tags $\mathbf{T}_{\mathrm{R}}$. On the left, enlarge the cell label $I_1$ to $(I_1, \mathbf{T}_{\mathrm{L}}, Z_{\mathrm{L}})$ and replace $\Law(U_1 \mid I_1)$ by the posterior law $\Law(U_1 \mid I_1, \mathbf{T}_{\mathrm{L}}, Z_{\mathrm{L}})$ using the same lift $\sigma_{I_1}$ on the supported subset of $A_{I_1}$. On the right, enlarge $J'_1$ to $(J'_1, \mathbf{T}_{\mathrm{R}}, Z_{\mathrm{R}})$ and use the posterior law $\Law(V'_1 \mid J'_1, \mathbf{T}_{\mathrm{R}}, Z_{\mathrm{R}})$ with the same lift $\tau_{J'_1}$. Because the unrestricted model class of Definition~\ref{def:model} permits arbitrary finite label sets and overlapping supports across cells, this defines a valid model $\mathcal{M}_{\mathrm{ref}}$ of rank $r$.
+
+We verify that the binary reward is unchanged: $\mathcal{R}(\mathcal{M}_{\mathrm{ref}}) = \mathcal{R}(\mathcal{M}) = \frac{1}{2} r \ell$. Let $W = \F_2^r / M$ be any binary quotient with $|W| > 1$, and write $\pi_W : \F_2^r \to W$ for the quotient projection. Because $n_2 \ge 1$, the walk $Z_{\mathrm{L}}$ can be written as $(U_1 - V_1)$ plus a sum of summands that are conditionally independent of $(U_1, V_1)$ given $(I_1, \mathbf{T}_{\mathrm{L}})$. Hence $\pi_W(\bar U_1) \to U_1 - V_1 \to Z_{\mathrm{L}}$ is a Markov chain conditional on $(I_1, \mathbf{T}_{\mathrm{L}})$. By the data processing inequality and the one-sided refinement bound~\eqref{eq:tag} applied to the deterministic label $\pi_W(\bar U_1)$ on the left,
+\[
+  \mi\bigl(\pi_W(\bar U_1);\, Z_{\mathrm{L}} \mid I_1, \mathbf{T}_{\mathrm{L}}\bigr)
+  \le \mi\bigl(\pi_W(\bar U_1);\, U_1 - V_1 \mid I_1, J_1\bigr)
+  \le \lambda\,\Ent(\pi_W(\bar U_1) \mid I_1).
+\]
+Thus the remaining conditional parity entropy on the left is at least $(1 - \lambda)\Ent(\pi_W(\bar U_1) \mid I_1)$. By the exact same argument on the right (using $n'_1 \ge 1$), the remaining conditional parity entropy on the right is at least $(1 - \lambda)\Ent(\pi_W(\bar V'_1) \mid J'_1)$. Summing the two bounds and invoking Lemma~\ref{lem:min} yields
+\[
+  \Ent_{\mathrm{ref}}(\bar U / M \mid I_{\mathrm{ref}}) + \Ent_{\mathrm{ref}}(\bar V / M \mid J_{\mathrm{ref}})
+  \ge (1 - \lambda)\,\omega(W)
+  \ge \frac{1 - \lambda}{0.52}\ln |W|
+  > \frac{1}{2}\ln |W|,
+\]
+since $\lambda \le 1/2 + 2/1500$ implies $(1 - \lambda)/0.52 \ge 748/780 > 1/2$. Therefore $M = \F_2^r$ remains the unique minimizer in~\eqref{eq:reward} for $\mathcal{M}_{\mathrm{ref}}$, giving $\mathcal{R}(\mathcal{M}_{\mathrm{ref}}) = \frac{1}{2} r \ell = \mathcal{R}(\mathcal{M})$.
+
+Next, let $u := \mi(U_1; Z_{\mathrm{L}} \mid I_1, \mathbf{T}_{\mathrm{L}}) + \mi(V'_1; Z_{\mathrm{R}} \mid J'_1, \mathbf{T}_{\mathrm{R}})$ be the total input entropy drop. By the same Markov chain $U_1 \to U_1 - V_1 \to Z_{\mathrm{L}}$ (and its right counterpart),
+\[
+  u \le \mi(U_1; U_1 - V_1 \mid I_1, J_1) + \mi(V'_1; U'_1 - V'_1 \mid I'_1, J'_1)
+  = (H_D - H_V) + (H_D - H_U) = 2 d \le 4 k,
+\]
+using~\eqref{eq:base}. In $\mathcal{M}_{\mathrm{ref}}$, the deficit $h$ increases by $u$ and $x$ increases by $\Delta x := u / (k L_0)$. Since $f'$ is $L_{f'}$-Lipschitz, integrating $f'(s) \le v + L_{f'}(s - x)$ over $s \in [x, x + \Delta x]$ yields
+\[
+  k\bigl(f(x + \Delta x) - f(x)\bigr)
+  \le k\Bigl(v\,\Delta x + \frac{L_{f'}}{2}(\Delta x)^2\Bigr)
+  = \frac{v}{L_0} u + \frac{L_{f'} u^2}{2 k L_0^2}
+  \le \Bigl(\frac{v}{L_0} + \frac{C_f}{L_0^2}\Bigr) u,
+\]
+where the last inequality uses $u \le 4 k$ and $C_f = 2 L_{f'}$.
+
+Let $\mathbf{T}_{\mathrm{all}} := (I_1, J'_1, \mathbf{T}_{\mathrm{L}}, \mathbf{T}_{\mathrm{R}})$ denote all $2 n$ tags. In $\mathcal{M}_{\mathrm{ref}}$, the distance $d$ changes by
+\[
+  d_{\mathrm{ref}} - d = -\mi\bigl(U_1 - V'_1;\, Z_{\mathrm{L}}, Z_{\mathrm{R}} \mid \mathbf{T}_{\mathrm{all}}\bigr) + \frac{1}{2} u.
+\]
+Since $\mathcal{R}(\mathcal{M}_{\mathrm{ref}}) = \mathcal{R}(\mathcal{M})$, minimality of $\mathcal{M}$ gives $d_{\mathrm{ref}} - d + k(f(x + \Delta x) - f(x)) \ge 0$, and therefore
+\[
+  \mi\bigl(U_1 - V'_1;\, Z_{\mathrm{L}}, Z_{\mathrm{R}} \mid \mathbf{T}_{\mathrm{all}}\bigr) \le \alpha u.
+\]
+Retaining only the difference $Z_{\mathrm{L}} - Z_{\mathrm{R}}$, notice that $Z_{\mathrm{L}} - Z_{\mathrm{R}}$ has the law of $W_{n_1 + n'_1, n_2 + n'_2} = W_n$, while deleting $U_1 - V'_1$ from $Z_{\mathrm{L}} - Z_{\mathrm{R}}$ leaves a walk with the law of $W_{n-1}$ that is conditionally independent of $(U_1, V'_1)$ given $\mathbf{T}_{\mathrm{all}}$. Thus
+\begin{equation}
+\label{eq:walk-master}
+  \Delta_n = H_n - H_{n-1}
+  = \mi\bigl(U_1 - V'_1;\, Z_{\mathrm{L}} - Z_{\mathrm{R}} \mid \mathbf{T}_{\mathrm{all}}\bigr)
+  \le \mi\bigl(U_1 - V'_1;\, Z_{\mathrm{L}}, Z_{\mathrm{R}} \mid \mathbf{T}_{\mathrm{all}}\bigr)
+  \le \alpha u.
+\end{equation}
+
+For each $j \ge 1$, denote the single-input informations in $W_j$ (conditional on all $2 j$ tags) by
+\[
+  e_j^{\mathrm{L}} := \mi(U_1; W_j \mid \text{tags}) = H_j - H_{j-1, j}, \qquad
+  e_j^{\mathrm{R}} := \mi(V_1; W_j \mid \text{tags}) = H_j - H_{j, j-1}.
+\]
+Choosing $(n_1, n_2) = (n'_1, n'_2) = (j, j)$ in~\eqref{eq:walk-master} gives $u = e_j^{\mathrm{L}} + e_j^{\mathrm{R}}$ and hence
+\[
+  \Delta_{2j} \le \alpha\bigl(e_j^{\mathrm{L}} + e_j^{\mathrm{R}}\bigr) \qquad (j \ge 1).
+\]
+For $j = 1$, we have $e_1^{\mathrm{L}} + e_1^{\mathrm{R}} = (H_D - H_V) + (H_D - H_U) = 2 d$, which yields $\Delta_2 \le 2\alpha d = \rho d$. For $j \ge 2$, choose instead $(n_1, n_2) = (j, j - 1)$ and $(n'_1, n'_2) = (j - 1, j)$ in~\eqref{eq:walk-master}, so $n = 2 j - 1$. Deleting $U_1$ from $W_{j, j-1}$ leaves $W_{j-1}$, so the left input information is $H_{j, j-1} - H_{j-1} = (H_j - e_j^{\mathrm{R}}) - H_{j-1} = \Delta_j - e_j^{\mathrm{R}}$; symmetrically, the right input information is $H_{j-1, j} - H_{j-1} = \Delta_j - e_j^{\mathrm{L}}$. Hence~\eqref{eq:walk-master} gives
+\[
+  \Delta_{2j-1} \le \alpha\bigl(2 \Delta_j - e_j^{\mathrm{L}} - e_j^{\mathrm{R}}\bigr) \qquad (j \ge 2).
+\]
+Adding the even and odd estimates cancels $e_j^{\mathrm{L}} + e_j^{\mathrm{R}}$ identically and yields $\Delta_{2j-1} + \Delta_{2j} \le 2\alpha \Delta_j = \rho \Delta_j$ for all $j \ge 2$.
+
+Finally, summing $\Delta_{2j-1} + \Delta_{2j} \le \rho \Delta_j$ over $j = m_0 + 1, \dots, 2 m_0$ (for any $m_0 \ge 1$) yields $d_{2 m_0} \le \rho d_{m_0}$. Since $d_1 = H_2 - H_1 = \Delta_2 \le \rho d$, induction on $\nu \ge 0$ gives $d_{2^\nu} \le \rho^{\nu + 1} d$, and telescoping $G_{2^\nu} = \sum_{i=0}^{\nu - 1} d_{2^i}$ yields $G_{2^\nu} \le d \sum_{i=1}^{\nu} \rho^i$.
+\end{proof}
+
+\section{Fourier peak localization via binary parity lifting}
+\label{sec:fourier}
+
+For our primitive normalized minimizer $\mathcal{M}$ of rank $r \ge 1$, define the average conditional covariance matrix
+\[
+  \Sigma := \E_I\bigl[\Cov(U \mid I)\bigr] + \E_J\bigl[\Cov(V \mid J)\bigr] \in \R^{r \times r}.
+\]
+Note that $\Sigma$ is symmetric positive definite: if $\xi \in \R^r$ satisfies $\xi^\top \Sigma \xi = 0$, then $\Var(\xi^\top U \mid I = i) = 0$ and $\Var(\xi^\top V \mid J = j) = 0$ for every cell $i, j$, so $\xi$ is orthogonal to every within-cell difference; by primitivity (Definition~\ref{def:primitive}(iii)), this forces $\xi = 0$. Define on $\T^r = \R^r / \Z^r$ the averaged squared characteristic function
+\[
+  P(\theta) := \E_{I, J}\bigl[|\varphi_{D \mid I, J}(\theta)|^2\bigr]
+  = \E_I\bigl[|\varphi_{U \mid I}(\theta)|^2\bigr]\,\E_J\bigl[|\varphi_{V \mid J}(\theta)|^2\bigr].
+\]
+We first isolate the binary parity-lifting mechanism used inside the dyadic frequency-halving argument.
+
+\begin{lemma}[Binary parity lifting from low-entropy integer labels]
+\label{lem:parity-lift}
+Let $\alpha_I(U)$ and $\beta_J(V)$ be arbitrary integer-valued deterministic functions of $(I, U)$ and $(J, V)$, respectively, and set
+\[
+  e := \Ent\bigl(\alpha_I(U) - \beta_J(V) \mid D, I, J\bigr).
+\]
+If $e < b\ell / 2$, then there exist a binary vector $\zeta \in \{0, 1\}^r \subset \Z^r$ and cell modes $\varepsilon_i, \varepsilon'_j \in \{0, 1\}$ ($i \in \mathcal{I}$, $j \in \mathcal{J}$) such that
+\begin{equation}
+\label{eq:parity-mode-err}
+  \PP\bigl(\alpha_I(U) - \zeta^\top U \not\equiv \varepsilon_I \pmod 2\bigr)
+  + \PP\bigl(\beta_J(V) - \zeta^\top V \not\equiv \varepsilon'_J \pmod 2\bigr)
+  \le 45 e.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Append $\alpha_I(U)$ and $\beta_J(V)$ as an $(r + 1)$-st integer coordinate to $U$ and $V$, obtaining vectors $\widetilde U := (U, \alpha_I(U))$ and $\widetilde V := (V, \beta_J(V))$ in $\Z^{r+1}$ with the same readout $\Phi$ (extended by zero on the new coordinate). Because the new coordinate is a deterministic function of $(I, U)$ on the left and of $(J, V)$ on the right, the conditional entropies $H_U, H_V$ (and hence $h, x$) are unchanged, whereas the difference entropy increases from $H_D$ to $H_D + e$. Let $\mathcal{R}_{\mathrm{new}}$ denote the binary reward~\eqref{eq:reward} of this $(r + 1)$-dimensional model, attained by a subspace $M_* \le \F_2^{r+1}$. By minimality of $\mathcal{M}$, we have $d + e + k f(x) - b\mathcal{R}_{\mathrm{new}} \ge d + k f(x) - b\mathcal{R}$, so
+\[
+  \mathcal{R}_{\mathrm{new}} \le \mathcal{R} + \frac{e}{b}.
+\]
+
+We claim that $M_*$ does not contain the vertical basis vector $e_{r+1} := (0, \dots, 0, 1) \in \F_2^{r+1}$. Indeed, let $\pi : \F_2^{r+1} \to \F_2^r$ be projection onto the first $r$ coordinates. If $e_{r+1} \in M_*$, then $\ker\pi \subseteq M_*$, so $M := \pi(M_*) \le \F_2^r$ satisfies $|M_*| = 2 |M|$, and $\pi$ induces a bijection between $\F_2^{r+1} / M_*$ and $\F_2^r / M$. Consequently,
+\[
+  \mathcal{R}_{\mathrm{new}}
+  = \frac{1}{2}\ln |M_*| + \Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J)
+  \ge \frac{\ell}{2} + \mathcal{R},
+\]
+which contradicts $\mathcal{R}_{\mathrm{new}} \le \mathcal{R} + e/b$ because $e < b\ell / 2$.
+
+Now pass to the quotient $W_* := \F_2^{r+1} / M_*$, let $C_{\mathrm{L}} := \overline{\widetilde U} / M_*$ and $C_{\mathrm{R}} := \overline{\widetilde V} / M_*$ be the resulting cosets in $W_*$, and set $\omega_* := \Ent(C_{\mathrm{L}} \mid I) + \Ent(C_{\mathrm{R}} \mid J)$. For any subspace $Q \le W_*$, its preimage $\widetilde M \le \F_2^{r+1}$ containing $M_*$ satisfies $|\widetilde M| = |Q|\,|M_*|$, so minimality of $M_*$ in $\mathcal{R}_{\mathrm{new}}$ gives
+\[
+  \frac{1}{2}\ln |Q| + \Ent(C_{\mathrm{L}} / Q \mid I) + \Ent(C_{\mathrm{R}} / Q \mid J) \ge \omega_*,
+\]
+and hence a fortiori $\ln |Q| + \Ent(C_{\mathrm{L}} / Q \mid I) + \Ent(C_{\mathrm{R}} / Q \mid J) \ge \omega_*$. Thus the minimum full-price subspace cost for $(C_{\mathrm{L}}, C_{\mathrm{R}})$ in $W_*$ equals $\omega_*$ (attained at $Q = \{0\}$).
+
+On the other hand, $C_{\mathrm{L}}$ and $C_{\mathrm{R}}$ are deterministic labels of $(I, U)$ and $(J, V)$ of summed conditional entropy $\omega_*$, and their difference $C_{\mathrm{L}} - C_{\mathrm{R}}$ is determined by $(D, \alpha_I(U) - \beta_J(V), I, J)$. Applying the chain rule and~\eqref{eq:tag} to the refinement of $\mathcal{M}$ by $(C_{\mathrm{L}}, C_{\mathrm{R}})$ gives
+\begin{align*}
+  \Ent(C_{\mathrm{L}} - C_{\mathrm{R}} \mid I, J)
+  &= \mi(C_{\mathrm{L}} - C_{\mathrm{R}};\, D \mid I, J) + \Ent(C_{\mathrm{L}} - C_{\mathrm{R}} \mid D, I, J) \\
+  &\le \mi(C_{\mathrm{L}}, C_{\mathrm{R}};\, D \mid I, J) + \Ent\bigl(\alpha_I(U) - \beta_J(V) \mid D, I, J\bigr)
+  \le \lambda \omega_* + e.
+\end{align*}
+Applying Lemma~\ref{lem:common-subspace} to $(C_{\mathrm{L}}, I)$ and $(C_{\mathrm{R}}, J)$ in $W_*$ therefore yields
+\[
+  \omega_* \le \frac{1}{2}\omega_* + 15\Bigl(\Bigl(\lambda - \frac{1}{2}\Bigr)\omega_* + e\Bigr).
+\]
+Since $\lambda - 1/2 \le 2/1500$, we have $15(\lambda - 1/2) \le 1/50$, so $0.48\,\omega_* \le 15 e$ and hence $\omega_* \le (15/0.48) e = 31.25\,e \le 45 e$.
+
+Because $e_{r+1} \notin M_*$, the subspace $M_* \le \F_2^r \times \F_2$ is the graph of a linear functional on $\pi(M_*)$. Extending this functional arbitrarily to all of $\F_2^r$ yields a vector $\zeta \in \{0, 1\}^r$ such that the linear map $(x, y) \mapsto y - \zeta^\top x \pmod 2$ vanishes on $M_*$ and therefore factors through $W_* = \F_2^{r+1} / M_*$. Consequently, the binary parities $B_{\mathrm{L}} := (\alpha_I(U) - \zeta^\top U) \bmod 2$ and $B_{\mathrm{R}} := (\beta_J(V) - \zeta^\top V) \bmod 2$ are deterministic functions of $C_{\mathrm{L}}$ and $C_{\mathrm{R}}$, respectively, so
+\[
+  \Ent(B_{\mathrm{L}} \mid I) + \Ent(B_{\mathrm{R}} \mid J) \le \omega_* \le 45 e.
+\]
+For any binary random variable $B$ with mode $\varepsilon \in \{0, 1\}$, writing $p_{\max} := \PP(B = \varepsilon) \ge 1/2$ gives $\Ent(B) \ge -\ln p_{\max} \ge 1 - p_{\max} = \PP(B \ne \varepsilon)$. Choosing $\varepsilon_i$ and $\varepsilon'_j$ to be the conditional modes of $B_{\mathrm{L}}$ given $I = i$ and $B_{\mathrm{R}}$ given $J = j$, and averaging over $I$ and $J$, establishes~\eqref{eq:parity-mode-err}.
+\end{proof}
+
+We now prove the quantitative Fourier peak localization bound.
+
+\begin{lemma}[Fourier peak localization]
+\label{lem:fourier}
+There exist constants $c_0 > 0$ and $K_0 < \infty$, depending only on the price function $f$, such that for every integer $n \ge 1$,
+\begin{equation}
+\label{eq:peak}
+  \int_{\{\theta \in \T^r : P(\theta) > 1 - c_0\}} P(\theta)^n \dd\theta
+  \le \frac{K_0^r}{\Theta(n \Sigma)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\theta \in \T^r$, define the minimal averaged circular variance
+\[
+  s(\theta) := \min_{(\xi_i)_{i \in \mathcal{I}},\; (\eta_j)_{j \in \mathcal{J}}}
+  \E\Bigl[\|\theta^\top U - \xi_I\|_{\T}^2 + \|\theta^\top V - \eta_J\|_{\T}^2\Bigr].
+\]
+We first relate $s(\theta)$ to $1 - P(\theta)$. For each $i \in \mathcal{I}$, choose $\xi_i \in \R$ so that $\E[e^{2\pi i(\theta^\top U - \xi_i)} \mid I = i] = |\varphi_{U \mid i}(\theta)|$. Using $\sin(\pi u) \ge 2 u$ for $u \in [0, 1/2]$, we have
+\[
+  1 - |\varphi_{U \mid i}(\theta)|^2
+  \ge 1 - |\varphi_{U \mid i}(\theta)|
+  = 2\,\E\bigl[\sin^2(\pi\|\theta^\top U - \xi_i\|_{\T}) \mid I = i\bigr]
+  \ge 8\,\E\bigl[\|\theta^\top U - \xi_i\|_{\T}^2 \mid I = i\bigr],
+\]
+and identically for $V$ given $J = j$. Writing $p_U := \E_I[|\varphi_{U \mid I}(\theta)|^2] \in [0, 1]$ and $p_V := \E_J[|\varphi_{V \mid J}(\theta)|^2] \in [0, 1]$, we have $1 - p_U \le 1 - p_U p_V$ and $1 - p_V \le 1 - p_U p_V$, so $(1 - p_U) + (1 - p_V) \le 2(1 - P(\theta))$. Averaging over $I$ and $J$ gives
+\begin{equation}
+\label{eq:s-vs-P}
+  s(\theta) \le \frac{1}{4}\bigl(1 - P(\theta)\bigr).
+\end{equation}
+
+Next, we establish a single dyadic frequency-halving step for a torus element with small positive $s = s(\theta) \in (0, s_0]$, where $s_0 \le 1/256$ is a small constant depending only on $f$ (so $s^{1/4} \le 1/4$ and $[1/2 - s^{1/4}, 1/2 + s^{1/4}] \subseteq [1/4, 3/4]$). Fix the Euclidean representative $\theta \in [0, 1)^r$ of this frequency, and fix minimizing centers $(\xi_i)_{i \in \mathcal{I}}$ and $(\eta_j)_{j \in \mathcal{J}}$ in $\R$ for $s(\theta)$. For a cut parameter $t \in [1/2 - s^{1/4}, 1/2 + s^{1/4}]$, write every real number $y$ uniquely as $y = \lfloor y + 1 - t \rfloor + r_t(y)$ with remainder $r_t(y) \in [t - 1, t)$, and define integer labels
+\[
+  \alpha_I(U) := \lfloor \theta^\top U - \xi_I + 1 - t \rfloor,
+  \qquad
+  -\beta_J(V) := \lfloor -\theta^\top V + \eta_J + 1 - t \rfloor,
+\]
+with remainders $r_1 := r_t(\theta^\top U - \xi_I) \in [t - 1, t)$ and $r_2 := r_t(-\theta^\top V + \eta_J) \in [t - 1, t)$. Because
+\[
+  \theta^\top D - \xi_I + \eta_J = \bigl(\alpha_I(U) - \beta_J(V)\bigr) + (r_1 + r_2),
+\]
+we predict $\alpha_I(U) - \beta_J(V)$ from $(D, I, J)$ by $\lfloor \theta^\top D - \xi_I + \eta_J + 1 - t \rfloor$. The prediction error is
+\[
+  \Delta_{\mathrm{cut}} := \bigl(\alpha_I(U) - \beta_J(V)\bigr) - \lfloor \theta^\top D - \xi_I + \eta_J + 1 - t \rfloor
+  = -\lfloor r_1 + r_2 + 1 - t \rfloor.
+\]
+Since $r_1, r_2 \in [t - 1, t)$ and $t \in [1/4, 3/4]$, we have $r_1 + r_2 + 1 - t \in [t - 1, t + 1) \subset [-3/4, 7/4)$, whence $\Delta_{\mathrm{cut}} \in \{-1, 0, 1\}$, and $\Delta_{\mathrm{cut}} \ne 0$ if and only if $r_1 + r_2 \notin [t - 1, t)$.
+
+Draw $t$ uniformly at random from $[1/2 - s^{1/4}, 1/2 + s^{1/4}]$ independently of $(I, U, J, V)$, and put $\delta_1 := \|\theta^\top U - \xi_I\|_{\T}$ and $\delta_2 := \|\theta^\top V - \eta_J\|_{\T}$. We partition the event $\{\Delta_{\mathrm{cut}} \ne 0\}$ into three regimes:
+\begin{enumerate}
+  \item \emph{$\delta_1 < 1/8$ and $\delta_2 < 1/8$:} since $t \in [1/4, 3/4]$, we have $|r_1| = \delta_1 < 1/8$ and $|r_2| = \delta_2 < 1/8$, so $|r_1 + r_2| < 1/4 \le \min\{t, 1 - t\}$, giving $r_1 + r_2 \in [t - 1, t)$ and $\Delta_{\mathrm{cut}} = 0$ deterministically.
+  \item \emph{$\delta_1 \ge 1/8$ and $\delta_2 \ge 1/8$:} by independence of $(I, U)$ and $(J, V)$ and Markov's inequality,
+  \[
+    \PP(\delta_1 \ge 1/8 \text{ and } \delta_2 \ge 1/8) = \PP(\delta_1 \ge 1/8)\,\PP(\delta_2 \ge 1/8) \le (64 s)^2 = 4096 s^2.
+  \]
+  \item \emph{Exactly one of $\delta_1, \delta_2$ is at least $1/8$:} consider $\delta_1 < 1/8 \le \delta_2$ (the symmetric case is identical). Since $\delta_1 < 1/8$ and $t \in [1/4, 3/4]$, the signed remainder $r_1$ equals the signed distance of $\theta^\top U - \xi_I$ to the nearest integer and is completely independent of $t$, with $|r_1| = \delta_1$. For fixed $(U, V, I, J)$, writing $y_2 := -\theta^\top V + \eta_J$, the condition $r_t(y_2) + r_1 \notin [t - 1, t)$ holds if and only if $t \bmod 1$ falls in the $1$-periodic crossing set of measure $|r_1| = \delta_1$ per unit period separating $y_2 \bmod 1$ from $(y_2 + r_1) \bmod 1$. Because the uniform cut interval $[1/2 - s^{1/4}, 1/2 + s^{1/4}]$ has length $2 s^{1/4} < 1$, the probability over $t$ that a crossing occurs is at most $\delta_1 / (2 s^{1/4})$. Averaging over $(I, U, J, V)$ via independence, Cauchy--Schwarz ($\E[\delta_1] \le \sqrt{s}$), and Markov's inequality ($\PP(\delta_2 \ge 1/8) \le 64 s$) yields
+  \[
+    \PP(\Delta_{\mathrm{cut}} \ne 0,\; \delta_1 < 1/8 \le \delta_2) \le \frac{\E[\delta_1]\,\PP(\delta_2 \ge 1/8)}{2 s^{1/4}} \le 32 s^{5/4}.
+  \]
+\end{enumerate}
+Summing all cases, the expected error probability over $t$ is at most $64 s^{5/4} + 4096 s^2 = O(s^{5/4})$. Choosing a deterministic cut $t \in [1/2 - s^{1/4}, 1/2 + s^{1/4}]$ achieving at most this average error probability, we have $p_{\mathrm{err}} := \PP(\Delta_{\mathrm{cut}} \ne 0) \le 64 s_0^{5/4} + 4096 s_0^2 \le 1/8 < 1/2$ (since $s \le s_0 \le 1/256$). Revealing first the indicator $\mathbf{1}_{\{\Delta_{\mathrm{cut}} \ne 0\}}$ and then the sign $\pm 1$ on the error event (with the standard convention $0\ln 0 = 0$ and monotonicity of binary entropy on $[0, 1/2]$), we obtain
+\begin{align*}
+  e &= \Ent\bigl(\alpha_I(U) - \beta_J(V) \mid D, I, J\bigr)
+  \le \Ent(\Delta_{\mathrm{cut}}) \\
+  &\le -p_{\mathrm{err}}\ln p_{\mathrm{err}} - (1 - p_{\mathrm{err}})\ln(1 - p_{\mathrm{err}}) + p_{\mathrm{err}}\ln 2
+  = O\bigl(s^{5/4}\ln(1/s)\bigr),
+\end{align*}
+with an absolute implied constant.
+
+Choosing $s_0 > 0$ small enough (depending only on $b$, hence only on $f$) ensures that $e < b\ell / 2$ whenever $0 < s \le s_0$. Lemma~\ref{lem:parity-lift} then supplies $\zeta \in \{0, 1\}^r$ and cell modes $\varepsilon_i, \varepsilon'_j \in \{0, 1\}$ such that the minority events $E_{\mathrm{L}} := \{\alpha_I(U) - \zeta^\top U \not\equiv \varepsilon_I \pmod 2\}$ and $E_{\mathrm{R}} := \{\beta_J(V) - \zeta^\top V \not\equiv \varepsilon'_J \pmod 2\}$ satisfy $\PP(E_{\mathrm{L}}) + \PP(E_{\mathrm{R}}) \le 45 e = O(s^{5/4}\ln(1/s))$.
+
+Define the halved frequency $\theta' := (\theta - \zeta)/2 \bmod \Z^r \in \T^r$ (using our fixed representative $\theta \in [0, 1)^r$) and new centers $\xi'_i := (\xi_i + \varepsilon_i)/2$ and $\eta'_j := (\eta_j + \varepsilon'_j)/2$. On the complement $E_{\mathrm{L}}^c$, we have $\alpha_I(U) - \zeta^\top U - \varepsilon_I \in 2\Z$, so
+\[
+  (\theta')^\top U - \xi'_I
+  \equiv \frac{(\theta^\top U - \xi_I) - \zeta^\top U - \varepsilon_I}{2}
+  = \frac{\alpha_I(U) - \zeta^\top U - \varepsilon_I + r_1}{2}
+  \equiv \frac{r_1}{2} \pmod 1.
+\]
+Similarly, on $E_{\mathrm{R}}^c$, since $\theta^\top V - \eta_J = \beta_J(V) - r_2$ and $\beta_J(V) - \zeta^\top V - \varepsilon'_J \in 2\Z$, we have $(\theta')^\top V - \eta'_J \equiv -r_2 / 2 \pmod 1$. Moreover, for every value of $r_1 \in [t - 1, t) \subset [-1/2 - s^{1/4}, 1/2 + s^{1/4})$, if $\delta_1 < 1/2 - s^{1/4}$ then $|r_1| = \delta_1$, whereas if $\delta_1 \ge 1/2 - s^{1/4}$ then $|r_1| / \delta_1 \le (1/2 + s^{1/4}) / (1/2 - s^{1/4}) = 1 + O(s^{1/4})$; hence $|r_1|^2 \le (1 + O(s^{1/4})) \delta_1^2$ always, and likewise $|r_2|^2 \le (1 + O(s^{1/4})) \delta_2^2$. Bounding $\|\cdot\|_{\T}^2 \le 1/4$ on the minority events $E_{\mathrm{L}}$ and $E_{\mathrm{R}}$, we conclude that
+\begin{equation}
+\label{eq:halving-step}
+  4 s(\theta')
+  \le \bigl(1 + O(s^{1/4})\bigr) s + \PP(E_{\mathrm{L}}) + \PP(E_{\mathrm{R}})
+  \le s\bigl(1 + C_{\mathrm{err}} s^{1/8}\bigr),
+\end{equation}
+for an absolute constant $C_{\mathrm{err}} > 0$ (after shrinking $s_0$ if needed so that $C_{\mathrm{err}} s_0^{1/8} \le 1$, which implies $s(\theta') \le \frac{1}{2} s(\theta)$).
+
+Now set $c_0 := 4 s_0$, and take any $\theta_0 \in \T^r$ with $P(\theta_0) > 1 - c_0$, so $s(\theta_0) \le \frac{1}{4}(1 - P(\theta_0)) < s_0$ by~\eqref{eq:s-vs-P}. Observe first that the only zero of $s$ on $\T^r$ is the origin $0 \in \T^r$: if $s(\theta) = 0$, then for every cell $i$ and every $u \in \supp(U \mid I = i)$ we have $\theta^\top u \equiv \xi_i \equiv \theta^\top 0 = 0 \pmod 1$ (since $0$ lies in every cell support by Definition~\ref{def:primitive}(ii)), and similarly $\theta^\top v \equiv 0 \pmod 1$ for every $v \in \supp(V \mid J = j)$; by primitivity, $\theta \in \Z^r$. Thus if $s(\theta_0) = 0$, then $\theta_0 = 0$ in $\T^r$ and $\min_{a \in \Z^r} \|\theta_0 - a\|_{\Sigma}^2 = 0 \le C_2(1 - P(\theta_0))$ holds trivially.
+
+Suppose instead that $s(\theta_0) > 0$. We iterate the halving step~\eqref{eq:halving-step} (lifting each $\theta_j \in \T^r$ to its representative in $[0, 1)^r$) to define a sequence $\theta_{j+1} = (\theta_j - \zeta_j)/2 \bmod \Z^r \in \T^r$ ($j \ge 0$). Note that $s(\theta_j) > 0$ persists for every $j \ge 0$: if $s(\theta_j) = 0$ for some $j \ge 1$, then $\theta_j \equiv 0 \pmod{\Z^r}$ by the primitivity remark just made, whence $\theta_0 \equiv 2^j \theta_j \equiv 0 \pmod{\Z^r}$ (as $\zeta_0, \dots, \zeta_{j-1} \in \Z^r$), contradicting $s(\theta_0) > 0$. By induction, $0 < s(\theta_j) \le 2^{-j} s(\theta_0) \le s_0$ for all $j \ge 0$, and multiplying~\eqref{eq:halving-step} over $0 \le i < j$ yields
+\[
+  4^j s(\theta_j) \le s(\theta_0) \prod_{i=0}^{j-1}\bigl(1 + C_{\mathrm{err}} s(\theta_i)^{1/8}\bigr)
+  \le s(\theta_0) \exp\!\left(C_{\mathrm{err}} s_0^{1/8} \sum_{i=0}^{\infty} 2^{-i/8}\right)
+  =: C'_2 s(\theta_0).
+\]
+Because $s : \T^r \to [0, \infty)$ is continuous on the compact torus $\T^r$ and vanishes only at $0 \in \T^r$, the convergence $s(\theta_j) \to 0$ implies $\theta_j \to 0$ in $\T^r$. Let $\tilde\theta_j \in [-1/2, 1/2)^r$ be the unique small Euclidean representative of $\theta_j$ modulo $\Z^r$, so that $\tilde\theta_j \to 0$ in $\R^r$. Because all cell supports are finite and contain the cell origin $0$, for all sufficiently large $j$ we have $|\tilde\theta_j^\top u| \le 1/16$ for all $u \in \supp(U \mid I = i)$ ($i \in \mathcal{I}$) and $|\tilde\theta_j^\top v| \le 1/16$ for all $v \in \supp(V \mid J = j)$ ($j \in \mathcal{J}$). For such $j$, in every cell $i$, any center $\xi_i \in [-1/2, 1/2]$ with $|\xi_i| > 1/4$ satisfies $\|\tilde\theta_j^\top u - \xi_i\|_{\T} \ge |\xi_i| - 1/16 > 3/16 > 1/16 \ge \|\tilde\theta_j^\top u - 0\|_{\T}$ on the entire support of cell $i$, so every minimizing center satisfies $|\xi_i| \le 1/4$ (and similarly $|\eta_{j'}| \le 1/4$ on the right). Consequently $|\tilde\theta_j^\top u - \xi_i| \le 5/16 < 1/2$, so circular distance coincides with ordinary Euclidean distance throughout every cell support. Minimizing the expected squared Euclidean distance in each cell yields the ordinary conditional variance, and thus
+\[
+  s(\theta_j)
+  = \E_I\bigl[\Var(\tilde\theta_j^\top U \mid I)\bigr] + \E_J\bigl[\Var(\tilde\theta_j^\top V \mid J)\bigr]
+  = \tilde\theta_j^\top \Sigma \tilde\theta_j.
+\]
+Since $2^j \tilde\theta_j \equiv 2^j \theta_j \equiv \theta_0 \pmod{\Z^r}$, setting $a := \theta_0 - 2^j \tilde\theta_j \in \Z^r$ (lifting $\theta_0$ to $[0, 1)^r$) and $C_2 := C'_2 / 4$ gives
+\begin{equation}
+\label{eq:quad-peak}
+  \min_{a \in \Z^r} \|\theta_0 - a\|_{\Sigma}^2
+  \le \|2^j \tilde\theta_j\|_{\Sigma}^2
+  = 4^j \tilde\theta_j^\top \Sigma \tilde\theta_j
+  = 4^j s(\theta_j)
+  \le C'_2 s(\theta_0)
+  \le C_2\bigl(1 - P(\theta_0)\bigr).
+\end{equation}
+
+Finally, put $\gamma_0 := \min\{\pi, 1/C_2\} > 0$. For any $\theta \in \T^r$ with $P(\theta) > 1 - c_0$, let $a_* \in \Z^r$ attain $\min_{a \in \Z^r}\|\theta - a\|_{\Sigma}$. By~\eqref{eq:quad-peak} and $1 - u \le e^{-u}$, we have $P(\theta) \le \exp(-\gamma_0 \|\theta - a_*\|_{\Sigma}^2)$. For every $a \in \Z^r$, the triangle inequality in the norm $\|\cdot\|_{\Sigma}$ gives $\|\theta - (a + a_*)\|_{\Sigma}^2 \le 2\|\theta - a_*\|_{\Sigma}^2 + 2\|a\|_{\Sigma}^2$. Summing over $a \in \Z^r$ (and reindexing $w := a + a_* \in \Z^r$) yields
+\[
+  P(\theta)^n \sum_{a \in \Z^r} e^{-\gamma_0 n \|a\|_{\Sigma}^2}
+  \le \sum_{a \in \Z^r} e^{-\gamma_0 n (\|\theta - a_*\|_{\Sigma}^2 + \|a\|_{\Sigma}^2)}
+  \le \sum_{w \in \Z^r} e^{-(\gamma_0 / 2) n \|\theta - w\|_{\Sigma}^2}.
+\]
+Integrating over $\theta \in \{P > 1 - c_0\} \subseteq \T^r$ and unfolding the lattice sum on the right-hand side into an integral over $\R^r$ gives
+\[
+  \left(\int_{\{P > 1 - c_0\}} P(\theta)^n \dd\theta\right) \sum_{a \in \Z^r} e^{-\gamma_0 n \|a\|_{\Sigma}^2}
+  \le \int_{\R^r} e^{-(\gamma_0 / 2) n \theta^\top \Sigma \theta} \dd\theta
+  = \frac{(2\pi / \gamma_0)^{r/2}}{\sqrt{\det(n\Sigma)}}.
+\]
+On the left-hand side, since $\gamma_0 \le \pi$, multivariate Gaussian Poisson summation on $\Z^r$ yields
+\[
+  \sum_{a \in \Z^r} e^{-\gamma_0 n \|a\|_{\Sigma}^2}
+  \ge \sum_{a \in \Z^r} e^{-\pi a^\top (n\Sigma) a}
+  = \frac{1}{\sqrt{\det(n\Sigma)}} \sum_{x \in \Z^r} e^{-\pi x^\top (n\Sigma)^{-1} x}
+  = \frac{\Theta(n\Sigma)}{\sqrt{\det(n\Sigma)}}.
+\]
+Dividing cancels $\sqrt{\det(n\Sigma)}$ and proves~\eqref{eq:peak} with $K_0 := \sqrt{2\pi / \gamma_0}$.
+\end{proof}
+
+\section{Reaching the lattice scale}
+\label{sec:lattice}
+
+We now connect the walk entropy $H_n$ to the lattice theta sum $\Theta(n\Sigma)$ at large scales $n$, and then transport $\ln\Theta(n\Sigma)$ back down to $\ln\Theta(\Sigma)$.
+
+\begin{lemma}[Lattice-scale entropy comparison via surprisal truncation]
+\label{lem:end}
+There exists a constant $C_3 > 0$, depending only on the price function $f$, such that for every integer $n \ge 1$,
+\[
+  n \ge C_3(1 + d_n) \quad \Longrightarrow \quad \ln\Theta(n\Sigma) - H_n \le C_3(1 + r + d_n).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $X := W_n$ and let $X'$ be an independent copy of $W_n$, with respective independent tag sequences $\mathbf{a}$ and $\mathbf{a}'$, and put $S := X + X'$. Define the conditional surprisals
+\[
+  l_X := -\ln p_{X \mid \mathbf{a}}(X), \qquad
+  l_{X'} := -\ln p_{X' \mid \mathbf{a}'}(X'), \qquad
+  l_S := -\ln p_{S \mid \mathbf{a}, \mathbf{a}'}(S),
+\]
+so that $\E[l_X] = \E[l_{X'}] = H_n$ and $\E[l_S] = H_{2n} = H_n + d_n$. Conditional on $(\mathbf{a}, \mathbf{a}')$, direct summation gives
+\[
+  \E\bigl[e^{l_X - l_S} \mid \mathbf{a}, \mathbf{a}'\bigr]
+  = \sum_{x'} p_{X' \mid \mathbf{a}'}(x') \sum_{x : p_{X \mid \mathbf{a}}(x) > 0} p_{S \mid \mathbf{a}, \mathbf{a}'}(x + x')
+  \le \sum_{x'} p_{X' \mid \mathbf{a}'}(x') = 1.
+\]
+Using the elementary inequality $y_+ \le e^y$ ($y \in \R$) inside $|l_S - l_X| = (l_S - l_X) + 2(l_X - l_S)_+$, we obtain
+\[
+  \E|l_S - l_X| \le \E[l_S - l_X] + 2\,\E[e^{l_X - l_S}] \le d_n + 2.
+\]
+By symmetry and the triangle inequality, $\E|l_X - l_{X'}| \le \E|l_X - l_S| + \E|l_S - l_{X'}| \le 2 d_n + 4$. Since $(X', \mathbf{a}')$ is independent of $(X, \mathbf{a})$ with $\E[l_{X'}] = H_n$, Jensen's inequality gives
+\[
+  \E|l_X - H_n| = \E\Bigl|\E[l_X - l_{X'} \mid X, \mathbf{a}]\Bigr| \le \E|l_X - l_{X'}| \le 2 d_n + 4.
+\]
+
+By Markov's inequality, the event $\mathcal{E}_0 := \{l_X \ge H_n - 8(1 + d_n)\}$ satisfies
+\[
+  \PP(\mathcal{E}_0^c) \le \frac{\E|l_X - H_n|}{8(1 + d_n)} \le \frac{2 d_n + 4}{8(1 + d_n)} \le \frac{1}{2},
+\]
+so $\PP(\mathcal{E}_0) \ge 1/2$. Let $q(\mathbf{a}) := \PP(\mathcal{E}_0 \mid \mathbf{a})$, and define the acceptance event $\mathcal{E}_{\mathrm{acc}} := \mathcal{E}_0 \cap \{q(\mathbf{a}) \ge 1/4\}$. Then
+\[
+  \PP(\mathcal{E}_{\mathrm{acc}}) = \E\bigl[q(\mathbf{a})\,\mathbf{1}_{\{q(\mathbf{a}) \ge 1/4\}}\bigr]
+  \ge \E[q(\mathbf{a})] - \frac{1}{4} \ge \frac{1}{2} - \frac{1}{4} = \frac{1}{4}.
+\]
+For every tag sequence $\mathbf{a}$ with $q(\mathbf{a}) \ge 1/4$, the conditioned distribution $\nu_{\mathbf{a}} := \Law(X \mid \mathbf{a}, \mathcal{E}_0)$ has maximum atom probability
+\[
+  \max_{x \in \Z^r} \nu_{\mathbf{a}}(x) \le \frac{e^{-H_n + 8(1 + d_n)}}{q(\mathbf{a})} \le 4 e^{-H_n + 8(1 + d_n)},
+\]
+and hence collision probability $\sum_{x \in \Z^r} \nu_{\mathbf{a}}(x)^2 \le \max_x \nu_{\mathbf{a}}(x) \le 4 e^{-H_n + 8(1 + d_n)}$.
+
+Because $(X', \mathbf{a}')$ is independent of $(X, \mathbf{a})$ and consists of $n$ independent copies of $D$, we have $\E_{\mathbf{a}'}[|\varphi_{X' \mid \mathbf{a}'}(\theta)|^2] = P(\theta)^n$. By Parseval's identity, for each accepted $\mathbf{a}$, the averaged collision probability of $S = X + X'$ conditional on $(\mathbf{a}, \mathcal{E}_{\mathrm{acc}})$ satisfies
+\begin{align*}
+  \E_{\mathbf{a}'}\!\left[\sum_{s \in \Z^r} \PP(S = s \mid \mathbf{a}, \mathbf{a}', \mathcal{E}_{\mathrm{acc}})^2\right]
+  &= \int_{\T^r} |\widehat{\nu}_{\mathbf{a}}(\theta)|^2 P(\theta)^n \dd\theta \\
+  &\le \int_{\{P > 1 - c_0\}} P(\theta)^n \dd\theta + (1 - c_0)^n \int_{\T^r} |\widehat{\nu}_{\mathbf{a}}(\theta)|^2 \dd\theta \\
+  &\le \frac{K_0^r}{\Theta(n\Sigma)} + 4 e^{-c_0 n - H_n + 8(1 + d_n)},
+\end{align*}
+where we used $|\widehat{\nu}_{\mathbf{a}}(\theta)| \le 1$ and Lemma~\ref{lem:fourier} on the peak set, together with $1 - c_0 \le e^{-c_0}$ and Parseval's identity $\int_{\T^r} |\widehat{\nu}_{\mathbf{a}}|^2 \dd\theta = \sum_x \nu_{\mathbf{a}}(x)^2$ on its complement.
+
+For any discrete distribution $p$, Jensen's inequality for $-\ln$ yields $\Ent(p) \ge -\ln\sum_s p(s)^2$. Applying Jensen's inequality again to the expectation over $\mathbf{a}'$ and using $\ln(A + B) \le \max\{\ln A, \ln B\} + \ln 2$, we obtain for every accepted $\mathbf{a}$:
+\[
+  \E_{\mathbf{a}'}\bigl[\Ent(S \mid \mathbf{a}, \mathbf{a}', \mathcal{E}_{\mathrm{acc}})\bigr]
+  \ge H_n + \min\bigl\{\ln\Theta(n\Sigma) - H_n - r\ln K_0,\; c_0 n - 8(1 + d_n) - \ln 4\bigr\} - \ln 2.
+\]
+On the complementary event $\mathcal{E}_{\mathrm{acc}}^c$, conditioning further on $X$ leaves the independent block $X'$, so $\Ent(S \mid \mathbf{a}, \mathbf{a}', \mathcal{E}_{\mathrm{acc}}^c) \ge \Ent(X' \mid \mathbf{a}') = H_n$. Since conditioning on the indicator $\mathbf{1}_{\mathcal{E}_{\mathrm{acc}}}$ cannot increase entropy,
+\[
+  H_n + d_n = H_{2n} \ge \PP(\mathcal{E}_{\mathrm{acc}})\,\Ent(S \mid \mathbf{a}, \mathbf{a}', \mathcal{E}_{\mathrm{acc}}) + \PP(\mathcal{E}_{\mathrm{acc}}^c)\,H_n.
+\]
+Subtracting $H_n$ and dividing by $\PP(\mathcal{E}_{\mathrm{acc}}) \ge 1/4$ gives
+\[
+  \min\bigl\{\ln\Theta(n\Sigma) - H_n - r\ln K_0,\; c_0 n - 8(1 + d_n) - \ln 4\bigr\} \le 4 d_n + \ln 2.
+\]
+Choose $C_3 := \max\{\ln K_0,\; 12 + \ln 8,\; (12 + \ln 8) / c_0\} + 1$. Whenever $n \ge C_3(1 + d_n)$, we have
+\[
+  c_0 n - 8(1 + d_n) - \ln 4 > (12 + \ln 8)(1 + d_n) - 8(1 + d_n) - \ln 4 > 4 d_n + \ln 2,
+\]
+so the minimum must be attained by the first term. Hence $\ln\Theta(n\Sigma) - H_n \le r\ln K_0 + 4 d_n + \ln 2 \le C_3(1 + r + d_n)$.
+\end{proof}
+
+We next prove the scale-comparison bound for $\Theta(n\Sigma)$. Notice that the hypothesis that $\Sigma$ is the covariance matrix of the primitive minimizer $\mathcal{M}$ (and not an arbitrary positive definite matrix) is essential here: for an arbitrary matrix $\Sigma = \varepsilon I_r$ with $\varepsilon \ll 1/n$, $\Theta(\Sigma)$ and $\Theta(n\Sigma)$ are both $1 + o(1)$.
+
+\begin{lemma}[Theta-function scaling for the minimizer's covariance]
+\label{lem:lattice}
+Let $\Sigma = \E_I[\Cov(U \mid I)] + \E_J[\Cov(V \mid J)]$ be the covariance matrix of the primitive normalized minimizer $\mathcal{M}$ from Lemma~\ref{lem:min}. Then for every integer $n \ge 1$,
+\begin{equation}
+\label{eq:theta-scale}
+  \ln\Theta(n\Sigma) - \ln\Theta(\Sigma) \ge \frac{r}{2}\ln n - (16 \ell + \pi) r.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We combine three ingredients: binary mixing of dyadic sums of $U$, a discrete Gaussian $G$ with covariance bounded by $\Sigma / (2\pi)$, and a shifted discrete Gaussian entropy upper bound.
+
+\emph{Step 1: Binary mixing.}
+For every binary quotient $W = \F_2^r / M$ with $|W| > 1$, Lemma~\ref{lem:min} yields $\Ent(\bar U / M \mid I) + \Ent(\bar V / M \mid J) \ge (\ln |W|) / 0.52$. Since $\Ent(\bar V / M \mid J) \le \ln |W|$, it follows that
+\[
+  \Ent(\bar U / M \mid I) \ge \Bigl(\frac{1}{0.52} - 1\Bigr)\ln |W| = \frac{12}{13}\ln |W|.
+\]
+For each integer $j \ge 0$, let $B_j \in \F_2^r$ denote the modulo-$2$ reduction of the sum of $2^j$ independent copies of $U$ with fresh tags $\mathbf{I}_j$, and set $\beta_j := \Ent(B_j \mid \mathbf{I}_j) \le r\ell$. Conditioning on the first $2^j - 1$ summands shows that $\Ent(B_j / M \mid \mathbf{I}_j) \ge \Ent(\bar U / M \mid I) \ge \frac{12}{13}\ln |W|$ for every quotient $W = \F_2^r / M$. Applying Lemma~\ref{lem:common-subspace} to two independent copies of $(B_j, \mathbf{I}_j)$ (whose difference in $\F_2^r$ has law $B_{j+1}$ and Ruzsa distance $\beta_{j+1} - \beta_j$), note that every subspace $M \le \F_2^r$ with quotient $W = \F_2^r / M$ has full-price cost
+\[
+  \ln |M| + 2\,\Ent(B_j / M \mid \mathbf{I}_j)
+  \ge (r\ell - \ln |W|) + \frac{24}{13}\ln |W|
+  = r\ell + \frac{11}{13}\ln |W| \ge r\ell.
+\]
+Hence~\eqref{eq:binary} gives $r\ell \le \beta_j + 15(\beta_{j+1} - \beta_j)$, i.e., $r\ell - \beta_j \le 15(\beta_{j+1} - \beta_j)$. Summing over $j = 0, \dots, s - 1$ telescopes the right-hand side to $15(\beta_s - \beta_0) \le 15 r\ell$, giving
+\begin{equation}
+\label{eq:binary-mixing}
+  \sum_{j=0}^{s-1}(r\ell - \beta_j) \le 15 r\ell \qquad \text{for every } s \ge 0.
+\end{equation}
+
+\emph{Step 2: Discrete Gaussian covariance bound.}
+Let $G$ be the discrete Gaussian random variable on $\Z^r$ with mass function $p_G(a) := \Theta(\Sigma)^{-1}\exp(-\pi a^\top \Sigma^{-1} a)$. Clearly,
+\[
+  \Ent(G) = \ln\Theta(\Sigma) + \pi\,\E[G^\top \Sigma^{-1} G] \ge \ln\Theta(\Sigma).
+\]
+For any symmetric positive definite matrix $S \in \R^{r \times r}$ and any shift $\mu \in \R^r$, multivariate Gaussian Poisson summation on $\Z^r$ gives
+\begin{equation}
+\label{eq:shifted-theta}
+\begin{aligned}
+  \sum_{a \in \Z^r} \exp\bigl(-\pi (a - \mu)^\top S^{-1} (a - \mu)\bigr)
+  &= \sqrt{\det S} \sum_{\xi \in \Z^r} e^{-2\pi i \mu^\top \xi} \exp\bigl(-\pi \xi^\top S \xi\bigr) \\
+  &\le \sqrt{\det S} \sum_{\xi \in \Z^r} \exp\bigl(-\pi \xi^\top S \xi\bigr)
+  = \Theta(S),
+\end{aligned}
+\end{equation}
+because every Fourier coefficient $\exp(-\pi\xi^\top S \xi)$ is positive and $|e^{-2\pi i \mu^\top \xi}| = 1$. Now compute the moment generating function of $G$ for any $t \in \R^r$ by completing the square:
+\begin{align*}
+  \E\bigl[e^{t^\top G}\bigr]
+  &= \frac{1}{\Theta(\Sigma)} \sum_{a \in \Z^r} \exp\bigl(-\pi a^\top \Sigma^{-1} a + t^\top a\bigr) \\
+  &= \exp\!\left(\frac{t^\top \Sigma t}{4\pi}\right)
+     \frac{1}{\Theta(\Sigma)}
+     \sum_{a \in \Z^r} \exp\!\left(-\pi\Bigl(a - \frac{\Sigma t}{2\pi}\Bigr)^\top \Sigma^{-1} \Bigl(a - \frac{\Sigma t}{2\pi}\Bigr)\right)
+  \le \exp\!\left(\frac{t^\top \Sigma t}{4\pi}\right),
+\end{align*}
+where the inequality is~\eqref{eq:shifted-theta} with $S = \Sigma$ and $\mu = \Sigma t / (2\pi)$. Since $\E[G] = 0$ by symmetry ($G$ and $-G$ have the same distribution), comparing the second-order Taylor expansions of both sides at $t = 0$ yields $t^\top \Cov(G) t \le (2\pi)^{-1} t^\top \Sigma t$ for every $t \in \R^r$, that is,
+\[
+  \Cov(G) \preceq \frac{1}{2\pi}\Sigma.
+\]
+
+\emph{Step 3: Dyadic block construction and KL upper bound.}
+Put $s := \lfloor \log_4 n \rfloor \ge 0$, so $4^s \le n < 4^{s+1}$. For each $0 \le i < s$, let $Y_i$ be the sum of $2^{s - 1 - i}$ independent copies of $U$ with fresh tags, choosing $G, Y_0, \dots, Y_{s-1}$ mutually independent, and form
+\[
+  X := 2^s G + \sum_{i=0}^{s-1} 2^i Y_i
+\]
+(with the empty sum interpreted as $0$ when $s = 0$). Let $\mathbf{T}$ denote the collection of all cell tags in $Y_0, \dots, Y_{s-1}$.
+
+To bound $\Ent(X \mid \mathbf{T})$ from below, extract the base-$2$ digits of $X$ from lowest to highest, followed by the quotient $\lfloor X / 2^s \rfloor$. By the chain rule, at step $i$ ($0 \le i < s$), conditioning further on the earlier blocks $Y_0, \dots, Y_{i-1}$ fixes the carry into bit position $i$, so the $i$-th binary digit of $X$ is a deterministic translate of $Y_i \bmod 2$, which has law $B_{s - 1 - i}$ and conditional entropy $\beta_{s - 1 - i}$. Finally, conditioning on all of $Y_0, \dots, Y_{s-1}$ leaves a deterministic translate of $G$, contributing $\Ent(G) \ge \ln\Theta(\Sigma)$. Summing and reindexing $j := s - 1 - i$, and applying~\eqref{eq:binary-mixing}, we obtain
+\begin{equation}
+\label{eq:X-ent-lb}
+  \Ent(X \mid \mathbf{T})
+  \ge \Ent(G) + \sum_{j=0}^{s-1} \beta_j
+  \ge \ln\Theta(\Sigma) + s r \ell - 15 r \ell.
+\end{equation}
+
+On the other hand, since each left copy has average conditional covariance $\E_I[\Cov(U \mid I)] \preceq \Sigma$ and the blocks are conditionally independent given $\mathbf{T}$,
+\[
+  \E_{\mathbf{T}}\bigl[\Cov(X \mid \mathbf{T})\bigr]
+  \preceq \left(\frac{4^s}{2\pi} + \sum_{i=0}^{s-1} 4^i \cdot 2^{s - 1 - i}\right)\Sigma
+  = \left(\frac{4^s}{2\pi} + 2^{s-1}(2^s - 1)\right)\Sigma
+  \preceq \Bigl(\frac{1}{2\pi} + \frac{1}{2}\Bigr) 4^s \Sigma \preceq n\Sigma,
+\]
+because $(2\pi)^{-1} + 1/2 < 1$ and $4^s \le n$. For each fixed tag realization $\mathbf{T} = \mathbf{t}$, let $\mu_{\mathbf{t}} := \E[X \mid \mathbf{T} = \mathbf{t}] \in \R^r$ and define the shifted discrete Gaussian distribution on $\Z^r$,
+\begin{align*}
+  q_{\mathbf{t}}(x) &:= \frac{1}{Z(\mu_{\mathbf{t}})} \exp\bigl(-\pi (x - \mu_{\mathbf{t}})^\top (n\Sigma)^{-1} (x - \mu_{\mathbf{t}})\bigr), \\
+  Z(\mu_{\mathbf{t}}) &:= \sum_{x \in \Z^r} \exp\bigl(-\pi (x - \mu_{\mathbf{t}})^\top (n\Sigma)^{-1} (x - \mu_{\mathbf{t}})\bigr).
+\end{align*}
+By~\eqref{eq:shifted-theta} with $S = n\Sigma$, we have $Z(\mu_{\mathbf{t}}) \le \Theta(n\Sigma)$. Nonnegativity of the Kullback--Leibler divergence $\DKL(\Law(X \mid \mathbf{T} = \mathbf{t}) \,\Vert\, q_{\mathbf{t}}) \ge 0$ gives
+\begin{align*}
+  \Ent(X \mid \mathbf{T} = \mathbf{t})
+  &\le \E\bigl[-\ln q_{\mathbf{t}}(X) \mid \mathbf{T} = \mathbf{t}\bigr] \\
+  &= \ln Z(\mu_{\mathbf{t}}) + \pi\,\E\bigl[(X - \mu_{\mathbf{t}})^\top (n\Sigma)^{-1} (X - \mu_{\mathbf{t}}) \mid \mathbf{T} = \mathbf{t}\bigr] \\
+  &\le \ln\Theta(n\Sigma) + \pi\,\tr\bigl((n\Sigma)^{-1}\Cov(X \mid \mathbf{T} = \mathbf{t})\bigr).
+\end{align*}
+Averaging over $\mathbf{T}$ and using $\E_{\mathbf{T}}[\Cov(X \mid \mathbf{T})] \preceq n\Sigma$ yields $\tr((n\Sigma)^{-1}\E_{\mathbf{T}}[\Cov(X \mid \mathbf{T})]) \le \tr(I_r) = r$, and hence
+\[
+  \Ent(X \mid \mathbf{T}) \le \ln\Theta(n\Sigma) + \pi r.
+\]
+Comparing this with~\eqref{eq:X-ent-lb} and noting $s \ell = \lfloor \log_4 n \rfloor \ln 2 \ge \frac{1}{2}\ln n - \ell$ gives~\eqref{eq:theta-scale}.
+\end{proof}
+
+\section{The preliminary ellipsoidal covering estimate}
+\label{sec:cover}
+
+We now assemble Sections~\ref{sec:variational}--\ref{sec:lattice} to prove the preliminary covering estimate with coefficient $C$ for any admissible price function $f$ satisfying~\eqref{eq:price-cond}. First we record the elementary residue-class packing bound for centered ellipsoids, which will also be used in Section~\ref{sec:inj}.
+
+\begin{lemma}[Residue-class dilation bound for lattice points in an ellipsoid]
+\label{lem:mod-pack}
+Let $B \subset \R^r$ ($r \ge 1$) be a centered ellipsoid, let $s_1 > 0$, and let $q_0 \ge 1$ be an integer. Then
+\[
+  |q_0 s_1 B \cap \Z^r| \le (2 q_0)^r |s_1 B \cap \Z^r|.
+\]
+More generally, for any real $\lambda_1 \ge 1/2$ and any integer $Q \ge 2\lambda_1$,
+\[
+  |\lambda_1 s_1 B \cap \Z^r| \le Q^r |s_1 B \cap \Z^r|,
+\]
+and the same inequality holds when $\Z^r$ is replaced by any subgroup $\Gamma \le \Z^r$ (e.g., $\ker\Phi$).
+\end{lemma}
+
+\begin{proof}
+Partition $\lambda_1 s_1 B \cap \Gamma$ into residue classes modulo $Q \Gamma$; since $\Gamma$ is free abelian of rank at most $r$, there are at most $Q^r$ classes. In each nonempty class, fix one representative $v_0 \in \lambda_1 s_1 B \cap \Gamma$. For any $v$ in the same class, $v - v_0 \in Q\Gamma$, and by symmetry and convexity of $B$, $v - v_0 \in 2\lambda_1 s_1 B$. Hence $(v - v_0)/Q \in (2\lambda_1 / Q) s_1 B \cap \Gamma \subseteq s_1 B \cap \Gamma$. Thus each class contains at most $|s_1 B \cap \Gamma|$ elements, proving the bound. Taking $\lambda_1 = q_0$ and $Q = 2 q_0$ gives the first statement.
+\end{proof}
+
+\begin{proposition}[Preliminary ellipsoidal cover for an admissible price function]
+\label{prop:prelim-cover}
+Let $f : [0, \infty) \to [0, \infty)$ satisfy the assumptions of Section~\ref{sec:variational} and the price condition~\eqref{eq:price-cond} for a constant $C > 0$. Then there exist constants $C_4, k_0 \ge 1$ depending only on $f$ such that for every finite set $A \subset \Z$ with $N = |A| \ge 2$ and $k = \ln(|A + A| / N)$, there exist an integer $0 \le r < 6.02\,k$, a centered ellipsoid $B \subset \R^r$, a group homomorphism $\Phi : \Z^r \to \Z$, and a finite set $T \subset \Z$ satisfying
+\[
+  A \subseteq T + \Phi(B \cap \Z^r), \qquad
+  |B \cap \Z^r| \le N, \qquad
+  \ln |T| \le C k \ln(2 + k) + O_f(k).
+\]
+\end{proposition}
+
+\begin{proof}
+We fix the constants in strict non-circular order. Let $C_3 > 0$ be the constant from Lemma~\ref{lem:end} (depending only on $f$) and $C_f = 2 L_{f'}$ be the constant from Lemma~\ref{lem:walk}. First set
+\begin{equation}
+\label{eq:C4-choice}
+  C_4 := C_3\Bigl(1 + 2\exp\Bigl(\frac{2\sup f'}{\ell} + 1\Bigr)\Bigr),
+\end{equation}
+which depends only on $f$. Next, choose $k_0 \ge 2$ sufficiently large depending only on $(f, C_4)$ (hence only on $f$) so that~\eqref{eq:k0-basic} holds and so that, for every $k > 0$, writing $L_0 := \ln(k + k_0)$ and $\nu := \lceil \log_2(C_4(k + k_0)) \rceil$, we have
+\begin{equation}
+\label{eq:k0-nu}
+  \Bigl(\frac{L_0}{\ell} + \log_2 C_4 + 2\Bigr)\Bigl(\frac{2\sup f'}{L_0} + \frac{2 C_f}{L_0^2}\Bigr)
+  \le \frac{2\sup f'}{\ell} + 1.
+\end{equation}
+This is possible because as $k_0 \to \infty$ (hence $L_0 \to \infty$), the left-hand side of~\eqref{eq:k0-nu} converges uniformly in $k > 0$ to $2(\sup f') / \ell$.
+
+Let $\mathcal{M}$ be the primitive normalized minimizer of $\mathcal{F}$ given by Lemma~\ref{lem:min}. By Lemma~\ref{lem:base-bounds}, $r < 6.02\,k$, and as noted at the end of Section~\ref{sec:variational}, the case $r = 0$ is immediate. Assume henceforth that $r \ge 1$.
+
+\emph{Step 1: Bounding $z := \ln\Theta(\Sigma) - H_D$.}
+Put $n := 2^\nu$. Since $\nu \le L_0 / \ell + \log_2 C_4 + 1$ and $\ln\rho \le \rho - 1 = 2 v / L_0 + 2 C_f / L_0^2$, condition~\eqref{eq:k0-nu} guarantees
+\[
+  \rho^{\nu + 1} \le \exp\Bigl(\frac{2\sup f'}{\ell} + 1\Bigr).
+\]
+By Lemma~\ref{lem:base-bounds} ($d \le 2 k$) and Lemma~\ref{lem:walk} ($d_n \le \rho^{\nu + 1} d$), the choice~\eqref{eq:C4-choice} implies
+\[
+  n = 2^\nu \ge C_4(k + k_0) \ge C_3\bigl(1 + 2\exp(2\sup f'/\ell + 1) k\bigr) \ge C_3(1 + d_n).
+\]
+Hence Lemma~\ref{lem:end} applies to $n$, and together with Lemma~\ref{lem:lattice} yields
+\[
+  z = \ln\Theta(\Sigma) - H_D
+  \le \bigl(H_n - H_D\bigr) - \frac{r}{2}\ln n + C_3(1 + r + d_n) + (16\ell + \pi) r.
+\]
+Here $\ln n = \nu\ell = L_0 + O_f(1)$, $r = O(k)$, $d_n = O_f(k)$, and $1 = O(k)$ (since $k \ge \ln(3/2)$). Moreover, uniformly for $v \in [0, \sup f']$, since $\rho = \exp(2 v / L_0 + O_f(L_0^{-2}))$ and $\nu = L_0 / \ell + O_f(1)$, for every $1 \le i \le \nu$ we have $\rho^i = e^{2 v i / L_0} + O_f(L_0^{-1})$, so the Riemann sum approximation gives
+\[
+  \sum_{i=1}^{\nu} \rho^i
+  = L_0 \cdot \frac{1}{L_0}\sum_{i=1}^{\lfloor L_0 / \ell \rfloor} e^{2 v i / L_0} + O_f(1)
+  = L_0 \int_0^{1/\ell} e^{2 v t}\dd t + O_f(1)
+  = L_0 g(v) + O_f(1).
+\]
+Applying~\eqref{eq:growth},~\eqref{eq:base},~\eqref{eq:g-and-b}, and~\eqref{eq:price-cond} in turn, we obtain
+\begin{align}
+  z &\le \Bigl(d\,g(v) - \frac{r}{2}\Bigr) L_0 + O_f(k) \nonumber \\
+    &\le \Bigl(k\bigl(1 - f(x)\bigr) g(v) + \frac{r}{2}\bigl(b \ell\,g(v) - 1\bigr)\Bigr) L_0 + O_f(k) \nonumber \\
+    &\le C k L_0 + O_f(k), \label{eq:z-bound}
+\end{align}
+because $b \ell\,g(v) \le b \ell\,g(\sup f') \le 1/2 < 1$ and $(1 - f(x))g(v) \le C$ for $0 \le x \le 2C$. We also already have $h / 2 = \frac{1}{2} x k L_0 \le C k L_0$ from~\eqref{eq:base}.
+
+\emph{Step 2: First-order optimality and atom upper bound.}
+We claim that every supported conditional left atom satisfies
+\begin{equation}
+\label{eq:atom-ub}
+  p_{U \mid i}(u) \le \exp(-H_D + 6 d)
+  \qquad \text{for all } (i, u) \in S_{\mathrm{L}} := \{(i, u) : \PP(I = i, U = u) > 0\}.
+\end{equation}
+We verify~\eqref{eq:atom-ub} by checking the two boundary cases first and then the interior case.
+\begin{itemize}
+  \item \emph{Case 1: $|S_{\mathrm{L}}| = 1$.} Then $(I, U)$ is deterministic, so $H_U = 0$, $H_D = H_V$, and $d = H_D - \frac{1}{2}H_V = \frac{1}{2}H_D$. Thus $-H_D + 6 d = 2 H_D \ge 0$, so $p_{U \mid i}(u) = 1 \le \exp(-H_D + 6 d)$ holds trivially.
+  \item \emph{Case 2: $|S_{\mathrm{L}}| \ge 2$ and $h = 0$.} Since $H_U \le \ln N$ and $H_V \le \ln N$, the condition $h = 2\ln N - H_U - H_V = 0$ forces $H_U = H_V = \ln N$, so every left cell is uniform on $N$ points. Hence $p_{U \mid i}(u) = e^{-H_U} = e^{-H_D + d} \le e^{-H_D + 6 d}$ directly.
+  \item \emph{Case 3: $|S_{\mathrm{L}}| \ge 2$ and $h > 0$.} Keep the right-side weights $q_{j, v} := \PP(J = j, V = v)$ (with marginals $q_j := \sum_v q_{j, v}$ and conditionals $p_{V \mid j}(v) := q_{j, v} / q_j$) fixed, and vary the joint left masses $w_{i, u} := \PP(I = i, U = u) > 0$ on the open interior of the simplex $\sum_{(i, u) \in S_{\mathrm{L}}} w_{i, u} = 1$, writing $p_i := \sum_u w_{i, u}$ and $p_{U \mid i}(u) := w_{i, u} / p_i$. By Lemma~\ref{lem:min}, $M = \F_2^r$ is the strict unique minimizer in~\eqref{eq:reward}, so $\mathcal{R} = \frac{1}{2} r \ell$ is locally constant near $w$. Since $x = h / (k L_0) > 0$ and $f$ is $C^1$ on $[0, \infty)$, the objective $\mathcal{F}$ is $C^1$ near $w$.
+
+  Viewing $H_U$ and $H_D$ temporarily as functions of unconstrained positive variables $w_{i, u} > 0$, we compute their partial derivatives explicitly. Writing $H_U = -\sum_{i, u} w_{i, u}\ln w_{i, u} + \sum_i p_i \ln p_i$ gives
+  \[
+    \frac{\partial H_U}{\partial w_{i, u}} = -(\ln w_{i, u} + 1) + (\ln p_i + 1) = -\ln p_{U \mid i}(u).
+  \]
+  For $H_D$, set $r_{i, j}(z) := p_i p_{D \mid i, j}(z) = \sum_v w_{i, z + v} p_{V \mid j}(v)$, so that $\partial r_{i, j}(z) / \partial w_{i, u} = p_{V \mid j}(u - z)$ and $\sum_z p_{V \mid j}(u - z) = 1$. Writing
+  \[
+    H_D = -\sum_{i, j} q_j \sum_z r_{i, j}(z)\ln r_{i, j}(z) + \sum_{i, j} q_j p_i \ln p_i
+  \]
+  and differentiating with respect to $w_{i, u}$ cancels both the $+1$ terms and $\ln p_i$:
+  \begin{align*}
+    \frac{\partial H_D}{\partial w_{i, u}}
+    &= -\sum_j q_j \sum_z p_{V \mid j}(u - z)\bigl(\ln r_{i, j}(z) + 1\bigr) + \sum_j q_j (\ln p_i + 1) \\
+    &= -\sum_j q_j \sum_z p_{V \mid j}(u - z)\ln p_{D \mid i, j}(z)
+    = \E_{J, V}\bigl[-\ln p_{D \mid i, J}(u - V)\bigr].
+  \end{align*}
+  Since $\partial \mathcal{F} / \partial w_{i, u} = \partial H_D / \partial w_{i, u} - (\frac{1}{2} + \frac{v}{L_0})\,\partial H_U / \partial w_{i, u}$ on the open simplex, the Lagrange multiplier theorem forces this expression to equal a constant $\mu_0$ for all $(i, u) \in S_{\mathrm{L}}$. Averaging against $w_{i, u}$ determines $\mu_0 = H_D - (\frac{1}{2} + \frac{v}{L_0}) H_U$, and hence
+  \begin{equation}
+  \label{eq:lagrange-opt}
+    \E_{J, V}\bigl[-\ln p_{D \mid i, J}(u - V)\bigr]
+    = H_D + \Bigl(\frac{1}{2} + \frac{v}{L_0}\Bigr)\bigl(-\ln p_{U \mid i}(u) - H_U\bigr).
+  \end{equation}
+  For each fixed $(i, u) \in S_{\mathrm{L}}$ and $j \in \mathcal{J}$, the function $v \mapsto p_{D \mid i, j}(u - v)$ is a probability distribution on $\Z^r$, so nonnegativity of $\DKL(\Law(V \mid J = j) \,\Vert\, p_{D \mid i, j}(u - \cdot)) \ge 0$ implies $\E_{V \mid J = j}[-\ln p_{D \mid i, j}(u - V)] \ge \Ent(V \mid J = j)$. Averaging over $J$ shows that the left-hand side of~\eqref{eq:lagrange-opt} is at least $H_V$. Because $\frac{1}{2} + \frac{v}{L_0} \ge \frac{1}{2}$, rearranging~\eqref{eq:lagrange-opt} gives
+  \[
+    -\ln p_{U \mid i}(u) - H_U \ge -2(H_D - H_V).
+  \]
+  Finally, since $H_D \ge \max\{H_U, H_V\}$ and $(H_D - H_U) + (H_D - H_V) = 2 d$, both $H_D - H_U \le 2 d$ and $H_D - H_V \le 2 d$. Therefore
+  \[
+    -\ln p_{U \mid i}(u) \ge H_D - (H_D - H_U) - 2(H_D - H_V) \ge H_D - 6 d,
+  \]
+  which proves~\eqref{eq:atom-ub}. (We note in passing that in Case~2, since $H_U$ is maximized at uniform, any feasible simplex perturbation satisfies $\delta H_U = O(\|\delta w\|^2) \le 0$ and $\delta h \ge 0$, so~\eqref{eq:lagrange-opt} holds there as well with $v = f'(0)$.)
+\end{itemize}
+
+\emph{Step 3: Ellipsoid capture and dyadic shrinking.}
+For each $i \in \mathcal{I}$, let $\mu_i := \E[U \mid I = i] \in \R^r$. Then
+\[
+  \E_{I, U}\bigl[(U - \mu_I)^\top \Sigma^{-1}(U - \mu_I)\bigr]
+  = \tr\bigl(\Sigma^{-1}\,\E_I[\Cov(U \mid I)]\bigr)
+  \le \tr(\Sigma^{-1}\Sigma) = r.
+\]
+By Markov's inequality, the event $\{(U - \mu_I)^\top \Sigma^{-1}(U - \mu_I) \le 4 r\}$ has probability at least $3/4$, so there exists a cell $i_* \in \mathcal{I}$ in which this event has conditional probability at least $3/4$. Define
+\[
+  E := \bigl\{a \in A_{i_*} : (\sigma_{i_*}(a) - \mu_{i_*})^\top \Sigma^{-1}(\sigma_{i_*}(a) - \mu_{i_*}) \le 4 r\bigr\} \subseteq A.
+\]
+Because $\sigma_{i_*}$ is injective on $A_{i_*}$ and every atom has conditional probability at most $\exp(-H_D + 6 d)$ by~\eqref{eq:atom-ub}, we obtain
+\[
+  |E| \ge \frac{3}{4}\exp(H_D - 6 d).
+\]
+Let $T_0 \subseteq A$ be a maximal subset such that the translates $t + E$ ($t \in T_0$) are pairwise disjoint. Since $T_0 + E \subseteq A + A$, we have $|T_0|\,|E| \le |A + A| = e^k N$, while maximality gives $A \subseteq T_0 + (E - E)$. Using the identity $H_D = \ln N + d - h/2$ and $d \le 2 k$, we obtain
+\begin{equation}
+\label{eq:T0-cost}
+  \ln |T_0| \le \ln\!\Bigl(\frac{4}{3}\Bigr) + k + 5 d + \frac{h}{2} = \frac{h}{2} + O(k).
+\end{equation}
+
+For any $a_1, a_2 \in E$, the readout property~\eqref{eq:readout} gives $\Phi(\sigma_{i_*}(a_1) - \sigma_{i_*}(a_2)) = (a_1 + c_{i_*}) - (a_2 + c_{i_*}) = a_1 - a_2$, and the triangle inequality for $\|\cdot\|_{\Sigma^{-1}}$ gives $\|\sigma_{i_*}(a_1) - \sigma_{i_*}(a_2)\|_{\Sigma^{-1}} \le 4\sqrt{r}$. Therefore $E - E \subseteq \Phi(B_0 \cap \Z^r)$, where
+\[
+  B_0 := \bigl\{x \in \R^r : x^\top \Sigma^{-1} x \le 16 r\bigr\}.
+\]
+For $t > 0$, write $N_{\mathrm{lat}}(t) := |t B_0 \cap \Z^r|$. Every $x \in B_0 \cap \Z^r$ satisfies $\exp(-\pi x^\top \Sigma^{-1} x) \ge e^{-16\pi r}$, so $N_{\mathrm{lat}}(1) \le e^{16\pi r}\Theta(\Sigma)$. If $N_{\mathrm{lat}}(1) \le N$, set $B := B_0$ and $T := T_0$.
+
+If $N_{\mathrm{lat}}(1) > N$, choose the largest dyadic number $t = 2^{-s} \le 1$ ($s \in \Z_{\ge 1}$) such that $N_{\mathrm{lat}}(t) \le N$ (so $N_{\mathrm{lat}}(2 t) > N$). Let $S_{\mathrm{sh}} \subseteq B_0 \cap \Z^r$ be a maximal subset such that the translates $x + ((t/2) B_0 \cap \Z^r)$ ($x \in S_{\mathrm{sh}}$) are pairwise disjoint. By maximality and central symmetry of $B_0$, we have $B_0 \cap \Z^r \subseteq S_{\mathrm{sh}} + (t B_0 \cap \Z^r)$. Because $t \le 1$, we have $(B_0 \cap \Z^r) + ((t/2) B_0 \cap \Z^r) \subseteq 2 B_0 \cap \Z^r$, so $|S_{\mathrm{sh}}|\,N_{\mathrm{lat}}(t/2) \le N_{\mathrm{lat}}(2)$. Applying Lemma~\ref{lem:mod-pack} once with $(\lambda_1, Q, s_1) = (2, 4, 1)$ gives $N_{\mathrm{lat}}(2) \le 4^r N_{\mathrm{lat}}(1)$, and once with $(\lambda_1, Q, s_1) = (4, 8, t/2)$ gives $N < N_{\mathrm{lat}}(2 t) \le 8^r N_{\mathrm{lat}}(t/2)$. Therefore
+\[
+  |S_{\mathrm{sh}}| \le \frac{N_{\mathrm{lat}}(2)}{N_{\mathrm{lat}}(t/2)} \le \frac{4^r \cdot 8^r N_{\mathrm{lat}}(1)}{N} \le 32^r e^{16\pi r}\frac{\Theta(\Sigma)}{N}.
+\]
+Setting $B := t B_0$ and $T := T_0 + \Phi(S_{\mathrm{sh}})$ yields $A \subseteq T + \Phi(B \cap \Z^r)$ and $|B \cap \Z^r| = N_{\mathrm{lat}}(t) \le N$. In both cases ($N_{\mathrm{lat}}(1) \le N$ and $N_{\mathrm{lat}}(1) > N$), combining~\eqref{eq:T0-cost} with the identity $\ln\Theta(\Sigma) - \ln N = z + d - h/2$ and $r, d = O(k)$ yields
+\begin{equation}
+\label{eq:T-final-prelim}
+  \ln |T| \le \frac{h}{2} + \Bigl(z - \frac{h}{2}\Bigr)_+ + O(k)
+  = \max\Bigl\{\frac{h}{2},\, z\Bigr\} + O(k)
+  \le C k L_0 + O_f(k).
+\end{equation}
+Since $L_0 = \ln(k + k_0) = \ln(2 + k) + O_f(1)$ for $k \ge \ln(3/2)$, this completes the proof of Proposition~\ref{prop:prelim-cover}.
+\end{proof}
+
+\begin{remark}[Dependence on the initial trial and ambient set]
+\label{rem:general-input}
+Inspecting Sections~\ref{sec:variational}--\ref{sec:cover} shows that the hypothesis $|A + A| = e^k N$ is used in Sections~\ref{sec:variational}--\ref{sec:cover} in only three places:
+\begin{enumerate}
+  \item to guarantee a uniform positive lower bound $k \ge c_{\min} > 0$ so that $O_f(1)$ terms are absorbed into $O_f(k)$ and $\ln(k + k_0) = \ln(2 + k) + O_f(1)$;
+  \item to provide an initial trial model with objective $\mathcal{F} \le k$ in Lemma~\ref{lem:base-bounds}; and
+  \item in the final Ruzsa covering step of Step~3 of Proposition~\ref{prop:prelim-cover}, where $|T_0| \le |A + A| / |E|$.
+\end{enumerate}
+In particular, if one replaces $(A, N, k)$ throughout Sections~\ref{sec:variational}--\ref{sec:cover} by any finite ambient set $P \subset \Z$ of cardinality $N' := |P| \ge N$ and any positive parameter $k' \ge c_{\min} > 0$ for which the model class on $(P, -P)$ admits a trial with rescaled objective $\mathcal{F}' \le k'$, then Lemmas~\ref{lem:min}--\ref{lem:lattice} and Steps~1--3 of Proposition~\ref{prop:prelim-cover} (specifically, the ellipsoid-capture construction of $E$ and $B_0$ in Step~3) hold unchanged with $(P, N', k')$ in place of $(A, N, k)$, yielding $r \le \frac{19500}{4681\,\ell} k' < 6.02\,k'$ and a subset $E \subseteq P$ with $|E| \ge \frac{3}{4}\exp(H_D - 6 d)$ and $E - E \subseteq \Phi(B_0 \cap \Z^r)$ (or $\ln N' \le C k' L_0$ if $r = 0$). We exploit this observation directly in Section~\ref{sec:resampling}.
+\end{remark}
+
+\section{Optimizing the price function and rational certification}
+\label{sec:price}
+
+We now determine the infimal constant $C_*$ for which an admissible price function $f$ satisfying~\eqref{eq:price-cond} exists, and certify $C_* < 1.58645$ via finite rational arithmetic.
+
+\begin{proposition}[Variational characterization of the optimal price constant]
+\label{prop:price-ode}
+Define $P_0 : (0, \infty) \to \R$ by
+\begin{equation}
+\label{eq:P0-def}
+  P_0(t) := \frac{1}{e^t - 1} - \int_t^{\infty} \frac{\dd u}{u(e^u - 1)}.
+\end{equation}
+Then $P_0$ is strictly decreasing on $(0, \infty)$ with $\lim_{t \to 0^+} P_0(t) = +\infty$ and $\lim_{t \to \infty} P_0(t) = 0$, so there exists a unique $t_* > 0$ satisfying $P_0(t_*) = 1$. Setting
+\[
+  C_* := \frac{e^{t_*} - 1}{\ell t_*},
+\]
+there exists an admissible price function $f : [0, \infty) \to [0, \infty)$ (increasing, $C^1$, $f(0) = 0$, with bounded nonnegative Lipschitz derivative) satisfying~\eqref{eq:price-cond} if and only if $C > C_*$. Moreover, for every $C > C_*$, the constructed admissible price function $f$ is convex.
+\end{proposition}
+
+\begin{proof}
+Recall from~\eqref{eq:g-and-b} that $g(v) = (e^{2 v / \ell} - 1) / (2 v)$ is strictly increasing and smooth on $(0, \infty)$, with $\lim_{v \to 0^+} g(v) = 1/\ell$ and $\lim_{v \to \infty} g(v) = \infty$. If $C \le 1/\ell$, condition~\eqref{eq:price-cond} either fails at $x = 0$ (when $C < 1/\ell$, since $g(f'(0)) \ge 1/\ell > C$) or forces $g(f'(x)) \le (1/\ell)/(1 - f(x))$, whence $f'(x) = O(f(x))$ near $x = 0$, which together with $f(0) = 0$ forces $f \equiv 0$ by Gr\"onwall's inequality, contradicting $f(2C) = 1$.
+
+Assume therefore that $C > 1/\ell$. For $s \in [0, 1)$, let $V_C(s) := g^{-1}(C / (1 - s)) > 0$, which is strictly increasing on $[0, 1)$ with $V_C(0) = v_0 := g^{-1}(C) > 0$ and $\lim_{s \to 1^-} V_C(s) = \infty$. Set $x_1 := \inf\{x \in [0, 2C] : f(x) = 1\}$. Because $f(0) = 0$, $f(2C) = 1$, and $f$ is continuous and increasing, we have $0 < x_1 \le 2C$, $f(x_1) = 1$, and $0 \le f(x) < 1$ for all $x \in [0, x_1)$. Condition~\eqref{eq:price-cond} implies that $f'(x) \le V_C(f(x))$ for every $x \in [0, x_1)$. Because $f'$ is bounded while $V_C(s) \to \infty$ as $s \to 1^-$, strict inequality $f'(x) < V_C(f(x))$ holds on a nondegenerate left neighborhood of $x_1$. Changing variables $s = f(x)$ on $[0, x_1]$ therefore yields
+\[
+  L(C) := \int_0^1 \frac{\dd s}{V_C(s)}
+  = \int_0^{x_1} \frac{f'(x)}{V_C(f(x))} \dd x < x_1 \le 2 C.
+\]
+
+Conversely, suppose $C > 1/\ell$ satisfies $L(C) < 2 C$. Choose a slope cap $V_{\max} > v_0$ large enough that $L(C) + 1/V_{\max} < 2 C$, and define the capped velocity $V : [0, \infty) \to (0, V_{\max}]$ by
+\[
+  V(s) := \begin{cases}
+    \min\{V_C(s), V_{\max}\} & (0 \le s < 1), \\
+    V_{\max} & (s \ge 1).
+  \end{cases}
+\]
+Because $1/V(s) = \max\{1/V_C(s), 1/V_{\max}\} \le 1/V_C(s) + 1/V_{\max}$ on $[0, 1)$, the capped traversal time $L_{V_{\max}} := \int_0^1 \dd s / V(s)$ satisfies $L_{V_{\max}} \le L(C) + 1/V_{\max} < 2 C$. Moreover, $V$ is positive, nondecreasing, bounded above by $V_{\max}$, and globally Lipschitz on $[0, \infty)$: on the closed interval where $V_C(s) \le V_{\max}$, we have $1 - s \ge C / g(V_{\max}) > 0$ and $V_C(s) \in [v_0, V_{\max}]$, so $V_C'(s) = C / ((1 - s)^2 g'(V_C(s)))$ is uniformly bounded since $g' > 0$ is continuous on $[v_0, V_{\max}]$.
+
+Let $f : [0, \infty) \to [0, \infty)$ be the unique global solution of the autonomous initial-value problem
+\[
+  f(0) = 0, \qquad f'(x) = \frac{L_{V_{\max}}}{2 C}\,V\bigl(f(x)\bigr).
+\]
+Then $f$ is $C^1$ and strictly increasing, $f'$ is bounded (by $V_{\max}$) and globally Lipschitz (as the composition of globally Lipschitz $V$ with Lipschitz $f$), and because $V$ is nondecreasing and $f$ is increasing, $f'$ is nondecreasing, that is, $f$ is convex. Separating variables gives
+\[
+  \int_0^{f(2C)} \frac{\dd s}{V(s)} = \int_0^{2C} \frac{L_{V_{\max}}}{2 C}\dd x = L_{V_{\max}} = \int_0^1 \frac{\dd s}{V(s)},
+\]
+so $f(2C) = 1$ and $f(x) > 1$ for $x > 2C$. For $0 \le x < 2C$, since $L_{V_{\max}} / (2C) < 1$, we have $f'(x) \le V(f(x)) \le V_C(f(x))$, whence $(1 - f(x)) g(f'(x)) \le C$ (and at $x = 2C$ both sides satisfy $0 \le C$). Thus $f$ satisfies~\eqref{eq:price-cond} if and only if $L(C) < 2 C$.
+
+To express $L(C) / (2 C)$ explicitly, substitute $1 - s = C / g(v)$ (so $\dd s = C g'(v) g(v)^{-2}\dd v$ as $v$ runs from $v_0 = g^{-1}(C)$ to $\infty$) and integrate by parts using $\frac{\dd}{\dd v}(-1/(2 v g(v))) = 1/(2 v^2 g(v)) + g'(v)/(2 v g(v)^2)$:
+\begin{align*}
+  \frac{L(C)}{2 C}
+  &= \frac{1}{2}\int_{v_0}^{\infty} \frac{g'(v)}{v\,g(v)^2}\dd v
+  = \left[-\frac{1}{2 v\,g(v)}\right]_{v_0}^{\infty} - \frac{1}{2}\int_{v_0}^{\infty} \frac{\dd v}{v^2 g(v)} \\
+  &= \frac{1}{e^{2 v_0 / \ell} - 1} - \int_{v_0}^{\infty} \frac{\dd v}{v(e^{2 v / \ell} - 1)}
+  = \frac{1}{e^t - 1} - \int_t^{\infty} \frac{\dd u}{u(e^u - 1)} = P_0(t),
+\end{align*}
+where $t := 2 v_0 / \ell > 0$ (so $C = g(v_0) = (e^t - 1)/(\ell t)$) and we substituted $u = 2 v / \ell$. Because the integrand $g'(v) / (2 v g(v)^2)$ is strictly positive and integrable near $\infty$ with a non-integrable pole at $v = 0$, the quantity $P_0(t)$ decreases continuously and strictly from $+\infty$ to $0$ as $t$ increases from $0$ to $\infty$. Hence there is a unique $t_* > 0$ with $P_0(t_*) = 1$, and $L(C) < 2 C$ holds if and only if $t > t_*$, equivalently $C > C_* = (e^{t_*} - 1) / (\ell t_*)$.
+\end{proof}
+
+We now verify $C_* < 1.58645$ by a finite computer-assisted exact rational estimate.
+
+\begin{proposition}[Computer-assisted rational upper bound on $C_*$]
+\label{prop:cert-price}
+We have $\ell = \ln 2 > 0.69314$ and $C_* < 1.58645$.
+\end{proposition}
+
+\begin{proof}
+First, expanding $\ell = \ln 2 = 2\operatorname{arctanh}(1/3)$ as a series of positive terms and truncating after six terms gives
+\begin{equation}
+\label{eq:ln2-cert}
+  \ell = \sum_{j=0}^{\infty} \frac{2}{(2 j + 1) 3^{2 j + 1}}
+  > \sum_{j=0}^{5} \frac{2}{(2 j + 1) 3^{2 j + 1}}
+  = \frac{15757912}{22733865}
+  > \frac{69314}{100000} = 0.69314.
+\end{equation}
+
+Second, for every $x \in (0, 10)$, let $S_{40}(x) := \sum_{j=0}^{40} x^j / j!$ be the $40$-th Taylor polynomial of $e^x$. Since $x / 42 < 10 / 42 < 1/4$, the tail beyond degree $40$ is dominated by a geometric series of ratio $1/2$:
+\[
+  0 < e^x - S_{40}(x)
+  = \frac{x^{41}}{41!}\left(1 + \frac{x}{42} + \frac{x^2}{42 \cdot 43} + \cdots\right)
+  < \frac{2 x^{41}}{41!}.
+\]
+Setting $U_{40}(x) := S_{40}(x) + 2 x^{41} / 41!$, we therefore have $S_{40}(x) < e^x < U_{40}(x)$ for all $x \in (0, 10)$.
+
+Third, evaluate at the rational point $t_0 := 187 / 1000$. By~\eqref{eq:ln2-cert} and $e^{t_0} < U_{40}(t_0)$, direct rational arithmetic verifies
+\begin{equation}
+\label{eq:C-t0-cert}
+  \frac{e^{t_0} - 1}{\ell t_0}
+  < \frac{U_{40}(t_0) - 1}{(69314/100000)\,t_0}
+  < 1.586420 < 1.58645.
+\end{equation}
+To prove $t_* < t_0$ (which implies $C_* < (e^{t_0} - 1) / (\ell t_0) < 1.58645$ by monotonicity of $P_0$), it remains to verify $P_0(t_0) < 1$. For $u > 0$, write
+\[
+  \phi_0(u) := \frac{1}{u(e^u - 1)} = \sum_{j=1}^{\infty} \frac{e^{-j u}}{u}.
+\]
+Each summand $e^{-j u}/u$ has second derivative $e^{-j u}(j^2/u + 2j/u^2 + 2/u^3) > 0$, so $\phi_0$ is strictly convex on $(0, \infty)$. By Jensen's inequality (midpoint quadrature) on each subinterval $[t_0 + i h_0,\; t_0 + (i + 1) h_0]$ with mesh $h_0 := 1/1000$ and $0 \le i < 9600$, setting $x_i := t_0 + (i + \frac{1}{2}) h_0 \in (0, 10)$, we have
+\begin{align*}
+  \int_{t_0}^{\infty} \phi_0(u)\dd u
+  &> \int_{t_0}^{t_0 + 9600 h_0} \phi_0(u)\dd u
+  > h_0 \sum_{i=0}^{9599} \phi_0(x_i) \\
+  &> h_0 \sum_{i=0}^{9599} \frac{1}{x_i\bigl(U_{40}(x_i) - 1\bigr)}
+  \ge 10^{-10} \sum_{i=0}^{9599} \left\lfloor \frac{10^{10} h_0}{x_i\bigl(U_{40}(x_i) - 1\bigr)} \right\rfloor.
+\end{align*}
+Using $e^{t_0} > S_{40}(t_0)$ in the leading term of~\eqref{eq:P0-def}, a finite computer-assisted exact rational verification (see Remark~\ref{rem:mech-cert}) yields
+\begin{equation}
+\label{eq:P0-t0-cert}
+  P_0(t_0) < \frac{1}{S_{40}(t_0) - 1} - 10^{-10} \sum_{i=0}^{9599} \left\lfloor \frac{10^{10} h_0}{x_i\bigl(U_{40}(x_i) - 1\bigr)} \right\rfloor
+  < 0.999827 < 1.
+\end{equation}
+Hence $t_* < t_0$, and~\eqref{eq:C-t0-cert} implies $C_* < 1.58645$.
+\end{proof}
+
+\begin{remark}[Computer-assisted rational verification and an elementary hand bound]
+\label{rem:mech-cert}
+The five displayed rational inequalities~\eqref{eq:ln2-cert}, \eqref{eq:C-t0-cert}, \eqref{eq:P0-t0-cert}, \eqref{eq:resamp-rat}, and~\eqref{eq:final-arith} involve only finite exact arithmetic on explicit rational numbers (requiring no floating-point rounding). In particular, the $9{,}600$-term midpoint sum in~\eqref{eq:P0-t0-cert} is a finite computer-assisted exact rational verification; a standalone verification script using exact arbitrary-precision rational arithmetic accompanies the archive version of this paper as ancillary material. For a quick hand-checkable bound without computer assistance, note that at $t = 1/2$ one has $e^{1/2} > 1 + \frac{1}{2} + \frac{1}{8} + \frac{1}{48} = \frac{79}{48}$ and $e^{3/4} < 1 + \frac{3}{4} + \frac{9}{32} + \frac{9}{128} + \frac{1}{64} = \frac{271}{128} < \frac{53}{25}$, so a single midpoint evaluation of the strictly convex integrand $\phi_0$ on $[1/2, 1]$ gives $P_0(1/2) < \frac{48}{31} - \frac{1}{2}\phi_0(3/4) < \frac{48}{31} - \frac{25}{42} = \frac{1241}{1302} < 1$; hence $t_* < 1/2$ and, using $e^{1/2} < \frac{79}{48} + \frac{1}{288} < \frac{33}{20}$ and $\ell > 0.69$, one obtains $C_* < 2(e^{1/2} - 1)/\ell < 130/69 < 2$ entirely by hand, while~\eqref{eq:P0-t0-cert} tightens this bound to $C_* < 1.58645$.
+\end{remark}
+
+\begin{remark}[Scope of the variational barrier and Freiman-invariant observations]
+\label{rem:scope}
+The optimal constant $C_*$ of Proposition~\ref{prop:price-ode} reflects solely the constraints of the present walk-pairing and binary-regularized variational method and poses no obstruction to stronger covering theorems (in particular, to a polynomial covering bound $\ln |T| = O(k)$). At the same time, two elementary structural facts clarify why purely subsum-level refinements of bounded order cannot by themselves eliminate the $\ln(2 + k)$ factor.
+\begin{enumerate}
+  \item \emph{Invariance under Freiman isomorphisms:} Suppose $\widetilde X$ is a finitely supported discrete Gaussian (or uniform distribution on a large lattice Euclidean ball) in $\Z^R$ ($R \gg r$) with $0 \in \supp(\widetilde X)$ (up to translation) and doubling $k \asymp R$, and let $\pi : \Z^R \to \Z^r$ be a linear map acting bijectively on all $2 M$-fold sums of $\supp(\widetilde X)$. Then for i.i.d.\ copies $\widetilde X_1, \dots, \widetilde X_{2M}$ of $\widetilde X$ and their images $X_i := \pi(\widetilde X_i)$, every tuple of ordinary subsums of order at most $2 M$ (and every signed linear relation whose rearrangement after moving negative terms to the opposite side has order at most $2 M$) is transported bijectively by $\pi$, so the joint Shannon entropies of all such tuples, without coordinate-sensitive conditioning tags, are identical for $\widetilde X$ and for $\pi(\widetilde X)$.
+  \item \emph{Gaussian vanishing and second-order decay:} For i.i.d.\ continuous centered Gaussian vectors $X_1, \dots, X_{2L}$ in $\R^R$ with alternating split $U := \sum_{i=1}^{L} X_{2i-1}$ and $V := \sum_{i=1}^{L} X_{2i}$, each adjacent sum $X_j + X_{j+1}$ ($1 \le j \le 2L - 1$) contains one summand from $U$ and one from $V$, whence $\Cov(X_j + X_{j+1}, U \mid U + V) = 0$ by orthogonality and the balanced path conditional mutual information $J_j := \mi(X_j + X_{j+1}; U \mid U + V)$ vanishes identically (with exponentially small discretization error on fine lattices, rather than exact vanishing for lattice laws). Likewise, in the posterior-resampling setup of Lemma~\ref{lem:dichotomy} for $L$-fold continuous Gaussian sums $S_L$, the dropped terms $\mi(X_*; Y_* \mid Z_*) = \frac{R}{2 L^2} + O(R / L^3)$ and $\mi(D_*; Z_*) = O(R / L^3)$ decay as $O(R / L^2)$ rather than $\Omega(R / L)$.
+\end{enumerate}
+Consequently, removing the $\ln(2 + k)$ factor requires a mechanism sensitive to the ambient lattice geometry of $\Z^r$ rather than purely subsum-level observation-graph refinements of bounded order.
+\end{remark}
+
+\section{Saving part of the initial budget by posterior resampling}
+\label{sec:resampling}
+
+In view of Remark~\ref{rem:general-input}, any trial model on $A$ or on a bounded sumset $P = 7 A$ whose objective is at most $q k$ ($q < 1$) reduces the covering coefficient from $C$ to $q C$. In this section we obtain $q = 0.9719$ by resampling two independent draws from the posterior distribution of a summand given a common sum.
+
+Throughout this section, let $A \subset \Z$ be a finite set of cardinality $N := |A| \ge 2$ with $k := \ln(|A + A| / N) > 0$, and let $S_j$ denote the sum of $j \ge 1$ independent uniformly distributed elements $X_1, \dots, X_j$ of $A$. Fix the rational parameters
+\begin{equation}
+\label{eq:resamp-params}
+\begin{aligned}
+  \eta_0 &:= 10^{-5}, &
+  \lambda_0 &:= \frac{1}{2} + \eta_0, &
+  \alpha_0 &:= 1 - \lambda_0 = \frac{1}{2} - \eta_0, \\
+  \delta_0 &:= \frac{281}{10000} = 0.0281, &
+  q &:= 1 - \delta_0 = 0.9719.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Posterior resampling dichotomy]
+\label{lem:dichotomy}
+Let $A \subset \Z$ be a finite set of cardinality $N = |A| \ge 2$ with $k = \ln(|A + A| / N) > 0$. Either there exist independent finitely supported random variables $X_*, Y_*$ taking values in $A$ such that
+\begin{equation}
+\label{eq:rawtrial}
+  \Ent(X_* + Y_*) - \lambda_0\bigl(\Ent(X_*) + \Ent(Y_*)\bigr) + 2\eta_0 \ln N \le q k,
+\end{equation}
+or else
+\begin{equation}
+\label{eq:s14-s7}
+  \Ent(S_{14}) - \Ent(S_7) < 0.9712\,k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose that~\eqref{eq:rawtrial} fails for all independent $A$-valued random variables $X_*, Y_*$. Let $(X, \Xi)$ and $(X', \Xi')$ be independent copies of a pair in which $X$ is uniform on $A$ and $\Xi$ is any finitely supported observation. Applying the strict reverse of~\eqref{eq:rawtrial} to the conditional laws $\Law(X \mid \Xi = \xi)$ and $\Law(X' \mid \Xi' = \xi')$, averaging over $(\Xi, \Xi')$, and noting that $\Ent(X + X') \le \ln |A + A| = \ln N + k$ and $2\eta_0 - 2\lambda_0 = -1$, we obtain
+\[
+  q k < \Ent(X + X' \mid \Xi, \Xi') - 2\lambda_0\bigl(\ln N - \mi(\Xi; X)\bigr) + 2\eta_0\ln N
+  \le k - \mi(\Xi, \Xi';\, X + X') + 2\lambda_0\,\mi(\Xi; X).
+\]
+Rearranging gives
+\begin{equation}
+\label{eq:rawsdpi}
+  2\,\mi(\Xi; X + X') \le \mi(\Xi, \Xi';\, X + X') \le 2\lambda_0\,\mi(\Xi; X) + \delta_0 k,
+\end{equation}
+where the first inequality follows from independence of $(\Xi, \Xi')$ and symmetry:
+\[
+  \mi(\Xi, \Xi';\, X + X') = \mi(\Xi; X + X') + \mi(\Xi'; X + X' \mid \Xi)
+  \ge \mi(\Xi; X + X') + \mi(\Xi'; X + X') = 2\,\mi(\Xi; X + X').
+\]
+
+For each integer $j \ge 2$, define the incremental mutual information
+\[
+  a_j := \mi(X_1; S_j) = \Ent(S_j) - \Ent(S_j \mid X_1) = \Ent(S_j) - \Ent(S_{j-1}).
+\]
+Fix an integer $j \ge 2$, and let $Y := S_j$. Conditional on $Y$, draw two independent samples $X_*, Y_*$ from the posterior law $\Law(X_1 \mid Y)$. Notice that $(X_*, Y)$ has the same joint law as $(X_1, S_j)$, so $X_*$ is marginally uniform on $A$ and independent of $E_1 := Y - X_*$ (which is distributed as $S_{j-1}$); symmetrically, $Y_*$ is marginally uniform on $A$ and independent of $E_2 := Y - Y_*$. Put $D_* := X_* + Y_*$ and $Z_* := Y - X_* - Y_*$.
+
+For each realization $Y = y$, applying the strict reverse of~\eqref{eq:rawtrial} to the independent conditional draws $X_*, Y_*$ given $Y = y$ and averaging over $Y$ (with $\Ent(X_* \mid Y) = \Ent(Y_* \mid Y) = \ln N - a_j$) gives
+\[
+  q k \le \Ent(D_* \mid Y) - \ln N + 2\lambda_0 a_j
+  = \Ent(D_*) - \mi(D_*; Y) - \ln N + 2\lambda_0 a_j
+  \le k - \mi(D_*; Y) + 2\lambda_0 a_j,
+\]
+since $D_* \in A + A$ implies $\Ent(D_*) \le \ln N + k$. Rearranging yields
+\begin{equation}
+\label{eq:mi-D-Y}
+  \mi(D_*; Y) \le \delta_0 k + 2\lambda_0 a_j.
+\end{equation}
+
+Set $R_* := \mi(X_*; Y_* \mid E_1) = \mi(X_*; Y_* \mid E_2)$. Because $X_*$ is independent of $E_1$ and $(Y_*, E_1)$ is bijectively equivalent to $(Y_*, Z_*)$ via $Z_* = E_1 - Y_*$, we have $R_* = \mi(X_*; Y_*, E_1) = \mi(X_*; Y_*, Z_*)$, and symmetrically $R_* = \mi(Y_*; X_*, Z_*)$. Expanding $2 R_*$ via the chain rule yields
+\begin{align*}
+  2 R_* &= \mi(X_*; Y_*, Z_*) + \mi(Y_*; X_*, Z_*) \\
+        &= \mi(X_*; Y_*) + \mi(X_*; Z_* \mid Y_*) + \mi(Y_*; Z_*) + \mi(Y_*; X_* \mid Z_*) \\
+        &= \mi(X_*; Y_*) + \mi(X_*, Y_*; Z_*) + \mi(X_*; Y_* \mid Z_*).
+\end{align*}
+Since $D_* = X_* + Y_*$ is determined by $(X_*, Y_*)$, we have $\mi(X_*, Y_*; Z_*) = \mi(D_*; Z_*) + \mi(X_*, Y_*; Z_* \mid D_*) \ge \mi(X_*, Y_*; Z_* \mid D_*)$. Conditional on $D_*$, the variable $Z_* = Y - D_*$ is equivalent to $Y$, so $\mi(X_*, Y_*; Z_* \mid D_*) = \mi(X_*, Y_*; Y \mid D_*)$. Moreover, because $X_*$ and $Y_*$ are conditionally independent given $Y$,
+\begin{align*}
+  \mi(D_*; Y) + \mi(X_*, Y_*; Y \mid D_*)
+  &= \mi(X_*, Y_*; Y) \\
+  &= \Ent(X_*, Y_*) - \Ent(X_* \mid Y) - \Ent(Y_* \mid Y) \\
+  &= \Ent(X_*) + \Ent(Y_*) - \mi(X_*; Y_*) - 2(\ln N - a_j)
+  = 2 a_j - \mi(X_*; Y_*).
+\end{align*}
+Dropping the nonnegative term $\mi(X_*; Y_* \mid Z_*)$ therefore gives $2 R_* \ge 2 a_j - \mi(D_*; Y)$. Combining this with~\eqref{eq:mi-D-Y} yields
+\begin{equation}
+\label{eq:R-lb}
+  2\alpha_0 a_j = 2(1 - \lambda_0) a_j \le \delta_0 k + 2 R_*.
+\end{equation}
+
+Next, draw a fresh uniform element $X' \in A$ independent of $(Y, X_*, Y_*)$ and put $S_{\mathrm{next}} := Y + X'$. Given $E_1$, the variable $Y = E_1 + X_*$ is equivalent to $X_*$, and $X'$ is independent of $(Y_*, Y, E_1)$, so
+\[
+  R_* = \mi(Y_*; Y \mid E_1) = \mi(Y_*; Y, S_{\mathrm{next}} \mid E_1)
+  = \mi(Y_*; S_{\mathrm{next}} \mid E_1) + \mi(Y_*; Y \mid E_1, S_{\mathrm{next}}).
+\]
+Conditional on each realization of $E_1$, the variables $X_*$ and $X'$ are independent uniform elements of $A$, $Y_*$ is independent of $X'$, and $S_{\mathrm{next}} - E_1 = X_* + X'$. Applying~\eqref{eq:rawsdpi} conditionally on $E_1$ (with observation $\Xi = Y_*$) and averaging over $E_1$ bounds the first term by
+\[
+  \mi(Y_*; S_{\mathrm{next}} \mid E_1) \le \lambda_0\,\mi(Y_*; X_* \mid E_1) + \frac{\delta_0 k}{2} = \lambda_0 R_* + \frac{\delta_0 k}{2}.
+\]
+For the second term, since $X_*$ and $Y_*$ are conditionally independent given $Y$ and $X'$ is independent of all of them, $Y_*$ is conditionally independent of $E_1 = Y - X_*$ given $(Y, S_{\mathrm{next}})$. Hence $\Ent(Y_* \mid E_1, Y, S_{\mathrm{next}}) = \Ent(Y_* \mid Y, S_{\mathrm{next}})$ while $\Ent(Y_* \mid E_1, S_{\mathrm{next}}) \le \Ent(Y_* \mid S_{\mathrm{next}})$, which implies
+\[
+  \mi(Y_*; Y \mid E_1, S_{\mathrm{next}})
+  \le \mi(Y_*; Y \mid S_{\mathrm{next}})
+  = \mi(Y_*; Y) - \mi(Y_*; S_{\mathrm{next}})
+  = a_j - a_{j+1},
+\]
+using the Markov chain $Y_* \to Y \to S_{\mathrm{next}}$ and the fact that $(Y_*, Y, S_{\mathrm{next}})$ has the joint law of $(X_1, S_j, S_{j+1})$. Combining the two bounds gives $\alpha_0 R_* \le a_j - a_{j+1} + \delta_0 k / 2$. Eliminating $R_*$ with~\eqref{eq:R-lb} yields the linear recurrence
+\begin{equation}
+\label{eq:a-recurrence}
+  a_{j+1} \le \rho_0 a_j + c_1 k \qquad (j \ge 2),
+  \qquad
+  \rho_0 := 1 - \alpha_0^2, \quad c_1 := \frac{(1 + \alpha_0)\delta_0}{2}.
+\end{equation}
+
+We now bound $a_6$ using~\eqref{eq:rawsdpi} and~\eqref{eq:a-recurrence}. First, take $\Xi := X + \widetilde X$ (sum of $X$ and a fresh uniform $\widetilde X \in A$) and its independent copy $\Xi' := X' + \widetilde X'$. Then $\mi(\Xi; X) = a_2 \le k$, while $\Xi + \Xi' = (X + X') + (\widetilde X + \widetilde X')$ has law $S_4$ with independent summands distributed as $S_2$, so $\mi(\Xi + \Xi'; X + X') = \Ent(S_4) - \Ent(S_2) = a_3 + a_4$. By~\eqref{eq:rawsdpi},
+\[
+  a_3 + a_4 \le \mi(\Xi, \Xi'; X + X') \le 2\lambda_0 a_2 + \delta_0 k \le (2\lambda_0 + \delta_0) k.
+\]
+Second, take $\Xi := X + \widetilde X_1 + \widetilde X_2$ (a three-term sum) and its independent copy $\Xi'$. Then $\mi(\Xi; X) = a_3$, while $\Xi + \Xi'$ has law $S_6$ and $(\Xi + \Xi') - (X + X')$ is an independent copy of $S_4$, so $\mi(\Xi + \Xi'; X + X') = \Ent(S_6) - \Ent(S_4) = a_5 + a_6$. Hence~\eqref{eq:rawsdpi} gives
+\[
+  a_5 + a_6 \le 2\lambda_0 a_3 + \delta_0 k.
+\]
+Setting $\ell_1 := 2\lambda_0$ and combining the last two inequalities yields
+\[
+  \ell_1 a_4 + a_5 + a_6 \le \ell_1(a_3 + a_4) + \delta_0 k \le \bigl(\ell_1^2 + (1 + \ell_1)\delta_0\bigr) k.
+\]
+On the other hand, backward iteration of~\eqref{eq:a-recurrence} gives $a_5 \ge (a_6 - c_1 k) / \rho_0$ and $a_4 \ge (a_5 - c_1 k) / \rho_0 \ge (a_6 - c_1(1 + \rho_0) k) / \rho_0^2$. Substituting these lower bounds into the preceding inequality gives $a_6 \le p_6 k$, where
+\[
+  p_6 := \frac{\ell_1^2 + (1 + \ell_1)\delta_0 + c_1\bigl(\ell_1(1 + \rho_0) + \rho_0\bigr)/\rho_0^2}{1 + 1/\rho_0 + \ell_1 / \rho_0^2}.
+\]
+Setting $b_0 := c_1 / (1 - \rho_0)$, the recurrence~\eqref{eq:a-recurrence} reads $a_{j+1} - b_0 k \le \rho_0(a_j - b_0 k)$, so iterating from $a_6 \le p_6 k$ gives $a_{6 + r'} \le b_0 k + \rho_0^{r'}(p_6 - b_0) k$ for all $r' \ge 0$. Summing over $r' = 2, \dots, 8$ (corresponding to $j = 8, \dots, 14$) yields
+\begin{equation}
+\label{eq:resamp-rat}
+  \Ent(S_{14}) - \Ent(S_7) = \sum_{j=8}^{14} a_j
+  \le k\left(7 b_0 + (p_6 - b_0)\frac{\rho_0^2(1 - \rho_0^7)}{1 - \rho_0}\right)
+  < 0.9712\,k,
+\end{equation}
+where exact rational arithmetic on the parameters~\eqref{eq:resamp-params} shows that the rational coefficient in parentheses equals $0.9711153\ldots < 0.9712$.
+\end{proof}
+
+To control the cardinalities $|7 A|$ and $|A + 7 A|$ in the second alternative of Lemma~\ref{lem:dichotomy}, we recall Petridis's elementary Pl\"unnecke-type sumset estimate~\cite{Petridis12}.
+
+\begin{lemma}[Petridis~\cite{Petridis12}]
+\label{lem:petridis}
+For every finite nonempty $A \subset \Z$ with $|A + A| = e^k N$ and every integer $j \ge 1$, we have $|j A| \le e^{j k} N$.
+\end{lemma}
+
+\begin{proof}
+Choose a nonempty subset $X \subseteq A$ minimizing the ratio $\kappa_0 := |X + A| / |X|$; clearly $\kappa_0 \le |A + A| / |A| = e^k$. We claim that for every finite set $W_{\mathrm{fin}} \subset \Z$,
+\[
+  |X + A + W_{\mathrm{fin}}| \le \kappa_0 |X + W_{\mathrm{fin}}|.
+\]
+We prove this by induction on $|W_{\mathrm{fin}}|$, the base case $|W_{\mathrm{fin}}| = 1$ being the definition of $\kappa_0$. For the inductive step, write $W_{\mathrm{fin}} = W' \cup \{z\}$ with $z \notin W'$, and let $Y := \{x \in X : x + z \in X + W'\} \subseteq X$. Adding $z$ enlarges $X + W'$ by $|X| - |Y|$ elements, while $(Y + A + z) \subseteq X + A + W'$, so adding $z$ enlarges $X + A + W'$ by at most $|X + A| - |Y + A|$. If $Y = \emptyset$, this is $|X + A| = \kappa_0 |X| = \kappa_0(|X| - |Y|)$; if $Y \ne \emptyset$, minimality of $\kappa_0$ gives $|Y + A| \ge \kappa_0 |Y|$, so $|X + A| - |Y + A| \le \kappa_0(|X| - |Y|)$ in both cases. Summing with the inductive hypothesis proves the claim. Iterating $j$ times gives $|j A| \le |X + j A| \le \kappa_0^j |X| \le e^{j k} N$.
+\end{proof}
+
+We now combine Lemma~\ref{lem:dichotomy}, Lemma~\ref{lem:petridis}, Proposition~\ref{prop:prelim-cover}, and Proposition~\ref{prop:cert-price} to lower the covering coefficient below $1.542$.
+
+\begin{proposition}[Improved ellipsoidal cover prior to injectivity]
+\label{prop:improved-cover}
+For every finite $A \subset \Z$ with $N = |A| \ge 2$ and $k = \ln(|A + A| / N)$, there exist an integer $0 \le r < 5.842\,k$, a centered ellipsoid $B_1 \subset \R^r$, a group homomorphism $\Phi : \Z^r \to \Z$, and a finite set $T_1 \subset \Z$ such that
+\begin{equation}
+\label{eq:improved-cover}
+  A \subseteq T_1 + \Phi(B_1 \cap \Z^r), \qquad
+  |B_1 \cap \Z^r| \le N, \qquad
+  \ln |T_1| \le 1.54188\,k \ln(2 + k) + O(k).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:cert-price}, we have $C_* < 1.58645$, so Proposition~\ref{prop:price-ode} provides an admissible price function $f$ satisfying~\eqref{eq:price-cond} for $C := 1.58645$. Set $k' := q k = 0.9719\,k$. Since $N \ge 2$ implies $k \ge \ln(3/2)$, we have the uniform positive lower bound $k' \ge 0.9719\ln(3/2) > 0.394 > 0$.
+
+Fix $C_4$ by~\eqref{eq:C4-choice} for this $f$, and increase $k_0$ (depending only on $f$, $\eta_0 = 10^{-5}$, and $q - 0.9712 = 7 \cdot 10^{-4}$) so that~\eqref{eq:k0-basic} and~\eqref{eq:k0-nu} hold with $L'_0 := \ln(k' + k_0)$ in place of $L_0$, and in addition
+\begin{equation}
+\label{eq:k0-resamp}
+  \frac{\sup f'}{L'_0} \le \min\left\{\eta_0,\; \frac{q - 0.9712}{14}\right\}
+  \qquad \text{for all } k' > 0.
+\end{equation}
+We choose an ambient set $P \subset \Z$ of cardinality $N' := |P|$ and a single-cell trial model on $(P, -P)$ for the rescaled objective $\mathcal{F}' := d + k' f(h / (k' L'_0)) - b \mathcal{R}$ according to the two cases of Lemma~\ref{lem:dichotomy}:
+\begin{itemize}
+  \item \emph{Case 1:} \eqref{eq:rawtrial} holds for independent $A$-valued variables $X_*, Y_*$. Put $P := A$ (so $N' = N$) and consider the rank-$1$ single-cell model $(X_*, -Y_*)$ with identity readout. Its Ruzsa distance is $d = \Ent(X_* + Y_*) - \frac{1}{2}(\Ent(X_*) + \Ent(Y_*))$, its entropy deficit is $h = 2\ln N - \Ent(X_*) - \Ent(Y_*)$, and $\mathcal{R} \ge 0$. By~\eqref{eq:k0-resamp} and $f(x) \le (\sup f') x$, we have $k' f(h / (k' L'_0)) \le (\sup f' / L'_0) h \le \eta_0 h$, so
+  \[
+    \mathcal{F}' \le d + \eta_0 h
+    = \Ent(X_* + Y_*) - \lambda_0\bigl(\Ent(X_*) + \Ent(Y_*)\bigr) + 2\eta_0\ln N
+    \le q k = k'.
+  \]
+  \item \emph{Case 2:} \eqref{eq:s14-s7} holds. Put $P := 7 A$ (so $N \le N' = |7 A| \le e^{7 k} N$ by Lemma~\ref{lem:petridis}) and consider the rank-$1$ single-cell model $(S_7, -S'_7)$ with identity readout, where $S'_7$ is an independent copy of $S_7$. Since conditioning on six summands leaves a uniform element of $A$, we have $\Ent(S_7) \ge \ln N$, so the entropy deficit satisfies $h = 2\ln N' - 2\Ent(S_7) \le 2(\ln N + 7 k) - 2\ln N = 14 k$. By~\eqref{eq:s14-s7} and~\eqref{eq:k0-resamp},
+  \[
+    \mathcal{F}' \le d + \frac{\sup f'}{L'_0} h
+    < 0.9712\,k + \frac{q - 0.9712}{14} \cdot 14 k = q k = k'.
+  \]
+\end{itemize}
+
+In either case, we have $N \le N' \le e^{7 k} N$, $|A + P| \le |8 A| \le e^{8 k} N$ (by Lemma~\ref{lem:petridis}), and an initial trial model on $(P, -P)$ with rescaled objective $\mathcal{F}' \le k'$. By Remark~\ref{rem:general-input}, running Sections~\ref{sec:variational}--\ref{sec:cover} on $(P, N', k')$ (with $L'_0 = \ln(k' + k_0)$ and objective $\mathcal{F}'$) yields a primitive normalized minimizer of rank
+\[
+  r \le \frac{19500}{4681\,\ell} k'
+  = \frac{19500 \cdot 0.9719}{4681\,\ell} k
+  < \frac{19500 \cdot 0.9719}{4681 \cdot 0.69314} k
+  < 5.842\,k.
+\]
+
+If $r = 0$, then $2\ln N \le 2\ln N' = h \le 2 C k' L'_0$, so $N \le \exp(C k' L'_0)$ and taking $B_1 = \{0\}$, $T_1 = A$ already yields~\eqref{eq:improved-cover}. If $r \ge 1$, Steps~1--3 of Proposition~\ref{prop:prelim-cover} (specifically the ellipsoid-capture construction of $E$ and $B_0$ in Step~3) produce a subset $E \subseteq P$ satisfying $|E| \ge \frac{3}{4}\exp(H_D - 6 d)$ and $E - E \subseteq \Phi(B_0 \cap \Z^r)$, together with $h / 2 \le C k' L'_0$ and $z = \ln\Theta(\Sigma) - H_D \le C k' L'_0 + O(k)$, where $H_D = \ln N' + d - h/2$ and $d \le 2 k' \le 2 k$.
+
+To cover $A$, choose a maximal subset $T_0 \subseteq A$ such that the translates $t + E$ ($t \in T_0$) are pairwise disjoint. Because $T_0 + E \subseteq A + P$ and $N \le N'$, we have
+\[
+  |T_0| \le \frac{|A + P|}{|E|}
+  \le \frac{4}{3} \frac{e^{8 k} N}{\exp(\ln N' + d - h/2 - 6 d)}
+  \le \frac{4}{3} e^{8 k + 5 d + h/2},
+\]
+so $\ln |T_0| \le h/2 + O(k)$, while $A \subseteq T_0 + (E - E) \subseteq T_0 + \Phi(B_0 \cap \Z^r)$. Finally, apply the dyadic shrinking step of Proposition~\ref{prop:prelim-cover} to $B_0$ using the \emph{original} cardinality cap $N$, obtaining $B_1 = t B_0$ with $|B_1 \cap \Z^r| \le N$ and an additional translate set of logarithmic size at most $(\ln\Theta(\Sigma) - \ln N)_+ + O(k)$. Because $\ln N' - \ln N \le 7 k$, we have
+\[
+  \ln\Theta(\Sigma) - \ln N
+  = \bigl(\ln\Theta(\Sigma) - H_D\bigr) + (H_D - \ln N') + (\ln N' - \ln N)
+  \le z - \frac{h}{2} + d + 7 k,
+\]
+so $(\ln\Theta(\Sigma) - \ln N)_+ + O(k) \le (z - h/2)_+ + O(k)$. Combining both costs gives a translate set $T_1 \subset \Z$ satisfying $A \subseteq T_1 + \Phi(B_1 \cap \Z^r)$ and
+\[
+  \ln |T_1| \le \max\Bigl\{\frac{h}{2},\, z\Bigr\} + O(k)
+  \le C k' L'_0 + O(k)
+  = q C k \ln(2 + k) + O(k),
+\]
+using $L'_0 = \ln(q k + k_0) = \ln(2 + k) + O(1)$. Since $q C = 0.9719 \cdot 1.58645 = 1.541870755 < 1.54188$, this proves~\eqref{eq:improved-cover}.
+\end{proof}
+
+\section{Injectivity on a growing dilate and proof of Theorem~\ref{thm:main}}
+\label{sec:inj}
+
+It remains to upgrade the cover of Proposition~\ref{prop:improved-cover} so that the homomorphism $\Phi$ is injective on $m B \cap \Z^r$ for any prescribed integer $m \ge 1$ (in particular $m = \lceil (2 + k)^\varepsilon \rceil$ for $\varepsilon > 0$, specializing to $\varepsilon = 10^{-6}$ in Theorem~\ref{thm:main}), while preserving $|B \cap \Z^r| \le N$ and controlling the additional translate cost by $r\ln m + O(k + r)$.
+
+\begin{proposition}[Injectivity on a dilate via a prime-index kernel lattice]
+\label{prop:injectivity}
+Let $A \subset \Z$ be finite nonempty with $N = |A|$ and $|A + A| = e^k N$. Suppose $r \ge 0$, $B_1 \subset \R^r$ is a centered ellipsoid with $|B_1 \cap \Z^r| \le N$, $\Phi : \Z^r \to \Z$ is a group homomorphism, and $T_1 \subset \Z$ is a finite set of cardinality $\mathcal{N}_0 := |T_1|$ such that $A \subseteq T_1 + \Phi(B_1 \cap \Z^r)$. Then for every integer $m \ge 1$, there exist a centered ellipsoid $B \subset \R^r$, a group homomorphism $\widetilde\Phi : \Z^r \to \Z$ injective on $m B \cap \Z^r$, and a finite set $T \subset \Z$ such that
+\[
+  A \subseteq T + \widetilde\Phi(B \cap \Z^r), \qquad
+  |B \cap \Z^r| \le N, \qquad
+  \ln |T| \le \ln \mathcal{N}_0 + r\ln m + O(k + r).
+\]
+In particular, when $r < 5.842\,k$ and $\ln \mathcal{N}_0 \le 1.54188\,k\ln(2 + k) + O(k)$, taking $m = \lceil (2 + k)^\varepsilon \rceil$ ($\varepsilon > 0$) yields $\ln |T| \le (1.54188 + 5.842\,\varepsilon)\,k\ln(2 + k) + O(k)$ with an absolute implicit constant independent of $\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+If $r = 0$, then $\Phi$ is trivially injective on $\Z^0 = \{0\}$, and we simply take $B = B_1$, $\widetilde\Phi = \Phi$, and $T = T_1$. Assume henceforth that $r \ge 1$, and define the short and long kernel lattice counts
+\[
+  K_{\mathrm{short}} := |\ker\Phi \cap 2 B_1 \cap \Z^r|, \qquad
+  K_{\mathrm{long}} := |\ker\Phi \cap 12 m B_1 \cap \Z^r|.
+\]
+Applying Lemma~\ref{lem:mod-pack} to the subgroup $\Gamma = \ker\Phi \le \Z^r$ with $s_1 = 2$, $\lambda_1 = 6 m$, and $Q = 12 m + 1 > 2\lambda_1$ yields
+\begin{equation}
+\label{eq:kernel-ratio}
+  K_{\mathrm{long}} \le (12 m + 1)^r K_{\mathrm{short}}.
+\end{equation}
+
+We first dispose of the edge case $K_{\mathrm{long}} = 1$. In this case $\ker\Phi \cap 12 m B_1 \cap \Z^r = \{0\}$, so any $x, y \in m B_1 \cap \Z^r$ with $\Phi(x) = \Phi(y)$ satisfy $x - y \in \ker\Phi \cap 2 m B_1 \cap \Z^r = \{0\}$, hence $x = y$. Thus $\Phi$ is already injective on $m B_1 \cap \Z^r$, and we take $B = B_1$, $\widetilde\Phi = \Phi$, and $T = T_1$.
+
+Assume now that $K_{\mathrm{long}} \ge 2$. By Bertrand's postulate, there exists a prime $p$ satisfying $K_{\mathrm{long}} < p \le 2 K_{\mathrm{long}}$. No nonzero vector $v \in \ker\Phi \cap 12 m B_1 \cap \Z^r$ can be divisible by $p$ in $\Z^r$: otherwise, by convexity of $B_1$ and $0 \in B_1$, the $p$ distinct nonzero vectors $v/p, 2 v/p, \dots, (p - 1) v/p, v$ (together with $0$) would all lie in $\ker\Phi \cap 12 m B_1 \cap \Z^r$, yielding $K_{\mathrm{long}} \ge p + 1 > p$, a contradiction. Consequently, every nonzero $v \in \ker\Phi \cap 12 m B_1 \cap \Z^r$ has a nonzero reduction modulo $p$, so a uniformly random linear functional $\psi : \Z^r \to \F_p$ vanishes at $v$ with probability $1/p$. By a union bound over all $K_{\mathrm{long}} - 1$ such nonzero vectors, the probability that $\psi$ vanishes on at least one of them is at most $(K_{\mathrm{long}} - 1)/p < 1$. Hence there exists a linear functional $\psi : \Z^r \to \F_p$ with $\psi(v) \ne 0$ for every nonzero $v \in \ker\Phi \cap 12 m B_1 \cap \Z^r$.
+
+Let $\Lambda := \ker\psi \le \Z^r$ be the kernel lattice of $\psi$; this is a full-rank sublattice of $\Z^r$ (since $p\Z^r \subseteq \Lambda$) satisfying $\ker\Phi \cap 12 m B_1 \cap \Lambda = \{0\}$. In particular, $\Phi$ is injective on $6 m B_1 \cap \Lambda$.
+
+By the pigeonhole principle, there exists $t_* \in T_1$ such that the subset $A_0 := A \cap (t_* + \Phi(B_1 \cap \Z^r))$ satisfies $|A_0| \ge N / \mathcal{N}_0$. For each $a \in A_0$, fix one lift $x_a \in B_1 \cap \Z^r$ with $\Phi(x_a) = a - t_*$. As $u$ ranges over the $K_{\mathrm{short}}$ points of $\ker\Phi \cap 2 B_1 \cap \Z^r$, the translates $x_a + u$ lie in $3 B_1 \cap \Z^r$ and satisfy $\Phi(x_a + u) = a - t_*$. Moreover, for any two distinct $u_1, u_2 \in \ker\Phi \cap 2 B_1 \cap \Z^r$, their difference $u_1 - u_2$ is a nonzero element of $\ker\Phi \cap 4 B_1 \cap \Z^r \subseteq \ker\Phi \cap 12 m B_1 \cap \Z^r$, so $\psi(x_a + u_1) \ne \psi(x_a + u_2)$. Thus each $a \in A_0$ contributes $K_{\mathrm{short}}$ distinct residues in $\F_p$. By pigeonhole over the $p$ elements of $\F_p$, there exists a residue $\gamma_* \in \F_p$ and a subset $A' \subseteq A_0$ of cardinality
+\[
+  |A'| \ge \frac{|A_0|\,K_{\mathrm{short}}}{p} \ge \frac{N K_{\mathrm{short}}}{p \mathcal{N}_0}
+\]
+such that every $a \in A'$ admits a lift $y_a \in 3 B_1 \cap \Z^r$ with $\Phi(y_a) = a - t_*$ and $\psi(y_a) = \gamma_*$. For all $a_1, a_2 \in A'$, we have $y_{a_1} - y_{a_2} \in 6 B_1 \cap \Lambda$ and $\Phi(y_{a_1} - y_{a_2}) = a_1 - a_2$, so $A' - A' \subseteq \Phi(6 B_1 \cap \Lambda)$.
+
+Choose a maximal subset $T_2 \subseteq A$ such that the translates $t + A'$ ($t \in T_2$) are pairwise disjoint. Since $T_2 + A' \subseteq A + A$, we have $A \subseteq T_2 + (A' - A') \subseteq T_2 + \Phi(6 B_1 \cap \Lambda)$ and, using $p \le 2 K_{\mathrm{long}}$ and~\eqref{eq:kernel-ratio},
+\[
+  |T_2| \le \frac{|A + A|}{|A'|}
+  \le \frac{e^k p \mathcal{N}_0}{K_{\mathrm{short}}}
+  \le 2 e^k (12 m + 1)^r \mathcal{N}_0.
+\]
+
+Now choose a $\Z$-basis of the full-rank lattice $\Lambda \le \Z^r$ to obtain a lattice isomorphism $\iota_{\Lambda} : \Z^r \xrightarrow{\sim} \Lambda$, extended linearly to $\R^r$, and define the centered ellipsoid $\widetilde B := \iota_{\Lambda}^{-1}(6 B_1) \subset \R^r$ and the homomorphism $\widetilde\Phi := \Phi \circ \iota_{\Lambda} : \Z^r \to \Z$. Then $A \subseteq T_2 + \widetilde\Phi(\widetilde B \cap \Z^r)$, and $\widetilde\Phi$ is injective on $m \widetilde B \cap \Z^r$ because $\iota_{\Lambda}(m \widetilde B \cap \Z^r) = 6 m B_1 \cap \Lambda$. Furthermore, applying Lemma~\ref{lem:mod-pack} with $(\lambda_1, Q, s_1) = (6, 12, 1)$ gives
+\[
+  |\widetilde B \cap \Z^r| = |6 B_1 \cap \Lambda| \le |6 B_1 \cap \Z^r| \le 12^r |B_1 \cap \Z^r| \le 12^r N.
+\]
+If $|\widetilde B \cap \Z^r| \le N$, set $B := \widetilde B$ and $T := T_2$. Otherwise, apply the dyadic shrinking procedure of Step~3 of Proposition~\ref{prop:prelim-cover} to $\widetilde B$ in $\Z^r$: choosing the largest dyadic $t \in (0, 1)$ with $|t \widetilde B \cap \Z^r| \le N$, we cover $\widetilde B \cap \Z^r$ by at most $32^r |\widetilde B \cap \Z^r| / N \le 384^r$ translates of $t \widetilde B \cap \Z^r$. Setting $B := t \widetilde B$ preserves $|B \cap \Z^r| \le N$ as well as injectivity of $\widetilde\Phi$ on $m B \cap \Z^r \subseteq m \widetilde B \cap \Z^r$, and produces a translate set $T \subset \Z$ satisfying
+\[
+  |T| \le 384^r |T_2| \le 2 \cdot 384^r e^k (12 m + 1)^r \mathcal{N}_0.
+\]
+Taking logarithms and noting $\ln(12 m + 1) \le \ln m + \ln 13$ proves the general bound. For the final clause, if $m = \lceil (2 + k)^\varepsilon \rceil$ ($\varepsilon > 0$), then $m \le 2(2 + k)^\varepsilon$ gives $\ln m \le \varepsilon\ln(2 + k) + \ln 2$, and substituting $r < 5.842\,k$ yields the stated parametric translate bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $N = 1$, take $r = 0$, $B = \{0\}$, and $T = A$. Assume $N \ge 2$, and apply Proposition~\ref{prop:improved-cover} to obtain $0 \le r < 5.842\,k$, a centered ellipsoid $B_1 \subset \R^r$ with $|B_1 \cap \Z^r| \le N$, a homomorphism $\Phi : \Z^r \to \Z$, and a translate set $T_1 \subset \Z$ with $A \subseteq T_1 + \Phi(B_1 \cap \Z^r)$ and $\ln |T_1| \le q C k \ln(2 + k) + O(k)$, where $q = 0.9719$ and $C = 1.58645$. Applying Proposition~\ref{prop:injectivity} with $m = \lceil (2 + k)^\varepsilon \rceil$ ($\varepsilon > 0$) yields a centered ellipsoid $B \subset \R^r$ with $|B \cap \Z^r| \le N$, a homomorphism $\widetilde\Phi : \Z^r \to \Z$ injective on $m B \cap \Z^r$, and a finite set $T \subset \Z$ with $A \subseteq T + \widetilde\Phi(B \cap \Z^r)$ and
+\[
+  \ln |T| \le q C k \ln(2 + k) + r \ln m + O(k)
+  \le (q C + 5.842\,\varepsilon)\,k \ln(2 + k) + O(k),
+\]
+establishing part~\textup{(b)} of Theorem~\ref{thm:main} since $q C = 1.541870755 < 1.54188$. Specializing to $\varepsilon = 10^{-6}$, the exact rational inequality
+\begin{equation}
+\label{eq:final-arith}
+  q C + \frac{5.842}{10^6}
+  = \frac{9719}{10000} \cdot \frac{158645}{100000} + \frac{5842}{10^9}
+  = \frac{1541876597}{1000000000}
+  = 1.541876597 < 1.542
+\end{equation}
+yields $\ln |T| \le 1.542\,k \ln(2 + k) + O(k)$ and completes the proof of part~\textup{(a)} of Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{thebibliography}{16}
+
+\bibitem{Bilu99}
+Y.~Bilu,
+\emph{Structure of sets with small sumset},
+Ast\'erisque \jvol{258} (1999), 77--108.
+
+\bibitem{Chang02}
+M.-C.~Chang,
+\emph{A polynomial bound in Freiman's theorem},
+Duke Math.\ J.\ \jvol{113} (2002), no.~3, 399--419.
+
+\bibitem{Freiman66}
+G.~A.~Freiman,
+\emph{Foundations of a Structural Theory of Set Addition},
+Kazan.\ Gos.\ Ped.\ Inst., Kazan, 1966; English transl.,
+Transl.\ Math.\ Monogr., vol.~37, Amer.\ Math.\ Soc., Providence, RI, 1973.
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762v2.
+
+\bibitem{GR07}
+B.~Green and I.~Z.~Ruzsa,
+\emph{Freiman's theorem in an arbitrary abelian group},
+J.\ Lond.\ Math.\ Soc.\ (2) \jvol{75} (2007), no.~1, 163--175.
+
+\bibitem{GT06}
+B.~Green and T.~Tao,
+\emph{Compressions, convex geometry and the Freiman--Bilu theorem},
+Q.\ J.\ Math.\ \jvol{57} (2006), no.~4, 495--504.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in \emph{IEEE Information Theory Workshop (ITW 2008)},
+Porto, 2008, pp.~303--307.
+
+\bibitem{Petridis12}
+G.~Petridis,
+\emph{New proofs of Pl\"unnecke-type estimates for product sets in groups},
+Combinatorica \jvol{32} (2012), no.~6, 721--733, arXiv:1101.3507.
+
+\bibitem{Raghavan26}
+R.~Raghavan,
+\emph{Improved bounds for the Freiman--Ruzsa theorem},
+arXiv:2512.11217v2 (2026).
+
+\bibitem{Ruzsa94}
+I.~Z.~Ruzsa,
+\emph{Generalized arithmetical progressions and sumsets},
+Acta Math.\ Hungar.\ \jvol{65} (1994), no.~4, 379--388.
+
+\bibitem{Ruzsa09}
+I.~Z.~Ruzsa,
+\emph{Sumsets and entropy},
+Random Structures Algorithms \jvol{34} (2009), no.~1, 1--10.
+
+\bibitem{Sanders12}
+T.~Sanders,
+\emph{On the Bogolyubov--Ruzsa lemma},
+Anal.\ PDE \jvol{5} (2012), no.~3, 627--655, arXiv:1011.0107.
+
+\bibitem{Sanders13}
+T.~Sanders,
+\emph{The structure theory of set addition revisited},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \jvol{50} (2013), no.~1, 93--127, arXiv:1212.0458.
+
+\bibitem{Schoen11}
+T.~Schoen,
+\emph{Near optimal bounds in Freiman's theorem},
+Duke Math.\ J.\ \jvol{158} (2011), no.~1, 1--12.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639, arXiv:0906.4387.
+
+\bibitem{TV06}
+T.~Tao and V.~H.~Vu,
+\emph{Additive Combinatorics},
+Cambridge Studies in Advanced Mathematics, vol.~105,
+Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}

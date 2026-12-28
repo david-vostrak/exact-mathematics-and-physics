@@ -1,0 +1,1432 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+
+\usepackage[
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfencoding=auto,
+  pdfauthor={David Vostřák},
+  pdftitle={Sharp Logarithmic Bounds in Bounded-Torsion Entropic Polynomial Freiman-Ruzsa Theory}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em, beginpenalty=10000}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title[Sharp Logarithmic Bounds in Bounded-Torsion Entropic PFR]{Sharp Logarithmic Bounds in Bounded-Torsion Entropic Polynomial Freiman--Ruzsa Theory}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11B30; Secondary 94A17, 20K01, 11P70}
+\keywords{Polynomial Freiman--Ruzsa conjecture, Marton's conjecture, bounded-torsion abelian groups, mixed-torsion abelian groups, entropic Ruzsa distance, sums of dilates, Pollard's theorem}
+
+\begin{document}
+
+\begin{abstract}
+Let $G$ be an abelian group annihilated by an integer $m \ge 2$, and let $d(X,Y) = H(X-Y) - \frac{1}{2}(H(X)+H(Y))$ denote the entropic Ruzsa distance in bits, with $D(X) = d(X,X)$. Setting $L = \lceil \log_2 m \rceil$ and $s = \lceil \log_2(L+1) \rceil$, we prove that any two finitely supported random variables $X,Y$ on $G$ admit a finite subgroup $H \le G$ with $d(X, U_H) + d(Y, U_H) \le (L + 9s + 94)\, d(X,Y)$, where $U_H$ is uniform on $H$. For every finite abelian group $G$ of exponent $m \ge 2$, the optimal self-distance constant $C^*(G)$ therefore satisfies $C^*(G) = \frac{1}{2}\log_2 m + O(\log\log(m+2))$ uniformly in the rank, and any finite $A \subset G$ with $|A+A| \le K|A|$ is covered by at most $m K^{L + 9s + 95}$ translates of a subgroup of size at most $|A|$. We prove analytically that $C^*(G) > \frac{1}{2}\log_2 m$ for every $m \ge 400$, and show that every rank-uniform covering bound $|E| \le F(m) K^C$ on $(\Z/m\Z)^d$ with $|H| \le K^a |A|$ requires $C \ge \frac{1}{4}\log_2 m - \frac{3}{2} - \frac{a}{2}$.
+
+For uniform distributions on subsets of $\Z/p\Z$ ($p \ge 3$ prime), an entropic Pollard inequality determines $C^*_{\mathrm{unif}}(\Z/p\Z) = \frac{1}{2}\ln p + O(1)$, establishing the strict ratio $C^*_{\mathrm{unif}}(\Z/p\Z)/C^*(\Z/p\Z) \to \ln 2$. Finally, using Fibonacci addition chains we prove $H(X_1 - m X_2) - H(X) \le (2\log_\phi m + o(\log m)) D(X)$ ($\phi = (1+\sqrt{5})/2$), yielding product-distance splitting on finitely generated abelian groups $G = \Z^r \oplus T$ ($mT = 0$) and a reduction converting any convex Freiman--Ruzsa covering bound on $\Z^r$ into a split cover $A \subseteq E + H' + P$ whose progression dimension is independent of $m$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Background}
+The Polynomial Freiman--Ruzsa (PFR) conjecture, in its bounded-torsion form due to Marton (see Ruzsa~\cite{Ruzsa1999}), asks whether a finite subset $A$ of an abelian group $G$ of bounded exponent $m \ge 2$ with $|A+A| \le K|A|$ can be covered by $K^{O_m(1)}$ translates of a subgroup $H \le G$ of size $|H| \le |A|$. Gowers, Green, Manners, and Tao~\cite{GGMT2023} settled the case $G = \F_2^n$, proving that $2K^{12}$ translates suffice via an entropic formulation using the Ruzsa distance~\cite{Tao2010}
+\[
+  d(X,Y) \;:=\; H(X-Y) - \frac{H(X)+H(Y)}{2}, \qquad D(X) \;:=\; d(X,X),
+\]
+where $X,Y$ are sampled independently and all Shannon entropies $H(\cdot)$ are measured in bits ($\log_2$). Shortly thereafter, Liao~\cite{Liao2024} sharpened the covering exponent over $\F_2^n$ to $2K^9$ via asymmetric KL-penalties, and Song and Yue~\cite{SongYue2026} further lowered the exponent to $5.287$.
+
+For general bounded-torsion abelian groups $G$ ($mG = 0$), Gowers, Green, Manners, and Tao~\cite{GGMT2024} proved Marton's conjecture for all $m \ge 2$, obtaining a covering bound of $(2K)^{O(m^3)}$ translates via an $m$-copy multidistance descent. Writing $\cP(G)$ for the set of finitely supported probability distributions on $G$, simple cyclic examples (such as intervals or binomial distributions in $\Z/m\Z$) show that for any finite abelian group $G$ with $|G| \ge 2$, the optimal self-distance entropic constant
+\[
+  C^*(G) \;:=\; \sup_{\substack{X \in \cP(G) \\ D(X) > 0}} \min_{H \le G} \frac{d(X, U_H)}{D(X)}
+\]
+must grow at least logarithmically in the exponent $m = \exp(G)$, leaving an exponential gap between $\Omega(\log m)$ and $O(m^3)$ in the published literature.
+
+We also note two concurrent unrefereed December~2026 preprints addressing the $m$-dependence of bounded-torsion PFR: Shmalo~\cite{Shmalo2026} obtains quadratic bounds $O(m^2)$, and Correia~\cite{Correia2026a,Correia2026b} establishes the logarithmic order $\Theta(\log m)$ for bounded-torsion groups, proving explicit upper and lower bounds $C^*(G) \le 188\lceil \log_2 m \rceil - 73$ and $C^*(G) \ge \log_2\lfloor\sqrt{m}\rfloor$ on the self-distance constant $C^*(G)$. Our main theorem improves the upper leading coefficient on $C^*(G)$ from $188$ to the exact asymptotic value $\frac{1}{2}$, matching the lower bound across all finite abelian groups of exponent $m$ up to $O(\log\log(m+2))$ independently of rank. In addition, we prove analytically that $C^*(G) > \frac{1}{2}\log_2 m$ for all $m \ge 400$, determine the exact leading asymptotic constant $\frac{1}{2}\ln p + O(1)$ for uniform distributions on subsets of $\Z/p\Z$ (establishing an asymptotic ratio $\ln 2 < 1$ relative to arbitrary laws), show that no rank-independent prefactor $F(m)$ removes the $\Omega(\log m)$ covering exponent, and extend the theory to arbitrary finitely generated abelian groups $G = \Z^r \oplus T$ via Fibonacci sums of dilates and fiber extraction.
+
+In the torsion-free and general abelian setting, Sanders~\cite{Sanders2012,Sanders2013} established quasipolynomial bounds for the Bogolyubov--Ruzsa lemma and Freiman--Ruzsa theorem, and a recent preprint of Raghavan~\cite{Raghavan2025} improves the general abelian Freiman--Ruzsa bound to $\exp\bigl(O(\log(3K)\allowbreak\log\log(3K))\bigr)$ in translates and size with progression dimension $O(\log(3K)\log\log(3K))$. Extending bounded-torsion PFR to mixed groups $G = \Z^r \oplus T$ ($mT = 0$) requires controlling the mutual information $I(U;V)$ between the torsion-free component $U \in \Z^r$ and the torsion component $V \in T$, which we accomplish through universal logarithmic entropic bounds on sums of dilates $H(X_1 - mX_2) - H(X)$, analogous to Bukh's theorem~\cite{Bukh2008}.
+
+\subsection{Main results}
+Throughout the paper, all logarithms are base~$2$ unless $\ln$ is written explicitly, and all random variables are finitely supported. We write $\sigma_+(X) := H(X + X') - H(X)$ for the sum-doubling entropy of a random variable $X$ with independent copy $X'$. Given an integer $m \ge 2$, we set
+\[
+  L \;:=\; \lceil \log_2 m \rceil, \qquad s \;:=\; \lceil \log_2(L+1) \rceil.
+\]
+Our first result determines the bounded-torsion entropic PFR constant up to $O(\log\log(m+2))$ error.
+
+\begin{theorem}[Sharp bounded-torsion entropic PFR]\label{thm:main-sharp}
+Let $G$ be an abelian group annihilated by an integer $m \ge 2$, and set $M := \frac{1}{2}(L + 9s) + 46$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For any finitely supported random variables $X,Y$ on $G$, there exists a finite subgroup $H \le G$ such that
+  \begin{equation}\label{eq:main-twolaw}
+    d(X, U_H) + d(Y, U_H) \;\le\; 2(1+M)\, d(X,Y) \;=\; (L + 9s + 94)\, d(X,Y).
+  \end{equation}
+  In particular, taking $Y = X$ yields the self-distance bound
+  \begin{equation}\label{eq:main-onelaw}
+    d(X, U_H) \;\le\; \left(\frac{L}{2} + \frac{9s}{2} + 47\right) D(X) \;=\; \left(\frac{1}{2}\log_2 m + O(\log\log(m+2))\right) D(X).
+  \end{equation}
+  \item For every finite nonempty subset $A \subset G$ with $|A+A| \le K|A|$, there exist a finite subgroup $H' \le G$ with $|H'| \le |A|$ and a set $E \subset G$ such that
+  \begin{equation}\label{eq:main-covering}
+    A \;\subseteq\; E + H', \qquad |E| \;\le\; m\, K^{L + 9s + 95}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+In Appendix~\ref{app:direct-walk} we also present an independent elementary proof of the optimal order $\Theta(\log m)$, obtaining $d(X, U_H) \le (1 + 1024 L) D(X)$ via balanced divisor-chain arrays and eight-step reversible conditional walks, without surjective matrix ensembles, Walsh rounding, or second-moment covering.
+
+These upper bounds are matched up to lower-order terms by the following obstructions.
+
+\begin{theorem}[Matching lower bounds and covering obstruction]\label{thm:lower-obstructions}
+Let $G$ be a finite abelian group of exponent $m = \exp(G) \ge 2$, and set $L := \lceil\log_2 m\rceil$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For every finite abelian group $G$ of exponent $m$,
+  \begin{equation}\label{eq:exponent-law}
+    \frac{1}{2}\log_2 m - 14 \;\le\; C^*(\Z/m\Z) \;\le\; C^*(G) \;\le\; \frac{1}{2}\lceil \log_2 m \rceil + \frac{9}{2}\lceil \log_2(L+1) \rceil + 47.
+  \end{equation}
+  In particular, $C^*((\Z/m\Z)^n) = C^*(\Z/m\Z) + O(\log\log(m+2))$ uniformly in the rank $n \ge 1$.
+  \item For every integer $m \ge 400$ and every finite abelian group $G$ of exponent $m$, there exists a law $X$ on $G$ with $D(X) > 0$ such that
+  \[
+    \min_{H \le G} d(X, U_H) \;>\; \left(\frac{1}{2}\log_2 m\right) D(X),
+  \]
+  so $C^*(G) > \frac{1}{2}\log_2 m$ strictly for all $m \ge 400$.
+  \item Suppose a combinatorial covering bound asserts that for all $d \ge 1$ and all $A \subset (\Z/m\Z)^d$ with $|A+A| \le K|A|$, there exist $H \le (\Z/m\Z)^d$ with $|H| \le K^a |A|$ ($a \ge 0$) and $E$ with $A \subseteq E + H$ and $|E| \le F(m)\, K^C$, where $F(m)$ is a function of $m$ alone (independent of $d$). Then for all $m \ge 4$,
+  \begin{equation}\label{eq:prefactor-obstruction}
+    C \;\ge\; \frac{1}{4}\log_2 m - \frac{3}{2} - \frac{a}{2}.
+  \end{equation}
+  In particular, even with prefactor $m$, the covering exponent is $\Theta(\log m)$ and cannot depend solely on the largest prime power dividing $m$.
+\end{enumerate}
+\end{theorem}
+
+As immediate consequences of~\eqref{eq:exponent-law}, Section~\ref{sec:lower} also records two remarks: every subgroup descent functional on $\F_p^n$ has descent parameter $\eta = O(1/\log p)$ (Remark~\ref{rem:descent-limit}), and $m_N = \lcm(1,\dots,N)$ rules out any entropic bound governed solely by the largest prime power dividing $\exp(G)$ (Remark~\ref{rem:largest-pp}).
+
+For $k \ge 1$, let $s_2(k)$ denote the sum of the binary digits of $k$.
+
+\begin{proposition}\label{prop:main-decouple}
+Let $c(k) := 3\lfloor\log_2 k\rfloor + 2 s_2(k) - 1$ for $k \ge 1$, and $c(0) = 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Let $G = G_1 \oplus G_2$ be abelian, and let $q_1 \ge 1$ be a positive integer with $q_1 G_1 = 0$ and multiplication by $q_1$ injective on $G_2$. For any finitely supported $X = (X_1, X_2)$ on $G$,
+  \[
+    I(X_1; X_2) \;\le\; H(X - q_1 X') - H(X) \;\le\; c(q_1)\, D(X).
+  \]
+  \item If $G = \bigoplus_{i=1}^r G_i$ is the primary decomposition of a finite abelian group ($|G| \ge 2$) with exponents $q_1 \ge q_2 \ge \dots \ge q_r \ge 2$, then
+  \[
+    C^*(G) \;\le\; \sum_{i=1}^r C^*(G_i) + \frac{1}{2}\sum_{i=2}^r c(q_i).
+  \]
+  In particular, for finite abelian groups $G_1, G_2$ of coprime exponents $m_1, m_2 \ge 2$, the elementary decoupling of part~(i) yields the Theorem~\ref{thm:main-sharp}-independent upper bound
+  \[
+    C^*(G_1 \oplus G_2) \;\le\; C^*(G_1) + C^*(G_2) + \frac{1}{2}\min\bigl(c(m_1), c(m_2)\bigr),
+  \]
+  while Theorems~\ref{thm:main-sharp}(i) and~\ref{thm:lower-obstructions}(i) immediately give the sharp two-sided approximate additivity
+  \[
+    \bigl|C^*(G_1 \oplus G_2) - \bigl(C^*(G_1) + C^*(G_2)\bigr)\bigr| \;=\; O\bigl(\log\log(m_1 m_2)\bigr).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Uniform distributions on subsets of $\Z/p\Z$]\label{thm:pollard-unif}
+For every prime $p \ge 2$ and every nonempty subset $A \subseteq \Z/p\Z$ with uniform distribution $X = U_A$,
+\begin{align*}
+  \min_{H \in \{0,\Z/p\Z\}} d(X, U_H) &\;\le\; \max\!\left(\frac{\log_2 p}{4\log_2(4/3)},\; \frac{1}{2\log_2(4/3)}\right) D(X) \\
+  &\;\approx\; \max\bigl(0.60236\log_2 p,\; 1.20471\bigr)\, D(X).
+\end{align*}
+Furthermore, for every prime $p \ge 3$, the optimal constant $C^*_{\mathrm{unif}}(\Z/p\Z)$, defined as the supremum of $\min_{H} d(U_A, U_H)/D(U_A)$ over all nonempty proper subsets $A \subset \Z/p\Z$ with $|A| > 1$, satisfies
+\begin{equation}\label{eq:unif-exact}
+  C^*_{\mathrm{unif}}(\Z/p\Z) \;=\; \frac{1}{2}\ln p + O(1) \;=\; \frac{\ln 2}{2}\log_2 p + O(1).
+\end{equation}
+Combined with~\eqref{eq:exponent-law}, this yields the strict asymptotic separation
+\[
+  \lim_{p \to \infty} \frac{C^*_{\mathrm{unif}}(\Z/p\Z)}{C^*(\Z/p\Z)} \;=\; \ln 2 \;\approx\; 0.6931 \;<\; 1:
+\]
+general laws (such as binomial or discrete Gaussian distributions) are strictly harder for entropic PFR on $\Z/p\Z$ than uniform distributions on subsets, by the exact factor $\log_2 e$.
+\end{theorem}
+
+We next turn to arbitrary finitely generated abelian groups $G = F \oplus T$, where $F \cong \Z^r$ is torsion-free and $T$ is finite abelian with $mT = 0$. The main tool is an entropic analogue of Bukh's sums-of-dilates theorem~\cite{Bukh2008}, proved via Fibonacci addition chains.
+
+\begin{theorem}[Fibonacci entropic sums of dilates]\label{thm:mixed-entropic}
+Let $\phi = (1+\sqrt{5})/2$ be the golden ratio.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For every abelian group $G$, every finitely supported law $X$ on $G$ with independent copy $Y$, and every integer $m \ge 1$, there is an explicit integer constant $c_{\mathrm{Fib}}(m)$ (with $c_{\mathrm{Fib}}(1) = 1$, $c_{\mathrm{Fib}}(2) = 3$) such that
+  \begin{equation}\label{eq:fib-dilate}
+    H(X - mY) - H(X) \;\le\; c_{\mathrm{Fib}}(m)\, D(X), \quad c_{\mathrm{Fib}}(m) \;\le\; 2\log_\phi m + O\!\left(\frac{\log m}{\log\log m}\right) \; (m \ge 3),
+  \end{equation}
+  where $2/\log_2\phi \approx 2.8808$, and uniformly for all $m \ge 1$, $H(X - mY) - H(X) \le (4\lceil\log_2 m\rceil + 1) D(X)$. For every finite nonempty $A \subset G$ with $K = |A-A|/|A|$,
+  \[
+    |A - m\cdot A| \;\le\; |A|\, K^{c_{\mathrm{Fib}}(m) + 2}.
+  \]
+  \item Let $G = F \oplus T$ with $F$ torsion-free and $mT = 0$ ($m \ge 2$). For every finitely supported law $X = (U,V)$ on $F \oplus T$, there exists a torsion subgroup $H \le T$ such that the independent product law $U \otimes U_H$ satisfies
+  \begin{align}
+    d(X,\, U \otimes U_H) &\;\le\; D(U) + d(V, U_H) + \frac{1}{2} I(U;V) \notag \\
+    &\;\le\; \min\!\left(\frac{5}{2} L + \frac{9}{2} s + 48.5,\;\; \frac{L}{2} + \frac{9s}{2} + 48 + \frac{c_{\mathrm{Fib}}(m)}{2}\right) D(X), \label{eq:mixed-product}
+  \end{align}
+  whose asymptotic upper bound has leading coefficient $\frac{1}{2} + \frac{1}{\log_2 \phi} \approx 1.9404$ (with $O(\frac{\log m}{\log\log m})$ lower-order error for $m \ge 3$).
+\end{enumerate}
+\end{theorem}
+
+A \emph{symmetric convex progression} of dimension $d$ in $\Z^r$ is a set of the form $P = \psi(Q \cap \Z^d)$, where $Q \subset \R^d$ is a bounded centrally symmetric convex set containing $0$ and $\psi : \Z^d \to \Z^r$ is a group homomorphism. Applying a general abelian Freiman--Ruzsa theorem directly to $G = \Z^r \oplus T$ yields a convex coset progression whose generators may mix torsion and free coordinates; by contrast, Theorems~\ref{thm:main-sharp} and~\ref{thm:mixed-entropic} allow us to separate the two components (identifying $\Z^r$ and $T$ with $\Z^r \oplus \{0\}$ and $\{0\} \oplus T$ inside $G$). By Theorem~\ref{thm:lower-obstructions}(iii) (with $r = 0$), the $K^{\Omega(\log m)}$ factor in $|E|$ below is unavoidable for any split cover.
+
+\begin{theorem}[Mixed-torsion fiber reduction and split covering transfer]\label{thm:mixed-cover}
+Let $G = \Z^r \oplus T$ ($r \ge 0$, $mT = 0$, $m \ge 2$), and let $A \subset G$ be a finite nonempty set with $|A+A| \le K|A|$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item There exist a torsion subgroup $H \le T$, a coset $w_0 + H$, and a nonempty subset $B_F \subset \Z^r$ such that every $u \in B_F$ has fiber $|A \cap (\{u\} \times (w_0 + H))| \ge K^{-O(\log m)}|H|$, $|A \cap (B_F \times (w_0+H))| \ge \frac{1}{2} K^{-O(\log m)}|A|$, and $|B_F + B_F| \le 2 K^{O(\log m)}|B_F|$ (with explicit exponents recorded in the proof). Moreover, there exist a torsion subgroup $H \le T$, a shift $c_0 \in G$, and a nonempty subset $A_2 \subseteq (A - c_0) \cap (\Z^r \oplus H)$ whose free projection $B_2 := \pi_{\Z^r}(A_2) \subset \Z^r$ satisfies $|B_2 + B_2| \le K^{O(1)} |B_2|$ (with implied constant independent of $m$), $|A_2| \ge K^{-O(\log m)}|A|$, and $|H|\cdot|B_2| \le K^{O(\log m)} |A|$.
+  \item Suppose a Freiman--Ruzsa covering theorem over $\Z^r$ asserts that every finite nonempty $B \subset \Z^r$ with $|B + B| \le K_0 |B|$ ($K_0 \ge 1$) is covered by at most $M_1(K_0)$ translates of a symmetric convex progression $P = \psi(Q \cap \Z^d) \subset \Z^r$ of dimension $d \le d_1(K_0)$ and size $|P| \le M_2(K_0) |B|$ (with $M_1, M_2, d_1$ nondecreasing). Then for $K \ge 3/2$ there exist a finite subgroup $H' \le T$, a symmetric convex progression $P \subset \Z^r$ of dimension $d \le d_1(K^{O(1)})$ (independent of $m$), and a set $E \subset G$ such that
+  \[
+    A \;\subseteq\; E + H' + P, \qquad |H' + P| \;\le\; M_2\bigl(K^{O(1)}\bigr)|A|, \qquad |E| \;\le\; m\, M_1\bigl(K^{O(1)}\bigr)\, 5^{d_1(K^{O(1)})}\, K^{O(\log m)}.
+  \]
+  For $1 \le K < 3/2$, $A$ is covered by $|E| \le m$ translates of a subgroup $H' \le T$ with $|H'| \le |A|$ (so $P = \{0\}$ suffices without invoking $M_1, M_2,$ or $d_1$).
+\end{enumerate}
+\end{theorem}
+
+The two extractions in Theorem~\ref{thm:mixed-cover}(i) play complementary roles: $B_F$ is obtained directly by Markov pruning without the Balog--Szemer\'edi--Gowers theorem (yielding explicit exponents throughout), whereas $B_2$ invokes quotient contraction and the Balog--Szemer\'edi--Gowers theorem to eliminate all $m$-dependence from the free doubling constant for use in part~(ii).
+
+Applying Theorem~\ref{thm:mixed-cover}(ii) to Sanders's quasipolynomial Freiman--Ruzsa theorem~\cite[Theorem~1.4]{Sanders2013} (noting that a centred convex coset progression in $\Z^r$ has trivial torsion subgroup, with $d_1(K_0) = O(\log^{3+o(1)}(3K_0))$ and $M_1(K_0), M_2(K_0) = \exp(O(\log^{3+o(1)}(3K_0)))$) yields a split cover whose progression dimension is $O(\log^{3+o(1)}(3K))$ (independent of $m$), with size $|H' + P| \le \exp\bigl(O(\log^{3+o(1)}(3K))\bigr)|A|$ and translate count $|E| \le m K^{O(\log m)}\allowbreak \exp\bigl(O(\log^{3+o(1)}(3K))\bigr)$; alternatively, halving the proper symmetric progression inside $2B_2 - 2B_2$ from~\cite[Theorem~1.1]{Sanders2012} and applying Ruzsa's covering lemma achieves $M_2(K_0) = K_0^4$, hence $|H' + P| \le K^{O(1)} |A|$, at dimension $O(\log^6(3K))$. Combining Theorem~\ref{thm:mixed-cover}(ii) with Raghavan's bound~\cite[Theorem~1.4]{Raghavan2025} gives dimension $O(\log(3K)\allowbreak\log\log(3K))$ (independent of $m$), $|H' + P| \le K^{O(\log\log(3K))} |A|$, and $|E| \le m K^{O(\log m + \log\log(3K))}$.
+
+\subsection{Organization of the paper}
+Section~\ref{sec:prelim} establishes the elementary entropy inequalities and the terminal subgroup-approximation lemma. Sections~\ref{sec:walsh}--\ref{sec:short-rows} prove Theorem~\ref{thm:main-sharp}: Section~\ref{sec:walsh} introduces two-row noise regularization and Walsh--Hadamard joint digit encoding; Section~\ref{sec:matrices} analyzes surjective matrix ensembles over $\Z/m\Z$ and proves the two-index telescoping inequality; Section~\ref{sec:short-rows} constructs short row-space generators via a second-moment covering argument and completes the proof of Theorem~\ref{thm:main-sharp}. Section~\ref{sec:lower} proves Theorem~\ref{thm:lower-obstructions} and records Remarks~\ref{rem:descent-limit} and~\ref{rem:largest-pp}. Section~\ref{sec:crt-pollard} proves Proposition~\ref{prop:main-decouple} and Theorem~\ref{thm:pollard-unif}. Section~\ref{sec:mixed} proves Theorems~\ref{thm:mixed-entropic} and~\ref{thm:mixed-cover} and concludes with open problems. Appendix~\ref{app:direct-walk} presents the independent elementary proof of the $\Theta(\log m)$ order via balanced divisor-chain arrays and eight-step reversible walks.
+
+\section{Preliminaries and Terminal Subgroup Stability}\label{sec:prelim}
+
+Let $G$ be an abelian group, written additively. For finitely supported random variables $X,Y$ on $G$, we write
+\[
+  H(X) \;:=\; -\sum_{x \in \supp(X)} \Prob(X = x)\log_2 \Prob(X = x),
+  \qquad
+  I(A; B \mid E) \;:=\; H(A \mid E) - H(A \mid B, E),
+\]
+and for probability distributions $f,g$ with $\supp(f) \subseteq \supp(g)$,
+\[
+  \KL(f \| g) \;:=\; \sum_{f(x) > 0} f(x)\log_2 \frac{f(x)}{g(x)},
+  \qquad
+  \TV(f,g) \;:=\; \frac{1}{2}\sum_x |f(x) - g(x)|.
+\]
+We use the same letter $X$ for a random variable and its law when no confusion can arise. In the entropic Ruzsa distance~\cite{Tao2010}
+\[
+  d(X,Y) \;:=\; H(X' - Y') - \frac{H(X) + H(Y)}{2},
+\]
+the variables $X',Y'$ are always taken to be independent copies of $X,Y$, including in the self-distance $D(X) := d(X,X) = H(X - X') - H(X)$. For a finite subgroup $H \le G$ with uniform law $U_H$, the random variable $X - U_H$ is uniform within each coset of $H$ with quotient law $X \bmod H$, yielding the standard identity
+\begin{equation}\label{eq:uniform-subgroup}
+\begin{aligned}
+  d(X, U_H) &\;=\; H(X \bmod H) + \frac{\log_2 |H| - H(X)}{2} \\
+  &\;=\; \frac{1}{2} H(X \bmod H) + \frac{\log_2|H| - H(X \mid X \bmod H)}{2}.
+\end{aligned}
+\end{equation}
+Since $H(X \mid X \bmod H) \le \log_2|H|$, both summands on the right-hand side of~\eqref{eq:uniform-subgroup} are nonnegative.
+
+\subsection{Basic entropy inequalities}
+
+\begin{lemma}\label{lem:basic-entropy}
+Let $A,B,C,P,Q,R$ be finitely supported random variables on an abelian group $G$, assumed mutually independent whenever combined in sums or differences below.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For all real $x$, $\log_2(1+x) \ge x$ for $0 \le x \le 1$, and $\log_2(1+x) \le (\log_2 e) x \le 2x$ for $x \ge 0$.
+  \item We have $H(A+B) - H(A) = I(A+B; B) \ge 0$. This gain is nonincreasing upon adding further independent noise $C$ to $A$:
+  \[
+    H(A+B+C) - H(A+C) \;\le\; H(A+B) - H(A),
+  \]
+  and cannot increase under any group homomorphism $\pi : G \to G'$:
+  \[
+    H(\pi(A) + \pi(B)) - H(\pi(A)) \;\le\; H(A+B) - H(A).
+  \]
+  \item We have $d(P,R) \le d(P,Q) + d(Q,R)$, $d(P,Q) \ge 0$, $|H(P) - H(Q)| \le 2 d(P,Q)$, and $D(P) \le 2 d(P,Q)$. For any homomorphism $\pi : G \to G'$, $d(\pi P, \pi Q) \le d(P,Q)$.
+  \item With independent copies $P, P', P''$,
+  \begin{align}
+    \sigma_+(P) = H(P + P') - H(P) &\;\le\; 2 D(P), \label{eq:sigma-2D} \\
+    H(P - 2P') - H(P) &\;\le\; 3 D(P), \label{eq:minus2-3D} \\
+    H(P + 2P') - H(P) &\;\le\; 5 D(P). \label{eq:plus2-5D}
+  \end{align}
+  \item Let $V_0,\dots,V_{k-1}$ be arbitrarily dependent random variables on $G$, let $U_0,\dots,U_{k-1}$ be mutually independent and independent of $(V_j)_j$, and let $b_0,\dots,b_{k-1} \in \Z$. Putting $W = \sum_j b_j V_j$ and $Z = \sum_j b_j U_j$,
+  \begin{equation}\label{eq:aux-noise}
+    H(W) \;\le\; H(W + Z) \;\le\; H(Z) + \sum_{j=0}^{k-1} \bigl(H(V_j + U_j) - H(U_j)\bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Both bounds follow from concavity of $x \mapsto \log_2(1+x)$ on $(-1,\infty)$: its chord on $[0,1]$ is $x$, and its tangent at $x = 0$ is $(\log_2 e) x < 2x$.
+
+(ii) Since $A$ and $B$ are independent, $H(A+B \mid B) = H(A)$, so $H(A+B) - H(A) = I(A+B; B) \ge 0$. The two inequalities follow by data processing: $B \to (A+B, C) \to A+B+C$ and $B \to A+B \to \pi(A+B)$, noticing in the first case that $I(A+B+C; B) \le I(A+B, C; B) = I(A+B; B)$ by independence of $C$ from $(A,B)$.
+
+(iii) The pair $(P-Q, Q-R)$ determines $P-R$ and satisfies $H(P-Q, Q-R \mid P-R) \ge H(P-Q, Q-R \mid P, R) = H(Q)$. Subadditivity gives $H(P-R) + H(Q) \le H(P-Q) + H(Q-R)$, which rearranges to $d(P,R) \le d(P,Q) + d(Q,R)$. Nonnegativity and $|H(P)-H(Q)| \le 2d(P,Q)$ follow from $H(P-Q) \ge \max(H(P), H(Q))$, and $D(P) \le 2d(P,Q)$ follows from the triangle inequality $d(P,P') \le d(P,Q) + d(Q,P')$. For projection contraction,
+\[
+  d(P,Q) - d(\pi P, \pi Q) \;=\; H(P-Q \mid \pi(P-Q)) - \frac{1}{2} H(P \mid \pi P) - \frac{1}{2} H(Q \mid \pi Q),
+\]
+and $H(P-Q \mid \pi(P-Q)) \ge H(P-Q \mid \pi P, \pi Q) \ge \max\bigl(H(P \mid \pi P),\, H(Q \mid \pi Q)\bigr)$ by conditioning further on $Q$ or $P$ respectively.
+
+(iv) For~\eqref{eq:sigma-2D}, adding independent $-P''$ to $P+P'$ increases entropy, while diminishing returns gives $H(P+P'-P'') - H(P) = (H(P+P'-P'') - H(P-P'')) + (H(P-P'') - H(P)) \le 2 D(P)$. For~\eqref{eq:minus2-3D}, the pair $(P - P' - P'',\, P' - P'')$ determines $P - 2P'$ and given $(P, P')$ recovers $P''$, so $H(P - 2P') + H(P'') \le H(P - P' - P'') + H(P' - P'') \le (H(P) + 2D(P)) + (H(P) + D(P))$. For~\eqref{eq:plus2-5D}, the triangle inequality through $2P''$ together with~\eqref{eq:minus2-3D}, \eqref{eq:sigma-2D}, and $D(2P) \le D(P)$ (part~(iii) for $\pi(x) = 2x$) yields
+\begin{align*}
+  H(P + 2P') - H(P) &\;=\; d(P, -2P') + \frac{H(2P) - H(P)}{2} \\
+  &\;\le\; d(P, 2P'') + d(2P'', -2P') + \frac{H(2P) - H(P)}{2},
+\end{align*}
+which simplifies directly to $(H(P - 2P'') - H(P)) + \sigma_+(2P) \le 3D(P) + 2D(2P) \le 5D(P)$.
+
+(v) The first inequality is~\text{(ii)}. For the second, $H(W+Z) - H(Z) = I(W+Z; W) \le I\bigl((V_j + U_j)_j; (V_j)_j\bigr) = H\bigl((V_j + U_j)_j\bigr) - \sum_j H(U_j) \le \sum_j (H(V_j + U_j) - H(U_j))$, where the middle equality uses mutual independence of $(U_j)_j$ and their independence from $(V_j)_j$.
+\end{proof}
+
+\subsection{Terminal subgroup approximation}
+The upper-bound proofs in Sections~\ref{sec:walsh}--\ref{sec:short-rows} and Appendix~\ref{app:direct-walk} descend to a pair $(P,Q)$ with arbitrarily small Ruzsa distance $d(P,Q) \le \delta$, and then pass to an exact subgroup via the following quantitative stability lemma.
+
+\begin{lemma}\label{lem:terminal}
+Let $G$ be a finite abelian group with $g_0 = |G|$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item For any two probability distributions $f,g$ on a finite set with $\supp(f) \subseteq \supp(g)$,
+  \begin{equation}\label{eq:pinsker-bits}
+    \TV(f,g)^2 \;\le\; \KL(f \| g).
+  \end{equation}
+  \item For every $\eta > 0$, there exists $\delta = \delta(\eta, g_0) \in (0, \eta]$ such that any random variable $P$ on $G$ with $D(P) \le 2\delta$ admits a subgroup $H \le G$ satisfying $d(P, U_H) < \eta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Standard Pinsker's inequality gives $2\TV(f,g)^2 \le \KL(f \| g)\ln 2 < \KL(f \| g)$.
+
+(ii) Choose a positive integer $k$ such that $2(k + 2 + g_0) 2^{-k} < \eta$, and set
+\[
+  \alpha \;:=\; 2^{-k}, \qquad u \;:=\; \frac{\alpha}{2 g_0}, \qquad \delta \;:=\; \min\!\left(\eta,\; \frac{u \alpha^2}{32 g_0^2}\right).
+\]
+Suppose $D(P) \le 2\delta$, and let $A := \{a \in G : \Prob(P = a) \ge u\}$. Then $\Prob(P \notin A) < g_0 u = \alpha/2$. For an independent copy $P'$ of $P$,
+\[
+  D(P) \;=\; I(P - P'; P') \;=\; \sum_{a \in G} \Prob(P' = a)\, \KL\bigl(\mathrm{Law}(P - a) \,\|\, \mathrm{Law}(P - P')\bigr).
+\]
+Hence for every $a \in A$, $\KL(\mathrm{Law}(P-a) \| \mathrm{Law}(P-P')) \le 2\delta/u \le \alpha^2/(16 g_0^2)$, so by~\eqref{eq:pinsker-bits}, $\TV(P-a,\, P-P') \le \alpha/(4 g_0)$. By the triangle inequality and translation invariance of $\TV$, for every $a_1, a_2 \in A$,
+\[
+  \TV\bigl(P,\, P + (a_1 - a_2)\bigr) \;=\; \TV(P - a_1,\, P - a_2) \;\le\; \frac{\alpha}{2 g_0}.
+\]
+Let $H := \langle A - A \rangle \le G$. Every element $h \in H$ can be written as a sum of at most $g_0$ elements of $A - A$ (by deleting loops from a shortest word), so $\TV(P,\, P + h) \le \alpha/2$ for every $h \in H$. Averaging over $h \in H$ gives $\TV(P,\, P + U_H) \le \alpha/2$. The averaged law $P + U_H$ is uniform on each coset of $H$, and since $A$ lies inside a single coset $a_0 + H$ (as $A - A \subseteq H$) with $\Prob(P \in a_0 + H) \ge 1 - \alpha/2$, we have $\TV(P + U_H,\, U_{a_0 + H}) \le \alpha/2$. Thus $\TV(P, U_{a_0 + H}) \le \alpha$.
+
+Couple $P$ to a random variable $V \sim U_{a_0 + H}$ maximally so that $t := \Prob(P \neq V) = \TV(P, U_{a_0 + H}) \le \alpha$. Revealing the indicator $\mathbf{1}_{P \neq V}$ yields
+\[
+  \max\bigl(H(P \mid V),\, H(V \mid P)\bigr) \;\le\; h_2(t) + t\log_2 g_0 \;\le\; \alpha(k + 2 + g_0),
+\]
+where $h_2(t) = -t\log_2 t - (1-t)\log_2(1-t)$ is increasing on $[0, 1/2]$, so $0 \le t \le \alpha = 2^{-k} \le 1/2$ and Lemma~\ref{lem:basic-entropy}(i) give
+\[
+  h_2(t) \;\le\; h_2(\alpha) \;=\; \alpha k + (1-\alpha)\log_2\!\left(1 + \frac{\alpha}{1-\alpha}\right) \;\le\; \alpha k + (1-\alpha)\cdot \frac{2\alpha}{1-\alpha} \;=\; \alpha(k + 2).
+\]
+By the chain rule, $|H(P) - \log_2|H|| \le \alpha(k + 2 + g_0)$, and likewise $H(P \bmod H) \le \alpha(k + 2 + g_0)$ since $P = V$ fixes $P \bmod H$. Substituting into~\eqref{eq:uniform-subgroup} yields
+\[
+  d(P, U_H) \;=\; H(P \bmod H) + \frac{\log_2|H| - H(P)}{2} \;\le\; \frac{3}{2}\alpha(k + 2 + g_0) \;<\; \eta. \qedhere
+\]
+\end{proof}
+
+\section{Two-Row Noise Regularization and Walsh--Hadamard Joint Digit Encoding}\label{sec:walsh}
+
+Before entering the technical details of Sections~\ref{sec:walsh}--\ref{sec:short-rows}, we outline the proof of the sharp leading constant $\frac{1}{2}\log_2 m$ in Theorem~\ref{thm:main-sharp}. At a local minimum $(P,Q)$ of the descent potential $F(P,Q) + M d(P,Q)$, we test the conditional last-row distributions of a random surjective $r \times n$ matrix $A$ over $S = \Z/m\Z$ acting on independent copies of $Z = P - Q$. A two-index telescoping identity over $R \le r \le U$ and $n \approx 2r$ (Section~\ref{sec:matrices}) converts the local minimality condition into a lower bound of roughly $(2M - 4) U d$ on the excess entropy $E(U, n) = H(A Z^{(n)} \mid A) - U H(Z)$ at $n \approx 2U$. Conversely, because the row space $C \le S^n$ of a typical $U \times n$ surjection has code rate $U/n \approx 1/2$, a second-moment covering argument (Section~\ref{sec:short-rows}) shows that $C + \{0,\dots,b-1\}^n = S^n$ for $b \approx m^{1 - U/n} \approx \sqrt{m}$ (half the bit length of $m$). Applying an invertible row transformation to replace $A$ by short generators of magnitude $\le b$, the Walsh--Hadamard relation network constructed in this section bounds $E(U, n)$ above by $(2\log_2 b + O(\log\log(m+2))) U d \approx (L + O(\log\log(m+2))) U d$, forcing $2M \le L + O(\log\log(m+2))$.
+
+\subsection{Two-reference descent and choice of parameters}
+Replacing $G$ by the finite subgroup $\langle \supp(X) \cup \supp(Y) \rangle$, whose exponent divides $m$, we may assume $G$ is finite. Fix two random variables $X,Y$ on $G$, set $L = \lceil\log_2 m\rceil$, $s = \lceil\log_2(L+1)\rceil$, and
+\begin{equation}\label{eq:M-def}
+  M \;:=\; \frac{L + 9s}{2} + 46.
+\end{equation}
+For every $L \ge 1$ we have $2^{s-1} \le L \le 2^s - 1$ and $s \le 2^{s-1}$. The remaining scales are chosen in a strict hierarchy to absorb four distinct error terms. First, $L_0 = 2^s$ is the smallest power of two strictly exceeding $L$ (serving as the maximal Walsh--Hadamard block size), while $R = W = 2^{17} L_0^2$ is large enough that both the random-matrix surjectivity defect $O(L \kappa_1 / R)$ in Lemma~\ref{lem:local-matrix} and the boundary and drop-sum errors in Proposition~\ref{prop:telescope} remain strictly below~$1$. Next, $U = 8 L_0 R$ keeps the telescoping ratio $U/(U - R + 1) = 1 + O(1/L_0)$ and pins the column count $n \in [2U, (2 + 1/L_0)U]$ near rate~$1/2$, ensuring that short generators lose less than $1/4$ bit beyond $L/2$. Finally, $N_0 = 2^{26 + 4s} > 60 L_0 U$ makes the cumulative quadratic data-insertion cost across all Walsh blocks strictly less than~$1$, while $N = L_0 N_0$ accommodates $s$ further dyadic noise doublings and $\varepsilon_0 = 1/1024$ keeps the stopping slack negligible. Explicitly, we set
+\begin{equation}\label{eq:sharp-params}
+\begin{gathered}
+  L_0 := 2^s, \qquad R := W := 2^{17} L_0^2, \qquad U := 8 L_0 R = 2^{20} L_0^3, \\
+  N_0 := 2^{26 + 4s}, \qquad N := L_0 N_0, \qquad \varepsilon_0 := \frac{1}{1024}.
+\end{gathered}
+\end{equation}
+Then $L < L_0$, $s \le L_0/2$, and $60 L_0 U / N_0 = 60 \cdot 2^{20} / 2^{26} = 15/16 < 1$. Moreover, $M \le 28 L_0$ for all $s \ge 1$: when $s = 1$ we have $L_0 = 2$ and $M = 51 \le 56$, while for $s \ge 2$ we have $L < L_0$, $s \le L_0/2$, and $46 \le 23 L_0/2$, giving $M < 28 L_0$.
+
+For any pair $(P,Q)$ of random variables on $G$, define
+\[
+  d := d(P,Q), \qquad h_0 := \frac{H(P) + H(Q)}{2}, \qquad Z := P - Q, \qquad h := H(Z) = h_0 + d,
+\]
+\[
+  f_X(P) := \min\bigl(d(P,X),\, d(-P,X)\bigr), \qquad F(P,Q) := \frac{1}{2}\min\bigl(f_X(P) + f_Y(Q),\, f_X(Q) + f_Y(P)\bigr),
+\]
+and the potential $V(P,Q) := F(P,Q) + M d(P,Q)$. Using the swapped assignment $(Q,P)$ at the starting pair $(X,Y)$ gives $V(X,Y) \le (1 + M) d(X,Y)$.
+
+Fix a tolerance $\delta > 0$. Starting at $(X,Y)$, while $d > \delta$, we consider all conditional pairs from the unit-weight two-row arrays of Section~\ref{subsec:tworow-noise} and all conditional last-output self-pairs $(B_f, B_f)$ from the surjective-matrix ensembles of Section~\ref{sec:matrices}. Whenever a candidate pair lowers $V$ by at least $\tau := \varepsilon_0 d / N$, we select the first such pair and repeat. Since $V \ge 0$, $V(X,Y) \le (1+M)\log_2|G|$, and every step reduces $V$ by more than $\varepsilon_0 \delta/N > 0$, this iteration terminates after at most $\lceil N(1+M)\log_2|G| / (\varepsilon_0 \delta) \rceil$ steps. For the remainder of Sections~\ref{sec:walsh}--\ref{sec:short-rows}, assume for contradiction that the iteration halts at a pair $(P,Q)$ with $d > \delta$, so that every candidate pair $(P',Q')$ obeys the local minimality condition
+\begin{equation}\label{eq:sharp-stop}
+  F(P',Q') + M d(P', Q') \;\ge\; F(P,Q) + M d(P,Q) - \tau.
+\end{equation}
+
+\subsection{Two independent rows and symmetric dyadic noises}\label{subsec:tworow-noise}
+We first establish the two-row telescoping inequality for the two-reference potential $V(P,Q)$.
+
+\begin{lemma}\label{lem:tworow-fourtype}
+Let $P_1,\dots,P_v, Q_1,\dots,Q_v$ ($1 \le v \le N$) be mutually independent random variables on $G$ such that each pair $(P_i, Q_i)$ has marginal distributions agreeing with one of $(P,Q)$, $(-P,-Q)$, $(Q,P)$, or $(-Q,-P)$, and let $w_1,\dots,w_v \in \Z$ satisfy $w_v = 1$. Set $J_1 := \sum_{i=1}^v w_i P_i$, $J_2 := \sum_{i=1}^v w_i Q_i$, and $K_0 := \frac{H(J_1) + H(J_2)}{2} - h_0$. If for every $i < v$ and every realization of $(J_1, P_{<i}, J_2, Q_{<i})$ of positive probability, the conditional pair $(P'_i, Q'_i) := \bigl((P_i \mid J_1, P_{<i}),\, (Q_i \mid J_2, Q_{<i})\bigr)$ satisfies~\eqref{eq:sharp-stop}, then
+\begin{equation}\label{eq:tworow-dist}
+  d(J_1, J_2) \;\le\; d + \frac{K_0/2 + \varepsilon_0 d}{M}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $Z_i := P_i - Q_i$ and $S_0 := J_1 - J_2 = \sum_{i=1}^v w_i Z_i$. Every column type has $H(P_i) + H(Q_i) = 2 h_0$ and $H(Z_i) = H(P - Q) = h_0 + d$ because $H(-Z) = H(Z)$. Because the two rows are independent, $(P_{<i}, Q_{<i})$ determines $Z_{<i}$, and $(J_1, J_2, Z_{<v})$ determines $Z_v$ (as $w_v = 1$), conditioning lowers entropy to give
+\begin{align*}
+  H(S_0) + \sum_{i=1}^{v-1} H(Z_i \mid J_1, J_2, P_{<i}, Q_{<i}) &\;\le\; H(S_0) + H\bigl((Z_i)_{i=1}^v \mid J_1, J_2\bigr) \\
+  &\;\le\; H\bigl((Z_i)_{i=1}^v\bigr) \;=\; v(h_0 + d).
+\end{align*}
+In the first row, since $w_v = 1$ makes $P_v$ a function of $(J_1, P_{<v})$, the chain rule telescopes:
+\[
+  H(J_1) + \sum_{i=1}^{v-1} H(P_i \mid J_1, P_{<i}) \;=\; H(J_1, P_1,\dots,P_{v-1}) \;=\; H(P_1,\dots,P_v) \;=\; \sum_{i=1}^v H(P_i),
+\]
+and identically $H(J_2) + \sum_{i=1}^{v-1} H(Q_i \mid J_2, Q_{<i}) = \sum_{i=1}^v H(Q_i)$. Subtracting half the sum of these two identities from the upper bound above yields
+\[
+  d(J_1, J_2) + \sum_{i=1}^{v-1} \E\, d(P'_i, Q'_i) \;\le\; v d.
+\]
+For the drift term $F$, observe that for any random variable $W$ conditioned on a history $E$ and any independent reference $X$ with sign $\sigma \in \{\pm 1\}$,
+\[
+  \E\, d(\sigma W \mid E,\, X) - d(\sigma W, X) \;=\; \bigl(H(\sigma W - X \mid E) - H(\sigma W - X)\bigr) + \frac{1}{2} I(W; E) \;\le\; \frac{1}{2} I(W; E).
+\]
+Choose the minimizing signs $\sigma_1, \sigma_2 \in \{\pm 1\}$ and assignment attaining $F(P,Q) = \frac{1}{2}(d(\sigma_1 P, X) + d(\sigma_2 Q, Y))$ (the swapped case is symmetric). For a column $(P_i, Q_i)$ of type $(\pm P, \pm Q)$, applying the same signs $\pm\sigma_1, \pm\sigma_2$ yields $\E\, F(P'_i, Q'_i) - F(P,Q) \le \frac{1}{4}\bigl(I(P_i; J_1, P_{<i}) + I(Q_i; J_2, Q_{<i})\bigr)$; for a column of type $(\pm Q, \pm P)$, swapping the roles of the two entries in $F$ yields the same bound. Summing over $i < v$ and using the row telescoping identities gives
+\[
+  \sum_{i=1}^{v-1} \E\bigl(F(P'_i, Q'_i) - F(P,Q)\bigr) \;\le\; \frac{1}{4}\bigl((H(J_1) - H(P_v)) + (H(J_2) - H(Q_v))\bigr) \;=\; \frac{K_0}{2}.
+\]
+Averaging~\eqref{eq:sharp-stop} over all $i < v$, combining with both bounds, and noting $(v - 1)\tau < N\tau = \varepsilon_0 d$ yields~\eqref{eq:tworow-dist}.
+\end{proof}
+
+We apply Lemma~\ref{lem:tworow-fourtype} with unit weights $w_i \equiv 1$, cycling through the four column types $(P,Q)$, $(-P,-Q)$, $(Q,P)$, $(-Q,-P)$ in order, at every dyadic length $j \in \{2, 4, 8, \dots, N\}$. At length $2$, the two rows have symmetric laws $P - P'$ and $Q - Q'$, with $K_0(2) = \frac{D(P)+D(Q)}{2} \le 2d$. At length $4$, both row sums share the common symmetric law $T_4 := (P - P') + (Q - Q')$, and for every subsequent dyadic $j = 2^r$ ($2 \le r \le 26 + 5s$), both row sums have the symmetric law $T_j = T_{j/2} + T'_{j/2} \stackrel{d}{=} T_{j/2} - T'_{j/2}$.
+
+Define the base noise law $T := T_{N_0}$ and the multiplier
+\begin{equation}\label{eq:rho-def}
+  \rho \;:=\; \frac{M + 1 + \varepsilon_0}{M - (25 + 5s)/2} \;>\; 1,
+\end{equation}
+whose denominator equals $\frac{L + 4s + 67}{2} > 0$. By induction on $r = 2, 3, \dots, 26 + 5s$, since $K_0(4) = K_0(2) + d(P-P', Q-Q')$ and $K_0(2^r) = K_0(2^{r-1}) + D(T_{2^{r-1}})$ for $r \ge 3$, inequality~\eqref{eq:tworow-dist} yields
+\begin{equation}\label{eq:dyadic-noise}
+  H(T) - h_0 \;\le\; \bigl(2 + (25 + 4s)\rho\bigr) d, \qquad D(T_j) \;\le\; \rho d \qquad (j = 4, 8, \dots, N).
+\end{equation}
+At the final step $r = 26 + 5s$ (where $j = N$), the induction hypothesis bounds $K_0(N)$ by $(2 + (25 + 5s)\rho) d$, and substituting this into~\eqref{eq:tworow-dist} produces $d + (1 + \frac{25+5s}{2}\rho + \varepsilon_0)d/M = \rho d$ identically.
+
+\begin{lemma}\label{lem:quad-cost}
+Write $T[c]$ for the sum of $c$ independent copies of $T = T_{N_0}$. Let $k = 2^b$ with $0 \le b \le s$, let $c \ge k$, and let $t \in \Z$ satisfy either (a) $b \ge 1$ and $|t| \le k$, or (b) $b = 0$, $c = 1$, and $|t| \le L$. Then for a fresh independent copy $Z = P - Q$,
+\begin{equation}\label{eq:quad-cost}
+  H\bigl(T[c] + t Z\bigr) - H\bigl(T[c]\bigr) \;\le\; \frac{8 t^2}{k N_0}\, \rho d.
+\end{equation}
+For a sum $\sum_i t_i Z_i$ of mutually independent copies $Z_i \sim Z$ independent of $T[c]$, each $t_i$ satisfying the same range, the bound holds with $t^2$ replaced by $\sum_i t_i^2$.
+\end{lemma}
+
+\begin{proof}
+The case $t = 0$ is trivial. Since $T[c]$ is symmetric, $H(T[c] - tZ) = H(-T[c] + tZ) = H(T[c] + tZ)$, so we may assume $t > 0$. Let $j$ be the largest power of two with $t j \le k N_0$. In case~(a), $t \le k$ implies $N_0 \le j \le k N_0 \le N$ and $j > k N_0/(2t)$. In case~(b), $t \le L < L_0 = 2^s$ while $N_0 = 2^{26 + 4s}$, so $N_0/(2t) > 2^{25 + 3s} \ge 2^{28}$; hence $8 \le j \le N_0 < N$ and $j > N_0/(2t)$. In both cases $j$ is divisible by $4$ and $4 \le j/2 < N$, so $D(T_{j/2}) \le \rho d$ by~\eqref{eq:dyadic-noise}.
+
+Since $c \ge k$, the noise $T[c]$ contains $k N_0$ independent signed summands, which we partition into $t$ disjoint groups of $j$ summands (each an independent copy $T_j^{(u)}$ of $T_j$, as $4 \mid j$) plus a remainder. Dropping the remainder cannot decrease the gain (Lemma~\ref{lem:basic-entropy}(ii)), and the sum $\sum_{u=1}^t (T_j^{(u)} + Z)$ recovers $\sum_u T_j^{(u)} + t Z$, so data processing and subadditivity give
+\[
+  H(T[c] + t Z) - H(T[c]) \;\le\; I\bigl((T_j^{(u)} + Z)_{u=1}^t; Z\bigr) \;\le\; t\bigl(H(T_j + Z) - H(T_j)\bigr).
+\]
+To build $T_j$ from $T_{j/2}$, one appends $j/4$ copies of $P$ and $j/4$ copies of $Q$ (counting both signs, which have identical marginal gains $g_P, g_Q$ by symmetry of $T_j$). By diminishing returns and~\eqref{eq:dyadic-noise}, $\frac{j}{4}(g_P + g_Q) \le H(T_j) - H(T_{j/2}) = D(T_{j/2}) \le \rho d$. Adding $Z = P - Q$ to $T_j$ costs at most $g_P + g_Q \le \frac{4}{j}\rho d$. Multiplying by $t$ and using $1/j < 2t/(k N_0)$ proves~\eqref{eq:quad-cost}. The multi-input extension follows by adding the independent terms $t_i Z_i$ one by one and applying diminishing returns.
+\end{proof}
+
+\subsection{Walsh--Hadamard joint digit rounding and relation networks}
+For $k = 2^b$ with $1 \le b \le s$, let $\Omega = \Omega_k \in \{\pm 1\}^{k \times k}$ be the symmetric Walsh--Hadamard matrix $\Omega_{ij} = (-1)^{\langle i, j \rangle}$ ($0 \le i,j < k$, binary dot product). Pairing indices differing in one bit gives $\Omega^2 = k I_k$, so $\|\Omega z\|_2^2 = k\|z\|_2^2$ for every $z \in \R^k$.
+
+\begin{lemma}\label{lem:walsh-round}
+For any integer vector $z \in \Z^k$ with $|z_i| \le k - 1$ for all $i$, define $v_i := \lfloor (\Omega z)_i / k + 1/2 \rfloor$, $w := v - \Omega z / k$, and $u := z - \Omega v = -\Omega w$. Then $u, v \in \Z^k$, $z = u + \Omega v$, $|u_i| \le k/2$, $|v_i| \le k - 1$, and
+\begin{equation}\label{eq:walsh-round}
+  \|u\|_2^2 + \|v\|_2^2 \;\le\; \frac{5}{2} k^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Integrality of $u,v$ and $z = u + \Omega v$ are immediate. Since $|w_i| \le 1/2$ and $|(\Omega z)_i|/k \le k - 1$ is an integer, we have $|v_i| \le k - 1$ and $|u_i| = |(\Omega w)_i| \le k/2$. Moreover, $\|u\|_2^2 = k\|w\|_2^2 \le k^2/4$ and $\|v\|_2^2 \le 2\|\Omega z/k\|_2^2 + 2\|w\|_2^2 = 2\|z\|_2^2/k + 2\|w\|_2^2 \le 2(k-1)^2 + k/2$, so $\|u\|_2^2 + \|v\|_2^2 \le \frac{9}{4} k^2 - \frac{7}{2}k + 2 \le \frac{5}{2} k^2$ for all $k \ge 2$.
+\end{proof}
+
+We now build linear relation networks carrying independent copies of $T$ to bound weighted sums of at most $3U$ independent inputs $Z_1, \dots, Z_{3U} \sim Z$ without ever dividing in $G$.
+
+In a single \emph{Walsh block} of size $k = 2^b$ ($1 \le b \le s$), we have $k$ input positions $x_0,\dots,x_{k-1}$ carrying weights $w(x_j)$ (either integers in the scalar construction, or vectors in $\Z^q$ in the $q$-coordinate vector construction), $k$ auxiliary positions $y_0,\dots,y_{k-1}$ carrying weights $w(y_i) = \sum_j \Omega_{ij} w(x_j)$, and $k$ output positions $x'_0,\dots,x'_{k-1}$ carrying weights $w(x'_j) = \sum_i \Omega_{ij} w(y_i) = k w(x_j)$. These obey $2k$ homogeneous integer relations:
+\begin{equation}\label{eq:walsh-rel}
+  y_i - \sum_{j=0}^{k-1} \Omega_{ij} x_j \;=\; 0, \qquad x'_j - \sum_{i=0}^{k-1} \Omega_{ij} y_i \;=\; 0 \qquad (0 \le i,j < k).
+\end{equation}
+We assign an independent noise $N_i^{(1)} \sim T$ to the first $k$ relations and $N_j^{(2)} \sim T$ to the second $k$ relations: $N_i^{(1)}$ is added to position $y_i$ and $-\Omega_{ij} N_i^{(1)}$ to $x_j$; $N_j^{(2)}$ is added to $x'_j$ and $-\Omega_{ij} N_j^{(2)}$ to $y_i$. Write $\xi(p) \in G$ for the resulting group element at position $p$. In the weighted sum $\sum_p w(p)\,\xi(p)$ over all positions (taken coordinatewise in $G^q$ when $w(p) \in \Z^q$), every relation noise cancels identically by~\eqref{eq:walsh-rel}. For each input $Z_a$ with digit vector $z^{(a)} \in \{-(k-1),\dots,k-1\}^k$ at positions $x_j$, we decompose $z^{(a)} = u^{(a)} + \Omega v^{(a)}$ by Lemma~\ref{lem:walsh-round} and place $u_j^{(a)} Z_a$ at position $x_j$ and $v_i^{(a)} Z_a$ at position $y_i$; their contribution to the weighted sum is $\sum_j u_j^{(a)} w(x_j) Z_a + \sum_i v_i^{(a)} w(y_i) Z_a = \sum_j z_j^{(a)} w(x_j) Z_a$.
+
+We assemble blocks in two constructions:
+\begin{itemize}[leftmargin=2em]
+  \item In the \emph{scalar chain} ($q = 1$), the initial position has weight $1$. Inside a block of size $k$, $x'_j$ is identified with $x_{j+1}$ ($0 \le j \le k-2$), so $w(x_{j+1}) = k w(x_j)$ (covering $k$ consecutive base-$k$ digits, i.e.\ $kb$ bits), and $x'_{k-1}$ feeds into $x_0$ of the next block (or is the single terminal position).
+  \item In the \emph{vector layers} ($q$ coordinates, $L_0 \mid q$), the $q$ input positions at layer~$0$ carry weights $w(p) = e_1, \dots, e_q \in \Z^q$ (the standard basis of $\Z^q$). Each layer processes $b$ bits across all $q$ coordinates simultaneously by partitioning the $q$ current positions into $q/k$ blocks of size $k = 2^b$, multiplying all $q$ coordinate weights by $k$ for the next layer. After processing $u$ total bits across the layers, the $q$ terminal positions carry weights $2^u e_1, \dots, 2^u e_q$, and the vector sum $\sum_p w(p)\,\xi(p) \in G^q$ recovers all $q$ target linear combinations simultaneously while all relation noises cancel in every coordinate.
+\end{itemize}
+
+\begin{lemma}\label{lem:network-bounds}
+In either construction, let $p_0$ be the number of positions, $r_0$ the number of relations, $\mathbf{Z} = (Z_1,\dots,Z_n)$ ($n \le 3U$), and $\mathbf{N} \in G^{r_0}$ the tuple of relation noises. Given $\mathbf{Z}$, the map $\mathbf{N} \mapsto (\xi(p))_p$ is injective on $G^{r_0}$, and $p_0 - r_0 = q$. Moreover:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item Each block of size $k = 2^b$ ($1 \le b \le s$) carrying at most $3U$ independent inputs $Z_a$ contributes at most
+  \begin{equation}\label{eq:block-cost}
+    \left(2 k b + 4 + \frac{60 k U}{N_0}\right) \rho d
+  \end{equation}
+  to $\sum_p (H(\xi(p)) - H(T))$ across its $2k$ assigned positions $(x_j, y_i)$.
+  \item For any $n \le 3U$, any signed sum $\sum_{a=1}^{n} w_a Z_a$ with $|w_a| < 2^L$ satisfies $H(\sum_{a=1}^n w_a Z_a) \le h_0 + \kappa_1 d$, where
+  \begin{equation}\label{eq:scalar-walsh}
+    \kappa_1 \;:=\; 2 + (2L + 12s + 28)\rho \;\le\; 2L + \frac{49}{2} s + 98 \;\le\; 64 L_0.
+  \end{equation}
+  \item Let $L_0 \mid q$, $1 \le u \le L$, and $n \le 3U$. Any $q$ signed linear combinations $\bigl(\sum_{a=1}^n z_{r,a} Z_a\bigr)_{r=1}^q$ with $|z_{r,a}| < 2^u$ have joint entropy at most $q\bigl(h_0 + K_J(u) d\bigr)$, where
+  \begin{equation}\label{eq:joint-output}
+    K_J(u) \;:=\; 2 + (2u + 4s + 32)\rho.
+  \end{equation}
+  Moreover, since the $q$ terminal positions carry weights $2^u e_1, \dots, 2^u e_q$ (and otherwise carry a single noise $T$ and no data), adding $\sum_{a=1}^n t_{r,a} Z_a$ to the $r$-th terminal position with $|t_{r,a}| \le L$ and $\sum_{a=1}^n t_{r,a}^2 \le 2 L n$ bounds the joint entropy of the $q$-tuple $\bigl(\sum_{a=1}^n (z_{r,a} + 2^u t_{r,a}) Z_a\bigr)_{r=1}^q$ by $q\bigl(h_0 + (2 + (2u + 4s + 33)\rho) d\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $M_0$ be the $r_0 \times p_0$ incidence matrix of the relations~\eqref{eq:walsh-rel}. Deleting the $q$ initial positions leaves a square $r_0 \times r_0$ matrix $\widetilde{M}$: given arbitrary right-hand sides for~\eqref{eq:walsh-rel} and setting the $q$ initial positions to $0$, eliminating $y_i$ expresses $x'$ as $k x$ plus a specified integer linear combination of the right-hand sides, which solves uniquely in forward order along a scalar chain or across vector layers, and then recovers all $y_i$ over $\Z$. Hence $\widetilde{M}$ has an integer inverse over $\Z$, so its transpose $\widetilde{M}^\top$ is bijective on $G^{r_0}$ for every abelian group $G$. Thus $H((\xi(p))_p \mid \mathbf{Z}) = r_0\, H(T)$. Since the target $q$-tuple $\mathbf{W} = \sum_p w(p)\,\xi(p) \in G^q$ is a function both of $(\xi(p))_p$ (all relation noises cancel in every coordinate) and of $\mathbf{Z}$,
+\begin{align*}
+  H(\mathbf{W}) &\;\le\; I\bigl((\xi(p))_p; \mathbf{Z}\bigr) \;=\; H\bigl((\xi(p))_p\bigr) - r_0\, H(T) \\
+  &\;\le\; q\, H(T) + \sum_{p} \bigl(H(\xi(p)) - H(T)\bigr).
+\end{align*}
+
+(i) Each of the $2k$ assigned positions $(x_j, y_i)$ receives $c \in \{k, k+1\}$ independent copies of $T$ (since $x_j$ has $k$ outgoing relations plus at most $1$ incoming, and $y_i$ has $1 + k$ relations). By $b$ doublings from~\eqref{eq:dyadic-noise} (as $2^{b-1} N_0 < L_0 N_0 = N$), $H(T[k]) - H(T) \le b\rho d$; by diminishing returns from $T[k/2]$ to $T[k]$, one extra copy costs at most $(2/k)\rho d$. Thus the $2k$ positions contribute at most $2k(b + 2/k)\rho d = (2kb + 4)\rho d$ from noise. Since $c \ge k$, Lemma~\ref{lem:quad-cost} and Lemma~\ref{lem:walsh-round} bound the total data gain across all $2k$ positions by $\frac{8}{k N_0} \cdot \frac{5 k^2}{2} \cdot 3U \rho d = \frac{60 k U}{N_0}\rho d$, proving~\eqref{eq:block-cost}.
+
+(ii) Pad the $L$ bits to the even integer $L' = 2\lceil L/2 \rceil \le L_0$. Decompose $L'$ greedily into blocks of bit-length $b k$ ($k = 2^b$, $b \ge 1$, smallest length $2$). When $s = 1$ there is a single block ($b = 1$, $L' = 2$). When $s \ge 2$, every chosen $b$ satisfies $b \le s-1$ since $s 2^s > L_0$; for $b \ge 2$ the next larger block length $(b+1) 2^{b+1}$ is at most $3 b 2^b$, so each $b \ge 2$ occurs at most twice, while $b = 1$ (length $2$) occurs at most three times because $b = 2$ has length $8$. Hence there are at most $2(s-2) + 3 = 2s - 1 < 2s$ blocks. Since $\sum k \le \sum k b = L' \le L_0$ and $60 L_0 U / N_0 < 1$, summing~\eqref{eq:block-cost} over the blocks gives
+\[
+  \sum_{\text{blocks}} \left(2 k b + 4 + \frac{60 k U}{N_0}\right)\rho d \;\le\; \bigl(2 L' + 8s + 1\bigr)\rho d \;\le\; (2L + 8s + 3)\rho d.
+\]
+Adding $H(T) - h_0 \le (2 + (25 + 4s)\rho) d$ from~\eqref{eq:dyadic-noise} yields $H(\sum_{a=1}^n w_a Z_a) \le h_0 + \kappa_1 d$ with $\kappa_1 = 2 + (2L + 12s + 28)\rho$. To obtain the closed-form bounds in~\eqref{eq:scalar-walsh}, recall from~\eqref{eq:M-def} that $M - \frac{25+5s}{2} = \frac{L + 4s + 67}{2}$. For all $L \ge 1$, we have $2s \le \frac{1}{2} L + 139.5$ (this is immediate for $s \le 5$, while for $s \ge 6$ we have $L \ge 2^{s-1} \ge 4s$), which rearranges to $2L + 12s + 28 \le 5(M - \frac{25+5s}{2})$. Expanding $\rho = 1 + \frac{1 + \varepsilon_0 + (25+5s)/2}{M - (25+5s)/2}$ therefore gives
+\[
+  \kappa_1 \;\le\; 2 + (2L + 12s + 28) + 5\left(1 + \frac{1}{1024} + \frac{25 + 5s}{2}\right) \;<\; 2L + \frac{49}{2} s + 98.
+\]
+When $s = 1$ we have $L_0 = 2$, $L = 1$, and $2L + \frac{49}{2}s + 98 = 124.5 < 128 = 64 L_0$; for $s \ge 2$ we have $L_0 \ge 4$, $L < L_0$, and $s \le L_0/2$, whence $2L + \frac{49}{2}s + 98 < (2 + \frac{49}{4} + \frac{98}{4}) L_0 < 64 L_0$.
+
+(iii) Use $\lfloor u/s \rfloor$ vector layers of $s$ bits (each using blocks of size $k = L_0 = 2^s$) and at most one remaining layer of $b = u - s\lfloor u/s \rfloor \in \{1,\dots,s-1\}$ bits (blocks of size $k = 2^b$, which divides $L_0$ and hence $q$). Each layer uses $q/k$ blocks, so dividing~\eqref{eq:block-cost} by $q$ accounts for at most $(2b + \frac{4}{k} + \frac{60 U}{N_0})\rho d$ per coordinate. Summing over all layers (at most $u \le L_0$ layers, with $\sum b = u$) yields
+\[
+  \sum_{\text{layers}} \frac{4}{k} \;\le\; \frac{4 L}{s L_0} + 2 \;\le\; 6, \qquad \sum_{\text{layers}} \frac{60 U}{N_0} \;\le\; \frac{60 L_0 U}{N_0} \;<\; 1.
+\]
+Adding $H(T) - h_0 \le (2 + (25 + 4s)\rho) d$ gives $2 + (2u + 4s + 32)\rho = K_J(u)$. Because the $q$ terminal positions carry weights $2^u e_1, \dots, 2^u e_q$, adding $\sum_{a=1}^n t_{r,a} Z_a$ to the $r$-th terminal position adds $2^u \sum_{a=1}^n t_{r,a} Z_a$ to the $r$-th coordinate of $\mathbf{W}$. When $|t_{r,a}| \le L$ and $\sum_{a=1}^n t_{r,a}^2 \le 2 L n$, Lemma~\ref{lem:quad-cost}(b) ($c = k = 1$) bounds its extra gain by $\frac{8 \cdot 2 L n}{N_0}\rho d \le \frac{48 L_0 U}{N_0}\rho d < \rho d$, raising $32$ to $33$.
+\end{proof}
+
+\section{Surjective Matrix Ensembles over \texorpdfstring{$\Z/m\Z$}{Z/mZ} and Two-Index Telescoping}\label{sec:matrices}
+
+Let $S := \Z/m\Z$. Matrices over $S$ act on tuples in $G$ because $mG = 0$. For $1 \le r \le n \le 3U$, let $A$ be drawn uniformly at random from the finite set of $r \times n$ matrices over $S$ that are surjective as maps $S^n \to S^r$. Let $Z^{(n)} = (Z_1,\dots,Z_n)^\top$ consist of $n$ independent copies of $Z = P - Q$, independent of $A$. Define
+\[
+  J(r,n) \;:=\; H\bigl(A Z^{(n)} \mid A\bigr), \qquad E(r,n) \;:=\; J(r,n) - r h, \qquad J(0,n) = E(0,n) := 0,
+\]
+and the successive conditional entropies and drops
+\[
+  s_i(n) \;:=\; J(i,n) - J(i-1,n) \quad (i \ge 1), \qquad \Delta_i(n) \;:=\; s_{i-1}(n) - s_i(n) \quad (i \ge 2).
+\]
+
+\begin{lemma}\label{lem:surj-props}
+For all $1 \le r \le n \le 3U$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item An $r \times n$ matrix $A_0$ over $S$ is surjective if and only if $A_0 \bmod p$ has full row rank $r$ for every prime $p \mid m$. Every surjective $A_0$ extends to an invertible $n \times n$ matrix over $S$. In particular, right multiplication by $\mathrm{GL}_n(S)$ acts transitively on surjections, and every $i$-row prefix of a uniform $r \times n$ surjection $A$ is a uniform $i \times n$ surjection.
+  \item For every fixed surjective $r \times n$ matrix $A_0$ over $S$,
+  \begin{equation}\label{eq:surj-sandwich}
+    r h \;\le\; H\bigl(A_0 Z^{(n)}\bigr) \;\le\; r h + r \kappa_1 d, \qquad\text{hence}\qquad 0 \;\le\; E(r,n) \;\le\; r \kappa_1 d.
+  \end{equation}
+  \item The sequence $s_1(n) \ge s_2(n) \ge \dots \ge s_n(n)$ is nonincreasing, $s_r(n) \ge h - \kappa_1 d$ whenever $2r \le n$, and
+  \begin{equation}\label{eq:drop-sum}
+    \sum_{i=2}^{\lfloor n/2 \rfloor} \Delta_i(n) \;\le\; 2 \kappa_1 d.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Necessity of full row rank modulo every prime $p \mid m$ is immediate. Conversely, if $A_0 \bmod p$ has rank $r$ for every $p \mid m$, complete $A_0 \bmod p$ to an invertible $n \times n$ matrix over $\F_p$ for each $p \mid m$, and lift the added $n - r$ rows simultaneously to $S$ by the Chinese Remainder Theorem across the prime powers $p^a \| m$. The determinant of the completed matrix $M_0$ is coprime to $m$, hence a unit in $S$, so $M_0 \in \mathrm{GL}_n(S)$ by the adjugate formula. Transitivity of right multiplication by $\mathrm{GL}_n(S)$ and uniformity of prefixes follow immediately.
+
+(ii) The upper bound $H(A_0 Z^{(n)}) \le \sum_{i=1}^r H((A_0 Z^{(n)})_i) \le r(h_0 + \kappa_1 d) \le r(h + \kappa_1 d)$ follows from subadditivity and Lemma~\ref{lem:network-bounds}(ii) using representatives in $\{0,\dots,m-1\}$. For the lower bound, let $m = \prod_{j=1}^t p_j^{a_j}$ be the prime-power factorization of $m$, and let $e_1,\dots,e_t \in S$ be the orthogonal CRT idempotents ($e_j \equiv 1 \pmod{p_j^{a_j}}$, $e_j \equiv 0 \pmod{m/p_j^{a_j}}$, $\sum_j e_j = 1$). Then every $z \in G$ decomposes bijectively into components $z^{(j)} := e_j z \in G_{p_j}$, and $A_0 Z^{(n)}$ decomposes bijectively into $(A_0 Z^{(n,1)},\dots, A_0 Z^{(n,t)})$. Applying the chain rule across $j = 1,\dots,t$, and at each prime $p_j$ conditioning further on all earlier input components $Z^{(n,<j)}$:
+\[
+  H\bigl(A_0 Z^{(n)}\bigr) \;=\; \sum_{j=1}^t H\bigl(A_0 Z^{(n,j)} \mid A_0 Z^{(n,<j)}\bigr) \;\ge\; \sum_{j=1}^t H\bigl(A_0 Z^{(n,j)} \mid Z^{(n,<j)}\bigr).
+\]
+Given $Z^{(n,<j)}$, the $n$ current input components $Z_1^{(j)}, \dots, Z_n^{(j)}$ remain mutually independent (as $Z_1,\dots,Z_n$ are independent). Since $A_0 \bmod p_j$ has rank $r$, there exists a subset $I_j \subset \{1,\dots,n\}$ of $r$ columns (which may depend on $j$) whose $r \times r$ minor is invertible modulo $p_j$, hence invertible modulo $p_j^{a_j}$. Conditioning further on the remaining $n - r$ inputs $\{Z_i^{(j)} : i \notin I_j\}$, the output $A_0 Z^{(n,j)}$ is an invertible linear image (up to a known shift) of $(Z_i^{(j)})_{i \in I_j}$. Thus
+\[
+  H\bigl(A_0 Z^{(n,j)} \mid Z^{(n,<j)}\bigr) \;\ge\; \sum_{i \in I_j} H\bigl(Z_i^{(j)} \mid Z_i^{(<j)}\bigr) \;=\; r\, H\bigl(Z^{(j)} \mid Z^{(<j)}\bigr).
+\]
+Summing over $j = 1,\dots,t$ gives $H(A_0 Z^{(n)}) \ge r H(Z) = r h$.
+
+(iii) By row-permutation invariance and conditioning, $s_i(n) = H(O_i \mid A, O_1,\dots,O_{i-1})$ is nonincreasing in $i$. Since $s_1(n) \le h + \kappa_1 d$ by~\eqref{eq:surj-sandwich} and $J(n,n) = n h$ (every $n \times n$ surjection is invertible), for $2r \le n$ we have
+\[
+  n h \;=\; \sum_{i=1}^{n} s_i(n) \;\le\; (r-1)(h + \kappa_1 d) + (n - r + 1) s_r(n),
+\]
+whence $s_r(n) \ge h - \frac{r-1}{n-r+1} \kappa_1 d \ge h - \kappa_1 d$. Therefore $\sum_{i=2}^{\lfloor n/2 \rfloor} \Delta_i(n) = s_1(n) - s_{\lfloor n/2 \rfloor}(n) \le 2 \kappa_1 d$.
+\end{proof}
+
+\subsection{Local inequality from a single added input}
+We now specify the second family of candidate pairs in the descent of Section~\ref{sec:walsh}. For every integer pair $(r, n)$ in the range
+\[
+  R \;\le\; r \;\le\; U, \qquad n \;=\; 2r + 1 + i + j \qquad (0 \le i,j < W),
+\]
+sample a uniform $r \times n$ surjection $A$, set $O = (O_1,\dots,O_r)^\top := A Z^{(n)}$, and for each realization $f = (A, O_1,\dots,O_{r-1})$ of positive probability let $B_f$ be the conditional law of $O_r$ given $f$. We test the self-pair $(B_f, B_f)$ for every $f$.
+
+\begin{lemma}\label{lem:local-matrix}
+Under the local minimality condition~\eqref{eq:sharp-stop} for all self-pairs $(B_f, B_f)$, every $(r,n)$ in the range above satisfies
+\begin{equation}\label{eq:local-ineq}
+  2 E(r, n+1) - E(r, n) - E(r-1, n) \;\ge\; (2M - 2) d - 6 M \Delta_r(n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $J^+(r,n) := H(O + e_r Z' \mid A)$ for an independent copy $Z'$ of $Z$ and the last standard basis vector $e_r \in S^r$. We establish three auxiliary estimates:
+\begin{align}
+  \E_f D(B_f) &\;\le\; 3 \Delta_r(n), \label{eq:cond-copies} \\
+  \E_f F(B_f, B_f) &\;\le\; F + J^+(r,n) - J(r-1,n) - \frac{s_r(n) + h_0}{2}, \label{eq:ref-drift} \\
+  J^+(r,n) &\;\le\; J(r, n+1) + \frac{d}{4}. \label{eq:col-rotate}
+\end{align}
+
+To prove~\eqref{eq:cond-copies}, write $E_0 := (A, O_1,\dots,O_{r-2})$, $J_0 := O_{r-1}$, $B := O_r$, $u := s_{r-1}(n)$, and $v := s_r(n)$, so $\Delta_r(n) = u - v$. Swapping rows $r-1$ and $r$, or adding row $r-1$ to row $r$, preserves the uniform distribution on surjections, so $H(J_0 \mid E_0) = H(B \mid E_0) = H(J_0 + B \mid E_0) = u$ and $H(B \mid J_0, E_0) = v$. Let $B_1, B_2$ be conditionally independent copies of $B$ given $(J_0, E_0)$, and put $C_k := J_0 + B_k$ ($k=1,2$). The map $(J_0, B_1) \mapsto (C_1, B_1)$ is invertible, so $H(B_1 \mid C_1, E_0) = v$; moreover, $(B_1, C_1)$ determines $J_0$, so $H(B_1, B_2 \mid C_1, E_0) = 2v$. Since $H(B_1, B_2 \mid E_0) \le 2u$, we get $I(C_1; (B_1, B_2) \mid E_0) \le 2(u - v)$. Therefore
+\[
+  v + \E_f D(B_f) \;=\; H(B_2 - B_1 \mid J_0, E_0) \;\le\; H(B_2 - B_1 \mid E_0) \;\le\; H(B_2 - B_1 \mid C_1, E_0) + 2(u - v).
+\]
+Since $B_2 - B_1 = C_2 - C_1$, we have $H(B_2 - B_1 \mid C_1, E_0) = H(C_2 \mid C_1, E_0) \le H(C_2 \mid E_0) = u$, yielding $\E_f D(B_f) \le 3(u - v) = 3\Delta_r(n)$.
+
+For~\eqref{eq:ref-drift}, the triangle inequality with matching minimizing sign gives $f_X(B_f) \le d(B_f, -P) + f_X(P)$ and $f_Y(B_f) \le d(B_f, Q) + f_Y(Q)$ (and symmetrically with $P, Q$ swapped). For independent $P', Q'$, Lemma~\ref{lem:basic-entropy}(ii) bounds both $H(B_f + P')$ and $H(B_f - Q')$ by $H(B_f + P' - Q') = H(B_f + Z')$. Averaging over the minimizing assignment attaining $F(P,Q)$ and over $f$, and observing that $H(B_f + Z')$ averages to $H(O_r + Z' \mid A, O_1,\dots,O_{r-1}) = J^+(r,n) - J(r-1,n)$, yields~\eqref{eq:ref-drift}.
+
+For~\eqref{eq:col-rotate}, let $C \in \mathrm{GL}_r(S)$ be uniform and independent of $(A, Z^{(n)}, Z')$, and set $A^+ := (C A,\, C e_r)$ and $Z^{(n+1)} := (Z^{(n)}, Z')^\top$. Because $C$ is invertible and independent of $(A, Z^{(n+1)})$, we have $H(C(O + e_r Z') \mid C, A) = H(O + e_r Z' \mid A) = J^+(r,n)$; since the conditional law of $C(O + e_r Z') = A^+ Z^{(n+1)}$ given $(C, A)$ depends only on the matrix $A^+$, this equals $H(A^+ Z^{(n+1)} \mid A^+)$. For every fixed $C \in \mathrm{GL}_r(S)$, left multiplication by $C$ is a bijection on the set of surjective $r \times n$ matrices over $S$; since $A$ is uniform surjective and independent of $C$, the product $C A$ is uniform surjective conditionally on $C$, and therefore $C A$ is uniform surjective and independent of $C$ (in particular, independent of $C e_r$). Moreover, transposing the completion argument of Lemma~\ref{lem:surj-props}(i) shows that $\mathrm{GL}_r(S)$ acts transitively on vectors in $S^r$ that are nonzero modulo every prime $p \mid m$, so the last column $C e_r$ is uniform over that set. Thus $A^+$ has the law of a uniform $r \times (n+1)$ surjection conditioned on the event $\mathcal{E}$ that its first $n$ columns are surjective and its last column is nonzero modulo every $p \mid m$.
+
+For an unconditioned uniform $r \times n$ matrix over $S$, a union bound over all primes $p \mid m$ (at most $L$ primes) and nonzero row combinations modulo $p$ shows that failure of surjectivity has probability at most $\sum_{p \mid m} p^{r - n} \le L \cdot 2^{r - n}$. Similarly, failure of the last-column condition has probability at most $L \cdot 2^{-r}$. Because $n \ge 2r$ and $r \ge R = 2^{17} L_0^2$, an unconditioned $r \times (n+1)$ matrix is surjective with probability at least $1 - L \cdot 2^{-r-1} \ge \frac{1}{2}$, so under the uniform surjective ensemble $\Prob(\mathcal{E}^c) \le 4 L \cdot 2^{-r}$. By~\eqref{eq:surj-sandwich}, every fixed $r \times (n+1)$ surjection has output entropy in $[r h,\, r h + r \kappa_1 d]$, so conditioning on $\mathcal{E}$ changes the expectation by at most
+\[
+  \Prob(\mathcal{E}^c)\, r \kappa_1 d \;\le\; 4 L \cdot 2^{-r} r \kappa_1 d \;\le\; \frac{4 L \kappa_1}{r}\, d \;\le\; \frac{4 L \kappa_1}{R}\, d \;\le\; \frac{d}{4},
+\]
+since $2^r \ge r^2$ and $16 L \kappa_1 \le 16 L_0 \cdot 64 L_0 = 2^{10} L_0^2 < R$. This establishes~\eqref{eq:col-rotate}.
+
+Finally, averaging~\eqref{eq:sharp-stop} over $f$, doubling, and substituting~\eqref{eq:cond-copies}--\eqref{eq:col-rotate} together with $2\tau \le d/2$ and $s_r(n) = J(r,n) - J(r-1,n)$ gives
+\[
+  2 J(r, n+1) + \frac{d}{2} - J(r,n) - J(r-1,n) - h_0 + 6 M \Delta_r(n) \;\ge\; 2 M d - \frac{d}{2}.
+\]
+Substituting $J(k, \cdot) = E(k, \cdot) + k h$ (so $2r - r - (r-1) = 1$) and $h - h_0 = d$ directly yields~\eqref{eq:local-ineq}.
+\end{proof}
+
+\subsection{Two-index telescoping summation}
+Set $T_0 := U - R + 1$ and define the window sums
+\[
+  B_r \;:=\; \sum_{i=0}^{W-1}\sum_{j=0}^{W-1} E(r,\, 2r + 3 + i + j) \qquad (R - 1 \le r \le U).
+\]
+
+\begin{proposition}\label{prop:telescope}
+Under the local minimality condition~\eqref{eq:sharp-stop},
+\begin{equation}\label{eq:telescope-BU}
+  T_0 W^2 (2M - 4) d \;\le\; B_U.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For a fixed $r \in \{R,\dots,U\}$, put $f(x) := E(r, 2r + 1 + x)$. Note that $B_{r-1} = \sum_{i,j=0}^{W-1} E(r-1, 2r + 1 + i + j)$ and $B_r = \sum_{i,j=0}^{W-1} f(i + j + 2)$. Therefore the sum of the left-hand side of~\eqref{eq:local-ineq} over $0 \le i,j < W$ equals
+\[
+  B_r - B_{r-1} + \sum_{i=0}^{W-1}\sum_{j=0}^{W-1} \bigl(2 f(i+j+1) - f(i+j) - f(i+j+2)\bigr).
+\]
+Telescoping the inner sum in $j$ yields $\sum_{i=0}^{W-1}\bigl(f(i+W) - f(i) - f(i+W+1) + f(i+1)\bigr)$, and telescoping in $i$ collapses this identically to $2 f(W) - f(0) - f(2W)$. Hence summing~\eqref{eq:local-ineq} over $r = R,\dots,U$ and $0 \le i,j < W$ gives
+\begin{multline*}
+  T_0 W^2 (2M - 2) d - 6M \sum_{r=R}^U \sum_{i,j=0}^{W-1} \Delta_r(2r + 1 + i + j) \\
+  \;\le\; B_U - B_{R-1} + \sum_{r=R}^U \bigl(2 E(r, 2r+1+W) - E(r, 2r+1) - E(r, 2r+1+2W)\bigr).
+\end{multline*}
+Every column count $n = 2r + 1 + i + j$ satisfies $2r < n \le 2U + 2W < 3U$ and occurs for each fixed $r$ with multiplicity at most $W$ in the square $\{0,\dots,W-1\}^2$. Since $B_{R-1} \ge 0$, $E \ge 0$, and $E(r, 2r+1+W) \le U \kappa_1 d$ by~\eqref{eq:surj-sandwich}, applying~\eqref{eq:drop-sum} yields
+\[
+  \sum_{r=R}^U \sum_{i,j=0}^{W-1} \Delta_r(2r + 1 + i + j) \;\le\; W \sum_{n=1}^{3U} \sum_{r \le \lfloor n/2 \rfloor} \Delta_r(n) \;\le\; 6 U W \kappa_1 d,
+\]
+and therefore
+\[
+  T_0 W^2 (2M - 2) d \;\le\; B_U + 2 T_0 U \kappa_1 d + 36 M U W \kappa_1 d.
+\]
+By~\eqref{eq:sharp-params}, \eqref{eq:scalar-walsh}, $M \le 28 L_0$, and $U/T_0 \le 2$, we have
+\[
+  \frac{2 U \kappa_1}{W^2} \;\le\; \frac{2 \cdot 8 L_0 \cdot 64 L_0}{2^{17} L_0^2} \;<\; 1, \qquad \frac{36 M U \kappa_1}{T_0 W} \;\le\; \frac{72 \cdot 28 L_0 \cdot 64 L_0}{2^{17} L_0^2} \;<\; 1,
+\]
+which rearranges directly to~\eqref{eq:telescope-BU}.
+\end{proof}
+
+\section{Short Row-Space Generators and Completion of Theorem~\ref{thm:main-sharp}}\label{sec:short-rows}
+
+Every term in $B_U = \sum_{i,j=0}^{W-1} E(U, 2U + 3 + i + j)$ has column count $n$ in the range
+\[
+  2U \;\le\; n \;\le\; 2U + 1 + 2W \;=\; 2U + 1 + \frac{U}{4 L_0} \;\le\; \left(2 + \frac{1}{L_0}\right) U.
+\]
+We now derive a sharp upper bound on $E(U, n)$ by showing that a typical $U \times n$ surjection over $S = \Z/m\Z$ has a row space spanned by short integer vectors of half the bit length, contradicting Proposition~\ref{prop:telescope}.
+
+\subsection{Second-moment covering and short generators}
+Fix $n$ with $2U \le n \le (2 + 1/L_0) U$, and let $A$ be a uniform $U \times n$ surjection over $S$ with row space $C \le S^n$. Define $b$ to be the smaller of $m$ and the least positive integer satisfying
+\[
+  b^n \;\ge\; 2^{6n} m^{n - U},
+\]
+and set the box $B := \{0, 1, \dots, b-1\}^n \subseteq S^n$. Since $L \le L_0 - 1$,
+\[
+  \left(1 - \frac{U}{n}\right) L \;\le\; \frac{1 + 1/L_0}{2 + 1/L_0}\, L \;=\; \left(\frac{1}{2} + \frac{1}{2(2 L_0 + 1)}\right) L \;<\; \frac{L}{2} + \frac{1}{4},
+\]
+whence $2^6 m^{1 - U/n} \le 2^{6 + L/2 + 1/4} \le 2^{\lceil L/2 \rceil + 7}$ and $b \le 2^{\lceil L/2 \rceil + 7} + 1 \le 2^{\lceil L/2 \rceil + 8}$.
+
+\begin{lemma}\label{lem:covering-generators}
+With $A, C, B$ as above:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $\Prob(C + B \neq S^n) \;\le\; \frac{1}{100 L_0}$.
+  \item Whenever $C + B = S^n$, the row space $C$ is generated as a subgroup of $S^n$ by a family of codewords whose integer representatives all have magnitude at most $b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $b = m$ then $B = S^n$ and the probability is $0$. Assume $b < m$, so $b \ge 2^6 = 64$. Begin with an unconditioned $U \times n$ matrix over $S$ of independent uniform entries. Let $A_0$ denote its first $k := U - t$ rows, where $t := 48 L$, and let $V$ be a uniform vector in $S^n$ independent of $A_0$. Write $W_0 := |\{u \in S^k : V - u A_0 \in B\}|$, whose mean is $\mu := m^k (b/m)^n$.
+
+For any pair $u, v \in S^k$, let $g := \gcd(m, u_1 - v_1, \dots, u_k - v_k)$ (so $g = m$ when $u = v$). The fraction of pairs $(u,v) \in S^k \times S^k$ having a given divisor $g \mid m$ as $\gcd(m, u-v)$ is at most $g^{-k}$. Given $(u, v)$ with this gcd, the vector $V - u A_0$ is uniform on $S^n$ and independent of $(v - u) A_0$. In each independent column, the linear map $S^k \to S$, $x \mapsto (v - u) \cdot x$, is a surjective group homomorphism onto the ideal $(v_1 - u_1, \dots, v_k - u_k) = g S$ and therefore pushes forward the uniform distribution on $S^k$ to the uniform distribution on $g S$; hence the difference $(V - u A_0) - (V - v A_0) = (v - u) A_0$ is uniform on $(g S)^n$. In a single coordinate, writing $B_1 := \{0,\dots,b-1\}$, the probability that both $V_j - (u A_0)_j$ and $V_j - (v A_0)_j$ lie in $B_1$ equals
+\[
+  \sum_{r \in \Z/g\Z} \frac{|B_1 \cap (r + gS)|}{m} \cdot \frac{|B_1 \cap (r + gS)|}{m/g}
+  \le \frac{g}{m^2} \left(\frac{b}{g} + 1\right) \sum_{r \in \Z/g\Z} |B_1 \cap (r + gS)|
+  = \left(\frac{b}{m}\right)^2 \left(1 + \frac{g}{b}\right),
+\]
+since each residue class modulo $g$ meets $B_1$ in at most $b/g + 1$ points (and for $g = 1$ the exact value is $(b/m)^2$). By column independence, the $g = 1$ terms contribute at most $\mu^2$ to $\E[W_0^2]$, so subtracting $\mu^2$ yields
+\begin{equation}\label{eq:var-bound}
+  \frac{\Var(W_0)}{\mu^2} \;\le\; \sum_{g \mid m,\, g > 1} g^{-k}\left(1 + \frac{g}{b}\right)^n \;\le\; 2^{-U/4}.
+\end{equation}
+To verify the last inequality, consider each divisor $g > 1$ of $m$. If $16 g \le b$, then $1 + g/b \le 17/16$; since $17^8 < 2 \cdot 16^8$, $n \le 3U$, and $t = 48 L < 48 L_0 \le U/8$, we have $g^{-k}(1 + g/b)^n \le 2^{-U + t + 3U/8} \le 2^{-U/2}$. If $16 g > b$, then $1 + g/b < 17 g / b$, so using $g \le m$, $b^n \ge 2^{6n} m^{n-U} \ge 2^{6n} g^{n-U}$, $17/64 < 1/2$, $L t = 48 L^2 < 48 L_0^2 \le U$, and $n \ge 2U$, we obtain
+\[
+  g^{-k}\left(1 + \frac{g}{b}\right)^n \;<\; g^t 17^n \frac{g^{n-U}}{b^n} \;\le\; g^t \left(\frac{17}{64}\right)^n \;\le\; 2^{L t - n} \;\le\; 2^{-U}.
+\]
+Because $m \le 2^L < 2^{L_0} \le 2^{U/4}$, summing over all divisors $g > 1$ of $m$ proves~\eqref{eq:var-bound}.
+
+By Chebyshev's inequality, $\Prob(W_0 = 0) \le \Var(W_0)/\mu^2 \le 2^{-U/4}$. Equivalently, the expected fraction of $S^n$ missed by $C_0 + B$ (where $C_0$ is the row span of $A_0$) is at most $2^{-U/4}$. By Markov's inequality, except on a fraction at most $2^{-U/8}$ of matrices $A_0$, the missed fraction $|S^n \setminus (C_0 + B)| / m^n$ is at most $2^{-U/8}$. Conditioned on any such good $A_0$, the remaining $t$ independent uniform rows $r_1,\dots,r_t \in S^n$ produce $t$ independent uniform translates $r_i + (C_0 + B) \subseteq C + B$, so the probability that a fixed vector $v \in S^n$ is missed by all $t$ translates is at most $(2^{-U/8})^t = 2^{-U t / 8}$. Taking a union bound over all $m^n$ vectors $v \in S^n$, since $L n \le 3 U L$ and $U t / 8 = 6 U L$,
+\[
+  \Prob\bigl(C + B \neq S^n \mid A_0 \text{ good}\bigr) \;\le\; m^n 2^{-U t / 8} \;\le\; 2^{3 U L - 6 U L} \;=\; 2^{-3 U L}.
+\]
+Conditioning the unconditioned uniform matrix on surjectivity inflates failure probabilities by at most a factor of $2$ (as shown in the proof of~\eqref{eq:col-rotate}), giving $\Prob(C + B \neq S^n) \le 2(2^{-U/8} + 2^{-3 U L}) \le \frac{1}{100 L_0}$ by~\eqref{eq:sharp-params}.
+
+(ii) Suppose $C + B = S^n$. Choose one coset representative $q(x) \in B$ for every coset $x \in S^n / C$. For each coset $x$ and each standard basis vector $e_i \in S^n$, the vector
+\[
+  g(x, i) \;:=\; q(x) + e_i - q(x + e_i + C)
+\]
+lies in $C$ and has signed integer representatives in $\{-b, \dots, b\}$, since $q(x), q(x+e_i+C) \in \{0,\dots,b-1\}^n$. Any codeword $c = \sum_{r=1}^{\ell} e_{i_r} \in C$ telescopes along the closed coset walk $x_0 = 0, x_r = x_{r-1} + e_{i_r} + C$ ($x_\ell = 0$):
+\[
+  \sum_{r=1}^{\ell} g(x_{r-1}, i_r) \;=\; q(0) + \sum_{r=1}^{\ell} e_{i_r} - q(0) \;=\; c,
+\]
+so these short vectors generate $C$.
+\end{proof}
+
+\subsection{Simultaneous short rows and final contradiction}
+\begin{lemma}\label{lem:final-EU}
+For every $n$ with $2U \le n \le (2 + 1/L_0) U$,
+\begin{equation}\label{eq:final-EU}
+  E(U, n) \;\le\; U (L + 9s + 80)\, d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a surjective $U \times n$ matrix $A$ satisfying the covering event $C + B = S^n$. Because $v \mapsto v A$ is a bijection $S^U \to C$ (by Lemma~\ref{lem:surj-props}(i)), the preimages in $S^U$ of the short generators from Lemma~\ref{lem:covering-generators}(ii) span $S^U$.
+
+We inductively select $U - 2 L_0$ linearly independent rows $v_0, \dots, v_{U - 2 L_0 - 1} \in S^U$ (meaning full rank modulo every prime $p \mid m$) whose images $w^{(j)} = v_j A \in C$ have short integer representatives. At step $j < U - 2 L_0$, the quotient of $S^U$ by the span of $v_0, \dots, v_{j-1}$ has rank $U - j \ge 2 L_0$ modulo every prime $p \mid m$. For each prime $p \mid m$, choose $2 L_0$ short-generator preimages whose images modulo $p$ are linearly independent in this quotient (possible because the preimages span). Independently for each prime $p \mid m$, select one of these $2 L_0$ preimages uniformly at random and multiply it by an independent uniform sign $\pm 1$, and set $v_j$ to be the sum of these signed choices across all primes $p \mid m$.
+
+Fixing a prime $p \mid m$, all signs, and the choices at all other primes, the $2 L_0$ candidates at prime $p$ have distinct images modulo $p$ in the quotient, so at most one choice produces the zero class modulo $p$; summing over the at most $L$ primes dividing $m$, the probability that $v_j$ fails independence modulo any prime $p \mid m$ is at most $L/(2 L_0) < 1/2$. On the other hand, writing $w^{(j)} = v_j A \in \Z^n$ as the sum of the selected signed generator representatives (each coordinate of magnitude at most $b$), every coordinate satisfies $|w^{(j)}_i| \le L b$, and independence of the uniform signs eliminates all cross terms to give
+\[
+  \E \sum_{i=1}^n \bigl(w^{(j)}_i\bigr)^2 \;\le\; L n b^2.
+\]
+By Markov's inequality, $\Prob\bigl(\sum_{i=1}^n (w^{(j)}_i)^2 > 2 L n b^2\bigr) \le 1/2$. Since $L/(2 L_0) + 1/2 < 1$, there exists a deterministic choice of $v_j$ passing all rank tests with $|w^{(j)}_i| \le L b$ and $\sum_{i=1}^n (w^{(j)}_i)^2 \le 2 L n b^2$. After $U - 2 L_0$ steps, complete $v_0, \dots, v_{U - 2 L_0 - 1}$ to an invertible matrix $P_A \in \mathrm{GL}_U(S)$ by Lemma~\ref{lem:surj-props}(i).
+
+Since $P_A$ is invertible over $S$, $H(A Z^{(n)}) = H(P_A A Z^{(n)})$. Set $u := \min(L, \lceil L/2 \rceil + 8)$. For each of the first $U - 2 L_0$ rows $w^{(j)}$ ($0 \le j < U - 2 L_0$): if $u = L$, reduce modulo $m$ into $\{0,\dots,m-1\}$ and set $t^{(j)}_i = 0$; otherwise truncate toward zero to write $w^{(j)}_i = z^{(j)}_i + 2^u t^{(j)}_i$ with $|z^{(j)}_i| < 2^u$. Since $b \le 2^u$, we have $|t^{(j)}_i| \le |w^{(j)}_i|/2^u \le L b / 2^u \le L$ and $\sum_{i=1}^n (t^{(j)}_i)^2 \le \sum_{i=1}^n (w^{(j)}_i / 2^u)^2 \le 2 L n$. Because $L_0$ divides $q := U - 2 L_0$, Lemma~\ref{lem:network-bounds}(iii) bounds the joint entropy of the first $U - 2 L_0$ coordinates of $P_A A Z^{(n)}$ by
+\[
+  (U - 2 L_0)\Bigl(h_0 + \bigl(2 + (2u + 4s + 33)\rho\bigr) d\Bigr) \;=\; (U - 2 L_0)\Bigl(h + \bigl(1 + (2u + 4s + 33)\rho\bigr) d\Bigr).
+\]
+Since $2u \le L + 17$, we have $2u + 4s + 33 \le L + 4s + 50 < L + 4s + 67 = 2\bigl(M - \frac{25+5s}{2}\bigr)$ for every $L \ge 1$. Expanding $\rho = 1 + \frac{1 + \varepsilon_0 + (25+5s)/2}{M - (25+5s)/2}$ therefore gives, uniformly for all $L \ge 1$,
+\begin{align*}
+  2 + (2u + 4s + 33)\rho
+  &\;<\; 2 + (L + 4s + 50) + 2\left(1 + \frac{1}{1024} + \frac{25 + 5s}{2}\right) \\
+  &\;=\; L + 9s + 79 + \frac{1}{512} \;<\; L + 9s + 80.
+\end{align*}
+The remaining $2 L_0$ rows of $P_A A$ contribute at most $2 L_0 (h + \kappa_1 d)$ by Lemma~\ref{lem:surj-props}(ii). For any matrix $A$ failing the covering condition (which occurs with probability $p_0 \le \frac{1}{100 L_0}$ by Lemma~\ref{lem:covering-generators}(i)), Lemma~\ref{lem:surj-props}(ii) gives $H(A Z^{(n)}) \le U(h + \kappa_1 d)$. Averaging over $A$ and subtracting $U h$ yields
+\[
+  E(U, n) \;\le\; U\left(1 + (2u + 4s + 33)\rho + \left(\frac{2 L_0}{U} + \frac{1}{100 L_0}\right) \kappa_1\right) d.
+\]
+By~\eqref{eq:sharp-params} and~\eqref{eq:scalar-walsh} ($\kappa_1 \le 64 L_0$), we have $\bigl(\frac{2 L_0}{U} + \frac{1}{100 L_0}\bigr) \kappa_1 \le \frac{128 L_0^2}{2^{20} L_0^3} + 0.64 < 1$, and $1 + (2u + 4s + 33)\rho < L + 9s + 79$. Adding these gives $E(U,n) \le U(L + 9s + 80) d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sharp}(i)--(ii)]
+(i) Suppose the descent of Section~\ref{sec:walsh} halts at a pair $(P,Q)$ with $d > \delta$. Combining Proposition~\ref{prop:telescope} and Lemma~\ref{lem:final-EU} across the $W^2$ terms of $B_U$ gives
+\[
+  T_0 W^2 (2M - 4) d \;\le\; B_U \;\le\; W^2 U A_1 d, \qquad A_1 \;:=\; L + 9s + 80.
+\]
+For every $s \ge 1$ we have $A_1 \le 45 L_0$: when $s = 1$ this holds with equality ($L_0 = 2$, $L = 1$, $A_1 = 90$), while for $s \ge 2$ we have $L_0 \ge 4$, $L < L_0$, $s \le L_0/2$, and $80 \le 20 L_0$, giving $A_1 < 26 L_0$. Since $T_0 = U - R + 1 > U - R = U(1 - \frac{1}{8 L_0})$, we obtain
+\[
+  L + 9s + 88 \;=\; 2M - 4 \;\le\; \frac{U}{T_0} A_1 \;<\; A_1 + \frac{45 L_0}{8 L_0 - 1} \;\le\; A_1 + \frac{90}{15} \;=\; L + 9s + 86,
+\]
+a contradiction for every $m \ge 2$.
+
+Thus for every $\gamma > 0$, choosing $\eta = \gamma/4$ and $\delta = \delta(\eta, |G|)$ via Lemma~\ref{lem:terminal}(ii), the descent terminates at a pair $(P,Q)$ with $d(P,Q) \le \delta$ and $F(P,Q) \le (1+M) d(X,Y)$. Since $D(P) \le 2 d(P,Q) \le 2\delta$, Lemma~\ref{lem:terminal}(ii) gives a subgroup $H_\gamma \le G$ with $d(P, U_{H_\gamma}) < \gamma/4$, and the triangle inequality gives $d(Q, U_{H_\gamma}) \le d(Q, P) + d(P, U_{H_\gamma}) < \gamma/2$. Because $d(-W, U_{H_\gamma}) = d(W, U_{H_\gamma})$, applying the triangle inequality with the minimizing assignment and signs in $F(P,Q)$ yields
+\[
+  d(X, U_{H_\gamma}) + d(Y, U_{H_\gamma}) \;<\; 2 F(P,Q) + \frac{3\gamma}{4} \;\le\; 2(1+M) d(X,Y) + \frac{3\gamma}{4}.
+\]
+Because the finite group $G$ has only finitely many subgroups, some fixed subgroup $H \le G$ occurs for arbitrarily small $\gamma > 0$, yielding~\eqref{eq:main-twolaw}. Setting $Y = X$ gives~\eqref{eq:main-onelaw}.
+
+(ii) Let $A \subset G$ be finite nonempty ($mG = 0$, $|A+A| \le K|A|$). Replacing $G$ by the finite subgroup $\langle A \rangle$ (which has order $\le m^{|A|}$ and exponent dividing $m$), let $X = U_A$ and apply~\eqref{eq:main-twolaw} to $(X, -X)$. Since $d(X, -X) = H(X + X') - H(X) \le \log_2 K$ and $d(-X, U_H) = d(X, U_H)$, we obtain a subgroup $H \le G$ with
+\[
+  d(X, U_H) \;\le\; \left(\frac{L}{2} + \frac{9s}{2} + 47\right) \log_2 K.
+\]
+If $|H| \le |A|$, set $H' := H$; by~\eqref{eq:uniform-subgroup}, $H(X \bmod H') \le 2 d(X, U_H)$. If $|H| > |A|$, iteratively pass to maximal proper subgroups of $H$ (each of prime index dividing $m$, hence $\le m$) until obtaining $H' \le H$ with $|A|/m < |H'| \le |A|$. Then by~\eqref{eq:uniform-subgroup} and $H(X \bmod H) \ge 0$,
+\begin{align*}
+  H(X \bmod H') &\;\le\; H(X \bmod H) + \log_2\frac{|H|}{|H'|} \\
+  &\;\le\; 2 H(X \bmod H) + \log_2\frac{|H|}{|A|} + \log_2 m \;=\; 2 d(X, U_H) + \log_2 m.
+\end{align*}
+In either case, $H(X \bmod H') \le (L + 9s + 94)\log_2 K + \log_2 m$. Hence some coset $x_0 + H'$ contains a subset $Y := A \cap (x_0 + H')$ of size $|Y| \ge m^{-1} K^{-(L + 9s + 94)} |A|$. Choosing a maximal subset $E \subseteq A$ whose translates $\{e + Y : e \in E\}$ are pairwise disjoint gives $|E|\cdot|Y| \le |E + Y| \le |A+A| \le K|A|$, so $|E| \le m K^{L + 9s + 95}$. By maximality, every $a \in A$ satisfies $(a + Y) \cap (e + Y) \neq \emptyset$ for some $e \in E$, whence $a \in e + (Y - Y) \subseteq e + H'$, proving~\eqref{eq:main-covering}.
+\end{proof}
+
+\section{Matching Lower Bounds, Strict Lower Bound, and Obstructions}\label{sec:lower}
+
+\subsection{Direct-summand monotonicity and the symmetric binomial lower bound}
+\begin{lemma}\label{lem:summand-mono}
+If $G = G' \oplus G''$ is a finite abelian group, then $C^*(G) \ge C^*(G')$. In particular, $C^*(G) \ge C^*(\Z/\exp(G)\Z)$ for every finite abelian group $G$ of order at least $2$.
+\end{lemma}
+
+\begin{proof}
+Let $\iota : G' \to G$, $\iota(x) = (x,0)$, and let $\pi : G \to G'$ be the projection. For any law $X$ on $G'$, $D(\iota X) = D(X)$. For every subgroup $H \le G$, projection contraction (Lemma~\ref{lem:basic-entropy}(iii)) and $\pi(U_H) = U_{\pi H}$ yield $d(\iota X, U_H) \ge d(\pi \iota X, U_{\pi H}) = d(X, U_{\pi H}) \ge \min_{H' \le G'} d(X, U_{H'})$. Taking the supremum over $X$ with $D(X) > 0$ gives $C^*(G) \ge C^*(G')$. Finally, every finite abelian group of exponent $m \ge 2$ contains a cyclic direct summand isomorphic to $\Z/m\Z$ by the primary decomposition.
+\end{proof}
+
+\begin{proposition}\label{prop:binom-lower}
+For every integer $m \ge 2$, $C^*(\Z/m\Z) \ge \frac{1}{2}\log_2 m - 14$.
+\end{proposition}
+
+\begin{proof}
+For $m \le 2^{28}$ we have $\frac{1}{2}\log_2 m - 14 \le 0 \le C^*(\Z/m\Z)$, so the bound is trivial. Assume henceforth that $m > 2^{28}$, let $k \ge 14$ be the largest integer with $n := 4^k < m$, and set $v := 2^k \ge 2^{14} > 8$. Let $W_N \sim \mathrm{Bin}(N, 1/2)$ be the number of successes in $N$ independent fair coin flips, and let $X := W_n \bmod m$ on $\Z/m\Z$. Since $n < m$, reduction modulo $m$ is injective on $\supp(W_n) = \{0,\dots,n\}$, and $D(X) > 0$ because $X$ is non-uniform on its support.
+
+To bound $D(X)$ from above, note that $W_n - W'_n \stackrel{d}{=} W_{2n} - n$ on $\Z$, so reducing modulo $m$ gives $D(X) \le H(W_{2n}) - H(W_n)$. For any $N \ge 1$, revealing the last bit conditional on $W_N$ gives $H(W_N) - H(W_{N-1}) = 1 - \E\, h_2(W_N/N)$. Putting $z := |2 W_N - N|/N \in [0,1]$, weighted AM--GM yields
+\[
+  2\left(1 - h_2\!\left(\frac{1+z}{2}\right)\right) \;=\; (1-z)\log_2(1-z^2) + z\log_2\bigl((1+z)^2\bigr) \;\le\; \log_2(1 + z^2 + 2 z^3).
+\]
+Expanding independent Rademacher sums gives $\E[z^2] = 1/N$ and $\E[z^4] = (3N^2 - 2N)/N^4 < 3/N^2$. For $N > n = v^2$, AM--GM gives $2 z^3 \le z^2/v + v z^4$, so $2\E[z^3] \le \frac{1}{v N} + \frac{3 v}{N^2} \le \frac{4}{v N}$. By Jensen's inequality, $1 + \frac{1}{N} + \frac{4}{v N} \le \frac{N}{N-1}(1 + \frac{4}{v N})$, and Lemma~\ref{lem:basic-entropy}(i),
+\[
+  H(W_N) - H(W_{N-1}) \;\le\; \frac{1}{2}\log_2\frac{N}{N-1} + \frac{4}{v N}.
+\]
+Summing from $N = n+1$ to $2n$ (using $\sum_{N=n+1}^{2n} \frac{1}{N} \le 1$) gives $D(X) \le \frac{1}{2} + \frac{4}{v}$.
+
+We next bound $d(X, U_H)$ from below for every subgroup $H \le \Z/m\Z$. First, $\max_i \Prob(W_n = i) \le 1/v$: for $n = 2r$ this follows from $\bigl(\binom{2r}{r}/4^r\bigr)^2 \le \frac{1}{2r+1}$ by induction on $r$ (using $\bigl(\frac{2r+1}{2r+2}\bigr)^2 \le \frac{2r+1}{2r+3}$). Because the binomial distribution is unimodal on $\{0,\dots,n\}$, writing its mass function in layer-cake form $\sum_\ell h_\ell \mathbf{1}_{I_\ell}$ over nested intervals $I_\ell$ shows that for every divisor $j \mid m$, every residue class modulo $j$ has probability at most $\sum_\ell h_\ell (|I_\ell|/j + 1) = 1/j + \max_i \Prob(W_n = i) \le 1/j + 1/v$. Hence $H(X \bmod j) \ge \log_2 \min(j, v) - 1$.
+
+Second, we show $H(W_n) \le k + \frac{9}{4}$. Assign to each $i \in \{0,\dots,n\}$ the subprobability weight $q_i := 2^{-b_i}/(4v)$ where $b_i := \lfloor |i - n/2|/v \rfloor$. Each shell $b_i = b$ contains at most $2v$ integers, so $\sum_i q_i \le \frac{2v}{4v}\sum_{b=0}^\infty 2^{-b} = 1$. By Gibbs' inequality and $\lfloor x \rfloor \le x^2$ ($x \ge 0$),
+\[
+  H(W_n) \;\le\; \E[-\log_2 q_{W_n}] \;=\; \log_2(4v) + \E[b_{W_n}] \;\le\; k + 2 + \frac{\Var(W_n)}{v^2} \;=\; k + \frac{9}{4}.
+\]
+For the subgroup $H$ of index $j \mid m$ ($|H| = m/j$), equation~\eqref{eq:uniform-subgroup} yields
+\[
+  d(X, U_H) \;\ge\; \log_2\min(j, v) - 1 + \frac{\log_2(m/j) - k - 9/4}{2}.
+\]
+If $j \le v$, then $\frac{1}{2}\log_2 j \ge 0$ and $k \le \frac{1}{2}\log_2 m$ give $d(X, U_H) \ge \frac{1}{4}\log_2 m - \frac{17}{8}$; if $j > v$, then $j \le m$ and $k \ge \frac{1}{2}\log_2 m - 1$ give $d(X, U_H) \ge \frac{k}{2} - \frac{17}{8} \ge \frac{1}{4}\log_2 m - \frac{21}{8}$. Since $m > 2^{28}$ and $k \ge 14$, we have $\frac{1}{2}\log_2 m - \frac{21}{4} > 0$, $v > 8$, and $\frac{1}{2}\log_2 m \le k + 1 \le 2^k = v$. Dividing by $D(X) \le \frac{1}{2}(1 + 8/v)$ therefore yields
+\[
+  \min_{H \le \Z/m\Z} \frac{d(X, U_H)}{D(X)} \;\ge\; \frac{\frac{1}{2}\log_2 m - 21/4}{1 + 8/v} \;\ge\; \left(\frac{1}{2}\log_2 m - \frac{21}{4}\right)\left(1 - \frac{8}{v}\right) \;\ge\; \frac{1}{2}\log_2 m - 14. \qedhere
+\]
+\end{proof}
+
+Combining Theorem~\ref{thm:main-sharp}(i), Lemma~\ref{lem:summand-mono}, and Proposition~\ref{prop:binom-lower} proves Theorem~\ref{thm:lower-obstructions}(i).
+
+\subsection{Strict lower bound for \texorpdfstring{$m \ge 400$}{m >= 400}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower-obstructions}(ii)]
+By Lemma~\ref{lem:summand-mono}, it suffices to treat $G = \Z/m\Z$. Put $a := \lfloor m/2 \rfloor$ and $I := \{-a, \dots, m - 1 - a\} \subset \Z$, identifying $I$ bijectively with $\Z/m\Z$. For $r \in [1/2, 1]$, define
+\[
+  Z(r) := \sum_{x \in I} r^{2 x^2}, \qquad B(r) := \sum_{x \in I} r^{x^2}, \qquad p_r(x) := \frac{r^{2 x^2}}{Z(r)} \quad (x \in I).
+\]
+
+Let $E := \sum_{u \in I,\, u\text{ even}} r^{u^2}$ and $O := \sum_{u \in I,\, u\text{ odd}} r^{u^2}$, so $B(r) = E + O$. The injective map $(x, y) \mapsto (u, v) := (x+y, x-y)$ maps $I^2$ into $\Z^2$ and satisfies $2x^2 + 2y^2 = u^2 + v^2$. Every same-parity pair $(u, v) \in I^2$ has preimage $(\frac{u+v}{2}, \frac{u-v}{2})$ inside $I^2$, since $\frac{u+v}{2} \in [-a, m-1-a] = I$ and $|\frac{u-v}{2}| \le \lfloor \frac{m-1}{2} \rfloor = m - 1 - a \le a$. In addition, $(-a, -a) \in I^2$ maps to $(-2a, 0) \notin I^2$. Therefore
+\[
+  Z(r)^2 \;\ge\; E^2 + O^2 + r^{4a^2} \;\ge\; \frac{1}{2} B(r)^2 + r^{4a^2}.
+\]
+Setting $\varepsilon := 2^{-m^2}/m^2$ and noting that $r \ge 1/2$, $4a^2 \le m^2$, and $Z(r) \le m$, we obtain $B(r)^2 / Z(r)^2 \le 2(1 - \varepsilon)$, whence
+\[
+  \log_2\frac{B(r)}{Z(r)} \;\le\; \frac{1 - \varepsilon}{2} \;<\; \frac{1}{2}.
+\]
+Let $X \sim p_r$ and put $\ell := \log_2(1/r) \ge 0$. Then $H(X) = \log_2 Z(r) + 2\ell\,\E[X^2]$, whereas Gibbs' inequality against $q(x) = r^{x^2}/B(r)$ gives $H(X) \le \log_2 B(r) + \ell\,\E[X^2]$. Eliminating $\ell\,\E[X^2]$ yields
+\begin{equation}\label{eq:parity-H-sandwich}
+  \log_2 Z(r) \;\le\; H(X) \;\le\; 2\log_2 B(r) - \log_2 Z(r) \;<\; 1 + \log_2 Z(r).
+\end{equation}
+For an independent copy $X'$ of $X$, let $T \in I$ be the unique representative of $(X - X') \bmod m$. Since $I$ chooses minimum-magnitude representatives (breaking ties for even $m$ at $-a = -m/2$), $|T| \le |X - X'|$ pointwise, so $\E[T^2] \le \E[(X-X')^2] = 2\E[X^2] - 2(\E X)^2 \le 2\E[X^2]$. Applying Gibbs' inequality to $T$ against $q(x) = r^{x^2}/B(r)$ gives $H(T) \le \log_2 B(r) + 2\ell\,\E[X^2]$, and subtracting $H(X)$ yields
+\begin{equation}\label{eq:parity-D-bound}
+  D(X) \;=\; H(T) - H(X) \;\le\; \log_2\frac{B(r)}{Z(r)} \;\le\; \frac{1 - \varepsilon}{2}.
+\end{equation}
+
+We now choose $r$ and verify every proper divisor of $m$. At $r = 1/2$, we have $Z(1/2) \le 1 + 2\sum_{i=1}^\infty 4^{-i} = 5/3$, so by~\eqref{eq:parity-H-sandwich} $H(p_{1/2}) < 1 + \log_2(5/3) < 2 < \frac{1}{2}\log_2 m$ (since $m \ge 400$), while $H(p_1) = \log_2 m > \frac{1}{2}\log_2 m$. By continuity of $r \mapsto H(p_r)$ on $[1/2, 1]$, there exists $r \in (1/2, 1)$ with $H(X) = \frac{1}{2}\log_2 m$ (and $D(X) > 0$ since $p_r$ is strictly positive and non-uniform). By~\eqref{eq:parity-H-sandwich},
+\[
+  \frac{\sqrt{m}}{2} \;\le\; Z(r) \;\le\; \sqrt{m}, \qquad\text{so } Z := Z(r) \ge 10 \text{ for } m \ge 400.
+\]
+We claim that $H(X \bmod j) \ge \frac{1}{2}\log_2 j$ for every proper divisor $j \mid m$ ($1 < j < m$).
+
+Suppose first that $j \in \{2,3\}$, or that $j \ge 4$ with $Z \ge \sqrt{j} + 2$. Because $p_r$ is unimodal on $I$, the layer-cake bound gives $\max_t \Prob(X \equiv t \pmod j) \le \frac{1}{j} + \frac{1}{Z}$. For $j = 2, 3$ and $Z \ge 10$, $\frac{1}{j} + \frac{1}{10} < \frac{1}{\sqrt{j}}$ directly; for $j \ge 4$ and $Z \ge \sqrt{j} + 2$, the inequality $\frac{1}{j} + \frac{1}{\sqrt{j}+2} \le \frac{1}{\sqrt{j}}$ holds since $\sqrt{j} \ge 2$. Thus $H(X \bmod j) \ge \frac{1}{2}\log_2 j$.
+
+Suppose instead that $j \ge 4$ and $Z < \sqrt{j} + 2$. Then $j > (Z - 2)^2$. Since $Z \ge 10$, we have $(Z - 2)^2 - 6(Z + \frac{1}{2}) = Z^2 - 10 Z + 1 \ge 1 > 0$, so $j > 6(Z + \frac{1}{2})$. Put $b := \lfloor Z + \frac{1}{2} \rfloor$; then $2b + 1 \ge 2Z$ and $b < j/6 < m/6$, so $[-b, b] \subseteq I$. From $Z \ge \sum_{x=-b}^b r^{2 x^2} \ge (2b+1) r^{2 b^2} \ge 2 Z r^{2 b^2}$ we get $r^{2 b^2} \le 1/2$. Partitioning $\{x \in I : |x| \ge j/2\}$ (where $j/2 > 3b$) into shells $k b \le |x| < (k+1) b$ ($k \ge 3$), each containing at most $2b$ integers of weight at most $2^{-k^2}$, gives
+\[
+  t \;:=\; \Prob(|X| \ge j/2) \;\le\; \frac{2b}{Z} \sum_{k=3}^{\infty} 2^{-k^2} \;\le\; \frac{21}{10}\cdot 2^{-8} \;<\; \frac{1}{64}.
+\]
+On the event $|X| < j/2$, the integer $X$ lies in an interval of at most $j$ consecutive integers (precisely $j-1$ for even $j$ and $j$ for odd $j$), so $X \bmod j$ determines $X$ uniquely. On the event $|X| \ge j/2$, each residue modulo $j$ has at most $m/j$ preimages in $I$, where $m/j < 4 Z^2 / (Z-2)^2 \le 400/64 < 7$. Since $m/j$ is an integer strictly less than $7$, we have $m/j \le 6$. Moreover, $t < 1/64 < 1/2$, so monotonicity of $h_2$ on $[0, 1/2]$ and revealing $\mathbf{1}_{|X| \ge j/2}$ yield
+\[
+  H(X \mid X \bmod j) \;\le\; h_2(1/64) + \frac{\log_2 6}{64} \;<\; 0.16 \;<\; \frac{1}{2} \;\le\; \frac{1}{2}\log_2\frac{m}{j},
+\]
+so $H(X \bmod j) = H(X) - H(X \mid X \bmod j) > \frac{1}{2}\log_2 m - \frac{1}{2}\log_2(m/j) = \frac{1}{2}\log_2 j$.
+
+Therefore, by~\eqref{eq:uniform-subgroup}, every subgroup $H$ of index $j \mid m$ (including $j = 1$ and $j = m$) satisfies $d(X, U_H) \ge \frac{1}{4}\log_2 m$. Dividing by~\eqref{eq:parity-D-bound} gives $\min_H d(X, U_H) / D(X) \ge \frac{\frac{1}{2}\log_2 m}{1 - \varepsilon} > \frac{1}{2}\log_2 m$.
+\end{proof}
+
+\begin{remark}\label{rem:small-moduli}
+The discrete-Gaussian family $p_r(x) = r^{2x^2}/Z(r)$ on $I$ extends to all $r \in (0,1)$ and $m \ge 2$, and the parity argument leading to~\eqref{eq:parity-D-bound} still yields $D(X) < 1/2$ analytically throughout this range (since $r^{4a^2} > 0$ gives $B(r)^2 < 2 Z(r)^2$). Writing $\beta := 2\ln(1/r) > 0$, we have $\frac{d}{d\beta} H(p_r) = -\frac{\beta}{\ln 2}\Var(X^2) < 0$ for every $m \ge 2$ (as $0, -1 \in I$, so $X^2$ is nonconstant on $I$), while $H(p_r)$ ranges continuously over $(0, \log_2 m)$ as $r$ varies in $(0,1)$; hence there is a unique parameter $r \in (0,1)$ with $H(p_r) = \frac{1}{2}\log_2 m$. Outside Theorem~\ref{thm:lower-obstructions}(ii) (which covers all $m \ge 400$ analytically), floating-point computations indicate that $C^*(\Z/m\Z) > \frac{1}{2}\log_2 m$ persists for $2 \le m \le 399$: for $m \in \{2, 3, 4, 5, 6, 7\}$, evaluating $p_r$ at $r^2 = 0.124, 0.095, 0.146, 0.196, 0.248$, and $0.298$ respectively gives $\min_H d(X, U_H) / D(X)$ exceeding $1.16, 1.14, 1.13, 1.20, 1.30$, and $1.40$ (each strictly above $\frac{1}{2}\log_2 m$), and throughout $8 \le m \le 399$ evaluating $p_r$ at the unique root of $H(p_r) = \frac{1}{2}\log_2 m$ yields $H(X \bmod j) - \frac{1}{2}\log_2 j > 0.27$ for every proper divisor $j \mid m$.
+\end{remark}
+
+\subsection{Rank-uniform covering lower bound with \texorpdfstring{$m$}{m}-dependent prefactor}
+To prove Theorem~\ref{thm:lower-obstructions}(iii), we bound coset slices of $d$-dimensional boxes in $(\Z/m\Z)^d$.
+
+\begin{lemma}\label{lem:box-slice}
+Let $1 \le n \le m$ with $n^2 \le m$, and let $B := [0, n)^d \subset (\Z/m\Z)^d$ (embedded injectively). For every subgroup $H \le (\Z/m\Z)^d$ and every $x \in (\Z/m\Z)^d$,
+\[
+  |B \cap (x + H)| \;\le\; 2^d |H|^{1/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Filter $H$ by coordinates: $H^{(i)} := \{h \in H : h_1 = \dots = h_i = 0\}$, so $H = H^{(0)} \supseteq \dots \supseteq H^{(d)} = \{0\}$. The $i$-th coordinate projection maps $H^{(i-1)}$ onto a subgroup $g_i \Z/m\Z$ of order $a_i = m/g_i$ ($g_i \mid m$) with kernel $H^{(i)}$, so $|H| = \prod_{i=1}^d a_i$.
+
+We induct on $d$. The first coordinate of any point in $S := B \cap (x + H)$ lies in $[0,n) \cap (x_1 + g_1 \Z/m\Z)$, which has size at most $\min(\lceil n/g_1 \rceil, a_1)$. Fixing any such first coordinate restricts $S$ to a coset slice of the $(d-1)$-dimensional box by $H^{(1)}$. Inductively, $|S| \le \prod_{i=1}^d \min(\lceil n/g_i \rceil, a_i)$. For each factor, if $g_i \le n$ then $\lceil n/g_i \rceil \le 2 n / g_i \le 2\sqrt{m/g_i} = 2\sqrt{a_i}$ (since $n^2 \le m \le m g_i$); if $g_i > n$ then $\lceil n/g_i \rceil = 1 \le 2\sqrt{a_i}$. Multiplying the $d$ factors gives $|S| \le 2^d |H|^{1/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower-obstructions}(iii)]
+Let $m \ge 4$, $n := \lfloor\sqrt{m}\rfloor \ge 2$, and $A := [0,n)^d \subset (\Z/m\Z)^d$. Then $|A+A| = (2n-1)^d < 2^d |A|$, so we may take $K = 2^d$. If $A \subseteq E + H$ with $|H| \le K^a |A| = 2^{ad} n^d$, then Lemma~\ref{lem:box-slice} gives
+\[
+  |E| \;\ge\; \frac{|A|}{\max_x |A \cap (x + H)|} \;\ge\; \frac{n^d}{2^d (2^{ad} n^d)^{1/2}} \;=\; \left(\frac{\sqrt{n}}{2^{1 + a/2}}\right)^d.
+\]
+Comparing with $|E| \le F(m) K^C = F(m) 2^{d C}$, taking $d$-th roots, and letting $d \to \infty$ eliminates $F(m)$ and yields $2^C \ge \sqrt{n} / 2^{1+a/2}$, that is, $C \ge \frac{1}{2}\log_2\lfloor\sqrt{m}\rfloor - 1 - a/2 \ge \frac{1}{4}\log_2 m - \frac{3}{2} - \frac{a}{2}$ (using $\lfloor\sqrt{m}\rfloor \ge \sqrt{m}/2$ for $m \ge 4$). Taking $m = 2^k$ (largest prime $2$) rules out any exponent depending solely on the largest prime divisor of $m$. Similarly, for $m_N := \lcm(1, 2, \dots, N)$, every prime power dividing $m_N$ is at most $N$, whereas Nair's elementary integral~\cite{Nair1982} gives
+\[
+  m_{a+b+1} \int_0^1 x^a(1-x)^b\,dx \;=\; \frac{m_{a+b+1}}{(a+b+1)\binom{a+b}{a}} \;\in\; \Z_{>0} \qquad (a,b \ge 0),
+\]
+so $m_{a+b+1} \ge (a+b+1)\binom{a+b}{a}$; choosing $(a,b) = (n,n)$ for odd $N = 2n+1 \ge 7$ and $(a,b) = (n, n-1)$ for even $N = 2n \ge 8$ yields $m_N \ge 2^N$ (hence $\log_2 m_N \ge N$) for all $N \ge 7$ by induction from $n = 3, 4$, ruling out any exponent depending solely on the largest prime power dividing $m$, even with prefactor $m$.
+\end{proof}
+
+We close this section with two concise consequences of~\eqref{eq:exponent-law}.
+
+\begin{remark}\label{rem:descent-limit}
+Fix a prime $p \ge 3$, $n \ge 1$, and a starting law $X^0$ on $\F_p^n$. Consider any subgroup descent functional $\tau(X_1,\dots,X_k) = \Psi(X_1,\dots,X_k) + \eta\,\Phi(X^0; X_1,\dots,X_k)$ ($\eta > 0$) satisfying: (F1) $\Psi \ge 0$, $\Psi(X^0,\dots,X^0) \le c_k D(X^0)$, and $\Psi = 0$ forces $X_1,\dots,X_k$ to be uniform on cosets of a common subgroup $H \le \F_p^n$; (F2) $\Phi \ge 0$ and $\Phi(X^0; X^0,\dots,X^0) = 0$; (F3) $\min_i d(X^0, X_i) \le \lambda\,\Phi(X^0; X_1,\dots,X_k)$. If for every $X^0$ some descent reaches a tuple with $\Psi = 0$ and $\tau \le \tau(X^0,\dots,X^0)$, then translation invariance of $d$ and (F1)--(F3) immediately give $d(X^0, U_H) \le \lambda\,\Phi \le (\lambda c_k / \eta) D(X^0)$, hence $\eta \le \lambda c_k / C^*(\F_p^n) = O(\lambda c_k / \log p)$ by~\eqref{eq:exponent-law}, independently of $k$, the choice of entropy inequality, or the family of descent operations.
+\end{remark}
+
+\begin{remark}\label{rem:largest-pp}
+For $m_N := \lcm(1, 2, \dots, N)$ ($N \ge 7$), every prime power $p^a \| m_N$ satisfies $p^a \le N$, so Theorem~\ref{thm:main-sharp}(i) gives $\max_{p^a \| m_N} C^*(\Z/p^a\Z) \le \frac{1}{2}\lceil\log_2 N\rceil + O(\log\log N)$, whereas the bound $m_N \ge 2^N$ established above together with Proposition~\ref{prop:binom-lower} gives $C^*(\Z/m_N\Z) \ge \frac{1}{2} N - 14$. Hence $C^*(G)$ cannot be bounded by any sublinear function of the largest prime power dividing $\exp(G)$, and $C^*(G) - \max_p C^*(G_p)$ can be as large as $(\frac{1}{2} - o(1))\log_2\exp(G)$.
+\end{remark}
+
+\section{Primary Decoupling and the Entropic Pollard Inequality}\label{sec:crt-pollard}
+
+\subsection{Dilation recursion and primary decoupling}
+For an abelian group $G$, a finitely supported law $X$ on $G$ with independent copy $X'$, and $k \ge 0$, define $g_X(k) := H(X - k X') - H(X)$ and $c(k) := 3\lfloor\log_2 k\rfloor + 2 s_2(k) - 1$ for $k \ge 1$ ($c(0) = 0$). Every positive integer $k$ also has a unique \emph{non-adjacent form} (NAF) expansion $k = \sum_{j=0}^{\ell} \varepsilon_j 2^j$ with $\varepsilon_j \in \{-1,0,1\}$, $\varepsilon_\ell = 1$, and $\varepsilon_j \varepsilon_{j+1} = 0$ for all $j$, with weight $w(k) := |\{j : \varepsilon_j \neq 0\}|$. We first record the elementary binary and NAF dilation bounds; in Section~\ref{sec:mixed} we sharpen the asymptotic leading coefficient from $4$ to $2/\log_2\phi \approx 2.8808$ via blocked Zeckendorf addition chains.
+
+\begin{lemma}\label{lem:binary-dilate}
+Let $X$ be a finitely supported law on an abelian group $G$. Then $g_X(1) = D(X)$, $g_X(2k) \le g_X(k) + 3 D(X)$, and $g_X(2k \pm 1) \le g_X(k) + 5 D(X)$ for every integer $k \ge 1$. Consequently, for every integer $k \ge 1$,
+\begin{equation}\label{eq:binary-naf-dilate}
+  g_X(k) \;\le\; \min\bigl(c(k),\, 1 + 3\ell + 2(w(k) - 1)\bigr)\, D(X) \;\le\; (4\lceil\log_2 k\rceil + 1)\, D(X),
+\end{equation}
+and also $c(k) \le 5\lfloor\log_2 k\rfloor + 1$.
+\end{lemma}
+
+\begin{proof}
+Let $X_1,\dots,X_5$ be independent copies of $X$ and put $h = H(X)$, $D = D(X)$. For the even step, set $A := X_1 - X_3 - X_4$, $B := X_3 - k X_2$, $C := X_4 - k X_2$. Then $A + B + C = X_1 - 2k X_2$, and given $(X_1, X_2)$ the triple $(A, B, C)$ recovers $(X_3, X_4)$ bijectively, so $H(A,B,C \mid X_1 - 2k X_2) \ge 2h$. By diminishing returns, $H(A) \le h + 2D$, while $(B, C) \leftrightarrow (B, X_3 - X_4)$ gives $H(B, C) \le (h + g_X(k)) + (h + D)$. Subtracting $2h$ yields $g_X(2k) \le g_X(k) + 3D$. For $2k + 1$, set $A^+ := X_1 - X_3 - X_4 - X_5$, $E^+ := X_5 - X_2$, and $B,C$ as before; then $A^+ + B + C + E^+ = X_1 - (2k+1) X_2$, conditioning on $(X_1, X_2)$ recovers $(X_3, X_4, X_5)$ (entropy $3h$), $H(A^+) \le h + 3D$, and $H(B, C, E^+) \le (2h + g_X(k) + D) + (h + D)$, giving $g_X(2k+1) \le g_X(k) + 5D$. For $2k - 1$, set $A^- := X_1 - X_3 - X_4 + X_5$ and $E^- := X_2 - X_5$; then $A^- + B + C + E^- = X_1 - (2k-1) X_2$, conditioning on $(X_1, X_2)$ again recovers $(X_3, X_4, X_5)$, and adding $+X_5$ to $X_1 - X_3 - X_4$ increases entropy by at most $H(X_5 - X_3) - H(-X_3) = D$ by diminishing returns, so $H(A^-) \le h + 3D$ and $g_X(2k-1) \le g_X(k) + 5D$.
+
+Reading the binary digits of $k$ from the top down yields $g_X(k) \le (1 + 3\lfloor\log_2 k\rfloor + 2(s_2(k) - 1)) D = c(k) D \le (5\lfloor\log_2 k\rfloor + 1) D$. Walking down the NAF digits from $\varepsilon_\ell = 1$ uses $\ell \le \lceil\log_2 k\rceil$ doubling steps, of which $w(k) - 1 \le \lfloor\ell/2\rfloor$ are signed odd steps (since $\varepsilon_{\ell-1} = 0$ and no two of $\varepsilon_0,\dots,\varepsilon_{\ell-2}$ are adjacent), giving $g_X(k) \le (1 + 3\ell + 2(w(k) - 1)) D \le (4\lceil\log_2 k\rceil + 1) D$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:main-decouple}]
+(i) Since $q_1 G_1 = 0$, we have $X - q_1 X' = (X_1, X_2 - q_1 X'_2)$. By the chain rule and injectivity of $x \mapsto q_1 x$ on $G_2$,
+\begin{align*}
+  H(X - q_1 X') &\;=\; H(X_1) + H(X_2 - q_1 X'_2 \mid X_1) \\
+  &\;\ge\; H(X_1) + H(X_2 - q_1 X'_2 \mid X_1, X_2) \;=\; H(X_1) + H(q_1 X'_2) \;=\; H(X_1) + H(X_2).
+\end{align*}
+Subtracting $H(X) = H(X_1) + H(X_2) - I(X_1; X_2)$ and applying Lemma~\ref{lem:binary-dilate} gives
+\begin{equation}\label{eq:coprime-I}
+  I(X_1; X_2) \;\le\; g_X(q_1) \;\le\; c(q_1)\, D(X).
+\end{equation}
+(Coprimality is necessary: on $\Z/2\Z \oplus \Z/4\Z$, $X = (y \bmod 2, y)$ with $y \sim U_{\Z/4\Z}$ has $I = 1$ and $D(X) = 0$.)
+
+(ii) If $G = G_1 \oplus G_2$ with $\gcd(|G_1|, |G_2|) = 1$, then every subgroup of $G$ splits as $H_1 \oplus H_2$, and~\eqref{eq:uniform-subgroup} together with subadditivity $H(X \bmod (H_1 \oplus H_2)) \le H(X_1 \bmod H_1) + H(X_2 \bmod H_2)$, $\log_2|H_1 \oplus H_2| = \log_2|H_1| + \log_2|H_2|$, and $H(X) = H(X_1) + H(X_2) - I(X_1; X_2)$ yields
+\[
+  d(X, U_{H_1 \oplus H_2}) \;\le\; d(X_1, U_{H_1}) + d(X_2, U_{H_2}) + \frac{1}{2} I(X_1; X_2).
+\]
+Iterating over the primary decomposition $G = \bigoplus_{i=1}^r G_i$ ($|G| \ge 2$) produces total correlation $\sum_{i=1}^r H(X_i) - H(X) = \sum_{i=2}^r I(X_i; X_{<i})$. Applying (i) to $Y_i = (X_{<i}, X_i)$ with multiplier $q_i$ (which kills $G_i$ and is injective on $G_{<i}$) and projection contraction $D(Y_i), D(X_i) \le D(X)$ gives $I(X_i; X_{<i}) \le c(q_i) D(X)$ and hence $C^*(G) \le \sum_{i=1}^r C^*(G_i) + \frac{1}{2}\sum_{i=2}^r c(q_i)$.
+
+For finite abelian groups $G_1, G_2$ of coprime exponents $m_1, m_2 \ge 2$, applying the two-component splitting inequality with the smaller of $c(m_1), c(m_2)$ gives $C^*(G_1 \oplus G_2) \le C^*(G_1) + C^*(G_2) + \frac{1}{2}\min(c(m_1), c(m_2))$ without invoking Theorem~\ref{thm:main-sharp}. Independently, since $\exp(G_1 \oplus G_2) = m_1 m_2 \ge 6$, applying Theorem~\ref{thm:lower-obstructions}(i) to $G_1$, $G_2$, and $G_1 \oplus G_2$ yields $C^*(G_i) = \frac{1}{2}\log_2 m_i + O(\log\log(m_1 m_2))$ ($i = 1, 2$) and $C^*(G_1 \oplus G_2) = \frac{1}{2}\log_2(m_1 m_2) + O(\log\log(m_1 m_2))$, whence $|C^*(G_1 \oplus G_2) - (C^*(G_1) + C^*(G_2))| = O(\log\log(m_1 m_2))$.
+\end{proof}
+
+\begin{remark}\label{rem:hash-dilate}
+For any law $X$ on $\Z/m\Z$ with collision probability $c_2(X) = \sum_x \Prob(X=x)^2$ and $H_2(X) = -\log_2 c_2(X)$, write $\Delta_i = X_i - X'_i$ ($i=1,2$) for independent copies of $X$ and average $c_2(X_1 - \kappa X_2)$ over uniform $\kappa \in \Z/m\Z$. The event $\Delta_2 = 0$ contributes $c_2(X)^2$, while on $\{\Delta_2 \neq 0\}$ the number of solutions $\kappa \in \Z/m\Z$ to $\kappa \Delta_2 \equiv \Delta_1 \pmod m$ is at most $\gcd(\Delta_1, \Delta_2, m) = \sum_{g \mid \gcd(\Delta_1, \Delta_2, m)} \varphi(g)$ (with $g < m$ since $\Delta_2 \neq 0$). Swapping the sum over $g \mid m$ ($g < m$) with expectation and noting $\Prob(g \mid \Delta_1, g \mid \Delta_2, \Delta_2 \neq 0) = c_2(X \bmod g)\bigl(c_2(X \bmod g) - c_2(X)\bigr) \le c_2(X \bmod g) - c_2(X)$ yields a deterministic $k \in \{0,\dots,m-1\}$ with
+\[
+  c_2(X_1 - k X_2) \;\le\; c_2(X)^2 + \sum_{g \mid m,\, g < m} \frac{\varphi(g)}{m}\bigl(c_2(X \bmod g) - c_2(X)\bigr).
+\]
+Combined with Lemma~\ref{lem:binary-dilate} ($c_m := 4\lceil\log_2(m-1)\rceil + 1$), this gives $H(X) + c_m D(X) \ge \min\bigl(2 H_2(X),\, \min_{0 \neq H \le \Z/m\Z}(\log_2|H| + H_2(X \bmod H))\bigr) - \log_2 \tau(m)$, where $\tau(m)$ is the divisor count of $m$. For prime $m = p$, $c_2(X)^2 + \frac{1 - c_2(X)}{p} \le c_2(X)^2 + \frac{1}{p} \le 2\max(c_2(X)^2, 1/p)$, giving $\min(2 H_2(X), \log_2 p) - 1 \le H(X) + (4\lceil\log_2(p-1)\rceil + 1) D(X)$. For uniform distributions on subsets of $\Z/p\Z$ ($H_2(X) = H(X)$), this already gives an elementary $O(\log p)$-slope bound up to an additive error $\frac{1}{2}$; the entropic Pollard inequality below removes that additive error and determines the exact leading constant.
+\end{remark}
+
+\subsection{The entropic Pollard inequality and uniform distributions on \texorpdfstring{$\Z/p\Z$}{Z/pZ}}
+For subsets $A, B \subseteq \Z/p\Z$, write $r_{A-B}(x) := |A \cap (B + x)| = |\{(a,b) \in A \times B : a - b = x\}|$, $r_A := r_{A-A}$, and $E(A) := \sum_{x \in \Z/p\Z} r_A(x)^2$. For integers $a, b \ge 1$ with $a + b - 1 \le p$, let $\tau_{a,b} := r_{I_a - I_b}$ be the trapezoidal representation function of two intervals $I_a = \{0,\dots,a-1\}$ and $I_b = \{0,\dots,b-1\}$ padded with zeros to length $p$, and put $T_N(k) := (N - |k|)/N^2$ ($|k| < N$) for the triangle distribution of $U_{I_N} - U'_{I_N}$.
+
+\begin{lemma}\label{lem:entropic-pollard}
+Let $p$ be prime, and let $A, B \subseteq \Z/p\Z$ have sizes $|A| = a$, $|B| = b$ with $a + b - 1 \le p$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item The vector $r_{A-B}$ is majorized by $\tau_{a,b}$ ($r_{A-B} \prec \tau_{a,b}$).
+  \item If $A = B$ ($|A| = N$, $2N - 1 \le p$) and $X = U_A$, then the law $r_A / N^2$ of $X - X'$ is majorized by $T_N$. Hence $H_\alpha(X - X') \ge H_\alpha(T_N)$ for every R\'enyi order $\alpha \in [0,\infty]$ (Shannon entropy $\alpha = 1$ included), $E(A) \le (2N^3 + N)/3$, and $D(X) \ge \tau_N := H(T_N) - \log_2 N$, where
+  \begin{equation}\label{eq:tau-N}
+    \tau_N \;\ge\; \log_2\frac{3 N^2}{2 N^2 + 1} \;\ge\; \log_2\frac{4}{3} \quad (N \ge 2),
+    \qquad
+    \tau_N \;=\; \frac{1}{2}\log_2 e + O\!\left(\frac{\log N}{N}\right),
+  \end{equation}
+  with the explicit lower bound $\tau_N \ge \frac{1}{2\ln 2}\bigl(1 - \frac{2\ln N}{N} - \frac{1}{N^2}\bigr)$ for all $N \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Pollard's theorem~\cite{Pollard1974}, for every integer $1 \le t \le \min(a,b)$ we have
+\[
+  \sum_{x \in \Z/p\Z} \min\bigl(t, r_{A-B}(x)\bigr) \;\ge\; t\min(p,\, a + b - t) \;=\; t(a + b - t).
+\]
+Therefore the tail functional $\Phi_r(t) := \sum_x (r(x) - t)_+$ satisfies
+\[
+  \Phi_{r_{A-B}}(t) \;=\; ab - \sum_x \min(t, r_{A-B}(x)) \;\le\; ab - t(a + b - t) \;=\; (a - t)(b - t)
+\]
+for all integers $0 \le t \le \min(a,b)$, and vanishes for $t \ge \min(a,b)$. For the trapezoid $\tau_{a,b}$, the nonzero entries equal $\min(a,b)$ repeated $|a-b|+1$ times and each $1 \le j < \min(a,b)$ repeated twice, giving $\Phi_{\tau_{a,b}}(t) = (a-t)(b-t)$ identically at every integer $0 \le t \le \min(a,b)$. Because both tail functions are piecewise linear with integer breakpoints and equal total sums $\sum r_{A-B} = \sum \tau_{a,b} = ab$, we have $\Phi_{r_{A-B}}(t) \le \Phi_{\tau_{a,b}}(t)$ for all real $t$, which is equivalent to $r_{A-B} \prec \tau_{a,b}$.
+
+(ii) Since every R\'enyi entropy $H_\alpha$ is Schur-concave, $r_A/N^2 \prec T_N$ implies $H_\alpha(X - X') \ge H_\alpha(T_N)$. Summing by parts gives $E(A) = \Phi_{r_A}(0) + 2\sum_{t=1}^{N-1} \Phi_{r_A}(t) \le N^2 + 2\sum_{t=1}^{N-1} (N-t)^2 = (2N^3 + N)/3 = E(I_N)$, whence $\tau_N \ge H_2(T_N) - \log_2 N = \log_2(N^3 / E(I_N)) = \log_2\frac{3N^2}{2N^2 + 1} \ge \log_2(4/3)$ for $N \ge 2$. In nats,
+\[
+  H_{\mathrm{nat}}(T_N) - \ln N \;=\; \ln N - \frac{\ln N}{N} - \frac{2}{N^2}\sum_{j=1}^{N-1} j\ln j.
+\]
+Since $x\ln x$ is increasing on $[1,\infty)$, $\int_1^{N-1} x\ln x\,dx \le \sum_{j=1}^{N-1} j\ln j \le \int_1^N x\ln x\,dx = \frac{1}{2} N^2\ln N - \frac{1}{4} N^2 + \frac{1}{4}$, which gives $\frac{1}{2} - \frac{\ln N}{N} - \frac{1}{2N^2} \le H_{\mathrm{nat}}(T_N) - \ln N \le \frac{1}{2} + O(\frac{\ln N}{N})$. Dividing by $\ln 2$ proves~\eqref{eq:tau-N}.
+\end{proof}
+
+\begin{proposition}\label{prop:large-unif}
+Let $p \ge 3$ be prime, let $A \subseteq \Z/p\Z$ satisfy $(p+1)/2 < N := |A| < p$, and let $X = U_A$. Put $\kappa := \log_2(4/3)$. Then
+\begin{align*}
+  D(X) &\;\ge\; \kappa\log_2\frac{p}{N} \;=\; 2\kappa\, d(X, U_{\Z/p\Z}), \\
+  d(X, U_{\Z/p\Z}) &\;\le\; \frac{1}{2\log_2(4/3)}\, D(X) \;\approx\; 1.20471\, D(X).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Write $A^c := (\Z/p\Z) \setminus A$, $M := |A^c| = p - N$, and $\mu := M/p \in (0, 1/2)$. By Parseval, $E(A) = p^{-1}\sum_{\xi \in \Z/p\Z} |\widehat{A}(\xi)|^4$, and since $\widehat{A}(\xi) = -\widehat{A^c}(\xi)$ for every $\xi \neq 0$, we obtain the exact complement energy identity
+\[
+  E(A) \;=\; \frac{N^4}{p} + E(A^c) - \frac{M^4}{p}.
+\]
+Setting $R := E(A)/N^3$, we have $D(X) \ge H_2(X - X') - \log_2 N = -\log_2 R$ and $R = (1 - \mu) + \psi$, where $\psi := (E(A^c) - M^4/p)/N^3$. If $M \ge 2$, then $M < (p-1)/2$, so Lemma~\ref{lem:entropic-pollard}(ii) applied to $A^c$ gives $E(A^c) \le (2M^3 + M)/3 \le \frac{3}{4} M^3$ (as $M^2 \ge 4$). Hence $\psi \le \mu^3(\frac{3}{4} - \mu)/(1-\mu)^3$. The logarithmic derivative of $g(\mu) := \mu^2(\frac{3}{4}-\mu)/(1-\mu)^3$ is $\frac{2}{\mu} - \frac{1}{3/4 - \mu} + \frac{3}{1-\mu} > 4 - 4 + 3 > 0$ on $(0, 1/2]$, so $g(\mu) \le g(1/2) = 1/2$, whence $\psi \le \mu/2$. If instead $M = 1$, then $E(A^c) = 1$ and $\psi = \frac{1 - 1/p}{(p-1)^3} = \frac{1}{p(p-1)^2} \le \frac{1}{2p} = \frac{\mu}{2}$ since $p \ge 3$.
+
+Thus $R \le 1 - \mu/2$ in both cases. Since $\mu \mapsto (1 - \mu)^\kappa$ is concave on $[0, 1/2]$ and equals $1$ at $\mu = 0$ and $2^{-\kappa} = 3/4$ at $\mu = 1/2$, it lies above its chord: $(1-\mu)^\kappa \ge 1 - 2\mu(1 - 3/4) = 1 - \mu/2 \ge R$. Taking $-\log_2$ gives $D(X) \ge \kappa\log_2(\frac{1}{1-\mu}) = \kappa\log_2(p/N) = 2\kappa\, d(X, U_{\Z/p\Z})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pollard-unif}]
+Let $A \subseteq \Z/p\Z$ be nonempty of size $N$ and $X = U_A$. If $N = 1$ or $N = p$, both sides vanish. If $2 \le N \le (p+1)/2$, then
+\[
+  \min\bigl(d(X, U_{\{0\}}),\, d(X, U_{\Z/p\Z})\bigr) \;=\; \min\!\left(\frac{1}{2}\log_2 N,\, \frac{1}{2}\log_2\frac{p}{N}\right) \;\le\; \frac{1}{4}\log_2 p,
+\]
+while $D(X) \ge \log_2(4/3)$ by Lemma~\ref{lem:entropic-pollard}(ii). Combining these yields
+\[
+  \min_{H \in \{0,\Z/p\Z\}} d(X, U_H) \;\le\; \frac{\log_2 p}{4\log_2(4/3)}\, D(X) \;\approx\; 0.60236(\log_2 p)\, D(X).
+\]
+If $(p+1)/2 < N < p$, Proposition~\ref{prop:large-unif} gives $d(X, U_{\Z/p\Z}) \le \frac{1}{2\log_2(4/3)} D(X) \approx 1.20471\, D(X)$.
+
+For the asymptotic constant~\eqref{eq:unif-exact} ($p \ge 3$): when $N > (p+1)/2$ the ratio is $O(1)$. When $2 \le N \le (p+1)/2$, Lemma~\ref{lem:entropic-pollard}(ii) bounds the ratio by
+\[
+  \frac{\min(\frac{1}{2}\log_2 N,\, \frac{1}{4}\log_2 p)}{\tau_N}
+  \;\le\; \frac{\min(\ln N,\, \frac{1}{2}\ln p)}{1 - \frac{2\ln N}{N} - \frac{1}{N^2}}.
+\]
+For bounded $N$ this is $O(1)$; for $N \le \sqrt{p}$ it is at most $\ln N + O(\frac{(\ln N)^2}{N}) \le \frac{1}{2}\ln p + O(1)$; and for $\sqrt{p} \le N \le (p+1)/2$ it is at most $\frac{1}{2}\ln p + O(\frac{(\ln p)^2}{\sqrt{p}})$. Conversely, for $p \ge 5$, the interval $A = \{0,1,\dots,n-1\} \subset \Z/p\Z$ with $n = \lfloor\sqrt{p}\rfloor \ge 2$ satisfies $2n - 1 \le p$, so $D(U_A) = \tau_n = \frac{1}{2}\log_2 e + O(\frac{\log n}{n})$ and $\min_H d(U_A, U_H) = \frac{1}{2}\log_2 n = \frac{1}{4}\log_2 p - O(1)$, giving ratio $\frac{1}{2}\ln p - O(1)$ (while $p = 3$ is absorbed into the $O(1)$ error). Dividing by $C^*(\Z/p\Z) = \frac{1}{2}\log_2 p + O(\log\log p)$ from~\eqref{eq:exponent-law} yields $C^*_{\mathrm{unif}}(\Z/p\Z)/C^*(\Z/p\Z) \to \ln 2$.
+\end{proof}
+
+\begin{remark}\label{rem:layer-cake-pollard}
+If $X$ is any distribution on $\Z/p\Z$ with $|\supp(X)| \le (p+1)/2$, written in layer-cake form $\Prob(X = x) = \sum_\ell h_\ell \mathbf{1}_{A_\ell}(x)$ ($h_\ell > 0$, nested level sets $A_\ell$ of sizes $N_\ell$), then applying Lemma~\ref{lem:entropic-pollard}(i) to each pair $(A_\ell, A_{\ell'})$ and using subadditivity of top-$k$ sums gives $\mu_{X - X'} \prec R_X^* := \sum_{\ell,\ell'} h_\ell h_{\ell'} \tau_{N_\ell, N_{\ell'}}^{\downarrow}$ for the probability mass function $\mu_{X - X'}$ of $X - X'$, and hence $H(X - X') \ge H(R_X^*)$, where $\tau_{a,b}^{\downarrow}$ is the decreasing rearrangement of $\tau_{a,b}$.
+\end{remark}
+
+\section{Fibonacci Sums of Dilates and Mixed-Torsion PFR}\label{sec:mixed}
+
+\subsection{Fibonacci sums of dilates and product-distance splitting}
+Lemma~\ref{lem:binary-dilate} already proves the uniform dilation bound $H(X - mY) - H(X) \le (4\lceil\log_2 m\rceil + 1) D(X)$ for all $m \ge 1$. In comparison with Bukh~\cite{Bukh2008} and Bush--Zhao~\cite{BushZhao2016} (who study set-theoretic sums of dilates with many coefficients) and~\cite[Lemma~A.3]{GGMT2024} (which gives an entropic logarithmic bound with coefficient $10$ for two laws), the blocked Zeckendorf addition-chain construction below shares intermediate copies to sharpen the single-coefficient asymptotic upper bound to $2\log_\phi m \approx 2.8808\log_2 m$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed-entropic}(i)]
+The uniform bound $(4\lceil\log_2 m\rceil + 1) D(X)$ was proved in Lemma~\ref{lem:binary-dilate}. Write $h := H(X)$. We associate an entropy inequality to any addition chain for $m$: build a sequence of integers $a_0, a_1, \dots, a_n$ starting from $a_0 = 1$, where each step $i \in \{1,\dots,n\}$ selects a parent set $P_i \subseteq \{0,\dots,i-1\}$ of size $|P_i| \in \{0, 1, 2\}$ (representing introducing $0$ at cost $0$, copying an earlier position at cost $1$, or adding two distinct earlier positions at cost $2$), setting $a_i := \sum_{j \in P_i} a_j$. Let $c := \sum_{i=1}^n |P_i|$ be the total cost, and suppose $a_n = m$.
+
+Attach $Z_0 := Y$ to position $0$ and mutually independent fresh copies $Z_1, \dots, Z_n \sim X$ to positions $1,\dots,n$. Record $W_i := Z_i - \sum_{j \in P_i} Z_j$ for $i = 1,\dots,n$. By induction on $i$, $(W_1,\dots,W_i)$ determines $Z_i - a_i Y = W_i + \sum_{j \in P_i} (Z_j - a_j Y)$; in particular, $(W_1,\dots,W_n)$ determines $Z_n - m Y$. Conversely, given $(Y, Z_n)$ and $(W_1,\dots,W_n)$, forward induction $Z_i = W_i + \sum_{j \in P_i} Z_j$ recovers all $n - 1$ intermediate copies $Z_1,\dots,Z_{n-1}$. Therefore
+\begin{align*}
+  H(Z_n - m Y) + (n - 1) h &\;=\; H(Z_n - m Y) + H(Z_1,\dots,Z_{n-1} \mid Y, Z_n) \\
+  &\;\le\; H(W_1,\dots,W_n) \;\le\; \sum_{i=1}^n H(W_i).
+\end{align*}
+When $|P_i| = 0$, $H(W_i) = h$; when $|P_i| = 1$, $H(W_i) = h + D(X)$; when $|P_i| = 2$ (two distinct earlier positions, hence independent copies $Z_j, Z_k$), diminishing returns gives $H(Z_i - Z_j - Z_k) \le h + 2 D(X)$. Summing over $i = 1,\dots,n$ yields $H(Z_n - m Y) - h \le c\, D(X)$.
+
+Any cost-$c$ chain also yields the support bound $|A - m\cdot A| \le |A| K^{c+2}$. For each $s \in A - m\cdot A$, fix one representative pair $(x(s), y(s)) \in A^2$ with $x(s) - m y(s) = s$, and let $(x, y)$ be $(x(S), y(S))$ for uniform $S \sim U_{A - m\cdot A}$. Taking fresh independent uniform draws $Z_0, Z_1, \dots, Z_n \sim U_A$ independent of $(x,y)$, record $W_0 := Z_0 - y$, $(W_1,\dots,W_n)$ as above based on $Z_0$, and $W_{n+1} := x - Z_n$. Together $(W_0,\dots,W_{n+1})$ determine $x - m y = W_{n+1} + (Z_n - m Z_0) + m W_0$, while conditional on $(x,y)$ they recover all $n + 1$ independent copies $Z_0,\dots,Z_n$. Since $H(W_0), H(W_{n+1}) \le \log_2|A - A| = \log_2|A| + \log_2 K$ and $D(U_A) \le \log_2 K$,
+\[
+  \log_2|A - m\cdot A| + (n+1)\log_2|A| \;\le\; \sum_{i=0}^{n+1} H(W_i) \;\le\; (n+2)\log_2|A| + (c + 2)\log_2 K,
+\]
+giving $|A - m\cdot A| \le |A| K^{c+2}$.
+
+We define $c_{\mathrm{Fib}}(m)$ to be the total cost $c$ of the explicit addition chain constructed as follows. For $m = 1$, taking $n = 1$ and $P_1 = \{0\}$ gives $a_1 = 1$ with cost $c_{\mathrm{Fib}}(1) = 1$. For $m = 2$, taking $n = 2$, $P_1 = \{0\}$ ($a_1 = 1$), and $P_2 = \{0, 1\}$ ($a_2 = 2$) gives cost $c_{\mathrm{Fib}}(2) = 3$. Assume now that $m \ge 3$. Let $F_0 = 0, F_1 = 1, F_{i+2} = F_{i+1} + F_i$; by induction, $\phi^{i-2} \le F_i \le \phi^{i-1}$ for all $i \ge 2$. Choose $N \ge 4$ largest with $F_N \le m$ (since $F_4 = 3 \le m$), so $N \le \log_\phi m + 2$. Greedily subtracting the largest $F_i$ ($i \ge 2$) yields binary digits $e_N, \dots, e_2 \in \{0,1\}$ (set $e_1 := 0$) with $m = \sum_{i=1}^N e_i F_i$. Starting from $(u, v) = (0, 0)$ and applying $(u, v) \mapsto (u + v + e_i, u)$ for $i = N, N-1, \dots, 1$ in order produces final first coordinate $\sum_{i=1}^N e_i F_i = m$, since an impulse $e_k = 1$ at step $N - k + 1$ followed by $k - 1$ zero-digit steps maps $(1,0) = (F_1, F_0)$ to $(F_k, F_{k-1})$.
+
+Fix an integer block size $b \in \{1,\dots,N\}$, and precompute a table of all positive integers $1, 2, \dots, F_{b+2} - 1$ by copying $a_0 = 1$ (cost $1$) and successively adding $a_0 = 1$ to the last table entry (cost $2$ each, total cost $\le 2 F_{b+2}$). Partition $(e_N,\dots,e_1)$ into $\lceil N/b \rceil$ consecutive blocks of length at most $b$. Starting from two distinct zero positions (cost $0$), for each block of length $b' \le b$ run $b'$ zero-digit recurrence steps $(u, v) \mapsto (u + v, u)$ (cost $2$ per step, keeping the two state positions distinct), and then add to $(u, v)$ the correction pair $(c_1, c_2)$ obtained by applying that block to $(0, 0)$ (skipping zero corrections). Since $0 \le c_1, c_2 \le \sum_{j=1}^b F_j = F_{b+2} - 1$, both corrections lie in the precomputed table, whose positions are distinct from the state positions; adding them costs at most $4$ per block and keeps the two state positions distinct. Deleting any steps after the final output $m$ gives total cost
+\[
+  c_{\mathrm{Fib}}(m) \;\le\; 2 N + 4\lceil N/b \rceil + 2 F_{b+2}.
+\]
+Choosing $b := \max\bigl(1, \lfloor \frac{1}{2}\log_\phi N \rfloor\bigr)$ gives $F_{b+2} \le \phi\sqrt{N}$ and $4\lceil N/b \rceil = O(N / \log N)$, yielding $c_{\mathrm{Fib}}(m) \le 2\log_\phi m + O(\log m / \log\log m)$ for $m \ge 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed-entropic}(ii)]
+Let $G = F \oplus T$ with $F$ torsion-free and $mT = 0$, and let $X = (U, V)$ on $G$. By Proposition~\ref{prop:main-decouple}(i) combined with Lemma~\ref{lem:binary-dilate} and Theorem~\ref{thm:mixed-entropic}(i),
+\[
+  I(U; V) \;\le\; H(X_1 - m X_2) - H(X) \;\le\; \min\bigl(4L + 1,\; c_{\mathrm{Fib}}(m)\bigr)\, D(X).
+\]
+Applying Theorem~\ref{thm:main-sharp}(i) to $V$ on $T$ produces $H \le T$ with $d(V, U_H) \le C_0(m) D(V)$, where $C_0(m) = \frac{L}{2} + \frac{9s}{2} + 47$. For an independent copy $U'$ of $U$ and independent $U_H$, subadditivity $H(U - U', V - U_H) \le H(U - U') + H(V - U_H)$ and $H(X) = H(U) + H(V) - I(U; V)$ yield
+\begin{align*}
+  d(X,\, U \otimes U_H)
+  &\;\le\; \bigl(H(U - U') - H(U)\bigr) + \left(H(V - U_H) - \frac{H(V) + \log_2|H|}{2}\right) + \frac{1}{2} I(U; V) \\
+  &\;=\; D(U) + d(V, U_H) + \frac{1}{2} I(U; V).
+\end{align*}
+Since $D(U), D(V) \le D(X)$ by projection contraction (Lemma~\ref{lem:basic-entropy}(iii)), inserting the NAF and Fibonacci bounds on $I(U; V)$ yields~\eqref{eq:mixed-product}, with $1 + C_0(m) + \frac{4L+1}{2} = \frac{5}{2} L + \frac{9}{2} s + 48.5$ and, for $m \ge 3$, $1 + C_0(m) + \frac{1}{2} c_{\mathrm{Fib}}(m) \le \bigl(\frac{1}{2} + \frac{1}{\log_2\phi}\bigr)\log_2 m + O\bigl(\frac{\log m}{\log\log m}\bigr)$, where $\frac{1}{2} + \frac{1}{\log_2\phi} \approx 1.9404$.
+\end{proof}
+
+\begin{remark}\label{rem:2tors-exact}
+When $G = F \oplus T$ with $F$ torsion-free and $2T = 0$, for $X = (U,V)$ with independent copy $(U_2, V_2)$, $V_1 + V_2 = V_1 - V_2$ is a common function of $X_1 + X_2$ and $X_1 - X_2$, while $(U_1 + U_2, U_1 - U_2)$ determines $(U_1, U_2)$ bijectively. Shannon submodularity $H(X_1+X_2, X_1-X_2) + H(V_1+V_2) \le H(X_1+X_2) + H(X_1-X_2)$ therefore gives directly $I(U; V) + \sigma_+(V) + (H(V_1+V_2 \mid U_1, U_2) - H(V \mid U)) \le \sigma_+(X) + D(X) \le 3\min(\sigma_+(X), D(X))$, using $\sigma_+(X) \le 2 D(X)$ and $D(X) \le 2\sigma_+(X)$.
+\end{remark}
+
+\subsection{Fiber-doubling reduction and split convex coset covering}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed-cover}(i)]
+Let $A \subset G = \Z^r \oplus T$ ($mT = 0$, $|A+A| \le K|A|$), and set $X = (U, V) \sim U_A$, so $\sigma_+(X) \le \log_2 K$ and $D(X) \le 2\log_2 K$. Applying Theorem~\ref{thm:main-sharp}(i) to $(V, -V)$ on $T$ gives $H \le T$ with $c_V := d(V, U_H) \le C_0(m)\log_2 K$, where $C_0(m) = \frac{L}{2} + \frac{9s}{2} + 47$. Define the quotient projection $\pi_H : \Z^r \oplus T \to T/H$ by $\pi_H(u, v) := v \bmod H$, and put $W := \pi_H(X) = V \bmod H$. By~\eqref{eq:uniform-subgroup}, $H(W) \le 2 c_V$ and $\log_2|H| - H(V \mid W) \le 2 c_V$, whence
+\[
+  \Delta_0 \;:=\; \log_2|H| - H(V \mid U, W) \;=\; \bigl(\log_2|H| - H(V \mid W)\bigr) + I(U; V \mid W) \;\le\; 2 c_V + I(U; V)
+\]
+(since $W$ is a function of $V$). By Proposition~\ref{prop:main-decouple}(i) and Lemma~\ref{lem:binary-dilate}, $I(U; V) \le (4L + 1) D(X) \le 2(4L + 1)\log_2 K$, so $\Delta_0 \le (2 C_0(m) + 8L + 2)\log_2 K = (9L + 9s + 96)\log_2 K$.
+
+For the first assertion, write $f(u, w) := |A \cap (\{u\} \times (w + H))| \le |H|$ for each $(u, w) \in \supp(U, W)$, so the nonnegative random variable $Y_0 := \log_2(|H|/f(U, W))$ satisfies $\E[Y_0] = \Delta_0$. By Markov's inequality, the subset $A_* := \{(u,v) \in A : f(u, v \bmod H) \ge 2^{-2\Delta_0} |H|\}$ has size $|A_*| \ge \frac{1}{2}|A|$. Conditioning $W$ on $\mathbf{1}_{A_*}$ gives $H(W) \ge \frac{1}{2} H(W \mid A_*)$, so $H(W \mid A_*) \le 2 H(W) \le 4 c_V$. Thus some coset $w_0 + H$ captures a subset $A_0 := A_* \cap (\Z^r \times (w_0 + H))$ of size
+\[
+  |A_0| \;\ge\; 2^{-4 c_V}|A_*| \;\ge\; \frac{1}{2} 2^{-4 c_V}|A| \;\ge\; \frac{1}{2} K^{-(2L + 18s + 188)} |A|.
+\]
+
+Let $B_F := \pi_{\Z^r}(A_0) \subset \Z^r$. Every $u \in B_F$ has fiber size $f(u, w_0) \ge 2^{-2\Delta_0}|H| \ge K^{-(18L + 18s + 192)}|H|$. For each $s \in B_F + B_F$, pick one representation $s = u_1 + u_2$ ($u_1, u_2 \in B_F$) and one element $(u_2, v_2) \in A_0$. As $(u_1, v_1)$ ranges over the fiber of $u_1$ in $A_0$, the sums $(u_1 + u_2, v_1 + v_2)$ produce at least $f(u_1, w_0) \ge 2^{-2\Delta_0}|H|$ distinct elements of $(A_0 + A_0) \cap (\{s\} \times (2w_0 + H))$. Summing over $s \in B_F + B_F$ gives
+\[
+  |B_F + B_F|\cdot 2^{-2\Delta_0}|H| \;\le\; |A_0 + A_0| \;\le\; |A + A| \;\le\; K|A| \;\le\; 2 K\cdot 2^{4 c_V}|A_0| \;\le\; 2 K\cdot 2^{4 c_V}|B_F|\cdot|H|,
+\]
+so $|B_F + B_F| \le 2 K \cdot 2^{4 c_V + 2\Delta_0} |B_F| \le 2 K^{20 L + 36 s + 381} |B_F|$, proving the first assertion.
+
+Turning to the second assertion, consider first the small-doubling case $1 \le K < 3/2$. For any $a_1, a_2 \in A$, $|(A + a_1) \cap (A + a_2)| = 2|A| - |(A + a_1) \cup (A + a_2)| > 2|A| - \frac{3}{2}|A| = \frac{1}{2}|A|$. Thus every $x \in A - A$ has strictly more than $\frac{1}{2}|A|$ representations in $A - A$; for any $x, y \in A - A$, the sets $\{a \in A : a + x \in A\}$ and $\{a \in A : a - y \in A\}$ both exceed $\frac{1}{2}|A|$ and hence intersect at some $a \in A$, giving $(a + x) - (a - y) = x + y \in A - A$. Therefore $H_* := A - A$ is a finite subgroup of $G = \Z^r \oplus T$.
+
+Summing the representation count $r_{A-A}(x) > \frac{1}{2}|A|$ over $x \in H_*$ gives $|A|^2 > \frac{1}{2}|A|\cdot|H_*|$, so $|H_*| < 2|A|$. Fixing $a_0 \in A$, the shifted set $A - a_0 \subseteq H_*$ therefore satisfies $|A - a_0| > \frac{1}{2}|H_*|$, so by the pigeonhole principle $(A - a_0) + (A - a_0) = H_*$, whence $|H_*| = |A + A| \le K|A| < \frac{3}{2}|A|$. Because $\Z^r$ is torsion-free, $H_* \subseteq \{0\} \times T$, so $\pi_{\Z^r}(A) = \{u_0\}$ is a singleton. Setting $H := H_* \le T$, $c_0 := a_0$, $A_2 := A - a_0 \subseteq (A - c_0) \cap (\Z^r \oplus H)$, and $B_2 := \{0\}$ satisfies all conclusions, since $|B_2 + B_2| = 1 = |B_2|$, $|A_2| = |A|$, and $|H|\cdot|B_2| = |H_*| = |A + A| \le K|A| \le K^{\log_2 m}|A|$ (as $m \ge 2$).
+
+Assume now that $K \ge 3/2$, so $\log_2 K \ge \log_2(3/2) > 0.5849$. We extract $m$-independent doubling via quotient contraction and the Balog--Szemer\'edi--Gowers theorem. First, we establish the abelian quotient contraction inequality $\E_w[D(X \mid W = w)] \le 2(\sigma_+(X) - \sigma_+(W)) \le 2\log_2 K$: take conditionally independent copies $X, X'$ given $W$ and an independent copy $Z \sim X$ with $W_Z := \pi_H(Z)$, so that $(Z, W_Z)$ is independent of $(X, X', W)$. The pair $(X + Z,\, X' + Z)$ determines $X - X'$, and conditioning further on $(X, X')$ gives
+\begin{align*}
+  H(X + Z, X' + Z \mid W, W_Z, X - X')
+  &\;\ge\; H(X + Z, X' + Z \mid W, W_Z, X, X') \\
+  &\;=\; H(Z \mid W_Z) \;=\; H(X \mid W).
+\end{align*}
+Since $H(X - X' \mid W, W_Z) = H(X - X' \mid W)$ by independence, the chain rule and subadditivity yield
+\begin{align*}
+  H(X - X' \mid W) + H(X \mid W)
+  &\;\le\; H(X + Z, X' + Z \mid W, W_Z) \\
+  &\;\le\; 2 H(X + Z \mid W, W_Z) \;\le\; 2\bigl(H(X + Z) - H(W + W_Z)\bigr),
+\end{align*}
+where the last inequality uses that $W + W_Z = \pi_H(X + Z)$ is a deterministic function of $X + Z$ and of $(W, W_Z)$. Subtracting $2 H(X \mid W) = 2(H(X) - H(W))$ gives $\E_w[D(X \mid W = w)] \le 2(\sigma_+(X) - \sigma_+(W))$. Putting $M_1 := \max(H(W), 1)$ and $M_2 := \max(\Delta_0, 1) = O((\log m)\log K)$, apply Markov's inequality simultaneously to
+\[
+  \frac{-\log_2\Prob(W=w)}{4 M_1} + \frac{D(X \mid W=w)}{8\log_2 K} + \frac{\Delta(w)}{4 M_2},
+\]
+where $\Delta(w) := \log_2|H| - H(V \mid U, W = w) \ge 0$ has expectation $\Delta_0 \le M_2$, so the sum has expectation at most $\frac{3}{4} < 1$. This extracts a single coset $c_0 + (\Z^r \oplus H)$ whose shifted slice $A_1 := (A - c_0) \cap (\Z^r \oplus H)$ satisfies $|A_1| \ge 2^{-4 M_1}|A| = K^{-O(\log m)}|A|$, $D(U_{A_1}) \le 8\log_2 K$, and average fiber entropy deficit at most $4 M_2$.
+
+Pruning all elements of $A_1$ in fibers with deficit $> 16 M_2$ retains a subset $A'_1 \subseteq A_1$ of relative density $\alpha := |A'_1|/|A_1| \ge 3/4$ in which every fiber over $\Z^r$ has size at least $2^{-16 M_2}|H|$. If $\alpha = 1$, then $A'_1 = A_1$ and $D(U_{A'_1}) \le 8\log_2 K < 17\log_2 K$ immediately. Suppose $\alpha \in [3/4, 1)$. To bound $D(U_{A'_1})$, take independent $X_1, X_2 \sim U_{A_1}$ and condition $H(X_1 - X_2)$ on the four-way indicator $J := (\mathbf{1}_{X_1 \in A'_1}, \mathbf{1}_{X_2 \in A'_1})$:
+\begin{align*}
+  D(U_{A_1}) + \log_2|A_1| &\;=\; H(X_1 - X_2) \;\ge\; H(X_1 - X_2 \mid J) \\
+  &\;\ge\; \alpha^2\bigl(D(U_{A'_1}) + \log_2(\alpha|A_1|)\bigr) + 2\alpha(1-\alpha)\log_2(\alpha|A_1|) \\
+  &\qquad +\; (1-\alpha)^2\log_2\bigl((1-\alpha)|A_1|\bigr),
+\end{align*}
+using $H(X_1 - X_2 \mid X_1 \in A'_1, X_2 \notin A'_1) \ge H(X_1 \mid X_1 \in A'_1) = \log_2(\alpha|A_1|)$ and similarly for the other off-diagonal and $(0,0)$ events. Canceling $\log_2|A_1|$ yields
+\[
+  D(U_{A'_1}) \;\le\; \frac{1}{\alpha^2} D(U_{A_1}) + g(\alpha), \qquad g(\alpha) \;:=\; \frac{(2\alpha - \alpha^2)\log_2(1/\alpha) + (1-\alpha)^2\log_2(1/(1-\alpha))}{\alpha^2}.
+\]
+The numerator $h(\alpha)$ of $g(\alpha)$ satisfies $h'(\alpha)\ln 2 = 2(1-\alpha)\ln\frac{1-\alpha}{\alpha} - 1 < 0$ on $[1/2, 1)$, so $g(\alpha)$ is strictly decreasing on $[1/2, 1)$. Hence $\alpha \in [3/4, 1)$ and $K \ge 3/2$ give
+\[
+  D(U_{A'_1}) \;\le\; \frac{16}{9} D(U_{A_1}) + g(3/4) \;<\; \frac{128}{9}\log_2 K + 0.915 \;<\; 17\log_2 K.
+\]
+
+Now let $Z_0 := U_{A'_1} - U'_{A'_1}$ with mass function $p(z) := \Prob(Z_0 = z) \le 1/|A'_1|$. The nonnegative random variable $\rho_0 := -\log_2 p(Z_0) - \log_2|A'_1|$ satisfies $\E[\rho_0] = D(U_{A'_1}) < 17\log_2 K$. By Markov's inequality, the set $S_0 := \{z \in A'_1 - A'_1 : p(z) \ge 2^{-2 D(U_{A'_1})}/|A'_1|\}$ satisfies $\Prob(Z_0 \in S_0) \ge 1/2$ and $|S_0| \le 2^{2 D(U_{A'_1})}|A'_1| < K^{34}|A'_1|$.
+
+Applying the Balog--Szemer\'edi--Gowers theorem~\cite[Theorem~2.29]{TaoVu2006} to the dense difference graph $\{(a,a') \in A'_1 \times A'_1 : a - a' \in S_0\}$ extracts subsets $A', B' \subseteq A'_1$ with $|A'|, |B'| \ge K^{-O(1)}|A'_1|$ and $|A' - B'| \le K^{O(1)}|A'_1|$. Setting $A_2 := A' \subseteq (A - c_0) \cap (\Z^r \oplus H)$, the Ruzsa triangle inequality gives $|A_2 - A_2| \le |A' - B'|^2 / |B'| \le K_2 |A_2|$ with $K_2 = K^{O(1)}$ independent of $m$, while $|A_2| \ge K^{-O(\log m)}|A|$.
+
+Letting $B_2 := \pi_{\Z^r}(A_2) \subset \Z^r$ and choosing $u_0 \in B_2$ of maximum fiber size $M_* := |A_2 \cap (\{u_0\}\times H)| \ge |A_2|/|B_2|$, every $w = u_1 - u_2 \in B_2 - B_2$ yields $M_*$ elements in $(A_2 - A_2 + A_2) \cap (\{w + u_0\} \times H)$. By the Pl\"unnecke--Ruzsa inequality~\cite{Petridis2012}, $M_* |B_2 - B_2| \le |A_2 - A_2 + A_2| \le K_2^3 |A_2| \le K_2^3 M_* |B_2|$, so $|B_2 - B_2| \le K_2^3 |B_2|$. Applying Petridis's Pl\"unnecke--Ruzsa inequality~\cite{Petridis2012} to $|(-B_2) + B_2| \le K_2^3 |-B_2|$ then gives $|B_2 + B_2| \le K_2^6 |B_2| = K^{O(1)}|B_2|$. Finally, summing the lower bound on fiber sizes in $A'_1$ over $u \in B_2$ yields $|H|\cdot|B_2| \le 2^{16 M_2}|A'_1| \le K^{O(\log m)}|A|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mixed-cover}(ii)]
+First dispose of the small-doubling case $1 \le K < 3/2$. As proved above, $H_* := A - A$ is a finite subgroup of $\{0\} \times T$ of size $|H_*| < \frac{3}{2}|A|$, and $A$ lies in a single coset $a_0 + H_*$. If $|H_*| \le |A|$, set $H' := H_*$, $P := \{0\}$, and $E := \{a_0\}$ ($|E| = 1$). If $|A| < |H_*| < \frac{3}{2}|A|$, choose a maximal proper subgroup $H' < H_*$; its index $[H_* : H']$ is a prime dividing $m$, hence $2 \le [H_* : H'] \le m$, so $|H'| \le \frac{1}{2}|H_*| < \frac{3}{4}|A| < |A|$. Taking $P := \{0\}$ and $E$ to be a set of coset representatives for $H_*/H'$ shifted by $a_0$ gives $A \subseteq E + H' + P$ with $|H' + P| = |H'| \le |A|$ and $|E| \le m$, which satisfies all claims.
+
+Now assume $K \ge 3/2$. Apply Theorem~\ref{thm:mixed-cover}(i) to extract a torsion subgroup $H \le T$, a shift $c_0 \in G$, and a subset $A_2 \subseteq (A - c_0) \cap (\Z^r \oplus H)$ with projection $B_2 := \pi_{\Z^r}(A_2) \subset \Z^r$ obeying $|B_2 + B_2| \le K_0 |B_2|$ ($K_0 = K^{O(1)}$, independent of $m$), $|A_2| \ge K^{-O(\log m)}|A|$, and $|H|\cdot|B_2| \le K^{O(\log m)}|A|$. By hypothesis applied to $B_2 \subset \Z^r$, there exist a symmetric convex progression $P = \psi(Q \cap \Z^d) \subset \Z^r$ (with $Q \subset \R^d$ bounded, centrally symmetric, and convex, containing $0$, and $\psi : \Z^d \to \Z^r$ a homomorphism) of dimension $d \le d_1(K_0)$ and size $|P| \le M_2(K_0) |B_2|$, together with a translate set $E_1 \subset \Z^r$ of size $|E_1| \le M_1(K_0)$ such that $B_2 \subseteq E_1 + P$.
+
+We next halve $Q$ once to prepare for Ruzsa covering. Let $V := \operatorname{span}_\R(Q) \subseteq \R^d$ and put $d' := \dim_\R(V) \le d$. Choose a maximal subset $S \subset Q \cap \Z^d$ such that the sets $x + \frac{1}{4} Q$ ($x \in S$) are pairwise disjoint inside $V$. If $d' = 0$ then $Q = \{0\}$ and $|S| = 1$. If $d' \ge 1$, then because $Q$ is bounded, convex, centrally symmetric, and spans $V$, its $d'$-dimensional Lebesgue volume $\mathrm{vol}_{d'}(Q)$ in $V$ is strictly positive and finite. Since $x + \frac{1}{4} Q \subseteq \frac{5}{4} Q$ for all $x \in S$, comparing $d'$-dimensional volumes in $V$ gives $|S|\, 4^{-d'}\mathrm{vol}_{d'}(Q) \le (5/4)^{d'} \mathrm{vol}_{d'}(Q)$, hence $|S| \le 5^{d'} \le 5^d \le 5^{d_1(K_0)}$. By maximality, every $y \in Q \cap \Z^d$ satisfies $(y + \frac{1}{4} Q) \cap (x + \frac{1}{4} Q) \neq \emptyset$ for some $x \in S$, whence $y - x \in \frac{1}{4} Q - \frac{1}{4} Q = \frac{1}{2} Q$ by symmetry and convexity of $Q$. Setting $P_{1/2} := \psi(\frac{1}{2} Q \cap \Z^d)$, we obtain $P \subseteq \psi(S) + P_{1/2}$ and $P_{1/2} - P_{1/2} \subseteq \psi(Q \cap \Z^d) = P$.
+
+Now adjust the torsion subgroup $H$: since $|B_2| \le |A_2| \le |A|$, if $|H|\cdot|B_2| > |A|$ we iteratively pass to maximal proper subgroups of $H$ (each of prime index dividing $m$, hence at most $m$) until obtaining $H' \le H$ with $|A|/(m|B_2|) < |H'| \le |A|/|B_2|$; otherwise set $H' := H$. In either case, $|H'|\cdot|B_2| \le |A|$ and $[H : H'] \le m |H|\cdot|B_2| / |A| \le m K^{O(\log m)}$. Choosing coset representatives $R_H \subset H$ for $H/H'$ gives (identifying $\Z^r$ and $T$ with $\Z^r \oplus \{0\}$ and $\{0\} \oplus T$ inside $G = \Z^r \oplus T$)
+\[
+  A_2 \;\subseteq\; B_2 + H \;\subseteq\; (E_1 + \psi(S) + R_H) + H' + P_{1/2},
+\]
+with $|E_1 + \psi(S) + R_H| \le |E_1|\cdot 5^d \cdot [H : H'] \le m\, M_1(K_0)\, 5^{d_1(K_0)}\, K^{O(\log m)}$. By the pigeonhole principle, some translate $x_0 + H' + P_{1/2}$ captures a subset $Y_1 := A_2 \cap (x_0 + H' + P_{1/2})$ satisfying
+\[
+  |Y_1| \;\ge\; \frac{|A_2|}{|E_1 + \psi(S) + R_H|} \;\ge\; \bigl(m\, M_1(K_0)\, 5^{d_1(K_0)}\, K^{O(\log m)}\bigr)^{-1} |A|.
+\]
+Choosing a maximal subset $E \subset A$ with pairwise disjoint translates $e + (Y_1 + c_0) \subseteq A + A$ yields $|E| \le |A+A|/|Y_1| \le m\, M_1(K_0)\, 5^{d_1(K_0)}\, K^{O(\log m)}$ (absorbing the factor $K$ into $K^{O(\log m)}$ since $m \ge 2$) and
+\[
+  A \;\subseteq\; E + (Y_1 - Y_1) \;\subseteq\; E + H' + (P_{1/2} - P_{1/2}) \;\subseteq\; E + H' + P,
+\]
+while the size satisfies $|H' + P| = |H'|\cdot|P| \le |H'|\cdot M_2(K_0)|B_2| \le M_2(K_0)|A|$.
+\end{proof}
+
+\subsection{Open problems}
+We conclude with three open problems motivated by our results.
+
+\begin{problem}
+For every $m \ge 400$ and every finite abelian group $G$ of exponent $m$, Theorem~\ref{thm:lower-obstructions}(i)--(ii) establishes
+\[
+  \frac{1}{2}\log_2 m \;<\; C^*(G) \;\le\; \frac{1}{2}\lceil\log_2 m\rceil + \frac{9}{2}\lceil\log_2(\lceil\log_2 m\rceil + 1)\rceil + 47.
+\]
+Does $C^*(G) \le \frac{1}{2}\log_2 m + O(1)$ hold with an absolute additive constant?
+\end{problem}
+
+\begin{problem}
+Theorem~\ref{thm:main-sharp}(ii) and Theorem~\ref{thm:lower-obstructions}(iii) show that the optimal rank-uniform exponent $\gamma(m)$ in $|E| \le m K^{\gamma(m)}$ satisfies $\frac{1}{4}\log_2 m - \frac{3}{2} \le \gamma(m) \le \lceil\log_2 m\rceil + O(\log\log(m+2))$. For $m = q^2$, even $d \ge 2$, and the product box $B = [0,q)^d \subset (\Z/m\Z)^d$ (which has doubling $K < 2^d$), the coordinate subgroup $H = (\Z/m\Z)^{d/2} \times \{0\}^{d/2}$ satisfies $|H| = |B|$ and covers $B$ with $q^{d/2} = 2^{\frac{d}{4}\log_2 m}$ translates, so $\frac{1}{4}$ is optimal among product boxes. Can this lower constant $\frac{1}{4}$ be raised to $\frac{1}{2}$ using non-box examples, matching the entropic constant?
+\end{problem}
+
+\begin{problem}
+Theorem~\ref{thm:mixed-entropic}(ii) achieves linear-in-$D(X)$ product-distance splitting on $G = \Z^r \oplus T$ ($mT = 0$), and Theorem~\ref{thm:mixed-cover}(ii) transfers any convex Freiman--Ruzsa covering bound on $\Z^r$ to a split cover on $G = \Z^r \oplus T$ with $m$-independent progression dimension and an additional factor $m K^{O(\log m)}$ in the number of translates. Can one obtain a polynomial-in-$K$ split cover on $\Z^r \oplus T$ with progression dimension $O(\log(3K))$ and translate count $m K^{O(\log m)}$, matching both the polynomial Freiman--Ruzsa conjecture over $\Z^r$ and the $\Omega(\log m)$ obstruction of Theorem~\ref{thm:lower-obstructions}(iii)? At the entropic level, can the leading coefficient in~\eqref{eq:mixed-product} be improved from $\frac{1}{2} + \frac{1}{\log_2\phi}$ to $\frac{1}{2}$?
+\end{problem}
+
+\appendix
+\section{An Elementary Direct Proof of the \texorpdfstring{$\Theta(\log m)$}{Theta(log m)} Order}\label{app:direct-walk}
+
+In this appendix we give an independent elementary proof of the logarithmic order $\Theta(\log m)$ in bounded-torsion entropic PFR without surjective matrix ensembles, Walsh rounding, or second-moment covering. Although its leading constant $1024$ is far from the optimal $\frac{1}{2}$ of Theorem~\ref{thm:main-sharp}, the argument works directly inside $G$ via scalar weighted arrays and an eight-step reversible conditional walk, requiring no linear algebra over $\Z/m\Z$ and no Walsh or Fourier transforms. This appendix is self-contained given Section~\ref{sec:prelim} and may be read independently of Sections~\ref{sec:walsh}--\ref{sec:short-rows}; its matrix-free structure may also be easier to adapt to settings where surjective matrix ensembles are unavailable.
+
+\begin{theorem}\label{thm:direct-log}
+Let $G$ be an abelian group annihilated by $m \ge 2$, and set $L := \lceil\log_2 m\rceil$. For every finitely supported random variable $X$ on $G$, there exists a finite subgroup $H \le G$ such that
+\begin{equation}\label{eq:direct-A}
+  d(X, U_H) \;\le\; (1 + 1024 L)\, D(X).
+\end{equation}
+In particular, for any two finitely supported random variables $X,Y$ on $G$, there exists a finite subgroup $H \le G$ with $d(X,U_H) + d(Y,U_H) \le (5 + 4096 L)\, d(X,Y)$.
+\end{theorem}
+
+The two-variable bound follows immediately from~\eqref{eq:direct-A} by applying~\eqref{eq:direct-A} to $X$, using the triangle inequality $d(Y, U_H) \le d(X,Y) + d(X, U_H)$, and noting $D(X) \le 2 d(X,Y)$. Replacing $G$ by $\langle \supp(X) \rangle$, we may assume $G$ is finite.
+
+\subsection{Descent and the two-row entropy inequality}
+Fix a random variable $X$ on the finite abelian group $G$, and set $M := 1024 L$ and $N := 2^{5L}$. For a pair of random variables $(P,Q)$ on $G$, define
+\[
+  d \;:=\; d(P,Q), \qquad F \;:=\; \frac{d(P,X) + d(Q,X)}{2}, \qquad V(P,Q) \;:=\; F + M d.
+\]
+Starting from $(P,Q) = (X,X)$, where $F(X,X) = D(X)$ and $V(X,X) = (1 + M) D(X)$, and fixing a tolerance $\delta > 0$, we repeatedly examine three finite families of trial pairs while $d > \delta$:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item For each dyadic $n \in \{2,4,\dots,N\}$, the conditional row pairs of Lemma~\ref{lem:direct-rows} with unit weights.
+  \item For the balanced weighted array of Section~\ref{subsec:balanced-array}, the conditional row pairs for both pairings together with the row-sum pair itself.
+  \item For each orientation and length $t \in \{1,2,4\}$, the self-pairs $(W_f, W_f)$ of conditional displacement laws in Section~\ref{subsec:eight-walk} over all realizations $f$ of positive probability.
+\end{enumerate}
+If any trial decreases $V$ by at least $\tau := d/(1024 N)$, we replace $(P,Q)$ by the first such trial in a fixed enumeration. Since $V \ge 0$, $V(X,X) \le (1+M)\log_2|G|$, and each accepted step decreases $V$ by more than $\delta/(1024 N)$, this process terminates in finitely many steps. Assume for contradiction that it halts at a pair $(P,Q)$ with $d > \delta$ where no trial succeeds; thus every trial pair $(P',Q')$ in Families 1--3 satisfies
+\begin{equation}\label{eq:direct-1}
+  V(P', Q') \;\ge\; V(P,Q) - \tau.
+\end{equation}
+
+\begin{lemma}\label{lem:direct-rows}
+Take independent copies $P_1,\dots,P_n$ of $P$ and $Q_1,\dots,Q_n$ of $Q$ ($n \le N$), all mutually independent, and integer weights $w_1,\dots,w_n$ with $w_n = 1$. Set
+\[
+  R := \sum_{i=1}^n w_i P_i, \quad T := \sum_{i=1}^n w_i Q_i, \quad Z_i := P_i - Q_i, \quad S := R - T,
+\]
+\[
+  I := I\bigl((R,T); (Z_i)_{i=1}^n \mid S\bigr), \qquad \kappa := \frac{(H(R) - H(P)) + (H(T) - H(Q))}{2}, \qquad d_w := d(R,T).
+\]
+For each $i < n$, let $(P'_i, Q'_i)$ be the conditional law of $P_i$ given $(R, P_1,\dots,P_{i-1})$ paired with the independent conditional law of $Q_i$ given $(T, Q_1,\dots,Q_{i-1})$. Then
+\begin{equation}\label{eq:direct-2}
+  d_w + \sum_{i=1}^{n-1} \E\, d(P'_i, Q'_i) \;\le\; n d - I,
+  \qquad
+  \sum_{i=1}^{n-1} \E\bigl(F(P'_i, Q'_i) - F(P,Q)\bigr) \;\le\; \frac{\kappa}{2}.
+\end{equation}
+Hence, if all conditional pairs $(P'_i, Q'_i)$ satisfy~\eqref{eq:direct-1}, then
+\begin{equation}\label{eq:direct-3}
+  M(d_w - d + I) \;\le\; \frac{\kappa}{2} + (n-1)\tau,
+\end{equation}
+and if the row-sum pair $(R,T)$ also satisfies~\eqref{eq:direct-1}, then
+\begin{equation}\label{eq:direct-4}
+  M I \;\le\; \kappa + n\tau.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because the two row histories are independent, the positive entropy terms in $d_w + \sum_{i=1}^{n-1} \E\, d(P'_i, Q'_i)$ equal the left-hand side of the display below. Moreover, $(P_{<i}, Q_{<i})$ determines $Z_{<i}$, and $(R, T, Z_{<n})$ determines $Z_n$ (since $w_n = 1$), so conditioning lowers entropy to yield
+\begin{align*}
+  H(S) + \sum_{i=1}^{n-1} H(Z_i \mid R, T, P_{<i}, Q_{<i})
+  &\;\le\; H(S) + H\bigl((Z_i)_{i=1}^n \mid R, T\bigr) \\
+  &\;=\; H\bigl((Z_i)_{i=1}^n\bigr) - I \;=\; n H(P - Q) - I,
+\end{align*}
+using that $S$ is a deterministic function of $(Z_i)$ and of $(R,T)$. On the negative side, the chain rule telescopes in each row because $w_n = 1$ makes $P_n$ a deterministic function of $(R, P_{<n})$:
+\[
+  H(R) + \sum_{i=1}^{n-1} H(P_i \mid R, P_{<i}) \;=\; H(R, P_1,\dots,P_{n-1}) \;=\; H(P_1,\dots,P_n) \;=\; n H(P),
+\]
+and identically for $Q$. Subtracting half the sum of these two telescoping identities proves the first bound of~\eqref{eq:direct-2}. For the drift bound, conditioning a random variable $P_i$ on a history $E$ raises its average distance to an independent reference $X$ by at most $\frac{1}{2} I(P_i; E)$:
+\[
+  \E\, d(P_i \mid E,\, X) - d(P_i, X) \;=\; \bigl(H(P_i - X \mid E) - H(P_i - X)\bigr) + \frac{1}{2} I(P_i; E) \;\le\; \frac{1}{2} I(P_i; E).
+\]
+Summing $I(P_i; R, P_{<i}) = H(P_i) - H(P_i \mid R, P_{<i})$ over $i < n$ gives $(n-1)H(P) - (n H(P) - H(R)) = H(R) - H(P)$, and similarly $H(T) - H(Q)$ for the second row. Averaging proves the second bound of~\eqref{eq:direct-2}.
+
+Summing~\eqref{eq:direct-1} over $i = 1,\dots,n-1$ gives $M \sum_{i<n} (\E\, d'_i - d) + \sum_{i<n} \E(F'_i - F) \ge -(n-1)\tau$; combining with~\eqref{eq:direct-2} yields~\eqref{eq:direct-3}. For $(R,T)$ itself, since $w_n = 1$ we have $R = P_n + R'$ with $R' \perp P_n$; by Lemma~\ref{lem:basic-entropy}(ii) (diminishing returns), $H(R - X) - H(P_n - X) \le H(R) - H(P_n)$, so $d(R,X) - d(P,X) \le \frac{1}{2}(H(R) - H(P))$, and similarly for $T$. Thus $F(R,T) - F(P,Q) \le \kappa/2$. Adding~\eqref{eq:direct-1} for $(R,T)$ to~\eqref{eq:direct-3} cancels $d_w - d$ and gives~\eqref{eq:direct-4}.
+\end{proof}
+
+\subsection{Weighted sums via binary digits}
+For unit weights $w_i \equiv 1$ at dyadic lengths $n = 2^j$ ($0 \le j \le 5L$), write $\kappa(n)$ and $d_n$ for $\kappa$ and $d_w$. At $j = 0$ ($n = 1$), $\kappa(1) = 0$ and $d_1 = d$ trivially, and doubling $n \mapsto 2n$ increases $H(R)$ by $\sigma_+(R) \le 2 D(R) \le 4 d_n$ (by Lemma~\ref{lem:basic-entropy}(iii)--(iv)) and similarly for $T$, so $\kappa(2n) - \kappa(n) \le 4 d_n$. For every $1 \le j \le 5L$, Family~1 applies~\eqref{eq:direct-3} (using $I \ge 0$ and $(n-1)\tau \le d/1024$) to give $d_n \le d + (\kappa(n)/2 + d/1024)/M$. Inducting on $j = 0,1,\dots,5L$ gives $\kappa(2^j) \le 5 j d$ and $d_{2^j} \le 1.013\, d$, since
+\[
+  \frac{25 L/2 + 1/1024}{1024 L} \;<\; 0.013, \qquad 4 \cdot 1.013 \;<\; 5.
+\]
+Now let $R = \sum_{i=1}^n w_i P_i$ with arbitrary weights $1 \le w_i < m$ ($n \le N$). Expanding each $w_i$ in binary yields $R = \sum_{j=0}^{L-1} 2^j V_j$, where each $V_j$ is a subsum of at most $N$ of the variables $P_i$. Let $U$ be the sum of $N$ independent copies of $P$, and take $U_0,\dots,U_{L-1}$ independent copies of $U$, independent of $(P_i)_i$. Applying Lemma~\ref{lem:basic-entropy}(v) with $Z = \sum_{j=0}^{L-1} 2^j U_j$:
+\begin{itemize}[leftmargin=2em]
+  \item For each $j$, since $V_j$ is a sum of at most $N$ independent copies of $P$, padding $V_j$ with the remaining missing independent copies of $P$ to form an independent copy $U'_j$ of $U$ cannot decrease $H(V_j + U_j)$ (by Lemma~\ref{lem:basic-entropy}(ii)), so $H(V_j + U_j) - H(U_j) \le H(U'_j + U_j) - H(U_j) = \sigma_+(U) \le 4 d_N$.
+  \item For $H(Z) - H(U)$, adding $2^j U_j$ to $\sum_{i=0}^{j-1} 2^i U_i$ costs at most the gain with $2^{j-1} U_{j-1}$ alone as base, which by homomorphism contraction ($\times 2^{j-1}$) and~\eqref{eq:plus2-5D} is at most $H(U_{j-1} + 2 U_j) - H(U_{j-1}) \le 5 D(U) \le 10 d_N$.
+\end{itemize}
+Summing over $j$ gives $H(R) - H(U) \le (4L + 10(L-1)) d_N \le 14 L d_N$. Averaging with the analogous $Q$-bound yields
+\begin{equation}\label{eq:direct-5}
+  0 \;\le\; \kappa \;\le\; \kappa(N) + 14 L d_N \;\le\; (25 L + 14 \cdot 1.013 L) d \;\le\; 40 L d.
+\end{equation}
+
+\subsection{A balanced divisor-chain array}\label{subsec:balanced-array}
+For each proper positive divisor $g$ of $m$, let $r_g$ denote the least prime divisor of $m/g$. Define integers $b_g \ge 1$ recursively in increasing order of $g \mid m$ ($g < m$) by
+\[
+  b_g \;:=\; r_g \left(1 + \sum_{e \mid g,\, e < g} b_e\right).
+\]
+Expanding this recursion produces one term per strict divisor chain $e_1 \mid e_2 \mid \dots \mid e_k = g$. Along any such chain, $r_{e_i} \le e_{i+1}/e_i$ for $i < k$ and $r_g \le m/g$, so the product $r_{e_1}\cdots r_{e_k}$ telescopes to at most $m$. Moreover, the number $c(g)$ of strict divisor chains ending at $g$ satisfies $c(g) \le g^2$ by induction:
+\[
+  c(g) \;=\; 1 + \sum_{e \mid g,\, e < g} c(e) \;\le\; 1 + g^2 \sum_{k=2}^{g} \frac{1}{k(k-1)} \;=\; 1 + g^2\left(1 - \frac{1}{g}\right) \;\le\; g^2.
+\]
+Hence $b_g \le m g^2 \le m^3$.
+
+We now form a weighted array of columns. For each residue $a \in \{1,\dots,m-1\}$ with $g = \gcd(a,m) < m$, take $b_g$ blocks; each block consists of $m$ columns indexed by $j \in \Z/m\Z$, all carrying weight $a$. Place a block of weight $1$ last so that $w_n = 1$. The total number of columns is
+\[
+  n \;=\; m \sum_{a=1}^{m-1} b_{\gcd(a,m)} \;\le\; m^2 \cdot m^3 \;=\; m^5 \;\le\; 2^{5L} \;=\; N.
+\]
+Suppressing the block-copy index in our notation, define two coupled random variables $B, C$ from the same array entries $(P_{a,j}, Q_{a,j})$ by
+\[
+  B \;:=\; \sum a j (P_{a,j} - Q_{a,j}), \qquad C \;:=\; \sum a j (P_{a,j} - Q_{a, j+1}) \;=\; B + T,
+\]
+where the second pairing shifts the $Q$-indices cyclically within every block ($j \mapsto j+1 \bmod m$). This permutation preserves both $R = \sum a P_{a,j}$ and $T = \sum a Q_{a,j}$ (and hence $S = R - T$), and gives $(B, S)$ and $(C, S)$ the same joint law.
+
+Because both pairings are tested in Family~2, inequalities~\eqref{eq:direct-3}, \eqref{eq:direct-4}, \eqref{eq:direct-5}, and data processing ($B$ is a function of the first-pairing differences, $C$ of the second-pairing differences) give
+\begin{equation}\label{eq:direct-6}
+  d_w \;\le\; 1.02\, d, \qquad I(T; B \mid S) \;\le\; \eta, \qquad I(T; C \mid S) \;\le\; \eta, \qquad \eta \;:=\; \frac{d}{25},
+\end{equation}
+since $(20 L + 1/1024)/(1024 L) < 0.02$ and $(40 L + 1/1024)/(1024 L) < 1/25$.
+
+\begin{lemma}\label{lem:padding}
+For every nonzero residue $k \in (\Z/m\Z)\setminus\{0\}$, the multiplicity of $k$ among the coefficients $a j \bmod m$ appearing in $B$ is at most $m b_g - m$, where $g = \gcd(k,m)$, whereas its multiplicity among the coefficients $a$ appearing in $S$ is $m b_g$. Thus, with fresh independent copies $P', Q'$, each of $B$, $B - P'$, and $B - Q'$ (and likewise $C$) can be extended in law to $S$ by adding independent signed copies of $P$ and $Q$.
+\end{lemma}
+
+\begin{proof}
+Fix $k \not\equiv 0 \pmod m$ with $g = \gcd(k,m) < m$. A residue $a \in \{1,\dots,m-1\}$ with $e = \gcd(a,m)$ yields solutions $j \in \Z/m\Z$ to $a j \equiv k \pmod m$ if and only if $e \mid g$, in which case there are exactly $e$ solutions $j$, each appearing across $b_e$ blocks. For $e \mid g$ with $e < g$, the number of residues $a \in \{1,\dots,m-1\}$ with $\gcd(a,m) = e$ is $\varphi(m/e) \le m/e$; for $e = g$, since $r_g$ divides $m/g$, we have $\varphi(m/g) \le (m/g)(1 - 1/r_g)$. Thus the multiplicity of $k$ in $B$ is at most
+\[
+  \sum_{e \mid g,\, e < g} \frac{m}{e}\cdot e b_e \;+\; \frac{m}{g}\left(1 - \frac{1}{r_g}\right) g b_g \;=\; m\left(\sum_{e \mid g,\, e < g} b_e + b_g - \frac{b_g}{r_g}\right) \;=\; m b_g - m,
+\]
+by definition of $b_g$. Meanwhile, $k$ occurs as the weight $a = k$ in $b_g$ blocks of $S$, giving multiplicity $m b_g$ separately in the $P$-sum $R$ and the $Q$-sum $T$. Zero coefficients contribute nothing. Therefore every nonzero coefficient occurs at least $m \ge 2$ fewer times in $B$ than in $S$, separately on the $P$-side and on the $Q$-side; inserting $-P'$ (coefficient $-1$ on the $P$-side) or $-Q'$ (coefficient $+1$ on the $Q$-side, matching $-Q$ in $S = R - T$) leaves nonnegative surplus in every residue class, so adding the remaining independent summands reproduces the law of $S$.
+\end{proof}
+
+From Lemma~\ref{lem:padding} we immediately obtain $H(B) \le H(S)$. Putting $h := H(T \mid S) = H(R) + H(T) - H(S)$, we have $H(S) = \frac{H(P)+H(Q)}{2} + \kappa + d_w$ and $h = \frac{H(P)+H(Q)}{2} + \kappa - d_w$. Using $H(B \mid S) \le H(B) \le H(S)$ together with $|H(P) - H(Q)| \le 2d$ and~\eqref{eq:direct-5}--\eqref{eq:direct-6} gives
+\begin{equation}\label{eq:direct-7}
+  H(B \mid S) - h \;\le\; 2 d_w \;\le\; 2.04\, d, \qquad H(S) \;\le\; H(P) + 43 L d, \qquad h \;\ge\; H(P) - 2.02\, d,
+\end{equation}
+and symmetrically with $Q$ in place of $P$.
+
+\subsection{Eight steps of a conditional reversible walk}\label{subsec:eight-walk}
+Conditioned on $S = s$, we have a joint law $(B, C)$ whose two marginals coincide identically. Let $K_+(y \mid x; s) := \Prob(C = y \mid B = x, S = s)$ and $K_-(y \mid x; s) := \Prob(B = y \mid C = x, S = s)$ be the forward and reverse transition kernels. Given $S = s$, construct a length-$8$ Markov chain $(Y_0, Y_1, \dots, Y_8)$ starting from the common marginal law of $B$ given $S = s$ and alternating the transitions:
+\[
+  Y_0 \xrightarrow{K_+} Y_1 \xrightarrow{K_-} Y_2 \xrightarrow{K_+} Y_3 \xrightarrow{K_-} \cdots \xrightarrow{K_-} Y_8
+\]
+(for the forward starting orientation), and symmetrically starting with $K_-$ (for the reverse orientation). By induction, every step preserves the common marginal law of $B$ given $S = s$, and every oriented edge $(Y_{i-1}, Y_i)$ has conditional joint law $(B, C)$ (when using $K_+$) or $(C, B)$ (when using $K_-$) given $S = s$.
+
+Because $K_-$ is the exact Bayes reversal of $K_+$ with respect to the stationary marginal, reversing any sub-path $(Y_0, \dots, Y_t)$ simply swaps $K_+$ and $K_-$. In particular, for any even length $2t$ ($t \in \{1, 2, 4\}$), conditioned on $(S, Y_t)$ the two halves $(Y_t, Y_{t-1}, \dots, Y_0)$ and $(Y_t, Y_{t+1}, \dots, Y_{2t})$ are conditionally independent and follow the same transition sequence when read outward from the midpoint $Y_t$: for $t = 1$, both halves take $K_-$ (or both $K_+$); for $t = 2$ and $t = 4$, both halves start with $K_+$ (or both with $K_-$) and alternate identically.
+
+Let $h_t := \min\bigl(H(Y_t^+ \mid S, Y_0^+),\, H(Y_t^- \mid S, Y_0^-)\bigr)$ be the smaller of the conditional endpoint entropies over the two starting orientations. On every edge, the signed increment $\Delta_i := Y_i - Y_{i-1}$ has conditional law $T$ or $-T$ given $S$, so conditioning further on $Y_{t-1}$ and using~\eqref{eq:direct-6} gives
+\[
+  H(Y_t \mid S, Y_0) \;\ge\; H(Y_t \mid S, Y_0, Y_{t-1}) \;=\; H(\Delta_t \mid S, Y_{t-1}) \;\ge\; h - \eta \qquad (t \ge 1).
+\]
+For $t \in \{1, 2, 4\}$ and either orientation, set $W := Y_t - Y_0$ and let $W_f$ denote the conditional law of $W$ given $f = (S, Y_0)$. Family~3 tests $(W_f, W_f)$ at every positive $f$.
+
+To control the drift $F(W_f, W_f)$, introduce fresh independent copies $P', P''$ of $P$ and apply Lemma~\ref{lem:basic-entropy}(v) to the two-term sum $W = Y_t - Y_0$ with noises $-P', -P''$ and coefficients $1, -1$:
+\[
+  H(W - P') \;\le\; H(W - P' + P'') \;\le\; H(Y_t - P') + H(Y_0 - P'') - 2 H(P) + H(P' - P'').
+\]
+Because both $Y_t$ and $Y_0$ have marginal law $B$, Lemma~\ref{lem:padding} gives $H(Y_t - P') \le H(S)$ and $H(Y_0 - P'') \le H(S)$. Thus $H(W - P') \le 2 H(S) - H(P) + D(P)$. Since conditioning can only lower the average output entropy and $\E H(W_f) = H(Y_t \mid S, Y_0) \ge h - \eta \ge H(P) - 2.06\, d$, equation~\eqref{eq:direct-7} and $D(P) \le 2d$ give
+\[
+  \E\, d(W_f, P) \;\le\; 2(H(S) - H(P)) + D(P) + \frac{H(P) - \E H(W_f)}{2} \;\le\; (86 L + 2 + 1.03) d \;\le\; 90 L d.
+\]
+The identical bound holds with $Q$ in place of $P$. Applying the triangle inequality through $P$ and $Q$ and averaging yields $\E\, d(W_f, X) \le F + 90 L d$. Averaging~\eqref{eq:direct-1} over Family~3 therefore forces
+\begin{equation}\label{eq:direct-8}
+  \E\, D(W_f) \;\ge\; d - \frac{90 L d + \tau}{M} \;\ge\; 0.91\, d.
+\end{equation}
+
+Now take a length-$2t$ walk ($t \in \{1, 2, 4\}$) and condition on $(S, Y_t)$. The two outward displacements $Y_0 - Y_t$ and $Y_{2t} - Y_t$ are conditionally independent copies of the same length-$t$ conditional displacement law $W_f$, so their difference $Y_{2t} - Y_0$ satisfies
+\[
+  H(Y_{2t} - Y_0 \mid S, Y_t) \;=\; \E H(W_f) + \E\, D(W_f) \;\ge\; h_t + 0.91\, d
+\]
+by~\eqref{eq:direct-8}. Dropping the conditioning on $Y_t$ can only increase entropy, so $H(Y_{2t} - Y_0 \mid S) \ge h_t + 0.91\, d$. On the other hand, the full tuple of increments $\Delta = (\Delta_1,\dots,\Delta_{2t})$ satisfies $H(\Delta \mid S) \le 2t h$, whereas by the Markov factorization and~\eqref{eq:direct-6},
+\[
+  H(\Delta \mid S, Y_0) \;=\; \sum_{i=1}^{2t} H(\Delta_i \mid S, Y_0, \Delta_{<i}) \;=\; \sum_{i=1}^{2t} H(\Delta_i \mid S, Y_{i-1}) \;\ge\; 2t(h - \eta).
+\]
+Since $Y_{2t} - Y_0$ is a function of $\Delta$, data processing gives $I(Y_{2t} - Y_0; Y_0 \mid S) \le I(\Delta; Y_0 \mid S) \le 2t\eta$. Hence
+\[
+  h_{2t} \;\ge\; h_t + 0.91\, d - 2t\eta \qquad (t = 1, 2, 4).
+\]
+Iterating from $h_1 \ge h - \eta$ yields
+\[
+  H(B \mid S) \;\ge\; h_8 \;\ge\; h + 3(0.91\, d) - (1 + 2 + 4 + 8)\eta \;=\; h + 2.73\, d - 15\eta \;=\; h + 2.13\, d,
+\]
+contradicting~\eqref{eq:direct-7} ($H(B \mid S) - h \le 2.04\, d$).
+
+\begin{proof}[Completion of Theorem~\ref{thm:direct-log}]
+The contradiction proves that for every $\delta > 0$, the descent reaches a pair $(P,Q)$ with $d(P,Q) \le \delta$ and $F(P,Q) \le V(P,Q) \le V(X,X) = (1 + M) D(X)$. Picking $W \in \{P,Q\}$ with $d(W,X) \le F(P,Q)$, we have $D(W) \le 2 d(P,Q) \le 2\delta$. For every $\eta > 0$, choosing $\delta = \delta(\eta, |G|)$ via Lemma~\ref{lem:terminal}(ii) produces a subgroup $H_\eta \le G$ with $d(W, U_{H_\eta}) < \eta$, hence $d(X, U_{H_\eta}) \le d(X, W) + d(W, U_{H_\eta}) < (1 + M) D(X) + \eta$. Since the finite group $G$ has only finitely many subgroups, some fixed subgroup $H \le G$ occurs for arbitrarily small $\eta > 0$, proving~\eqref{eq:direct-A}.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bukh2008}
+B.~Bukh, \emph{Sums of dilates}, Combin.\ Probab.\ Comput.\ \textbf{17} (2008), no.~5, 627--639.
+
+\bibitem{BushZhao2016}
+A.~Bush and Y.~Zhao, \emph{New upper bound for sums of dilates}, Electron.\ J.\ Combin.\ \textbf{24} (2017), no.~3, Paper P3.37; arXiv:1607.04888.
+
+\bibitem{Correia2026a}
+T.~Correia, \emph{Optimal Logarithmic and Quadratic Exponents for the Bounded-Torsion Polynomial Freiman--Ruzsa Conjecture}, preprint, Zenodo record 25093380, \texttt{https://doi.org/10.5281/zenodo.25093380} (December 2026).
+
+\bibitem{Correia2026b}
+T.~Correia, \emph{Optimal Logarithmic Exponents for the Bounded-Torsion Polynomial Freiman--Ruzsa Conjecture, the $U^3(\F_p^n)$ Inverse Theorem, and a Six-Variable Ternary Bound}, preprint, Zenodo record 25602333, \texttt{https://doi.org/10.5281/zenodo.25602333} (December 2026).
+
+\bibitem{GGMT2023}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao, \emph{On a conjecture of Marton}, Ann.\ of Math.\ (2) \textbf{201} (2025), no.~2, 515--549; arXiv:2311.05762.
+
+\bibitem{GGMT2024}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao, \emph{Marton's conjecture in abelian groups with bounded torsion}, Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \textbf{35} (2026), no.~1, 1--33; arXiv:2404.02244.
+
+\bibitem{Liao2024}
+J.-J.~Liao, \emph{Improved exponent for Marton's conjecture in $\F_2^n$}, preprint, arXiv:2404.09639 (2024).
+
+\bibitem{Nair1982}
+M.~Nair, \emph{On Chebyshev-type inequalities for primes}, Amer.\ Math.\ Monthly \textbf{89} (1982), no.~2, 126--129.
+
+\bibitem{Petridis2012}
+G.~Petridis, \emph{New proofs of Pl\"unnecke-type estimates for product sets in groups}, Combinatorica \textbf{32} (2012), no.~6, 721--733.
+
+\bibitem{Pollard1974}
+J.~M.~Pollard, \emph{A generalisation of the theorem of Cauchy and Davenport}, J.\ London Math.\ Soc.\ (2) \textbf{8} (1974), 460--462.
+
+\bibitem{Raghavan2025}
+R.~Raghavan, \emph{Improved bounds for the Freiman--Ruzsa theorem}, preprint, arXiv:2512.11217v2 (2025/2026).
+
+\bibitem{Ruzsa1999}
+I.~Z.~Ruzsa, \emph{An analog of Freiman's theorem in groups}, Ast\'erisque \textbf{258} (1999), 323--326.
+
+\bibitem{Sanders2012}
+T.~Sanders, \emph{On the Bogolyubov--Ruzsa lemma}, Anal.\ PDE \textbf{5} (2012), no.~3, 627--655; arXiv:1011.0107.
+
+\bibitem{Sanders2013}
+T.~Sanders, \emph{The structure theory of set addition revisited}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{50} (2013), no.~1, 93--127; arXiv:1212.0458.
+
+\bibitem{Shmalo2026}
+Y.~Shmalo, \emph{Explicit quadratic bounds in bounded-torsion entropic Freiman--Ruzsa theory}, preprint, Zenodo record 24738727, \texttt{https://doi.org/10.5281/zenodo.24738727} (December 2026).
+
+\bibitem{SongYue2026}
+Z.~Song and S.~Yue, \emph{An improvement to the upper bound for Marton's covering conjecture}, preprint, arXiv:2608.30336v2 (2026).
+
+\bibitem{Tao2010}
+T.~Tao, \emph{Sumset and inverse sumset theory for Shannon entropy}, Combin.\ Probab.\ Comput.\ \textbf{19} (2010), no.~4, 603--639.
+
+\bibitem{TaoVu2006}
+T.~Tao and V.~H.~Vu, \emph{Additive Combinatorics}, Cambridge Studies in Advanced Mathematics, vol.~105, Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}

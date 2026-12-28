@@ -1,0 +1,450 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={A Reverse Moment Inequality for Random Coordinate Insertion Channels}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em, beginpenalty=10000}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Bern}{Bern}
+
+\title[Reverse Moment Inequality for Random Coordinate Insertion]{%
+  A Reverse Moment Inequality for\\
+  Random Coordinate Insertion Channels}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 60E15, 94A17; Secondary 60C05}
+\keywords{Reverse moment inequality, random coordinate insertion, Markov channel, generalized H\"older inequality, rare-event conditioning, Donsker--Varadhan inequality}
+
+\begin{document}
+
+\begin{abstract}
+We establish an order-optimal, distribution-free reverse moment inequality for random coordinate insertion channels with small omission probability across the entire exponent range $p \in (0, 1)$. For a finitely supported probability law $P$ on $\mathcal{X}$, an integer block size $b \ge 1$, and an omission parameter $\varepsilon \in (0, 1)$, let $K_{P, b, \varepsilon}$ be the Markov kernel mapping an input $X \sim P$ to a $b$-tuple $Y \in \mathcal{X}^b$ by inserting $X$ into a uniformly random slot (with the remaining $b - 1$ coordinates drawn independently from $P$) with probability $1 - \varepsilon$, and drawing all $b$ slots independently from $P$ with probability $\varepsilon$. For any $p \in (0, 1)$ with $\alpha := \frac{p}{1 - p} > 0$ and every integer $b \ge 2\lceil 4\alpha(2 + \ln(1/\varepsilon))\rceil$ (without parity restrictions), we prove
+\[
+  \E\!\left[\left(\varepsilon\,\E[g] + (1 - \varepsilon)\frac{1}{b}\sum_{i=1}^b g_i\right)^{-\alpha}\right]
+  \;\le\; \exp\bigl(-\alpha\,\E[\ln g]\bigr)
+\]
+for every strictly positive random variable $g$ with i.i.d.\ copies $g_1, \dots, g_b$. By generalized H\"older tensorization and H\"older duality, every product $K = \bigotimes_{j=1}^n K_{P_j, b_j, \varepsilon_j}$ satisfies
+\[
+  \E\bigl[\ln(K f)\bigr] \;\ge\; \frac{1}{p}\ln\E\bigl[f^p\bigr]
+\]
+for all nonnegative $f \not\equiv 0$, while two-point perturbations force $b > \frac{p}{1 - p}(\ln(1/\varepsilon) - 1 + \varepsilon)$. Thus the minimal admissible block size satisfies $b_{\min}(\alpha, \varepsilon) = \Theta\bigl(\frac{p}{1 - p}\ln(1/\varepsilon)\bigr)$ whenever $\varepsilon \le \varepsilon_0 < 1$ and $\alpha\ln(1/\varepsilon) \gtrsim 1$ (equivalently, the minimal omission rate satisfies $\varepsilon_{\min}(b, p) = \exp\bigl(-\Theta\bigl(\frac{1 - p}{p}\, b\bigr)\bigr)$ for $b \ge 2$ with $\frac{1 - p}{p}(b - 1) \ge 32$, whereas $\frac{1 - p}{p}\, b \ll 1$ forces $1 - \varepsilon = O\bigl(\sqrt{\frac{1 - p}{p}\, b}\bigr)$). Consequently, for any $\delta > 0$, $n \ge 1$, and $b \ge \max\bigl\{2,\, \frac{16}{\delta}(\ln n + 2) + 1\bigr\}$, setting $\varepsilon := \exp\bigl(-(\frac{\delta(b - 1)}{8} - 2)\bigr)$ conditions an $n$-block insertion experiment on any event $E$ of probability $e^{-\ell}$ with exact input marginal $P = \bigotimes_{j=1}^n P_j$: the resulting conditional law $R$ incurs KL divergence at most $(1 + \delta)\ell$ and keeps the expected number of omitted blocks $\E_R[J] \le ((1 + \delta)\ell + 1) / (\delta(b - 1)/16 - 1)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+For any Markov operator $K$ with reference input--output pair $(X, Y)$ and any nonnegative function $f$, Jensen's inequality gives the elementary upper bound $\E[\ln(K f)] \le \ln\E[K f] = \ln\E[f]$. Reversing the direction of this logarithmic moment bound, that is, lower-bounding $\E[\ln(K f)]$ by a fractional logarithmic moment $\frac{1}{p}\ln\E[f^p]$ for $p \in (0, 1)$, is impossible without genuine smoothing by $K$: for the identity channel $K = \mathrm{Id}$, any indicator $f = \1_E$ with $0 < \PP(E) < 1$ satisfies $\E[\ln f] = -\infty$ whereas $\frac{1}{p}\ln\E[f^p] = \frac{1}{p}\ln\PP(E) > -\infty$. In functional analysis, probability, and information theory, inequalities that reverse $L^p$-norm ordering through a positivity-improving Markov operator are classically studied under Borell's reverse hypercontractivity~\cite{Borell82} and its discrete and information-theoretic developments~\cite{LvHV19, MOS13}, alongside forward strong data processing and $\Phi$-Sobolev contractions~\cite{Raginsky16}. Writing $\|h\|_r := (\E[h^r])^{1/r}$ for $r \in \R \setminus \{0\}$ and $\|h\|_0 := \exp(\E[\ln h])$ for $h > 0$, the target inequality $\E[\ln(K f)] \ge \frac{1}{p}\ln\E[f^p]$ is precisely the $q = 0$ endpoint $\|K f\|_0 \ge \|f\|_p$ of reverse hypercontractivity, whose H\"older dual is $\|K^* g\|_{-\alpha} \ge \|g\|_0$ with $\alpha = \frac{p}{1 - p}$. By monotonicity of $r \mapsto \|h\|_r$, this $q = 0$ endpoint implies $\|K f\|_q \ge \|f\|_p$ for all $0 \le q < p$ (see Remark~\ref{rem:extensions}(iv)). Typically, reverse hypercontractive bounds rely on continuous-time semigroup generators, modified log-Sobolev inequalities, or symmetric product channel structure.
+
+In this note, we prove an elementary, completely distribution-free reverse moment inequality for the entire exponent family $p \in (0, 1)$ for a natural class of \emph{random coordinate insertion channels} acting on arbitrary finite probability spaces (and, by standard approximation, on general probability spaces; see Remark~\ref{rem:extensions}(v)). Let $P$ be a finitely supported probability distribution on a finite set $\mathcal{X}$, let $b \ge 1$ be an integer, and let $\varepsilon \in (0, 1)$. Consider the joint pair $(X, Y)$ with marginals $X \sim P$ and $Y = (Y_1, \dots, Y_b) \sim P^{\otimes b}$ defined in two equivalent ways:
+\begin{itemize}
+  \item \emph{Forward (random coordinate selection):} given $Y = (Y_1, \dots, Y_b) \sim P^{\otimes b}$, output $X = Y_I$ for a uniformly chosen index $I \in \{1, \dots, b\}$ with probability $1 - \varepsilon$, and output a fresh independent draw $X \sim P$ with probability $\varepsilon$.
+  \item \emph{Reverse (random coordinate insertion):} given $X \sim P$, with probability $1 - \varepsilon$ insert $X$ into a uniformly chosen slot $I \in \{1, \dots, b\}$ and fill the remaining $b - 1$ slots with independent draws from $P$; with probability $\varepsilon$ (an \emph{omission}), fill all $b$ slots with independent draws from $P$.
+\end{itemize}
+When $b = 1$, this reduces to the single-coordinate regeneration (Doeblin) channel that copies $X$ with probability $1 - \varepsilon$ and resamples from $P$ with probability $\varepsilon$. For every integer $b \ge 1$ and every $(x, y) \in \mathcal{X} \times \mathcal{X}^b$, the two descriptions induce the same joint probability
+\[
+  P^{\otimes b}(y)\left(\varepsilon\, P(x) + \frac{1 - \varepsilon}{b}\sum_{i=1}^b \1_{\{y_i = x\}}\right).
+\]
+Denote the associated conditional-expectation operator and its adjoint by
+\begin{equation}
+\label{eq:def-K-Kstar}
+\begin{aligned}
+  (K f)(x) &\;:=\; \E[f(Y) \mid X = x], \\
+  (K^* g)(y) &\;:=\; \E[g(X) \mid Y = y]
+  \;=\; \varepsilon\,\E_P[g] + \frac{1 - \varepsilon}{b}\sum_{i=1}^b g(y_i).
+\end{aligned}
+\end{equation}
+We write $K_{P, b, \varepsilon}$ for this Markov operator. Taking $n \ge 1$ independent blocks with arbitrary finite-support laws $P_1, \dots, P_n$, block sizes $b_1, \dots, b_n \ge 1$, and omission probabilities $\varepsilon_1, \dots, \varepsilon_n \in (0, 1)$ defines the product channel
+\[
+  K \;:=\; \bigotimes_{j=1}^n K_{P_j, b_j, \varepsilon_j}
+\]
+between $X = (X_1, \dots, X_n) \sim P := \bigotimes_{j=1}^n P_j$ and $Y = (Y^{(1)}, \dots, Y^{(n)}) \sim Q := \bigotimes_{j=1}^n P_j^{\otimes b_j}$.
+
+Our main theorem shows that for every $p \in (0, 1)$ with $\alpha := \frac{p}{1 - p} > 0$, as soon as each integer block size satisfies $b_j \ge 2\lceil 4\alpha(2 + \ln(1/\varepsilon_j))\rceil$, the adjoint $K^*$ obeys the $q = 0$ dual negative-moment inequality $\|K^* g\|_{-\alpha} \ge \|g\|_0$ without any dimension or alphabet-size dependence, which tensorizes exactly and dualizes immediately to $\|K f\|_0 \ge \|f\|_p$. Moreover, for the formally defined minimal admissible thresholds below, the scaling $b_{\min}(\alpha, \varepsilon) = \Theta\bigl(\frac{p}{1 - p}\ln(1/\varepsilon)\bigr)$ is jointly order-optimal in $(p, \varepsilon)$ whenever $\varepsilon$ is bounded away from $1$ and $\alpha\ln(1/\varepsilon) \gtrsim 1$ (equivalently, $\varepsilon_{\min}(b, p) = \exp\bigl(-\Theta\bigl(\frac{1 - p}{p}\, b\bigr)\bigr)$ is order-optimal in $(b, p)$ for $b \ge 2$ whenever $\frac{1 - p}{p}(b - 1) \ge 32$, or more generally $\ge 16 + \eta$ for fixed $\eta > 0$), whereas $\frac{1 - p}{p}\, b \ll 1$ exhibits a distinct quadratic regime $1 - \varepsilon = O\bigl(\sqrt{\frac{1 - p}{p}\, b}\bigr)$.
+
+\begin{theorem}[Reverse Moment Inequality for Random Coordinate Insertion]
+\label{thm:reverse-moment-insertion}
+Fix $p \in (0, 1)$ and set $\alpha := \frac{p}{1 - p} > 0$.
+\begin{enumerate}
+  \item \emph{(Scalar negative-moment inequality.)} Let $g > 0$ be a strictly positive random variable on a finite probability space with i.i.d.\ copies $g_1, \dots, g_b$. Let $\varepsilon \in (0, 1)$ and $L := \ln(1/\varepsilon) > 0$. For every integer $b \ge 2\lceil 4\alpha(2 + L)\rceil$ (in particular, every integer $b \ge \max\{2,\, 8\alpha(2 + L) + 1\}$),
+  \begin{equation}
+  \label{eq:scalar-recip-avg}
+    \E\!\left[\left(\varepsilon\,\E[g] + (1 - \varepsilon)\frac{1}{b}\sum_{i=1}^b g_i\right)^{-\alpha}\right]
+    \;\le\; \exp\bigl(-\alpha\,\E[\ln g]\bigr).
+  \end{equation}
+  \item \emph{(Tensorization and reverse moment inequality.)} Let $K = \bigotimes_{j=1}^n K_{P_j, b_j, \varepsilon_j}$ be a product of $n \ge 1$ independent random coordinate insertion channels whose integer block sizes satisfy $b_j \ge 2\lceil 4\alpha(2 + \ln(1/\varepsilon_j))\rceil$. Then for every strictly positive function $g$ on $\supp(P)$,
+  \begin{equation}
+  \label{eq:tensor-recip}
+    \E_Q\bigl[(K^* g)^{-\alpha}\bigr] \;\le\; \exp\bigl(-\alpha\,\E_P[\ln g]\bigr),
+  \end{equation}
+  and for every nonnegative, not identically zero function $f$ on $\supp(Q)$,
+  \begin{equation}
+  \label{eq:reverse-moment-kf}
+    \E_P\bigl[\ln(K f)\bigr] \;\ge\; \frac{1}{p}\ln\E_Q\bigl[f^p\bigr].
+  \end{equation}
+  \item \emph{(Necessary threshold and order-optimality.)} Fix an integer $b \ge 1$ and $\varepsilon \in (0, 1)$. If~\eqref{eq:scalar-recip-avg} holds for every two-point positive random variable $g$, or equivalently if~\eqref{eq:reverse-moment-kf} holds for $K_{P, b, \varepsilon}$ across all two-point probability laws $P$ (and all nonnegative $f \not\equiv 0$), then
+  \begin{equation}
+  \label{eq:omission-sharp}
+    b \;>\; \alpha\bigl(\ln(1/\varepsilon) - 1 + \varepsilon\bigr)
+    \;=\; \frac{p}{1 - p}\bigl(\ln(1/\varepsilon) - 1 + \varepsilon\bigr).
+  \end{equation}
+  Formally define the minimal admissible block size and minimal admissible omission rate for distribution-free validity of~\eqref{eq:scalar-recip-avg} (equivalently, of~\eqref{eq:reverse-moment-kf}) by
+  \begin{align*}
+    b_{\min}(\alpha, \varepsilon) &\;:=\; \min\bigl\{b \in \mathbb{Z}_{\ge 1} : \text{\eqref{eq:scalar-recip-avg} holds for every finitely supported } g > 0\bigr\}, \\
+    \varepsilon_{\min}(b, p) &\;:=\; \inf\bigl\{\varepsilon \in (0, 1) : \text{\eqref{eq:scalar-recip-avg} holds for every finitely supported } g > 0\bigr\}
+  \end{align*}
+  (with $\inf\emptyset := 1$). Then:
+  \begin{enumerate}[label=(\alph*), topsep=2pt, itemsep=1pt, leftmargin=2.0em]
+    \item For every fixed $\varepsilon_0 \in (0, 1)$ and $c_0 > 0$, in the regime $\varepsilon \in (0, \varepsilon_0]$ and $\alpha\ln(1/\varepsilon) \ge c_0$, parts~(i) and~\eqref{eq:omission-sharp} yield $b_{\min}(\alpha, \varepsilon) = \Theta\bigl(\frac{p}{1 - p}\ln(1/\varepsilon)\bigr)$, which is jointly order-optimal in $(p, \varepsilon)$ (with implicit constants depending only on $(\varepsilon_0, c_0)$).
+    \item For every integer $b \ge 2$ and $p \in (0, 1)$ with $\frac{1 - p}{p}(b - 1) > 16$, parts~(i) and~\eqref{eq:omission-sharp} yield
+    \[
+      \frac{1 - p}{8p}(b - 1) - 2 \;\le\; \ln\frac{1}{\varepsilon_{\min}(b, p)} \;\le\; \frac{1 - p}{p}\, b + 1;
+    \]
+    in particular, whenever $\frac{1 - p}{p}(b - 1) \ge 32$ (more generally, $\frac{1 - p}{p}(b - 1) \ge 16 + \eta$ for any fixed $\eta > 0$), $\varepsilon_{\min}(b, p) = \exp\bigl(-\Theta\bigl(\frac{1 - p}{p}\, b\bigr)\bigr)$ is order-optimal in $(b, p)$.
+    \item In the complementary regime $\frac{1 - p}{p}\, b \ll 1$,~\eqref{eq:omission-sharp} forces the distinct quadratic scaling $1 - \varepsilon < \sqrt{\frac{2(1 - p)}{p}\, b} = O\bigl(\sqrt{b/\alpha}\bigr)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+The dual form~\eqref{eq:reverse-moment-kf} yields an immediate information-theoretic coupling bound for conditioning a product insertion experiment on an arbitrary rare event $E$ in the $Y$-space while keeping the input marginal $X \sim P$ exact. Here $\ln$ denotes the natural logarithm and $\DKL(R \,\Vert\, P_0) := \E_R[\ln(dR/dP_0)]$ is the Kullback--Leibler divergence in nats.
+
+To formulate this cleanly, let $n \ge 1$ be an integer, let $P_1, \dots, P_n$ be finitely supported probability laws, let $b \ge 2$ be an integer, and let $\varepsilon \in (0, 1)$. Define the joint reference law $P_0$ on $(X, O, Y)$ by drawing $X = (X_1, \dots, X_n) \sim P := \bigotimes_{j=1}^n P_j$ independently of latent omission indicators $O = (O_1, \dots, O_n) \sim \Bern(\varepsilon)^{\otimes n}$, and then conditionally on $(X, O)$ generating the blocks $Y^{(1)}, \dots, Y^{(n)}$ independently as follows: if $O_j = 0$, insert $X_j$ into a uniformly chosen slot of $Y^{(j)} \in \mathcal{X}_j^b$ and fill the remaining $b - 1$ slots with independent draws from $P_j$; if $O_j = 1$, fill all $b$ slots of $Y^{(j)}$ with independent draws from $P_j$. Let $J := \sum_{j=1}^n O_j \in \{0, \dots, n\}$ be the total number of omitted blocks, and continue to denote by $P_0$ the induced law of $(X, Y, J)$.
+
+\begin{corollary}[Rare-Event Conditioning and Omission Control]
+\label{cor:rare-event-insertion}
+Let $n \ge 1$ be an integer, let $P_1, \dots, P_n$ be finitely supported probability laws, and let $\delta > 0$. For any integer $b \ge \max\bigl\{2,\, \frac{16}{\delta}(\ln n + 2) + 1\bigr\}$, set
+\[
+  \varepsilon \;:=\; \exp\!\left(-\left(\frac{\delta(b - 1)}{8} - 2\right)\right) \;\in\; (0, 1),
+\]
+and let $P_0$ be the $n$-block random coordinate insertion law on $(X, Y, J)$ constructed above with marginal $Q := \bigotimes_{j=1}^n P_j^{\otimes b}$ on $Y$. For any event $E$ in the $Y$-space with $Q(E) = e^{-\ell} > 0$ ($\ell \ge 0$), let $R$ be the tilted law on $(X, Y, J)$ defined by $R(x, y, j) := P(x)\, P_0(y, j \mid X = x,\, Y \in E)$, which keeps the exact input marginal $R_X = P$ and satisfies $R(Y \in E) = 1$. Then
+\begin{equation}
+\label{eq:rare-event-insertion}
+  \DKL(R \,\Vert\, P_0) \;\le\; (1 + \delta)\ell,
+  \qquad
+  \E_R[J] \;\le\; \frac{(1 + \delta)\ell + 1}{\delta(b - 1)/16 - 1}.
+\end{equation}
+\end{corollary}
+
+It is illuminating to compare~\eqref{eq:rare-event-insertion} against two canonical baselines and the universal lower bound. First, for \emph{any} law $\widetilde{R}$ supported on $\{Y \in E\}$, the data processing inequality for KL divergence gives
+\[
+  \DKL(\widetilde{R} \,\Vert\, P_0)
+  \;\ge\; \DKL(\widetilde{R}_Y \,\Vert\, Q)
+  \;=\; \DKL\bigl(\widetilde{R}_Y \,\Vert\, Q(\cdot \mid E)\bigr) + \ln\frac{1}{Q(E)}
+  \;\ge\; \ell.
+\]
+Naive rejection conditioning $R^{\mathrm{rej}} := P_0(\cdot \mid Y \in E)$ attains this lower bound $\ell$. Because each single-block adjoint $K_{P_j, b, \varepsilon}^*$ satisfies the forward KL strong data processing inequality $\DKL(\nu K_{P_j, b, \varepsilon}^* \,\Vert\, P_j) \le \frac{1 - \varepsilon}{b}\DKL(\nu \,\Vert\, P_j^{\otimes b})$ (by convexity of KL divergence and superadditivity against product measures), tensorization of the KL contraction coefficient~\cite{Raginsky16} already bounds the marginal distortion of $R^{\mathrm{rej}}$ by
+\[
+  \DKL(R^{\mathrm{rej}}_X \,\Vert\, P)
+  \;\le\; \frac{1 - \varepsilon}{b}\,\DKL\bigl(Q(\cdot \mid E) \,\Vert\, Q\bigr)
+  \;=\; \frac{1 - \varepsilon}{b}\,\ell
+  \;<\; \frac{\delta}{32}\,\ell
+\]
+under the hypothesis of Corollary~\ref{cor:rare-event-insertion}. Nevertheless, $R^{\mathrm{rej}}$ does not preserve the exact input marginal $P$ (leaving an $O(\ell/b)$ KL distortion that need not be small when $\ell$ is comparable to or larger than $b$) and breaks exact coordinate independence across $X_1, \dots, X_n$. Conversely, the independent product coupling $P \otimes Q(\cdot \mid E)$ preserves both $R_X = P$ and $R_Y = Q(\cdot \mid E)$, but destroys the coordinate-insertion structure: for example, when each $P_j$ is uniform on an alphabet of size $M \gg b$ (for fixed $n, b, \varepsilon, \ell$), an independent draw $X_j \sim P_j$ misses all $b$ coordinates of $Y^{(j)}$ with probability at least $1 - b/M$, so $\DKL(P \otimes Q(\cdot \mid E) \,\Vert\, P_{0, XY})$ converges to $\ell + n\ln(1/\varepsilon) = \ell + \Theta(\delta n b)$ as $M \to \infty$; extending $P \otimes Q(\cdot \mid E)$ to $(X, Y, J)$ via the channel's conditional omission law $P_0(J \mid X, Y)$ preserves this KL divergence and forces $\E[J] \ge n(1 - b/M) \to n$ omitted blocks. By contrast, Corollary~\ref{cor:rare-event-insertion} enforces exact marginal preservation $R_X = P$ (and exact product independence of $X_1, \dots, X_n$), stays within a factor $1 + \delta$ of the universal floor $\ell$ uniformly over all alphabet sizes and shapes of $P_1, \dots, P_n$, and keeps the expected number of omissions $\E_R[J]$ controlled at scale $O\bigl(((1 + \delta)\ell + 1)/(\delta b)\bigr)$.
+
+\section{Proof of Theorem~\ref{thm:reverse-moment-insertion}}
+\label{sec:proof-thm}
+
+We prove the three parts of Theorem~\ref{thm:reverse-moment-insertion} in turn: the scalar negative-moment bound via truncation, pairwise $\ln\cosh$ symmetrization, and leave-one-out Jensen monotonicity; exact tensorization via generalized H\"older and H\"older duality; and joint order-optimality via converse duality and first-order two-point perturbation.
+
+\subsection{Proof of part~(i): scalar negative-moment inequality}
+
+We first observe that for fixed $\alpha > 0$, $\varepsilon \in (0, 1)$, and $g > 0$, the left-hand side of~\eqref{eq:scalar-recip-avg} is non-increasing in the integer block size $b \ge 1$. Indeed, for any integer $m \ge 2$, write $S_m := \frac{1}{m}\sum_{i=1}^m g_i$ and $S_{m-1}^{(-k)} := \frac{1}{m - 1}\sum_{i \neq k} g_i$ for $1 \le k \le m$, so that $S_m = \frac{1}{m}\sum_{k=1}^m S_{m-1}^{(-k)}$. Because the function $x \mapsto (\varepsilon\,\E[g] + (1 - \varepsilon)x)^{-\alpha}$ is convex on $(0, \infty)$, Jensen's inequality and exchangeability of $g_1, \dots, g_m$ yield
+\begin{align*}
+  \E\!\left[\bigl(\varepsilon\,\E[g] + (1 - \varepsilon) S_m\bigr)^{-\alpha}\right]
+  &\;\le\; \frac{1}{m}\sum_{k=1}^m \E\!\left[\bigl(\varepsilon\,\E[g] + (1 - \varepsilon) S_{m-1}^{(-k)}\bigr)^{-\alpha}\right] \\
+  &\;=\; \E\!\left[\bigl(\varepsilon\,\E[g] + (1 - \varepsilon) S_{m-1}\bigr)^{-\alpha}\right].
+\end{align*}
+Setting $q := \lceil 4\alpha(2 + L) \rceil \ge 1$, every integer $b \ge 2q$ satisfies~\eqref{eq:scalar-recip-avg} as soon as~\eqref{eq:scalar-recip-avg} holds at the even block size $2q$. It therefore suffices to prove~\eqref{eq:scalar-recip-avg} for $b = 2q$ with an integer $q \ge 4\alpha(2 + L)$.
+
+By homogeneity of~\eqref{eq:scalar-recip-avg} under scaling $g \mapsto g / \E[g]$ (both sides scale by $\E[g]^{\alpha}$), we may assume without loss of generality that $\E[g] = 1$. Define the truncated log-variable
+\begin{equation}
+\label{eq:def-U}
+  U \;:=\; \ln\bigl(\varepsilon + (1 - \varepsilon)\min(g, 1/\varepsilon)\bigr).
+\end{equation}
+Because $g > 0$ and $\varepsilon \in (0, 1)$, we have
+\[
+  \varepsilon \;<\; \varepsilon + (1 - \varepsilon)\min(g, 1/\varepsilon)
+  \;\le\; \varepsilon + \frac{1 - \varepsilon}{\varepsilon}
+  \;=\; \frac{1}{\varepsilon} - (1 - \varepsilon)
+  \;<\; \frac{1}{\varepsilon},
+\]
+and hence $|U| \le L := \ln(1/\varepsilon)$ almost surely.
+
+We first claim that pointwise
+\begin{equation}
+\label{eq:U-pointwise-lb}
+  U \;\ge\; \ln g + \varepsilon(1 - g).
+\end{equation}
+Indeed, when $g \le 1/\varepsilon$, concavity of $\ln$ and the elementary bound $-\ln g \ge 1 - g$ give
+\[
+  U \;=\; \ln\bigl(\varepsilon \cdot 1 + (1 - \varepsilon) g\bigr)
+  \;\ge\; (1 - \varepsilon)\ln g
+  \;=\; \ln g + \varepsilon(-\ln g)
+  \;\ge\; \ln g + \varepsilon(1 - g).
+\]
+When $g > 1/\varepsilon$, the left-hand side $U$ is constant and equals $\ln(\varepsilon + (1 - \varepsilon)/\varepsilon) \ge \ln(1/\varepsilon) + \varepsilon(1 - 1/\varepsilon)$, while the function $x \mapsto \ln x + \varepsilon(1 - x)$ has derivative $x^{-1} - \varepsilon < 0$ on $(1/\varepsilon, \infty)$ and therefore lies strictly below its value at $x = 1/\varepsilon$. Thus~\eqref{eq:U-pointwise-lb} holds for every $g > 0$. Taking expectations and using $\E[g] = 1$ yields
+\begin{equation}
+\label{eq:mu-lb}
+  \mu \;:=\; \E[U] \;\ge\; \E[\ln g].
+\end{equation}
+
+Next, let $U'$ be an independent copy of $U$, and define the pairwise log-average
+\[
+  Z \;:=\; \ln\frac{e^U + e^{U'}}{2}
+  \;=\; \frac{U + U'}{2} + \ln\cosh\!\left(\frac{U - U'}{2}\right).
+\]
+Because $\min(U, U') \le Z \le \max(U, U')$ and $|U|, |U'| \le L$, we have $|Z - \mu| \le 2L$ almost surely and $(Z - \mu)^2 \le \max((U - \mu)^2, (U' - \mu)^2) \le (U - \mu)^2 + (U' - \mu)^2$, whence
+\begin{equation}
+\label{eq:Z-second-moment}
+  \E\bigl[(Z - \mu)^2\bigr] \;\le\; 2\Var(U).
+\end{equation}
+To lower-bound $\E[Z - \mu]$, consider $h(t) := \ln\cosh t - \frac{t^2}{2 + t}$ for $t \ge 0$. We have $h(0) = 0$ and
+\[
+  h'(t)
+  \;=\; \tanh t - \frac{t(4 + t)}{(2 + t)^2}
+  \;=\; \frac{e^{2t} - 1}{e^{2t} + 1} - \frac{4t + t^2}{4 + 4t + t^2}
+  \;=\; \frac{4\bigl(e^{2t} - (1 + 2t + \tfrac{1}{2} t^2)\bigr)}{(2 + t)^2(e^{2t} + 1)}
+  \;\ge\; 0,
+\]
+since $e^{2t} \ge 1 + 2t + 2t^2 \ge 1 + 2t + \frac{1}{2} t^2$ for all $t \ge 0$. By evenness,
+\begin{equation}
+\label{eq:lncosh-lb}
+  \ln\cosh t \;\ge\; \frac{t^2}{2 + |t|} \qquad \text{for all } t \in \R.
+\end{equation}
+Applying~\eqref{eq:lncosh-lb} to $t := \frac{U - U'}{2}$ (which satisfies $|t| \le L$) and taking expectations gives
+\begin{equation}
+\label{eq:Z-mean-lb}
+  \E[Z - \mu]
+  \;=\; \E\!\left[\ln\cosh\frac{U - U'}{2}\right]
+  \;\ge\; \frac{1}{2 + L}\,\E\!\left[\frac{(U - U')^2}{4}\right]
+  \;=\; \frac{\Var(U)}{2(2 + L)}.
+\end{equation}
+
+Recall that for any $B > 0$ and all $x \le B$, Taylor's theorem with integral remainder gives $e^x \le 1 + x + \frac{e^B}{2} x^2$ (for $x \ge 0$, $e^\xi \le e^B$ on $[0, x]$; for $x < 0$, $e^x \le 1 + x + \frac{1}{2} x^2 \le 1 + x + \frac{e^B}{2} x^2$). Applying this inequality to $x := -\alpha(Z - \mu)/q \le 2\alpha L / q =: B$ and substituting~\eqref{eq:Z-second-moment} and~\eqref{eq:Z-mean-lb} yields
+\begin{align*}
+  \E\bigl[e^{-\alpha(Z - \mu)/q}\bigr]
+  &\;\le\; 1 - \frac{\alpha}{q}\,\E[Z - \mu] + \frac{e^{2\alpha L/q}}{2}\,\frac{\alpha^2}{q^2}\,\E\bigl[(Z - \mu)^2\bigr] \\
+  &\;\le\; 1 - \frac{\alpha\,\Var(U)}{q}\left(\frac{1}{2(2 + L)} - \frac{\alpha\, e^{2\alpha L/q}}{q}\right).
+\end{align*}
+Under the hypothesis $q \ge 4\alpha(2 + L)$, we have $\frac{2\alpha L}{q} \le \frac{L}{2(2 + L)} < \frac{1}{2}$, so $e^{2\alpha L/q} < e^{1/2} < 2$ and therefore
+\[
+  \frac{\alpha\, e^{2\alpha L/q}}{q} \;<\; \frac{2\alpha}{4\alpha(2 + L)} \;=\; \frac{1}{2(2 + L)},
+\]
+forcing $\E[e^{-\alpha(Z - \mu)/q}] \le 1$.
+
+Now partition the $2q$ i.i.d.\ copies $(g_1, \dots, g_{2q})$ into $q$ independent pairs $(g_{2j-1}, g_{2j})$ ($1 \le j \le q$), with corresponding truncated log-variables $U_{2j-1}, U_{2j}$ and pairwise averages $Z_j := \ln\frac{e^{U_{2j-1}} + e^{U_{2j}}}{2}$. Because $e^{U_i} = \varepsilon + (1 - \varepsilon)\min(g_i, 1/\varepsilon) \le \varepsilon + (1 - \varepsilon) g_i$ for each $i$, the arithmetic--geometric mean inequality yields
+\[
+  \varepsilon + \frac{1 - \varepsilon}{2q}\sum_{i=1}^{2q} g_i
+  \;\ge\; \frac{1}{2q}\sum_{i=1}^{2q} e^{U_i}
+  \;=\; \frac{1}{q}\sum_{j=1}^q e^{Z_j}
+  \;\ge\; \exp\!\left(\frac{1}{q}\sum_{j=1}^q Z_j\right).
+\]
+Raising both sides to the power $-\alpha$, taking expectations, using independence of $Z_1, \dots, Z_q$, and invoking~\eqref{eq:mu-lb} gives
+\begin{align*}
+  \E\!\left[\left(\varepsilon + \frac{1 - \varepsilon}{2q}\sum_{i=1}^{2q} g_i\right)^{-\alpha}\right]
+  &\;\le\; \prod_{j=1}^q \E\bigl[e^{-\alpha Z_j / q}\bigr]
+  \;=\; e^{-\alpha\mu}\bigl(\E[e^{-\alpha(Z - \mu)/q}]\bigr)^q \\
+  &\;\le\; e^{-\alpha\mu}
+  \;\le\; \exp\bigl(-\alpha\,\E[\ln g]\bigr),
+\end{align*}
+which completes the proof of~\eqref{eq:scalar-recip-avg} for $b = 2q$ and hence for every integer $b \ge 2\lceil 4\alpha(2 + L)\rceil$.
+
+\subsection{Proof of part~(ii): tensorization and H\"older duality}
+
+For $n = 1$,~\eqref{eq:tensor-recip} is precisely~\eqref{eq:scalar-recip-avg} applied to $g(X_1)$. To induct on $n$, suppose $K_1^*$ and $K_2^*$ both satisfy~\eqref{eq:tensor-recip} on finite spaces $(\mathcal{X}_1, P_1)$ and $(\mathcal{X}_2, P_2)$, and let $g(x_1, x_2) > 0$ on $\supp(P_1 \otimes P_2)$. Writing $(K_1^* \otimes K_2^*)(g)(y_1, y_2) = (K_2^*(K_1^* g)(y_1, \cdot))(y_2)$ where $(K_1^* g)(y_1, x_2) > 0$ for every $(y_1, x_2)$, fixing $y_1$ and applying~\eqref{eq:tensor-recip} for $K_2^*$ to $x_2 \mapsto (K_1^* g)(y_1, x_2)$ gives
+\begin{align*}
+  \E_{y_2}\!\left[\bigl((K_1^* \otimes K_2^*)(g)(y_1, y_2)\bigr)^{-\alpha}\right]
+  &\;\le\; \exp\!\left(-\alpha\,\E_{x_2}\bigl[\ln(K_1^* g)(y_1, x_2)\bigr]\right) \\
+  &\;=\; \prod_{x_2 \in \supp(P_2)} \Bigl(\bigl((K_1^* g)(y_1, x_2)\bigr)^{-\alpha}\Bigr)^{P_2(x_2)}.
+\end{align*}
+Taking expectations over $y_1$ and applying the generalized H\"older inequality with conjugate exponents $r_{x_2} := 1 / P_2(x_2)$ (which satisfy $\sum_{x_2 \in \supp(P_2)} r_{x_2}^{-1} = \sum_{x_2} P_2(x_2) = 1$), followed by~\eqref{eq:tensor-recip} for $K_1^*$ at each fixed $x_2$, yields
+\begin{align*}
+  \E_{y_1, y_2}\!\left[\bigl((K_1^* \otimes K_2^*)(g)(y_1, y_2)\bigr)^{-\alpha}\right]
+  &\;\le\; \prod_{x_2 \in \supp(P_2)} \left(\E_{y_1}\!\left[\bigl((K_1^* g)(y_1, x_2)\bigr)^{-\alpha}\right]\right)^{P_2(x_2)} \\
+  &\;=\; \exp\!\left(\E_{x_2}\!\left[\ln \E_{y_1}\!\left[\bigl((K_1^* g)(y_1, x_2)\bigr)^{-\alpha}\right]\right]\right) \\
+  &\;\le\; \exp\bigl(-\alpha\,\E_{x_1, x_2}[\ln g(x_1, x_2)]\bigr).
+\end{align*}
+Induction on $n$ establishes~\eqref{eq:tensor-recip} for every $n \ge 1$.
+
+Now let $f \ge 0$ be any not identically zero function on $\supp(Q)$. Because every block has strictly positive omission probability $\varepsilon_j > 0$, we have $(K f)(x) \ge \bigl(\prod_{j=1}^n \varepsilon_j\bigr)\E_Q[f] > 0$ for every $x \in \supp(P)$, so $g := 1 / (K f)$ is strictly positive and finite on $\supp(P)$ and $(K^* g)(y) > 0$ on $\supp(Q)$. Applying H\"older's inequality with conjugate exponents $r := \frac{1}{p} > 1$ and $r' := \frac{1}{1 - p} > 1$ (so $\frac{p}{1 - p} = \alpha$), together with the adjoint identity $\E_Q[f\, K^* g] = \E_P[(K f)\, g] = 1$ and~\eqref{eq:tensor-recip}, we obtain
+\begin{align*}
+  \E_Q\bigl[f^p\bigr]
+  &\;=\; \E_Q\!\left[(f\, K^* g)^p \cdot (K^* g)^{-p}\right]
+  \;\le\; \bigl(\E_Q[f\, K^* g]\bigr)^p \cdot \Bigl(\E_Q\bigl[(K^* g)^{-\alpha}\bigr]\Bigr)^{1 - p} \\
+  &\;\le\; 1^p \cdot \exp\bigl(-\alpha(1 - p)\,\E_P[\ln g]\bigr)
+  \;=\; \exp\bigl(p\,\E_P[\ln(K f)]\bigr),
+\end{align*}
+since $\alpha(1 - p) = p$ and $-\ln g = \ln(K f)$. Taking logarithms and dividing by $p > 0$ yields~\eqref{eq:reverse-moment-kf}.
+
+\subsection{Proof of part~(iii): converse duality and joint order-optimality}
+
+First observe that the H\"older duality in part~(ii) is an equivalence for any Markov kernel $K$ between $(X, P)$ and $(Y, Q)$: if~\eqref{eq:reverse-moment-kf} holds for all nonnegative $f \not\equiv 0$ on $\supp(Q)$, then for any strictly positive function $g$ on $\supp(P)$, substituting $f := (K^* g)^{-1/(1 - p)} > 0$ (which satisfies $f^p = f\, K^* g = (K^* g)^{-\alpha}$) into~\eqref{eq:reverse-moment-kf} and applying Jensen's inequality gives
+\begin{align*}
+  \frac{1}{p}\ln\E_Q\bigl[(K^* g)^{-\alpha}\bigr] + \E_P[\ln g]
+  &\;\le\; \E_P[\ln(K f)] + \E_P[\ln g]
+  \;=\; \E_P\bigl[\ln\bigl((K f)\, g\bigr)\bigr] \\
+  &\;\le\; \ln\E_P[(K f)\, g]
+  \;=\; \ln\E_Q[f\, K^* g]
+  \;=\; \ln\E_Q\bigl[(K^* g)^{-\alpha}\bigr].
+\end{align*}
+Rearranging $\bigl(\frac{1}{p} - 1\bigr)\ln\E_Q[(K^* g)^{-\alpha}] \le -\E_P[\ln g]$ and noting $\frac{1}{p} - 1 = \frac{1}{\alpha}$ recovers~\eqref{eq:tensor-recip}. In particular, the validity of~\eqref{eq:reverse-moment-kf} for $K_{P, b, \varepsilon}$ across all two-point probability laws $P$ implies~\eqref{eq:scalar-recip-avg} for every two-point positive random variable $g$.
+
+Now fix an integer $b \ge 1$, $\varepsilon \in (0, 1)$, and any parameter $B > 1$. For $\theta \in [0, 1)$, let $g$ be the two-point random variable taking value $B$ with probability $\theta$ and value $1$ with probability $1 - \theta$. Then $\E[g] = 1 + \theta(B - 1)$ and $\exp(-\alpha\,\E[\ln g]) = e^{-\alpha\theta\ln B}$. Let $N := \#\{1 \le i \le b : g_i = B\} \sim \Bin(b, \theta)$, so that
+\[
+  \PP(N = 0) = 1 - b\theta + O(\theta^2), \qquad
+  \PP(N = 1) = b\theta + O(\theta^2), \qquad
+  \PP(N \ge 2) = O(\theta^2)
+\]
+as $\theta \downarrow 0$. Since every realization satisfies $\varepsilon\,\E[g] + (1 - \varepsilon)\frac{1}{b}\sum_{i=1}^b g_i \ge 1$, the $N \ge 2$ contribution is $O(\theta^2)$, and expanding the left-hand side of~\eqref{eq:scalar-recip-avg} to first order as $\theta \downarrow 0$ gives
+\begin{align*}
+  &\E\!\left[\left(\varepsilon\,\E[g] + (1 - \varepsilon)\frac{1}{b}\sum_{i=1}^b g_i\right)^{-\alpha}\right] \\
+  &\qquad =\; (1 - b\theta)\bigl(1 + \varepsilon\theta(B - 1)\bigr)^{-\alpha}
+  + b\theta\left(1 + \varepsilon\theta(B - 1) + \frac{1 - \varepsilon}{b}(B - 1)\right)^{-\alpha} + O(\theta^2) \\
+  &\qquad =\; 1 + \theta\!\left(-\alpha\varepsilon(B - 1) + b\!\left(\left(1 + \frac{1 - \varepsilon}{b}(B - 1)\right)^{-\alpha} - 1\right)\right) + O(\theta^2),
+\end{align*}
+while the right-hand side satisfies $e^{-\alpha\theta\ln B} = 1 - \alpha\theta\ln B + O(\theta^2)$. Because both sides equal $1$ at $\theta = 0$, the validity of~\eqref{eq:scalar-recip-avg} for all small $\theta > 0$ forces the right derivatives at $\theta = 0$ to obey
+\[
+  -\alpha\varepsilon(B - 1) + b\!\left(\left(1 + \frac{1 - \varepsilon}{b}(B - 1)\right)^{-\alpha} - 1\right)
+  \;\le\; -\alpha\ln B.
+\]
+Since $\bigl(1 + \frac{1 - \varepsilon}{b}(B - 1)\bigr)^{-\alpha} > 0$, rearranging yields the strict inequality $b > \alpha\bigl(\ln B - \varepsilon(B - 1)\bigr)$. Setting $B = 1/\varepsilon > 1$ (which maximizes $B \mapsto \ln B - \varepsilon(B - 1)$) proves~\eqref{eq:omission-sharp}.
+
+The three threshold consequences follow directly from part~(i) and~\eqref{eq:omission-sharp}:
+(a) For $\varepsilon \in (0, \varepsilon_0]$ and $\alpha\ln(1/\varepsilon) \ge c_0$, writing $u := \ln(1/\varepsilon) \ge \ln(1/\varepsilon_0) > 0$, the ratio $(\ln(1/\varepsilon) - 1 + \varepsilon)/\ln(1/\varepsilon) = 1 - (1 - e^{-u})/u$ is bounded below by $1 - (1 - \varepsilon_0)/\ln(1/\varepsilon_0) > 0$, while part~(i) gives $b_{\min}(\alpha, \varepsilon) \le 2\lceil 4\alpha(2 + \ln(1/\varepsilon))\rceil \le 8\alpha(2 + \ln(1/\varepsilon)) + 2 \le (8 + 16/\ln(1/\varepsilon_0) + 2/c_0)\,\alpha\ln(1/\varepsilon)$.
+(b) When $b \ge 2$ and $\frac{1 - p}{p}(b - 1) > 16$, setting $\varepsilon_* := \exp\bigl(-(\frac{1 - p}{8p}(b - 1) - 2)\bigr) \in (0, 1)$ yields $4\alpha(2 + \ln(1/\varepsilon_*)) = \frac{b - 1}{2}$, so $2\lceil 4\alpha(2 + \ln(1/\varepsilon_*))\rceil = 2\lfloor b/2 \rfloor \le b$ and part~(i) implies $\varepsilon_{\min}(b, p) \le \varepsilon_*$; conversely,~\eqref{eq:omission-sharp} gives $\ln(1/\varepsilon) < \frac{b}{\alpha} + 1 - \varepsilon < \frac{1 - p}{p}\, b + 1$ for every admissible $\varepsilon \in (0, 1)$. Whenever $\frac{1 - p}{p}(b - 1) \ge 32$, we have $b - 1 \ge b/2$, so $\frac{1 - p}{32p}\, b \le \ln(1/\varepsilon_{\min}(b, p)) \le \frac{33}{32}\frac{1 - p}{p}\, b$.
+(c) For every $\varepsilon \in (0, 1)$, expanding $-\ln(1 - (1 - \varepsilon)) - (1 - \varepsilon) = \sum_{k=2}^\infty (1 - \varepsilon)^k / k > \frac{1}{2}(1 - \varepsilon)^2$ in~\eqref{eq:omission-sharp} yields $b > \frac{\alpha}{2}(1 - \varepsilon)^2$, hence $1 - \varepsilon < \sqrt{2b/\alpha}$.
+
+\section{Proof of Corollary~\ref{cor:rare-event-insertion} and Concluding Remarks}
+\label{sec:proof-cor}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rare-event-insertion}]
+Set $\alpha := 1/\delta > 0$ and $p := \frac{1}{1 + \delta} = \frac{\alpha}{1 + \alpha} \in (0, 1)$, so that $\frac{1}{p} = 1 + \delta$. Let $L := \ln(1/\varepsilon) = \frac{\delta(b - 1)}{8} - 2$. Because $b \ge \frac{16}{\delta}(\ln n + 2) + 1$, we have
+\[
+  L \;\ge\; 2(\ln n + 2) - 2 \;=\; 2\ln n + 2 \;\ge\; 2 \;>\; 0,
+\]
+so $\varepsilon = e^{-L} \in (0, 1)$. Moreover, $4\alpha(2 + L) = \frac{4}{\delta}\cdot\frac{\delta(b - 1)}{8} = \frac{b - 1}{2}$, and for every integer $b \ge 2$ we have $2\lceil (b - 1)/2 \rceil = 2\lfloor b/2 \rfloor \le b$. Thus Theorem~\ref{thm:reverse-moment-insertion}(ii) applies to the $n$-block channel $K = \bigotimes_{j=1}^n K_{P_j, b, \varepsilon}$ and the indicator function $f := \1_E$. Since $\1_E^p = \1_E$, we have $\E_Q[\1_E^p] = Q(E) = e^{-\ell}$.
+
+By the latent-omission construction of $P_0$, the marginal of $P_0$ on $(X, Y)$ is the product insertion law with kernel $K$, so $P_0(Y \in E \mid X = x) = (K \1_E)(x) \ge \varepsilon^n Q(E) > 0$ for every $x \in \supp(P)$. Consequently, the tilted law $R(x, y, j) = P(x)\, P_0(y, j \mid X = x,\, Y \in E)$ is well-defined and has Radon--Nikodym derivative
+\[
+  \frac{dR}{dP_0}(x, y, j) \;=\; \frac{\1_E(y)}{(K \1_E)(x)}.
+\]
+Computing the KL divergence and applying~\eqref{eq:reverse-moment-kf} gives
+\[
+  \DKL(R \,\Vert\, P_0)
+  \;=\; \E_R\!\left[\ln\frac{1}{(K \1_E)(X)}\right]
+  \;=\; -\E_P\bigl[\ln(K \1_E)\bigr]
+  \;\le\; -\frac{1}{p}\ln\E_Q\bigl[\1_E^p\bigr]
+  \;=\; (1 + \delta)\ell.
+\]
+
+For the omission control, under $P_0$ the latent indicators $O_1, \dots, O_n$ are i.i.d.\ $\Bern(\varepsilon)$, so $J = \sum_{j=1}^n O_j \sim \Bin(n, \varepsilon)$. Setting $\lambda := \frac{1}{2}\ln(1/\varepsilon) = \frac{L}{2} = \frac{\delta(b - 1)}{16} - 1 \ge \ln n + 1 > 0$, the cumulant generating function of $J$ satisfies
+\[
+  \ln\E_{P_0}\bigl[e^{\lambda J}\bigr]
+  \;=\; n\ln\bigl(1 - \varepsilon + \varepsilon e^\lambda\bigr)
+  \;=\; n\ln\bigl(1 - \varepsilon + \sqrt{\varepsilon}\bigr)
+  \;\le\; n\sqrt{\varepsilon}
+  \;=\; n\, e^{-L/2}
+  \;\le\; e^{-1} \;<\; 1.
+\]
+Finally, applying the Donsker--Varadhan variational inequality~\cite{DV75} (equivalently, nonnegativity of $\DKL(R \,\Vert\, P_\lambda)$ for the exponentially tilted law $dP_\lambda / dP_0 := e^{\lambda J} / \E_{P_0}[e^{\lambda J}]$) yields
+\[
+  \lambda\,\E_R[J] \;\le\; \DKL(R \,\Vert\, P_0) + \ln\E_{P_0}\bigl[e^{\lambda J}\bigr] \;<\; (1 + \delta)\ell + 1.
+\]
+Dividing by $\lambda = \delta(b - 1)/16 - 1 > 0$ proves~\eqref{eq:rare-event-insertion}.
+\end{proof}
+
+\begin{remark}[Breakdown at $\varepsilon = 0$, constants, reverse hypercontractivity, and general spaces]
+\label{rem:extensions}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Necessity of positive omission probability.} Setting $\varepsilon = 0$ destroys~\eqref{eq:reverse-moment-kf} for every finite block size $b \ge 1$ and every $p \in (0, 1)$: if $P$ has support size at least $2$ and $x_0 \in \supp(P)$ satisfies $P(x_0) < 1$, then for $E := \{y \in \mathcal{X}^b : y_1 = \dots = y_b = x_0\}$ we have $Q(E) = P(x_0)^b > 0$, yet $(K_{P, b, 0}\1_E)(x) = 0$ for every $x \neq x_0$, giving $\E_P[\ln(K_{P, b, 0}\1_E)] = -\infty$. Theorem~\ref{thm:reverse-moment-insertion}(iii) quantifies this breakdown: for distribution-free validity, the block size must grow at least linearly in $\frac{p}{1 - p}\ln(1/\varepsilon)$ as $\varepsilon \downarrow 0$ or $p \uparrow 1$.
+  \item \emph{Sharp asymptotic constant.} Theorem~\ref{thm:reverse-moment-insertion} leaves a factor-$8$ gap between the sufficient threshold $b \ge 2\lceil 4\alpha(2 + \ln(1/\varepsilon))\rceil$ and the necessary condition $b > \alpha(\ln(1/\varepsilon) - 1 + \varepsilon)$. Determining the sharp asymptotic constant $c_*(\alpha) := \limsup_{\varepsilon \downarrow 0} b_{\min}(\alpha, \varepsilon)/(\alpha\ln(1/\varepsilon)) \in [1, 8]$ for~\eqref{eq:scalar-recip-avg} remains an attractive open question.
+  \item \emph{The $p = \frac{1}{2}$ specialization.} At $p = \frac{1}{2}$ ($\alpha = 1$, $\delta = 1$), Theorem~\ref{thm:reverse-moment-insertion} yields $\E_P[\ln(K f)] \ge 2\ln\E_Q[\sqrt{f}]$ for every integer $b_j \ge 2\lceil 4(2 + \ln(1/\varepsilon_j))\rceil$, and Corollary~\ref{cor:rare-event-insertion} gives $\DKL(R \,\Vert\, P_0) \le 2\ell$ and $\E_R[J] \le (2\ell + 1)/((b - 1)/16 - 1)$ whenever $b \ge 16(\ln n + 2) + 1$.
+  \item \emph{Relation to reverse hypercontractivity and $L^q$-norms.} Writing $\|h\|_r := (\E[h^r])^{1/r}$ for $r \in \R \setminus \{0\}$ and $\|h\|_0 := \exp(\E[\ln h])$ for $h > 0$, the inequalities~\eqref{eq:reverse-moment-kf} and~\eqref{eq:tensor-recip} are precisely the $q = 0$ endpoint $\|K f\|_{L^0(P)} \ge \|f\|_{L^p(Q)}$ of reverse hypercontractivity~\cite{Borell82, LvHV19, MOS13} and its H\"older dual $\|K^* g\|_{L^{-\alpha}(Q)} \ge \|g\|_{L^0(P)}$ (with conjugate exponents $p' = \frac{p}{p - 1} = -\alpha$ and $q' = \frac{q}{q - 1} = 0$). By monotonicity of $r \mapsto \|h\|_r$,~\eqref{eq:reverse-moment-kf} immediately implies $\|K f\|_{L^q(P)} \ge \|f\|_{L^p(Q)}$ for all $0 \le q < p$. By contrast, the negative-exponent regime $q < 0$ is strictly stronger than $q = 0$ (its dual replaces $\|g\|_{L^0(P)}$ by the larger quantity $\|g\|_{L^{q'}(P)}$ with $q' = \frac{q}{q - 1} \in (0, 1)$) and does not follow from~\eqref{eq:reverse-moment-kf} by monotonicity.
+  \item \emph{Extension to general probability spaces.} Although stated for finitely supported laws to keep the presentation elementary, Theorem~\ref{thm:reverse-moment-insertion} extends verbatim to arbitrary probability spaces $(\mathcal{X}_j, \mathcal{F}_j, P_j)$. Indeed, the proof of part~(i) never uses finiteness of $\mathcal{X}$ and holds for every measurable $g > 0$ with $0 < \E[g] < \infty$ (the bound is immediate if $\E[g] = \infty$ or $\E[\ln g] = -\infty$). For part~(ii), to tensorize~\eqref{eq:tensor-recip} for measurable $g > 0$ bounded away from $0$ and $\infty$, let $Q_1$ denote the output law of the first block, set $\psi(y_1, x_2) := -\alpha\ln(K_1^* g)(y_1, x_2)$ (which is bounded and jointly measurable), and set $\bar{\psi}(y_1) := \E_{x_2}[\psi(y_1, x_2)]$. Defining the tilted probability measure $d\nu / dQ_1(y_1) := e^{\bar{\psi}(y_1)} / \E_{Q_1}[e^{\bar{\psi}}]$ (so $\DKL(\nu \,\Vert\, Q_1) < \infty$) and applying Fubini's theorem followed by the Donsker--Varadhan inequality~\cite{DV75} at each fixed $x_2$ gives
+  \begin{align*}
+    \ln\E_{y_1}\!\left[\exp\!\left(\E_{x_2}[\psi(y_1, x_2)]\right)\right]
+    &\;=\; \E_{\nu}[\bar{\psi}] - \DKL(\nu \,\Vert\, Q_1) \\
+    &\;=\; \E_{x_2}\!\left[\E_{\nu}[\psi(\cdot, x_2)] - \DKL(\nu \,\Vert\, Q_1)\right] \\
+    &\;\le\; \E_{x_2}\!\left[\ln\E_{y_1}\bigl[e^{\psi(y_1, x_2)}\bigr]\right],
+  \end{align*}
+  replacing the finite-sum generalized H\"older step directly. Finally, for any measurable $f \ge 0$ not $Q$-almost everywhere zero, choose $M_0 > 0$ with $\E_Q[f_{M_0}] > 0$ where $f_M := \min(f, M)$. For every $M \ge M_0$, we have $0 < \bigl(\prod_{j=1}^n \varepsilon_j\bigr)\E_Q[f_{M_0}] \le K f_M \le M$, so $g_M := 1 / (K f_M)$ is bounded away from $0$ and $\infty$ and $\ln(K f_M)$ is uniformly bounded below by the finite constant $\ln\bigl(\bigl(\prod_{j=1}^n \varepsilon_j\bigr)\E_Q[f_{M_0}]\bigr)$. Applying H\"older duality to $f_M$ and passing to $M \to \infty$ by monotone convergence yields~\eqref{eq:reverse-moment-kf} in full generality.
+\end{enumerate}
+\end{remark}
+
+\begin{thebibliography}{5}
+
+\bibitem{Borell82}
+C.~Borell,
+\emph{Positivity improving operators and hypercontractivity},
+Math.\ Z.\ \jvol{180} (1982), no.~2, 225--234.
+
+\bibitem{DV75}
+M.~D.~Donsker and S.~R.~S.~Varadhan,
+\emph{Asymptotic evaluation of certain Markov process expectations for large time. I},
+Comm.\ Pure Appl.\ Math.\ \jvol{28} (1975), no.~1, 1--47.
+
+\bibitem{LvHV19}
+J.~Liu, R.~van Handel, and S.~Verd\'u,
+\emph{Second-order converses via reverse hypercontractivity},
+Math.\ Stat.\ Learn.\ \jvol{2} (2019), no.~2, 103--163.
+
+\bibitem{MOS13}
+E.~Mossel, K.~Oleszkiewicz, and A.~Sen,
+\emph{On reverse hypercontractivity},
+Geom.\ Funct.\ Anal.\ \jvol{23} (2013), no.~3, 1062--1097.
+
+\bibitem{Raginsky16}
+M.~Raginsky,
+\emph{Strong data processing inequalities and $\Phi$-Sobolev inequalities for discrete channels},
+IEEE Trans.\ Inform.\ Theory \jvol{62} (2016), no.~6, 3355--3389.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1375 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+\usepackage[
+  unicode=true,
+  hidelinks,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Scale-Integrated Zero-One Concentration of Gaussian MMSE Under Small Entropy Growth}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+
+\title[Zero--One Concentration of Gaussian MMSE]{%
+  Scale-Integrated Zero--One Concentration of\\
+  Gaussian MMSE Under Small Entropy Growth}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 94A17; Secondary 94A15, 60E15, 28A80}
+\keywords{Gaussian channels, minimum mean squared error, entropy growth, information dimension, mutual information, heat flow}
+
+\begin{document}
+
+\begin{abstract}
+Let $U$ and $V$ be independent, finitely supported real random variables, set $D := U - V$, and let $d := H(U - V) - \frac{1}{2}(H(U) + H(V))$ denote the symmetric entropy growth of the independent difference (in nats). For an input $X$ observed through an additive Gaussian channel $Y_X = X + \sqrt{t}\,N$ at noise variance $t > 0$, let $m_X(t) := t^{-1}\E\Var(X \mid Y_X) \in [0, 1]$ be the normalized minimum mean squared error. We prove that there exists an absolute constant $C_1 > 0$ such that
+\[
+  \int_0^\infty g\bigl(m_U(t), m_V(t)\bigr)\,\frac{\dd t}{t} \;\le\; C_1\, d,
+  \qquad g(x, y) := x + y - 2xy.
+\]
+Thus small difference-entropy excess forces both estimation-error curves $m_U(t)$ and $m_V(t)$ to concentrate simultaneously near $\{0, 1\}$ and to agree with each other across almost all logarithmic noise scales. Combining this estimate with a quadratic Wasserstein continuity bound and an exact two-measurement chain-rule decomposition yields a local-scale version on any interval $[a, b] \subset (0, \infty)$ for all independent square-integrable real inputs, as well as a coordinatewise (not orthogonally invariant) sequential refinement bound for independent square-integrable vectors in $\R^r$ with arbitrary internal coordinate dependence.
+
+Three consequences follow from this scale-integrated concentration. First, for finite constellations with minimum spacing $\Delta > 0$ and difference variance $S := \Var(D) > \Delta^2$, the logarithmic duration of accurate denoising $\{m_X(t) < \eta\}$ on $[\Delta^2, S]$ equals $\log(S/\Delta^2) - 2H(X)$ for any fixed threshold $\eta \in (0, 1)$, up to an error controlled by $(1 + d)/\min(\eta, 1 - \eta)$. Second, for finite alphabets, both curves $m_U(\ee^s)$ and $m_V(\ee^s)$ are simultaneously approximated in $L^1(\R)$, and both mutual information curves $2I_U(t)$ and $2I_V(t)$ in $L^\infty((0, \infty))$, within $O(d)$ by a single union of at most $O(d)$ bounded intervals. Third, for any square-integrable $X$ with R\'enyi information dimension $d(X) = q$, we obtain a quantitative dimension jump under subtraction whenever the MMSE dimension exists, $\underline{d}(X - X') \ge q + c\,q(1 - q)$ for an absolute constant $c > 0$; conversely, if $d(X - X') = q \in (0, 1)$, then the empirical law of $m_X(\ee^{-S})$ for $S \sim \mathrm{Unif}[0, T]$ converges weakly to $(1 - q)\delta_0 + q\delta_1$, forcing full oscillation between $0$ and $1$. An explicit binary-block construction with full support $\R$ shows that the latter regime occurs even without support gaps.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+When a real random variable $X$ is observed in additive Gaussian noise $Y_X = X + \sqrt{t}\,N$ of variance $t > 0$, the minimum mean squared error (MMSE) in estimating $X$ from $Y_X$ satisfies $0 \le \E\Var(X \mid Y_X) \le t$, because the channel output $Y_X$ itself incurs squared error $t$. The normalized error
+\[
+  m_X(t) \;:=\; \frac{\E\Var(X \mid X + \sqrt{t}\,N)}{t} \;\in\; [0, 1]
+\]
+therefore measures the relative improvement achieved by optimal denoising over using the raw observation: values of $m_X(t)$ near~$0$ correspond to accurate estimation well below the noise variance, whereas values near~$1$ indicate that little improvement over the observation is possible. By the I--MMSE identity of Guo, Shamai, and Verd\'u~\cite{GSV05}, the integral of $m_X(t)$ against the scale-invariant measure $\dd t / t$ over $(0, \infty)$ equals $2H(X)$ for every finitely supported input $X$. The area beneath the profile $s \mapsto m_X(\ee^s)$ is thus fixed by the input entropy alone, whereas its shape across noise scales reflects the multiscale structure of the constellation.
+
+Consider, for example, a finite constellation formed by two widely separated copies of a smaller alphabet. Increasing the separation inflates the signal variance at fixed minimum spacing while leaving the input entropy unchanged, and across the intermediate noise scales between the fine spacing and the coarse separation a receiver can identify the copy and ignore the fine structure, making $m_X(t)$ much smaller than~$1$. Without controlling how much entropy grows under subtraction, however, a large disparity between variance and entropy does not by itself force accurate denoising at any scale; we record an explicit truncated Cantor-set example below. In this paper we show that the governing quantity is the \emph{symmetric entropy growth} (or \emph{difference-entropy excess})
+\[
+  d \;:=\; H(U - V) - \frac{1}{2}\bigl(H(U) + H(V)\bigr) \;\ge\; 0
+\]
+of two independent inputs $U$ and $V$. Whenever $d$ is small, the normalized MMSE curves $m_U(t)$ and $m_V(t)$ cannot linger at intermediate values in $(0, 1)$ and cannot separate from one another: a fixed quadratic functional capturing both intermediate values and mismatch between the two curves is bounded linearly by $d$ when integrated over all logarithmic noise variances, uniformly across all finite real alphabets.
+
+\subsection{Notation and conventions}
+\label{subsec:notation}
+
+Throughout the paper, all logarithms are natural, so discrete Shannon entropy $H(\cdot)$, differential entropy $h(\cdot)$, and mutual information $I(\cdot\,;\,\cdot)$ are measured in nats. For a real random variable $X$ and an independent standard Gaussian random variable $N \sim \mathcal{N}(0, 1)$, we write $Y_X = Y_X(t) := X + \sqrt{t}\,N$ for $t > 0$, and we set
+\[
+  m_X(t) \;:=\; t^{-1}\E\Var(X \mid Y_X(t)),
+  \qquad
+  c_X(t) \;:=\; 1 - m_X(t),
+  \qquad
+  I_X(t) \;:=\; I\bigl(X\,;\,Y_X(t)\bigr).
+\]
+We frequently parametrize the noise variance logarithmically by $s := \log t \in \R$ and denote differentiation with respect to $s$ by an overdot, so $\dot{f} = t\,\frac{\dd f}{\dd t}$.
+
+Whenever $U$ and $V$ are independent real random variables, we write $D := U - V$. For finitely supported $U$ and $V$, their symmetric entropy growth is
+\[
+  d \;:=\; H(D) - \frac{1}{2}\bigl(H(U) + H(V)\bigr).
+\]
+Nonnegativity of $d$ is immediate from $H(D) \ge \max\{H(U), H(V)\}$, which follows by conditioning on the opposite input. For arbitrary independent square-integrable real inputs $U, V$ and $t > 0$, we define the smoothed difference-entropy excess
+\[
+  J(t) \;:=\; h\bigl(D + \sqrt{2t}\,N\bigr) - \frac{1}{2}\Bigl(h\bigl(U + \sqrt{t}\,N\bigr) + h\bigl(V + \sqrt{t}\,N\bigr)\Bigr)
+\]
+and its shifted form
+\[
+  j(t) \;:=\; J(t) - \frac{1}{2}\log 2 \;=\; I_D(2t) - \frac{1}{2}\bigl(I_U(t) + I_V(t)\bigr),
+\]
+where the second equality follows by subtracting the differential entropies of the respective Gaussian noises.
+
+The bivariate kernel
+\[
+  g(x, y) \;:=\; x + y - 2xy \;=\; x(1 - y) + y(1 - x) \;=\; x(1 - x) + y(1 - y) + (x - y)^2
+\]
+is reserved exclusively for this quadratic function on $[0, 1]^2$. Probabilistically, $g(x, y)$ is the disagreement probability of two independent Bernoulli variables with means $x$ and $y$; it is affine in each coordinate separately and simultaneously controls the intermediate-value terms $x(1 - x)$, $y(1 - y)$ and the squared mismatch $(x - y)^2$. For $0 \le a < b \le \infty$ and $\eta \in (0, 1)$, we denote the logarithmic duration of accurate denoising on $[a, b]$ by
+\[
+  L_X(a, b; \eta) \;:=\; \int_a^b \ind_{\{m_X(t) < \eta\}}\,\frac{\dd t}{t}.
+\]
+The symbol $|\mathcal{U}|$ denotes the one-dimensional Lebesgue measure of a measurable set $\mathcal{U} \subseteq \R$, and $\phi(z) := (2\pi)^{-1/2}\ee^{-z^2/2}$ denotes the standard Gaussian density on $\R$. Explicit absolute constants introduced across results are indexed distinctly as $C_1, C_2, C_3, C_4$.
+
+\subsection{Overview of results and background}
+\label{subsec:overview}
+
+Our main result (Theorem~\ref{thm:endpoint}) establishes that for all independent, finitely supported real random variables $U$ and $V$, there exists an absolute constant $C_1 > 0$ such that
+\begin{equation}
+\label{eq:intro-main}
+  \int_0^\infty g\bigl(m_U(t), m_V(t)\bigr)\,\frac{\dd t}{t} \;\le\; C_1\, d.
+\end{equation}
+In particular, $\int_0^\infty m_X(t)(1 - m_X(t))\,\frac{\dd t}{t} \le C_1 d$ for each $X \in \{U, V\}$. As shown in Section~\ref{sec:constellations}, linear dependence on $d$ is sharp. We emphasize that our component-counting argument produces a very large unoptimized absolute constant $C_1$ (see Remark~\ref{rem:constants}), so \eqref{eq:intro-main} and the derived finite-constellation bounds below are structural rather than numerically sharp.
+
+To extend \eqref{eq:intro-main} to restricted intervals $[a, b] \subset (0, \infty)$ and to general square-integrable distributions (including continuous and singular laws), Section~\ref{sec:local} develops three tools: a $W_2$-Lipschitz estimate for $m_X(t)$ (Lemma~\ref{lem:move}), a fine-scale quantization cutoff (Lemma~\ref{lem:fine}), and an exact two-measurement chain-rule identity (Proposition~\ref{prop:split}) that splits the decrease $J(a) - J(b)$ into the expected posterior value of $j$ at variance $w = ab/(b - a)$ plus a nonnegative conditional mutual information $\ell(a, b)$. Theorem~\ref{thm:local} then yields an absolute constant $C_2 > 0$ such that for all independent square-integrable $U, V$ and all $0 < a < b < \infty$,
+\[
+  \int_a^b \left[g\bigl(m_U(t), m_V(t)\bigr) + \frac{2t}{b}\,m_U(t) m_V(t)\right]\frac{\dd t}{t}
+  \;\le\; C_2\bigl(1 + J(a) - J(b) - \ell(a, b)\bigr),
+\]
+where the additive constant $1$ may be omitted for finite alphabets at $a = 0$ (with $C_1$ in place of $C_2$). Section~\ref{sec:vector} telescopes this local inequality coordinate by coordinate to obtain a coordinate-dependent sequential refinement estimate (Proposition~\ref{prop:vector}) for independent square-integrable random vectors in $\R^r$ with arbitrary internal coordinate dependence.
+
+Section~\ref{sec:constellations} derives two structural corollaries for finite constellations. First, if $U$ and $V$ have minimum support spacing at least $\Delta > 0$ and $S := \Var(D) > \Delta^2$, then for every $\eta \in (0, 1)$ and $X \in \{U, V\}$, Corollary~\ref{cor:spacing} gives
+\begin{equation}
+\label{eq:intro-volume}
+  \log\bigl(\sqrt{S}/\Delta\bigr) - H(X)
+  \;=\; \frac{1}{2} L_X(\Delta^2, S; \eta) + O_\eta(1 + d).
+\end{equation}
+Thus a large logarithmic gap between the normalized spread $\sqrt{S}/\Delta$ and the effective alphabet size $\ee^{H(X)}$, relative to $1 + d$, forces accurate denoising across a correspondingly long logarithmic range of noise variances. Second, Corollary~\ref{cor:ramps} shows that there is a single union $\mathcal{U} \subset \R$ of at most $C_4 d$ bounded intervals whose indicator approximates both $m_U(\ee^s)$ and $m_V(\ee^s)$ within $C_4 d$ in $L^1(\R)$, and whose tail measures $|\mathcal{U} \cap [\log t, \infty)|$ approximate both $2I_U(t)$ and $2I_V(t)$ within $C_4 d$ uniformly over $t > 0$.
+
+\begin{remark}[Necessity of controlling the difference-entropy excess]
+\label{rem:cantor-necessity}
+The error term depending on $d$ in \eqref{eq:intro-volume} cannot be omitted. Indeed, consider the $k$-digit truncated middle-thirds Cantor constellation $X = \sum_{j=0}^{k-1} 3^j \xi_j$ with independent $\xi_j \sim \mathrm{Unif}\{0, 2\}$ ($k \ge 2$), and let $X'$ be an independent copy. Here the minimum spacing is $\Delta = 2$, the difference variance is $S = 2\sum_{j=0}^{k-1} 9^j = (9^k - 1)/4 > \Delta^2$, and $H(X) = k\log 2$, so $\log(S/\Delta^2) - 2H(X) = 2k\log(3/2) + O(1) \to \infty$ as $k \to \infty$. Yet every $t \in [\Delta^2, S] \subset [1, 3^{2k}]$ lies in $[3^{2m}, 3^{2m+2}]$ for some $m \in \{0, \dots, k - 1\}$. Conditioning on all other digits $(\xi_j)_{j \neq m}$ cannot increase the MMSE and leaves $3^m \xi_m$ in Gaussian noise of variance $t$; by scale invariance, with $u := t / 3^{2m} \in [1, 9]$, we obtain $m_X(t) \ge m_{\xi_m}(u) \ge \frac{1}{9}\,m_{2\mathrm{Bern}(1/2)}(1) > 0$ (by monotonicity of unnormalized MMSE in the noise variance), and in fact $m_X(t) \ge m_{2\mathrm{Bern}(1/2)}(9) > 0$ (since $|\xi_m - 1| = 1$ implies posterior variance at most~$1$ and hence $\dot{m}_{\xi_m}(u) \le 0$ on $[1, \infty)$ by \eqref{eq:c-evolution} below). Thus $L_X(\Delta^2, S; \eta) = 0$ for every $\eta \in (0, m_{2\mathrm{Bern}(1/2)}(9))$. The reconciliation is that the signed digits $\xi_j - \xi'_j \in \{-2, 0, 2\}$ are uniquely determined by $X - X'$ and each has entropy $\frac{3}{2}\log 2$, whence $d = H(X - X') - H(X) = \frac{k}{2}\log 2$ also grows linearly with $k$.
+\end{remark}
+
+\begin{remark}[Symmetry under negation and independent sums]
+\label{rem:sum-symmetry}
+Because centered Gaussian noise satisfies $N \stackrel{\mathrm{d}}{=} -N$, negating an input leaves its normalized MMSE, mutual information, differential entropy after Gaussian smoothing, and discrete entropy invariant: $m_{-V}(t) = m_V(t)$, $I_{-V}(t) = I_V(t)$, $h(-V + \sqrt{t}\,N) = h(V + \sqrt{t}\,N)$, and $H(-V) = H(V)$. Replacing $V$ by $-V$ therefore shows that every theorem and corollary in this paper holds verbatim for independent sums $U + V$ and $X + X'$, with $d = H(U + V) - \frac{1}{2}(H(U) + H(V))$ and $J(t) = h(U + V + \sqrt{2t}\,N) - \frac{1}{2}(h(U + \sqrt{t}\,N) + h(V + \sqrt{t}\,N))$.
+\end{remark}
+
+Section~\ref{sec:dimension} applies Theorem~\ref{thm:local} in the high signal-to-noise regime $t \downarrow 0$ to R\'enyi information dimension and MMSE dimension, following Wu and Verd\'u~\cite{WV10,WV11}. For a square-integrable real variable $X$ with information dimension $d(X) = q$ and independent copy $X'$, Corollary~\ref{cor:dimension} shows that if $\nu_T$ denotes the law of $m_X(\ee^{-S})$ for $S \sim \mathrm{Unif}[0, T]$, then
+\[
+  \underline{d}(X - X') - q \;\ge\; c \liminf_{T \to \infty} \int_0^1 u(1 - u)\,\nu_T(\dd u),
+  \qquad c := \frac{4}{C_2} > 0,
+\]
+together with the matching upper-dimension bound $\overline{d}(X - X') - q \ge c \limsup_{T \to \infty} \int_0^1 u(1 - u)\,\nu_T(\dd u)$. Consequently, existence of the MMSE dimension $\lim_{t \downarrow 0} m_X(t)$ forces the quantitative dimension jump $\underline{d}(X - X') \ge q + c\,q(1 - q)$, whereas preservation of information dimension under subtraction ($d(X - X') = q \in (0, 1)$) forces weak convergence $\nu_T \Rightarrow (1 - q)\delta_0 + q\delta_1$ and therefore full oscillation $\liminf_{t \downarrow 0} m_X(t) = 0$ and $\limsup_{t \downarrow 0} m_X(t) = 1$. Proposition~\ref{prop:blocks} complements this dichotomy with an explicit full-support distribution on $\R$ satisfying $d(X) = d(X - X') = q$ for every $q \in (0, 1)$.
+
+\smallskip
+\noindent\emph{Connections to existing literature.}
+Our Gaussian-channel identities rely on the I--MMSE relation of Guo, Shamai, and Verd\'u~\cite{GSV05}, the MMSE derivative formula of Guo, Wu, Shamai, and Verd\'u~\cite{GWSV11}, and the functional and dimensional theory of MMSE developed by Wu and Verd\'u~\cite{WV10,WV11,WV12}. The heat-flow dissipation $\lambda(t) = -2\dot{J}(t)$ in Section~\ref{sec:identities} is the classical Fisher-information deficit underlying Stam's inequality~\cite{Stam59} and Blachman's proof of the entropy power inequality~\cite{Blachman65}. Score-projection methods for Fisher information inequalities have been developed extensively in connection with the central limit theorem, notably by Johnson and Barron~\cite{JB04}; entropy growth under convolution has also been analyzed via spectral gaps for log-concave measures by Ball and Nguyen~\cite{BN12} and in connection with Gaussian codebooks by Gavalakis, Kontoyiannis, and Madiman~\cite{GKM24}. The symmetric difference-entropy excess $d = H(U - V) - \frac{1}{2}(H(U) + H(V))$ also appears in the information-theoretic literature on sums of independent random variables (see Kontoyiannis and Madiman~\cite{KM14} and Tao~\cite{Tao10}), and multiscale entropy-growth phenomena have been studied from a fractal-geometric viewpoint by Hochman~\cite{Hochman14} and Varj\'u~\cite{Varju19}. In contrast to Hochman's qualitative inverse theorem~\cite{Hochman14} (which characterizes small entropy growth at fine dyadic resolutions via asymptotic concentration of dyadic component entropies without an explicit dependence on the growth parameter) and Bourgain-type discretized self-convolution dimension-increase results on $\R$ (which typically require multiscale non-concentration or regularity hypotheses to rule out clustered behavior and yield qualitative or non-explicit dimension increments), Theorem~\ref{thm:endpoint} is non-asymptotic and completely uniform over all finite real alphabets: it controls the scale-integrated quadratic MMSE functional $\int_0^\infty g(m_U(t), m_V(t))\,\frac{\dd t}{t}$ linearly in $d$ with a single universal constant, independent of alphabet size, support diameter, or input entropy. At the level of information dimension, Corollary~\ref{cor:dimension} converts this linear bound directly into a quantitative dichotomy: existence of the MMSE dimension replaces geometric non-concentration hypotheses and enforces the explicit dimension jump $\underline{d}(X - X') \ge q + c\,q(1 - q)$ (whose quadratic profile $q(1 - q)$ has the sharp order as $q \to 0$ and as $q \to 1$), whereas preservation of information dimension under subtraction forces weak convergence of the logarithmic empirical MMSE law to $(1 - q)\delta_0 + q\delta_1$.
+
+\smallskip
+\noindent\emph{Proof strategy.}
+For independent finitely supported inputs $U, V$, the proof of Theorem~\ref{thm:endpoint} proceeds in five stages. First, we decompose the Gaussian channel score $e_X = \E[N_X \mid Y_X]$ orthogonally into the conditional bias $r_X = \E[e_X \mid X]$, the linear noise component $c_X N_X$, and an orthogonal residual $w_X$. Projecting the difference score $(e_U - e_V)/\sqrt{2}$ through nested $\sigma$-fields and expanding in Hermite polynomials controls both the residual energies $R_X = \E[w_X^2]$ and the non-additive component $\kappa = r_U - r_V - \E[r_U - r_V \mid D]$ directly by the heat-flow dissipation $\lambda(t)$ (Lemma~\ref{lem:projection}). Second, differentiating the bias energy $B_X = \E[r_X^2]$ along the heat flow and bounding $\E[v_X(1 - v_X)^2]$ via translations of the square-root density yields the weighted estimate $\int_\R m_X^2 c_X\,\dd s \le 250 \int_\R R_X\,\dd s$ (Lemmas~\ref{lem:bias}--\ref{lem:endpoint-weight}). Third, under a temporary hypothesis that no binary function of either input shares too much information with $D$, a tail-bootstrapping argument on $r_X$ combined with a second-observation comparison forces $M(t/2) \ge 1.9 M(t) - O(\lambda(t))$ whenever $M := m_U + m_V$ is small. Fourth, counting components of $\{M < \rho\}$ via the weighted bound removes the extra factor $m_X$ and establishes \eqref{eq:intro-main} under the binary-event hypothesis. Finally, an induction on $|\supp(U)| + |\supp(V)|$ exploits the separate affinity of $g(x, y)$ to discharge the temporary binary-event hypothesis unconditionally.
+
+\section{Entropy dissipation, score projection, and conditional bias}
+\label{sec:identities}
+
+Throughout this section, $U$ and $V$ denote independent, finitely supported real random variables, with $D := U - V$ and symmetric entropy growth $d := H(D) - \frac{1}{2}(H(U) + H(V))$. We consider two Gaussian experiments involving $D$: subtracting independent noisy observations of $U$ and $V$ doubles the noise variance and produces an exact score-projection identity, whereas observing $D$ at the same noise variance as $U$ and $V$ permits direct comparison of the two estimation curves.
+
+\subsection{Heat flow and the two noise variances}
+\label{subsec:heat-flow}
+
+For a single finitely supported input $X$ and an independent standard Gaussian $N$, set $Y = Y_X := X + \sqrt{t}\,N$ ($t > 0$) and $s := \log t$. Define
+\[
+  e \;:=\; \E[N \mid Y],
+  \qquad
+  v \;:=\; \Var(N \mid Y),
+  \qquad
+  m \;:=\; \E[v],
+  \qquad
+  c \;:=\; \E[e^2] \;=\; 1 - m.
+\]
+We write $e(y) = e_t(y)$ and $v(y) = v_t(y)$ for the conditional expectations evaluated at $Y = y$, and attach subscripts ($m_X$, $c_X$, $e_X$, $v_X$, $Y_X$) when distinguishing inputs. Since $X = Y - \sqrt{t}\,N$, we have $\Var(X \mid Y) = t\,v$, so $m_X(t) = \E[v_X]$ matches the definition in Section~\ref{subsec:notation}.
+
+Let $p = p_t$ denote the probability density of $Y$, and define the scale-normalized spatial derivative $\partial := \sqrt{t}\,\partial_y$. Differentiating the finite Gaussian mixture $p_t(y) = \sum_x \PP(X = x) t^{-1/2}\phi((y - x)/\sqrt{t})$ yields the heat and score identities
+\begin{equation}
+\label{eq:heat-score}
+  \dot{p} \;=\; \frac{1}{2}\partial^2 p,
+  \qquad
+  e \;=\; -\partial\log p,
+  \qquad
+  \partial e \;=\; 1 - v.
+\end{equation}
+Indeed, setting $n_x(y) := (y - x)/\sqrt{t}$, the posterior probability weight $\PP(X = x \mid Y = y)$ has $\partial$-derivative equal to itself multiplied by $e(y) - n_x(y)$; differentiating the posterior mean $e(y) = \sum_x \PP(X = x \mid Y = y)\,n_x(y)$ immediately gives $\partial e(y) = 1 - \sum_x \PP(X = x \mid Y = y)\,(n_x(y) - e(y))^2 = 1 - v(y)$. On every compact subinterval of $(0, \infty)$, each standardized coordinate $n_x(y)$ grows at most linearly in $|y|$, and repeated differentiation of the finitely many posterior weights in $y$ or $s$ produces sums of weights multiplied by polynomials in the $n_x(y)$ with locally bounded coefficients. Moreover, retaining a single positive Gaussian component in $p_t(y)$ shows that $|\log p_t(y)|$ grows at most quadratically in $|y|$. Because $p_t$ decays like a Gaussian as $|y| \to \infty$, differentiation under integrals and integration by parts are justified throughout this section.
+
+Integrating $-\dot{p}\log p = -\frac{1}{2}(\partial^2 p)\log p$ by parts and subtracting the noise differential entropy $\frac{1}{2}\log(2\pi\ee t)$ yields de Bruijn's identity and the I--MMSE relation~\cite{GSV05} in logarithmic variance coordinates:
+\begin{equation}
+\label{eq:heat-information}
+  \frac{\dd}{\dd s} h(Y_X) \;=\; \frac{1}{2} c_X(t),
+  \qquad
+  -2\dot{I}_X(t) \;=\; m_X(t).
+\end{equation}
+Equivalently, setting $\gamma := 1/t$, rescaling the observation gives $\frac{\dd}{\dd\gamma} I(X; \sqrt{\gamma}\,X + N) = \frac{1}{2} t\, m_X(t) = \frac{1}{2}\E[(X - \E[X \mid Y_X])^2]$. As $t \downarrow 0$, nearest-point decoding on the finite support of $X$ has vanishing error probability, so Fano's inequality gives $\lim_{t \downarrow 0} I_X(t) = H(X)$ (the singleton case being immediate). As $t \to \infty$, the Gaussian maximum-entropy bound gives $0 \le I_X(t) \le \frac{1}{2}\log(1 + \Var(X)/t) \to 0$. Integrating \eqref{eq:heat-information} therefore yields the area identity
+\begin{equation}
+\label{eq:mmse-area}
+  \int_0^\infty m_X(t)\,\frac{\dd t}{t} \;=\; 2H(X).
+\end{equation}
+
+Now take independent standard Gaussian noises $N_U$ and $N_V$, jointly independent of $(U, V)$, and define
+\[
+  Z \;:=\; \frac{N_U - N_V}{\sqrt{2}},
+  \qquad
+  T \;:=\; Y_U - Y_V \;=\; D + \sqrt{2t}\,Z,
+  \qquad
+  \lambda(t) \;:=\; -2\dot{J}(t),
+\]
+where $J(t) = h(T) - \frac{1}{2}(h(Y_U) + h(Y_V))$.
+
+\begin{lemma}[Entropy dissipation and equal-variance mismatch]
+\label{lem:dissipation}
+Set $\xi := (e_U - e_V)/\sqrt{2}$. Then for every $t > 0$,
+\begin{equation}
+\label{eq:loss}
+  \lambda(t) \;=\; \E\Bigl[\bigl(\xi - \E[\xi \mid T]\bigr)^2\Bigr],
+  \qquad
+  \int_0^\infty \lambda(t)\,\frac{\dd t}{t} \;=\; 2d.
+\end{equation}
+Moreover, at equal noise variance,
+\begin{equation}
+\label{eq:mismatch}
+  \int_0^\infty \bigl|m_U(t) - m_V(t)\bigr|\,\frac{\dd t}{t} \;\le\; 4d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By independence of $(U, N_U)$ and $(V, N_V)$, we have $\xi = \E[Z \mid Y_U, Y_V]$, and because $T = Y_U - Y_V$ is measurable with respect to $\sigma(Y_U, Y_V)$, the tower property gives $\E[\xi \mid T] = \E[Z \mid T]$. Since $e_U$ and $e_V$ are independent and centered, \eqref{eq:heat-information} yields
+\[
+  \lambda(t)
+  \;=\; \frac{1}{2}\bigl(c_U(t) + c_V(t)\bigr) - c_D(2t)
+  \;=\; \E[\xi^2] - \E\bigl[\E[\xi \mid T]^2\bigr]
+  \;=\; \E\Bigl[\bigl(\xi - \E[\xi \mid T]\bigr)^2\Bigr].
+\]
+For the integral, writing $J(t) = \frac{1}{2}\log 2 + I_D(2t) - \frac{1}{2}(I_U(t) + I_V(t))$ gives $\lim_{t \downarrow 0} J(t) = \frac{1}{2}\log 2 + d$ and $\lim_{t \to \infty} J(t) = \frac{1}{2}\log 2$, so integrating $-2\dot{J}(t)$ over $s \in \R$ establishes \eqref{eq:loss}.
+
+To prove \eqref{eq:mismatch}, observe $D + \sqrt{t}\,N$ with a fresh independent standard Gaussian $N$. Conditioning additionally on $V$ reduces the estimation of $D$ to estimating $U$ from $U + \sqrt{t}\,N$, while conditioning on $U$ reduces it to estimating $-V$ from $-V + \sqrt{t}\,N$. Since side information cannot increase mean squared error, we obtain $m_D(t) \ge \max\{m_U(t), m_V(t)\}$, and hence
+\[
+  \bigl|m_U(t) - m_V(t)\bigr| \;\le\; 2m_D(t) - m_U(t) - m_V(t).
+\]
+Integrating against $\dd t / t$ and applying \eqref{eq:mmse-area} yields $4H(D) - 2H(U) - 2H(V) = 4d$.
+\end{proof}
+
+\subsection{Projection onto the input and the Gaussian noise}
+\label{subsec:projection}
+
+For a single channel $Y = X + \sqrt{t}\,N$, decompose the score $e = \E[N \mid Y]$ into three pieces:
+\begin{equation}
+\label{eq:score-split}
+  e \;=\; r + c N + w,
+  \qquad
+  r \;:=\; \E[e \mid X],
+  \qquad
+  B \;:=\; \E[r^2],
+  \qquad
+  R \;:=\; \E[w^2].
+\end{equation}
+Here $r$ represents the normalized conditional bias of the posterior mean estimator, in the sense that $\E[X - \E[X \mid Y] \mid X] = \sqrt{t}\,r$. Because $N$ is centered and independent of $X$, and $\E[e N] = \E[\E[N \mid Y]^2] = c$, the three summands $r$, $cN$, and $w := e - r - cN$ are pairwise orthogonal in $L^2$: indeed $\E[r N] = 0$, $\E[w r] = \E[(e - r)r] = 0$, and $\E[w N] = \E[e N] - c\E[N^2] = 0$. Consequently, $c = \E[e^2] = B + c^2 + R$, which rearranges to
+\begin{equation}
+\label{eq:bias-energy}
+  B + R \;=\; c(1 - c) \;=\; c m,
+  \qquad
+  0 \;\le\; B + c^2 \;=\; c - R \;\le\; c.
+\end{equation}
+
+\begin{lemma}[Score-projection bound via Hermite expansion]
+\label{lem:projection}
+Set $\kappa := r_U - r_V - \E[r_U - r_V \mid D]$. Then at every noise variance $t > 0$,
+\begin{equation}
+\label{eq:projection}
+  \frac{1}{2}\E[\kappa^2] + \frac{1}{4}(R_U + R_V) \;\le\; \lambda(t).
+\end{equation}
+In particular, $\E[\kappa^2] \le 2\lambda(t)$ and $R_U + R_V \le 4\lambda(t)$.
+\end{lemma}
+
+\begin{proof}
+Consider the nested $\sigma$-fields $\sigma(T) \subseteq \sigma(D, Z) \subseteq \sigma(U, V, Z)$, and let $\Pi_1$ and $\Pi_2$ denote conditional expectation onto $\sigma(D, Z)$ and $\sigma(U, V, Z)$, respectively. By Lemma~\ref{lem:dissipation} and Pythagoras's theorem in $L^2$,
+\[
+  \lambda(t) \;=\; \|\xi - \E[\xi \mid T]\|_2^2
+  \;\ge\; \|\xi - \Pi_2 \xi\|_2^2 + \|\Pi_2 \xi - \Pi_1 \xi\|_2^2.
+\]
+Conditioning $\Pi_2 \xi - \Pi_1 \xi$ on $(U, V)$ cannot increase its $L^2$-norm. Since $\E[\xi \mid U, V] = (r_U - r_V)/\sqrt{2}$, and since $Z$ is independent of $(U, V)$ so that averaging any function of $(D, Z)$ over $Z$ leaves its conditional expectation given $D$, we have $\E[\Pi_2 \xi - \Pi_1 \xi \mid U, V] = \kappa/\sqrt{2}$. Hence $\|\Pi_2 \xi - \Pi_1 \xi\|_2^2 \ge \frac{1}{2}\E[\kappa^2]$.
+
+To lower bound $\|\xi - \Pi_2 \xi\|_2^2$, expand $e_X(X + \sqrt{t}\,N_X)$ at fixed $X$ in the orthonormal Gaussian Hermite polynomials $\{H_j\}_{j \ge 0}$ (with $H_0(z) = 1$ and $H_1(z) = z$). For $X \in \{U, V\}$, we have the $L^2$-convergent expansion
+\[
+  e_X \;=\; r_X + (c_X + a_X) N_X + \sum_{j=2}^\infty b_{X, j} H_j(N_X),
+\]
+where $a_X$ and $b_{X, j}$ are measurable functions of $X$ alone, and $\E[a_X] = 0$ because $\E[e_X N_X] = c_X$. By orthogonality of the Hermite basis given $X$,
+\[
+  R_X \;=\; \E[a_X^2] + \sum_{j=2}^\infty \E[b_{X, j}^2].
+\]
+Put $\rho_U := 1/\sqrt{2}$ and $\rho_V := -1/\sqrt{2}$. For every $u \in \R$, the Hermite generating series $\exp(u N_X - u^2/2) = \sum_{j=0}^\infty \frac{u^j}{\sqrt{j!}} H_j(N_X)$ converges absolutely in $L^2$ since $\|H_j(N_X)\|_2 = 1$ and $\sum_{j=0}^\infty |u|^j / \sqrt{j!} < \infty$. By $L^2$-continuity of conditional expectation, $\E[\cdot \mid Z]$ commutes with the sum. Because $(N_X, Z)$ is jointly centered Gaussian with correlation $\rho_X$ and unit variances, we obtain
+\begin{align*}
+  \sum_{j=0}^\infty \frac{u^j}{\sqrt{j!}}\,\E[H_j(N_X) \mid Z]
+  &\;=\; \E\bigl[\exp(u N_X - u^2/2) \mid Z\bigr] \\
+  &\;=\; \exp\bigl(u\rho_X Z - u^2\rho_X^2/2\bigr)
+   \;=\; \sum_{j=0}^\infty \frac{u^j}{\sqrt{j!}}\,\rho_X^j H_j(Z)
+\end{align*}
+in $L^2$ for all $u \in \R$, and comparing coefficients of $u^j / \sqrt{j!}$ gives $\E[H_j(N_X) \mid Z] = \rho_X^j H_j(Z)$ for all $j \ge 0$. Set $b_{X, 0} := r_X$, $b_{X, 1} := c_X + a_X$, and $\xi_j := (b_{U, j} H_j(N_U) - b_{V, j} H_j(N_V))/\sqrt{2}$ for all $j \ge 0$, so that $\xi = \sum_{j=0}^\infty \xi_j$ in $L^2$. Because $(N_U, N_V)$ is independent of $(U, V)$ with $N_U \perp N_V$, the components $\xi_j$ are pairwise orthogonal in $L^2$ before projection: for $j \neq k$, the same-input terms vanish by orthogonality of $\{H_j(N_X)\}_{j \ge 0}$, while the cross-terms satisfy
+\[
+  \E\bigl[b_{U, j} b_{V, k} H_j(N_U) H_k(N_V)\bigr]
+  \;=\; \E[b_{U, j}]\,\E[b_{V, k}]\,\E[H_j(N_U)]\,\E[H_k(N_V)] \;=\; 0,
+\]
+since $j \neq k$ forces $\max(j, k) \ge 1$ and $\E[H_m(N_X)] = 0$ for every $m \ge 1$. Moreover, $\Pi_2 \xi_j = \frac{1}{\sqrt{2}}(b_{U, j}\rho_U^j - b_{V, j}\rho_V^j) H_j(Z)$ is likewise pairwise orthogonal across $j \ge 0$ by orthogonality of $\{H_j(Z)\}_{j \ge 0}$ given $(U, V)$. Since $\Pi_2$ is an orthogonal projection in $L^2$, we have $\E[(\xi_j - \Pi_2 \xi_j)(\xi_k - \Pi_2 \xi_k)] = \E[\xi_j \xi_k] - \E[(\Pi_2 \xi_j)(\Pi_2 \xi_k)] = 0$ for all $j \neq k$; thus the projection losses $\xi_j - \Pi_2 \xi_j$ are pairwise orthogonal across all $j \ge 0$, and $L^2$-continuity of $\Pi_2$ yields $\|\xi - \Pi_2 \xi\|_2^2 = \sum_{j=0}^\infty \|\xi_j - \Pi_2 \xi_j\|_2^2$.
+
+For each degree $j \ge 2$, the term $(b_{U, j} H_j(N_U) - b_{V, j} H_j(N_V))/\sqrt{2}$ in $\xi$ has squared $L^2$-norm $\frac{1}{2}(\E[b_{U, j}^2] + \E[b_{V, j}^2])$, while its image under $\Pi_2$ is $2^{-(j+1)/2}(b_{U, j} - (-1)^j b_{V, j}) H_j(Z)$, whose squared norm satisfies
+\[
+  2^{-j-1}\E\bigl[(b_{U, j} - (-1)^j b_{V, j})^2\bigr]
+  \;\le\; 2^{-j}\bigl(\E[b_{U, j}^2] + \E[b_{V, j}^2]\bigr)
+  \;\le\; \frac{1}{4}\bigl(\E[b_{U, j}^2] + \E[b_{V, j}^2]\bigr).
+\]
+Thus at least half of the squared norm is lost in every degree $j \ge 2$, contributing at least $\frac{1}{4}\sum_{j \ge 2}(\E[b_{U, j}^2] + \E[b_{V, j}^2])$. In degree $j = 1$, the centered linear component $(a_U N_U - a_V N_V)/\sqrt{2}$ is orthogonal to the constant-coefficient component $(c_U N_U - c_V N_V)/\sqrt{2}$ both before and after applying $\Pi_2$, since $\E[a_U] = \E[a_V] = 0$. The image of $(a_U N_U - a_V N_V)/\sqrt{2}$ under $\Pi_2$ is $\frac{1}{2}(a_U + a_V) Z$. By independence and centering, $\E[a_U a_V] = 0$, so its squared norm drops from $\frac{1}{2}(\E[a_U^2] + \E[a_V^2])$ to $\frac{1}{4}(\E[a_U^2] + \E[a_V^2])$, losing exactly $\frac{1}{4}(\E[a_U^2] + \E[a_V^2])$. Since the constant-coefficient linear term has nonnegative projection loss, summing over all degrees yields $\|\xi - \Pi_2 \xi\|_2^2 \ge \frac{1}{4}(R_U + R_V)$, completing the proof of \eqref{eq:projection}.
+\end{proof}
+
+\subsection{Evolution of the conditional bias}
+\label{subsec:bias-evolution}
+
+Returning to a single finitely supported input $X$ (suppressing the subscript), we compute the derivatives of $c = 1 - m$ and $B = \E[r^2]$ along $s = \log t$. The formula for $\dot{c}$ is the logarithmic-coordinate form of the scalar MMSE derivative~\cite{GWSV11}.
+
+\begin{lemma}[Evolution of $c$ and $B$]
+\label{lem:bias}
+Set $Q := \E\bigl[w(N - e)(1 - v)\bigr]$ and $F := \E\bigl[v(1 - v)^2\bigr]$. Then for every $t > 0$,
+\begin{align}
+  \dot{c} &\;=\; c - \E\bigl[(\partial e)^2\bigr] \;=\; \E\bigl[v(1 - v)\bigr], \label{eq:c-evolution}\\
+  \dot{B} &\;=\; B - 2c\dot{c} - 2Q, \qquad Q^2 \;\le\; R F. \label{eq:b-evolution}
+\end{align}
+In particular, $B = \frac{\dd}{\dd s}(B + c^2) + 2Q$.
+\end{lemma}
+
+\begin{proof}
+At fixed $y$, writing $\partial p = -e p$ and differentiating once more gives $\partial^2 p = (e^2 - \partial e)p$, so \eqref{eq:heat-score} yields $\dot{(\log p)} = \frac{1}{2}(e^2 - \partial e)$. Because the factor $\sqrt{t} = \ee^{s/2}$ inside $\partial = \sqrt{t}\,\partial_y$ satisfies $\frac{\dd}{\dd s}(\partial f) = \frac{1}{2}\partial f + \partial\dot{f}$, differentiating $e = -\partial\log p$ gives
+\begin{equation}
+\label{eq:e-evolution}
+  \dot{e} \;=\; \frac{1}{2} e + \frac{1}{2}\partial^2 e - e\,\partial e.
+\end{equation}
+For any smooth test function $\varphi = \varphi_t(y)$ of polynomial growth in $|y|$ with polynomial-growth derivatives, integration by parts against $p$ (using $\partial p = -e p$ and $\dot{p} = \frac{1}{2}\partial^2 p$) yields
+\[
+  \E[\partial\varphi(Y)] \;=\; \E[e\,\varphi(Y)],
+  \qquad
+  \frac{\dd}{\dd s}\E[\varphi(Y)] \;=\; \E\Bigl[\dot{\varphi}(Y) + \frac{1}{2}\partial^2\varphi(Y)\Bigr].
+\]
+Applying the second identity to $\varphi = e^2$, noting that $\dot{(e^2)} = 2e\dot{e}$ and $\frac{1}{2}\partial^2(e^2) = e\partial^2 e + (\partial e)^2$, and substituting \eqref{eq:e-evolution} gives
+\[
+  \dot{c} \;=\; c + 2\E[e\,\partial^2 e] - 2\E[e^2\partial e] + \E\bigl[(\partial e)^2\bigr].
+\]
+Applying the first identity to $\varphi = e\,\partial e$ gives $\E[e^2\partial e] = \E[\partial(e\,\partial e)] = \E[(\partial e)^2] + \E[e\,\partial^2 e]$, so the middle terms cancel up to $-2\E[(\partial e)^2]$. Using $\partial e = 1 - v$ and $\E[1 - v] = c$ yields $\dot{c} = c - \E[(1 - v)^2] = \E[v(1 - v)]$, proving \eqref{eq:c-evolution}.
+
+For the conditional bias $r(X) = \E[e_t(X + \sqrt{t}\,N) \mid X]$, differentiating under the Gaussian expectation at fixed $X$ (noting $\frac{\dd}{\dd s}(\sqrt{t}\,N) = \frac{1}{2}\sqrt{t}\,N$) gives
+\[
+  \dot{r} \;=\; \E\Bigl[\dot{e}(Y) + \frac{1}{2} N\,\partial e(Y) \;\Big|\; X\Bigr].
+\]
+By Gaussian integration by parts (Stein's lemma) with respect to $N \sim \mathcal{N}(0, 1)$ at fixed $X$, we have $\E[\partial^2 e(Y) \mid X] = \E[N\,\partial e(Y) \mid X]$. Substituting \eqref{eq:e-evolution} into the formula for $\dot{r}$ and replacing $\frac{1}{2}\E[\partial^2 e(Y) \mid X]$ by $\frac{1}{2}\E[N\,\partial e(Y) \mid X]$ yields
+\[
+  \dot{r}
+  \;=\; \E\Bigl[\frac{1}{2} e + (N - e)\,\partial e \;\Big|\; X\Bigr]
+  \;=\; \frac{1}{2} r + \E\bigl[(N - e)(1 - v) \mid X\bigr].
+\]
+Therefore $\dot{B} = 2\E[r\dot{r}] = B + 2\E[r(N - e)(1 - v)]$. Substituting $r = e - cN - w$ from \eqref{eq:score-split} and conditioning on $Y$, we use the identities
+\[
+  \E[N - e \mid Y] \;=\; 0,
+  \qquad
+  \E\bigl[N(N - e) \mid Y\bigr] \;=\; \E\bigl[(N - e)^2 \mid Y\bigr] \;=\; v.
+\]
+The $e$-term vanishes identically, the $-cN$-term contributes $-2c\E[v(1 - v)] = -2c\dot{c}$, and the $-w$-term contributes $-2Q$, giving $\dot{B} = B - 2c\dot{c} - 2Q$ and hence $B = \frac{\dd}{\dd s}(B + c^2) + 2Q$. Finally, conditioning on $Y$ shows $\E[(N - e)^2(1 - v)^2] = \E[v(1 - v)^2] = F$, so Cauchy--Schwarz gives $Q^2 \le \E[w^2]\,F = R F$.
+\end{proof}
+
+\subsection{A bound via translation of the square-root density}
+\label{subsec:translation}
+
+To control the third-moment quantity $F = \E[v(1 - v)^2]$ appearing in Lemma~\ref{lem:bias}, we compare the output density $p$ with its translates by two noise standard deviations.
+
+\begin{lemma}[Density-translation bound for $F$]
+\label{lem:translation}
+At every noise variance $t > 0$,
+\begin{equation}
+\label{eq:translation}
+  F \;\le\; 60 c - 12\dot{c}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $y \in \R$, set
+\begin{align*}
+  p_\pm(y) &\;:=\; p(y \pm 2\sqrt{t}),
+  \qquad
+  \Theta(y) \;:=\; \frac{p_+(y) + p_-(y)}{p(y)}, \\
+  \Psi(y) &\;:=\; \bigl(\sqrt{p_+(y)} - \sqrt{p(y)}\bigr)^2 + \bigl(\sqrt{p_-(y)} - \sqrt{p(y)}\bigr)^2.
+\end{align*}
+By the reverse triangle inequality in $\R^2$ applied to $(\sqrt{p_+}, \sqrt{p_-})$ and $(\sqrt{p}, \sqrt{p})$, we have $\Psi \ge p(\sqrt{\Theta} - \sqrt{2})^2$. On the other hand, writing $f := \sqrt{p}$, the fundamental theorem of calculus and Cauchy--Schwarz give $\|f(\cdot + h) - f\|_{L^2(\R)}^2 \le h^2 \|f'\|_{L^2(\R)}^2$ for every $h \in \R$. Using $h = \pm 2\sqrt{t}$ and $f' = \frac{1}{2} p' / \sqrt{p} = -\frac{1}{2} t^{-1/2} e\sqrt{p}$ from \eqref{eq:heat-score}, we obtain
+\[
+  \int_\R \Psi(y)\,\dd y \;\le\; 8t \int_\R |f'(y)|^2\,\dd y \;=\; 2\E[e^2] \;=\; 2c.
+\]
+
+To bound $\Theta(y)$ from below in terms of $v(y)$, observe that dividing Gaussian densities yields
+\[
+  \frac{p_\pm(y)}{p(y)}
+  \;=\; \frac{\E\bigl[\exp\bigl(-(y \pm 2\sqrt{t} - X)^2/(2t)\bigr)\bigr]}{\E\bigl[\exp\bigl(-(y - X)^2/(2t)\bigr)\bigr]}
+  \;=\; \ee^{-2}\,\E\bigl[\ee^{\mp 2N} \mid Y = y\bigr].
+\]
+Because the function $u \mapsto \ee^{2u}/u^6$ on $(0, \infty)$ attains its global minimum at $u = 3$, where its value is $\ee^6 / 3^6$, we deduce that
+\[
+  \Theta(y)
+  \;\ge\; \ee^{-2}\,\E\bigl[\ee^{2|N|} \mid Y = y\bigr]
+  \;\ge\; \frac{\ee^4}{3^6}\,\E\bigl[N^6 \mid Y = y\bigr]
+  \;\ge\; \frac{1}{16}\,v(y)^3,
+\]
+where the last inequality uses $\ee^4/3^6 > 1/16$, conditional Jensen's inequality $\E[N^6 \mid Y] \ge (\E[N^2 \mid Y])^3$, and $\E[N^2 \mid Y] \ge \Var(N \mid Y) = v(y)$.
+
+On the event $\{v > 12\}$, we have $\Theta > 12^3 / 16 = 108$, and hence $(1 - \sqrt{2/\Theta})^2 \ge (1 - \sqrt{2/108})^2 > 2/3$. Consequently,
+\[
+  \frac{1}{16}\,\E\bigl[v^3 \ind_{\{v > 12\}}\bigr]
+  \;\le\; \E\bigl[\Theta \ind_{\{v > 12\}}\bigr]
+  \;\le\; \frac{3}{2} \int_\R \Psi(y)\,\dd y
+  \;\le\; 3c,
+\]
+so $\E[v^3 \ind_{\{v > 12\}}] \le 48c$. On $\{v > 12\}$ we have $v(1 - v)^2 \le v^3$, whereas on $\{v \le 12\}$ we have $v(1 - v)^2 \le 12(1 - v)^2$. Combining the two regimes with $\E[(1 - v)^2] = c - \dot{c}$ from \eqref{eq:c-evolution} yields $F \le 48c + 12(c - \dot{c}) = 60c - 12\dot{c}$.
+\end{proof}
+
+\section{Scale-integrated zero--one concentration}
+\label{sec:endpoint}
+
+We are now ready to state and prove the central theorem of the paper.
+
+\begin{theorem}[Scale-integrated zero--one concentration for finite alphabets]
+\label{thm:endpoint}
+Let $U$ and $V$ be independent, finitely supported real random variables, set $D := U - V$, and let $d := H(D) - \frac{1}{2}(H(U) + H(V))$ be the symmetric entropy growth of the difference. There exists an absolute constant $C_1 > 0$ such that
+\begin{equation}
+\label{eq:endpoint-cross}
+  \int_0^\infty g\bigl(m_U(t), m_V(t)\bigr)\,\frac{\dd t}{t} \;\le\; C_1\, d,
+  \qquad g(x, y) \;=\; x + y - 2xy.
+\end{equation}
+In particular, $\int_0^\infty m_X(t)(1 - m_X(t))\,\frac{\dd t}{t} \le C_1\, d$ for each $X \in \{U, V\}$.
+\end{theorem}
+
+Throughout the proof we work in the logarithmic variable $s = \log t$ and suppress the argument $t = \ee^s$ inside integrals over $\R$. The proof first establishes a weighted integral bound containing an extra factor $m_X$, then eliminates this weight in the small-error regime under a temporary binary-event hypothesis by combining tail bootstrapping with a second-observation doubling inequality, and finally removes the binary-event hypothesis by induction on the total support size.
+
+\subsection{A weighted integral bound}
+\label{subsec:weighted}
+
+For any finitely supported real random variable $X$, the normalized error $m_X(\ee^s)$ vanishes as $s \to \pm\infty$: at large $t$, $m_X(t) \le \Var(X)/t \to 0$; at small $t$, if $X$ is non-constant with minimum spacing $\Delta > 0$ and diameter $L_{\mathrm{diam}} := \max\supp(X) - \min\supp(X)$, decoding to the nearest support point incurs squared error at most $L_{\mathrm{diam}}^2 \ind_{\{|N| \ge \Delta/(2\sqrt{t})\}}$, whose expectation is $o(t)$ by Gaussian tail decay (and the constant case is trivial). Combining \eqref{eq:loss} and \eqref{eq:projection} yields
+\begin{equation}
+\label{eq:endpoint-loss}
+  \int_\R \lambda\,\dd s \;=\; 2d,
+  \qquad
+  \int_\R (R_U + R_V)\,\dd s \;\le\; 8d.
+\end{equation}
+
+\begin{lemma}[Weighted $0$--$1$ integral estimate]
+\label{lem:endpoint-weight}
+For each $X \in \{U, V\}$,
+\begin{equation}
+\label{eq:endpoint-weight}
+  \int_\R m_X^2 c_X\,\dd s \;\le\; 250 \int_\R R_X\,\dd s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppress the input subscript and put $\mathcal{I} := \int_\R m^2 c\,\dd s$ and $\mathcal{R} := \int_\R R\,\dd s$. Both integrals are finite by \eqref{eq:mmse-area} and \eqref{eq:endpoint-loss}. Because $v = \Var(N \mid Y) \le \E[N^2 \mid Y]$, conditional Jensen's inequality gives $\E[v^2] \le \E[N^4] = 3$, and therefore \eqref{eq:c-evolution} yields
+\[
+  |\dot{m}| \;=\; |\dot{c}| \;=\; \bigl|\E[v(1 - v)]\bigr| \;\le\; \E[v] + \E[v^2] \;\le\; 1 + 3 \;=\; 4.
+\]
+Multiplying \eqref{eq:translation} by $m^2$ and integrating over $[-T, T]$, note that $m^2\dot{c} = -m^2\dot{m} = -\frac{1}{3}\frac{\dd}{\dd s}(m^3)$, whose boundary values vanish as $T \to \infty$; hence
+\[
+  \int_\R m^2 F\,\dd s \;\le\; 60\,\mathcal{I}.
+\]
+By Cauchy--Schwarz and $Q^2 \le RF$ from Lemma~\ref{lem:bias}, it follows that
+\[
+  \int_\R m|Q|\,\dd s \;\le\; \left(\int_\R R\,\dd s\right)^{1/2}\left(\int_\R m^2 F\,\dd s\right)^{1/2} \;\le\; \sqrt{60\,\mathcal{R}\mathcal{I}}.
+\]
+
+For a finitely supported input, $c$ and $B$ are $C^1$ functions of $s \in \R$ by Lemma~\ref{lem:bias} and the smooth Gaussian-mixture bounds of Section~\ref{subsec:heat-flow}. By \eqref{eq:bias-energy}, $B + c^2 = c - R$, so $R = c - c^2 - B$ is likewise $C^1$ on $\R$, and substituting $B + c^2 = c - R$ into the identity $B = \frac{\dd}{\dd s}(B + c^2) + 2Q$ of Lemma~\ref{lem:bias} gives
+\[
+  m c \;=\; B + R \;=\; \dot{c} - \dot{R} + 2Q + R.
+\]
+Multiplying by $m$ and writing $m\dot{c} = -\frac{1}{2}\frac{\dd}{\dd s}(m^2)$ and $-m\dot{R} = -\frac{\dd}{\dd s}(mR) + \dot{m}R$, we integrate over $[-T, T]$ and let $T \to \infty$. Since $m \to 0$ as $|s| \to \infty$ and $0 \le R \le mc \le m$, both boundary terms $-\frac{1}{2}m^2$ and $-mR$ vanish in the limit. Using $|\dot{m}| \le 4$ and $m \le 1$, we obtain
+\[
+  \mathcal{I} \;=\; \int_\R \bigl((\dot{m} + m)R + 2mQ\bigr)\,\dd s
+  \;\le\; 5\mathcal{R} + 2\sqrt{60\,\mathcal{R}\mathcal{I}}
+  \;\le\; 125\mathcal{R} + \frac{1}{2}\mathcal{I},
+\]
+where the last step uses $2\sqrt{60\,\mathcal{R}\mathcal{I}} \le 120\mathcal{R} + \frac{1}{2}\mathcal{I}$. Rearranging gives $\mathcal{I} \le 250\mathcal{R}$.
+\end{proof}
+
+\subsection{Bias tails under a binary information bound}
+\label{subsec:bias-tails}
+
+We now temporarily assume that for each input $X \in \{U, V\}$ and every event $E \in \sigma(X)$,
+\begin{equation}
+\label{eq:endpoint-event}
+  I(D\,;\,\ind_E) \;\le\; 0.53\, H(\ind_E).
+\end{equation}
+Set $M(t) := m_U(t) + m_V(t)$, $K := 10^6$, and $\rho := 10^{-18}$. Over the next two subsections we show that \eqref{eq:endpoint-event} implies the doubling lower bound
+\begin{equation}
+\label{eq:endpoint-half}
+  M(t/2) \;\ge\; 1.9\, M(t) - 230464\,\lambda(t)
+  \qquad \text{whenever } M(t) \le \rho.
+\end{equation}
+
+Fix a noise variance $t > 0$ with $0 < M(t) \le \rho$. Write $\mu_D := \E[r_U - r_V \mid D]$ and $\kappa := r_U - r_V - \mu_D$, so that $\E[\kappa^2] \le 2\lambda(t)$ by Lemma~\ref{lem:projection}. For $x > 0$, define the tail functions
+\[
+  \psi_r(x) \;:=\; \PP(|r_U| > x) + \PP(|r_V| > x),
+  \qquad
+  \psi_\kappa(x) \;:=\; \PP(|\kappa| > x).
+\]
+Since $B_X = \E[r_X^2] \le c_X m_X \le m_X$ by \eqref{eq:bias-energy}, Markov's inequality yields $\psi_r(x) \le M/x^2$. We claim that whenever $\psi_r(x) \le \ee^{-20}$,
+\begin{equation}
+\label{eq:endpoint-tail}
+  \psi_r(6x) \;\le\; 2\,\psi_r(x)^{3/2} + 200\,\psi_\kappa(x).
+\end{equation}
+To verify \eqref{eq:endpoint-tail}, fix $X \in \{U, V\}$ and let $E := \{|r_X| > 6x\}$ with probability $\alpha := \PP(E)$. If $\alpha \le 100\,\psi_\kappa(x)$, the contribution of $X$ is already absorbed by the second term in \eqref{eq:endpoint-tail}. Suppose therefore that $\alpha > 100\,\psi_\kappa(x)$. Let $X'$ denote the opposite input, and consider the event $G := \{|\mu_D| > 4x\} \in \sigma(D)$. Conditionally on $E$, the independent variable $|r_{X'}|$ exceeds $x$ with probability at most $\psi_r(x) \le \ee^{-20} < 0.01$, while $|\kappa|$ exceeds $x$ with probability at most $\psi_\kappa(x)/\alpha < 0.01$. Since $|r_X| > 6x$, $|r_{X'}| \le x$, and $|\kappa| \le x$ together force $|\mu_D| = |r_U - r_V - \kappa| \ge |r_X| - |r_{X'}| - |\kappa| > 4x$, we have $\PP(G \mid E) \ge 0.98$. Unconditionally, $G$ implies that either $|r_U| > x$, $|r_V| > x$, or $|\kappa| > x$, so $\PP(G) \le \psi_r(x) + \psi_\kappa(x) \le 2\psi_r(x)$ (as $\psi_\kappa(x) < \alpha/100 < \psi_r(x)$).
+
+Retaining only the term for $E$ in the conditional-divergence representation of $I(D\,;\,\ind_E)$ and applying the data-processing inequality via the map $D \mapsto \ind_G$ gives
+\[
+  \frac{I(D\,;\,\ind_E)}{\alpha}
+  \;\ge\; D_{\mathrm{KL}}\bigl(\operatorname{Bern}(\PP(G \mid E)) \,\Vert\, \operatorname{Bern}(\PP(G))\bigr)
+  \;\ge\; 0.98\log\frac{1}{2\psi_r(x)} - \log 2,
+\]
+where the last step uses the identity $D_{\mathrm{KL}}(\operatorname{Bern}(p)\,\Vert\,\operatorname{Bern}(q)) = p\log(1/q) + (1 - p)\log(1/(1 - q)) - H(\operatorname{Bern}(p))$ (with $p = \PP(G \mid E) \ge 0.98$ and $q = \PP(G) \le 2\psi_r(x) < 1$), drops the nonnegative term $(1 - p)\log(1/(1 - q)) \ge 0$, and bounds the binary entropy $H(\operatorname{Bern}(p))$ above by $\log 2$. On the other hand, \eqref{eq:endpoint-event} and the elementary bound $H(\operatorname{Bern}(\alpha)) \le \alpha\log(\ee/\alpha)$ give
+\[
+  0.98\log\frac{1}{2\psi_r(x)} - \log 2
+  \;\le\; 0.53\log\frac{\ee}{\alpha}.
+\]
+If $\alpha > \psi_r(x)^{3/2}$, then setting $u := \log(1/\psi_r(x)) \ge 20$ would yield $0.98(u - \log 2) - \log 2 < 0.53(1 + \frac{3}{2}u)$, i.e., $0.185\,u < 0.53 + 1.98\log 2 < 1.91$, contradicting $0.185 \cdot 20 = 3.7$. Thus $\alpha \le \psi_r(x)^{3/2}$. Summing over $X \in \{U, V\}$ proves \eqref{eq:endpoint-tail}.
+
+Now set $b_0 := K\sqrt{M}$. For every $x \ge b_0$, we have $\psi_r(x) \le M/b_0^2 = K^{-2} = 10^{-12} < \ee^{-20}$, so \eqref{eq:endpoint-tail} applies. Integrating by parts gives
+\begin{align*}
+  \sum_{X \in \{U, V\}} \E\bigl[r_X^2 \ind_{\{|r_X| > 6b_0\}}\bigr]
+  &\;=\; 36\left(b_0^2\,\psi_r(6b_0) + \int_{b_0}^\infty 2x\,\psi_r(6x)\,\dd x\right) \\
+  &\;\le\; 36\left(\frac{6M}{K} + 400\,\E[\kappa^2]\right)
+  \;=\; \frac{216 M}{K} + 14400\,\E[\kappa^2],
+\end{align*}
+where we used $b_0^2 \cdot 2\psi_r(b_0)^{3/2} \le 2 M^{3/2}/b_0 = 2M/K$, $\int_{b_0}^\infty 4x (M/x^2)^{3/2}\,\dd x = 4M/K$, and the fact that both $b_0^2\,\psi_\kappa(b_0)$ and $\int_{b_0}^\infty 2x\,\psi_\kappa(x)\,\dd x$ are bounded above by $\E[\kappa^2]$.
+
+Next, define $\delta_X := N_X - e_X$ and $a_0 := 12 b_0 = 12 K\sqrt{M}$. By \eqref{eq:score-split}, $\delta_X + r_X = m_X N_X - w_X$, and orthogonality of $N_X$ and $w_X$ together with Lemma~\ref{lem:projection} gives
+\[
+  \sum_{X \in \{U, V\}} \E\bigl[(\delta_X + r_X)^2\bigr]
+  \;=\; m_U^2 + m_V^2 + R_U + R_V
+  \;\le\; M^2 + 4\lambda.
+\]
+On the event $\{|\delta_X| > a_0\}$, either $|r_X| \le a_0/2 = 6 b_0$, in which case $|\delta_X| \le 2|\delta_X + r_X|$ and hence $\delta_X^2 \le 4(\delta_X + r_X)^2$, or else $|r_X| > 6 b_0$, in which case $\delta_X^2 \le 2r_X^2 + 2(\delta_X + r_X)^2$. Combining these estimates with $\E[\kappa^2] \le 2\lambda$ yields
+\begin{equation}
+\label{eq:endpoint-delta}
+  \Gamma \;:=\; \sum_{X \in \{U, V\}} \E\bigl[\delta_X^2 \ind_{\{|\delta_X| > a_0\}}\bigr]
+  \;\le\; \left(\frac{432}{K} + 4M\right)M + 57616\,\lambda.
+\end{equation}
+
+\subsection{A second observation}
+\label{subsec:second-obs}
+
+We first record an elementary lower bound on the Gaussian MMSE of a centered random variable with small tail energy. Let $W$ be a centered real random variable with finite second moment, let $0 < a_0 \le 1$, and put $T_0 := \E[W^2 \ind_{\{|W| > a_0\}}]$. For an independent standard Gaussian $N$, we claim that
+\begin{equation}
+\label{eq:endpoint-central}
+  \E\Var(W \mid W + N) \;\ge\; (1 - a_0)\bigl(\E[W^2] - 2T_0\bigr).
+\end{equation}
+Indeed, write $E_0 := \{|W| \le a_0\}$ and $\pi_0 := \PP(E_0)$. If $\pi_0 < 1/2$, then $\E[W^2 \ind_{E_0}] \le a_0^2 \pi_0 < a_0^2(1 - \pi_0) \le T_0$, so $\E[W^2] - 2T_0 \le 0$ and \eqref{eq:endpoint-central} is trivial. Assume therefore that $\pi_0 \ge 1/2$. Because $\E[W] = 0$, we have $\E[W \ind_{E_0}] = -\E[W \ind_{E_0^c}]$, so Cauchy--Schwarz gives
+\[
+  \frac{\bigl(\E[W \ind_{E_0}]\bigr)^2}{\pi_0}
+  \;\le\; \frac{1 - \pi_0}{\pi_0}\,T_0 \;\le\; T_0.
+\]
+Hence $\pi_0\Var(W \mid E_0) = \E[W^2 \ind_{E_0}] - (\E[W \ind_{E_0}])^2/\pi_0 \ge \E[W^2] - 2T_0$. For every $w \in [-a_0, a_0]$ and $z \in \R$, the Gaussian density satisfies $\phi(z - w) \ge \phi(|z| + a_0)$, and integrating this lower bound over $z \in \R$ gives
+\[
+  \int_\R \phi(|z| + a_0)\,\dd z \;=\; 1 - 2\int_0^{a_0} \phi(u)\,\dd u \;\ge\; 1 - 2a_0\phi(0) \;\ge\; 1 - a_0.
+\]
+For any measurable estimator $\hat{w} : \R \to \R$ and every $z \in \R$, we have $\E[(W - \hat{w}(z))^2 \ind_{E_0}] \ge \pi_0\Var(W \mid E_0)$. Multiplying by $\phi(|z| + a_0)$ and integrating over $z \in \R$ yields
+\[
+  \E\bigl[(W - \hat{w}(W + N))^2\bigr]
+  \;\ge\; \int_\R \E\bigl[(W - \hat{w}(z))^2 \ind_{E_0}\bigr]\,\phi(|z| + a_0)\,\dd z
+  \;\ge\; (1 - a_0)\bigl(\E[W^2] - 2T_0\bigr),
+\]
+proving \eqref{eq:endpoint-central}.
+
+Now apply \eqref{eq:endpoint-central} to $\delta_X = N_X - e_X = (\E[X \mid Y_X] - X)/\sqrt{t}$ conditionally on $Y_X$. Given $Y_X$, the variable $\delta_X$ is centered with variance $v_X$. Let $Y'_X = X + \sqrt{t}\,N'_X$ be a second independent observation of $X$ at variance $t$. Then $(\E[X \mid Y_X] - Y'_X)/\sqrt{t} = \delta_X - N'_X$, which reveals $\delta_X$ in independent unit Gaussian noise. Moreover, the pair $(Y_X, Y'_X)$ is equivalent for inference about $X$ to the sufficient average $\frac{1}{2}(Y_X + Y'_X) = X + \sqrt{t/2}\,\tilde{N}$ (since the difference $Y_X - Y'_X$ is independent of both $X$ and the average). Consequently,
+\[
+  \E\Var(\delta_X \mid Y_X, Y'_X)
+  \;=\; \frac{1}{t}\,\E\Var(X \mid Y_X, Y'_X)
+  \;=\; \frac{1}{2}\,m_X(t/2).
+\]
+Applying \eqref{eq:endpoint-central} conditionally on $Y_X$, taking expectation over $Y_X$, and summing over $X \in \{U, V\}$ gives
+\[
+  \frac{1}{2} M(t/2) \;\ge\; (1 - a_0)\bigl(M(t) - 2\Gamma\bigr).
+\]
+Whenever $0 < M(t) \le \rho = 10^{-18}$, we have $a_0 = 12 K\sqrt{M(t)} \le 0.012$. Substituting \eqref{eq:endpoint-delta} and noting that $2(1 - 0.012)(1 - 864 \cdot 10^{-6} - 8 \cdot 10^{-18}) > 1.9$ and $4 \cdot 57616 = 230464$ establishes \eqref{eq:endpoint-half}. When $M(t) = 0$, \eqref{eq:endpoint-half} holds trivially.
+
+\subsection{Integration over the entire logarithmic axis}
+\label{subsec:integration-line}
+
+Still assuming \eqref{eq:endpoint-event}, let $\mathcal{C}$ denote the family of connected components of the open set $\{s \in \R : M(\ee^s) < \rho\}$ that intersect $\{s \in \R : M(\ee^s) < \rho/2\}$. Since $M(\ee^s) \to 0$ as $s \to \pm\infty$, either $\mathcal{C} = \{\R\}$, or else every component $I \in \mathcal{C}$ has at least one finite endpoint $s_*$ where $M(\ee^{s_*}) = \rho$. In the latter case, by the intermediate value theorem, each $I \in \mathcal{C}$ contains a subinterval $I' \subset I$ on which $\rho/2 \le M \le \rho$ and across which $M$ changes by $\rho/2$. Since $|\dot{M}| \le |\dot{m}_U| + |\dot{m}_V| \le 8$, each $I'$ has length at least $\rho/16$. Throughout $I'$, at least one input satisfies $\rho/4 \le m_X \le \rho$, whence
+\[
+  m_U^2 c_U + m_V^2 c_V \;\ge\; \left(\frac{\rho}{4}\right)^2 (1 - \rho).
+\]
+Because the subintervals $I'$ lie in distinct open components, they are pairwise disjoint. Integrating over $\R$ and applying Lemma~\ref{lem:endpoint-weight} together with \eqref{eq:endpoint-loss} yields
+\begin{equation}
+\label{eq:comp-count}
+  |\mathcal{C}| \;\le\; \frac{16 \cdot 16}{\rho^3(1 - \rho)} \int_\R (m_U^2 c_U + m_V^2 c_V)\,\dd s
+  \;\le\; \frac{512000}{\rho^3(1 - \rho)}\,d
+  \qquad (\text{when } \mathcal{C} \neq \{\R\}).
+\end{equation}
+
+For any open interval $I \subseteq \R$, since $\int_\R M\,\dd s = 2(H(U) + H(V)) < \infty$, we have
+\[
+  \int_I \bigl(M(\ee^{s - \log 2}) - M(\ee^s)\bigr)\,\dd s
+  \;=\; \int_{(I - \log 2) \setminus I} M(\ee^s)\,\dd s - \int_{I \setminus (I - \log 2)} M(\ee^s)\,\dd s.
+\]
+If $I = \R$, this expression vanishes identically; otherwise $(I - \log 2) \setminus I$ has Lebesgue measure at most $\log 2$, and since $0 \le M \le 2$ the expression is at most $2\log 2$. Summing \eqref{eq:endpoint-half} integrated over all $I \in \mathcal{C}$ and invoking \eqref{eq:endpoint-loss} and \eqref{eq:comp-count} therefore gives
+\[
+  0.9 \int_{\{M < \rho/2\}} M\,\dd s
+  \;\le\; 0.9 \sum_{I \in \mathcal{C}} \int_I M\,\dd s
+  \;\le\; (2\log 2)\,\frac{512000}{\rho^3(1 - \rho)}\,d + 230464 \cdot 2d.
+\]
+On the complementary region $\{M \ge \rho/2\}$, consider either input $X \in \{U, V\}$ and let $X'$ be the other input. If $m_X < \rho/8$, then $m_{X'} = M - m_X > 3\rho/8$, so $m_X c_X \le m_X \le m_{X'} - m_X = |m_U - m_V|$, whose integral over $\R$ is at most $4d$ by \eqref{eq:mismatch}. If instead $m_X \ge \rho/8$, then $m_X c_X \le (8/\rho)\,m_X^2 c_X$, whose integral over $\R$ is at most $(8/\rho)\cdot 250 \cdot 8d = (16000/\rho)\,d$ by Lemma~\ref{lem:endpoint-weight} and \eqref{eq:endpoint-loss}. Combining the two regions with $m_X c_X \le M$ on $\{M < \rho/2\}$ shows that under \eqref{eq:endpoint-event},
+\begin{equation}
+\label{eq:individual-cond}
+  \int_\R m_X c_X\,\dd s \;\le\; C_0\, d \qquad (X \in \{U, V\}),
+\end{equation}
+with the explicit absolute constant
+\[
+  C_0 \;:=\; \frac{10}{9}\left(\frac{1024000\log 2}{\rho^3(1 - \rho)} + 460928\right) + \frac{16000}{\rho} + 4,
+  \qquad \rho = 10^{-18}.
+\]
+
+\subsection{Removal of the binary information hypothesis}
+\label{subsec:removal}
+
+\begin{proof}[Proof of Theorem~\ref{thm:endpoint}]
+Since $g(x, y) = x(1 - x) + y(1 - y) + (x - y)^2$, proving \eqref{eq:endpoint-cross} immediately implies the individual bounds for $m_X(1 - m_X)$. Under the binary-event hypothesis \eqref{eq:endpoint-event}, combining \eqref{eq:individual-cond} with $(m_U - m_V)^2 \le |m_U - m_V|$ and \eqref{eq:mismatch} yields \eqref{eq:endpoint-cross} with constant $2 C_0 + 4$.
+
+Set $C_1 := \max\{2 C_0 + 4,\, 2/0.03\}$, and proceed by induction on $|\supp(U)| + |\supp(V)| \ge 2$. When $|\supp(U)| + |\supp(V)| = 2$, both inputs are deterministic, so both sides of \eqref{eq:endpoint-cross} equal~$0$. Suppose now that $|\supp(U)| + |\supp(V)| > 2$. If \eqref{eq:endpoint-event} holds, then \eqref{eq:endpoint-cross} follows with $2 C_0 + 4 \le C_1$.
+
+Otherwise, \eqref{eq:endpoint-event} fails: there exist an input $X \in \{U, V\}$ and a binary random variable $Z_0 = \ind_E \in \sigma(X)$ such that $I(D\,;\,Z_0) > 0.53\, H(Z_0)$. In particular, $H(Z_0) > 0$, so both values $z \in \{0, 1\}$ occur with strictly positive probability $\pi_z := \PP(Z_0 = z) > 0$. Let $X'$ denote the opposite input. Conditionally on $Z_0 = z$, the inputs $U$ and $V$ remain independent, the law of $X'$ is unchanged, and $|\supp(X \mid Z_0 = z)| < |\supp(X)|$, so the total support size strictly decreases for both $z \in \{0, 1\}$. Write $d_z$ and $m_{U, z}, m_{V, z}$ for the symmetric entropy growth and normalized MMSE curves under the conditional law given $Z_0 = z$.
+
+Because $Z_0$ is a function of $X$ and independent of $X'$, we have $H(X \mid Z_0) = H(X) - H(Z_0)$ and $H(X' \mid Z_0) = H(X')$, while $H(D \mid Z_0) = H(D) - I(D\,;\,Z_0)$. Consequently,
+\[
+  \sum_{z \in \{0, 1\}} \pi_z d_z
+  \;=\; d - I(D\,;\,Z_0) + \frac{1}{2} H(Z_0)
+  \;\le\; d - 0.03\, H(Z_0).
+\]
+Furthermore, revealing $Z_0$ cannot increase the estimation error for $X$, so $\bar{m}_X := \sum_z \pi_z m_{X, z} \le m_X$ pointwise. By \eqref{eq:mmse-area},
+\[
+  \int_\R (m_X - \bar{m}_X)\,\dd s
+  \;=\; 2\bigl(H(X) - H(X \mid Z_0)\bigr)
+  \;=\; 2 H(Z_0).
+\]
+Since $m_{X', z} = m_{X'}$ for both $z \in \{0, 1\}$ and $g$ is affine in each coordinate separately, we have
+\[
+  g(m_U, m_V) - \sum_{z \in \{0, 1\}} \pi_z g(m_{U, z}, m_{V, z})
+  \;=\; (1 - 2 m_{X'})(m_X - \bar{m}_X)
+  \;\le\; m_X - \bar{m}_X,
+\]
+using $1 - 2 m_{X'} \le 1$ and $m_X - \bar{m}_X \ge 0$. Integrating over $\R$ and applying the inductive hypothesis to each conditional pair yields
+\[
+  \int_\R g(m_U, m_V)\,\dd s
+  \;\le\; C_1 \sum_{z \in \{0, 1\}} \pi_z d_z + 2 H(Z_0)
+  \;\le\; C_1 d + (2 - 0.03\, C_1) H(Z_0)
+  \;\le\; C_1 d,
+\]
+completing the induction.
+\end{proof}
+
+\begin{remark}[Scale of the constant $C_1$]
+\label{rem:constants}
+No attempt has been made to optimize the numerical constants in Theorem~\ref{thm:endpoint}. Structurally, the blowup enters through two coupled steps: in Sections~\ref{subsec:bias-tails}--\ref{subsec:second-obs}, achieving the contraction coefficient $1.9$ in \eqref{eq:endpoint-half} requires both the tail term $432/K$ in \eqref{eq:endpoint-delta} and the truncation radius $a_0 = 12 K\sqrt{\rho}$ to be small, forcing $\rho \ll K^{-2}$; this threshold then enters the component-counting bound $|\mathcal{C}| = O(\rho^{-3} d)$ in \eqref{eq:comp-count}, where each crossing of $[\rho/2, \rho]$ has length $\Omega(\rho)$ and weighted integrand $\Omega(\rho^2)$. With the convenient choices $K = 10^6$ and $\rho = 10^{-18}$, the factor $\rho^{-3}$ produces a constant $C_1$ on the order of $10^{60}$. Tightening the threshold parameters (for instance taking $K \approx 2.5 \times 10^4$) reduces this numerical bound considerably without altering the proof, though determining a moderate or sharp constant in \eqref{eq:endpoint-cross} would require bypassing component counting and remains open.
+\end{remark}
+
+\section{Local-scale estimates for square-integrable inputs}
+\label{sec:local}
+
+When restricting attention to a finite interval $[a, b] \subset (0, \infty)$ of noise variances, two boundary effects arise: fine-scale structure well below variance $a$ need not be counted, and coarse-scale structure still visible above variance $b$ should be removed. We address these two endpoints in turn, first proving $W_2$-continuity and $L^2$-approximation properties for general square-integrable inputs so that every subsequent step proceeds linearly.
+
+\subsection{Wasserstein continuity, approximation, and fine-scale cutoff}
+\label{subsec:w2-fine}
+
+\begin{lemma}[$W_2$-Lipschitz continuity of normalized MMSE]
+\label{lem:move}
+For any coupling of square-integrable real random variables $(X, X')$ and any $t > 0$,
+\begin{equation}
+\label{eq:move}
+  \bigl|m_X(t) - m_{X'}(t)\bigr| \;\le\; 8\, t^{-1/2} \|X - X'\|_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose first that $(X, X')$ has finite support. For $\theta \in [0, 1]$, define the interpolating variable $Z_\theta := X + \theta(X' - X)$, the channel output $Y_\theta := Z_\theta + \sqrt{t}\,N$, the score $e_\theta(y) := \E[N \mid Y_\theta = y]$, and the posterior variance $v_\theta(y) := \Var(N \mid Y_\theta = y)$. Because $(X, X')$ has finite support, all atoms $x + \theta(x' - x)$ remain inside a fixed compact interval $[-M_*, M_*]$ uniformly for $\theta \in [0, 1]$. The posterior weights and their $\theta$- and $y$-derivatives therefore grow at most polynomially in $|y|$ uniformly on $[0, 1] \times \R$, while the Gaussian mixture density of $Y_\theta$ satisfies uniform Gaussian tail decay and uniform moment bounds over $\theta \in [0, 1]$. Dominated convergence thus justifies differentiating $m_{Z_\theta}(t) = \E[(N - e_\theta(Y_\theta))^2]$ under the expectation on $[0, 1]$:
+\[
+  \frac{\dd}{\dd\theta} m_{Z_\theta}(t)
+  \;=\; -2\E\bigl[(N - e_\theta(Y_\theta))\,(\partial_\theta e_\theta)(Y_\theta)\bigr]
+        - 2\E\bigl[(N - e_\theta(Y_\theta))\,e'_\theta(Y_\theta)(X' - X)\bigr].
+\]
+The first expectation vanishes identically because $\E[N - e_\theta(Y_\theta) \mid Y_\theta] = 0$ and $(\partial_\theta e_\theta)(Y_\theta)$ is $\sigma(Y_\theta)$-measurable. Since $\sqrt{t}\,e'_\theta(y) = 1 - v_\theta(y)$ by \eqref{eq:heat-score}, the remaining term equals $-2 t^{-1/2}\E[(N - e_\theta(Y_\theta))(1 - v_\theta(Y_\theta))(X' - X)]$. Conditioning on $Y_\theta$ gives
+\[
+  \E\bigl[(N - e_\theta(Y_\theta))^2(1 - v_\theta(Y_\theta))^2\bigr]
+  \;=\; \E\bigl[v_\theta(1 - v_\theta)^2\bigr]
+  \;\le\; \E[v_\theta] + \E[v_\theta^3]
+  \;\le\; 1 + \E[N^6] \;=\; 16,
+\]
+where $\E[v_\theta^3] \le \E[N^6] = 15$ by conditional Jensen's inequality. Applying Cauchy--Schwarz and integrating over $\theta \in [0, 1]$ proves \eqref{eq:move} for finitely supported couplings.
+
+For general square-integrable couplings $(X, X')$, approximate $(X, X')$ in $L^2$ by finitely supported couplings $(X_k, X'_k)$ (for instance by truncating to $[-k, k]$ and quantizing to mesh $1/k$). To verify that $m_{X_k}(t) \to m_X(t)$ directly (cf.~\cite{WV12}), fix $t > 0$ and write $p_k$ for the density of $Y_k := X_k + \sqrt{t}\,N$ and $q_k(y) := p_k(y)\E[N \mid Y_k = y]$, with $p, q$ defined analogously for $X$. Since the Gaussian kernels defining $p_k$ and $q_k$ are bounded and continuous, weak convergence $X_k \Rightarrow X$ implies $p_k \to p$ and $q_k \to q$ pointwise on $\R$. By conditional Jensen's inequality,
+\[
+  \frac{q_k(y)^2}{p_k(y)} \;=\; p_k(y)\bigl(\E[N \mid Y_k = y]\bigr)^2 \;\le\; p_k(y)\,\E[N^2 \mid Y_k = y].
+\]
+On any compact interval $[-M_0, M_0]$, the right-hand side is uniformly bounded by the supremum of $t^{-1/2} u^2 \phi(u)$ over $u \in \R$, so dominated convergence gives $\int_{-M_0}^{M_0} (q_k^2/p_k)\,\dd y \to \int_{-M_0}^{M_0} (q^2/p)\,\dd y$. Outside $[-M_0, M_0]$, the integral is bounded by $\E[N^2 \ind_{\{|Y_k| > M_0\}}] \le (\E[N^4])^{1/2}\PP(|Y_k| > M_0)^{1/2}$, which vanishes uniformly in $k$ as $M_0 \to \infty$ by tightness of $\{Y_k\}$. Thus $m_{X_k}(t) = 1 - \int_\R (q_k^2/p_k)\,\dd y \to m_X(t)$ (and similarly for $X'_k$), so passing \eqref{eq:move} to the limit completes the proof.
+\end{proof}
+
+\begin{lemma}[$L^2$-approximation and monotonicity of $j$]
+\label{lem:l2-approx}
+Let $U, V$ be independent square-integrable real random variables, and let $(U_k, V_k)$ be independent finitely supported pairs converging to $(U, V)$ in $L^2$. Set $D_k := U_k - V_k$ and let $j_k(t) := I_{D_k}(2t) - \frac{1}{2}(I_{U_k}(t) + I_{V_k}(t))$. Then for every $t > 0$,
+\[
+  m_{U_k}(t) \to m_U(t),
+  \qquad
+  m_{V_k}(t) \to m_V(t),
+  \qquad
+  j_k(t) \to j(t).
+\]
+Consequently, for all independent square-integrable real $U, V$, the function $t \mapsto j(t)$ is nonincreasing and nonnegative on $(0, \infty)$ with $\lim_{t \to \infty} j(t) = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\|D_k - D\|_2 \le \|U_k - U\|_2 + \|V_k - V\|_2 \to 0$, Lemma~\ref{lem:move} gives pointwise convergence of $m_{U_k}(v)$, $m_{V_k}(v)$, and $m_{D_k}(2v)$ for every $v > 0$. By the I--MMSE identity~\cite{GSV05} and the Gaussian capacity bound $0 \le I_X(v) \le \frac{1}{2}\log(1 + \Var(X)/v) \to 0$ as $v \to \infty$, every square-integrable $X$ satisfies $2I_X(t) = \int_t^\infty m_X(v)\,\frac{\dd v}{v}$. Because the variances of $U_k$, $V_k$, and $D_k$ are uniformly bounded by some constant $M_{\mathrm{var}} < \infty$, the integrands are dominated on $[t, \infty)$ by $\min(1, M_{\mathrm{var}}/v)/v \in L^1([t, \infty))$, so dominated convergence yields $I_{U_k}(t) \to I_U(t)$, $I_{V_k}(t) \to I_V(t)$, $I_{D_k}(2t) \to I_D(2t)$, and hence $j_k(t) \to j(t)$.
+
+For each finitely supported pair $(U_k, V_k)$, Lemma~\ref{lem:dissipation} gives $-2\dot{j}_k(t) = \lambda_k(t) \ge 0$ and $\lim_{t \to \infty} j_k(t) = 0$, so $j_k$ is nonincreasing and nonnegative on $(0, \infty)$. Passing to the pointwise limit $k \to \infty$ shows that $j$ is nonincreasing and nonnegative on $(0, \infty)$. Finally, $0 \le j(t) \le I_D(2t) \le \frac{1}{2}\log(1 + \Var(D)/(2t)) \to 0$ as $t \to \infty$.
+\end{proof}
+
+\begin{lemma}[Fine-scale cutoff for finite alphabets]
+\label{lem:fine}
+There exists an absolute constant $C_2 \ge C_1$ such that for all independent, finitely supported real random variables $U, V$ and every $a > 0$,
+\begin{equation}
+\label{eq:fine}
+  \int_a^\infty g\bigl(m_U(t), m_V(t)\bigr)\,\frac{\dd t}{t}
+  \;\le\; C_2\bigl(1 + j(a)\bigr)
+  \;=\; C_2\Bigl(1 + J(a) - \frac{1}{2}\log 2\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $X \in \{U, V\}$, set $Q_X := \lfloor X/\sqrt{a}\rfloor$, so $X/\sqrt{a} = Q_X + R_X$ with $R_X \in [0, 1)$. Conditionally on $Q_X$, the variable $X$ lies in an interval of length $\sqrt{a}$, so its conditional variance is at most $a/4 < a$; the Gaussian capacity bound therefore gives $I(X; Y_X(a) \mid Q_X) \le \frac{1}{2}\log(1 + a/a) = \frac{1}{2}\log 2$. By the chain rule,
+\[
+  I_X(a) \;=\; I\bigl(Q_X; Y_X(a)\bigr) + I\bigl(X; Y_X(a) \mid Q_X\bigr)
+  \;\le\; H(Q_X) + \frac{1}{2}\log 2.
+\]
+For the difference $D = U - V$, put $T_a := D + \sqrt{2a}\,N$ with independent $N \sim \mathcal{N}(0, 1)$, and set $\Delta_{\mathrm{q}} := (Q_U - Q_V) - \lfloor T_a/\sqrt{a}\rfloor \in \Z$. Since $T_a$ depends on $(U, V)$ only through $D$, the data-processing inequality and conditioning give
+\[
+  H(Q_U - Q_V)
+  \;=\; I(Q_U - Q_V\,;\,T_a) + H(Q_U - Q_V \mid T_a)
+  \;\le\; I_D(2a) + H(\Delta_{\mathrm{q}}).
+\]
+Because $T_a/\sqrt{a} = (Q_U - Q_V) + (R_U - R_V) + \sqrt{2}\,N$ with $|R_U - R_V| < 1$, the integer residual satisfies $|\Delta_{\mathrm{q}}| \le 2 + \sqrt{2}\,|N|$, whence $\E[\Delta_{\mathrm{q}}^2] \le \E[(2 + \sqrt{2}\,|N|)^2] = 6 + 8/\sqrt{\pi} < 11$. Adding an independent uniform variable $U_0 \sim \mathrm{Unif}[0, 1]$ preserves entropy ($H(\Delta_{\mathrm{q}}) = h(\Delta_{\mathrm{q}} + U_0)$) and yields $\Var(\Delta_{\mathrm{q}} + U_0) < 12$, so the Gaussian maximum-entropy bound gives $H(\Delta_{\mathrm{q}}) \le c_{\mathrm{q}} := \frac{1}{2}\log(24\pi\ee)$. Combining these estimates, the symmetric entropy growth of the quantized pair $(\sqrt{a}\,Q_U, \sqrt{a}\,Q_V)$ satisfies
+\begin{align*}
+  H(Q_U - Q_V) - \frac{1}{2}\bigl(H(Q_U) + H(Q_V)\bigr)
+  &\;\le\; I_D(2a) - \frac{1}{2}\bigl(I_U(a) + I_V(a)\bigr) + c_{\mathrm{q}} + \frac{1}{2}\log 2 \\
+  &\;=\; j(a) + c_{\mathrm{q}} + \frac{1}{2}\log 2.
+\end{align*}
+
+Applying Theorem~\ref{thm:endpoint} to the independent finitely supported variables $\sqrt{a}\,Q_U$ and $\sqrt{a}\,Q_V$ yields
+\[
+  \int_a^\infty g\bigl(m_{\sqrt{a} Q_U}(t), m_{\sqrt{a} Q_V}(t)\bigr)\,\frac{\dd t}{t}
+  \;\le\; C_1\Bigl(j(a) + c_{\mathrm{q}} + \frac{1}{2}\log 2\Bigr).
+\]
+On $[0, 1]^2$, the partial derivatives $|\partial_x g(x, y)| = |1 - 2y| \le 1$ and $|\partial_y g(x, y)| = |1 - 2x| \le 1$ show that $g$ is $1$-Lipschitz in each coordinate. Since $\|X - \sqrt{a}\,Q_X\|_2 \le \sqrt{a}$, Lemma~\ref{lem:move} gives
+\[
+  \int_a^\infty \bigl|m_X(t) - m_{\sqrt{a} Q_X}(t)\bigr|\,\frac{\dd t}{t}
+  \;\le\; \int_a^\infty 8\sqrt{\frac{a}{t}}\,\frac{\dd t}{t}
+  \;=\; 16
+\]
+for each $X \in \{U, V\}$. Since $j(a) \ge 0$ by Lemma~\ref{lem:l2-approx}, setting $C_2 := C_1(1 + c_{\mathrm{q}} + \frac{1}{2}\log 2) + 32$ proves \eqref{eq:fine}.
+\end{proof}
+
+\subsection{Posterior measurability and two-measurement decomposition}
+\label{subsec:split}
+
+Before decomposing $J(a) - J(b)$ by conditioning on coarse side observations, we record the measurability and disintegration properties of posterior MMSE and entropy functionals on Polish spaces; the same lemma will also be invoked in Section~\ref{sec:vector}.
+
+\begin{lemma}[Posterior measurability and disintegration]
+\label{lem:measurability}
+Let $(U, S_U)$ and $(V, S_V)$ be independent pairs taking values in $\R \times \mathcal{S}_U$ and $\R \times \mathcal{S}_V$, where $\mathcal{S}_U$ and $\mathcal{S}_V$ are Polish spaces and $U, V \in L^2$. Set $S := (S_U, S_V)$ and $D := U - V$, and let $N \sim \mathcal{N}(0, 1)$ be independent of $(U, V, S)$. Then:
+\begin{enumerate}
+  \item Regular conditional distributions $\mu_{p_U} := \mathcal{L}(U \mid S_U = p_U)$ and $\nu_{p_V} := \mathcal{L}(V \mid S_V = p_V)$ exist as Borel probability kernels, the product kernel $\mu_{p_U} \otimes \nu_{p_V}$ is a regular conditional distribution of $(U, V)$ given $S = (p_U, p_V)$, and the sets
+  \[
+    A_U \;:=\; \left\{p_U \in \mathcal{S}_U : \int_\R x^2\,\mu_{p_U}(\dd x) < \infty\right\},
+    \qquad
+    A_V \;:=\; \left\{p_V \in \mathcal{S}_V : \int_\R y^2\,\nu_{p_V}(\dd y) < \infty\right\}
+  \]
+  are Borel with $\PP(S_U \in A_U) = \PP(S_V \in A_V) = 1$.
+  \item The maps $(p_U, t) \mapsto m_{\mu_{p_U}}(t)$ on $A_U \times (0, \infty)$ and $(p_V, t) \mapsto m_{\nu_{p_V}}(t)$ on $A_V \times (0, \infty)$ are Carath\'eodory functions (Borel measurable in the first variable and continuous in $t$) and hence jointly Borel measurable; setting them identically to~$0$ on the null complements $A_U^c \times (0, \infty)$ and $A_V^c \times (0, \infty)$ produces jointly Borel measurable versions on $\mathcal{S}_U \times (0, \infty)$ and $\mathcal{S}_V \times (0, \infty)$. The same holds on $(A_U \times A_V) \times (0, \infty)$ (zero-extended on $(A_U \times A_V)^c \times (0, \infty)$) for the difference posterior kernel $\mu_p^-$ (the pushforward of $\mu_{p_U} \otimes \nu_{p_V}$ under $(u, v) \mapsto u - v$).
+  \item For every $w > 0$, define $j_{\mu_{p_U}, \nu_{p_V}}(w) := I_{\mu_p^-}(2w) - \frac{1}{2}(I_{\mu_{p_U}}(w) + I_{\nu_{p_V}}(w))$ for $p = (p_U, p_V) \in A_U \times A_V$ and $0$ for $p \notin A_U \times A_V$. Then $p \mapsto j_{\mu_{p_U}, \nu_{p_V}}(w)$ is Borel measurable, nonnegative, and integrable with $0 \le \E[j_{\mu_{S_U}, \nu_{S_V}}(w)] \le \E[D^2]/(4w) < \infty$, and satisfies the disintegration identity
+  \begin{equation}
+  \label{eq:disintegration}
+    \E\bigl[j_{\mu_{S_U}, \nu_{S_V}}(w)\bigr]
+    \;=\; I(D\,;\,D + \sqrt{2w}\,N \mid S)
+          - \frac{1}{2}\Bigl(I(U\,;\,U + \sqrt{w}\,N \mid S_U) + I(V\,;\,V + \sqrt{w}\,N \mid S_V)\Bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $\R$, $\mathcal{S}_U$, and $\mathcal{S}_V$ are Polish spaces, regular conditional distributions $\mu_{p_U}$ and $\nu_{p_V}$ exist as Borel probability kernels; independence of $(U, S_U)$ and $(V, S_V)$ yields the product kernel $\mu_{p_U} \otimes \nu_{p_V}$ for $(U, V) \mid S = (p_U, p_V)$, and its pushforward $\mu_p^-$ under $(u, v) \mapsto u - v$ is a Borel probability kernel for $D \mid S = p$. By Tonelli's theorem for probability kernels, $p_U \mapsto \int_\R x^2\,\mu_{p_U}(\dd x) \in [0, \infty]$ is Borel measurable with expectation $\E[U^2] < \infty$, so $A_U$ is Borel with $\PP(S_U \in A_U) = 1$, and analogously for $A_V$. On $A_U \times A_V$, $\int_\R z^2\,\mu_p^-(\dd z) \le 2\int_\R x^2\,\mu_{p_U}(\dd x) + 2\int_\R y^2\,\nu_{p_V}(\dd y) < \infty$, proving~(i).
+
+For~(ii), fix $t > 0$ and write $\gamma_t(z) := t^{-1/2}\phi(z/\sqrt{t})$. The Gaussian-smoothed density $p_{p_U, t}(y) := \int_\R \gamma_t(y - x)\,\mu_{p_U}(\dd x) > 0$ and score-weighted density $q_{p_U, t}(y) := \int_\R \frac{y - x}{\sqrt{t}}\,\gamma_t(y - x)\,\mu_{p_U}(\dd x)$ are Borel measurable in $p_U$ for each $y \in \R$ and continuous in $y$ for each $p_U$ (by dominated convergence, as both integrands are bounded and jointly continuous), hence Carath\'eodory and jointly Borel measurable on $\mathcal{S}_U \times \R$. By Tonelli's theorem, $p_U \mapsto m_{\mu_{p_U}}(t) = 1 - \int_\R (q_{p_U, t}(y)^2 / p_{p_U, t}(y))\,\dd y$ is Borel measurable on $\mathcal{S}_U$ for each fixed $t > 0$. For each fixed $p_U \in A_U$, Lemma~\ref{lem:move} gives
+\begin{align*}
+  \bigl|m_{\mu_{p_U}}(t) - m_{\mu_{p_U}}(t')\bigr|
+  &\;=\; \bigl|m_{t^{-1/2}\mu_{p_U}}(1) - m_{(t')^{-1/2}\mu_{p_U}}(1)\bigr| \\
+  &\;\le\; 8\,\bigl|t^{-1/2} - (t')^{-1/2}\bigr|\left(\int_\R x^2\,\mu_{p_U}(\dd x)\right)^{1/2},
+\end{align*}
+so $t \mapsto m_{\mu_{p_U}}(t)$ is continuous on $(0, \infty)$. Thus $(p_U, t) \mapsto m_{\mu_{p_U}}(t)$ is Carath\'eodory and hence jointly Borel measurable on the Borel set $A_U \times (0, \infty)$, and multiplying by $\ind_{A_U}(p_U)$ gives a jointly Borel measurable version on $\mathcal{S}_U \times (0, \infty)$. The same argument applies to $\nu_{p_V}$ on $A_V \times (0, \infty)$ and to $\mu_p^-$ on $(A_U \times A_V) \times (0, \infty)$.
+
+For~(iii), consider any pair $(X, S_X)$ with $X \in L^2$, regular conditional distribution $\mu_{p_X}$ having finite second moment on the full-measure Borel set $A_X \subseteq \mathcal{S}_X$, and $Y_w := X + \sqrt{w}\,N$ ($w > 0$). On $A_X$, the I--MMSE identity~\cite{GSV05} gives $I_{\mu_{p_X}}(w) = \frac{1}{2}\int_w^\infty m_{\mu_{p_X}}(v)\,\frac{\dd v}{v}$, so part~(ii) and Tonelli's theorem imply Borel measurability of $p_X \mapsto \ind_{A_X}(p_X) I_{\mu_{p_X}}(w)$, while the Gaussian capacity bound gives $0 \le I_{\mu_{p_X}}(w) \le \frac{1}{2}\log(1 + \Var(\mu_{p_X})/w) \le \frac{1}{2w}\int_\R x^2\,\mu_{p_X}(\dd x)$ and hence $\E[I_{\mu_{S_X}}(w)] \le \E[X^2]/(2w) < \infty$. Since $N$ is independent of $(X, S_X)$, conditionally on $S_X = p_X$ the Radon--Nikodym derivative of $\mathcal{L}(X, Y_w \mid S_X = p_X)$ with respect to $\mu_{p_X} \otimes \mathcal{L}(Y_w \mid S_X = p_X)$ is $\gamma_w(y - x)/p_{p_X, w}(y)$, which decomposes as
+\[
+  \log\frac{\gamma_w(y - x)}{p_{p_X, w}(y)}
+  \;=\; \log\frac{\gamma_w(0)}{p_{p_X, w}(y)} - \frac{(y - x)^2}{2w}.
+\]
+Because $p_{p_X, w}(y) = \int_\R \gamma_w(y - x')\,\mu_{p_X}(\dd x') \le \gamma_w(0) = (2\pi w)^{-1/2}$, both terms on the right-hand side are nonnegative jointly Borel measurable functions of $(x, y, p_X)$. For each $p_X \in A_X$, integrating the second term against $\gamma_w(y - x)\,\dd y\,\mu_{p_X}(\dd x)$ yields $\frac{1}{2}\E[N^2] = \frac{1}{2}$, so integrating the first term yields $I_{\mu_{p_X}}(w) + \frac{1}{2}$. Applying Tonelli's theorem to the nonnegative function $\log(\gamma_w(0)/p_{p_X, w}(y))$ and subtracting $\frac{1}{2} = \E[(Y_w - X)^2/(2w)]$ establishes the disintegration $I(X\,;\,Y_w \mid S_X) = \E[I_{\mu_{S_X}}(w)] < \infty$. Applying this identity to $(U, S_U)$ at variance $w$, $(V, S_V)$ at variance $w$, and $(D, S)$ at variance $2w$ yields \eqref{eq:disintegration}. Finally, Lemma~\ref{lem:l2-approx} and the Gaussian capacity bound give $0 \le j_{\mu_{p_U}, \nu_{p_V}}(w) \le I_{\mu_p^-}(2w) \le \frac{1}{4w}\int_\R z^2\,\mu_p^-(\dd z)$ on $A_U \times A_V$, whence $0 \le \E[j_{\mu_{S_U}, \nu_{S_V}}(w)] \le \E[D^2]/(4w) < \infty$.
+\end{proof}
+
+Now fix $0 < a < b < \infty$, and let $U, V$ be independent square-integrable real random variables. Supply independent coarse side observations $\widetilde{Y}_U := U + \sqrt{b}\,N'_U$ and $\widetilde{Y}_V := V + \sqrt{b}\,N'_V$ (with $N'_U, N'_V$ independent standard Gaussians, independent of $(U, V)$), and set
+\[
+  \widetilde{Y} \;:=\; (\widetilde{Y}_U, \widetilde{Y}_V),
+  \qquad
+  \widetilde{Y}_- \;:=\; \widetilde{Y}_U - \widetilde{Y}_V,
+  \qquad
+  w \;:=\; \frac{ab}{b - a}.
+\]
+With a fresh independent standard Gaussian $N$, let $T_w := D + \sqrt{2w}\,N$ and define the conditional mutual information
+\[
+  \ell(a, b) \;:=\; I(T_w\,;\,\widetilde{Y} \mid \widetilde{Y}_-) \;\ge\; 0.
+\]
+Applying Lemma~\ref{lem:measurability} with $(S_U, S_V) = (\widetilde{Y}_U, \widetilde{Y}_V)$ on $\mathcal{S}_U = \mathcal{S}_V = \R$, let $j_{\widetilde{Y}}(w)$ denote the Borel measurable, nonnegative, integrable posterior functional $j_{\mu_{\widetilde{Y}_U}, \nu_{\widetilde{Y}_V}}(w)$.
+
+\begin{proposition}[Two-measurement chain-rule decomposition]
+\label{prop:split}
+For all independent square-integrable real random variables $U, V$ and all $0 < a < b < \infty$,
+\begin{equation}
+\label{eq:split}
+  J(a) - J(b) \;=\; \E\bigl[j_{\widetilde{Y}}(w)\bigr] + \ell(a, b).
+\end{equation}
+For finitely supported $U, V$, \eqref{eq:split} extends to $a = 0$ with $w = 0$, $T_0 := D$, $j(0) := d$ (so $J(0+) = \frac{1}{2}\log 2 + d$), and $j_{\widetilde{Y}}(0)$ the symmetric entropy growth of the posterior pair given $\widetilde{Y}$.
+\end{proposition}
+
+\begin{proof}
+For each input $X \in \{U, V\}$, observing $X$ through two independent Gaussian channels of noise variances $b$ and $w$ is statistically equivalent to a single Gaussian observation at noise variance $bw/(b + w) = a$, because the precision-weighted average $(w\widetilde{Y}_X + b Y_X(w))/(b + w)$ has variance $a$ around $X$ and the difference $\widetilde{Y}_X - Y_X(w)$ is independent of both $X$ and that average. By the chain rule for mutual information,
+\[
+  I\bigl(X\,;\,X + \sqrt{w}\,N \mid \widetilde{Y}_X\bigr)
+  \;=\; I\bigl(X\,;\,\widetilde{Y}_X,\, X + \sqrt{w}\,N\bigr) - I(X\,;\,\widetilde{Y}_X)
+  \;=\; I_X(a) - I_X(b).
+\]
+Applying the same observation-combining identity to the difference $D$ at variances $2b$ and $2w$ (with $\widetilde{Y}_- = D + \sqrt{2b}\,(N'_U - N'_V)/\sqrt{2}$) gives
+\[
+  I(D\,;\,T_w \mid \widetilde{Y}_-) \;=\; I_D(2a) - I_D(2b).
+\]
+Since $T_w$ is conditionally independent of $\widetilde{Y}$ given $D$, we have $I(D\,;\,T_w \mid \widetilde{Y}) = I(D, \widetilde{Y}\,;\,T_w \mid \widetilde{Y}_-) - I(\widetilde{Y}\,;\,T_w \mid \widetilde{Y}_-) = I(D\,;\,T_w \mid \widetilde{Y}_-) - \ell(a, b)$, where the first step uses the fact that $\widetilde{Y}_-$ is a function of $\widetilde{Y}$. By the disintegration identity \eqref{eq:disintegration} of Lemma~\ref{lem:measurability}, subtracting the average of the two input identities from $I(D\,;\,T_w \mid \widetilde{Y})$ yields
+\[
+  \E\bigl[j_{\widetilde{Y}}(w)\bigr]
+  \;=\; \bigl(I_D(2a) - I_D(2b) - \ell(a, b)\bigr) - \frac{1}{2}\sum_{X \in \{U, V\}} \bigl(I_X(a) - I_X(b)\bigr)
+  \;=\; j(a) - j(b) - \ell(a, b).
+\]
+Since $j(a) - j(b) = J(a) - J(b)$, this proves \eqref{eq:split}. For finite alphabets and $a = 0$, the posterior probabilities on the finite supports are continuous functions of $\widetilde{Y}$, so $j_{\widetilde{Y}}(0)$ is continuous and bounded by $H(D)$ with $\E[j_{\widetilde{Y}}(0)] = H(D \mid \widetilde{Y}) - \frac{1}{2}(H(U \mid \widetilde{Y}_U) + H(V \mid \widetilde{Y}_V))$, and the same chain rule applies verbatim with the noiseless second observations $X$ and $D$ (replacing $I_X(0)$ by $H(X)$ and $I_D(0)$ by $H(D)$).
+\end{proof}
+
+\subsection{Local-scale bound with an overlap term}
+\label{subsec:local-thm}
+
+\begin{theorem}[Local-scale zero--one concentration]
+\label{thm:local}
+Let $U$ and $V$ be independent square-integrable real random variables, and let $0 < a < b < \infty$. With $C_2$ as in Lemma~\ref{lem:fine}, $x = m_U(t)$, and $y = m_V(t)$,
+\begin{equation}
+\label{eq:local}
+  \int_a^b \left[g(x, y) + \frac{2t}{b}\,x y\right]\frac{\dd t}{t}
+  \;\le\; C_2\bigl(1 + J(a) - J(b) - \ell(a, b)\bigr).
+\end{equation}
+For finitely supported $U, V$ and $a = 0$, the additive term~$1$ may be omitted and $C_2$ replaced by $C_1$:
+\[
+  \int_0^b \left[g(x, y) + \frac{2t}{b}\,x y\right]\frac{\dd t}{t}
+  \;\le\; C_1\Bigl(d + \frac{1}{2}\log 2 - J(b) - \ell(0, b)\Bigr).
+\]
+Furthermore, for every $0 < a < b < \infty$, every $\eta \in (0, 1)$, and each $X \in \{U, V\}$,
+\begin{equation}
+\label{eq:volume}
+  \Bigl|L_X(a, b; \eta) - 2\bigl(h(X + \sqrt{b}\,N) - h(X + \sqrt{a}\,N)\bigr)\Bigr|
+  \;\le\; \frac{C_2\bigl(1 + J(a) - J(b) - \ell(a, b)\bigr)}{\min(\eta, 1 - \eta)}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Consider first finitely supported $U, V$. Write $m_{X|\widetilde{Y}}(v)$ for the normalized MMSE curve of the posterior law of $X$ given $\widetilde{Y}_X$, evaluated at a fresh noise variance $v > 0$. Setting $t := bv/(b + v) \in (0, b)$ and $\alpha := b/(b + v) = 1 - t/b$, sufficiency of the precision-weighted average of the observations at variances $b$ and $v$ yields $\E\Var(X \mid \widetilde{Y}_X, X + \sqrt{v}\,N) = t\,m_X(t)$. Dividing by $v$ gives
+\[
+  \E\bigl[m_{X|\widetilde{Y}}(v)\bigr] \;=\; \frac{t}{v}\,m_X(t) \;=\; \alpha\, m_X(t),
+  \qquad
+  \frac{\dd t}{t} \;=\; \alpha\,\frac{\dd v}{v}.
+\]
+Because $\widetilde{Y}_U$ and $\widetilde{Y}_V$ are independent, the random variables $m_{U|\widetilde{Y}}(v)$ and $m_{V|\widetilde{Y}}(v)$ are independent. Since $g$ is affine in each coordinate separately,
+\[
+  \E\bigl[g\bigl(m_{U|\widetilde{Y}}(v), m_{V|\widetilde{Y}}(v)\bigr)\bigr]
+  \;=\; g(\alpha x, \alpha y)
+  \;=\; \alpha\left[g(x, y) + \frac{2t}{b}\,x y\right].
+\]
+As $v$ ranges over $(w, \infty)$ (with $w = ab/(b - a)$), the variable $t = bv/(b + v)$ ranges over $(a, b)$. Because $(\widetilde{y}, v) \mapsto g(m_{U|\widetilde{Y}=\widetilde{y}_U}(v), m_{V|\widetilde{Y}=\widetilde{y}_V}(v)) \ge 0$ is jointly Borel measurable on $\R^2 \times (0, \infty)$ by Lemma~\ref{lem:measurability} (indeed continuous for finite alphabets), Tonelli's theorem shows that the left-hand side of \eqref{eq:local} equals
+\[
+  \E\left[\int_w^\infty g\bigl(m_{U|\widetilde{Y}}(v), m_{V|\widetilde{Y}}(v)\bigr)\,\frac{\dd v}{v}\right].
+\]
+Applying Lemma~\ref{lem:fine} to each posterior pair and using Proposition~\ref{prop:split} proves \eqref{eq:local} for finite alphabets. When $a = 0$ (so $w = 0$), applying Theorem~\ref{thm:endpoint} instead of Lemma~\ref{lem:fine} gives the sharpened bound with $C_1$ and without the additive~$1$.
+
+For general independent square-integrable $U, V$, let $(U_k, V_k)$ be independent finitely supported approximations converging to $(U, V)$ in $L^2$. By Lemma~\ref{lem:move}, $m_{U_k}(t) \to m_U(t)$ and $m_{V_k}(t) \to m_V(t)$ uniformly on the compact interval $[a, b]$, so the left-hand side of \eqref{eq:local} converges. By Lemma~\ref{lem:l2-approx}, $J_k(a) - J_k(b) = j_k(a) - j_k(b) \to J(a) - J(b)$. To pass $\ell_k(a, b)$ to the limit, write $\ell(a, b) = I(T_w\,;\,\widetilde{Y}) - I(T_w\,;\,\widetilde{Y}_-)$. Each of these two mutual informations is a linear combination of differential entropies of vectors in $\R^m$ ($m \in \{1, 2, 3\}$) of the form $W_k + G$, where $\{W_k\}$ converges in $L^2$ (hence has uniformly bounded second moments) and $G$ is an independent centered nondegenerate Gaussian vector. Writing $p_k$ and $p$ for the densities of $W_k + G$ and $W + G$, we have $p_k \to p$ pointwise, $\|p_k\|_\infty \le \|\phi_G\|_\infty$, and $\sup_k \int_{\R^m} \|z\|_2^2\,p_k(z)\,\dd z < \infty$. On any ball $\{\|z\|_2 \le R\}$, dominated convergence applies to $p_k\log p_k$. Outside the ball, the positive part satisfies $p_k\log_+ p_k \le (\log_+ \|\phi_G\|_\infty)\,p_k$, while the negative part satisfies $-p_k(z)\log p_k(z) \le \|z\|_2\,p_k(z) + \ee^{-1 - \|z\|_2}$ (since $u \mapsto -u\log u - r u$ attains its global maximum $\ee^{-1 - r}$ at $u = \ee^{-1 - r}$). Both tail integrals are uniformly small as $R \to \infty$ by the uniform second-moment bound and integrability of $\ee^{-1 - \|z\|_2}$ on $\R^m$. Hence $h(W_k + G) \to h(W + G)$ for every term, so $\ell_k(a, b) \to \ell(a, b)$, proving \eqref{eq:local} in full generality.
+
+Finally, for every $u \in [0, 1]$ and $\eta \in (0, 1)$, checking the cases $u < \eta$ and $u \ge \eta$ separately yields
+\begin{equation}
+\label{eq:threshold-comp}
+  \bigl|\ind_{\{u < \eta\}} - (1 - u)\bigr| \;\le\; \frac{u(1 - u)}{\min(\eta, 1 - \eta)}.
+\end{equation}
+By \eqref{eq:heat-information} (which extends to all square-integrable inputs via \cite{GSV05}, or directly from the $L^2$-limit of $2(I_X(a) - I_X(b)) = \int_a^b m_X(t)\,\frac{\dd t}{t}$), we have
+\[
+  \int_a^b \bigl(1 - m_X(t)\bigr)\,\frac{\dd t}{t}
+  \;=\; \log(b/a) - 2\bigl(I_X(a) - I_X(b)\bigr)
+  \;=\; 2\bigl(h(X + \sqrt{b}\,N) - h(X + \sqrt{a}\,N)\bigr).
+\]
+Combining this identity with \eqref{eq:threshold-comp}, $x(1 - x) \le g(x, y)$, and \eqref{eq:local} proves \eqref{eq:volume}.
+\end{proof}
+
+\begin{remark}[Sharpness of the additive term]
+\label{rem:gaussian-sharp}
+For $a > 0$, the additive term~$1$ on the right-hand side of \eqref{eq:local} cannot in general be dropped. Indeed, let $U$ and $V$ be independent centered Gaussian random variables with the same variance $\sigma^2 > 0$. Then $J(t) \equiv \frac{1}{2}\log 2$ is constant for all $t > 0$. Moreover, because the inputs have equal variance $\sigma^2$ and the coarse noises $N'_U, N'_V$ have equal variance~$1$, the jointly Gaussian vectors $(D, N'_U - N'_V, N)$ and $(U + V, N'_U + N'_V)$ are uncorrelated and hence independent; therefore $(T_w, \widetilde{Y}_-)$ is independent of $\widetilde{Y}_+ := \widetilde{Y}_U + \widetilde{Y}_V$, giving $\ell(a, b) = I(T_w\,;\,\widetilde{Y}_+ \mid \widetilde{Y}_-) = 0$ and $J(a) - J(b) - \ell(a, b) = 0$ for every $0 < a < b < \infty$. On the other hand, $m_X(t) = \sigma^2/(\sigma^2 + t)$ satisfies
+\[
+  \int_a^b m_X(t)\bigl(1 - m_X(t)\bigr)\,\frac{\dd t}{t}
+  \;=\; \frac{\sigma^2}{\sigma^2 + a} - \frac{\sigma^2}{\sigma^2 + b}
+  \;\longrightarrow\; 1
+\]
+as $a / \sigma^2 \to 0$ and $b / \sigma^2 \to \infty$ (i.e., taking $a \ll \sigma^2 \ll b$), so the left-hand side of \eqref{eq:local} approaches at least~$2$ while $J(a) - J(b) - \ell(a, b) = 0$.
+\end{remark}
+
+\section{Sequential observations in higher dimensions}
+\label{sec:vector}
+
+We now telescope Theorem~\ref{thm:local} coordinate by coordinate to obtain a sequential refinement bound for independent square-integrable random vectors $U = (U_1, \dots, U_r)$ and $V = (V_1, \dots, V_r)$ in $\R^r$, allowing arbitrary statistical dependence among the coordinates of $U$ and among the coordinates of $V$. Because this reduction proceeds along a fixed coordinate ordering, the resulting estimate governs sequential scalar conditional risks and is not orthogonally invariant. Set $D := U - V$. For a vector of positive noise variances $\mathbf{t} = (t_1, \dots, t_r) \in (0, \infty)^r$, define the noisy observation
+\[
+  Y_X(\mathbf{t}) \;:=\; X + \operatorname{diag}\bigl(\sqrt{t_1}, \dots, \sqrt{t_r}\bigr) G_X
+  \qquad (X \in \{U, V\}),
+\]
+where $G_U, G_V \sim \mathcal{N}(0, I_r)$ are independent standard Gaussian vectors, jointly independent of $(U, V)$, and define the vector entropy functional
+\[
+  j_r(\mathbf{t}) \;:=\; I\bigl(D\,;\,Y_U(\mathbf{t}) - Y_V(\mathbf{t})\bigr)
+  - \frac{1}{2}\sum_{X \in \{U, V\}} I\bigl(X\,;\,Y_X(\mathbf{t})\bigr).
+\]
+For finitely supported vectors we also permit noiseless coordinates $t_i = 0$ (with the corresponding coordinate observed exactly).
+
+Fix coordinate intervals $0 < a_i < b_i < \infty$ for $1 \le i \le r$, and refine the noise variance vector from $\mathbf{b} = (b_1, \dots, b_r)$ to $\mathbf{a} = (a_1, \dots, a_r)$ one coordinate at a time in any chosen order; relabel the coordinates so that this order is $i = 1, \dots, r$. At step $i$, let $P_X$ collect the observations of all coordinates other than $i$, with variances $a_k$ for $k < i$ and $b_k$ for $k > i$. Define the side-conditioned normalized MMSE curves
+\[
+  x_i(t) \;:=\; t^{-1}\E\Var\bigl(U_i \mid P_U,\, U_i + \sqrt{t}\,N\bigr),
+  \qquad
+  y_i(t) \;:=\; t^{-1}\E\Var\bigl(V_i \mid P_V,\, V_i + \sqrt{t}\,N\bigr),
+\]
+where $N \sim \mathcal{N}(0, 1)$ is fresh independent noise.
+
+\begin{proposition}[Sequential coordinatewise refinement in $\R^r$]
+\label{prop:vector}
+In the setting above, with $C_2$ as in Lemma~\ref{lem:fine},
+\begin{equation}
+\label{eq:vector}
+  \sum_{i=1}^r \int_{a_i}^{b_i}
+  \left[g\bigl(x_i(t), y_i(t)\bigr) + \frac{2t}{b_i}\,x_i(t) y_i(t)\right]\frac{\dd t}{t}
+  \;\le\; C_2\bigl(r + j_r(\mathbf{a}) - j_r(\mathbf{b})\bigr).
+\end{equation}
+For finitely supported vectors we may take some or all $a_i = 0$, replacing $r$ on the right-hand side by the number $r_+$ of strictly positive $a_i$. In particular, when all $a_i = 0$, the right-hand side may be taken to be $C_1\bigl(H(D) - \frac{1}{2}(H(U) + H(V))\bigr)$, independent of the dimension $r$.
+\end{proposition}
+
+\begin{proof}
+Fix a step $i \in \{1, \dots, r\}$, set $P := (P_U, P_V)$ and $P_- := P_U - P_V$, and let $\mathbf{t}^{(i)}(t)$ denote the variance vector equal to $a_k$ for $k < i$, $b_k$ for $k > i$, and $t$ in coordinate~$i$. Set $T_t := D_i + \sqrt{2t}\,N$ with fresh independent $N \sim \mathcal{N}(0, 1)$. Applying Lemma~\ref{lem:measurability} to the independent pairs $(U_i, P_U)$ and $(V_i, P_V)$ with $\mathcal{S}_U = \mathcal{S}_V = \R^{r-1}$ yields regular conditional distributions $\mu_{p_U} := \mathcal{L}(U_i \mid P_U = p_U)$ and $\nu_{p_V} := \mathcal{L}(V_i \mid P_V = p_V)$ whose product is the posterior law of $(U_i, V_i)$ given $P = (p_U, p_V)$, full-measure Borel sets $A_U := \{p_U \in \R^{r-1} : \int_\R x^2\,\mu_{p_U}(\dd x) < \infty\}$ and $A_V := \{p_V \in \R^{r-1} : \int_\R y^2\,\nu_{p_V}(\dd y) < \infty\}$ on which $(p_U, t) \mapsto m_{\mu_{p_U}}(t)$ and $(p_V, t) \mapsto m_{\nu_{p_V}}(t)$ are Carath\'eodory (and hence jointly Borel measurable on all of $\R^{r-1} \times (0, \infty)$ after setting them to~$0$ on $A_U^c \times (0, \infty)$ and $A_V^c \times (0, \infty)$), and a Borel measurable, nonnegative, integrable posterior functional $j_P(t) := j_{\mu_{P_U}, \nu_{P_V}}(t)$ satisfying $0 \le \E[j_P(t)] \le \E[D_i^2]/(4t) < \infty$ and the disintegration \eqref{eq:disintegration}:
+\[
+  \E\bigl[j_P(t)\bigr]
+  \;=\; I(D_i\,;\,T_t \mid P)
+        - \frac{1}{2}\sum_{X \in \{U, V\}} I\bigl(X_i\,;\,X_i + \sqrt{t}\,N \mid P_X\bigr).
+\]
+
+Assume first that all $a_k > 0$. By the chain rule, the terms in $j_r(\mathbf{t}^{(i)}(t))$ that depend on $t > 0$ are
+\[
+  I(D\,;\,T_t \mid P_-) - \frac{1}{2}\sum_{X \in \{U, V\}} I\bigl(X\,;\,X_i + \sqrt{t}\,N \mid P_X\bigr).
+\]
+Because the channel noise in coordinate $i$ is independent of the remaining coordinates and noises, we have $I(X\,;\,X_i + \sqrt{t}\,N \mid P_X) = I(X_i\,;\,X_i + \sqrt{t}\,N \mid P_X)$, while for the difference term,
+\[
+  I(D\,;\,T_t \mid P_-)
+  \;=\; I(D_i\,;\,T_t \mid P_-)
+  \;=\; I(D_i\,;\,T_t \mid P) + I(T_t\,;\,P \mid P_-),
+\]
+using that $P_-$ is a function of $P$ and $T_t$ is conditionally independent of $P$ given $D_i$. Subtracting the averaged input terms and invoking the disintegration above shows that the $t$-dependent part of $j_r(\mathbf{t}^{(i)}(t))$ equals
+\[
+  \E\bigl[j_P(t)\bigr] + I(T_t\,;\,P \mid P_-).
+\]
+By Gaussian degradation (the data-processing inequality), $t \mapsto I(T_t\,;\,P \mid P_-)$ is nonincreasing on $(0, \infty)$. Moreover, Lemma~\ref{lem:l2-approx} applied to the posterior pair on $A_U \times A_V$ shows that $j_P(a_i) - j_P(b_i) \ge 0$ almost surely, so $\E[j_P(a_i) - j_P(b_i)] \ge 0$. Consequently,
+\begin{equation}
+\label{eq:vector-step-inc}
+  j_r\bigl(\mathbf{t}^{(i)}(a_i)\bigr) - j_r\bigl(\mathbf{t}^{(i)}(b_i)\bigr)
+  \;\ge\; \E\bigl[j_P(a_i) - j_P(b_i)\bigr] \;\ge\; 0.
+\end{equation}
+In particular, $j_r$ is coordinatewise nonincreasing on $(0, \infty)^r$.
+
+For finitely supported vectors when some or all $a_k = 0$, almost every realization of $P = (P_U, P_V)$ (mixing noiseless discrete coordinates $k < i$ with $a_k = 0$ and noisy coordinates with positive variance, and every realization if one selects the explicit finite-support Bayes posterior kernel) yields independent, finitely supported posterior laws on $\supp(U_i)$ and $\supp(V_i)$. At any step $i$ with $a_i = 0$, because $X_i$ is a deterministic function of $X$, the hybrid discrete--continuous chain rule gives
+\begin{align*}
+  I(X\,;\,P_X, X_i)
+  &\;=\; H(X) - H(X \mid P_X, X_i) \\
+  &\;=\; \bigl(H(X) - H(X \mid P_X)\bigr) + H(X_i \mid P_X)
+   \;=\; I(X\,;\,P_X) + H(X_i \mid P_X),
+\end{align*}
+and analogously $I(D\,;\,P_-, D_i) = I(D\,;\,P_-) + H(D_i \mid P_-) = I(D\,;\,P_-) + H(D_i \mid P) + I(D_i\,;\,P \mid P_-)$. Thus the coordinate-$i$ contribution to $j_r(\mathbf{t}^{(i)}(0))$ equals $\E[j_P(0)] + I(D_i\,;\,P \mid P_-)$, where $j_P(0)$ denotes the posterior symmetric entropy growth $H(\mu_P^-) - \frac{1}{2}(H(\mu_{P_U}) + H(\nu_{P_V}))$ (with expectation $\E[j_P(0)] = H(D_i \mid P) - \frac{1}{2}(H(U_i \mid P_U) + H(V_i \mid P_V)) \le H(D_i)$). Because $P \to D_i \to T_{b_i}$ is a Markov chain conditionally on $P_-$, the data-processing inequality gives $I(D_i\,;\,P \mid P_-) \ge I(T_{b_i}\,;\,P \mid P_-)$, while Lemma~\ref{lem:dissipation} on almost every finitely supported posterior pair gives $j_P(0) - j_P(b_i) = \frac{1}{2}\int_0^{b_i} \lambda_P(t)\,\frac{\dd t}{t} \ge 0$; thus \eqref{eq:vector-step-inc} holds verbatim at $a_i = 0$ as well.
+
+Applying Theorem~\ref{thm:local} pointwise to every posterior pair $(\mu_{p_U}, \nu_{p_V})$ with $(p_U, p_V) \in A_U \times A_V$ and discarding the nonnegative overlap term $\ell_P(a_i, b_i)$, we take expectations over $P$ and interchange $\E_P$ with the $\dd t/t$ integral by Tonelli's theorem (justified by the joint Borel measurability on $\R^{r-1} \times (0, \infty)$ and nonnegativity from Lemma~\ref{lem:measurability}). Because $P_U$ and $P_V$ are independent, the posterior curves $m_{U_i|P_U}(t)$ and $m_{V_i|P_V}(t)$ are independent random variables with means $x_i(t)$ and $y_i(t)$, respectively. Separate affinity of $g(x, y) + \frac{2t}{b_i} xy$ therefore gives
+\[
+  \int_{a_i}^{b_i} \left[g\bigl(x_i(t), y_i(t)\bigr) + \frac{2t}{b_i}\,x_i(t) y_i(t)\right]\frac{\dd t}{t}
+  \;\le\; C_2\bigl(1 + \E[j_P(a_i) - j_P(b_i)]\bigr)
+\]
+for $a_i > 0$, and the sharpened bound $C_1 \E[j_P(0) - j_P(b_i)] \le C_2 \E[j_P(0) - j_P(b_i)]$ for finite alphabets at $a_i = 0$ (via the $a = 0$ clause of Theorem~\ref{thm:local}). Combining with \eqref{eq:vector-step-inc} and summing over $i = 1, \dots, r$ yields \eqref{eq:vector} and the finite-alphabet refinement with $r_+$. Finally, since $j_r$ is coordinatewise nonincreasing and $\lim_{\min_i b_i \to \infty} j_r(\mathbf{b}) = 0$ by the Gaussian capacity bound, we have $j_r(\mathbf{b}) \ge 0$. When all $a_i = 0$ for finite alphabets, $j_r(\mathbf{0}) = H(D) - \frac{1}{2}(H(U) + H(V))$, and summing the $C_1$-bounds proves the final claim.
+\end{proof}
+
+For example, letting $\min_i b_i \to \infty$ with $a_i = 0$ for finite vector alphabets (so at step $i$ the preceding coordinates $U_{<i}, V_{<i}$ are observed noiselessly and the subsequent noisy observations carry vanishing information, whence the curves $x_i(t)$ and $y_i(t)$ converge pointwise to their $(U_{<i}, V_{<i})$-conditioned limits by dominated convergence) and applying Fatou's lemma yields
+\[
+  \sum_{i=1}^r \int_0^\infty g\bigl(x_i(t), y_i(t)\bigr)\,\frac{\dd t}{t}
+  \;\le\; C_1\Bigl(H(D) - \frac{1}{2}\bigl(H(U) + H(V)\bigr)\Bigr).
+\]
+This special case also follows directly by applying Theorem~\ref{thm:endpoint} conditionally on $(U_{<i}, V_{<i})$ and noting that $\sum_{i=1}^r H(D_i \mid U_{<i}, V_{<i}) \le \sum_{i=1}^r H(D_i \mid D_{<i}) = H(D)$. Note that Proposition~\ref{prop:vector} controls sequential scalar risks; an orthogonally invariant statement governing the spectrum of the posterior covariance matrix when all coordinates are observed simultaneously would require a separate argument.
+
+\section{Constellations, ramp approximation, and tightness}
+\label{sec:constellations}
+
+We now specialize Theorem~\ref{thm:endpoint} to finite constellations, deriving the minimum-spacing formula \eqref{eq:intro-volume}, a simultaneous interval-indicator approximation for both estimation and mutual information curves, and a separated-digits example demonstrating sharpness.
+
+\subsection{Minimum spacing and accurate-denoising duration}
+\label{subsec:spacing}
+
+\begin{corollary}[Minimum spacing and accurate-denoising range]
+\label{cor:spacing}
+Let $U, V$ be independent, finitely supported real random variables whose supports each have minimum spacing at least $\Delta > 0$ (meaning $|x - x'| \ge \Delta$ for all distinct $x, x' \in \supp(X)$, a condition satisfied vacuously for a singleton support), and suppose $S := \Var(D) > \Delta^2$. Then there exists an absolute constant $C_3 > 0$ such that for every $\eta \in (0, 1)$ and each $X \in \{U, V\}$,
+\begin{equation}
+\label{eq:spacing-explicit}
+  \Bigl|L_X(\Delta^2, S; \eta) - \bigl(\log(S/\Delta^2) - 2H(X)\bigr)\Bigr|
+  \;\le\; \frac{C_1\, d}{\min(\eta, 1 - \eta)} + C_3.
+\end{equation}
+In particular, \eqref{eq:intro-volume} holds.
+\end{corollary}
+
+\begin{proof}
+For any $0 < a < b < \infty$, integrating \eqref{eq:threshold-comp} over $[a, b]$ against $\dd t/t$ and using $m_X(1 - m_X) \le g(m_U, m_V)$ together with Theorem~\ref{thm:endpoint} gives
+\[
+  \Bigl|L_X(a, b; \eta) - \log(b/a) + 2I_X(a) - 2I_X(b)\Bigr|
+  \;\le\; \frac{C_1\, d}{\min(\eta, 1 - \eta)}.
+\]
+Set $a := \Delta^2$ and $b := S$. Since $\Var(X) \le \Var(D) = S$, the Gaussian capacity bound gives $0 \le I_X(S) \le \frac{1}{2}\log(1 + \Var(X)/S) \le \frac{1}{2}\log 2$.
+
+At $a = \Delta^2$, enumerate the finite support of $X$ in increasing order as $x_1 < x_2 < \dots < x_M$ (with $x_{k+1} - x_k \ge \Delta$), let $\iota(X)$ be the index of $X$, and let $\hat{\iota}(Y_X)$ be the index of a support point closest to $Y_X = X + \Delta N$. By optimality of the nearest point, $|x_{\hat{\iota}(Y_X)} - Y_X| \le |X - Y_X| = \Delta |N|$, so the triangle inequality gives $|x_{\hat{\iota}(Y_X)} - X| \le 2\Delta |N|$. Since the support spacing is at least $\Delta$, the integer index error $\Delta_\iota := \iota(X) - \hat{\iota}(Y_X)$ satisfies $|\Delta_\iota| \le 2|N|$, and thus $\E[\Delta_\iota^2] \le 4$. Adding an independent $U_0 \sim \mathrm{Unif}[0, 1]$ gives
+\[
+  0 \;\le\; H(X) - I_X(\Delta^2) \;=\; H(X \mid Y_X) \;\le\; H(\Delta_\iota)
+  \;=\; h(\Delta_\iota + U_0)
+  \;\le\; \frac{1}{2}\log\Bigl(2\pi\ee\bigl(4 + \tfrac{1}{12}\bigr)\Bigr).
+\]
+Combining the endpoint bounds with $C_3 := \log 2 + \log(2\pi\ee \cdot \frac{49}{12})$ proves \eqref{eq:spacing-explicit}.
+\end{proof}
+
+\subsection{Simultaneous indicator approximation of both information curves}
+\label{subsec:ramps}
+
+\begin{corollary}[Simultaneous indicator-ramp approximation]
+\label{cor:ramps}
+Put $C_4 := 3 C_1 + 4$. For all independent, finitely supported real random variables $U$ and $V$, there exists a union $\mathcal{U} \subset \R$ of at most $3 C_1 d \le C_4 d$ bounded open intervals such that simultaneously for both $X \in \{U, V\}$,
+\begin{align}
+  \int_\R \bigl|m_X(\ee^s) - \ind_{\mathcal{U}}(s)\bigr|\,\dd s &\;\le\; C_4\, d, \label{eq:ramps-l1}\\
+  \sup_{t > 0} \Bigl|2I_X(t) - \bigl|\mathcal{U} \cap [\log t, \infty)\bigr|\Bigr| &\;\le\; C_4\, d. \label{eq:ramps-linf}
+\end{align}
+In particular, $\bigl||\mathcal{U}| - 2H(X)\bigr| \le C_4\, d$ for both $X \in \{U, V\}$.
+\end{corollary}
+
+\begin{proof}
+For $X = U$, \eqref{eq:c-evolution} gives
+\[
+  \dot{c}_U \;=\; \E[v_U(1 - v_U)] \;=\; m_U(1 - m_U) - \Var(v_U) \;\le\; m_U(1 - m_U).
+\]
+Hence the positive part $\dot{c}_{U, +} := \max(\dot{c}_U, 0)$ obeys $\dot{c}_{U, +} \le m_U(1 - m_U)$. Because $c_U(\ee^s) = 1 - m_U(\ee^s) \to 1$ as $s \to \pm\infty$, we have $\int_\R \dot{c}_U\,\dd s = 0$, which forces $\int_\R \dot{c}_{U, -}\,\dd s = \int_\R \dot{c}_{U, +}\,\dd s$. Consequently, Theorem~\ref{thm:endpoint} gives the total-variation bound
+\[
+  \int_\R |\dot{m}_U|\,\dd s
+  \;=\; \int_\R |\dot{c}_U|\,\dd s
+  \;=\; 2 \int_\R \dot{c}_{U, +}\,\dd s
+  \;\le\; 2 \int_\R m_U(1 - m_U)\,\dd s
+  \;\le\; 2 C_1\, d.
+\]
+
+Let $\mathcal{U}$ be the union of those connected components of $\{s \in \R : m_U(\ee^s) > 1/3\}$ on which $m_U(\ee^s)$ attains a value strictly greater than $2/3$. Because $m_U(\ee^s) \to 0$ as $s \to \pm\infty$, every such component is a bounded open interval with $m_U = 1/3$ at both endpoints, so $m_U$ rises from $1/3$ to above $2/3$ and falls back to $1/3$ on each component, contributing strictly more than $2/3$ to $\int_\R |\dot{m}_U|\,\dd s$. Hence $\mathcal{U}$ consists of at most $(2 C_1 d)/(2/3) = 3 C_1 d$ bounded open intervals.
+
+For $s \in \mathcal{U}$, we have $m_U(\ee^s) > 1/3$, so $|m_U(\ee^s) - \ind_{\mathcal{U}}(s)| = 1 - m_U(\ee^s) \le 3\, m_U(\ee^s)(1 - m_U(\ee^s))$. For $s \notin \mathcal{U}$, either $m_U(\ee^s) \le 1/3$ or $s$ lies in a component of $\{m_U > 1/3\}$ that never exceeds $2/3$; in both cases $m_U(\ee^s) \le 2/3$, so $1 - m_U(\ee^s) \ge 1/3$ and $|m_U(\ee^s) - \ind_{\mathcal{U}}(s)| = m_U(\ee^s) \le 3\, m_U(\ee^s)(1 - m_U(\ee^s))$. Integrating over $\R$ and applying Theorem~\ref{thm:endpoint} yields
+\[
+  \int_\R \bigl|m_U(\ee^s) - \ind_{\mathcal{U}}(s)\bigr|\,\dd s \;\le\; 3 C_1\, d.
+\]
+By the triangle inequality and \eqref{eq:mismatch}, the same integral for $V$ is bounded by $(3 C_1 + 4)d = C_4 d$, establishing \eqref{eq:ramps-l1}. Since $2 I_X(t) = \int_{\log t}^\infty m_X(\ee^s)\,\dd s$ by \eqref{eq:heat-information}, integrating the pointwise difference over $[\log t, \infty)$ proves \eqref{eq:ramps-linf}. Letting $t \downarrow 0$ yields $\bigl||\mathcal{U}| - 2H(X)\bigr| \le C_4 d$.
+\end{proof}
+
+\subsection{Tightness via separated digits}
+\label{subsec:digits}
+
+Let $\zeta_1, \zeta_2$ be independent uniform random variables on $\{0, \dots, n - 1\}$ ($n \ge 2$), fix an integer separation $M_0 > 2n$, and set $X := M_0 \zeta_1 + \zeta_2$. Take $U$ and $V$ to be independent copies of $X$. Because $M_0 > 2n$, the difference $U - V = M_0(\zeta_1 - \zeta'_1) + (\zeta_2 - \zeta'_2)$ has unique signed base-$M_0$ digits in $\{-(n-1), \dots, n-1\}$, so the symmetric entropy growth $d = H(U - V) - H(X)$ is independent of $M_0$ and bounded above by $2\log 2$ (as each signed digit takes $2n - 1 < 2n$ values). Moreover,
+\[
+  H(X) \;=\; 2\log n,
+  \qquad
+  S \;=\; \Var(U - V) \;=\; \frac{(M_0^2 + 1)(n^2 - 1)}{6},
+  \qquad
+  \Delta \;=\; 1.
+\]
+For fixed $n$ and $\eta \in (0, 1)$, Corollary~\ref{cor:spacing} therefore gives $L_X(1, S; \eta) = 2\log M_0 + O_{n, \eta}(1)$, confirming that the leading coefficient in \eqref{eq:intro-volume} and \eqref{eq:spacing-explicit} is sharp.
+
+To verify that the linear dependence on $d$ in Theorem~\ref{thm:endpoint} is likewise sharp, consider $k \ge 1$ separated digits $X := \sum_{j=0}^{k-1} M_0^j \zeta_j$ with i.i.d.\ $\zeta_j \sim \mathrm{Unif}\{0, \dots, n - 1\}$ ($n \ge 2$) and integer separation $M_0 \ge 80n$, and let $U, V$ be independent copies of $X$. Because $M_0 > 2n$, the signed base-$M_0$ digits $\zeta_j - \zeta'_j$ are uniquely determined by $U - V$, so $d = H(U - V) - H(X) = k\,d_1$, where $d_1 := H(\zeta_0 - \zeta'_0) - H(\zeta_0) = I(\zeta_0 - \zeta'_0\,;\,\zeta'_0) \in (0, \log 2)$ is strictly positive (since $\zeta_0 - \zeta'_0 = n - 1$ forces $\zeta'_0 = 0$). Consider the $k$ pairwise disjoint noise-variance windows $I_j := [M_0^{2j} n^2,\, 2 M_0^{2j} n^2]$ ($0 \le j \le k - 1$). Fix $j$ and $t \in I_j$. On the one hand, conditioning on all other digits $(\zeta_\ell)_{\ell \neq j}$ cannot increase the MMSE, leaving $M_0^j \zeta_j$ in noise of variance $t$; by scale invariance and monotonicity of unnormalized MMSE in the noise variance, $u := t / M_0^{2j} \in [n^2, 2n^2]$ satisfies
+\[
+  m_X(t) \;\ge\; m_{\zeta_0}(u) \;\ge\; \frac{1}{2}\,m_{\zeta_0}(n^2).
+\]
+Applying \eqref{eq:endpoint-central} to $W := (\zeta_0 - \frac{n-1}{2})/n$ with $a_0 := 1/2$ (for which $|W| < 1/2$, so $T_0 = 0$) gives $m_{\zeta_0}(n^2) \ge \frac{1}{2}\Var(W) = \frac{n^2 - 1}{24 n^2} \ge \frac{1}{32}$, whence $m_X(t) \ge 1/64$. On the other hand, writing $X = X_{>j} + M_0^j \zeta_j + X_{<j}$ with $X_{>j} := \sum_{\ell=j+1}^{k-1} M_0^\ell \zeta_\ell \in M_0^{j+1}\Z$ and $0 \le X_{<j} := \sum_{\ell=0}^{j-1} M_0^\ell \zeta_\ell < \frac{n}{M_0 - 1} M_0^j$, define the suboptimal estimator $\hat{X} := \hat{X}_{>j} + \frac{n-1}{2} M_0^j$, where $\hat{X}_{>j}$ rounds $Y_X = X + \sqrt{t}\,N$ to the nearest multiple of $M_0^{j+1}$. Since $0 \le X - X_{>j} < n M_0^j \le M_0^{j+1}/80$, on the event $\{|\sqrt{t}\,N| < M_0^{j+1}/4\}$ we recover $\hat{X}_{>j} = X_{>j}$ exactly and incur $|X - \hat{X}| \le (\frac{n-1}{2} + \frac{n}{M_0 - 1}) M_0^j \le \frac{n}{2} M_0^j$, whereas on the complement $\{|\sqrt{t}\,N| \ge M_0^{j+1}/4\}$ we have $|X - \hat{X}| \le |\sqrt{t}\,N| + \frac{1}{2}M_0^{j+1} + \frac{n-1}{2} M_0^j \le 4|\sqrt{t}\,N|$. Using Markov's inequality and $\E[N^4] = 3$ yields
+\[
+  m_X(t) \;\le\; \frac{n^2 M_0^{2j}}{4t} + 16\,\E\bigl[N^2 \ind_{\{|N| \ge M_0^{j+1}/(4\sqrt{t})\}}\bigr]
+  \;\le\; \frac{1}{4} + \frac{768\,t}{M_0^{2j+2}}
+  \;\le\; \frac{1}{4} + \frac{1536\,n^2}{M_0^2}
+  \;<\; \frac{1}{2}
+\]
+for all $t \in I_j$ (as $M_0 \ge 80n$). Thus $m_X(t)(1 - m_X(t)) \ge 1/128$ throughout each $I_j$. Summing over $j = 0, \dots, k - 1$ and combining with Theorem~\ref{thm:endpoint} proves
+\[
+  \frac{\log 2}{128}\,k
+  \;\le\; \int_0^\infty m_X(t)\bigl(1 - m_X(t)\bigr)\,\frac{\dd t}{t}
+  \;\le\; C_1\, d_1\, k,
+\]
+confirming both $d \asymp_n k$ and $\int_0^\infty m_X(t)(1 - m_X(t))\,\frac{\dd t}{t} \asymp_n k$ (hence linear sharpness in $d$ with an explicit lower bound on $C_1$).
+
+For a direct verification in the two-digit case, assume $M_0 \ge 4n$ and consider the suboptimal estimator that rounds $Y_X = X + \sqrt{t}\,N$ to the nearest multiple of $M_0$. Whenever $|\sqrt{t}\,N| < M_0/4$, this rounding recovers $M_0 \zeta_1$ exactly and incurs squared error $\zeta_2^2 \le (n - 1)^2$. On the complementary event $|\sqrt{t}\,N| \ge M_0/4$, the estimation error is at most $M_0/2 + |\sqrt{t}\,N| \le 3|\sqrt{t}\,N|$. Using Markov's inequality and $\E[N^4] = 3$ yields
+\[
+  m_X(t) \;\le\; \frac{(n - 1)^2}{t} + 9\,\E\bigl[N^2 \ind_{\{|N| \ge M_0/(4\sqrt{t})\}}\bigr]
+  \;\le\; \frac{(n - 1)^2}{t} + \frac{432\,t}{M_0^2}.
+\]
+The two terms reflect the unresolved fine digit and the probability of misidentifying the coarse digit, leaving a deep accurate-denoising trough of logarithmic width $2\log M_0 - O_n(1)$ between them. Figure~\ref{fig:digits} illustrates this curve for $n = 16$ and $M_0 = 2^{14}$.
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[x=0.246in,y=1.38in,font=\small]
+\fill[black!8] (-4,0) rectangle (20,.1);
+\foreach \y in {0,0.5,1}{
+  \draw[black!20] (-4,\y)--(20,\y);
+  \node[left] at (-4,\y){$\y$};
+}
+\foreach \x in {-4,0,4,8,12,16,20}{
+  \draw[black!50] (\x,0)--(\x,-.028);
+  \node[below] at (\x,-.033){$\x$};
+}
+\draw[black!70] (-4,1)--(-4,0)--(20,0);
+\draw[black!75,dashed] (-4,.1)--(20,.1);
+\node[black!75,above] at (8,.105){$\eta=0.1$};
+\draw[black,very thick,line join=round] plot coordinates {(-4.000,0.00000000) (-3.875,0.00000000) (-3.750,0.00000000) (-3.625,0.00000008) (-3.500,0.00000144) (-3.375,0.00001677) (-3.250,0.00012983) (-3.125,0.00071419) (-3.000,0.00294656) (-2.875,0.00954106) (-2.750,0.02518995) (-2.625,0.05599214) (-2.500,0.10764386) (-2.375,0.18307752) (-2.250,0.28074560) (-2.125,0.39441304) (-2.000,0.51448355) (-1.875,0.63019930) (-1.750,0.73190040) (-1.625,0.81282051) (-1.500,0.87020263) (-1.375,0.90550980) (-1.250,0.92344657) (-1.125,0.92996853) (-1.000,0.93022864) (-0.875,0.92751386) (-0.750,0.92338545) (-0.625,0.91838875) (-0.500,0.91265563) (-0.375,0.90619414) (-0.250,0.89897832) (-0.125,0.89096786) (0.000,0.88211214) (0.125,0.87235142) (0.250,0.86161730) (0.375,0.84983277) (0.500,0.83691198) (0.625,0.82275985) (0.750,0.80727160) (0.875,0.79033199) (1.000,0.77181464) (1.125,0.75158119) (1.250,0.72948075) (1.375,0.70535141) (1.500,0.67902786) (1.625,0.65036211) (1.750,0.61926200) (1.875,0.58574285) (2.000,0.54997653) (2.125,0.51231803) (2.250,0.47329669) (2.375,0.43357291) (2.500,0.39387242) (2.625,0.35491523) (2.750,0.31735371) (2.875,0.28172891) (3.000,0.24844755) (3.125,0.21777748) (3.250,0.18985727) (3.375,0.16471445) (3.500,0.14228782) (3.625,0.12245040) (3.750,0.10503052) (3.875,0.08982981) (4.000,0.07663772) (4.125,0.06524251) (4.250,0.05543905) (4.375,0.04703409) (4.500,0.03984938) (4.625,0.03372321) (4.750,0.02851081) (4.875,0.02408394) (5.000,0.02033002) (5.125,0.01715093) (5.250,0.01446163) (5.375,0.01218878) (5.500,0.01026942) (5.625,0.00864965) (5.750,0.00728348) (5.875,0.00613176) (6.000,0.00516121) (6.125,0.00434361) (6.250,0.00365505) (6.375,0.00307531) (6.500,0.00258728) (6.625,0.00217653) (6.750,0.00183087) (6.875,0.00154002) (7.000,0.00129532) (7.125,0.00108945) (7.250,0.00091628) (7.375,0.00077060) (7.500,0.00064808) (7.625,0.00054502) (7.750,0.00045835) (7.875,0.00038545) (8.000,0.00032414) (8.125,0.00027259) (8.250,0.00022923) (8.375,0.00019276) (8.500,0.00016210) (8.625,0.00013631) (8.750,0.00011463) (8.875,0.00009639) (9.000,0.00008106) (9.125,0.00006816) (9.250,0.00005732) (9.375,0.00004820) (9.500,0.00004053) (9.625,0.00003408) (9.750,0.00002866) (9.875,0.00002410) (10.000,0.00002027) (10.125,0.00001704) (10.250,0.00001433) (10.375,0.00001213) (10.500,0.00001158) (10.625,0.00002529) (10.750,0.00013700) (10.875,0.00072025) (11.000,0.00295172) (11.125,0.00954553) (11.250,0.02519390) (11.375,0.05599568) (11.500,0.10764705) (11.625,0.18308033) (11.750,0.28074800) (11.875,0.39441498) (12.000,0.51448504) (12.125,0.63020037) (12.250,0.73190112) (12.375,0.81282096) (12.500,0.87020288) (12.625,0.90550993) (12.750,0.92344663) (12.875,0.92996856) (13.000,0.93022866) (13.125,0.92751387) (13.250,0.92338546) (13.375,0.91838876) (13.500,0.91265564) (13.625,0.90619415) (13.750,0.89897833) (13.875,0.89096787) (14.000,0.88211214) (14.125,0.87235142) (14.250,0.86161731) (14.375,0.84983277) (14.500,0.83691198) (14.625,0.82275986) (14.750,0.80727160) (14.875,0.79033199) (15.000,0.77181465) (15.125,0.75158119) (15.250,0.72948075) (15.375,0.70535142) (15.500,0.67902786) (15.625,0.65036211) (15.750,0.61926200) (15.875,0.58574285) (16.000,0.54997653) (16.125,0.51231803) (16.250,0.47329669) (16.375,0.43357291) (16.500,0.39387242) (16.625,0.35491523) (16.750,0.31735371) (16.875,0.28172891) (17.000,0.24844755) (17.125,0.21777748) (17.250,0.18985727) (17.375,0.16471445) (17.500,0.14228782) (17.625,0.12245040) (17.750,0.10503052) (17.875,0.08982981) (18.000,0.07663772) (18.125,0.06524251) (18.250,0.05543905) (18.375,0.04703409) (18.500,0.03984938) (18.625,0.03372321) (18.750,0.02851081) (18.875,0.02408394) (19.000,0.02033002) (19.125,0.01715093) (19.250,0.01446163) (19.375,0.01218878) (19.500,0.01026942) (19.625,0.00864965) (19.750,0.00728348) (19.875,0.00613176) (20.000,0.00516121)};
+\node[rotate=90] at (-6.5,.5) {$m_X(t)$};
+\node[below] at (8,-.25){$\log_2\sqrt{t}$};
+\end{tikzpicture}%
+}
+\caption{Normalized error $m_X(t)$ for $X = M_0 \zeta_1 + \zeta_2$ with $n = 16$ and \mbox{$M_0 = 2^{14}$}, evaluated by midpoint quadrature at $193$ noise levels. The shaded band indicates $m_X(t) < 0.1$; at noise standard deviation $\sqrt{t} = 256$ ($\log_2\sqrt{t} = 8$), $m_X(t) \approx 0.000324$. The plot is purely illustrative and no proof uses numerical quadrature.}
+\label{fig:digits}
+\end{figure}
+
+\section{Information dimension and forced oscillation of the MMSE}
+\label{sec:dimension}
+
+Let $X$ be a square-integrable real random variable, let $X'$ be an independent copy, and write $D := X - X'$. Recall that the lower and upper R\'enyi information dimensions of $X$ are defined by
+\[
+  \underline{d}(X) \;:=\; \liminf_{r \to \infty} \frac{H(\lfloor r X \rfloor)}{\log r},
+  \qquad
+  \overline{d}(X) \;:=\; \limsup_{r \to \infty} \frac{H(\lfloor r X \rfloor)}{\log r},
+\]
+and the R\'enyi information dimension $d(X)$ is the common limit when it exists~\cite{WV10}. In~\cite{WV11}, Wu and Verd\'u introduced the MMSE dimension as the pointwise limit $\lim_{t \downarrow 0} m_X(t)$ (when it exists), proved that it coincides with $d(X)$ whenever it exists, and constructed distributions for which $d(X)$ exists yet $m_X(t)$ oscillates as $t \downarrow 0$ (so that only the logarithmic Ces\`aro average of $m_X(t)$ converges to $d(X)$). By Remark~\ref{rem:sum-symmetry}, all results in this section hold verbatim with the independent sum $X + X'$ in place of $D = X - X'$.
+
+To analyze the interaction between such oscillations and entropy growth under subtraction, let $\nu_T$ ($T > 0$) denote the empirical law of $m_X(\ee^{-S})$ for $S \sim \mathrm{Unif}[0, T]$. Each $\nu_T$ is a probability measure supported on $[0, 1]$.
+
+\begin{corollary}[Dimension jump and forced binary oscillation]
+\label{cor:dimension}
+Let $X$ be a square-integrable real random variable with $d(X) = q$, and let $D := X - X'$ for an independent copy $X'$. With $c := 4/C_2 > 0$ (where $C_2$ is the constant from Lemma~\ref{lem:fine} and Theorem~\ref{thm:local}),
+\begin{equation}
+\label{eq:dimension-gap}
+  \underline{d}(D) - q
+  \;\ge\; c \liminf_{T \to \infty} \int_0^1 u(1 - u)\,\nu_T(\dd u),
+  \qquad
+  \overline{d}(D) - q
+  \;\ge\; c \limsup_{T \to \infty} \int_0^1 u(1 - u)\,\nu_T(\dd u).
+\end{equation}
+In particular:
+\begin{enumerate}
+  \item If the MMSE dimension $\lim_{t \downarrow 0} m_X(t)$ exists, then it equals $q$ and $\underline{d}(D) \ge q + c\,q(1 - q)$.
+  \item If $d(D) = q$, then $\nu_T$ converges weakly on $[0, 1]$ to the two-point law
+  \begin{equation}
+  \label{eq:binary-law}
+    \nu_T \;\Longrightarrow\; (1 - q)\delta_0 + q\delta_1 \qquad (T \to \infty).
+  \end{equation}
+  Consequently, whenever $q \in (0, 1)$ and $d(D) = q$, one must have
+  \[
+    \liminf_{t \downarrow 0} m_X(t) \;=\; 0,
+    \qquad
+    \limsup_{t \downarrow 0} m_X(t) \;=\; 1.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+We first note that for every square-integrable real random variable $Z$ and every $t > 0$,
+\begin{equation}
+\label{eq:quant-gaussian}
+  I_Z(t) \;=\; H\bigl(\lfloor Z/\sqrt{t}\rfloor\bigr) + O(1),
+\end{equation}
+with an absolute implicit constant. Indeed, write $Z/\sqrt{t} = K_Z + R_Z$ with $K_Z := \lfloor Z/\sqrt{t}\rfloor \in \Z$ and $R_Z \in [0, 1)$, and put $W_Z := K_Z + R_Z + N$ for independent $N \sim \mathcal{N}(0, 1)$. By the chain rule,
+\[
+  I_Z(t) \;=\; H(K_Z) - H(K_Z \mid W_Z) + I(R_Z\,;\,W_Z \mid K_Z).
+\]
+Since $R_Z \in [0, 1)$ has variance at most $1/4$, the Gaussian capacity bound gives $0 \le I(R_Z\,;\,W_Z \mid K_Z) \le \frac{1}{2}\log(5/4)$. Likewise, $H(K_Z \mid W_Z) \le H(\lfloor W_Z \rfloor - K_Z) = H(\lfloor R_Z + N \rfloor)$, which is bounded by an absolute constant by uniform dithering on $[0, 1]$ and the Gaussian maximum-entropy bound, since $\E[\lfloor R_Z + N \rfloor^2] \le \E[(1 + |N|)^2] < 4$. This proves \eqref{eq:quant-gaussian}.
+
+By the I--MMSE identity~\cite{GSV05} and \eqref{eq:quant-gaussian} (with $r = \ee^{T/2}$), the mean of $\nu_T$ satisfies
+\[
+  \int_0^1 u\,\nu_T(\dd u)
+  \;=\; \frac{1}{T}\int_{\ee^{-T}}^1 m_X(t)\,\frac{\dd t}{t}
+  \;=\; \frac{2}{T}\bigl(I_X(\ee^{-T}) - I_X(1)\bigr)
+  \;\longrightarrow\; q \qquad (T \to \infty).
+\]
+For the i.i.d.\ pair $(X, X')$, we have $J(t) = I_D(2t) - I_X(t) + \frac{1}{2}\log 2$. By \eqref{eq:quant-gaussian} (at scale $r = (2t)^{-1/2}$ for $D$ and $r = t^{-1/2}$ for $X$) together with the existence of the limit $d(X) = q$,
+\[
+  \liminf_{T \to \infty} \frac{2 J(\ee^{-T})}{T} \;=\; \underline{d}(D) - q,
+  \qquad
+  \limsup_{T \to \infty} \frac{2 J(\ee^{-T})}{T} \;=\; \overline{d}(D) - q,
+\]
+and $\lim_{T \to \infty} 2 J(\ee^{-T})/T = 0$ if $d(D) = q$. Applying Theorem~\ref{thm:local} on $[a, b] = [\ee^{-T}, 1]$ and using $g(u, u) = 2u(1 - u)$ gives, for every $T > 0$,
+\begin{equation}
+\label{eq:dimension-finite-T}
+  \int_0^1 u(1 - u)\,\nu_T(\dd u)
+  \;=\; \frac{1}{2T}\int_{\ee^{-T}}^1 g\bigl(m_X(t), m_X(t)\bigr)\,\frac{\dd t}{t}
+  \;\le\; \frac{C_2}{2T}\bigl(1 + J(\ee^{-T}) - J(1)\bigr).
+\end{equation}
+Multiplying \eqref{eq:dimension-finite-T} by $c = 4/C_2$ and taking the lower and upper limits as $T \to \infty$ yields both inequalities in \eqref{eq:dimension-gap}.
+
+For~(i), if $\lim_{t \downarrow 0} m_X(t)$ exists, it must agree with the limiting mean $q$ of $\nu_T$, so $\nu_T \Rightarrow \delta_q$ and the first inequality in \eqref{eq:dimension-gap} gives $\underline{d}(D) \ge q + c\,q(1 - q)$. For~(ii), if $d(D) = q$, then $\lim_{T \to \infty} 2 J(\ee^{-T})/T = 0$, so the finite-$T$ bound \eqref{eq:dimension-finite-T} (equivalently, the upper-dimension inequality in \eqref{eq:dimension-gap} with $\overline{d}(D) = q$) directly forces $\lim_{T \to \infty} \int_0^1 u(1 - u)\,\nu_T(\dd u) = 0$. Since $[0, 1]$ is compact, every weak subsequential limit $\nu$ of $\{\nu_T\}$ satisfies $\int_0^1 u(1 - u)\,\nu(\dd u) = 0$ and $\int_0^1 u\,\nu(\dd u) = q$. The first condition forces $\supp(\nu) \subseteq \{0, 1\}$, and the second uniquely determines $\nu = (1 - q)\delta_0 + q\delta_1$, proving \eqref{eq:binary-law}. When $q \in (0, 1)$, both atoms carry positive mass, so $m_X(t)$ must visit every neighborhood of~$0$ and every neighborhood of~$1$ along arbitrarily small scales $t \downarrow 0$.
+\end{proof}
+
+Observe that the quadratic jump profile $q(1 - q)$ in Corollary~\ref{cor:dimension}(i) has the sharp order at both endpoints $q \to 0$ and $q \to 1$. Indeed, for any square-integrable real $X$ with $d(X) = q$, uniform dithering and the Gaussian maximum-entropy bound give $\overline{d}(D) \le 1$, while $r(X - X') - (\lfloor r X \rfloor - \lfloor r X' \rfloor) \in (-1, 1)$ implies $H(\lfloor r D \rfloor) \le H(\lfloor r X \rfloor, \lfloor r X' \rfloor) + \log 2 = 2 H(\lfloor r X \rfloor) + \log 2$ and hence $\overline{d}(D) \le 2q$; therefore $\underline{d}(D) - q \le \overline{d}(D) - q \le \min(q, 1 - q) \asymp q(1 - q)$ uniformly over $q \in (0, 1)$.
+
+In~\cite{WV11}, Wu and Verd\'u exhibited oscillating MMSE curves using Cantor-type distributions with sparse digital structure. One might naturally ask whether the zero-dimension-increase regime $d(X - X') = d(X) = q \in (0, 1)$, and the resulting forced full oscillation of $m_X(t)$ between $0$ and $1$ in Corollary~\ref{cor:dimension}(ii), is merely an artifact of macroscopic gaps in the topological support of $X$. The following explicit construction shows that this is not the case: preservation of information dimension under subtraction occurs even for distributions of full support $\R$.
+
+\begin{proposition}[Full-support realization of dimension preservation]
+\label{prop:blocks}
+For every $q \in (0, 1)$, there exists a square-integrable real random variable $X$ with $\supp(X) = \R$ such that $d(X) = d(X - X') = q$.
+\end{proposition}
+
+\begin{proof}
+Partition the positive integers into consecutive blocks of lengths $1, 2, 3, \dots$, so that block $k \ge 1$ consists of $k$ positions. In block $k$, let the first $\lfloor q k \rfloor$ binary digits $\beta_j$ be independent fair bits ($\PP(\beta_j = 0) = \PP(\beta_j = 1) = 1/2$) and set the remaining $k - \lfloor q k \rfloor$ digits to~$0$, with all fair bits across all blocks mutually independent. Define $X_0 := \sum_{j=1}^\infty 2^{-j} \beta_j \in [0, 1]$, and let $X'_0$ be an independent copy.
+
+For $n \ge 1$, let $k = k(n)$ be the index of the block containing position $n$, so $\frac{1}{2}k(k - 1) < n \le \frac{1}{2}k(k + 1)$ and $k = O(\sqrt{n})$. The number $a_n$ of fair bits among the first $n$ positions satisfies
+\[
+  a_n \;=\; \sum_{m=1}^{k-1} \lfloor q m \rfloor + O(k) \;=\; q n + O(\sqrt{n}),
+\]
+since rounding costs at most~$1$ per block and the last block has length $O(\sqrt{n})$. Likewise, the number $b_n$ of maximal contiguous runs of fair-bit positions among $\{1, \dots, n\}$ is at most $k = O(\sqrt{n})$.
+
+Because $q < 1$, block $k$ contains $k - \lfloor qk \rfloor \ge 1$ forced zero bits for every $k > (1 - q)^{-1}$, guaranteeing infinitely many forced zeros and excluding any trailing $111\dots$ expansion; hence $2^n X_0 - \sum_{j=1}^n 2^{n-j}\beta_j \in [0, 1)$ strictly and $Q_n := \lfloor 2^n X_0 \rfloor = \sum_{j=1}^n 2^{n - j}\beta_j$ holds identically without dyadic ambiguity (and similarly for $Q'_n := \lfloor 2^n X'_0 \rfloor$). Clearly $H(Q_n) = a_n \log 2$. In the difference $Q_n - Q'_n$, each contiguous run of $\ell$ fair bits contributes a fixed power of~$2$ times the difference of two $\ell$-bit integers, which takes at most $2^{\ell+1} - 1 < 2^{\ell+1}$ values. Hence $Q_n - Q'_n$ takes fewer than $2^{a_n + b_n}$ values. Because $2^n(X_0 - X'_0) - (Q_n - Q'_n) \in (-1, 1)$, the integer $\lfloor 2^n(X_0 - X'_0)\rfloor$ equals $Q_n - Q'_n$ or $Q_n - Q'_n - 1$, yielding
+\[
+  H\bigl(\lfloor 2^n(X_0 - X'_0)\rfloor\bigr) \;\le\; (a_n + b_n + 1)\log 2.
+\]
+Conversely, given $X'_0$ and $\lfloor 2^n(X_0 - X'_0)\rfloor$, the number $2^n X_0 = 2^n(X_0 - X'_0) + 2^n X'_0$ is confined to an interval of length~$1$, leaving at most two possibilities for $Q_n = \lfloor 2^n X_0 \rfloor$. By independence of $X_0$ and $X'_0$,
+\[
+  H\bigl(\lfloor 2^n(X_0 - X'_0)\rfloor\bigr)
+  \;\ge\; H(Q_n \mid X'_0) - H\bigl(Q_n \mid X'_0,\, \lfloor 2^n(X_0 - X'_0)\rfloor\bigr)
+  \;\ge\; (a_n - 1)\log 2.
+\]
+For any real $r \in [2^n, 2^{n+1})$, every interval $[m/r, (m+1)/r)$ meets at most two dyadic intervals $[k/2^n, (k+1)/2^n)$, and every dyadic interval $[k/2^n, (k+1)/2^n)$ meets at most three intervals $[m/r, (m+1)/r)$. Thus $|H(\lfloor r Z \rfloor) - H(\lfloor 2^n Z \rfloor)| \le \log 3$ for every real variable $Z$. Dividing by $\log r = n\log 2 + O(1)$ and letting $n \to \infty$ gives $d(X_0) = d(X_0 - X'_0) = q$.
+
+Finally, let $\tau$ be independent of $X_0$ with $\PP(\tau = i) = 2^{-i}$ for $i \ge 1$ (so $\E[\tau^2] < \infty$ and $H(\tau) = 2\log 2 < \infty$). Choose a dense sequence $(z_i)_{i \ge 1}$ in $\R$ satisfying $|z_i| \le i$ for all $i \ge 1$, and set $X := X_0 + z_\tau$. Since $|X| \le 1 + \tau$, the variable $X$ is square-integrable. Because $0 \in \supp(X_0)$ (every initial finite prefix of $\beta_j$'s vanishes with positive probability) and $\PP(\tau = i) > 0$, every $z_i$ belongs to $\supp(X)$; by closedness of the support, $\supp(X) = \R$. At any resolution $r > 0$, translating a real random variable by a fixed shift changes its quantized entropy by at most $\log 2$, as each translated cell meets at most two original cells. Conditioning on $\tau$ for $X$ and on $(\tau, \tau')$ for $X - X'$ therefore shifts the quantized entropies by at most $\log 2$, while removing the conditioning adds at most $2 H(\tau) < \infty$. Dividing by $\log r$ and letting $r \to \infty$ yields $d(X) = d(X - X') = q$.
+\end{proof}
+
+\section{Concluding remarks}
+\label{sec:conclusion}
+
+We have shown that the symmetric entropy growth $d = H(U - V) - \frac{1}{2}(H(U) + H(V))$ controls the total logarithmic duration of intermediate Gaussian estimation errors and of disagreement between the two normalized MMSE profiles, yielding simultaneous interval-indicator approximations, minimum-spacing formulas, local-scale and sequential vector bounds, and a quantitative dichotomy for R\'enyi and MMSE dimension. As the separated-digits example illustrates, the positions of the accurate-denoising bands remain unconstrained even when $d$ is bounded.
+
+Two natural problems remain open. First, what is the sharp absolute constant $C_1$ in Theorem~\ref{thm:endpoint} (and the resulting sharp dimension-jump constant $c$ in Corollary~\ref{cor:dimension})? Second, does Proposition~\ref{prop:vector} admit an orthogonally invariant counterpart governing the eigenvalues of the posterior covariance matrix when all coordinates of $U, V \in \R^r$ are observed simultaneously in isotropic Gaussian noise?
+
+\begin{thebibliography}{99}
+
+\bibitem{BN12}
+K.~Ball and V.~H.~Nguyen,
+\emph{Entropy jumps for isotropic log-concave random vectors and spectral gap},
+Studia Math.\ \jvol{213} (2012), no.~1, 81--96.
+
+\bibitem{Blachman65}
+N.~M.~Blachman,
+\emph{The convolution inequality for entropy powers},
+IEEE Trans.\ Inform.\ Theory \jvol{11} (1965), no.~2, 267--271.
+
+\bibitem{GKM24}
+L.~Gavalakis, I.~Kontoyiannis, and M.~Madiman,
+\emph{The entropic doubling constant and robustness of Gaussian codebooks for additive-noise channels},
+arXiv:2403.07209 (2024).
+
+\bibitem{GSV05}
+D.~Guo, S.~Shamai (Shitz), and S.~Verd\'u,
+\emph{Mutual information and minimum mean-square error in Gaussian channels},
+IEEE Trans.\ Inform.\ Theory \jvol{51} (2005), no.~4, 1261--1282.
+
+\bibitem{GWSV11}
+D.~Guo, Y.~Wu, S.~Shamai (Shitz), and S.~Verd\'u,
+\emph{Estimation in Gaussian noise: properties of the minimum mean-square error},
+IEEE Trans.\ Inform.\ Theory \jvol{57} (2011), no.~4, 2371--2385.
+
+\bibitem{Hochman14}
+M.~Hochman,
+\emph{On self-similar sets with overlaps and inverse theorems for entropy},
+Ann.\ of Math.\ (2) \jvol{180} (2014), no.~2, 773--822.
+
+\bibitem{JB04}
+O.~Johnson and A.~R.~Barron,
+\emph{Fisher information inequalities and the central limit theorem},
+Probab.\ Theory Related Fields \jvol{129} (2004), no.~3, 391--409.
+
+\bibitem{KM14}
+I.~Kontoyiannis and M.~Madiman,
+\emph{Sumset and inverse sumset inequalities for differential entropy and mutual information},
+IEEE Trans.\ Inform.\ Theory \jvol{60} (2014), no.~8, 4503--4514, arXiv:1206.0489.
+
+\bibitem{Stam59}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of Fisher and Shannon},
+Inform.\ and Control \jvol{2} (1959), no.~2, 101--112.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639, arXiv:0906.4387.
+
+\bibitem{Varju19}
+P.~P.~Varj\'u,
+\emph{Absolute continuity of Bernoulli convolutions for algebraic parameters},
+J.\ Amer.\ Math.\ Soc.\ \jvol{32} (2019), no.~2, 351--397, arXiv:1602.00261.
+
+\bibitem{WV10}
+Y.~Wu and S.~Verd\'u,
+\emph{R\'enyi information dimension: fundamental limits of almost lossless analog compression},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~8, 3721--3748.
+
+\bibitem{WV11}
+Y.~Wu and S.~Verd\'u,
+\emph{MMSE dimension},
+IEEE Trans.\ Inform.\ Theory \jvol{57} (2011), no.~8, 4857--4879.
+
+\bibitem{WV12}
+Y.~Wu and S.~Verd\'u,
+\emph{Functional properties of minimum mean-square error and mutual information},
+IEEE Trans.\ Inform.\ Theory \jvol{58} (2012), no.~3, 1289--1301.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,725 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+
+\usepackage[
+  hidelinks,
+  unicode=true,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Anchored Entropic Doubling Minimizers on Zd: Superquadratic Scaling and Product Rigidity}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Dfin}{\Delta_{\mathrm{fin}}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\diam}{diam}
+
+\title[Anchored Entropic Doubling Minimizers on \texorpdfstring{$\Z^{\lowercase{d}}$}{Zd}]{%
+  Anchored Entropic Doubling Minimizers on \texorpdfstring{$\Z^{\lowercase{d}}$}{Zd}:\\
+  Superquadratic Scaling and Product Rigidity}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 94A17, 49J45; Secondary 60E15, 11B30, 05D05}
+\keywords{Shannon entropy, entropic Ruzsa distance, anchored entropic doubling, variational minimizers, shift-KL scaling, dyadic scaling limit, product rigidity}
+
+\begin{document}
+
+\begin{abstract}
+We develop a variational regularity theory for anchored entropic doubling on the torsion-free lattice $\Z^d$: the one-law functional $\tau_\eta(Y) = d_+[Y] + \eta\, d[Y; X_0]$ on $\Dfin(\Z^d)$ and its two-law counterpart $\tau_\eta^{(2)}(Y_1, Y_2) = d[Y_1; -Y_2] + \eta(d[Y_1; -U_A] + d[Y_2; -U_A])$ on $\Dfin(\Z^d)^2$.
+
+First, we prove that global minimizers exist for every $\eta > 0$ (and every finite-entropy anchor $X_0 \in \Dfin(\Z^d)$, respectively every finite nonempty set $A \subset \Z^d$), together with $\ell^1(\Z^d)^2$ relative compactness and entropy convergence for centered minimizing sequences of $\tau_\eta^{(2)}$. Second, we derive exact pointwise first-variation identities and min-entropy caps for all global minimizers of $\tau_\eta$, and show that for $0 < \eta \le 10^{-3}$ with large uniform interval anchors on $\Z$, every global minimizer is nonconstant and has full integer support $\supp(Y^*) = \Z$. Third, on any full-support $\Z$-minimizer ($0 < \eta < 2$, finite-support anchor), the shift-KL potential $\varphi(h) := \DKL(Y^* + h \,\Vert\, Y^*)$ grows at the strictly superquadratic rate $|h|^\alpha$ with $\alpha = 2 + \log_2\frac{1}{1 - \eta/2} > 2$ and converges after dyadic rescaling to a continuous convex limit $P : \R \to [0, \infty)$ that is dyadically $2^\alpha$-scaling ($P(2s) = 2^\alpha P(s)$), yielding an exact telescoping identity, proving sharpness of the multiplicative constant $1 - \eta/2$ in the anti-diagonal fiber-loss bound, and showing that Gaussian-type discrete fiber-loss inequalities $2 R_{\mathrm{fib}}(u, v) \ge \varphi(u - v) - C$ fail on actual $\Z$-minimizers. Finally, for $0 < \eta < 1$ and every Cartesian product anchor $A = A_1 \times \dots \times A_d \subset \Z^d$, every global minimizing pair of $\tau_\eta^{(2)}$ has finite exponential moments in each coordinate and factors into independent coordinate minimizers.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Throughout this paper $\ln$ denotes the natural logarithm, $0\ln 0 := 0$, and Shannon entropies are measured in nats. For a discrete abelian group $G$ (chiefly $\Z^d$ or $\Z$), let $\Delta(G)$ denote the set of probability distributions on $G$ and $\Dfin(G) := \{p \in \Delta(G) : H(p) < \infty\}$ the subset of finite-entropy laws. For independent finite-entropy random variables $X, Y$ taking values in $G$, recall the self-convolution entropy increment and the entropic Ruzsa distance~\cite{Tao10}:
+\[
+  d_+[Y] \;:=\; H(Y_1 + Y_2) - H(Y),
+  \qquad
+  d[X; Y] \;:=\; H(X - Y) - \frac{1}{2}H(X) - \frac{1}{2}H(Y),
+\]
+where $Y_1, Y_2$ are independent copies of $Y$. Given a finite-entropy reference (anchor) distribution $X_0 \in \Dfin(\Z^d)$ and a penalty parameter $\eta > 0$, we study the one-law anchored entropic-doubling functional on $\Dfin(\Z^d)$,
+\begin{equation}
+\label{eq:def-tau-eta}
+  \tau_\eta(Y) \;:=\; d_+[Y] + \eta\, d[Y; X_0]
+  \;=\; H(Y_1 + Y_2) - \Bigl(1 + \frac{\eta}{2}\Bigr) H(Y) + \eta\, H(Y - X_0) - \frac{\eta}{2} H(X_0),
+\end{equation}
+and, for a finite nonempty anchor set $A \subset \Z^d$ with $U_A \sim \Unif(A)$, its two-law counterpart on $\Dfin(\Z^d)^2$,
+\begin{equation}
+\label{eq:def-tau-two}
+  \tau_\eta^{(2)}(Y_1, Y_2) \;:=\; d[Y_1; -Y_2] + \eta\bigl(d[Y_1; -U_A] + d[Y_2; -U_A]\bigr),
+  \qquad
+  b_A \;:=\; \inf_{Y_1, Y_2 \in \Dfin(\Z^d)} \tau_\eta^{(2)}(Y_1, Y_2),
+\end{equation}
+where $Y_1, Y_2, U_A$ are mutually independent. (Using $-U_A$ in~\eqref{eq:def-tau-two} aligns all three terms as sums $Y_1 + Y_2$, $Y_1 + U_A$, $Y_2 + U_A$ and is equivalent to anchoring to $+U_A$ upon negating $A$.)
+
+Anchored entropic-doubling functionals of the form~\eqref{eq:def-tau-eta}--\eqref{eq:def-tau-two} play a central role in entropic sumset theory over finite abelian groups~\cite{GGMT25,GGMT26} and over torsion-free groups~\cite{GMT23}. On finite abelian groups, compactness of the probability simplex makes global existence immediate and all shifts are bounded. Over the non-compact lattice $\Z^d$, however, probability laws of bounded Shannon entropy can drift into disconnected components or non-isomorphic additive configurations, so existence, $\ell^1$-compactness, support geometry, large-shift tail scaling, and product factorization are all genuinely torsion-free variational phenomena.
+
+To describe the large-shift geometry of minimizers, fix a law $p \in \Dfin(G)$ of a random variable $Y$, and write $Q(Y) := \max_x p(x)$, $H_\infty(Y) := -\ln Q(Y)$, $f(x) := -\ln p(x)$ (with $f(x) := +\infty$ for $x \notin \supp(Y)$), $S_2 := Y_1 + Y_2$, $f_2(s) := -\ln \PP(S_2 = s)$, and $W_s := (Y_1 \mid S_2 = s)$. Define the \emph{shift-KL potential} and its symmetrization by
+\[
+  \varphi(h) \;:=\; \DKL(Y + h \,\Vert\, Y) \;=\; \sum_{x \in G} p(x)\ln\frac{p(x)}{p(x + h)} \;\in\; [0, \infty],
+  \qquad
+  \bar{\varphi}(h) \;:=\; \frac{1}{2}\bigl(\varphi(h) + \varphi(-h)\bigr),
+\]
+together with the conditional fiber loss
+\[
+  R_{\mathrm{fib}}(h_1, h_2) \;:=\; \E_{s \sim S_2}\bigl[\DKL(W_s \,\Vert\, W_{s + h_1 + h_2} - h_1)\bigr] \;\in\; [0, \infty],
+\]
+and the anchor shift divergence $D_{X_0}(h) := \DKL(Y - X_0 + h \,\Vert\, Y - X_0)$.
+
+For a continuous Gaussian benchmark $Y \sim \mathcal{N}(\mu, \sigma^2)$ (which minimizes differential doubling without anchoring), a direct calculation gives the quadratic shift-KL potential $\varphi(h) = \frac{h^2}{2\sigma^2}$ and the exact fiber-loss identity
+\begin{equation}
+\label{eq:gaussian-benchmark}
+  2 R_{\mathrm{fib}}(u, v) \;=\; \frac{(u - v)^2}{2\sigma^2} \;=\; \varphi(u - v) \qquad (u, v \in \R),
+\end{equation}
+so in particular $2 R_{\mathrm{fib}}(h, -h) = \varphi(2h)$ along the anti-diagonal and $R_{\mathrm{fib}}(h, h) = 0$ identically along the diagonal. In view of the KL chain rule $\varphi(u) + \varphi(v) = \DKL(S_2 \,\Vert\, S_2 - u - v) + R_{\mathrm{fib}}(u, v)$, a uniform discrete lower bound $2 R_{\mathrm{fib}}(u, v) \ge \varphi(u - v) - C$ is a natural target when attempting to transfer continuous Gaussian stability or Stam's inequality~\cite{Stam59} to $\Z$-minimizers: setting $(u, v) = (h, 0)$ would yield a finite-shift discrete Stam bound $\DKL(S_2 \,\Vert\, S_2 - h) \le \frac{1}{2}\varphi(h) + \frac{C}{2}$, while averaging at $(h, -h)$ and $(-h, h)$ would enforce the quadratic growth bound $\bar{\varphi}(2h) \le 4\bar{\varphi}(h) + C$. One of our main findings (Theorem~\ref{thm:supergaussian}(iii)) is that even an arbitrarily small anchoring weight $\eta > 0$ on $\Z$ breaks this Gaussian scaling regime completely: it forces strictly superquadratic tail growth $|h|^\alpha$ with $\alpha = 2 + \log_2\frac{1}{1 - \eta/2} > 2$, creates an unbounded gap against~\eqref{eq:gaussian-benchmark} along the anti-diagonal, and causes the diagonal fiber loss $R_{\mathrm{fib}}(h, h)$ to diverge on average even while vanishing relative to $\varphi(h)$.
+
+\subsection{Main results}
+
+Our first theorem resolves the loss of compactness on $\Z^d$ by establishing global existence for both $\tau_\eta$ and $\tau_\eta^{(2)}$, together with $\ell^1(\Z^d)^2$ relative compactness of minimizing sequences for the two-law problem.
+
+\begin{theorem}
+\label{thm:existence}
+Let $d \ge 1$ and $\eta > 0$.
+\begin{enumerate}
+  \item For every finite-entropy anchor $X_0 \in \Dfin(\Z^d)$, the infimum $b_* := \inf_{Y \in \Dfin(\Z^d)} \tau_\eta(Y)$ is attained by a global minimizer $Y^* \in \Dfin(\Z^d)$, and coincides with the infimum over finitely supported laws on $\Z^d$.
+  \item For every finite nonempty set $A \subset \Z^d$, the infimum $b_A$ of $\tau_\eta^{(2)}$ over $\Dfin(\Z^d)^2$ is attained by a global minimizing pair $(Y_1^*, Y_2^*) \in \Dfin(\Z^d)^2$. Moreover, every minimizing sequence $(Y_{1,n}, Y_{2,n})$ in $\Dfin(\Z^d)^2$ (and in particular every sequence of exact minimizers on exhausting finite boxes $[-K, K]^d \supseteq A$), after translating a mode of each marginal separately to $0$, is relatively compact in $\ell^1(\Z^d)^2$; every subsequential limit attains $b_A$ and satisfies convergence of the individual and sum entropies.
+\end{enumerate}
+\end{theorem}
+
+The structural reason why $\ell^1$-compactness is obtained for $\tau_\eta^{(2)}$ rather than $\tau_\eta$ is that in the two-law coset decomposition modulo $\Z^d$ every pair of conditional coset laws (including off-diagonal pairs) is admissible, allowing the coset-entropy penalty on both marginals to confine all mass to $\Z^d$, whereas for $\tau_\eta$ off-diagonal cross-coset terms involve distinct laws and are not bounded below by the one-law infimum $b_*$ (see Remark~\ref{rem:two-law-split}).
+
+The next theorem establishes first-variation optimality, an explicit min-entropy cap, a diffuse-or-constant dichotomy, single-coset support, and unconditional full support $\supp(Y^*) = \Z$ for large uniform interval anchors.
+
+\begin{theorem}
+\label{thm:full-support}
+Let $\eta > 0$ and let $X_0 \in \Dfin(\Z^d)$ ($d \ge 1$).
+\begin{enumerate}
+  \item Every global minimizer $Y^* \in \Dfin(\Z^d)$ of $\tau_\eta$ satisfies the exact pointwise first-variation identity
+  \begin{equation}
+  \label{eq:kkt-pointwise}
+  \begin{aligned}
+    2\DKL(x + Y^* \,\Vert\, S_2) &+ \eta\,\DKL(x - X_0 \,\Vert\, Y^* - X_0) \\
+    &\;=\; 2 d_+[Y^*] + \eta\bigl(H(Y^* - X_0) - H(X_0)\bigr) + \Bigl(1 + \frac{\eta}{2}\Bigr)\bigl(f(x) - H(Y^*)\bigr)
+  \end{aligned}
+  \end{equation}
+  for every $x \in \supp(Y^*)$, and obeys the min-entropy cap
+  \begin{equation}
+  \label{eq:min-entropy-cap}
+    H(Y^*) - H_\infty(Y^*) \;\le\; \frac{2\tau_\eta(Y^*)}{1 + \eta/2}.
+  \end{equation}
+  \item Assume $d = 1$ and $0 < \eta \le 10^{-3}$. If $Y^* \in \Dfin(\Z)$ is a nonconstant global minimizer of $\tau_\eta$, then $Q(Y^*) < 0.01$. If in addition $d_+[Y^*] \le 0.35$, then $\supp(Y^*) = a_0 + g\Z$ is a single full coset of a nonzero subgroup $g\Z \le \Z$.
+  \item Assume $d = 1$, $0 < \eta \le 10^{-3}$, and $X_0 = \Unif(\{0, \dots, N - 1\})$ with $N \ge 2^{\lceil 20/\eta \rceil}$. Then every global minimizer $Y^* \in \Dfin(\Z)$ of $\tau_\eta$ is nonconstant, satisfies $\tau_\eta(Y^*) < 0.35$, and has full support $\supp(Y^*) = \Z$.
+\end{enumerate}
+\end{theorem}
+
+The threshold $\eta \le 10^{-3}$ in Theorem~\ref{thm:full-support}(iii) arises simply because the rounded Gaussian test law $U$ has doubling $d_+[U] \approx \frac{1}{2}\ln 2 \approx 0.3466$, sitting just below the $0.35$ threshold of part~(ii) and leaving roughly $0.0034$ headroom for $\eta\,d[U; X_0]$ (Remark~\ref{rem:thresholds}).
+
+On any full-support $\Z$-minimizer of $\tau_\eta$ ($0 < \eta < 2$), the anchoring weight $\eta$ drives the large-shift tail geometry away from quadratic Gaussian decay ($\alpha = 2$) to a strictly superquadratic scaling exponent determined explicitly by $\eta$, with a continuous convex dyadically $2^\alpha$-scaling limit.
+
+\begin{theorem}
+\label{thm:supergaussian}
+Let $0 < \eta < 2$, let $X_0 \in \Dfin(\Z)$ have finite support, and let $Y^* \in \Dfin(\Z)$ be a global minimizer of $\tau_\eta$ with $\supp(Y^*) = \Z$ (non-vacuous for every $\eta \in (0, 10^{-3}]$ by Theorem~\ref{thm:full-support}(iii)). Define the scaling exponent
+\begin{equation}
+\label{eq:alpha-def}
+  \alpha \;:=\; 2 + \log_2\!\left(\frac{1}{1 - \eta/2}\right) \;>\; 2.
+\end{equation}
+\begin{enumerate}
+  \item For every $h \in \Z$, $\varphi(h) < \infty$. For all $h_1, h_2 \in \Z$,
+  \begin{equation}
+  \label{eq:shift-kl-identity}
+    \Bigl(1 + \frac{\eta}{2}\Bigr)\varphi(h_1 + h_2) + 2 R_{\mathrm{fib}}(h_1, h_2)
+    \;=\; 2\varphi(h_1) + 2\varphi(h_2) + \eta D_{X_0}(h_1 + h_2),
+  \end{equation}
+  and consequently
+  \begin{equation}
+  \label{eq:shift-kl-subquad}
+    \Bigl(1 - \frac{\eta}{2}\Bigr)\varphi(h_1 + h_2) \;\le\; 2\varphi(h_1) + 2\varphi(h_2),
+    \qquad
+    2 R_{\mathrm{fib}}(h, -h) \;=\; 4\bar{\varphi}(h) \;\ge\; \Bigl(1 - \frac{\eta}{2}\Bigr)\bar{\varphi}(2h),
+  \end{equation}
+  where the equality $2 R_{\mathrm{fib}}(h, -h) = 4\bar{\varphi}(h)$ holds for every finite-entropy distribution on $\Z$ by the KL chain rule, while the lower bound uses minimality.
+  \item As $|x| \to \infty$, we have $f(x) \asymp |x|^\alpha$, $\varphi(x) \asymp |x|^\alpha$, and $\bar{\varphi}(x) \asymp |x|^\alpha$. Moreover, there exists a continuous convex function $P : \R \to [0, \infty)$ that is dyadically $2^\alpha$-scaling ($P(2s) = 2^\alpha P(s)$ for all $s \in \R$) with $P(s) \asymp |s|^\alpha$ such that
+  \begin{equation}
+  \label{eq:convex-limit-telescoping}
+    \varphi(h) \;=\; P(h) + o\bigl(|h|^\alpha\bigr) \quad (|h| \to \infty),
+    \qquad
+    \varphi(h) - P(h) \;=\; \sum_{j=0}^\infty 2^{-\alpha j} E(2^j h) \quad (h \in \Z),
+  \end{equation}
+  where $E(h) := \frac{1}{2} R_{\mathrm{fib}}(h, h) + \frac{\eta}{4}\bigl(\varphi(2h) - D_{X_0}(2h)\bigr) \ge 0$. In particular,
+  \[
+    \lim_{|h| \to \infty} \frac{\varphi(2h)}{\varphi(h)} \;=\; \frac{4}{1 - \eta/2} \;=\; 2^\alpha,
+    \qquad
+    \lim_{|h| \to \infty} \frac{R_{\mathrm{fib}}(h, h)}{\varphi(h)} \;=\; 0.
+  \]
+  \item The multiplicative constant $1 - \eta/2$ in~\eqref{eq:shift-kl-subquad} is sharp, and the Gaussian fiber-loss relation~\eqref{eq:gaussian-benchmark} fails in both anti-diagonal and diagonal directions. Specifically, for every integer $\ell \ge 1000$, $\eta = 1/\ell$, and $X_0 = \Unif(\{0, \dots, 2^{20\ell} - 1\})$, global minimizers exist on $\Dfin(\Z)$, every global minimizer $Y^*$ has $\supp(Y^*) = \Z$, and every such $Y^*$ satisfies
+  \[
+    \bar{\varphi}(2h) - 2 R_{\mathrm{fib}}(h, -h) \;=\; \bar{\varphi}(2h) - 4\bar{\varphi}(h)
+    \;\sim\; \frac{2\eta}{1 - \eta/2}\bar{\varphi}(h) \;\longrightarrow\; +\infty \qquad (|h| \to \infty),
+  \]
+  together with $\frac{1}{n}\sum_{h=1}^n R_{\mathrm{fib}}(h, h) \gg_{Y^*, \eta} n^{\alpha - 2} \to +\infty$, even though $R_{\mathrm{fib}}(h, h)/\varphi(h) \to 0$. In particular, no Gaussian-type discrete fiber-loss lower bound $2 R_{\mathrm{fib}}(u, v) \ge \varphi(u - v) - C$ (with any constant $C < \infty$) can hold uniformly on $\Z^2$ for actual $\Z$-minimizers.
+\end{enumerate}
+\end{theorem}
+
+Turning to the two-law functional $\tau_\eta^{(2)}$ on $\Dfin(\Z^d)^2$, pointwise first variation (Lemma~\ref{lem:two-law-kkt}(i)) yields exponential moments in one dimension, which in turn enables Laurent-series cancellation under convolution and independent conditioning of the two marginals (Lemma~\ref{lem:two-law-kkt}(ii)) to prove exact coordinate factorization of every minimizing pair whenever the anchor is a Cartesian product.
+
+\begin{theorem}
+\label{thm:product-rigidity}
+Fix $0 < \eta < 1$.
+\begin{enumerate}
+  \item Let $A \subset \Z$ be nonempty and finite. Every global minimizing pair $(Y_1^*, Y_2^*) \in \Dfin(\Z)^2$ of $\tau_\eta^{(2)}$ satisfies $-\ln\PP(Y_i^* = z) \ge c|z| - 1$ for all $z \in \Z$ and $i \in \{1, 2\}$, for some constant $c > 0$ depending on $(Y_1^*, Y_2^*)$, and hence possesses finite exponential moments $\E[e^{(c/2)|Y_i^*|}] < \infty$.
+  \item Let $d \ge 2$ and let $A = A_1 \times \dots \times A_d \subset \Z^d$ be a Cartesian product of finite nonempty sets $A_m \subset \Z$. Then $b_A = \sum_{m=1}^d b_{A_m}$, and every global minimizing pair $(Y_1^*, Y_2^*) \in \Dfin(\Z^d)^2$ of $\tau_\eta^{(2)}$ consists of independent product laws $Y_1^* = Y_{1,1}^* \otimes \dots \otimes Y_{1,d}^*$ and $Y_2^* = Y_{2,1}^* \otimes \dots \otimes Y_{2,d}^*$, where each $(Y_{1,m}^*, Y_{2,m}^*)$ minimizes $\tau_\eta^{(2)}$ for $A_m$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to earlier work}
+
+Entropic sumset inequalities on discrete abelian groups were systematically developed by Madiman~\cite{Madiman08}, Madiman and Tetali~\cite{MadimanT10}, Tao~\cite{Tao10}, and Kontoyiannis and Madiman~\cite{KM14}. More recently, anchored entropic-doubling functionals of the form~\eqref{eq:def-tau-eta}--\eqref{eq:def-tau-two} became the core variational mechanism in entropic proofs of Marton's conjecture over bounded-torsion abelian groups~\cite{GGMT25,GGMT26} and in entropic sumset theory over general torsion-free groups~\cite{GMT23}. On finite abelian groups, compactness of the probability simplex makes existence immediate and bounds all shifts automatically, whereas on $\Z^d$ the absence of torsion and compactness requires new tools to control escaping mass, support geometry, and tail behavior.
+
+In parallel, discrete Fisher-information inequalities and discrete analogues of Stam's inequality~\cite{Stam59} were studied by Johnson~\cite{Johnson04}, Kontoyiannis, Harremo\"es, and Johnson~\cite{KHJ05}, and Johnson and Yu~\cite{JohnsonY10}. Theorems~\ref{thm:existence}--\ref{thm:product-rigidity} develop the variational regularity theory of $\tau_\eta$ and $\tau_\eta^{(2)}$ directly on $\Z^d$ and $\Z$: establishing global existence and $\ell^1$-compactness, unconditional full support for large interval anchors, the exact $\eta$-driven transition from Gaussian ($\alpha = 2$) to superquadratic ($\alpha = 2 + \log_2\frac{1}{1-\eta/2} > 2$) shift-KL scaling (together with the failure of Gaussian-type discrete fiber-loss bounds), and exact product rigidity of two-law minimizers.
+
+\section{Existence, first variation, and full support}
+\label{sec:existence}
+
+In this section we prove Theorem~\ref{thm:existence}(i) and Theorem~\ref{thm:full-support}. We begin with a self-contained lower-semicontinuity transfer lemma that connects minimizing sequences in $\Z^d$ to limiting distributions on a countable torsion-free abelian group $G$; the same lemma will also drive the two-law existence and $\ell^1$-compactness proof in Section~\ref{sec:two-law}.
+
+\subsection{Finite-partition lower semicontinuity and proof of Theorem~\ref{thm:existence}(i)}
+
+\begin{lemma}
+\label{lem:lsc-transfer}
+Let $(U_n, V_n)_{n \ge 1}$ be a sequence of independent pairs of $\Z^d$-valued random variables with uniformly bounded entropies $H(U_n), H(V_n) \le C$. For each $n$, enumerate the atoms of $U_n$ as $(u_{n,i})_{i \ge 1}$ with masses $p_{n,i}$ and the atoms of $V_n$ as $(v_{n,j})_{j \ge 1}$ with masses $q_{n,j}$ (zero-padded if finite), such that $p_{n,i} \to p_i$ and $q_{n,j} \to q_j$ as $n \to \infty$ with $\sum_{i \ge 1} p_i = \sum_{j \ge 1} q_j = 1$. Put $I := \{i \ge 1 : p_i > 0\}$ and $J := \{j \ge 1 : q_j > 0\}$. Suppose $G$ is a torsion-free abelian group containing distinct elements $\{u_i : i \in I\}$ and distinct elements $\{v_j : j \in J\}$ such that every finite integer linear combination of elements from $\{u_i : i \in I\} \cup \{v_j : j \in J\}$ vanishes in $G$ if and only if the corresponding combination of $\{u_{n,i}\} \cup \{v_{n,j}\}$ vanishes in $\Z^d$ for all sufficiently large $n$. Let $U, V \in \Dfin(G)$ be independent with $\PP(U = u_i) = p_i$ ($i \in I$) and $\PP(V = v_j) = q_j$ ($j \in J$). Then
+\begin{equation}
+\label{eq:lsc-mi}
+  I(U;\, U + V) \;\le\; \liminf_{n \to \infty} I(U_n;\, U_n + V_n),
+  \qquad
+  I(V;\, U + V) \;\le\; \liminf_{n \to \infty} I(V_n;\, U_n + V_n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By symmetry it suffices to prove the first inequality in~\eqref{eq:lsc-mi}. By Fatou's lemma, $H(U) \le C$ and $H(V) \le C$, so $I(U;\, U + V) = H(U) - H(U \mid U + V) \in [0, C]$.
+
+First, let $S_k \uparrow \supp(U)$ and $T_k \uparrow \supp(U + V)$ be increasing sequences of finite nonempty subsets, and define finite-valued truncations $\mathcal{A}_k : G \to S_k \cup \{\star\}$ and $\mathcal{B}_k : G \to T_k \cup \{\star\}$ by $\mathcal{A}_k(x) := x$ on $S_k$ (and $\star$ otherwise) and $\mathcal{B}_k(w) := w$ on $T_k$ (and $\star$ otherwise). Clearly $H(\mathcal{A}_k(U)) \to H(U)$ as $k \to \infty$. Put $E_k := \{U + V \notin T_k\}$ and $r_k := \PP(E_k) \to 0$, with the convention $r_k H(U \mid E_k) := 0$ whenever $r_k = 0$. We have
+\begin{align*}
+  H\bigl(\mathcal{A}_k(U) \mid \mathcal{B}_k(U + V)\bigr)
+  &\;\le\; H\bigl(U \mid \mathcal{B}_k(U + V)\bigr) \\
+  &\;=\; \sum_{w \in T_k} \PP(U + V = w)\, H(U \mid U + V = w) + r_k H(U \mid E_k).
+\end{align*}
+Whenever $r_k > 0$, we write $r_k H(U \mid E_k) = r_k\ln r_k + \sum_{x \in \supp(U)} \PP(U = x, E_k)\ln\frac{1}{\PP(U = x, E_k)}$ (and both sides vanish when $r_k = 0$). For every $x$ with $\PP(U = x) \le e^{-1}$ (all but at most two atoms of $U$), monotonicity of $t \mapsto t\ln(1/t)$ on $[0, e^{-1}]$ bounds the $x$-th summand by $\PP(U = x)\ln(1/\PP(U = x))$, which is summable because $H(U) < \infty$, while $\PP(U = x, E_k) \le r_k \to 0$ pointwise. Dominated convergence gives $r_k H(U \mid E_k) \to 0$, so $\limsup_k H(\mathcal{A}_k(U) \mid \mathcal{B}_k(U + V)) \le H(U \mid U + V)$. Combined with $H(\mathcal{A}_k(U)) \to H(U)$ and the data-processing inequality $I(\mathcal{A}_k(U); \mathcal{B}_k(U + V)) \le I(U; U + V)$, this yields
+\begin{equation}
+\label{eq:mi-finite-exhaust}
+  \lim_{k \to \infty} I\bigl(\mathcal{A}_k(U);\, \mathcal{B}_k(U + V)\bigr) \;=\; I(U;\, U + V).
+\end{equation}
+
+Now fix any $k \ge 1$ (dropping the subscript $k$ on $S, T, \mathcal{A}, \mathcal{B}$) and any $\varepsilon \in (0, \frac{1}{4})$. Choose finite subsets $F_1 \subset I$ and $F_2 \subset J$ such that $\{u_i : i \in F_1\} \supseteq S$, $\sum_{i \in F_1} p_i \ge 1 - \varepsilon$, and $\sum_{j \in F_2} q_j \ge 1 - \varepsilon$. Because all finitely many equalities and inequalities among $\{u_i : i \in F_1\}$ and among $\{u_i + v_j : (i, j) \in F_1 \times F_2\}$ agree with those in $\Z^d$ for all $n \ge n_0(F_1, F_2)$, for every $n \ge n_0$ the maps $u_i \mapsto u_{n,i}$ on $\{u_i : i \in F_1\}$ and $u_i + v_j \mapsto u_{n,i} + v_{n,j}$ on $\{u_i + v_j : (i, j) \in F_1 \times F_2\}$ are well-defined and injective. For $n \ge n_0$, we may therefore define deterministic maps $\mathcal{A}_n : \Z^d \to S \cup \{\star\}$ and $\mathcal{B}_n : \Z^d \to T \cup \{\star\}$ by setting $\mathcal{A}_n(x) := u_i$ whenever $x = u_{n,i}$ for some $i \in F_1$ with $u_i \in S$ (and $\star$ otherwise), and $\mathcal{B}_n(w) := u_i + v_j$ whenever $w = u_{n,i} + v_{n,j}$ for some $(i, j) \in F_1 \times F_2$ with $u_i + v_j \in T$ (and $\star$ otherwise).
+
+For every $(i, j) \in F_1 \times F_2$ and $n \ge n_0$, we have $\mathcal{A}_n(u_{n,i}) = \mathcal{A}(u_i)$ and $\mathcal{B}_n(u_{n,i} + v_{n,j}) = \mathcal{B}(u_i + v_j)$. Denote by $\mu_n$ and $\mu$ the joint probability distributions of $(\mathcal{A}_n(U_n), \mathcal{B}_n(U_n + V_n))$ and $(\mathcal{A}(U), \mathcal{B}(U + V))$ on the fixed finite product alphabet $(S \cup \{\star\}) \times (T \cup \{\star\})$, and by $\mu_n^{(F)}$ and $\mu^{(F)}$ the sub-probability distributions obtained by restricting the underlying index pair to $F_1 \times F_2$. Since $p_{n,i} q_{n,j} \to p_i q_j$ for each $(i, j) \in F_1 \times F_2$, we have $\|\mu_n^{(F)} - \mu^{(F)}\|_{\ell^1} \to 0$. The complementary total masses outside $F_1 \times F_2$ satisfy $1 - \|\mu^{(F)}\|_{\ell^1} = 1 - (\sum_{i \in F_1} p_i)(\sum_{j \in F_2} q_j) \le 2\varepsilon$ and $1 - \|\mu_n^{(F)}\|_{\ell^1} \to 1 - \|\mu^{(F)}\|_{\ell^1} \le 2\varepsilon$, whence $\|\mu_n - \mu\|_{\ell^1} \le 5\varepsilon$ for all sufficiently large $n$. Let $\omega(\delta)$ be the modulus of continuity of mutual information on the compact simplex of probability distributions on $(S \cup \{\star\}) \times (T \cup \{\star\})$ under the $\ell^1$ metric. By data processing,
+\[
+  \liminf_{n \to \infty} I(U_n;\, U_n + V_n)
+  \;\ge\; \liminf_{n \to \infty} I\bigl(\mathcal{A}_n(U_n);\, \mathcal{B}_n(U_n + V_n)\bigr)
+  \;\ge\; I\bigl(\mathcal{A}(U);\, \mathcal{B}(U + V)\bigr) - \omega(5\varepsilon).
+\]
+Letting $\varepsilon \downarrow 0$ and then $k \to \infty$ via~\eqref{eq:mi-finite-exhaust} proves~\eqref{eq:lsc-mi}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:existence}(i)]
+Since $d_+[Y] \ge 0$ and $d[Y; X_0] \ge \frac{1}{2}|H(Y) - H(X_0)|$, testing a point mass $\delta_0$ gives $b_* \le \frac{\eta}{2} H(X_0) < \infty$, so any minimizing sequence $(Y_n)$ in $\Dfin(\Z^d)$ satisfies $H(Y_n) \le C$ uniformly. Translate each $Y_n$ to place a mode at $0 \in \Z^d$, and enumerate its positive atoms $y_{n,1}, y_{n,2}, \dots \in \Z^d$ in nonincreasing order of probability $p_{n,1} \ge p_{n,2} \ge \dots$ (with $y_{n,1} = 0$, zero-padded if finite). Since $p_{n,i} \le 1/i$,
+\[
+  \sum_{i > m} p_{n,i} \;\le\; \frac{1}{\ln(m + 1)}\sum_{i > m} p_{n,i}\ln\frac{1}{p_{n,i}} \;\le\; \frac{C}{\ln(m + 1)}
+\]
+uniformly in $n$. Passing to a diagonal subsequence, $p_{n,i} \to p_i$ for every $i \ge 1$, the uniform tail bound forces $\sum_{i \ge 1} p_i = 1$, and Fatou's lemma gives $\sum_i p_i\ln(1/p_i) \le C$. Set $I := \{i \ge 1 : p_i > 0\}$.
+
+Introduce formal generators $e_1, \dots, e_d$ and $\{y_i : i \in I\}$, and let $\mathbf{e}_1, \dots, \mathbf{e}_d$ be the standard basis of $\Z^d$. Passing to a further diagonal subsequence, every finite integer linear combination of these generators is either eventually zero or eventually nonzero when evaluated at $e_j \mapsto \mathbf{e}_j$ and $y_i \mapsto y_{n,i}$. Let $G$ be the free abelian group on $\{e_1, \dots, e_d\} \cup \{y_i : i \in I\}$ modulo the subgroup of eventually zero combinations. Then $G$ is torsion-free (if $a z = 0$ for an integer $a \ne 0$, then $a z_n = 0$ eventually in $\Z^d$, so $z_n = 0$ eventually), and the subgroup $\Lambda_0 := \bigoplus_{j=1}^d \Z e_j \cong \Z^d$ embeds canonically into $G$ and carries $X_0 \in \Dfin(\Lambda_0)$. Moreover, $\Lambda_0$ is a \emph{pure} subgroup of $G$: if $z \in G$ and $a \in \Z \setminus \{0\}$ satisfy $a z = \sum_{j=1}^d m_j e_j \in \Lambda_0$, then evaluating in $\Z^d$ for large $n$ gives $a z_n = \sum_{j=1}^d m_j \mathbf{e}_j \in a\Z^d$, forcing $a \mid m_j$ for every $j$ and hence $z = \sum_{j=1}^d (m_j/a) e_j \in \Lambda_0$. The elements $y_i$ ($i \in I$) are distinct in $G$ (since $p_{n,i}, p_{n,j} > 0$ eventually forces $y_{n,i} \ne y_{n,j}$). Let $\widetilde{Y} \in \Dfin(G)$ assign mass $p_i$ to $y_i$.
+
+Write $d_+[Y] = I(Y;\, Y + Y')$ and $2 d[Y; X_0] = I(Y;\, Y - X_0) + I(-X_0;\, Y - X_0)$. Applying Lemma~\ref{lem:lsc-transfer} once to $(U_n, V_n) = (Y_n, Y'_n)$ and once to $(U_n, V_n) = (Y_n, -X_0)$ (whose atoms live in $\Lambda_0$ and hence stabilize trivially) yields $\tau_\eta(\widetilde{Y}) \le \liminf_{n \to \infty} \tau_\eta(Y_n) = b_*$.
+
+Conversely, we show that $\tau_\eta(U) \ge b_*$ for every $U \in \Dfin(G)$. Suppose first that $U$ has finite support. Let $H \le G$ be the finitely generated torsion-free subgroup generated by $\Lambda_0$ and $\supp(U)$. Because $\Lambda_0$ is pure in $G$, the quotient $H / \Lambda_0$ is finitely generated and torsion-free, hence free abelian, so $\{e_1, \dots, e_d\}$ extends to a $\Z$-basis $\{e_1, \dots, e_d, v_{d+1}, \dots, v_s\}$ of $H$. Fix one finite $\Z$-linear representation of each $v_k$ ($d < k \le s$) in the generators $\{e_j\} \cup \{y_i : i \in I\}$, and for each $n$ define the homomorphism $\pi_n : H \to \Z^d$ on the free basis by $\pi_n(e_j) := \mathbf{e}_j$ ($1 \le j \le d$) and $\pi_n(v_k) := v_{n,k}$ (evaluating the fixed representation of $v_k$ at $e_j \mapsto \mathbf{e}_j$, $y_i \mapsto y_{n,i}$). Thus $\pi_n|_{\Lambda_0} = \mathrm{id}_{\Lambda_0}$ automatically for every $n$; furthermore, expressing each $u \in \supp(U)$ in $\{e_1, \dots, e_d, v_{d+1}, \dots, v_s\}$ and comparing with its generator expression yields finitely many vanishing combinations in $G$ (which therefore hold in $\Z^d$ for all large $n$) together with finitely many non-vanishing differences $u - u' \ne 0$ on $\supp(U)$ (which remain nonzero in $\Z^d$ for all large $n$), so $\pi_n$ is injective on $\supp(U)$ for all sufficiently large $n$. Then $H(\pi_n U) = H(U)$, while $H(\pi_n(U + U')) \le H(U + U')$ and $H(\pi_n(U - X_0)) \le H(U - X_0)$, giving $\tau_\eta(U) \ge \tau_\eta(\pi_n U) \ge b_*$.
+
+For general $U \in \Dfin(G)$, restrict $U$ to increasing finite subsets $E_K \uparrow \supp(U)$ with $U(E_K) \ge \frac{1}{2}$ and renormalize to $U_K$. The mass functions of $U_K$, $U_K + U'_K$, and $U_K - X_0$ converge pointwise to those of $U$, $U + U'$, and $U - X_0$, and are dominated by $C_0 \le 4$ times the limiting masses. For any $0 \le q \le C_0 p$ ($p \in (0, 1]$), writing $q = u p$ gives $q\ln(1/q) = u p\ln(1/p) + p\, u\ln(1/u) \le C_0 p\ln(1/p) + p/e$ (since $u\ln(1/u) \le e^{-1}$ on $[0, \infty)$). Because $H(U), H(U + U'), H(U - X_0) < \infty$, dominated convergence gives $\tau_\eta(U) = \lim_{K \to \infty} \tau_\eta(U_K) \ge b_*$, showing simultaneously that $b_*$ equals the infimum over finitely supported laws and that $\tau_\eta(\widetilde{Y}) = b_*$.
+
+If $b_* = 0$, then $d_+[\widetilde{Y}] = 0$ and $d[\widetilde{Y}; X_0] = 0$. From $H(\widetilde{Y}_1 + \widetilde{Y}_2) = H(\widetilde{Y}_1) = H(\widetilde{Y}_1 + \widetilde{Y}_2 \mid \widetilde{Y}_2)$, $\widetilde{Y}_1 + \widetilde{Y}_2$ is independent of $\widetilde{Y}_2$, so $\widetilde{Y}$ is invariant under translation by $\supp(\widetilde{Y}) - \supp(\widetilde{Y})$. Since $G$ is torsion-free, $\widetilde{Y}$ must be a point mass $\delta_y$, whence $0 = d[\delta_y; X_0] = \frac{1}{2} H(X_0)$, so $X_0 = \delta_a$ for some $a \in \Z^d$ and $Y^* = \delta_a$ directly attains $b_* = 0$ on $\Z^d$.
+
+Assume now that $b_* > 0$. We claim that $G$ is finitely generated. Choose a finitely generated subgroup $H \le G$ containing $\Lambda_0$ (generated by $\Lambda_0$ and finitely many $y_i$) such that $\varepsilon := 1 - \widetilde{Y}(H) \le \min(\frac{1}{2}, e^{-4b_*/\eta})$. Let $Q_H := \widetilde{Y} \bmod H$ have coset masses $q_j$ ($q_0 = 1 - \varepsilon \ge \frac{1}{2} > 0$) and conditional coset laws $\widetilde{Y}_j$ (translated into $H$). Because $X_0$ is supported in $\Lambda_0 \le H$, $\widetilde{Y} - X_0$ determines $Q_H$, giving $d[\widetilde{Y}; X_0] = \frac{1}{2} H(Q_H) + \sum_j q_j d[\widetilde{Y}_j; X_0]$. Conditioning $\widetilde{Y} + \widetilde{Y}'$ on $(Q_H, Q'_H)$ gives
+\[
+  d_+[\widetilde{Y}] \;\ge\; d_+[Q_H] + \sum_{i, j} q_i q_j\Bigl(H(\widetilde{Y}_i + \widetilde{Y}'_j) - \frac{1}{2}H(\widetilde{Y}_i) - \frac{1}{2}H(\widetilde{Y}_j)\Bigr)
+  \;\ge\; (1 - \varepsilon)^2 d_+[\widetilde{Y}_0],
+\]
+since every summand is nonnegative. Retaining only the zero-coset term and using $\tau_\eta(\widetilde{Y}_0) \ge b_*$ together with $H(Q_H) \ge \sum_{j \ne 0} q_j \ln(1/\varepsilon) = \varepsilon\ln(1/\varepsilon)$ (as $q_j \le \varepsilon$ for all $j \ne 0$) gives
+\[
+  b_* \;=\; \tau_\eta(\widetilde{Y}) \;\ge\; (1 - \varepsilon)^2 \tau_\eta(\widetilde{Y}_0) + \frac{\eta}{2} H(Q_H)
+  \;\ge\; (1 - \varepsilon)^2 b_* + \frac{\eta}{2}\varepsilon\ln\frac{1}{\varepsilon}.
+\]
+If $\varepsilon > 0$, dividing by $\varepsilon$ gives $\frac{\eta}{2}\ln(1/\varepsilon) \le (2 - \varepsilon) b_* < 2 b_*$, i.e.\ $\varepsilon > e^{-4b_*/\eta}$, contradicting the choice of $H$. Hence $\varepsilon = 0$, so $G = H$ is finitely generated.
+
+Finally, because $G$ is finitely generated and torsion-free and $\Lambda_0 \le G$ is pure, $G / \Lambda_0$ is free abelian, so $\{e_1, \dots, e_d\}$ extends to a $\Z$-basis $\{e_1, \dots, e_d, v_{d+1}, \dots, v_s\}$ of $G$. Defining the retraction $\pi : G \to \Z^d$ by $\pi(e_j) := \mathbf{e}_j$ and $\pi(v_k) := 0$ yields a homomorphism with $\pi|_{\Lambda_0} = \mathrm{id}_{\Lambda_0}$. Conditioning further on the independent second summand gives $H(\widetilde{Y} + \widetilde{Y}' \mid \pi(\widetilde{Y} + \widetilde{Y}')) \ge H(\widetilde{Y} \mid \pi \widetilde{Y})$ and $H(\widetilde{Y} - X_0 \mid \pi(\widetilde{Y} - X_0)) \ge H(\widetilde{Y} \mid \pi \widetilde{Y})$, whence
+\begin{equation}
+\label{eq:proj-ineq}
+  \tau_\eta(\pi \widetilde{Y}) - \tau_\eta(\widetilde{Y})
+  \;\le\; \Bigl(-1 + \Bigl(1 + \frac{\eta}{2}\Bigr) - \eta\Bigr) H(\widetilde{Y} \mid \pi \widetilde{Y})
+  \;=\; -\frac{\eta}{2} H(\widetilde{Y} \mid \pi \widetilde{Y}) \;\le\; 0.
+\end{equation}
+Therefore $Y^* := \pi \widetilde{Y} \in \Dfin(\Z^d)$ attains $b_*$ on $\Z^d$ (and $\pi$ is necessarily injective on $\supp(\widetilde{Y})$).
+\end{proof}
+
+\subsection{First variation, nested thresholds, and proof of Theorem~\ref{thm:full-support}}
+
+Before proving parts~(ii)--(iii) of Theorem~\ref{thm:full-support}, we isolate a short anti-concentration inequality for sums of independent integer random variables via nested threshold events.
+
+\begin{lemma}
+\label{lem:nested-threshold}
+Let $U, V$ be independent finite-entropy integer-valued random variables, let $t \in \Z$, and put $E := \{U + V \le t\}$ and $q := \PP(E)$. Set $m_U := \PP(E \mid U)$, $m_V := \PP(E \mid V)$, $v_U := \Var(m_U)$, $v_V := \Var(m_V)$, and $v := \frac{1}{2}(v_U + v_V)$. Then
+\begin{equation}
+\label{eq:nested-threshold}
+  2\bigl(q(1 - q) - v\bigr) \;\le\; \sqrt{2v}
+  \qquad\text{and}\qquad
+  H(U + V) - \frac{1}{2}\bigl(H(U) + H(V)\bigr) \;\ge\; 2v.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $U'$ be an independent copy of $U$. Conditioning on $V$ yields
+\[
+  \PP\bigl(\1_{\{U + V \le t\}} \ne \1_{\{U' + V \le t\}}\bigr)
+  \;=\; 2\,\E\bigl[m_V(1 - m_V)\bigr] \;=\; 2\bigl(q(1 - q) - v_V\bigr).
+\]
+On the other hand, conditioning on $(U, U')$, the events $\{V \le t - U\}$ and $\{V \le t - U'\}$ are nested, so their symmetric difference has conditional probability $|m_U - m_{U'}|$. By Cauchy--Schwarz,
+\[
+  2\bigl(q(1 - q) - v_V\bigr) \;=\; \E\bigl|m_U - m_{U'}\bigr|
+  \;\le\; \bigl(\E[(m_U - m_{U'})^2]\bigr)^{1/2} \;=\; \sqrt{2 v_U}.
+\]
+Averaging with the symmetric bound $2(q(1 - q) - v_U) \le \sqrt{2 v_V}$ and using concavity of $\sqrt{\cdot}$ gives the first inequality in~\eqref{eq:nested-threshold}. For the second, the binary relative entropy $s \mapsto \DKL(\Bern(s) \,\Vert\, \Bern(q))$ has second derivative $\frac{1}{s(1-s)} \ge 4$ on $(0, 1)$ and vanishes to first order at $s = q$, so $\DKL(\Bern(s) \,\Vert\, \Bern(q)) \ge 2(s - q)^2$. By the data-processing inequality onto $\1_E$,
+\begin{align*}
+  H(U + V) - \frac{1}{2}\bigl(H(U) + H(V)\bigr)
+  &\;=\; \frac{1}{2}\bigl(I(U;\, U + V) + I(V;\, U + V)\bigr) \\
+  &\;\ge\; \frac{1}{2}\bigl(I(U;\, \1_E) + I(V;\, \1_E)\bigr) \\
+  &\;=\; \frac{1}{2}\,\E\bigl[\DKL(\Bern(m_U) \,\Vert\, \Bern(q))\bigr] \\
+  &\qquad +\; \frac{1}{2}\,\E\bigl[\DKL(\Bern(m_V) \,\Vert\, \Bern(q))\bigr] \\
+  &\;\ge\; v_U + v_V \;=\; 2v. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full-support}]
+\emph{Part~(i) (First-variation identity and min-entropy cap).}
+Write $p := p_{Y^*}$, $q := p * p = p_{S_2}$, $r := p * p_{-X_0} = p_{Y^* - X_0}$, and $c := 1 + \eta/2$. If $|\supp(Y^*)| = 1$, then $f(x) = H(Y^*) = d_+[Y^*] = 0$, $x + Y^* = S_2$, and $x - X_0 = Y^* - X_0$ deterministically, so both sides of~\eqref{eq:kkt-pointwise} vanish and~\eqref{eq:min-entropy-cap} holds trivially. Assume $|\supp(Y^*)| \ge 2$, fix distinct $x, y \in \supp(Y^*)$, and consider the two-atom perturbation $p_t := p + t(\delta_x - \delta_y)$ for $|t| \le \delta_0 := \frac{1}{2}\min(p(x), p(y))$. Then $\frac{1}{2} p \le p_t \le \frac{3}{2} p$ pointwise on $\Z^d$, so $q_t := p_t * p_t = q + t q' + t^2 q''$ and $r_t := p_t * p_{-X_0} = r + t r'$ satisfy $q_t/q \in [\frac{1}{4}, \frac{9}{4}]$ on $\supp(q)$ and $r_t/r \in [\frac{1}{2}, \frac{3}{2}]$ on $\supp(r)$ uniformly for $|t| \le \delta_0$, where $q'(s) = 2(p(s - x) - p(s - y))$, $q'' = \delta_{2x} - 2\delta_{x+y} + \delta_{2y}$, and $r'(z) = p_{-X_0}(z - x) - p_{-X_0}(z - y)$. Using $p(s - x) \le q(s)/p(x)$ and $p(s - y) \le q(s)/p(y)$, every $s \in \supp(q) \setminus \{2x, x+y, 2y\}$ satisfies $q''(s) = 0$ and
+\[
+  \left|\frac{d}{dt}\bigl(-q_t(s)\ln q_t(s)\bigr)\right|
+  \;\le\; 2\Bigl(\frac{1}{p(x)} + \frac{1}{p(y)}\Bigr) q(s)\bigl(1 + \ln 4 - \ln q(s)\bigr),
+\]
+which is summable over $\supp(q)$ since $H(q) < \infty$, while the at most three atoms in $\{2x, x+y, 2y\}$ have $q(s) > 0$ and differentiate smoothly on $[-\delta_0, \delta_0]$. Likewise,
+\[
+  \left|\frac{d}{dt}\bigl(-r_t(z)\ln r_t(z)\bigr)\right|
+  \;\le\; \Bigl(\frac{1}{p(x)} + \frac{1}{p(y)}\Bigr) r(z)\bigl(1 + \ln 2 - \ln r(z)\bigr)
+\]
+is summable over $\supp(r)$ since $H(r) < \infty$, and $H(p_t)$ varies only at $x$ and $y$. Dominated convergence justifies differentiating $\tau_\eta(p_t)$ termwise at $t = 0$, proving that $2\E[f_2(x + Y^*)] + \eta\E[-\ln r(x - X_0)] - c f(x)$ is constant on $\supp(Y^*)$; subtracting its $Y^*$-expectation gives~\eqref{eq:kkt-pointwise}.
+
+For~\eqref{eq:min-entropy-cap}, note that $H(Y^* - X_0) \ge H(Y^*)$ implies $H(Y^* - X_0) - H(X_0) \le 2 d[Y^*; X_0]$, so $2 d_+[Y^*] + \eta(H(Y^* - X_0) - H(X_0)) \le 2\tau_\eta(Y^*)$. Evaluating~\eqref{eq:kkt-pointwise} at a mode $x_*$ of $Y^*$ (where $f(x_*) = H_\infty(Y^*)$) and dropping the nonnegative KL terms on the left yields~\eqref{eq:min-entropy-cap}.
+
+\smallskip
+\noindent\emph{Part~(ii) (Diffuse-or-constant dichotomy and single-coset support).}
+Let $\mu := p_{Y^*}$, $S := \supp(Y^*)$, $c := 1 + \eta/2$, and $\theta_0 := c/2 = \frac{1}{2} + \frac{\eta}{4} \le 0.50025$. We first derive the missing-atom optimality inequality. For any $x \notin S$, perturb $\mu$ to $\mu_t := (1 - t)\mu + t\delta_x$ as $t \downarrow 0$. For any two finite-entropy laws $\nu_1, \nu_2$, the mixture $\nu_t := (1 - t)\nu_1 + t \nu_2$ satisfies
+\[
+  H(\nu_t) - H(\nu_1) \;=\; t\bigl(H(\nu_2) - H(\nu_1)\bigr) + (1 - t)\DKL(\nu_1 \,\Vert\, \nu_t) + t\,\DKL(\nu_2 \,\Vert\, \nu_t).
+\]
+Here $t(H(\nu_2) - H(\nu_1)) = O(t)$ and $0 \le \DKL(\nu_1 \,\Vert\, \nu_t) \le -\ln(1 - t) = O(t)$. For $0 < t \le e^{-1}$ and every $y \in \supp(\nu_2)$, the bounds $t \nu_2(y) \le \nu_t(y) \le 1$ give $-\nu_2(y)\ln(1/\nu_2(y)) \le \nu_2(y)\ln(\nu_2(y)/\nu_t(y)) \le \nu_2(y)\ln(1/t)$. Dividing by $\ln(1/t) \ge 1$ bounds each summand of $\DKL(\nu_2 \,\Vert\, \nu_t)/\ln(1/t)$ in modulus by $\nu_2(y) + \nu_2(y)\ln(1/\nu_2(y))$ (summable to $1 + H(\nu_2) < \infty$), while the $y$-th summand equals $\nu_2(y)$ when $\nu_1(y) = 0$ and tends to $0$ when $\nu_1(y) > 0$. By dominated convergence, $H(\nu_t) - H(\nu_1) = t\ln(1/t)(\nu_2(\{\nu_1 = 0\}) + o(1))$. In $\mu_t * \mu_t = (1 - t^2)\tilde{\nu}_t + t^2\delta_{2x}$ with $\tilde{\nu}_t := \frac{1-t}{1+t}(\mu*\mu) + \frac{2t}{1+t}(\delta_x * \mu)$, the $t^2\delta_{2x}$ component shifts entropy by $O(t^2\ln(1/t))$ via the binary entropy $h(t^2) := -t^2\ln(t^2) - (1-t^2)\ln(1-t^2)$, so comparing the leading $t\ln(1/t)$ coefficient in $\tau_\eta(\mu_t) - \tau_\eta(\mu) \ge 0$ gives
+\[
+  2\,\PP(x + Y^* \notin S + S) + \eta\,\PP\bigl(x - X_0 \notin S - \supp(X_0)\bigr) \;\ge\; c.
+\]
+Since $\PP(x - X_0 \notin S - \supp(X_0)) \le 1$, it follows that $2\bigl(1 - \PP(x + Y^* \in S + S)\bigr) + \eta \ge c = 1 + \eta/2$, and therefore
+\[
+  \PP(x + Y^* \in S + S) \;\le\; \frac{2 - c + \eta}{2} \;=\; \frac{c}{2} \;=\; \theta_0
+\]
+for every $x \notin S$. Setting $T := \{h \in \Z : S + h \subseteq S\}$, if $h \notin T$ there exists $a \in S$ with $x := a + h \notin S$, and every $y \in S - h$ obeys $x + y = a + (y + h) \in S + S$, proving
+\begin{equation}
+\label{eq:missing-atom-shift}
+  \mu(S - h) \;\le\; \theta_0 \qquad (h \notin T).
+\end{equation}
+
+Next, compare $Y^*$ against a point mass $\delta_0$ to get $\tau_\eta(Y^*) \le \frac{\eta}{2} H(X_0)$, i.e.\ $d_+[Y^*] + \eta(H(Y^* - X_0) - H(X_0)) \le \frac{\eta}{2} H(Y^*)$. Evaluating~\eqref{eq:kkt-pointwise} at a mode and doubling the previous inequality (using $H(Y^* - X_0) \ge H(X_0)$) gives
+\[
+  c\bigl(H(Y^*) - H_\infty(Y^*)\bigr) \;\le\; 2 d_+[Y^*] + \eta\bigl(H(Y^* - X_0) - H(X_0)\bigr) \;\le\; \eta H(Y^*).
+\]
+Suppose $Y^*$ is nonconstant. If $Q(Y^*) = 1 - u \ge 0.9$ ($0 < u \le 0.1$), translate a mode to $0$ and let $h_1 := H(Y^* \mid Y^* \ne 0)$, so $H(Y^*) = h(u) + u h_1$, where $h(s) := -s\ln s - (1 - s)\ln(1 - s)$. Let $E := \{Y_1^* + Y_2^* \ne 0\}$ and $B := \{\text{exactly one of } Y_1^*, Y_2^* \text{ is nonzero}\} \subseteq E$. Then $2u(1-u) \le \PP(E) \le 2u - u^2 < 0.2 < \frac{1}{2}$, so $h(\PP(E)) \ge h(2u(1-u))$, while conditioning on $\1_B$ inside $E$ gives $\PP(E) H(Y_1^* + Y_2^* \mid E) \ge \PP(B) H(Y_1^* + Y_2^* \mid B) = 2u(1-u) h_1$. Using $h(u) \le u(\ln(1/u) + 1)$ and $h(2u(1-u)) \ge 1.8 u(\ln(1/u) - \ln 2 + 0.82) > 1.25 u(\ln(1/u) + 1)$ on $(0, 0.1]$, we obtain $H(S_2) \ge 1.25 H(Y^*)$, contradicting $d_+[Y^*] \le \frac{\eta}{2} H(Y^*) \le 0.0005 H(Y^*)$.
+
+Hence $Q(S_2) \le Q(Y^*) < 0.9$, so there exists $t \in \Z$ with $q := \PP(S_2 \le t) \in [0.05, 0.95]$. Applying Lemma~\ref{lem:nested-threshold} to $(U, V) = (Y_1^*, Y_2^*)$, the inequality $2(0.05 \cdot 0.95 - 0.0035) = 0.088 > \sqrt{0.007}$ forces $v > 0.0035$ and thus $d_+[Y^*] > 0.007$. Consequently $H(Y^*) > 0.014/\eta \ge 14$ and $H_\infty(Y^*) \ge (1 - \eta/c) H(Y^*) > 13.98 > \ln 100$, proving $Q(Y^*) < 0.01$.
+
+Assume now that $d_+[Y^*] \le 0.35$. Comparing the laws of $(Y_1^* + Y_2^*, Y_2^*)$ and $(Y_1^* + Y_2^*, Y_3^*)$ on $\Z^2$ (whose relative entropy is $d_+[Y^*]$) on the event $\{(s, y) \in \Z^2 : s - y \in S\}$ (which has probability $1$ under the first law) yields $e^{-d_+[Y^*]} \le \PP(Y_1^* + Y_2^* - Y_3^* \in S)$. Suppose for contradiction that the period subgroup $H_0 := T \cap (-T)$ is $\{0\}$. Then all nonzero elements of the additive monoid $T$ have the same sign; reversing orientation if necessary, assume $T \subseteq \Z_{\ge 0}$. For $z \in S$, set $u_z := \mu(z + T)$ and $t_z := \mu([z, \infty))$, so $u_z \le t_z$. There is at most one $z \in S$ with $u_z > \theta_0$: if $u_z > \theta_0$, then for every $x \in S$ we have $\mu(S - (x - z)) \ge \mu(z + T) = u_z > \theta_0$, forcing $x - z \in T$ by~\eqref{eq:missing-atom-shift}; two distinct such $z_1, z_2$ would yield opposite nonzero elements $\pm(z_1 - z_2) \in T$. On the at most one exceptional $z^*$, we have $t_{z^*} \ge u_{z^*} > \theta_0$, so $u_{z^*} \le \min(t_{z^*}, \theta_0) + (1 - \theta_0)$. Since the intervals $I_z := [t_z - \mu(z), t_z]$ cover $[0, 1]$ with disjoint interiors and $t \mapsto \min(t, \theta_0)$ is nondecreasing and $1$-Lipschitz, $\mu(z)\min(t_z, \theta_0) \le \int_{I_z}\min(t, \theta_0)\,dt + \frac{1}{2}\mu(z)^2$. Summing over $z \in S$ yields
+\[
+  \PP(Y_2^* - Y_3^* \in T) \;=\; \E[u_{Y_3^*}]
+  \;\le\; \int_0^1 \min(t, \theta_0)\,dt + \frac{1}{2}\sum_{z \in S} \mu(z)^2 + (1 - \theta_0) Q(Y^*)
+  \;<\; \theta_0 - \frac{\theta_0^2}{2} + 0.01.
+\]
+Conditioning on $Y_2^* - Y_3^*$ and using~\eqref{eq:missing-atom-shift} gives
+\[
+  0.704 \;<\; e^{-0.35} \;\le\; \PP(Y_1^* + Y_2^* - Y_3^* \in S)
+  \;\le\; \theta_0 + (1 - \theta_0)\Bigl(\theta_0 - \frac{\theta_0^2}{2} + 0.01\Bigr) \;<\; 0.694,
+\]
+a contradiction. Thus $H_0 = g\Z$ for some integer $g \ge 1$.
+
+To exclude multiple $H_0$-cosets, write $Z := Y^* \bmod H_0$ with law $\pi$ and support $R \subseteq \Z/g\Z$. Because $S$ is a union of $H_0$-cosets, $T$ acts by inclusion on the finite set $R$, hence by bijection, so $T = H_0$ and $\pi(R - h) \le \theta_0$ for every nonzero $h \in \Z/g\Z$. Suppose $|R| > 1$, and put $m := Q(Z)$. Shifting a mode of $Z$ onto another occupied residue shows $m \le \theta_0$. Conditioning $Y_1^* + Y_2^*$ on $(Z_1, Z_2)$ gives
+\[
+  d_+[Y^*] \;\ge\; d_+[Z] + \sum_{a, a' \in R} \pi(a)\pi(a')\Bigl(H(U_a + V_{a'}) - \frac{1}{2}H(U_a) - \frac{1}{2}H(V_{a'})\Bigr),
+\]
+where $U_a, V_{a'}$ are independent conditional coset fibers of $Y^*$. Applying $e^{-d_+[Z]} \le \PP(Z_1 + Z_2 - Z_3 \in R) \le \theta_0 + (1 - \theta_0)\sum_z \pi(z)^2 \le \theta_0 + (1 - \theta_0) m$ gives $e^{-0.35} \le \theta_0 + (1 - \theta_0) m$, forcing $m > 0.4$, while $m \le \theta_0$ gives $d_+[Z] \ge -\ln(\theta_0 + (1 - \theta_0)\theta_0) > 0.287$. At a mode $a^*$ of $Z$, the fiber $U_{a^*}$ has $Q(U_{a^*}) \le Q(Y^*)/m < 0.01/0.4 = 0.025$, so every pair $(a, a')$ with $a = a^*$ or $a' = a^*$ has $Q(U_a + V_{a'}) < 0.025$ and hence admits a threshold probability $q \in [0.5, 0.525]$. By Lemma~\ref{lem:nested-threshold}, $2(0.525 \cdot 0.475 - 0.065) = 0.36875 > \sqrt{0.13}$ forces $v > 0.065$ and fiber increment $> 0.13$. Because pairs containing $a^*$ carry probability $1 - (1 - m)^2 > 0.64$, we obtain $d_+[Y^*] > 0.287 + 0.64 \cdot 0.13 = 0.3702 > 0.35$, a contradiction. Therefore $|R| = 1$, i.e.\ $S = a_0 + g\Z$.
+
+\smallskip
+\noindent\emph{Part~(iii) (Full integer support for large interval anchors).}
+Let $X_0 = \Unif(\{0, \dots, N - 1\})$ with $0 < \eta \le 10^{-3}$ and $N \ge 2^{\lceil 20/\eta \rceil}$. Test the rounded Gaussian $U := \lfloor N G + \frac{1}{2} \rfloor$, where $G \sim \mathcal{N}(0, 1)$, and set $\alpha_0 := \frac{1}{2}\ln(2\pi e)$. Decomposing $N G = U + (N G - U)$ on unit intervals gives $H(U) \ge h_{\mathrm{diff}}(N G) = \ln N + \alpha_0$, while $|U - N G| \le \frac{1}{2}$ yields $\Var(U) \le (N + \frac{1}{2})^2$. For any integer random variable $W$ of finite variance, adding independent $V \sim \Unif(-\frac{1}{2}, \frac{1}{2})$ gives $H(W) = h_{\mathrm{diff}}(W + V) \le \alpha_0 + \frac{1}{2}\ln(\Var(W) + \frac{1}{12})$. Hence
+\begin{align*}
+  d_+[U] &\;\le\; \frac{1}{2}\ln\!\left(2\Bigl(1 + \frac{1}{2N}\Bigr)^2 + \frac{1}{12 N^2}\right) \;<\; 0.347, \\
+  d[U; X_0] &\;\le\; \frac{\alpha_0}{2} + \frac{1}{2}\ln\!\left(\Bigl(1 + \frac{1}{2N}\Bigr)^2 + \frac{1}{12}\right) \;<\; 0.76,
+\end{align*}
+so $\tau_\eta(Y^*) \le \tau_\eta(U) < 0.347 + 10^{-3}\cdot 0.76 < 0.35$. Moreover, $d[Y^*; X_0] < 0.35/\eta$ gives $H(Y^*) \ge \ln N - 0.7/\eta$, and~\eqref{eq:min-entropy-cap} yields $H_\infty(Y^*) \ge \ln N - 0.7/\eta - 0.7 \ge (20\ln 2 - 0.7)/\eta - 0.7 > \ln 100$. Thus $Y^*$ is nonconstant with $d_+[Y^*] < 0.35$, so by part~(ii), $Y^* = a_0 + g W$ for some integer $g \ge 1$ and $W \in \Dfin(\Z)$ with $\supp(W) = \Z$.
+
+Set $p_i := \PP(W = i)$, $\psi(s) := s\ln s$ ($\psi(0) := 0$), $p_{[i,j]} := \sum_{i \le l \le j} p_l$, and for $i < j$ define
+\begin{align*}
+  c_{ij} &\;:=\; \psi(p_{[i,j]}) - \psi(p_{[i+1,j]}) - \psi(p_{[i,j-1]}) + \psi(p_{[i+1,j-1]}) \\
+  &\;=\; \int_0^{p_i}\int_0^{p_j} \psi''\bigl(p_{[i+1,j-1]} + u + v\bigr)\,du\,dv \;>\; 0.
+\end{align*}
+At each $t \in \Z$, $\PP(g W - X_0 = t) = \frac{1}{N}\sum_{t \le g i \le t + N - 1} p_i$, so $H(g W - X_0) = \ln N - \frac{1}{N}\sum_{t \in \Z} \psi(p_{I_t})$ where $I_t := \{i \in \Z : t \le g i \le t + N - 1\}$ is a finite integer interval. Double telescoping gives $\psi(p_{[a,b]}) = \sum_{i=a}^b \psi(p_i) + \sum_{a \le i < j \le b} c_{ij}$. Summing over $t \in \Z$, each singleton $i$ appears in $N$ intervals $I_t$ (absolutely summable since $H(W) < \infty$) and each pair $i < j$ appears in $(N - g(j - i))_+$ intervals (a nonnegative series bounded by the negative of the singleton sum). Subtracting the case $g = 1$ yields the exact \emph{strict compression identity}
+\begin{equation}
+\label{eq:strict-compression}
+  H(g W - X_0) - H(W - X_0)
+  \;=\; \frac{1}{N}\sum_{i < j} c_{ij}\Bigl[\bigl(N - (j - i)\bigr)_+ - \bigl(N - g(j - i)\bigr)_+\Bigr].
+\end{equation}
+If $g \ge 2$, every adjacent pair $j = i + 1$ contributes strictly positively ($N - 1 > (N - g)_+$), so replacing $Y^*$ by $W$ leaves $d_+$ unchanged while strictly decreasing $d[\cdot; X_0]$, contradicting minimality. Hence $g = 1$ and $\supp(Y^*) = \Z$.
+\end{proof}
+
+\begin{remark}
+\label{rem:thresholds}
+The numerical constants $\eta \le 10^{-3}$, $d_+[Y^*] \le 0.35$, and $N \ge 2^{\lceil 20/\eta \rceil}$ in Theorem~\ref{thm:full-support}(ii)--(iii) are artefacts of elementary comparison bounds (the rounded Gaussian test law and Lemma~\ref{lem:nested-threshold}) rather than sharp phase boundaries: $d_+[U] \approx \frac{1}{2}\ln 2 \approx 0.3466$ sits just below the $0.35$ threshold in part~(ii), leaving only $0.0034$ headroom for $\eta\,d[U; X_0]$. By contrast, the strict compression identity~\eqref{eq:strict-compression} itself holds for every $N \ge 2$ and every full-coset law $Y^* = a_0 + g W$.
+\end{remark}
+
+\section{Shift-KL scaling, dyadically \texorpdfstring{$2^\alpha$}{2alpha}-scaling convex limits, and fiber-loss divergence}
+\label{sec:shift-kl}
+
+In this section we prove Theorem~\ref{thm:supergaussian}. Starting from the pointwise first-variation identity~\eqref{eq:kkt-pointwise} on a full-support $\Z$-minimizer of $\tau_\eta$, we establish the exact shift-KL identity~\eqref{eq:shift-kl-identity}, bootstrap the tail growth $f(x) \asymp |x|^\alpha$ to the sharp exponent $\alpha = 2 + \log_2\frac{1}{1-\eta/2}$, extract the continuous convex dyadic scaling limit $P$, and deduce the failure of Gaussian-type discrete fiber-loss bounds.
+
+\begin{proof}[Proof of Theorem~\ref{thm:supergaussian}]
+Put $c_+ := 1 + \eta/2$, $c_- := 1 - \eta/2 \in (0, 1)$, $p := p_{Y^*}$, $q := p * p = p_{S_2}$, $F := f_2 = -\ln q$, and $G_0 := -\ln p_{Y^* - X_0}$. By~\eqref{eq:kkt-pointwise} (Theorem~\ref{thm:full-support}(i)), for every $x \in \Z$,
+\begin{equation}
+\label{eq:kkt-compact}
+  c_+ f(x) + C \;=\; 2\,\E\bigl[F(x + Y^*)\bigr] + \eta\,\E\bigl[G_0(x - X_0)\bigr],
+\end{equation}
+where $C := 2 H(S_2) + \eta H(Y^* - X_0) - c_+ H(Y^*)$.
+
+\smallskip
+\noindent\emph{Part~(i) (Finiteness and exact shift-KL identity).}
+Fix $h \in \Z$ and choose a finite subset $D \subset \Z$ with $2 p(D^c) < c_-$. At $x + h \in \Z$, bound $\E[G_0(x + h - X_0)] \le f(x + h) + H(X_0)$ (from $p_{Y^* - X_0}(x + h - u) \ge p(x + h) p_{X_0}(u)$), bound $F(x + h + y) \le f(x) + f(y + h)$ for $y \in D$, and bound $F(x + h + y) \le f(x + h) + f(y)$ for $y \notin D$. Substituting these estimates into~\eqref{eq:kkt-compact} at $x + h$ gives
+\[
+  \bigl(c_- - 2 p(D^c)\bigr) f(x + h) \;\le\; 2 p(D) f(x) + 2\sum_{y \in D} p(y) f(y + h) + 2 H(Y^*) + \eta H(X_0) - C.
+\]
+Averaging over $x \sim Y^*$ yields $\varphi(h) = \E[f(Y^* + h)] - H(Y^*) < \infty$. By data processing, $\DKL(S_2 \,\Vert\, S_2 - h) \le \varphi(h) < \infty$ and $D_{X_0}(h) \le \varphi(h) < \infty$. Averaging~\eqref{eq:kkt-compact} at $Y^* + h$ minus $Y^*$ gives
+\begin{equation}
+\label{eq:avg-kkt-shift}
+  c_+\,\varphi(h) \;=\; 2\,\DKL(S_2 \,\Vert\, S_2 - h) + \eta\, D_{X_0}(h).
+\end{equation}
+On the other hand, for \emph{any} finite-entropy law $p$ on $\Z$ with finite shift divergences, the chain rule for KL divergence applied to $(Y_1^*, Y_2^*) \mapsto (S_2, Y_1^*)$ yields
+\[
+  \varphi(h_1) + \varphi(h_2) \;=\; \DKL(S_2 \,\Vert\, S_2 - h_1 - h_2) + R_{\mathrm{fib}}(h_1, h_2).
+\]
+Substituting this into~\eqref{eq:avg-kkt-shift} at $h = h_1 + h_2$ proves~\eqref{eq:shift-kl-identity}. Dropping $2 R_{\mathrm{fib}}(h_1, h_2) \ge 0$ and applying $D_{X_0}(h_1 + h_2) \le \varphi(h_1 + h_2)$ gives the first inequality in~\eqref{eq:shift-kl-subquad}. Setting $h_1 = h$ and $h_2 = -h$ in the KL chain rule gives $2 R_{\mathrm{fib}}(h, -h) = 2(\varphi(h) + \varphi(-h)) = 4\bar{\varphi}(h)$ unconditionally for every law, while symmetrizing the first inequality of~\eqref{eq:shift-kl-subquad} at $h_1 = h_2 = \pm h$ gives $4\bar{\varphi}(h) \ge c_- \bar{\varphi}(2h)$, completing~\eqref{eq:shift-kl-subquad}.
+
+\smallskip
+\noindent\emph{Part~(ii) (Superquadratic scaling, dyadically $2^\alpha$-scaling convex limit, and telescoping).}
+We establish the sharp $|x|^\alpha$ asymptotics in five steps.
+
+\emph{Step 1 (Upper bound).} For any integer $x$ with $|x| \le 2^j$, writing $x = u + v$ with $|u|, |v| \le 2^{j-1}$ and iterating~\eqref{eq:shift-kl-subquad} gives $\max_{|x| \le 2^j} \varphi(x) \le (4/c_-)^j \max_{|x| \le 1} \varphi(x)$. Since $4/c_- = 2^\alpha$, there exist constants $C_0, C_0' > 0$ such that
+\[
+  \varphi(x) \;\le\; C_0 |x|^\alpha, \qquad
+  f(x) \;\le\; \frac{H(Y^*) + \varphi(x)}{p(0)} \;\le\; C_0' |x|^\alpha \qquad (|x| \ge 1).
+\]
+
+\emph{Step 2 (Preliminary stretched-exponential decay).} Set $m(t) := \inf_{|x| \ge t} f(x)$, which diverges to $+\infty$ as $t \to \infty$ because $\sum_x p(x) = 1$. For $|z| \ge 2t$, any decomposition $z = u + v$ has $|u| \ge t$ or $|v| \ge t$, so $q(z) \le 2 e^{-m(t)}$ and $F(z) \ge m(t) - \ln 2$. Applying~\eqref{eq:kkt-compact} at $|x| \ge 3t$ (using $G_0 \ge 0$ and $|x + y| \ge 2t$ whenever $|y| \le t$) gives $c_+ m(3t) \ge 2\PP(|Y^*| \le t)(m(t) - \ln 2) - C$. Since $c_+ < 2$ and $\PP(|Y^*| \le t) \to 1$, there exists $\gamma > 1$ such that $m(3t) \ge \gamma m(t)$ for all sufficiently large $t$, giving $m(t) \ge c t^\nu$ for some $c, \nu > 0$. In particular, $L_\delta := \sum_{z \in \Z} p(z)^\delta < \infty$ for every $\delta > 0$.
+
+\emph{Step 3 (Sub-endpoint lower bound $2 < r < \alpha$).} Fix $r \in (2, \alpha)$, and suppose for contradiction that $\inf_{z \ne 0} f(z)/|z|^r = 0$. Then $m_n := \min_{z \ne 0} f(z)/\min(|z|, n)^r \to 0$ as $n \to \infty$, attained at points $x_n$ with $|x_n| \to \infty$ (since $f(z) > 0$ everywhere and $f(z) \to \infty$ as $|z| \to \infty$). By minimality of $x_n$, checking the four orderings of $|z|, |x_n|, n$ yields $f(z) \ge f(x_n)\min(|z|/|x_n|, 1)^r$ for every $z \in \Z$. Fix $\delta \in (0, 1)$ and $y \in \Z$. For $|x_n| > |y|$ and any $z \in \Z$: if $|z| \ge |x_n|$ or $|x_n + y - z| \ge |x_n|$, then $f(z) + f(x_n + y - z) \ge f(x_n) > 2^{1-r}(1 - |y|/|x_n|)^r f(x_n)$; otherwise convexity of $s \mapsto s^r$ yields
+\[
+  f(z) + f(x_n + y - z) \;\ge\; f(x_n)\frac{|z|^r + |x_n + y - z|^r}{|x_n|^r}
+  \;\ge\; 2^{1-r}\Bigl(1 - \frac{|y|}{|x_n|}\Bigr)^r f(x_n).
+\]
+Factoring $1 - \delta$ out of $q(x_n + y) = \sum_z e^{-f(z) - f(x_n + y - z)}$ leaves $\sum_z p(z)^\delta p(x_n + y - z)^\delta \le L_\delta$, so $\liminf_{n \to \infty} F(x_n + y)/f(x_n) \ge (1 - \delta) 2^{1-r}$. For the anchor term, setting $D_0 := \diam(\supp(X_0)) < \infty$, every $u \in \supp(X_0)$ obeys $p_{Y^* - X_0}(x_n - u) \le \max_{v \in \supp(X_0)} p(x_n - u + v)$, whence $G_0(x_n - u) \ge f(x_n)(1 - D_0/|x_n|)^r$ and $\liminf_n G_0(x_n - u)/f(x_n) \ge 1$. Dividing~\eqref{eq:kkt-compact} at $x_n$ by $f(x_n)$, applying Fatou's lemma, and letting $\delta \downarrow 0$ yields $c_+ \ge 2^{2-r} + \eta$, i.e.\ $c_- \ge 2^{2-r}$, contradicting $r < \alpha = \log_2(4/c_-)$. Hence $f(z) \ge c_r |z|^r$ for every $2 < r < \alpha$.
+
+\emph{Step 4 (Sharp endpoint $r = \alpha$).} Set $M(t) := \min_{z \ne 0} f(z)/\min(|z|, t)^\alpha$ ($t \ge 1$) and $\rho := \frac{3}{4}$, noting that $M(t)$ is positive and nonincreasing in $t$ (since $f(z) > 0$ for all $z \in \Z$ and $f(z) \to \infty$ as $|z| \to \infty$) and that $\rho^\alpha > 2^{1-\alpha}$ since $(3/2)^\alpha > 9/4 > 2$. For $t > \max(4 D_0, 2)$ (so that $\rho t > 3 D_0 \ge D_0$ and $\rho t > \sqrt{t}$), let $x \ne 0$ attain $M(t)$. If $|x| \le \rho t$, then $M(t) = M(\rho t)$. Otherwise $u := \min(|x|, t) \in (\rho t, t]$ and $A := f(x) = M(t) u^\alpha$. For every $y \in \Z$ with $|y| \le \sqrt{t}$ and every $z \in \Z$, splitting on whether $\max(|z|, |x + y - z|) \ge \rho t$ and using $\rho^\alpha > 2^{1-\alpha}$ and convexity of $s \mapsto s^\alpha$ gives
+\[
+  f(z) + f(x + y - z) \;\ge\; M(\rho t)\, 2^{1-\alpha}(u - \sqrt{t})^\alpha.
+\]
+Factoring $1 - t^{-1}$ out of $q(x + y)$ leaves at most $L_{1/t} = O(t)$ (using the linear bound $f(z) \ge c_1|z| - C_1$ from Step~3), so $F(x + y) \ge (1 - t^{-1}) M(\rho t)\, 2^{1-\alpha}(u - \sqrt{t})^\alpha - O(\ln t)$ uniformly for $|y| \le \sqrt{t}$. Similarly, since $u > \rho t > 3 D_0$, we have $G_0(x - v) \ge M(t)(u - D_0)^\alpha = (1 - O(t^{-1})) A$ for all $v \in \supp(X_0)$, while Markov's inequality gives $\PP(|Y^*| > \sqrt{t}) = O(t^{-1})$. Substituting into~\eqref{eq:kkt-compact} at $x$ (using $F \ge 0$, $c_+ - \eta = c_-$, and $2 \cdot 2^{1-\alpha} = c_-$) yields
+\[
+  \bigl(c_- + O(t^{-1})\bigr) A + O(\ln t) \;\ge\; c_-\bigl(1 - O(t^{-1/2})\bigr) M(\rho t) u^\alpha.
+\]
+By Step~3, $A \ge c_r u^r \gg t^2$ for any $r \in (2, \alpha)$, so $O(\ln t) = O(t^{-1/2}) A$, which absorbs into the left-hand side to yield $\bigl(c_- + O(t^{-1/2})\bigr) A \ge c_-\bigl(1 - O(t^{-1/2})\bigr) M(\rho t) u^\alpha$. Dividing by $(c_- + O(t^{-1/2})) u^\alpha$ produces constants $C_2 > 0$ and $t_1 > \max(4 D_0, 2)$ satisfying $C_2 t_1^{-1/2} < \frac{1}{2}$ such that $M(t) \ge (1 - C_2 t^{-1/2}) M(\rho t)$ for all $t \ge t_1$. For any $t \ge t_1$, let $k \ge 1$ be the unique integer with $\rho^k t < t_1 \le \rho^{k-1} t$; iterating the recursion $k$ times and using monotonicity $M(\rho^k t) \ge M(t_1) > 0$ together with $\rho^j t \ge \rho^{-(k-1-j)} t_1$ ($0 \le j \le k - 1$) yields
+\[
+  M(t) \;\ge\; M(\rho^k t)\prod_{j=0}^{k-1}\bigl(1 - C_2(\rho^j t)^{-1/2}\bigr)
+  \;\ge\; M(t_1)\prod_{m=0}^{\infty}\bigl(1 - C_2(\rho^{-m} t_1)^{-1/2}\bigr) \;>\; 0,
+\]
+since $C_2(\rho^{-m} t_1)^{-1/2} \le C_2 t_1^{-1/2} < \frac{1}{2}$ for all $m \ge 0$ and $\sum_{m=0}^\infty (\rho^{-m} t_1)^{-1/2} < \infty$. Thus $\inf_{t \ge 1} M(t) > 0$ and hence $f(x) \ge c|x|^\alpha$ for all $x \in \Z$. Consequently $\varphi(h) \ge p(0) f(h) - H(Y^*) \ge \frac{1}{2} c p(0)|h|^\alpha$ for all sufficiently large $|h|$. Moreover, $\varphi(h) > 0$ for every $h \ne 0$ (otherwise $p(\cdot + h) = p(\cdot)$, contradicting $\sum_x p(x) = 1$), so there exists $c' > 0$ such that $\varphi(h), \bar{\varphi}(h) \ge c'|h|^\alpha$ for all $h \in \Z$, establishing $f(x), \varphi(x), \bar{\varphi}(x) \asymp |x|^\alpha$.
+
+\emph{Step 5 (Dyadically $2^\alpha$-scaling convex limit and telescoping).} On dyadic rationals $s \in \Z[1/2]$, define $P_j(s) := 2^{-\alpha j}\varphi(2^j s)$ once $2^j s \in \Z$. By~\eqref{eq:shift-kl-subquad} with $c_-/4 = 2^{-\alpha}$, the sequence $P_j(s)$ is nonincreasing in $j$ and bounded below by $c'|s|^\alpha$, so $P(s) := \lim_{j \to \infty} P_j(s)$ exists with $P(2s) = 2^\alpha P(s)$ and $P(s) \asymp |s|^\alpha$. For every $k \ge 1$ and $u, v \in 2^{-(k-1)}\Z$, multiplying~\eqref{eq:shift-kl-subquad} at $(2^{k-1} u, 2^{k-1} v)$ by $2^{-\alpha k}/c_- = 2^{-\alpha(k-1)}/4$ yields midpoint subadditivity:
+\begin{equation}
+\label{eq:midpoint-subadd}
+  P_k\!\left(\frac{u + v}{2}\right) \;\le\; \frac{1}{2}\bigl(P_{k-1}(u) + P_{k-1}(v)\bigr).
+\end{equation}
+Letting $k \to \infty$ gives midpoint convexity $P(\frac{u+v}{2}) \le \frac{1}{2}(P(u) + P(v))$ on $\Z[1/2]$, which implies the chord inequality at all dyadic weights. Since $P$ is bounded on $[-R, R] \cap \Z[1/2]$ for every $R > 0$ (as $0 \le P(s) \le C_0 |s|^\alpha$), midpoint convexity implies that $P$ is locally Lipschitz on $\Z[1/2]$ and therefore extends uniquely to a continuous convex function $P : \R \to [0, \infty)$ that is dyadically $2^\alpha$-scaling ($P(2s) = 2^\alpha P(s)$ for all $s \in \R$) with $P(s) \asymp |s|^\alpha$.
+
+To establish uniform convergence on the annulus $K := \{s \in \R : 1 \le |s| \le 2\}$, fix $\varepsilon > 0$. By uniform continuity of $P$ on $[-3, 3]$, choose an integer $m \ge 1$ such that $2^{-m} C_0 \cdot 3^\alpha < \varepsilon/3$ and $|P(s) - P(s')| < \varepsilon/3$ whenever $s, s' \in [-3, 3]$ satisfy $|s - s'| \le 2^{-m}$. Let $F_m := 2^{-m}\Z \cap K$. Because $F_m$ is finite and $P_r(s_0) \downarrow P(s_0)$ for every $s_0 \in F_m$, there exists $j_0 \ge 2m$ such that $P_{j-m}(s_0) \le P(s_0) + \varepsilon/3$ for all $j \ge j_0$ and all $s_0 \in F_m$. Now take any $j \ge j_0$ and $s \in K \cap 2^{-j}\Z$, and pick $s_0 \in F_m$ with $|s - s_0| \le 2^{-m}$. Since $j - m \ge m$, we have $s_0 \in 2^{-(j-m)}\Z$, and $t := s_0 + 2^m(s - s_0)$ lies in $2^{-(j-m)}\Z \cap [-3, 3]$. Setting $w_r := (1 - 2^{-r}) s_0 + 2^{-r} t \in 2^{-(j-m+r)}\Z$ ($0 \le r \le m$) so that $w_0 = t$, $w_m = s$, and $w_r = \frac{1}{2}(s_0 + w_{r-1})$, an $m$-step induction combining~\eqref{eq:midpoint-subadd} at $k = j - m + r$ with monotonicity $P_{k-1}(s_0) \le P_{j-m}(s_0)$ yields
+\[
+  P_{j-m+r}(w_r) \;\le\; (1 - 2^{-r}) P_{j-m}(s_0) + 2^{-r} P_{j-m}(t) \qquad (0 \le r \le m).
+\]
+At $r = m$, using $P(s) \le P_j(s)$ (by monotonicity of $P_k(s)$) and $P_{j-m}(t) \le C_0 |t|^\alpha \le C_0 \cdot 3^\alpha$ gives
+\[
+  P(s) \;\le\; P_j(s) \;\le\; P_{j-m}(s_0) + 2^{-m} C_0 \cdot 3^\alpha
+  \;\le\; P(s_0) + \frac{2\varepsilon}{3} \;<\; P(s) + \varepsilon.
+\]
+For any $h \in \Z$ with $|h| \ge 2^{j_0}$, choosing $j \ge j_0$ with $2^j \le |h| < 2^{j+1}$ and setting $s := 2^{-j} h \in K \cap 2^{-j}\Z$ yields $0 \le (\varphi(h) - P(h))/|h|^\alpha \le P_j(s) - P(s) < \varepsilon$, proving $\varphi(h) = P(h) + o(|h|^\alpha)$. Finally, rearranging~\eqref{eq:shift-kl-identity} at $h_1 = h_2 = h$ and dividing by $4$ gives $\varphi(h) - 2^{-\alpha}\varphi(2h) = E(h) \ge 0$; telescoping over $j \ge 0$ proves~\eqref{eq:convex-limit-telescoping}, whence $\varphi(2h)/\varphi(h) \to 2^\alpha$ and $R_{\mathrm{fib}}(h, h)/\varphi(h) \le 2 E(h)/\varphi(h) \to 0$.
+
+\smallskip
+\noindent\emph{Part~(iii) (Sharpness and failure of Gaussian-type fiber-loss bounds).}
+Sharpness of $1 - \eta/2$ and the anti-diagonal divergence $\bar{\varphi}(2h) - 2 R_{\mathrm{fib}}(h, -h) = \bar{\varphi}(2h) - 4\bar{\varphi}(h) \sim \frac{2\eta}{1-\eta/2}\bar{\varphi}(h) \to +\infty$ follow directly from~\eqref{eq:shift-kl-subquad},~\eqref{eq:convex-limit-telescoping}, Theorem~\ref{thm:existence}(i), and Theorem~\ref{thm:full-support}(iii). In particular, averaging a hypothetical Gaussian-type lower bound $2 R_{\mathrm{fib}}(u, v) \ge \varphi(u - v) - C$ at $(h, -h)$ and $(-h, h)$ would give $2 R_{\mathrm{fib}}(h, -h) \ge \bar{\varphi}(2h) - C$, contradicting $\bar{\varphi}(2h) - 2 R_{\mathrm{fib}}(h, -h) \to +\infty$.
+
+For the diagonal fiber loss $R_{\mathrm{fib}}(h, h)$, retain only the $s = 0$ term comparing $W_0$ against $W_{2h} - h$ on the atom $\{1\}$, where $\beta_1 := \PP(W_0 = 1) = p(1)p(-1)/q(0) > 0$ and
+\begin{align*}
+  \PP(W_{2h} - h = 1) &\;=\; \frac{p(h + 1)p(h - 1)}{q(2h)}
+  \;\le\; \frac{p(h + 1)p(h - 1)}{p(h)^2} \\
+  &\;=\; \exp\bigl(-(f(h + 1) + f(h - 1) - 2 f(h))\bigr).
+\end{align*}
+Binary data processing onto $\1_{\{\cdot = 1\}}$ yields
+\begin{align*}
+  R_{\mathrm{fib}}(h, h)
+  &\;\ge\; q(0)\Bigl(\beta_1\bigl(f(h + 1) + f(h - 1) - 2 f(h)\bigr) - h(\beta_1)\Bigr) \\
+  &\;\ge\; p(1)p(-1)\bigl(f(h + 1) + f(h - 1) - 2 f(h)\bigr) - q(0)\ln 2.
+\end{align*}
+Multiplying by $n + 1 - h$ and summing over $h = 1, \dots, n$ telescopes the second difference to $f(n + 1) - f(0) - (n + 1)(f(1) - f(0)) \gg n^\alpha$. Because $R_{\mathrm{fib}}(h, h) \ge 0$ and $\alpha > 2$, we obtain $n\sum_{h=1}^n R_{\mathrm{fib}}(h, h) \ge \sum_{h=1}^n (n + 1 - h) R_{\mathrm{fib}}(h, h) \gg_{Y^*, \eta} n^\alpha$, and dividing by $n^2$ gives $\frac{1}{n}\sum_{h=1}^n R_{\mathrm{fib}}(h, h) \gg_{Y^*, \eta} n^{\alpha - 2} \to +\infty$.
+\end{proof}
+
+\section{Two-law minimizers, \texorpdfstring{$\ell^1$}{l1}-compactness, and product rigidity}
+\label{sec:two-law}
+
+We now prove Theorem~\ref{thm:existence}(ii) and Theorem~\ref{thm:product-rigidity} for the two-law functional $\tau_\eta^{(2)}$ on $\Dfin(\Z^d)^2$.
+
+\subsection{Proof of Theorem~\ref{thm:existence}(ii)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:existence}(ii)]
+Because $2 d[\nu_1; -\nu_2] = I(\nu_1;\, \nu_1 + \nu_2) + I(\nu_2;\, \nu_1 + \nu_2) \ge |H(\nu_1) - H(\nu_2)|$, testing $(U_A, U_A)$ gives $b_A < \infty$ and shows that every minimizing sequence $(Y_{1,n}, Y_{2,n})$ in $\Dfin(\Z^d)^2$ has uniformly bounded entropies $H(Y_{1,n}), H(Y_{2,n}) \le C$. Moreover, by the dominated-convergence truncation estimate in the proof of Theorem~\ref{thm:existence}(i), any pair in $\Dfin(\Z^d)^2$ can be approximated in $\tau_\eta^{(2)}$ by finite-support truncations, so the infimum of $\tau_\eta^{(2)}$ over exhausting boxes $[-K, K]^d \supseteq A$ converges to $b_A$ as $K \to \infty$; hence any sequence of exact box minimizers is itself a minimizing sequence in $\Dfin(\Z^d)^2$.
+
+Translate a mode of each marginal separately to $0 \in \Z^d$, enumerate atoms in nonincreasing order of mass as $(y_{1,n,k}, p_{1,n,k})$ and $(y_{2,n,k}, p_{2,n,k})$, and pass to a diagonal subsequence on both marginals simultaneously together with the standard basis $e_1, \dots, e_d$ of $\Lambda_0 \cong \Z^d$. As in Theorem~\ref{thm:existence}(i), this produces a countable torsion-free abelian group $G \supseteq \Lambda_0$ and limiting finite-entropy laws $\widetilde{Y}_1, \widetilde{Y}_2 \in \Dfin(G)$ with modes at $0 \in \Lambda_0$. Applying Lemma~\ref{lem:lsc-transfer} to $(Y_{1,n}, Y_{2,n})$, $(Y_{1,n}, U_A)$, and $(Y_{2,n}, U_A)$ bounds each of the six mutual informations forming $\tau_\eta^{(2)}(\widetilde{Y}_1, \widetilde{Y}_2)$ by its liminf along the subsequence; in particular $\tau_\eta^{(2)}(\widetilde{Y}_1, \widetilde{Y}_2) \le b_A$.
+
+Let $I := \widetilde{Y}_1 \bmod \Lambda_0$ and $J := \widetilde{Y}_2 \bmod \Lambda_0$, and translate each conditional coset law into $\Lambda_0$, obtaining laws $\widetilde{Y}'_{1,i}, \widetilde{Y}'_{2,j} \in \Dfin(\Lambda_0)$. Conditioning $\widetilde{Y}_1 + \widetilde{Y}_2$ on $(I, J)$ and noting that $\widetilde{Y}_1 + U_A$ determines $I$ while $\widetilde{Y}_2 + U_A$ determines $J$ yields
+\begin{equation}
+\label{eq:two-law-coset}
+  b_A \;\ge\; \tau_\eta^{(2)}(\widetilde{Y}_1, \widetilde{Y}_2)
+  \;\ge\; d[I; -J] + \frac{\eta}{2}\bigl(H(I) + H(J)\bigr)
+  + \sum_{i, j} \PP(I = i)\PP(J = j)\,\tau_\eta^{(2)}(\widetilde{Y}'_{1,i}, \widetilde{Y}'_{2,j}).
+\end{equation}
+Every $(\widetilde{Y}'_{1,i}, \widetilde{Y}'_{2,j})$ is an admissible pair on $\Lambda_0 \cong \Z^d$, so each summand is at least $b_A$ and the convex combination is at least $b_A$. Hence $H(I) = H(J) = 0$. Because both $\widetilde{Y}_1$ and $\widetilde{Y}_2$ place a mode at $0 \in \Lambda_0$, both are supported inside $\Lambda_0$, so $(Y_1^*, Y_2^*) := (\widetilde{Y}_1, \widetilde{Y}_2) \in \Dfin(\Z^d)^2$ attains $b_A$.
+
+For $\ell^1(\Z^d)^2$ convergence along the extracted subsequence, every positive atom $y_{i,k}$ ($i \in \{1, 2\}$, $p_{i,k} > 0$) lies in $\Lambda_0$ and therefore obeys an integer relation $y_{i,k} = \sum_{m=1}^d c_{i,k,m} e_m$ in $G$. By construction of $G$, this relation holds in $\Z^d$ for all sufficiently large $n$, so $y_{i,n,k} = y_{i,k}$ eventually and $\PP(Y_{i,n} = y_{i,k}) = p_{i,n,k} \to p_{i,k} = \PP(Y_i^* = y_{i,k})$. By Scheff\'e's lemma, $\|p_{Y_{i,n}} - p_{Y_i^*}\|_{\ell^1(\Z^d)} = 2\sum_{x \in \Z^d} (p_{Y_i^*}(x) - p_{Y_{i,n}}(x))_+ \to 0$ for $i = 1, 2$. Finally, since each of the six mutual informations in $\tau_\eta^{(2)}$ is lower semicontinuous while their weighted sum converges to $\tau_\eta^{(2)}(Y_1^*, Y_2^*) = b_A$, all six mutual informations converge individually; the identity $H(Y_i^*) = H(U_A) + I(Y_i^*;\, Y_i^* + U_A) - I(U_A;\, Y_i^* + U_A)$ then gives convergence of $H(Y_{1,n})$, $H(Y_{2,n})$, and all output entropies.
+\end{proof}
+
+\begin{remark}
+\label{rem:two-law-split}
+The coset inequality~\eqref{eq:two-law-coset} exposes the exact obstruction separating $\ell^1$-compactness for $\tau_\eta^{(2)}$ from the one-law functional $\tau_\eta$. In~\eqref{eq:two-law-coset}, every pair of translated conditional coset laws $(\widetilde{Y}'_{1,i}, \widetilde{Y}'_{2,j})$ (including off-diagonal pairs $i \ne j$) is admissible for $\tau_\eta^{(2)}$ on $\Lambda_0 \cong \Z^d$, so the convex combination is bounded below by $b_A$ and the coset-entropy penalty $\frac{\eta}{2}(H(I) + H(J))$ forces $H(I) = H(J) = 0$ immediately. For the one-law functional $\tau_\eta$, decomposing modulo $\Lambda_0$ produces off-diagonal cross-coset terms $d[\widetilde{Y}_i; -\widetilde{Y}_j]$ ($i \ne j$) between distinct coset laws that need not be bounded below by the one-law infimum $b_*$; the existence proof in Theorem~\ref{thm:existence}(i) therefore retains only the dominant coset to prove finite generation of $G$ and then applies a retraction $\pi : G \to \Lambda_0$ via~\eqref{eq:proj-ineq}, which enforces injectivity of $\pi$ on $\supp(\widetilde{Y})$ rather than $\supp(\widetilde{Y}) \subseteq \Lambda_0$.
+\end{remark}
+
+\subsection{Two-law first variation, conditional contraction, and proof of Theorem~\ref{thm:product-rigidity}}
+
+\begin{lemma}
+\label{lem:two-law-kkt}
+Let $A \subset \Z^d$ ($d \ge 1$) be nonempty and finite, let $\eta > 0$, and let $(Y_1^*, Y_2^*) \in \Dfin(\Z^d)^2$ be any global minimizer of $\tau_\eta^{(2)}$. Set $S_{12} := Y_1^* + Y_2^*$, $\beta := \frac{1 + \eta}{2}$, $f_i := -\ln p_{Y_i^*}$, $F := -\ln p_{S_{12}}$, and $G_i := -\ln p_{Y_i^* + U_A}$ ($i \in \{1, 2\}$).
+\begin{enumerate}
+  \item For each $i \in \{1, 2\}$, $j := 3 - i$, and every $x \in \supp(Y_i^*)$,
+  \begin{equation}
+  \label{eq:two-law-kkt}
+    \beta f_i(x) + C_i \;=\; \E\bigl[F(x + Y_j^*)\bigr] + \eta\,\E\bigl[G_i(x + U_A)\bigr],
+  \end{equation}
+  where $C_i := H(S_{12}) + \eta H(Y_i^* + U_A) - \beta H(Y_i^*)$.
+  \item For every pair of countable-valued random variables $J_1, J_2$ such that $(Y_1^*, J_1)$, $(Y_2^*, J_2)$, and $U_A$ are mutually independent,
+  \begin{equation}
+  \label{eq:cond-contraction}
+    I(S_{12};\, J_1, J_2) + \eta\bigl(I(Y_1^* + U_A;\, J_1) + I(Y_2^* + U_A;\, J_2)\bigr)
+    \;\le\; \frac{1 + \eta}{2}\bigl(I(Y_1^*;\, J_1) + I(Y_2^*;\, J_2)\bigr).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By symmetry take $i = 1$, $j = 2$. If $|\supp(Y_1^*)| = 1$, then $f_1(x) = H(Y_1^*) = 0$, $x + Y_2^* = S_{12}$, and $x + U_A = Y_1^* + U_A$, so~\eqref{eq:two-law-kkt} holds immediately. Otherwise fix distinct $x, y \in \supp(Y_1^*)$ and perturb $p_{1,t} := p_1 + t(\delta_x - \delta_y)$ for $|t| \le \frac{1}{2}\min(p_1(x), p_1(y))$ while holding $p_2$ fixed. As in Theorem~\ref{thm:full-support}(i), $q_t := p_{1,t} * p_2$ and $r_{1,t} := p_{1,t} * U_A$ satisfy $q_t/q, r_{1,t}/r_1 \in [\frac{1}{2}, \frac{3}{2}]$, so dominated convergence justifies differentiating $\tau_\eta^{(2)}(p_{1,t}, p_2)$ termwise at $t = 0$. This shows $\E[F(x + Y_2^*)] + \eta\E[G_1(x + U_A)] - \beta f_1(x)$ is constant on $\supp(Y_1^*)$; taking the $Y_1^*$-expectation identifies the constant as $C_1$.
+
+(ii) By mutual independence, for every $(j_1, j_2)$ of positive probability the conditional laws $Y_1^*|_{J_1 = j_1}$ and $Y_2^*|_{J_2 = j_2}$ are independent and lie in $\Dfin(\Z^d)$ (since $\E[H(Y_i^* \mid J_i)] \le H(Y_i^*) < \infty$). Averaging the minimality inequality $\tau_\eta^{(2)}(Y_1^*|_{J_1 = j_1}, Y_2^*|_{J_2 = j_2}) \ge \tau_\eta^{(2)}(Y_1^*, Y_2^*)$ over $(j_1, j_2)$ and rewriting the entropy differences as mutual informations yields~\eqref{eq:cond-contraction}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:product-rigidity}]
+\emph{Part~(i) (One-dimensional exponential moments).}
+Set $\beta := \frac{1 + \eta}{2} \in (\frac{1}{2}, 1)$ and recall $f_i, F, G_i$ from Lemma~\ref{lem:two-law-kkt} (infinite off support). By~\eqref{eq:two-law-kkt} and $G_i \ge 0$, for $i \in \{1, 2\}$, $j = 3 - i$, and every $x \in \supp(Y_i^*)$,
+\[
+  \beta f_i(x) + C_i \;\ge\; \E\bigl[F(x + Y_j^*)\bigr].
+\]
+If both supports are finite, the claim is trivial. Otherwise $m(t) := \inf_{i \in \{1, 2\},\, |x| \ge t} f_i(x) \to \infty$ as $t \to \infty$. For $|z| \ge 2t$, $(p_1 * p_2)(z) \le 2 e^{-m(t)}$, so at $|x| \ge 3t$ we obtain $\beta m(3t) + \max(C_1, C_2) \ge \min(\PP(|Y_1^*| \le t), \PP(|Y_2^*| \le t))(m(t) - \ln 2)$. Because $\beta < 1$, iteration gives $m(t) \ge c_0 t^\nu$ for some $c_0, \nu > 0$, whence $L_\delta := \sum_z p_1(z)^\delta + \sum_z p_2(z)^\delta < \infty$ for every $\delta > 0$.
+
+Suppose for contradiction that $\inf_{i \in \{1, 2\},\, z \ne 0} (1 + f_i(z))/|z| = 0$. Then $m_n := \min_{i \in \{1, 2\},\, z \ne 0} (1 + f_i(z))/\min(|z|, n) \to 0$, attained along a subsequence at a common index $i \in \{1, 2\}$ and points $x_n$ with $|x_n| \to \infty$ (hence $f_i(x_n) \to \infty$). By minimality of $(i, x_n)$, for both $l \in \{1, 2\}$ and every $z \in \Z$, we have $1 + f_l(z) \ge (1 + f_i(x_n))\min(1, |z|/|x_n|)$. Fix $\delta \in (0, 1)$ and $y \in \Z$. For $|x_n| > |y|$ and any $z \in \Z$, splitting on whether $\max(|z|, |x_n + y - z|) \ge |x_n|$ yields
+\[
+  f_1(z) + f_2(x_n + y - z) \;\ge\; \bigl(1 + f_i(x_n)\bigr)\Bigl(1 - \frac{|y|}{|x_n|}\Bigr) - 2.
+\]
+Factoring $1 - \delta$ out of $(p_1 * p_2)(x_n + y)$ leaves at most $L_\delta$, so $\liminf_{n \to \infty} F(x_n + y)/f_i(x_n) \ge 1 - \delta$ for every $y \in \Z$. Dividing $\beta f_i(x_n) + C_i \ge \E[F(x_n + Y_j^*)]$ by $f_i(x_n)$ and applying Fatou's lemma yields $\beta \ge 1 - \delta$ for every $\delta \in (0, 1)$, contradicting $\beta < 1$. Therefore $1 + f_i(z) \ge c|z|$ for some $c > 0$ and all $z \in \Z$, proving $\E[e^{(c/2)|Y_i^*|}] < \infty$.
+
+\smallskip
+\noindent\emph{Part~(ii) (Product rigidity).}
+First observe that probability distributions on $\Z$ with finite exponential moments form a cancellation monoid under convolution: if $\nu_1, \nu_2, \nu_3 \in \Delta(\Z)$ satisfy $\sum_{n \in \Z} (\nu_1(n) + \nu_2(n) + \nu_3(n)) e^{\varepsilon |n|} < \infty$ for some $\varepsilon > 0$ and $\nu_1 * \nu_3 = \nu_2 * \nu_3$, then their Laurent series $\widehat{\nu}_1(z), \widehat{\nu}_2(z), \widehat{\nu}_3(z)$ are analytic on the annulus $e^{-\varepsilon} < |z| < e^\varepsilon$, obey $\widehat{\nu}_1(z)\widehat{\nu}_3(z) = \widehat{\nu}_2(z)\widehat{\nu}_3(z)$, and $\widehat{\nu}_3(1) = 1 \ne 0$, forcing $\widehat{\nu}_1 \equiv \widehat{\nu}_2$ near $z = 1$ and hence $\nu_1 = \nu_2$. Moreover, conditioning a distribution with a finite exponential moment on any positive-probability event preserves the exponential moment.
+
+We prove part~(ii) by induction on $d \ge 2$. Decompose $\Z^d = \Z^{d-1} \times \Z$, writing $Y_1^* = (D, X)$, $Y_2^* = (E, Y)$, and $U_A = (U, V)$ where $U \sim \Unif(A_{\mathrm{pre}})$ ($A_{\mathrm{pre}} := A_1 \times \dots \times A_{d-1}$) and $V \sim \Unif(A_d)$ are independent. Expanding every entropy by the chain rule and conditioning the last coordinate on the separate prefixes $(D, E)$, $(D, U)$, $(E, U)$ rather than their sums yields
+\[
+  \tau_\eta^{(2)}\bigl((D, X),\, (E, Y)\bigr)
+  \;\ge\; \tau_\eta^{(2)}(D, E) + \E_{x_0, y_0}\bigl[\tau_\eta^{(2)}(X|_{D=x_0},\, Y|_{E=y_0})\bigr]
+  \;\ge\; b_{A_{\mathrm{pre}}} + b_{A_d}.
+\]
+Since independent products of optimal pairs attain $b_{A_{\mathrm{pre}}} + b_{A_d}$, we obtain $b_A = b_{A_{\mathrm{pre}}} + b_{A_d} = \sum_{m=1}^d b_{A_m}$, and equality must hold in every step above. In particular:
+\begin{enumerate}
+  \item $(D, E)$ is a global minimizer of $\tau_\eta^{(2)}$ for $A_{\mathrm{pre}}$;
+  \item permuting coordinates so that the last coordinate comes first shows $(X, Y)$ is a global one-dimensional minimizer for $A_d$, so both $X$ and $Y$ have finite exponential moments by part~(i); and
+  \item the three conditional mutual informations vanish: $I(X + V;\, D \mid D + U) = 0$, $I(Y + V;\, E \mid E + U) = 0$, and $I(X + Y;\, D, E \mid D + E) = 0$.
+\end{enumerate}
+
+Define the countably valued random probability laws $J := \Law(X \mid D)$ (a deterministic function of $D$) and $K := \Law(Y \mid E)$ (a deterministic function of $E$). Then $H(J) \le H(D) < \infty$, $H(K) \le H(E) < \infty$, and $(D, J)$, $(E, K)$, $U$ are mutually independent. Almost surely, $J$ and $K$ are conditional laws of $X, Y$ on positive-probability events, so both possess finite exponential moments, as does the finitely supported law $\Unif(A_d)$. From $I(X + V;\, D \mid D + U) = 0$ and the independence of $U$ from $(D, X, V)$, we have the almost-sure chain
+\[
+  \Law(X + V \mid D + U) \;=\; \Law(X + V \mid D + U, D) \;=\; \Law(X + V \mid D, U) \;=\; \Law(X + V \mid D) \;=\; J * \Unif(A_d);
+\]
+by Laurent cancellation, $J$ is almost surely a deterministic function of $D + U$, so $I(D + U;\, J) = H(J)$, and symmetrically $I(E + U;\, K) = H(K)$. Similarly, $I(X + Y;\, D, E \mid D + E) = 0$ gives $\Law(X + Y \mid D + E) = \Law(X + Y \mid D + E, D, E) = \Law(X + Y \mid D, E) = J * K$ almost surely, so $J * K$ is a deterministic function of $D + E$ as well as of $(J, K)$. Since $J$ and $K$ are independent and Laurent cancellation uniquely recovers $J$ from $(J * K, K)$ and $K$ from $(J * K, J)$,
+\[
+  I(D + E;\, J, K) \;\ge\; H(J * K) \;\ge\; \max\bigl(H(J),\, H(K)\bigr).
+\]
+Applying conditional variational contraction~\eqref{eq:cond-contraction} (Lemma~\ref{lem:two-law-kkt}(ii)) to the global minimizer $(D, E)$ with $(J, K)$, where $I(D;\, J) = I(D + U;\, J) = H(J)$ and $I(E;\, K) = I(E + U;\, K) = H(K)$, yields
+\[
+  I(D + E;\, J, K) + \eta\bigl(H(J) + H(K)\bigr) \;\le\; \frac{1 + \eta}{2}\bigl(H(J) + H(K)\bigr),
+\]
+whence $\max(H(J), H(K)) \le \frac{1 - \eta}{2}(H(J) + H(K))$. Since $\frac{1 - \eta}{2} < \frac{1}{2}$ for $\eta \in (0, 1)$, this forces $H(J) = H(K) = 0$. Thus $X$ is independent of $D$ and $Y$ is independent of $E$, and induction on $d$ completes the proof.
+\end{proof}
+
+\begin{remark}
+\label{rem:two-law-exponent}
+Comparing the two-law first-variation identity~\eqref{eq:two-law-kkt} (with $\beta = (1 + \eta)/2$ and anchor weight $\eta$) against its one-law counterpart~\eqref{eq:kkt-compact} (with $c_+ = 1 + \eta/2$ and anchor weight $\eta$) replaces the contraction ratio $c_- = 1 - \eta/2$ by $2\beta - 2\eta = 1 - \eta$. It remains open whether full-support one-dimensional minimizing pairs $(Y_1^*, Y_2^*)$ of $\tau_\eta^{(2)}$ for $0 < \eta < 1$ obey an analogous superquadratic scaling exponent $2 + \log_2\frac{1}{1 - \eta}$, strengthening the linear tail bound of Theorem~\ref{thm:product-rigidity}(i).
+\end{remark}
+
+\section{Open problems}
+\label{sec:open}
+
+\begin{openproblem}
+Theorem~\ref{thm:supergaussian}(ii) proves that on any full-support $\Z$-minimizer of $\tau_\eta$ ($0 < \eta < 2$, finite-support anchor), the dyadic rescaling limit $P : \R \to [0, \infty)$ of $\varphi(h)$ is continuous, convex, and dyadically $2^\alpha$-scaling ($P(2s) = 2^\alpha P(s)$ for all $s \in \R$). Is $P$ in fact positively $\alpha$-homogeneous ($P(\lambda s) = \lambda^\alpha P(s)$ for all $\lambda > 0$ and $s \in \R$), i.e.\ of the exact power form $P(s) = c_+ s^\alpha$ for $s \ge 0$ and $P(s) = c_- |s|^\alpha$ for $s < 0$ without dyadic log-periodic oscillation?
+\end{openproblem}
+
+\begin{openproblem}
+Theorem~\ref{thm:full-support}(iii) establishes full support $\supp(Y^*) = \Z$ for global minimizers of $\tau_\eta$ when $0 < \eta \le 10^{-3}$ and $X_0 = \Unif(\{0, \dots, N - 1\})$ with $N \ge 2^{\lceil 20/\eta \rceil}$, enabling the superquadratic scaling limit of Theorem~\ref{thm:supergaussian}. Does full support $\supp(Y^*) = \Z$ hold for every $\eta \in (0, 2)$ and every non-degenerate finite anchor $X_0$ with $\gcd(\supp(X_0) - \supp(X_0)) = 1$? Furthermore, are global $\Z$-minimizers of $\tau_\eta$ discrete log-concave (even when $X_0 = \Unif(\{0, \dots, N - 1\})$)?
+\end{openproblem}
+
+\begin{openproblem}
+Theorem~\ref{thm:product-rigidity}(ii) proves exact factorization of global minimizing pairs of $\tau_\eta^{(2)}$ for Cartesian product anchors $A = A_1 \times \dots \times A_d \subset \Z^d$ whenever $0 < \eta < 1$. Does product rigidity persist for $\eta \ge 1$, and does the one-law functional $\tau_\eta$ on $\Dfin(\Z^d)$ satisfy an analogous factorization theorem for product anchors $X_0 = X_{0,1} \otimes \dots \otimes X_{0,d}$?
+\end{openproblem}
+
+\begin{thebibliography}{15}
+
+\bibitem{GGMT25}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann.\ of Math.\ (2) \jvol{201} (2025), no.~2, 515--549, arXiv:2311.05762.
+
+\bibitem{GGMT26}
+W.~T.~Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's conjecture in abelian groups with bounded torsion},
+Ann.\ Fac.\ Sci.\ Toulouse Math.\ (6) \jvol{35} (2026), no.~1, 1--33, arXiv:2404.02244.
+
+\bibitem{GMT23}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \jvol{66} (2025), no.~1, Paper No.~e21252, 33~pp., arXiv:2306.13403.
+
+\bibitem{Johnson04}
+O.~Johnson,
+\emph{Information Theory and the Central Limit Theorem},
+Imperial College Press, London, 2004.
+
+\bibitem{JohnsonY10}
+O.~Johnson and Y.~Yu,
+\emph{Monotonicity, thinning, and discrete versions of the entropy power inequality},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~11, 5387--5395.
+
+\bibitem{KHJ05}
+I.~Kontoyiannis, P.~Harremo\"es, and O.~Johnson,
+\emph{Entropy and the law of small numbers},
+IEEE Trans.\ Inform.\ Theory \jvol{51} (2005), no.~2, 466--472.
+
+\bibitem{KM14}
+I.~Kontoyiannis and M.~Madiman,
+\emph{Sumset and inverse sumset inequalities for differential entropy and mutual information},
+IEEE Trans.\ Inform.\ Theory \jvol{60} (2014), no.~8, 4503--4514.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in \emph{Proc.\ IEEE Information Theory Workshop (ITW)}, Porto, 2008, pp.~303--307.
+
+\bibitem{MadimanT10}
+M.~Madiman and P.~Tetali,
+\emph{Information inequalities for joint distributions, with interpretations and applications},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~6, 2699--2713.
+
+\bibitem{Stam59}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of Fisher and Shannon},
+Inform.\ and Control \jvol{2} (1959), no.~2, 101--112.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\end{thebibliography}
+
+\end{document}

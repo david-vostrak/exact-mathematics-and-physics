@@ -1,0 +1,1171 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage[no-math]{fontspec}
+\fi
+\usepackage{microtype}
+
+\usepackage[a4paper, margin=1in, headheight=14pt, footskip=22pt]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+\usepackage[
+  hidelinks,
+  unicode=true,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfauthor={David Vostřák},
+  pdftitle={Universal Conditional Entropy Amplification on the Integers and Sharp Small-Entropy Skellam Limits}
+]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[3]
+\raggedbottom
+\emergencystretch=1.8em
+
+\setlist[enumerate]{label=(\roman*), topsep=3pt, itemsep=2pt, leftmargin=2.4em}
+\setlist[itemize]{topsep=3pt, itemsep=2pt, leftmargin=1.8em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\jvol}[1]{{\bfseries #1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\operatorname{TV}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\Pois}{Pois}
+\DeclareMathOperator{\rk}{rk}
+
+\title[Universal Conditional Entropy Amplification and Skellam Limits]{%
+  Universal Conditional Entropy Amplification on the Integers\\
+  and Sharp Small-Entropy Skellam Limits}
+
+\author{David Vostřák}
+\address{Independent Researcher}
+\email{vostrakd@gmail.com}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 94A17, 60E15; Secondary 60F05, 60G50, 05D05}
+\keywords{Shannon entropy, entropy amplification, conditional entropy, symmetric chain decomposition, discrete log-concavity, Poisson--Skellam distribution, interval arithmetic}
+
+\begin{document}
+
+\begin{abstract}
+We establish both a non-asymptotic moment-free lower bound and the exact small-entropy asymptotic profile for the conditional Shannon entropy of sums of independent integer-valued random variables.
+
+First, for independent countable-valued pairs $(D_1, B_1), \dots, (D_n, B_n)$ with $D_i \in \Z$ and $\frac{1}{n}\sum_{i=1}^n H(D_i \mid B_i) \ge \delta > 0$, without moment, support-size, unimodality, or concentration hypotheses, layer-cake coupling, symmetric chain decomposition, a sharp peak-variance inequality for symmetric discrete log-concave laws, and iterated one-dimensional Jensen inequalities yield
+\[
+  H\!\left(\sum_{i=1}^n D_i \,\middle|\, B^n\right)
+  \;\ge\; \frac{1}{2}\ln\!\left(1 + \frac{n}{6}\bigl(e^{2 b_\delta} - 1\bigr)\right)
+  \;\ge\; \frac{1}{2}\ln n - c_\delta
+\]
+with explicit $b_\delta, c_\delta$, together with a coordinatewise corollary on $\Z^d$. As $\delta \downarrow 0$, $c_\delta$ tracks the asymptotic Bernoulli loss to within $2.387$ nats.
+
+Second, letting $F(n, \delta)$ and $F_{\mathrm{iid}}(n, \delta)$ denote the infima of $H(\sum_{i=1}^n X_i \mid B^n)$ over independent, respectively i.i.d., pairs with $\sum_{i=1}^n H(X_i \mid B_i) \ge n\delta$, and letting $p = p(\delta) \in (0, \frac{1}{2})$ solve $h(p) = \delta$, we prove
+\[
+  \lim_{\delta \downarrow 0} \sup_{n \ge 1}
+  \frac{\bigl|G(n, \delta) - \Phi(np)\bigr|}{\min\bigl\{1,\, \Phi(np)\bigr\}} \;=\; 0
+  \qquad \bigl(G \in \{F, F_{\mathrm{iid}}\}\bigr),
+\]
+where $\Phi(t) := \min_{0 \le \alpha \le 1} H(P_{\alpha t} - P'_{(1-\alpha)t})$. Combining analytic estimates with a computer-assisted outward-rounded fixed-point interval verification on $\frac{16}{25} \le a + b \le 16$, we prove that $\Psi(a, b) := H(P_a - P'_b) - \frac{1}{2}\ln(a + b)$ attains its global minimum $C_* \in (1.274168997993,\allowbreak 1.274168997994)$ exclusively on the one-sided Poisson boundary $(s, 0)$ and $(0, s)$ at $s \in (0.488185777618,\allowbreak 0.488185777620)$, which determines the optimal uniform loss $\sup_{n \ge 1}[\frac{1}{2}\ln n - G(n, \delta)] = \frac{1}{2}\ln(1/\delta) + \frac{1}{2}\ln\ln(1/\delta) - C_* + o(1)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+For a fixed non-degenerate integer-valued random variable $D$ of finite variance $\sigma^2 > 0$ and lattice span $w \ge 1$, the discrete entropic central limit theorem of Gavalakis and Kontoyiannis~\cite{GK24} (paralleling the continuous theory of Bobkov, Chistyakov, and G\"otze~\cite{BCG13,BCG14}) states that i.i.d.\ copies $D_1, \dots, D_n$ satisfy
+\begin{equation}
+\label{eq:fixed-eclt}
+  H\!\left(\sum_{i=1}^n D_i\right) \;=\; \frac{1}{2}\ln n + \frac{1}{2}\ln(2\pi e \sigma^2) - \ln w + o(1) \qquad (n \to \infty).
+\end{equation}
+Throughout this paper $\ln$ denotes the natural logarithm, $0\ln 0 := 0$, and entropies are measured in nats. The convergence rate in~\eqref{eq:fixed-eclt} depends strongly on the fixed law of $D$. In discrete information theory and random-walk entropy estimation, two closely linked extremal problems arise when the laws of the summands are allowed to vary arbitrarily with $n$ and with an entropy threshold $\delta > 0$:
+\begin{enumerate}
+  \item What explicit \emph{uniform} lower bound on $H(\sum_{i=1}^n D_i \mid B^n)$ holds for independent countable-valued pairs $(D_i, B_i)$ with $D_i \in \Z$, subject only to the average conditional Shannon-entropy constraint
+  \begin{equation}
+  \label{eq:avg-entropy-hyp}
+    \frac{1}{n}\sum_{i=1}^n H(D_i \mid B_i) \;\ge\; \delta?
+  \end{equation}
+  \item What is the \emph{exact} small-$\delta$ asymptotic profile of the infimal conditional sum entropy under~\eqref{eq:avg-entropy-hyp}, uniformly over all $n \ge 1$ from the sparse regime $n \ll \delta^{-1}\ln(1/\delta)$ through the Gaussian regime $n \gg \delta^{-1}\ln(1/\delta)$?
+\end{enumerate}
+
+Under~\eqref{eq:avg-entropy-hyp} alone, standard regularity hypotheses fail completely: the summands may have infinite variance, unbounded support, arbitrarily large lattice span, and point mass arbitrarily close to $1$. A sparse mixture that outputs $0$ with probability $1 - \varepsilon$ ($\varepsilon \ll n^{-1}$) and a uniform draw on $\{1, \dots, \lceil e^{\delta/\varepsilon} \rceil\}$ with probability $\varepsilon$ already satisfies $H(D \mid B) \ge \delta$, while forcing $\PP(\sum_{i=1}^n D_i = 0) \ge (1 - \varepsilon)^n \to 1$, so variance, min-entropy, and collision entropy cannot control $H(\sum_{i=1}^n D_i \mid B^n)$ uniformly.
+
+We resolve both problems in full generality: first establishing an explicit moment-free bound for all $(n, \delta)$, then proving that the exact small-$\delta$ extremal profile across all $n \ge 1$ is governed by the Poisson--Skellam family, and finally identifying the unique global minimizer of the normalized Skellam excess on the one-sided Poisson boundary.
+
+\subsection{Non-asymptotic conditional entropy amplification}
+
+For a countable-valued discrete random variable $X$, let $Q(X) := \max_x \PP(X = x)$ denote its maximal atom probability, and for a pair $(X, Y)$ let $Q(X \mid Y)$ be the random variable $y \mapsto \max_x \PP(X = x \mid Y = y)$. Write $\ln_+ x := \max(0, \ln x)$.
+
+\begin{theorem}
+\label{thm:finite-amp}
+For every $\delta > 0$, define
+\begin{equation}
+\label{eq:bdelta-cdelta}
+  b_\delta \;:=\; \frac{5\delta}{8\bigl(3 + \ln(1 + 2/\delta)/\ln 2\bigr)},
+  \qquad
+  c_\delta \;:=\; \frac{1}{2}\ln_+\!\left(\frac{6}{e^{2b_\delta} - 1}\right).
+\end{equation}
+Let $n \ge 1$ and let $(D_1, B_1), \dots, (D_n, B_n)$ be independent countable-valued pairs with $D_i \in \Z$, $S_n := \sum_{i=1}^n D_i$, and $B^n := (B_1, \dots, B_n)$. If $\frac{1}{n}\sum_{i=1}^n H(D_i \mid B_i) \ge \delta$, then
+\begin{equation}
+\label{eq:finite-amp-1d}
+  H(S_n \mid B^n)
+  \;\ge\; \frac{1}{2}\ln\!\left(1 + \frac{n}{6}\bigl(e^{2b_\delta} - 1\bigr)\right)
+  \;\ge\; \frac{1}{2}\ln n - c_\delta.
+\end{equation}
+As $\delta \downarrow 0$,
+\begin{equation}
+\label{eq:cdelta-asymp}
+  c_\delta \;=\; \frac{1}{2}\ln\frac{1}{\delta} + \frac{1}{2}\ln\ln\frac{1}{\delta}
+  + \frac{1}{2}\ln\frac{24}{5\ln 2} + o(1),
+\end{equation}
+which tracks the asymptotic Bernoulli loss $-\frac{1}{2}\ln(2\pi e\, p(1 - p))$ (where $h(p) = \delta$) to within $\frac{1}{2}\ln\frac{48\pi e}{5\ln 2} \approx 2.3865 < 2.387$ nats.
+\end{theorem}
+
+\begin{remark}
+\label{rem:regime-scope}
+Theorem~\ref{thm:finite-amp} is aimed at the small-$\delta$ and large-$n$ regimes: when $\delta$ is large and $n$ is small, the elementary single-summand lower bound $H(S_n \mid B^n) \ge \max_{1 \le i \le n} H(D_i \mid B_i) \ge \delta$ (obtained by conditioning on all summands except one) is sharper than~\eqref{eq:finite-amp-1d}, because $b_\delta \sim \frac{5}{24}\delta$ as $\delta \to \infty$.
+\end{remark}
+
+Applying the chain rule for conditional entropy coordinate by coordinate yields an immediate extension to $\Z^d$.
+
+\begin{corollary}
+\label{cor:zp-ext}
+Let $d, n \ge 1$, let $\delta_1, \dots, \delta_d > 0$, and let $(D_1, B_1), \dots, (D_n, B_n)$ be independent countable-valued pairs with $D_i = (D_i^{(1)}, \dots, D_i^{(d)}) \in \Z^d$. If $\frac{1}{n}\sum_{i=1}^n H(D_i^{(r)} \mid B_i, D_i^{(1)}, \dots, D_i^{(r-1)}) \ge \delta_r$ for every $1 \le r \le d$, then for $S_n := \sum_{i=1}^n D_i \in \Z^d$,
+\begin{equation}
+\label{eq:finite-amp-pd}
+  H(S_n \mid B^n)
+  \;\ge\; \sum_{r=1}^d \frac{1}{2}\ln\!\left(1 + \frac{n}{6}\bigl(e^{2b_{\delta_r}} - 1\bigr)\right)
+  \;\ge\; \frac{d}{2}\ln n - \sum_{r=1}^d c_{\delta_r}.
+\end{equation}
+Moreover,~\eqref{eq:finite-amp-pd} remains valid if $B^n$ is replaced by any coarsening $f(B^n)$, and also for $H(S_n - S' \mid B^n, B')$ whenever $(S', B')$ is any independent countable-valued pair with $S' \in \Z^d$.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:finite-amp} in Sections~\ref{sec:layer-cake} and~\ref{sec:logconcave} is arranged so that sparse mixtures cause no degeneration. We express each conditional law $\Law(D_i \mid B_i = b)$ via a layer-cake coupling as a mixture of uniform distributions on finite subsets of random cardinality $K_i$, lower-bound $\E[\ln K_i]$ by comparison with a zeta law, use symmetric chain decomposition~\cite{dBTK51,Erdos45,GK76} to replace arbitrary subsets by contiguous intervals, apply a sharp peak-variance inequality $Q(Y) \le (1 + 2\Var(Y))^{-1/2}$ for symmetric discrete log-concave laws (Lemma~\ref{lem:sym-lc-var}), and average over $(K_1, \dots, K_n)$ by separate convexity and iterated one-dimensional Jensen inequalities.
+
+\subsection{Small-entropy Skellam profile and boundary minimizer}
+
+For $u \in [0, 1]$, let $h(u) := -u\ln u - (1 - u)\ln(1 - u)$ be the binary Shannon entropy in nats. For $0 < \delta < \ln 2$, let $p = p(\delta) \in (0, \frac{1}{2})$ be the unique solution to $h(p) = \delta$. Define
+\[
+  F(n, \delta) \;:=\; \inf H\!\left(\sum_{i=1}^n X_i \,\middle|\, B_1, \dots, B_n\right)
+  \qquad\text{subject to}\qquad \sum_{i=1}^n H(X_i \mid B_i) \;\ge\; n\delta,
+\]
+where the infimum runs over all independent countable-valued pairs $(X_i, B_i)$ with $X_i \in \Z$ (alphabets and distributions may depend freely on $n$ and $\delta$), and let $F_{\mathrm{iid}}(n, \delta)$ be the same infimum restricted to i.i.d.\ pairs. Define the Poisson--Skellam profile
+\begin{equation}
+\label{eq:def-Phi}
+  \Phi(t) \;:=\; \min_{0 \le \alpha \le 1} H\bigl(P_{\alpha t} - P'_{(1-\alpha)t}\bigr) \quad (t > 0),
+  \qquad \Phi(0) \;:=\; 0,
+\end{equation}
+where $P_\lambda$ and $P'_\mu$ are independent Poisson random variables of means $\lambda, \mu \ge 0$ (with $P_0 := \delta_0$).
+
+\begin{theorem}
+\label{thm:small-delta-limit}
+For both $G = F$ and $G = F_{\mathrm{iid}}$,
+\begin{equation}
+\label{eq:uniform-skellam-limit}
+  \lim_{\delta \downarrow 0} \sup_{n \ge 1}
+  \frac{\bigl|G(n, \delta) - \Phi(np)\bigr|}{\min\bigl\{1,\, \Phi(np)\bigr\}} \;=\; 0.
+\end{equation}
+In particular, as $\delta \downarrow 0$: $G(n, \delta) \sim t\ln(1/t)$ when $t = np \to 0$; $G(n, \delta) \to \Phi(\tau)$ when $t \to \tau \in (0, \infty)$; and $G(n, \delta) = \frac{1}{2}\ln(2\pi e t) + o(1)$ when $t \to \infty$. Consequently, for both $G = F$ and $G = F_{\mathrm{iid}}$, the optimal uniform loss $c_\delta^{\mathrm{opt}}(G) := \sup_{n \ge 1}\bigl[\frac{1}{2}\ln n - G(n, \delta)\bigr]$ satisfies
+\begin{equation}
+\label{eq:optimal-loss-expansion}
+  c_\delta^{\mathrm{opt}}(G) \;=\; \frac{1}{2}\ln\frac{1}{\delta} + \frac{1}{2}\ln\ln\frac{1}{\delta} - C_* + o(1),
+  \qquad
+  C_* \;:=\; \min_{t > 0}\left[\Phi(t) - \frac{1}{2}\ln t\right].
+\end{equation}
+\end{theorem}
+
+The matching upper bound in Theorem~\ref{thm:small-delta-limit} is already attained by ternary summands $X_i \in \{-1, 0, 1\}$ with binary side information $B_i \in \{-1, +1\}$, so restricting the infima to finite-valued pairs yields the same limit.
+
+The next theorem evaluates $C_*$ in~\eqref{eq:optimal-loss-expansion} by proving that the joint minimum over all Skellam rate pairs $(a, b)$ is attained exclusively on the one-sided Poisson boundary. Its proof is computer-assisted on the intermediate compact triangle and for the $12$-digit numerical enclosure of the root and optimal constant; we state the exact computer-assisted components directly inside the theorem.
+
+\begin{theorem}[Computer-assisted on $\frac{16}{25} \le a + b \le 16$ and for $12$-digit brackets]
+\label{thm:skellam-min}
+For $a, b \ge 0$ with $t := a + b > 0$, define $\Psi(a, b) := H(P_a - P'_b) - \frac{1}{2}\ln t$. The global minimum of $\Psi$ on $\{(a, b) \in [0, \infty)^2 : a + b > 0\}$ is attained exclusively at $(s, 0)$ and $(0, s)$, where $s$ is the unique root in $(0, \frac{16}{25}]$ of
+\begin{equation}
+\label{eq:s-root}
+  \E\bigl[\ln(1 + P_s)\bigr] \;=\; \ln s + \frac{1}{2s},
+  \qquad
+  0.488185777618 \;<\; s \;<\; 0.488185777620.
+\end{equation}
+In particular,
+\[
+  C_* \;=\; \min_{t > 0}\left[\Phi(t) - \frac{1}{2}\ln t\right] \;=\; H(P_s) - \frac{1}{2}\ln s \;\in\; (1.274168997993,\, 1.274168997994).
+\]
+Analytic proofs cover $0 < a + b \le \frac{16}{25}$ (existence and uniqueness of $s$ and $g(s) < 1.275$) and $a + b \ge 16$; the lower bound $\Psi(a, b) \ge 1.275$ on the compact triangle $\frac{16}{25} \le a + b \le 16$ (Step~3) and the $12$-digit root and value enclosures above are certified by pure-integer outward-rounded fixed-point interval arithmetic (Appendix~\ref{app:interval}).
+\end{theorem}
+
+\begin{remark}[Reproducibility]
+\label{rem:skellam-repro}
+The pure-integer fixed-point interval verification in Appendix~\ref{app:interval} is implemented in the standalone standard-library Python script \texttt{verify\_skellam\_minimum.py}, distributed as an ancillary file alongside this manuscript, with SHA-256 digest
+\[
+  \text{\footnotesize\texttt{8d9d95c8588c0e485342d62d7f8b74ff8bb2e8e038ef1e0e579141d0cb993535}}.
+\]
+\end{remark}
+
+\subsection{Relation to earlier work}
+
+Moment-free anti-concentration bounds for sums of independent random variables originate in the concentration-function inequalities of Rogozin~\cite{Rogozin61} and Esseen~\cite{Esseen68}, while entropic sumset inequalities on discrete abelian groups were systematically developed by Madiman~\cite{Madiman08}, Madiman and Tetali~\cite{MadimanT10}, Tao~\cite{Tao10}, and Kontoyiannis and Madiman~\cite{KM14}. Discrete entropy power inequalities and discrete Fisher-information estimates for integer-valued summands were studied by Johnson~\cite{Johnson04}, Kontoyiannis, Harremo\"es, and Johnson~\cite{KHJ05}, Johnson and Yu~\cite{JohnsonY10}, Haghighatshoar, Abbe, and Telatar~\cite{HAT14}, and Sason~\cite{Sason13}. For sums of independent Bernoulli variables and Poisson approximations, extremal entropy results were obtained by Shepp and Olkin~\cite{SheppO81} and Harremo\"es~\cite{Harremoes01}, and quantitative bounds for $H(P_t)$ were established by Adell, Lekuona, and Yu~\cite{AdellLY10}. In the fixed-law $n \to \infty$ regime, Gavalakis and Kontoyiannis~\cite{GK24} proved the discrete entropic central limit theorem, complementing the continuous theory of Bobkov, Chistyakov, and G\"otze~\cite{BCG13,BCG14}.
+
+On the combinatorial side, our comparison lemmas build on symmetric chain decompositions~\cite{dBTK51,Erdos45,GK76} and the Sperner-theoretic majorization framework of Madiman, Wang, and Woo~\cite[Theorem~1.4]{MWW19} (see also Leader and Radcliffe~\cite{LR94} and Ju\v{s}kevi\v{c}ius~\cite{Juskevicius24}). For discrete log-concave distributions, sharp concentration and entropy bounds governed by geometric extremizers were established by Bobkov, Marsiglietti, and Melbourne~\cite{BMM22}, entropy--variance inequalities were obtained by Aravinda~\cite{Aravinda24}, and sharp finite-support discrete min-entropy power superadditivity was proved via Fourier methods by Madiman, Melbourne, and Roberto~\cite[Theorem~4.9]{MMR23}. Because~\cite[Theorem~4.9]{MMR23} already provides strong finite-support concentration inequalities, we do not pursue finite-support concentration here; instead, our self-contained Lemma~\ref{lem:sym-lc-var} provides the exact symmetric factor-$2$ peak-variance bound needed to remove all moment and support hypotheses in Theorem~\ref{thm:finite-amp}, after which Theorems~\ref{thm:small-delta-limit} and~\ref{thm:skellam-min} determine the exact small-$\delta$ Poisson--Skellam profile and its boundary minimizer.
+
+\section{Layer-cake coupling and symmetric chain comparison}
+\label{sec:layer-cake}
+
+In this section we develop the layer-cake uniform coupling and the symmetric chain comparison used in the proof of Theorem~\ref{thm:finite-amp}.
+
+\subsection{Layer-cake representation and zeta comparison}
+
+\begin{lemma}
+\label{lem:layer-cake}
+Let $(D, B)$ be a countable-valued pair with $D \in \Z$. There exists a positive integer random variable $K \in \Z_{\ge 1}$ coupled to $(D, B)$ (possibly on an enlarged probability space) such that:
+\begin{enumerate}
+  \item For each $b \in \supp(B)$, enumerating the atoms of $\Law(D \mid B = b)$ in nonincreasing order of probability as $x_1, x_2, \dots \in \Z$ with masses $p_1 \ge p_2 \ge \dots \ge 0$ (zero-padded if the support is finite), $K$ has the canonical conditional distribution $\PP(K = j \mid B = b) = j(p_j - p_{j+1})$ ($j \ge 1$), and conditionally on $(B, K) = (b, j)$ (with positive probability), $D \sim \Unif(S_{b,j})$ for the deterministic subset $S_{b,j} := \{x_1, \dots, x_j\} \subset \Z$ of cardinality $j$.
+  \item Setting $L := \ln K \ge 0$, we have $\E[L] \le H(D \mid B)$ in $[0, \infty]$, and for every $t > 1$ the inequality
+  \begin{equation}
+  \label{eq:zeta-entropy-bound}
+    H(D \mid B) \;\le\; H(K \mid B) + \E[L]
+    \;\le\; (t + 1)\,\E[L] + \ln\!\left(1 + 2^{-t}\!\left(1 + \frac{2}{t - 1}\right)\right)
+  \end{equation}
+  holds in $[0, \infty]$. In particular, $\E[L] < \infty$ if and only if $H(D \mid B) < \infty$.
+  \item If $H(D \mid B) \ge \delta > 0$ (possibly infinite), then $\E[L] \ge b_\delta$, where $b_\delta$ is defined in~\eqref{eq:bdelta-cdelta}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For each $b \in \supp(B)$, enumerate the atoms of $\Law(D \mid B = b)$ in nonincreasing order of probability as $x_1, x_2, \dots \in \Z$ with masses $p_1 \ge p_2 \ge \dots \ge 0$ (zero-padded if the support is finite). Since $\sum_{k=1}^\infty p_k = 1$, the Cauchy condensation estimate $\frac{j}{2} p_j \le \sum_{k=\lceil j/2 \rceil}^j p_k \to 0$ implies $j p_j \to 0$ as $j \to \infty$. Define the conditional law of $K$ given $B = b$ by
+\[
+  \PP(K = j \mid B = b) \;:=\; j(p_j - p_{j+1}) \;\ge\; 0 \qquad (j \ge 1).
+\]
+Summation by parts gives $\sum_{j=1}^N j(p_j - p_{j+1}) = \sum_{j=1}^N p_j - N p_{N+1} \to 1$ as $N \to \infty$, so this defines a valid probability distribution on $\Z_{\ge 1}$. Putting $S_{b,j} := \{x_1, \dots, x_j\}$ (which has cardinality $j$ whenever $p_j > p_{j+1}$, hence whenever $\PP(K = j \mid B = b) > 0$) and drawing $D \sim \Unif(S_{b,j})$ given $(B, K) = (b, j)$ yields, for every $r \ge 1$,
+\[
+  \PP(D = x_r \mid B = b) \;=\; \sum_{j=r}^\infty \frac{1}{j}\cdot j(p_j - p_{j+1}) \;=\; p_r,
+\]
+recovering the exact conditional distribution of $D$ given $B = b$.
+
+(ii) By part~(i), $H(D \mid B, K) = \E[\ln K] = \E[L]$ in $[0, \infty]$. Conditioning reduces discrete entropy, so $\E[L] = H(D \mid B, K) \le H(D \mid B)$, while the chain rule for nonnegative discrete entropies gives $H(D \mid B) \le H(D, K \mid B) = H(K \mid B) + H(D \mid B, K) = H(K \mid B) + \E[L]$ unconditionally in $[0, \infty]$.
+
+For any real $t > 1$, let $Z_t := \sum_{j=1}^\infty j^{-t}$ and let $r_j := Z_t^{-1} j^{-t}$ ($j \ge 1$) be the zeta distribution of parameter $t$. Integral comparison gives
+\[
+  Z_t \;=\; 1 + 2^{-t} + \sum_{j=3}^\infty j^{-t}
+  \;\le\; 1 + 2^{-t} + \int_2^\infty x^{-t}\,dx
+  \;=\; 1 + 2^{-t}\!\left(1 + \frac{2}{t - 1}\right).
+\]
+Put $q_j := \PP(K = j)$. For every $N \ge 1$, applying the inequality $\ln(r_j / q_j) \le r_j / q_j - 1$ to each positive term gives
+\begin{align*}
+  \sum_{\substack{1 \le j \le N \\ q_j > 0}} q_j \ln\frac{1}{q_j}
+  &\;=\; \sum_{\substack{1 \le j \le N \\ q_j > 0}} q_j \ln\frac{1}{r_j}
+       + \sum_{\substack{1 \le j \le N \\ q_j > 0}} q_j \ln\frac{r_j}{q_j} \\
+  &\;\le\; \sum_{j=1}^N q_j(t\ln j + \ln Z_t) + \sum_{j=1}^N (r_j - q_j),
+\end{align*}
+since $r_j > 0$ for all $j$. As $N \to \infty$, we have $\sum_{j=1}^N (r_j - q_j) \to 1 - 1 = 0$ and $\sum_{j=1}^N q_j(t\ln j + \ln Z_t) \to t\,\E[L] + \ln Z_t$ in $[0, \infty]$. Letting $N \to \infty$ yields
+\[
+  H(K \mid B) \;\le\; H(K) \;=\; \lim_{N \to \infty} \sum_{\substack{1 \le j \le N \\ q_j > 0}} q_j \ln\frac{1}{q_j}
+  \;\le\; t\,\E[L] + \ln Z_t,
+\]
+without assuming a priori that $H(K) < \infty$ or $H(D \mid B) < \infty$. Combining this with $H(D \mid B) \le H(K \mid B) + \E[L]$ proves~\eqref{eq:zeta-entropy-bound} in $[0, \infty]$, and together with $\E[L] \le H(D \mid B)$ shows that $\E[L] < \infty \iff H(D \mid B) < \infty$.
+
+(iii) If $H(D \mid B) = \infty$, part~(ii) immediately yields $\E[L] = \infty \ge b_\delta$. Otherwise $H(D \mid B) < \infty$, and choosing $t := 2 + \frac{\ln(1 + 2/\delta)}{\ln 2} > 2$ gives $1 + \frac{2}{t - 1} < 3$ and $2^{-t} = \frac{\delta}{4(\delta + 2)}$. Since $\ln(1 + u) < u$ for $u > 0$,
+\[
+  \ln Z_t \;<\; 3\cdot 2^{-t} \;=\; \frac{3\delta}{4(\delta + 2)} \;<\; \frac{3}{8}\delta.
+\]
+Substituting into~\eqref{eq:zeta-entropy-bound} gives $\delta \le H(D \mid B) < (t + 1)\E[L] + \frac{3}{8}\delta$, whence $\E[L] > \frac{5\delta}{8(t + 1)} = b_\delta$.
+\end{proof}
+
+\begin{remark}
+For $D \sim \Bern(p)$ with $h(p) = \delta \downarrow 0$ (and trivial $B$), we have $p_1 = 1 - p$, $p_2 = p$, so $\PP(K = 2) = 2p$ and $\E[\ln K] = 2p\ln 2 \sim \frac{2\delta\ln 2}{\ln(1/\delta)}$. By comparison, $b_\delta \sim \frac{5\delta\ln 2}{8\ln(1/\delta)}$, capturing the exact $\delta / \ln(1/\delta)$ scaling up to the constant factor $\frac{16}{5}$.
+\end{remark}
+
+\subsection{Symmetric chain decomposition}
+
+Conditionally on $(B^n, K^n)$, each summand is uniform on a finite subset $A_i \subset \Z$ of cardinality $K_i$. The next lemma compares the maximal atom probability of $\sum_{i=1}^m U_i$ to that of a sum of independent uniform variables on contiguous intervals.
+
+\begin{lemma}
+\label{lem:scd}
+Let $A_1, \dots, A_m \subset \Z$ be finite nonempty subsets of cardinalities $K_1, \dots, K_m \ge 1$. Let $U_i \sim \Unif(A_i)$ ($1 \le i \le m$) be independent, and let $V_i \sim \Unif(\{0, \dots, K_i - 1\})$ ($1 \le i \le m$) be independent, with $S_V := \sum_{i=1}^m V_i$ and $R := \sum_{i=1}^m (K_i - 1)$. Then
+\begin{equation}
+\label{eq:scd-interval}
+  Q\!\left(\sum_{i=1}^m U_i\right) \;\le\; Q(S_V) \;=\; \PP\bigl(S_V = \lfloor R/2 \rfloor\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+List the elements of each $A_i$ in strictly increasing order as $a_{i,0} < a_{i,1} < \dots < a_{i,K_i - 1}$. Consider the finite graded poset $P := \prod_{i=1}^m \{0, \dots, K_i - 1\}$ under the coordinatewise partial order $u \preceq w \iff u_i \le w_i$ for all $i$, with rank function $\rk(u) := \sum_{i=1}^m u_i \in \{0, \dots, R\}$. For any $x \in \Z$, set
+\[
+  \mathcal{A}_x \;:=\; \Bigl\{u \in P : \sum_{i=1}^m a_{i, u_i} = x\Bigr\}.
+\]
+If $u \prec w$ in $P$, then $u_i \le w_i$ for all $i$ with strict inequality in at least one coordinate, so $\sum_{i=1}^m a_{i, u_i} < \sum_{i=1}^m a_{i, w_i}$; thus $\mathcal{A}_x$ is an antichain in $P$.
+
+By induction on $m$, $P$ admits a \emph{symmetric chain decomposition}~\cite{dBTK51,GK76}: a partition into disjoint saturated chains $C = \{w_0 \prec w_1 \prec \dots \prec w_\ell\}$ (so $\rk(w_{j+1}) = \rk(w_j) + 1$) satisfying $\rk(w_0) + \rk(w_\ell) = R$.
+\begin{itemize}
+  \item For $m = 1$, $P = \{0 < 1 < \dots < K_1 - 1\}$ is itself a single symmetric chain with $0 + (K_1 - 1) = R$.
+  \item For $m \ge 2$, assume $P' := \prod_{i=1}^{m-1}\{0, \dots, K_i - 1\}$ (top rank $R' := R - r_m$, where $r_m := K_m - 1$) is partitioned into symmetric chains $C$. For each chain $C = \{w_0 \prec \dots \prec w_\ell\}$ in $P'$ (with $\rk(w_0) + \rk(w_\ell) = R'$), partition $C \times \{0, \dots, r_m\}$ into L-shaped saturated chains indexed by $s \in \{0, \dots, \min(\ell, r_m)\}$:
+  \[
+    \Gamma_s \;:=\; \bigl\{(w_j, s) : 0 \le j \le \ell - s\bigr\} \;\cup\; \bigl\{(w_{\ell - s}, k) : s < k \le r_m\bigr\}.
+  \]
+  Each $\Gamma_s$ is a saturated chain in $P = P' \times \{0, \dots, r_m\}$ whose minimum and maximum ranks sum to
+  \[
+    \bigl(\rk(w_0) + s\bigr) + \bigl(\rk(w_0) + (\ell - s) + r_m\bigr) \;=\; \rk(w_0) + \rk(w_\ell) + r_m \;=\; R' + r_m \;=\; R.
+  \]
+  Every $(w_j, k) \in C \times \{0, \dots, r_m\}$ belongs to the unique chain $\Gamma_s$ with $s = \min(k, \ell - j) \in \{0, \dots, \min(\ell, r_m)\}$, so the $\Gamma_s$ partition $C \times \{0, \dots, r_m\}$.
+\end{itemize}
+
+Because every symmetric chain $C$ is saturated and satisfies $\rk_{\min}(C) + \rk_{\max}(C) = R$, we have $\rk_{\min}(C) \le \lfloor R/2 \rfloor \le \rk_{\max}(C)$, so every chain meets the middle rank $r_* := \lfloor R/2 \rfloor$ in exactly one element. Hence the number of chains equals $|\{u \in P : \rk(u) = r_*\}|$. Any antichain meets each chain at most once, so $|\mathcal{A}_x| \le |\{u \in P : \rk(u) = r_*\}|$ for all $x \in \Z$, and in particular $|\{u \in P : \rk(u) = r\}| \le |\{u \in P : \rk(u) = r_*\}|$ for every $r \in \{0, \dots, R\}$. Dividing by $|P| = \prod_{i=1}^m K_i$ yields
+\[
+  \PP\!\left(\sum_{i=1}^m U_i = x\right) \;=\; \frac{|\mathcal{A}_x|}{|P|}
+  \;\le\; \frac{|\{u \in P : \rk(u) = r_*\}|}{|P|}
+  \;=\; \PP(S_V = r_*) \;=\; Q(S_V),
+\]
+which proves~\eqref{eq:scd-interval}.
+\end{proof}
+
+\section{Symmetric discrete log-concavity and proof of Theorem~\ref{thm:finite-amp}}
+\label{sec:logconcave}
+
+To turn Lemma~\ref{lem:scd} into a variance bound for $S_V = \sum_{i=1}^m V_i$, we use the preservation of discrete log-concavity under convolution together with a sharp peak-variance inequality for symmetric discrete log-concave distributions.
+
+\subsection{Convolution and a symmetric peak-variance bound}
+
+For any nonnegative sequence $u = (u_r)_{r \in \Z}$, let $\supp(u) := \{r \in \Z : u_r > 0\}$ denote its support. We call a nonzero sequence $u$ \emph{discrete log-concave} on a finite integer interval if $\supp(u) = \{r_0, r_0+1, \dots, r_1\}$ for some integers $r_0 \le r_1$ and $u_r^2 \ge u_{r-1} u_{r+1}$ for all $r \in \Z$. Note that the log-concavity inequality prevents internal zeros once the endpoints are positive. We include a short proof of the classical preservation of discrete log-concavity under convolution~\cite{Karlin68,Hoggar74}.
+
+\begin{lemma}
+\label{lem:lc-conv}
+If $(u_r)_{r \in \Z}$ and $(v_r)_{r \in \Z}$ are discrete log-concave nonnegative sequences on finite integer intervals, then their convolution $(u * v)_r := \sum_{k \in \Z} u_k v_{r - k}$ is also discrete log-concave on a finite integer interval.
+\end{lemma}
+
+\begin{proof}
+Write $\supp(u) = \{r_0, \dots, r_1\}$. We claim that $u$ is discrete log-concave if and only if for all integers $i_1 < i_2$ and $j_1 < j_2$, the $2 \times 2$ Toeplitz minor
+\[
+  \det\begin{pmatrix} u_{j_1 - i_1} & u_{j_2 - i_1} \\ u_{j_1 - i_2} & u_{j_2 - i_2} \end{pmatrix}
+  \;=\; u_{j_1 - i_1} u_{j_2 - i_2} - u_{j_2 - i_1} u_{j_1 - i_2}
+\]
+is nonnegative (total positivity of order $2$, $\mathrm{TP}_2$). Indeed, $\mathrm{TP}_2$ clearly implies $u_r^2 \ge u_{r-1} u_{r+1}$ (take $j_1 - i_1 = j_2 - i_2 = r$, $j_2 - i_1 = r + 1$, $j_1 - i_2 = r - 1$). Conversely, if $u_r^2 \ge u_{r-1} u_{r+1}$ on $\{r_0, \dots, r_1\}$, then $r \mapsto u_{r+1}/u_r$ is nonincreasing on $\{r_0, \dots, r_1 - 1\}$. Whenever $u_{j_2 - i_1} u_{j_1 - i_2} > 0$, both $j_1 - i_2$ and $j_2 - i_1$ belong to $\{r_0, \dots, r_1\}$, hence so do the intermediate indices $j_1 - i_1$ and $j_2 - i_2$; telescoping ratios gives $u_{j_2 - i_1} / u_{j_1 - i_1} \le u_{j_2 - i_2} / u_{j_1 - i_2}$.
+
+Set $T_u(i, j) := u_{j - i}$ and $T_v(i, j) := v_{j - i}$. Since $(T_u T_v)(i, j) = \sum_k u_{k - i} v_{j - k} = (u * v)_{j - i}$, the Cauchy--Binet formula expresses every $2 \times 2$ minor of $T_{u * v}$ as a sum over $k_1 < k_2$ of products of $2 \times 2$ minors of $T_u$ and $T_v$, all of which are nonnegative. Finally, $\supp(u * v) = \supp(u) + \supp(v)$ is a finite integer interval.
+\end{proof}
+
+\begin{lemma}
+\label{lem:sym-lc-var}
+Let $Y$ be a discrete log-concave integer-valued random variable with $\supp(Y) = \{0, 1, \dots, R\}$ ($R \ge 0$) whose mass sequence $(p_r)_{r=0}^R$ is symmetric ($p_{R - r} = p_r$ for all $0 \le r \le R$). Then $Q(Y) = p_{\lfloor R/2 \rfloor}$ obeys
+\begin{equation}
+\label{eq:sym-lc-var}
+  Q(Y) \;\le\; \frac{1}{\sqrt{1 + 2\Var(Y)}},
+  \qquad\text{equivalently}\qquad
+  \Var(Y) \;\le\; \frac{1 - Q(Y)^2}{2 Q(Y)^2}.
+\end{equation}
+In particular, for independent $V_i \sim \Unif(\{0, \dots, K_i - 1\})$ ($1 \le i \le m$) with $S_V = \sum_{i=1}^m V_i$,
+\begin{equation}
+\label{eq:sv-peak-var}
+  Q(S_V) \;\le\; \frac{1}{\sqrt{1 + \frac{1}{6}\sum_{i=1}^m (K_i^2 - 1)}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $p$ is symmetric and log-concave with $\supp(Y) = \{0, \dots, R\}$, it is strictly positive on $\{0, \dots, R\}$ and unimodal around $r_* := \lfloor R/2 \rfloor$, with maximum $m_* := Q(Y) = p_{r_*}$. If $R = 0$, then $m_* = 1$ and $\Var(Y) = 0$, giving equality in~\eqref{eq:sym-lc-var}. Assume $R \ge 1$. We treat even and odd $R$ separately by comparing $p$ against a two-sided geometric distribution of matching mode $m_*$ and total mass $1$.
+
+\smallskip
+\noindent\emph{Case 1: Even $R = 2r_* \ge 2$.}
+Set $s_j := p_{r_* + j} = p_{r_* - j}$ for $j \ge 0$ (with $s_j = 0$ for $j > r_*$). Since $s_{r_*} = p_0 > 0$, we have $m_* = s_0 \in (0, 1)$, $s_0 + 2\sum_{j=1}^\infty s_j = 1$, and $\Var(Y) = 2\sum_{j=1}^\infty j^2 s_j$. Define the two-sided geometric sequence $g_j := m_* \rho^j$ ($j \ge 0$) with
+\[
+  \rho \;:=\; \frac{1 - m_*}{1 + m_*} \;\in\; (0, 1).
+\]
+Then $g_0 = m_* = s_0$ and $g_0 + 2\sum_{j=1}^\infty g_j = m_* + \frac{2 m_* \rho}{1 - \rho} = 1$, so $\sum_{j=1}^\infty (s_j - g_j) = 0$. On $\{0, 1, \dots, r_*\}$, $s_j > 0$ and the log-ratio $h_j := \ln(s_j / g_j) = \ln s_j - \ln m_* - j\ln\rho$ is discrete concave (since $s_j$ is log-concave and $\ln g_j$ is affine in $j$) with $h_0 = 0$. Because $s_j = 0 < g_j$ for all $j > r_*$ while $\sum_{j=1}^\infty (s_j - g_j) = 0$, we cannot have $s_j \le g_j$ for all $j \ge 1$; hence $h_1 > 0$. By discrete concavity of $h_j$ on $\{0, \dots, r_*\}$, there is a unique index $k_* := \max\{1 \le j \le r_* : h_j \ge 0\}$ such that $s_j \ge g_j$ for $1 \le j \le k_*$ and $s_j < g_j$ for all $j > k_*$. Therefore $(j^2 - k_*^2)(s_j - g_j) \le 0$ for every $j \ge 1$, and summing yields
+\[
+  \Var(Y) \;=\; 2\sum_{j=1}^\infty j^2 s_j \;\le\; 2\sum_{j=1}^\infty j^2 g_j
+  \;=\; \frac{2 m_* \rho(1 + \rho)}{(1 - \rho)^3} \;=\; \frac{1 - m_*^2}{2 m_*^2},
+\]
+using $\sum_{j=1}^\infty j^2 \rho^j = \frac{\rho(1 + \rho)}{(1 - \rho)^3}$, $1 - \rho = \frac{2 m_*}{1 + m_*}$, and $1 + \rho = \frac{2}{1 + m_*}$.
+
+\smallskip
+\noindent\emph{Case 2: Odd $R = 2r_* + 1 \ge 1$.}
+For $R = 1$, $m_* = \frac{1}{2}$ and $\Var(Y) = \frac{1}{4} < \frac{3}{2} = \frac{1 - m_*^2}{2 m_*^2}$. For $R \ge 3$, put $s_j := p_{r_* + 1 + j} = p_{r_* - j}$ for $j \ge 0$ (zero for $j > r_*$). Since $s_{r_*} = p_0 > 0$, we have $s_0 = m_* \in (0, \frac{1}{2})$ and $2\sum_{j=0}^\infty s_j = 1$. Define $g_j := m_* \rho^j$ with $\rho := 1 - 2 m_* \in (0, 1)$, so $g_0 = s_0$ and $2\sum_{j=0}^\infty g_j = 1$. The same single-crossing argument gives $((j + \frac{1}{2})^2 - (k_* + \frac{1}{2})^2)(s_j - g_j) \le 0$ for all $j \ge 1$, hence
+\begin{align*}
+  \Var(Y) &\;=\; 2\sum_{j=0}^\infty \Bigl(j + \frac{1}{2}\Bigr)^2 s_j
+  \;\le\; 2\sum_{j=0}^\infty \Bigl(j + \frac{1}{2}\Bigr)^2 m_* \rho^j \\
+  &\;=\; 2 m_*\left(\frac{\rho(1 + \rho)}{(1 - \rho)^3} + \frac{\rho}{(1 - \rho)^2} + \frac{1}{4(1 - \rho)}\right) \\
+  &\;=\; \frac{2\rho}{(1 - \rho)^2} + \frac{1}{4}
+  \;=\; \frac{1 - 2 m_*}{2 m_*^2} + \frac{1}{4}
+  \;=\; \frac{1 - m_*^2}{2 m_*^2} - \frac{4 m_* - 3 m_*^2}{4 m_*^2}
+  \;<\; \frac{1 - m_*^2}{2 m_*^2},
+\end{align*}
+as $4 m_* - 3 m_*^2 = m_*(4 - 3 m_*) > 0$ on $(0, \frac{1}{2})$.
+
+In both cases $m_*^2(1 + 2\Var(Y)) \le 1$, proving~\eqref{eq:sym-lc-var}. Finally, each $V_i \sim \Unif(\{0, \dots, K_i - 1\})$ is symmetric and discrete log-concave on $\{0, \dots, K_i - 1\}$ with $\Var(V_i) = \frac{K_i^2 - 1}{12}$, so $S_V$ is discrete log-concave on $\{0, \dots, \sum_{i=1}^m (K_i - 1)\}$ by Lemma~\ref{lem:lc-conv} and symmetric (as a convolution of symmetric distributions), with $2\Var(S_V) = \frac{1}{6}\sum_{i=1}^m (K_i^2 - 1)$. Substituting into~\eqref{eq:sym-lc-var} yields~\eqref{eq:sv-peak-var}.
+\end{proof}
+
+\begin{remark}
+\label{rem:mmr-comparison}
+Equality in~\eqref{eq:sym-lc-var} is approached asymptotically as $R \to \infty$ by truncated symmetric two-sided geometric distributions $p_j \propto \rho^{|j|}$ ($\rho \in (0, 1)$), so the factor $2$ in $1 + 2\Var(Y)$ is sharp among symmetric discrete log-concave laws (in contrast to the asymmetric case, where the one-sided geometric extremizer gives $\Var(Y) \le (1 - Q(Y))/Q(Y)^2$; cf.~\cite{BMM22,Aravinda24}). This sharp symmetric factor directly produces the constant $1/6$ in~\eqref{eq:sv-peak-var} and Theorem~\ref{thm:finite-amp}.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:finite-amp} and Corollary~\ref{cor:zp-ext}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-amp}]
+If $H(D_i \mid B_i) = \infty$ for some $i \in \{1, \dots, n\}$, conditioning on $(D_j)_{j \neq i}$ yields $H(S_n \mid B^n) \ge H(S_n \mid B^n, (D_j)_{j \neq i}) = H(D_i \mid B_i) = \infty$. Assume therefore that $H(D_i \mid B_i) < \infty$ for all $1 \le i \le n$.
+
+Apply Lemma~\ref{lem:layer-cake} independently to each pair $(D_i, B_i)$ to obtain independent triples $(D_i, K_i, B_i)$ ($1 \le i \le n$), and set $L_i := \ln K_i \ge 0$ with finite expectations $\mu_i := \E[L_i] < \infty$ and average $\bar{b} := \frac{1}{n}\sum_{i=1}^n \mu_i$. Averaging~\eqref{eq:zeta-entropy-bound} over $i = 1, \dots, n$ with the single choice $t := 2 + \frac{\ln(1 + 2/\delta)}{\ln 2} > 2$ (for which $\ln\bigl(1 + 2^{-t}(1 + \frac{2}{t - 1})\bigr) < 3\cdot 2^{-t} = \frac{3\delta}{4(\delta + 2)} < \frac{3}{8}\delta$, as in the proof of Lemma~\ref{lem:layer-cake}(iii)) gives
+\begin{equation}
+\label{eq:avg-mu-lb}
+  \delta \;\le\; \frac{1}{n}\sum_{i=1}^n H(D_i \mid B_i)
+  \;<\; (t + 1)\,\bar{b} + \frac{3}{8}\delta,
+  \qquad\text{whence}\qquad
+  \bar{b} \;>\; \frac{5\delta}{8(t + 1)} \;=\; b_\delta.
+\end{equation}
+
+For any discrete distribution $q$ on $\Z$, $H(q) = \sum_x q(x)\ln(1/q(x)) \ge \ln(1/Q(q))$. Conditioning on $K^n = (K_1, \dots, K_n)$ and applying Lemmas~\ref{lem:scd} and~\ref{lem:sym-lc-var} on every realization $(B^n, K^n) = (b^n, k^n)$ gives
+\begin{equation}
+\label{eq:cond-Lambda-lb}
+  H(S_n \mid B^n) \;\ge\; H(S_n \mid B^n, K^n)
+  \;\ge\; \E\bigl[-\ln Q(S_n \mid B^n, K^n)\bigr]
+  \;\ge\; \frac{1}{2}\,\E\bigl[\Lambda_n(L_1, \dots, L_n)\bigr],
+\end{equation}
+where $\Lambda_n : [0, \infty)^n \to [0, \infty)$ is defined by
+\[
+  \Lambda_n(x_1, \dots, x_n) \;:=\; \ln\!\left(1 + \frac{1}{6}\sum_{i=1}^n \bigl(e^{2x_i} - 1\bigr)\right).
+\]
+Notice that $\Lambda_n$ fails to be jointly convex once $n \ge 7$, since along the diagonal $(x, \dots, x)$ the restriction $\Lambda_n(x, \dots, x) = \ln\bigl(\frac{n}{6} e^{2x} + (1 - \frac{n}{6})\bigr)$ has strictly negative second derivative for all $x > 0$. However, $\Lambda_n$ is \emph{separately convex} in each coordinate on $[0, \infty)^n$. Indeed, fixing $n - 1$ coordinates in $[0, \infty)$ and setting $\tilde{c} := 5 + \sum_{j \neq i}(e^{2x_j} - 1) \ge 5 > 0$, the one-variable section $g(x) := \ln(e^{2x} + \tilde{c}) - \ln 6$ satisfies
+\[
+  g'(x) \;=\; \frac{2 e^{2x}}{e^{2x} + \tilde{c}} \;\in\; (0, 2), \qquad
+  g''(x) \;=\; \frac{4\tilde{c}\, e^{2x}}{(e^{2x} + \tilde{c})^2} \;>\; 0 \qquad (x \ge 0).
+\]
+Because $\Lambda_n \ge 0$ and $L_1, \dots, L_n$ are independent with finite means $\mu_i$, Tonelli's theorem and $n$ successive one-dimensional applications of Jensen's inequality (integrating out $L_1, \dots, L_n$ one coordinate at a time) yield
+\[
+  \E\bigl[\Lambda_n(L_1, \dots, L_n)\bigr]
+  \;\ge\; \Lambda_n(\mu_1, \dots, \mu_n)
+  \;=\; \ln\!\left(1 + \frac{1}{6}\sum_{i=1}^n \bigl(e^{2\mu_i} - 1\bigr)\right).
+\]
+By convexity of $x \mapsto e^{2x}$ and~\eqref{eq:avg-mu-lb}, $\frac{1}{n}\sum_{i=1}^n e^{2\mu_i} \ge e^{2\bar{b}} \ge e^{2 b_\delta}$. Substituting into~\eqref{eq:cond-Lambda-lb} gives
+\[
+  H(S_n \mid B^n) \;\ge\; \frac{1}{2}\ln\!\left(1 + \frac{n}{6}\bigl(e^{2 b_\delta} - 1\bigr)\right)
+  \;\ge\; \frac{1}{2}\ln n - \frac{1}{2}\ln_+\!\left(\frac{6}{e^{2 b_\delta} - 1}\right)
+  \;=\; \frac{1}{2}\ln n - c_\delta.
+\]
+
+To obtain~\eqref{eq:cdelta-asymp}, note that as $\delta \downarrow 0$, $b_\delta = \frac{5\delta\ln 2}{8\ln(1/\delta)}(1 + o(1))$, so $e^{2b_\delta} - 1 = 2 b_\delta(1 + o(1)) = \frac{5\delta\ln 2}{4\ln(1/\delta)}(1 + o(1))$ and hence
+\[
+  c_\delta \;=\; \frac{1}{2}\ln\frac{6}{2 b_\delta} + o(1)
+  \;=\; \frac{1}{2}\ln\frac{1}{\delta} + \frac{1}{2}\ln\ln\frac{1}{\delta}
+  + \frac{1}{2}\ln\frac{24}{5\ln 2} + o(1).
+\]
+For $p = p(\delta)$ solving $h(p) = \delta$, we have $\delta = p(\ln(1/p) + 1 + O(p))$, so $\frac{1}{p} = \frac{\ln(1/\delta)}{\delta}(1 + o(1))$. The asymptotic Gaussian entropy of $\sum_{i=1}^n \Bern(p)$ is $\frac{1}{2}\ln n + \frac{1}{2}\ln(2\pi e\, p(1 - p)) + o(1) = \frac{1}{2}\ln n - \bigl[\frac{1}{2}\ln(1/\delta) + \frac{1}{2}\ln\ln(1/\delta) - \frac{1}{2}\ln(2\pi e) + o(1)\bigr]$. Subtracting the two constant terms gives $\frac{1}{2}\ln\frac{24}{5\ln 2} + \frac{1}{2}\ln(2\pi e) = \frac{1}{2}\ln\frac{48\pi e}{5\ln 2} \approx 2.3865 < 2.387$ nats.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:zp-ext}]
+By the chain rule for conditional Shannon entropy,
+\begin{align*}
+  H(S_n \mid B^n) &\;=\; \sum_{r=1}^d H\bigl(S_n^{(r)} \,\big|\, B^n,\, S_n^{(1)}, \dots, S_n^{(r-1)}\bigr) \\
+  &\;\ge\; \sum_{r=1}^d H\bigl(S_n^{(r)} \,\big|\, \widetilde{B}_1^{(r)}, \dots, \widetilde{B}_n^{(r)}\bigr),
+\end{align*}
+where $\widetilde{B}_i^{(r)} := (B_i, D_i^{(1)}, \dots, D_i^{(r-1)})$ are independent across $i = 1, \dots, n$ and determine $B^n, S_n^{(1)}, \dots, S_n^{(r-1)}$. Applying Theorem~\ref{thm:finite-amp} to each coordinate $1 \le r \le d$ proves~\eqref{eq:finite-amp-pd}. Replacing $B^n$ by a coarsening $f(B^n)$ cannot decrease conditional entropy. Finally, for any countable-valued pair $(S', B')$ with $S' \in \Z^d$ that is independent of $((D_1, B_1), \dots, (D_n, B_n))$, further conditioning on $S'$ together with translation invariance on $\Z^d$ and independence gives
+\[
+  H(S_n - S' \mid B^n, B')
+  \;\ge\; H(S_n - S' \mid B^n, B', S')
+  \;=\; H(S_n \mid B^n, B', S')
+  \;=\; H(S_n \mid B^n),
+\]
+so~\eqref{eq:finite-amp-pd} remains valid for $H(S_n - S' \mid B^n, B')$.
+\end{proof}
+
+\begin{remark}
+\label{rem:renyi-collapse}
+Shannon entropy on the left-hand side of~\eqref{eq:finite-amp-1d} cannot be replaced by conditional min-entropy or collision entropy under~\eqref{eq:avg-entropy-hyp}. Indeed, for fixed $\delta > 0$ and $n \ge 2$, taking i.i.d.\ copies of $(D, B)$ with $B \sim \Bern(n^{-2})$, $D = 0$ on $\{B = 0\}$, and $D \sim \Unif(\{1, \dots, \lceil e^{\delta n^2} \rceil\})$ on $\{B = 1\}$ satisfies $H(D \mid B) \ge \delta$ and $H(S_n \mid B^n) > \delta(n - 1)$, while $\PP(B^n = 0^n) = (1 - n^{-2})^n \ge 1 - \frac{1}{n}$ forces $S_n = 0$ deterministically on an event of probability at least $1 - \frac{1}{n}$. Consequently, $\E_{B^n}[Q(S_n \mid B^n)]$, $\E_{B^n}\bigl[\sum_x \PP(S_n = x \mid B^n)^2\bigr]$, and $Q(S_n)$ are all at least $1 - \frac{1}{n}$, so the conditional min-entropy $-\ln\E_{B^n}[Q(S_n \mid B^n)]$, the conditional collision entropy $-\ln\E_{B^n}\bigl[\sum_x \PP(S_n = x \mid B^n)^2\bigr]$, and the unconditional min-entropy $-\ln Q(S_n)$ all vanish at rate $O(1/n)$ as $n \to \infty$. By contrast, the averaged pointwise collision entropy $\E_{B^n}\bigl[-\ln\sum_x \PP(S_n = x \mid B^n)^2\bigr]$ places the expectation outside the logarithm and exceeds $\delta(n - 1)$ in this example (though it too collapses to $O(1/n)$ if $B_i$ is trivial and the sparse mixture is unconditional). The placement of the expectation outside the logarithm in~\eqref{eq:cond-Lambda-lb} is therefore essential: averaging $-\ln Q(S_n \mid B^n, K^n)$ over the layer-cake variables rather than $Q(S_n \mid B^n, K^n)$ is what prevents rare large-alphabet realizations from collapsing the lower bound.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:small-delta-limit}}
+\label{sec:small-delta}
+
+We now prove Theorem~\ref{thm:small-delta-limit}, identifying the uniform small-$\delta$ profile $\Phi(np)$ across all $n \ge 1$, including relative error in the sparse regime $np \to 0$.
+
+\subsection{Monotone coupling and signed Bernoulli limits}
+
+The lower bound in the moderate and dense regimes relies on a weighted Sperner comparison (following Madiman, Wang, and Woo~\cite{MWW19}) that reduces arbitrary nonzero jump sizes $w_i = x_i^* - m_i$ to unit signed steps $\epsilon_i = \operatorname{sgn}(w_i) \in \{\pm 1\}$ without increasing entropy.
+
+\begin{lemma}
+\label{lem:weighted-sperner}
+Let $Y_1, \dots, Y_n$ be independent integer random variables whose mass sequences are discrete log-concave on finite integer intervals. If $f_1, \dots, f_n : \Z \to \Z$ are strictly increasing on $\supp(Y_i)$, then
+\begin{equation}
+\label{eq:weighted-sperner}
+  H\!\left(\sum_{i=1}^n f_i(Y_i)\right) \;\ge\; H\!\left(\sum_{i=1}^n Y_i\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every consecutive pair of possible values $s, s + 1$ of $\sum_{i=1}^n Y_i$, we construct by induction on $n$ a coupling of the conditional vectors $(Y_1, \dots, Y_n) \mid (\sum_{i=1}^n Y_i = s)$ and $(Y_1, \dots, Y_n) \mid (\sum_{i=1}^n Y_i = s + 1)$ that is coordinatewise nondecreasing almost surely. For $n = 1$ this is immediate.
+
+For $n \ge 2$, set $U := \sum_{i=1}^{n-1} Y_i$ and $V := Y_n$. By Lemma~\ref{lem:lc-conv}, $U$ and $V$ have discrete log-concave mass sequences $r$ and $v$ on finite integer intervals. Conditionally on $U + V = s$, $U$ has probability mass function proportional to $r_k v_{s - k}$. Passing from $s$ to $s + 1$ shifts both endpoints of the conditional support weakly right; if the supports are disjoint then $U^{(s)} \preceq_{\mathrm{st}} U^{(s+1)}$ is immediate, while on any overlap the weights are multiplied (up to normalization) by the nondecreasing ratio $v_{s + 1 - k} / v_{s - k}$. Hence the difference of normalized masses changes sign at most once from negative to positive, yielding stochastic dominance $U^{(s)} \preceq_{\mathrm{st}} U^{(s+1)}$. Symmetrically $V^{(s)} \preceq_{\mathrm{st}} V^{(s+1)}$. Since $V^{(s)} = s - U^{(s)}$ and $V^{(s+1)} = s + 1 - U^{(s+1)}$, the latter is equivalent to $U^{(s+1)} \preceq_{\mathrm{st}} U^{(s)} + 1$. Coupling $U^{(s)}$ and $U^{(s+1)}$ through a common quantile random variable $\omega \sim \Unif[0, 1]$ therefore satisfies
+\[
+  U^{(s)} \;\le\; U^{(s+1)} \;\le\; U^{(s)} + 1
+  \qquad\text{and}\qquad
+  V^{(s)} \;=\; s - U^{(s)} \;\le\; s + 1 - U^{(s+1)} \;=\; V^{(s+1)}
+\]
+simultaneously. Applying the inductive coupling to $(Y_1, \dots, Y_{n-1})$ given their sum (taking the identity coupling when $U^{(s+1)} = U^{(s)}$) completes the induction.
+
+Since the support of $S_Y := \sum_{i=1}^n Y_i$ is a finite integer interval $\{s_{\min}, \dots, s_{\max}\}$, combining the consecutive pairwise couplings as an inhomogeneous Markov chain along $\{s_{\min}, \dots, s_{\max}\}$ via their conditional transition kernels $\PP(\mathbf{Y}^{(s+1)} = \mathbf{y}' \mid \mathbf{Y}^{(s)} = \mathbf{y})$ (initialized with $\mathbf{Y}^{(s_{\min})} \sim \Law((Y_1, \dots, Y_n) \mid S_Y = s_{\min})$) produces a random coordinatewise-nondecreasing chain $(\mathbf{Y}^{(s)})_s$ whose marginal at each $s$ equals $\Law((Y_1, \dots, Y_n) \mid S_Y = s)$. Drawing an independent total $S_Y \sim \sum_{i=1}^n Y_i$ and outputting $\mathbf{Y}^{(S_Y)}$ recovers the exact joint law of $(Y_1, \dots, Y_n)$. Because each $f_i$ is strictly increasing on $\supp(Y_i)$ and $\sum_{i=1}^n Y_i^{(s)} = s$ increases strictly with $s$, conditionally on the chain $(\mathbf{Y}^{(s)})_s$ the transformed sum $\sum_{i=1}^n f_i(Y_i^{(S_Y)})$ is a strictly increasing function of $S_Y$ and thus determines $S_Y$ uniquely. Conditioning on the chain yields
+\[
+  H\!\left(\sum_{i=1}^n f_i(Y_i)\right)
+  \;\ge\; H\!\left(\sum_{i=1}^n f_i(Y_i) \,\middle|\, (\mathbf{Y}^{(s)})_s\right)
+  \;=\; H(S_Y),
+\]
+proving~\eqref{eq:weighted-sperner}.
+\end{proof}
+
+\begin{lemma}
+\label{lem:bernoulli-limits}
+Let $m \ge 1$, let $Y_1, \dots, Y_m$ be independent with $Y_j \sim \Bern(u_j)$ ($u_j \in [0, 1]$) and fixed signs $\epsilon_j \in \{1, -1\}$, and set the finite sum $Z := \sum_{j=1}^m \epsilon_j Y_j$.
+\begin{enumerate}
+  \item Along any sequence of such finite sums (with $m$, $(u_j)_{j=1}^m$, and $(\epsilon_j)_{j=1}^m$ varying freely) such that $\max_{1 \le j \le m} u_j \to 0$, $\sum_{j : \epsilon_j = +1} u_j \to \lambda_+ < \infty$, and $\sum_{j : \epsilon_j = -1} u_j \to \lambda_- < \infty$, we have $H(Z) \to H(P_{\lambda_+} - P'_{\lambda_-})$. Consequently $\Phi(t)$ in~\eqref{eq:def-Phi} is continuous and nondecreasing on $[0, \infty)$, strictly positive on $(0, \infty)$, and attained at some $\alpha \in [0, 1]$ for every $t > 0$.
+  \item Writing $v := \sum_{j=1}^m u_j(1 - u_j)$, there exists a function $\varepsilon_{\mathrm{CLT}}(v) \to 0$ as $v \to \infty$, depending only on $v$ (independent of $m$, $(\epsilon_j)_{j=1}^m$, and $(u_j)_{j=1}^m$), such that $\bigl|H(Z) - \frac{1}{2}\ln(2\pi e v)\bigr| \le \varepsilon_{\mathrm{CLT}}(v)$. The same uniform bound holds for $P_{\lambda_+} - P'_{\lambda_-}$ with $v := \lambda_+ + \lambda_- \to \infty$, so $\Phi(t) = \frac{1}{2}\ln(2\pi e t) + o(1)$ as $t \to \infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Put $r_+ := \sum_{j : \epsilon_j = +1} u_j$ and $r_- := \sum_{j : \epsilon_j = -1} u_j$. Coupling each $\Bern(u_j)$ maximally to $\Pois(u_j)$ gives $\TV(\Bern(u_j), \Pois(u_j)) \le u_j^2$, and coupling independent Poisson increments gives $\TV(P_{r_+}, P_{\lambda_+}) \le |r_+ - \lambda_+|$ and $\TV(P'_{r_-}, P'_{\lambda_-}) \le |r_- - \lambda_-|$. Since convolution contracts total variation, the triangle inequality yields
+\begin{align*}
+  \TV\bigl(Z,\; P_{\lambda_+} - P'_{\lambda_-}\bigr)
+  &\;\le\; \sum_{j=1}^m u_j^2 + |r_+ - \lambda_+| + |r_- - \lambda_-| \\
+  &\;\le\; \Bigl(\max_{1 \le j \le m} u_j\Bigr)(r_+ + r_-) + |r_+ - \lambda_+| + |r_- - \lambda_-|
+  \;\longrightarrow\; 0.
+\end{align*}
+Moreover, $\E[e^{|Z|}] \le \prod_{j=1}^m (1 + (e - 1)u_j) \le \exp((e - 1)(r_+ + r_-))$ (and identically for $P_{\lambda_+} - P'_{\lambda_-}$), so Markov's inequality yields $\PP(Z = k) \le C_0 e^{-|k|}$ uniformly along the sequence. Since $-x\ln x \le 2\sqrt{x}$ on $[0, 1]$ and $\sum_{k \in \Z} e^{-|k|/2} < \infty$, dominated convergence yields $H(Z) \to H(P_{\lambda_+} - P'_{\lambda_-})$ and joint continuity of $(\lambda_+, \lambda_-) \mapsto H(P_{\lambda_+} - P'_{\lambda_-})$ on $[0, \infty)^2$. Compactness of $[0, 1]$ gives attainment and continuity of $\Phi(t)$ on $(0, \infty)$; continuity at $t = 0$ follows from $0 \le \Phi(t) \le H(P_t) \to 0 = \Phi(0)$ as $t \downarrow 0$. Adding independent Poisson increments cannot decrease discrete entropy, so $\Phi$ is nondecreasing.
+
+(ii) Put $\sigma := \sqrt{v}$ and $\mu := \E[Z]$. For fixed $s \in \R$, write $\phi_j(s/\sigma) := \E[e^{i s\epsilon_j(Y_j - u_j)/\sigma}]$. Using $|e^{ix} - 1 - ix + \frac{1}{2} x^2| \le \frac{1}{6}|x|^3$ and $\E|Y_j - u_j|^3 = u_j(1 - u_j)(u_j^2 + (1 - u_j)^2) \le u_j(1 - u_j)$, we obtain
+\[
+  \phi_j(s/\sigma) \;=\; 1 - \frac{s^2 u_j(1 - u_j)}{2 v} + \xi_j,
+  \qquad |\xi_j| \;\le\; \frac{|s|^3 u_j(1 - u_j)}{6 v^{3/2}}.
+\]
+Since $u_j(1 - u_j) \le \frac{1}{4}$ for every $1 \le j \le m$, we have $\max_{1 \le j \le m} |\phi_j(s/\sigma) - 1| = O(v^{-1}) \to 0$ and hence $\sum_{j=1}^m |\phi_j(s/\sigma) - 1|^2 = O(v^{-1}) \to 0$. Expanding the principal logarithm $\ln(1 + \zeta) = \zeta + O(|\zeta|^2)$ therefore gives $\sum_{j=1}^m \ln \phi_j(s/\sigma) = -\frac{1}{2} s^2 + O(v^{-1/2}) \to -\frac{1}{2} s^2$, so $\prod_{j=1}^m \phi_j(s/\sigma) \to e^{-s^2/2}$ pointwise as $v \to \infty$. The same limit holds for $P_{\lambda_+} - P'_{\lambda_-}$, since
+\[
+  \ln\E\bigl[e^{is(P_{\lambda_+}-P'_{\lambda_-}-\mu)/\sigma}\bigr]
+  \;=\; \lambda_+(e^{is/\sigma} - 1 - is/\sigma) + \lambda_-(e^{-is/\sigma} - 1 + is/\sigma)
+  \;=\; -\frac{1}{2} s^2 + O\bigl(|s|^3/\sigma\bigr).
+\]
+Furthermore, for all $|s| \le \pi\sigma$,
+\[
+  \bigl|\phi_j(s/\sigma)\bigr|^2 \;=\; 1 - 4 u_j(1 - u_j)\sin^2\!\left(\frac{s}{2\sigma}\right)
+  \;\le\; \exp\!\left(-4 u_j(1 - u_j)\frac{s^2}{\pi^2 \sigma^2}\right),
+\]
+using $|\sin x| \ge \frac{2}{\pi}|x|$ on $[-\frac{\pi}{2}, \frac{\pi}{2}]$. Taking products gives $|\E[e^{is(Z - \mu)/\sigma}]| \le e^{-2 s^2 / \pi^2}$ for all $|s| \le \pi\sigma$, and similarly $|\E[e^{is(P_{\lambda_+}-P'_{\lambda_-}-\mu)/\sigma}]| \le e^{-2 s^2 / \pi^2}$. By Fourier inversion and dominated convergence,
+\begin{align*}
+  \sup_{k \in \Z}\bigl|\sigma\,\PP(Z = k) - \varphi_0\bigl((k - \mu)/\sigma\bigr)\bigr|
+  &\;\le\; \frac{1}{2\pi}\int_{-\pi\sigma}^{\pi\sigma}\bigl|\E[e^{is(Z-\mu)/\sigma}] - e^{-s^2/2}\bigr|\,ds \\
+  &\qquad +\; \frac{1}{2\pi}\int_{|s| > \pi\sigma} e^{-s^2/2}\,ds \;\longrightarrow\; 0,
+\end{align*}
+where $\varphi_0(x) := (2\pi)^{-1/2} e^{-x^2/2}$. For any fixed $M > 0$, restricting $H(Z) - \ln\sigma = -\sum_k \PP(Z = k)\ln(\sigma\PP(Z = k))$ to $|k - \mu| \le M\sigma$ yields a Riemann sum converging to $\int_{-M}^M -\varphi_0(x)\ln\varphi_0(x)\,dx$, while the omitted tail is nonnegative for large $v$ because $\sup_k \sigma\PP(Z = k) \to (2\pi)^{-1/2} < 1$. Letting $M \to \infty$ gives $\liminf(H(Z) - \frac{1}{2}\ln(2\pi e v)) \ge 0$. Conversely, adding an independent $U \sim \Unif[-\frac{1}{2}, \frac{1}{2}]$ creates a continuous density of differential entropy $H(Z)$ and variance $v + \frac{1}{12}$, so the Gaussian maximum-entropy inequality gives $H(Z) \le \frac{1}{2}\ln(2\pi e(v + \frac{1}{12}))$. Because this convergence holds along every sequence of finite sums $(m, (\epsilon_j)_{j=1}^m, (u_j)_{j=1}^m)$ with $v \to \infty$, the supremum $\varepsilon_{\mathrm{CLT}}(v) := \sup\bigl\{\bigl|H(Z) - \frac{1}{2}\ln(2\pi e v')\bigr| : v' \ge v\bigr\}$ over all such finite sums with variance $v' \ge v$ depends only on $v$ and satisfies $\varepsilon_{\mathrm{CLT}}(v) \to 0$ as $v \to \infty$ (and identically for Skellam laws with $v = \lambda_+ + \lambda_-$).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:small-delta-limit}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-delta-limit}]
+For each realization $b$ of the side-information variable $B_i$, sort the conditional probabilities of $X_i \mid B_i = b$ in nonincreasing order $r_1 \ge r_2 \ge \dots \ge 0$ (zero-padded if finite), let $m_i(b)$ be the modal value attaining $r_1$, and construct the independent layer-cake variable $K_i$ of Lemma~\ref{lem:layer-cake}(i) with weights $k(r_k - r_{k+1})$. Put $q_i(b) := 1 - r_1$ for the nonmodal probability and let $H_i^{\mathrm{nm}}(b)$ be the conditional Shannon entropy of $X_i$ given $B_i = b$ and $\{X_i \neq m_i(b)\}$ (set to $0$ if $q_i(b) = 0$). Comparing the nonmodal rank distribution $\tilde{p}_j := r_j / q_i$ ($j \ge 2$) against the sub-probability weights $j^{-2}$ (which sum to $\frac{\pi^2}{6} - 1 < 1$) via finite partial sums and monotone convergence gives
+\begin{align*}
+  q_i H_i^{\mathrm{nm}} &\;=\; \sum_{j \ge 2} r_j \ln\frac{q_i}{r_j} \;\le\; \sum_{j \ge 2} r_j \ln(j^2)
+  \;=\; 2\sum_{k \ge 2} (r_k - r_{k+1})\sum_{j=2}^k \ln j \\
+  &\;\le\; 2\sum_{k \ge 2} k(r_k - r_{k+1})\ln k
+  \;=\; 2\,\E[\ln K_i \mid B_i = b].
+\end{align*}
+Moreover, $\PP(K_i \ge 2 \mid B_i = b) = 1 - (r_1 - r_2) = q_i + r_2 \ge q_i$. Thus for every realization $b$,
+\begin{equation}
+\label{eq:qR-bounds}
+  H(X_i \mid B_i = b) \;=\; h(q_i) + q_i H_i^{\mathrm{nm}}, \qquad
+  q_i H_i^{\mathrm{nm}} \;\le\; 2\,\E[\ln K_i \mid b], \qquad
+  q_i \;\le\; \PP(K_i \ge 2 \mid b).
+\end{equation}
+Set
+\[
+  A \;:=\; H\!\left(\sum_{i=1}^n X_i \,\middle|\, B^n\right), \quad
+  \Theta \;:=\; \sum_{i=1}^n \E[q_i], \quad
+  \Delta \;:=\; \sum_{i=1}^n \E\bigl[q_i H_i^{\mathrm{nm}}\bigr], \quad
+  \Gamma \;:=\; \sum_{i=1}^n \E[\ln K_i].
+\]
+We record four universal inequalities:
+\begin{equation}
+\label{eq:regime-bounds}
+  A \;\ge\; (\ln 2)\bigl(1 - e^{-\Theta}\bigr), \qquad
+  \Delta \;\le\; 2\Gamma, \qquad
+  \Theta\ln 2 \;\le\; \Gamma, \qquad
+  1 + 2\Gamma \;\le\; 6\, e^{2A}.
+\end{equation}
+Indeed, conditioning on $(B^n, K^n)$ and keeping one summand with $K_i \ge 2$ whenever $\max_i K_i \ge 2$ gives $A \ge (\ln 2)\PP(\exists i : K_i \ge 2) = (\ln 2)(1 - \prod_i \PP(K_i = 1)) \ge (\ln 2)(1 - \exp(-\sum_i \PP(K_i \ge 2))) \ge (\ln 2)(1 - e^{-\Theta})$. The middle two inequalities follow from~\eqref{eq:qR-bounds} and $\ln K_i \ge (\ln 2)\1_{\{K_i \ge 2\}}$. For the last inequality, if $A = \infty$ (which holds whenever $H(X_i \mid B_i) = \infty$ for some $i$, by conditioning on $(X_j)_{j \neq i}$) then $1 + 2\Gamma \le 6 e^{2A}$ is trivial; conversely, $A < \infty$ forces $H(X_i \mid B_i) \le A < \infty$ and hence $\E[\ln K_i] < \infty$ for all $i$ by Lemma~\ref{lem:layer-cake}(ii), so the iterated-Jensen bound in the proof of Theorem~\ref{thm:finite-amp} gives $e^{2A} \ge 1 + \frac{1}{6}\sum_{i=1}^n (e^{2\E[\ln K_i]} - 1) \ge \frac{1}{6}(1 + 2\Gamma)$.
+
+To prove~\eqref{eq:uniform-skellam-limit}, since $F(n, \delta) \le F_{\mathrm{iid}}(n, \delta)$, it suffices to verify the lower bound for $F(n_k, \delta_k)$ and the upper bound for $F_{\mathrm{iid}}(n_k, \delta_k)$ along every sequence $(n_k, \delta_k)_{k \ge 1}$ with $\delta_k \downarrow 0$ and $n_k \ge 1$. Passing to a subsequence, $t_k := n_k p_k \to \tau \in [0, \infty]$, where $p_k := p(\delta_k)$. For the lower bound, choose for each $k$ a feasible collection of independent pairs $(X_{k,i}, B_{k,i})$ ($1 \le i \le n_k$) achieving
+\[
+  A_k \;:=\; H\!\left(\sum_{i=1}^{n_k} X_{k,i} \,\middle|\, B_k^{n_k}\right)
+  \;\le\; F(n_k, \delta_k) + \frac{1}{k}\min\bigl\{1,\, \Phi(t_k)\bigr\}.
+\]
+For readability, we suppress the index $k$ on $n, \delta, p, t, A, \Theta, \Delta, \Gamma, U, W$ except where indexing the sequence explicitly. We treat the three regimes $\tau \in (0, \infty)$, $\tau = \infty$, and $\tau = 0$ in turn.
+
+\smallskip
+\noindent\emph{Regimes 1 and 2 ($\tau \in (0, \infty]$).}
+For i.i.d.\ $\Bern(p)$ summands with trivial side information, the Gaussian maximum-entropy upper bound gives $F(n, \delta) \le F_{\mathrm{iid}}(n, \delta) \le \frac{1}{2}\ln(2\pi e(t + \frac{1}{12})) = \frac{1}{2}\ln(1 + t) + O(1)$, so our near-minimizers automatically satisfy $A \le \frac{1}{2}\ln(1 + t) + O(1)$. Since $t$ is bounded away from $0$,~\eqref{eq:regime-bounds} gives $\Theta + \Delta = O(\Gamma) = O(e^{2A}) = O(1 + t) = O(t)$. Put $\ell := \ln(1/p) \to \infty$ and $\gamma := 1/\ell \to 0$. Truncate large nonmodal probabilities by setting $u_i := q_i \1_{\{q_i \le \gamma\}}$ and $U := \sum_{i=1}^n \E[u_i]$. Since $h(q) \le q\ln(e/q)$ on $(0, 1]$, we have $h(q_i)\1_{\{q_i > \gamma\}} \le q_i \ln(e/\gamma)$, so~\eqref{eq:qR-bounds} and concavity of $h$ give
+\[
+  t\ell \;\le\; n h(p) \;\le\; \Delta + \Theta\ln(e/\gamma) + \sum_{i=1}^n \E[h(u_i)] \;\le\; o(t\ell) + n h(U/n).
+\]
+This forces $U \ge (1 - o(1))t$: if $U \le (1 - c)t$ for some $c \in (0, 1)$ along a further subsequence, then $U/n \le (1 - c)p < \frac{1}{2}$, so monotonicity of $h$ on $[0, \frac{1}{2}]$ gives
+\[
+  t\ell \;\le\; o(t\ell) + n h(U/n)
+  \;\le\; o(t\ell) + (1 - c)t\bigl(\ell + 1 - \ln(1 - c)\bigr)
+  \;=\; (1 - c + o(1))t\ell \;<\; t\ell
+\]
+for large $k$, a contradiction. Meanwhile $U \le \Theta = O(t)$.
+
+Condition on $B^n$ and let $I := \{i \in \{1, \dots, n\} : 0 < q_i \le \gamma\}$. Conditioning further on the realizations of all $X_i$ with $q_i > \gamma$ leaves only the coordinates in $I$, since any coordinate with $q_i = 0$ is deterministic given $B_i$ and contributes only a constant shift. For each $i \in I$, we have $0 < u_i = q_i \le \gamma < 1$, so the conditional nonmodal law $\Law(X_i \mid B_i, X_i \neq m_i)$ is well-defined. Preselect an independent candidate nonmodal value $x_i^*$ from this law for each $i \in I$, and write $X_i = m_i + (x_i^* - m_i) Y_i$, where $Y_i \sim \Bern(u_i)$ are independent of $(x_i^*)_{i \in I}$ and of each other given $B^n$. Conditionally on $\mathcal{E} := (B^n, (x_i^*)_{i \in I})$, the retained sum is a translate of $\sum_{i \in I} w_i Y_i$ with $w_i := x_i^* - m_i \in \Z \setminus \{0\}$. Replacing $Y_i$ by $1 - Y_i$ whenever $w_i < 0$ preserves log-concavity on $\{0, 1\}$; applying Lemma~\ref{lem:weighted-sperner} to compress each strictly increasing map $y \mapsto |w_i| y$ down to $y$ and then undoing the complements yields
+\begin{equation}
+\label{eq:env-lower}
+  A \;\ge\; \E\!\left[H\!\left(\sum_{i \in I} \epsilon_i Y_i \,\middle|\, \mathcal{E}\right)\right],
+\end{equation}
+where $\epsilon_i := \operatorname{sgn}(x_i^* - m_i) \in \{\pm 1\}$ and the empty sum has entropy $0$. Set $W := \sum_{i \in I} u_i = \sum_{i=1}^n u_i$; then $\E[W] = U$ and $\Var(W) \le \sum_{i=1}^n \E[u_i^2] \le \gamma U$ by independence.
+\begin{itemize}
+  \item \emph{Case $\tau \in (0, \infty)$:} Since $U_k = O(\tau)$ and $U_k \ge (1 - o(1))\tau$ along the subsequence, $M := 2\sup_{k \ge 1} U_k < \infty$ satisfies $M \ge 2\tau$. Because $\Var(W) \le \gamma U = o(1)$, we have $W - U \to 0$ in probability; combined with $U \ge (1 - o(1))\tau$ and $U \le M/2$, this gives $\PP(W \in [(1 - \varepsilon)\tau, M]) \to 1$ for every fixed $\varepsilon \in (0, \frac{1}{2})$. On the compact interval $W \in [\tau/2, M]$, Lemma~\ref{lem:bernoulli-limits}(i) implies $H(\sum_{i \in I} \epsilon_i Y_i \mid \mathcal{E}) \ge \Phi(W) - o(1)$ uniformly, because any violating sequence admits a subsequence along which both signed rates $\sum_{i \in I, \epsilon_i = +1} u_i$ and $\sum_{i \in I, \epsilon_i = -1} u_i$ converge. By monotonicity and nonnegativity of $\Phi$ on $[0, \infty)$, $\Phi(W) \ge \Phi((1 - \varepsilon)\tau)$ on $\{W \in [(1 - \varepsilon)\tau, M]\}$, so~\eqref{eq:env-lower} gives $\liminf A \ge \Phi((1 - \varepsilon)\tau)$. Letting $\varepsilon \downarrow 0$ and using continuity of $\Phi$ yields $\liminf A \ge \Phi(\tau)$. For the matching i.i.d.\ upper bound, choose $\alpha_* \in [0, 1]$ attaining $\Phi(\tau)$, take independent conditioning variables $B_i \in \{+1, -1\}$ with $\PP(B_i = +1) = \alpha_*$, and set $X_i := B_i Y_i \in \{-1, 0, 1\}$ with independent $Y_i \sim \Bern(p)$, so $H(X_i \mid B_i) = h(p) = \delta$. The conditional rates $p\#\{i : B_i = +1\}$ and $p\#\{i : B_i = -1\}$ converge in probability to $\alpha_*\tau$ and $(1 - \alpha_*)\tau$ with variance at most $n p^2 \to 0$. Since the conditional entropy is uniformly bounded by $\frac{1}{2}\ln(2\pi e(t + \frac{1}{12}))$, Lemma~\ref{lem:bernoulli-limits}(i) and the bounded convergence theorem for convergence in probability yield $H(\sum X_i \mid B^n) \to \Phi(\tau)$.
+  \item \emph{Case $\tau = \infty$:} By Chebyshev's inequality, $W \ge U - t^{3/4}$ outside an event of probability at most $\gamma U / t^{3/2} = O(t^{-1/2})$. On this event, the conditional variance in~\eqref{eq:env-lower} is at least $(1 - \gamma) W \ge (1 - o(1))t$. Applying Lemma~\ref{lem:bernoulli-limits}(ii) and using $t^{-1/2}\ln t \to 0$ yields $A \ge \frac{1}{2}\ln(2\pi e t) - o(1)$, matched both by i.i.d.\ $\Bern(p)$ and by $\Phi(t) = \frac{1}{2}\ln(2\pi e t) + o(1)$.
+\end{itemize}
+
+\smallskip
+\noindent\emph{Regime 3 ($\tau = 0$, relative error).}
+Set $m := \ln(1/t) \to \infty$. Any nonnegative integer random variable of mean $t$ has entropy at most the geometric maximum $(1 + t)\ln(1 + t) - t\ln t = tm + O(t)$, giving both the i.i.d.\ $\Bern(p)$ upper bound $F_{\mathrm{iid}}(n, \delta) \le tm + O(t)$ and $\Phi(t) \le H(P_t) \le tm + O(t)$. Conversely, for any $\alpha \in [0, 1]$, let $z := \PP(P_{\alpha t} - P'_{(1-\alpha)t} \neq 0)$. The event $\{P_{\alpha t} + P'_{(1-\alpha)t} = 1\}$ has probability $t e^{-t}$ and forces $P_{\alpha t} - P'_{(1-\alpha)t} \in \{\pm 1\}$, so $t e^{-t} \le z \le 1 - e^{-t}$; the binary entropy of the nonzero indicator alone therefore gives $\Phi(t) \ge h(z) \ge (1 - o(1))tm$.
+
+For the lower bound on $F(n, \delta)$, the upper bound $F(n, \delta) \le tm + O(t)$ implies that our near-minimizers satisfy $A \le 2tm$ for all large $k$. Since $A \to 0$,~\eqref{eq:regime-bounds} gives $\Theta \le 2A / \ln 2 = O(tm)$ for large $m$. Fix $0 < \theta_1 < \theta_2 < 1$, and split the input entropy into
+\[
+  \Delta_0 \;:=\; \sum_{i=1}^n \E\bigl[\1_{\{q_i > t^{\theta_2}\}}(h(q_i) + q_i H_i^{\mathrm{nm}}) + \1_{\{q_i \le t^{\theta_2}\}} q_i H_i^{\mathrm{nm}}\bigr],
+  \qquad
+  U \;:=\; \sum_{i=1}^n \E\bigl[q_i \1_{\{q_i \le t^{\theta_2}\}}\bigr],
+\]
+so $n h(p) \le \Delta_0 + n h(U/n)$ by concavity of $h$. Call coordinate $i$ \emph{large-probability} if $q_i > t^{\theta_2}$, and \emph{small-probability} otherwise. We sum two disjoint nonnegative contributions to $A = H(\sum_{i=1}^n X_i \mid B^n)$:
+\begin{itemize}
+  \item On side-information realizations $B^n$ having \emph{exactly one} large-probability coordinate $i$, conditioning on $(X_j)_{j \neq i}$ retains $H(X_i \mid B_i)$. By independence and the union bound, for any fixed large-probability realization at $i$, all remaining $n - 1$ coordinates are small-probability with probability at least $1 - \sum_{j \neq i} \PP(q_j > t^{\theta_2}) \ge 1 - \Theta/t^{\theta_2} = 1 - O(t^{1-\theta_2}\ln(1/t)) = 1 - o(1)$.
+  \item On the disjoint event that $B^n$ has \emph{no} large-probability coordinate and total nonmodal rate $w := \sum_{i=1}^n q_i \le t^{\theta_1}$, let $E$ be the event that $\sum_{i=1}^n X_i \neq \sum_{i=1}^n m_i$. The pairwise disjoint single-jump events $\{X_i \neq m_i,\; X_j = m_j\ \forall j \neq i\}$ all imply $E$ and have total probability $\sum_i q_i \prod_{j \neq i}(1 - q_j) \ge (1 - w)w$, so $z := \PP(E \mid B^n)$ satisfies $(1 - w) w \le z \le w$. Since $E$ is determined by $(\sum_{i=1}^n X_i, B^n)$, the chain rule yields
+  \[
+    H\!\left(\sum_{i=1}^n X_i \,\middle|\, B^n = b^n\right)
+    \;=\; H(\1_E \mid B^n = b^n) + H\!\left(\sum_{i=1}^n X_i \,\middle|\, B^n = b^n, \1_E\right).
+  \]
+  Because $z \ge (1 - w)w$ and $\ln(1/z) \ge \ln(1/t^{\theta_1}) = \theta_1 m$, the first term obeys $H(\1_E \mid B^n = b^n) \ge z\ln(1/z) \ge (1 - w)w \theta_1 m$. In the second term, further conditioning on the jump-indicator vector $(\1_{\{X_i \neq m_i\}})_{i=1}^n$ retains each single-jump pattern at $i$, on which $\1_E = 1$ automatically holds, with probability at least $(1 - w) q_i$ and conditional entropy $H_i^{\mathrm{nm}}$, contributing at least $(1 - w)\sum_{i=1}^n q_i H_i^{\mathrm{nm}}$. For any fixed small-probability realization at $i$, the remaining $n - 1$ coordinates have no large-probability coordinate and total rate at most $t^{\theta_1} - t^{\theta_2}$ with probability at least $1 - \Theta/t^{\theta_2} - \Theta/(t^{\theta_1} - t^{\theta_2}) = 1 - o(1)$ by the union bound and Markov's inequality.
+\end{itemize}
+Adding these two disjoint contributions yields
+\[
+  A \;\ge\; (1 - o(1))\bigl(\Delta_0 + \theta_1 m U\bigr).
+\]
+If $U \ge t$, this immediately gives $A \ge (1 - o(1)) \theta_1 tm$. If $U < t$, then using $U\ln(t/U) \le t/e$ and $h(u) \le u\ln(1/u) + u$ gives
+\[
+  n h(U/n) \;\le\; U\ln n + U\ln(1/U) + U \;=\; U\ln n + U m + U\ln(t/U) + U \;\le\; U\ln n + U m + O(t),
+\]
+whereas $n h(p) \ge n p\ln(1/p) = t(\ln n + m)$. Subtracting $n h(U/n)$ from $n h(p) \le \Delta_0 + n h(U/n)$ gives $\Delta_0 \ge (t - U)\ln n + (t - U)m - O(t) \ge (t - U) m - O(t)$, and therefore
+\[
+  \Delta_0 + \theta_1 m U \;\ge\; (t - U) m + \theta_1 m U - O(t) \;\ge\; \theta_1 tm - O(t).
+\]
+Letting $\theta_1 \uparrow 1$ yields $A \ge (1 - o(1)) tm$ uniformly, proving~\eqref{eq:uniform-skellam-limit}.
+
+\smallskip
+\noindent\emph{Proof of~\eqref{eq:optimal-loss-expansion}.}
+For $t > 0$, $\Phi(t) - \frac{1}{2}\ln t$ diverges to $+\infty$ as $t \downarrow 0$ and tends to $\frac{1}{2}\ln(2\pi e) \approx 1.4189$ as $t \to \infty$; at $t = \frac{1}{2}$, the geometric upper bound gives $\Phi(\frac{1}{2}) - \frac{1}{2}\ln\frac{1}{2} \le \frac{3}{2}\ln\frac{3}{2} + \ln 2 \approx 1.3013 < \frac{1}{2}\ln(2\pi e)$. Hence the minimum $C_*$ is attained at some finite $t_* > 0$. By~\eqref{eq:uniform-skellam-limit}, $\varepsilon_\delta := \sup_{n \ge 1}|G(n, \delta) - \Phi(np)| \to 0$ as $\delta \downarrow 0$. For every $n \ge 1$, writing $t_n = np$ gives $\frac{1}{2}\ln n - G(n, \delta) = \frac{1}{2}\ln(1/p) - [G(n, \delta) - \frac{1}{2}\ln t_n] \le \frac{1}{2}\ln(1/p) - C_* + \varepsilon_\delta$, while choosing $n = \lceil t_*/p \rceil$ yields $t_n \to t_*$ and hence $\frac{1}{2}\ln n - G(n, \delta) = \frac{1}{2}\ln(1/p) - C_* + o(1)$ by continuity of $\Phi$. Finally, $\delta = h(p) = p(\ln(1/p) + 1 + O(p))$ implies $\ln(1/p) = \ln(1/\delta) + \ln\ln(1/\delta) + o(1)$, establishing~\eqref{eq:optimal-loss-expansion}.
+\end{proof}
+
+\begin{remark}
+Independence of the pairs $(X_i, B_i)$ in Theorems~\ref{thm:finite-amp} and~\ref{thm:small-delta-limit} cannot be weakened to conditional independence of $X_1, \dots, X_n$ given a common conditioning variable $B$. Indeed, taking $B \sim \Bern(\delta/\ln 2)$ with $X_i = 0$ on $\{B = 0\}$ and $X_1, \dots, X_n \stackrel{\mathrm{i.i.d.}}{\sim} \Bern(1/2)$ on $\{B = 1\}$ gives $H(X_i \mid B) = \delta$ for every $i$, yet $H(\sum_{i=1}^n X_i \mid B) \le (\delta/\ln 2)\ln(n + 1)$, which vanishes as $\delta \downarrow 0$ even when $np \to 1$.
+\end{remark}
+
+\begin{remark}
+The unconditional i.i.d.\ infimum (trivial $B_i$) achieves the exact same uniform small-$\delta$ limit $\Phi(np)$ in Theorem~\ref{thm:small-delta-limit}. It is bounded below by $F(n, \delta)$, while in the moderate regime $np \to \tau \in (0, \infty)$, choosing $\alpha_* \in [0, 1]$ attaining $\Phi(\tau)$ and taking i.i.d.\ ternary summands $X_i \in \{-1, 0, 1\}$ with $\PP(X_i = +1) = \alpha_* p'$ and $\PP(X_i = -1) = (1 - \alpha_*) p'$ where $p' \in (0, \frac{1}{2})$ solves $H(X_i) = h(p') + p' h(\alpha_*) = \delta$ gives $p' = (1 - o(1))p$, $\TV(\sum_{i=1}^n X_i, P_{\alpha_* np'} - P'_{(1 - \alpha_*)np'}) \le n(p')^2 \to 0$, and uniform exponential tails, yielding $H(\sum_{i=1}^n X_i) \to \Phi(\tau)$ (with i.i.d.\ $\Bern(p)$ already attaining the limit in the sparse and dense regimes).
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:skellam-min} and numerical comparison}
+\label{sec:skellam-min}
+
+We prove Theorem~\ref{thm:skellam-min} by partitioning the sector $a \ge b \ge 0$ into three regions: small total mean $0 < t \le \frac{16}{25}$ (analytic monotonicity in the split and strict boundary convexity), large total mean $t \ge 16$ (Parseval--Pinsker characteristic-function lower bound), and the compact triangle $\frac{16}{25} \le a + b \le 16$ (outward-rounded fixed-point interval verification).
+
+\subsection{Proof of Theorem~\ref{thm:skellam-min}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:skellam-min}]
+By symmetry $\Psi(a, b) = \Psi(b, a)$, restrict to $a \ge b \ge 0$ with $t := a + b > 0$.
+
+\smallskip
+\noindent\emph{Step 1 (Small total mean $0 < t \le 16/25$: monotonicity in the split and boundary convexity).}
+Fix $0 < t \le \frac{16}{25}$ and $a > b > 0$. Put $\theta := \frac{1}{2}\ln(a/b) > 0$ and $z := ab = t^2 / (4\cosh^2\theta) \le \frac{64}{625} < \frac{2}{3}$. The Skellam probability masses are
+\[
+  p_n \;=\; e^{-t + \theta n} B_{|n|}, \qquad
+  B_j \;:=\; z^{j/2}\sum_{r=0}^\infty \frac{z^r}{r!(r + j)!} \qquad (n \in \Z,\; j \ge 0).
+\]
+Differentiating with respect to $a$ at fixed $t = a + b$ (so $\frac{\partial b}{\partial a} = -1$) gives the exact birth--death identity $\frac{\partial p_n}{\partial a} = p_{n-1} - p_{n+1}$. Since $p_n$ decays factorially and $|\ln p_n| = O((|n| + 1)\ln(|n| + 2))$, termwise differentiation is valid on every compact subinterval of $(t/2, t)$, while continuity of $a \mapsto H(P_a - P'_{t - a})$ on the closed interval $[t/2, t]$ (including both endpoints $a = t/2$ and $a = t$) holds by Lemma~\ref{lem:bernoulli-limits}(i). Summation by parts yields
+\[
+  \frac{\partial H}{\partial a} \;=\; -\sum_{n \in \Z} (p_{n-1} - p_{n+1})\ln p_n
+  \;=\; \sum_{n \in \Z} p_n \ln\frac{p_{n-1}}{p_{n+1}}
+  \;=\; -2\theta + \sum_{n=1}^\infty (p_n - p_{-n})\ln\frac{B_{n-1}}{B_{n+1}}.
+\]
+Keeping only the $r = 0$ term $z^{(n+1)/2}/(n+1)!$ in $B_{n+1}$ and bounding $\frac{(n+1)!}{r!(r+n-1)!} = \frac{n(n+1)}{r!}\cdot\frac{(n-1)!}{(r+n-1)!} \le \frac{n(n+1)}{r!\, n^r}$ gives
+\[
+  \frac{B_{n-1}}{B_{n+1}} \;\le\; \frac{n(n+1)}{z}\sum_{r=0}^\infty \frac{(z/n)^r}{r!} \;=\; \frac{n(n+1)}{z}\, e^{z/n}.
+\]
+Taking logarithms and using $n(n+1) \le 2\cdot 3^{n-1}$ together with $3z < 2$ yields
+\[
+  \ln\frac{B_{n-1}}{B_{n+1}} \;\le\; \ln\frac{n(n+1)}{z} + \frac{z}{n}
+  \;\le\; \ln\frac{2}{z} + (n - 1)\ln 3 + z
+  \;\le\; n\Bigl(\ln\frac{2}{z} + z\Bigr)
+\]
+for every $n \ge 1$ (since $\ln 3 < \ln(2/z)$ as $3z < 2$). Because $a > b$ implies $p_n - p_{-n} = e^{-t} B_n(e^{\theta n} - e^{-\theta n}) > 0$ for every $n \ge 1$, and $\sum_{n=1}^\infty n(p_n - p_{-n}) = \E[P_a - P'_b] = a - b = t\tanh\theta$, we obtain
+\[
+  \frac{\partial H}{\partial a} \;\le\; -2\theta + t\tanh\theta\,\Bigl(\ln\frac{2}{z} + z\Bigr).
+\]
+Now $\ln(2/z) + z = \ln(8/t^2) + 2\ln\cosh\theta + z \le \ln(8/t^2) + t^2/4 + 2\ln\cosh\theta$. On $(0, 0.64]$, $t(\ln(8/t^2) + t^2/4)$ is strictly increasing (its derivative is $\ln(8/t^2) - 2 + \frac{3}{4} t^2 > \ln(8/0.64^2) - 2 > 0.97 > 0$) and at $t = 0.64$ equals $0.64(\ln(8/0.4096) + 0.1024) < 0.64(3 + 0.1024) < 2$, while $2t \le 1.28 < \frac{4}{3}$. Moreover, setting $\psi(\theta) := 3\theta\coth\theta - 3 - 2\ln\cosh\theta$, we have $\psi(0) = 0$ and
+\[
+  \sinh^2\theta\cosh\theta\,\psi'(\theta) \;=\; \sinh^3\theta + 3\sinh\theta - 3\theta\cosh\theta,
+\]
+which vanishes at $\theta = 0$ and has derivative $3\sinh\theta(\sinh\theta\cosh\theta - \theta) > 0$ on $(0, \infty)$. Thus $\psi(\theta) > 0$ for all $\theta > 0$, meaning $2 + \frac{4}{3}\ln\cosh\theta < 2\theta\coth\theta$. Multiplying by $\tanh\theta$ forces $\frac{\partial H}{\partial a} < 0$ for all $a \in (t/2, t)$ when $0 < t \le \frac{16}{25}$. By continuity on $[t/2, t]$ (Lemma~\ref{lem:bernoulli-limits}(i)), $a \mapsto H(P_a - P'_{t - a})$ is strictly decreasing on $[t/2, t]$; therefore on $0 < t \le \frac{16}{25}$, $\Psi(a, b)$ is strictly minimized at the one-sided boundary $b = 0$.
+
+On the boundary $g(t) := \Psi(t, 0) = H(P_t) - \frac{1}{2}\ln t$, writing $H(P_t) = t(1 - \ln t) + e^{-t}\sum_{k=0}^\infty \frac{t^k \ln(k!)}{k!}$ and shifting indices yields
+\[
+  g'(t) \;=\; \E\bigl[\ln(P_t + 1)\bigr] - \ln t - \frac{1}{2t}, \qquad
+  g''(t) \;=\; \E\!\left[\ln\frac{P_t + 2}{P_t + 1}\right] + \frac{\frac{1}{2} - t}{t^2}.
+\]
+For $0 < t \le \frac{1}{2}$, both terms in $g''(t)$ are positive. For $\frac{1}{2} < t \le 0.64$, notice that $\frac{d}{dt}\bigl(\frac{t - 1/2}{t^2}\bigr) = \frac{1 - t}{t^3} > 0$ on $(0, 1)$, so $(t - \frac{1}{2})/t^2$ is strictly increasing on $(\frac{1}{2}, 0.64]$ and attains its maximum $0.14/0.64^2 < 0.342$ at $t = 0.64$. Retaining only the $P_t = 0$ atom gives
+\[
+  g''(t) \;\ge\; e^{-0.64}\ln 2 - \frac{0.14}{0.64^2} \;>\; 0.365 - 0.342 \;>\; 0.
+\]
+Hence $g$ is strictly convex on $(0, \frac{16}{25}]$. As $t \downarrow 0$, we have $\E[\ln(P_t + 1)] \to 0$ while $-\ln t - \frac{1}{2t} \to -\infty$, so $g'(t) < 0$ near $0$. At $t = \frac{16}{25}$, retaining only the $k = 1, 2$ terms of $\E[\ln(P_t + 1)] = e^{-t}\sum_{k=1}^\infty \frac{t^k}{k!}\ln(k+1)$ and using $e^{-16/25} > 0.527$, $\ln 2 > 0.693$, $\ln 3 > 1.098$, and $-\ln(\frac{16}{25}) = 2\ln(\frac{5}{4}) > 0.446$ yields
+\begin{align*}
+  g'\!\left(\frac{16}{25}\right)
+  &\;>\; e^{-16/25}\!\left(\frac{16}{25}\ln 2 + \frac{128}{625}\ln 3\right) + 2\ln\frac{5}{4} - \frac{25}{32} \\
+  &\;>\; 0.527 \cdot 0.668 + 0.446 - 0.78125 \;>\; 0.016 \;>\; 0.
+\end{align*}
+Thus $g'$ has a unique root $s \in (0, \frac{16}{25}]$, which is the unique global minimizer of $g$ on $(0, \frac{16}{25}]$. Moreover, $g(\frac{1}{2}) < 1.275$ holds directly by hand: writing $g(\frac{1}{2}) = \frac{1}{2} + \ln 2 + e^{-1/2}\sum_{k=2}^\infty \frac{\ln(k!)}{2^k k!}$, grouping the four terms $2 \le k \le 5$ gives $\sum_{k=2}^5 \frac{\ln(k!)}{2^k k!} = \frac{593\ln 2 + 91\ln 3 + \ln 5}{3840}$, while $\ln(k!) = \sum_{j=2}^k \ln j \le \sum_{j=2}^k (j - 1) = \frac{k(k-1)}{2}$ bounds the tail $k \ge 6$ by
+\[
+  \sum_{k=6}^\infty \frac{\ln(k!)}{2^k k!}
+  \;\le\; \frac{1}{8}\sum_{j=4}^\infty \frac{1}{2^j j!}
+  \;\le\; \frac{1}{8\cdot 2^4\cdot 4!}\sum_{m=0}^\infty 10^{-m}
+  \;=\; \frac{5}{13824} \;<\; 0.000362,
+\]
+since $\frac{1}{2(j+1)} \le \frac{1}{10}$ for all $j \ge 4$. Using $\ln 2 < 0.6932$, $\ln 3 < 1.0987$, $\ln 5 < 1.6095$, and $e^{-1/2} < 0.6066$ gives $\sum_{k=2}^\infty \frac{\ln(k!)}{2^k k!} < 0.134$ and hence
+\[
+  g(s) \;\le\; g\!\left(\frac{1}{2}\right) \;<\; 0.5 + 0.6932 + 0.6066 \cdot 0.134 \;<\; 1.2745 \;<\; 1.275.
+\]
+To locate $s$ to $12$ digits and enclose $C_* = g(s)$, evaluating the Poisson series for $g'(t)$ through index $20$ in outward-rounded fixed-point arithmetic (Appendix~\ref{app:interval}, Proposition~\ref{prop:app-step1}) establishes
+\[
+  g'\!\left(\frac{419348389849}{858993459200}\right) \;<\; 0, \qquad
+  g'\!\left(\frac{8386967797}{17179869184}\right) \;>\; 0,
+\]
+pinning $s \in (0.488185777618, 0.488185777620) \subset (0, \frac{1}{2})$, while convexity in Proposition~\ref{prop:app-step1}(iii) encloses $C_* = g(s) \in (1.274168997993, 1.274168997994)$.
+
+\smallskip
+\noindent\emph{Step 2 (Large total mean $t \ge 16$).}
+Let $\phi(v) := \exp(t(\cos v - 1) + i(a - b)\sin v)$ be the characteristic function of $P_a - P'_b$, and put
+\[
+  J(x) \;:=\; \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-x(1 - \cos v)}\,dv \qquad (x > 0).
+\]
+By Parseval's identity, $\kappa := \sum_{n \in \Z} p_n^2 = \frac{1}{2\pi}\int_{-\pi}^\pi |\phi(v)|^2\,dv = J(2t)$. Define the tilted law $q_n := p_n^2 / \kappa$. Then $H(p) = -\ln \kappa + \DKL(p \,\Vert\, q)$. By Pinsker's inequality $\DKL(p \,\Vert\, q) \ge \frac{1}{2}\|p - q\|_{\ell^1}^2$ and $|\widehat{q}(u) - \phi(u)| \le \|q - p\|_{\ell^1}$, for every $u \in (0, \pi)$,
+\[
+  H(p) \;\ge\; -\ln \kappa + \frac{1}{2}\bigl(|\widehat{q}(u)| - |\phi(u)|\bigr)^2.
+\]
+Choose $u \in (0, \pi)$ with $\sin^2(u/2) = 0.7/t$ (well-defined since $t \ge 16$), and set $x := 2t\cos(u/2) > 31$ and $y := 2(a - b)\sin(u/2)$. Applying Parseval's identity to $\widehat{q}(u) = \kappa^{-1}\sum_n p_n^2 e^{i u n} = \frac{1}{2\pi \kappa}\int_{-\pi}^\pi \phi(v + u/2)\overline{\phi(v - u/2)}\,dv$ and using $\cos(v + u/2) + \cos(v - u/2) = 2\cos(u/2)\cos v$ and $\sin(v + u/2) - \sin(v - u/2) = 2\sin(u/2)\cos v$, we find
+\[
+  \widehat{q}(u) \;=\; e^{x - 2t}\,\frac{J(x)}{J(2t)}\,\E_x\bigl[e^{i y \cos v}\bigr],
+\]
+where $\E_x$ denotes expectation under the normalized measure proportional to $e^{-x(1 - \cos v)}\,dv$ on $[-\pi, \pi]$. Since $J$ is decreasing and $x \le 2t$, we have $J(x)/J(2t) \ge 1$.
+
+Substituting $w = \sin(v/2)$ transforms the base measure into $\frac{dw}{\pi\sqrt{1 - w^2}}$ on $[-1, 1]$ with weight $e^{-2 x w^2}$. Let $B_x := (2\pi x)^{-1/2}$ be the full Gaussian integral $\int_{-\infty}^\infty e^{-2 x w^2}\frac{dw}{\pi}$, corresponding to $W \sim \mathcal{N}(0, \frac{1}{4x})$ with $\E[W^2] = \frac{1}{4x}$ and $\E[W^4] = \frac{3}{16 x^2}$. Since $(1 - w^2)^{-1/2} \ge 1$ on $(-1, 1)$, Markov's inequality gives
+\[
+  J(x) \;\ge\; \int_{-1}^{1} e^{-2 x w^2}\,\frac{dw}{\pi}
+  \;=\; B_x\bigl(1 - \PP(W^2 > 1)\bigr)
+  \;\ge\; B_x\bigl(1 - \E[W^2]\bigr)
+  \;=\; B_x\!\left(1 - \frac{1}{4x}\right).
+\]
+For the upper bounds, split $[-1, 1]$ at $w^2 = \frac{1}{2}$: on $\{w^2 \le \frac{1}{2}\}$ we have $(1 - w^2)^{-1/2} \le \min(1 + w^2, \sqrt{2})$, while on $\{w^2 > \frac{1}{2}\}$ we have $e^{-2 x w^2} \le e^{-x}$ and $\int_{|w| > 1/\sqrt{2}} \frac{dw}{\pi\sqrt{1 - w^2}} = \frac{1}{2}$. Using $(1 - \cos v)^2 = 4 w^4$ and the Gaussian moments of $W$ therefore yields
+\[
+  B_x\!\left(1 - \frac{1}{4x}\right) \;\le\; J(x) \;\le\; B_x\!\left(1 + \frac{1}{4x}\right) + e^{-x},
+  \qquad
+  J(x)\,\E_x\bigl[(1 - \cos v)^2\bigr] \;\le\; \frac{3\sqrt{2}}{4 x^2}\, B_x + 4 e^{-x}.
+\]
+For $x \ge \frac{1}{2}$, the function $x \mapsto \sqrt{x}\, e^{-x}$ is strictly decreasing (its derivative is $(\frac{1}{2} - x)x^{-1/2} e^{-x} < 0$ for $x > \frac{1}{2}$), and for $x \ge \frac{5}{2}$ the function $x \mapsto x^{5/2} e^{-x}$ is likewise strictly decreasing. Hence for all $x \ge 31$,
+\[
+  \frac{e^{-x}}{B_x} \;=\; \sqrt{2\pi x}\, e^{-x} \;\le\; \sqrt{62\pi}\, e^{-31} \;<\; 5 \times 10^{-13},
+  \qquad
+  x^2\frac{e^{-x}}{B_x} \;\le\; 31^2\sqrt{62\pi}\, e^{-31} \;<\; 5 \times 10^{-10}.
+\]
+Dividing the upper bound on $J(x)\,\E_x[(1 - \cos v)^2]$ by $J(x) \ge B_x(1 - \frac{1}{4x}) \ge \frac{123}{124} B_x$ therefore gives, for all $x \ge 31$,
+\[
+  \E_x\bigl[(1 - \cos v)^2\bigr]
+  \;\le\; \frac{1}{x^2}\cdot\frac{\frac{3\sqrt{2}}{4} + 4 x^2 e^{-x}/B_x}{1 - \frac{1}{4x}}
+  \;\le\; \frac{1}{x^2}\cdot\frac{1.061 + 2 \times 10^{-9}}{123/124}
+  \;<\; \frac{1.07}{x^2} \;<\; \frac{2}{x^2},
+\]
+while at $2t \ge 32$ the upper bound on $J(2t)$ yields
+\[
+  \kappa \;=\; J(2t)
+  \;\le\; B_{2t}\!\left(1 + \frac{1}{8t} + \frac{e^{-2t}}{B_{2t}}\right)
+  \;\le\; \frac{1}{\sqrt{4\pi t}}\!\left(1 + \frac{1}{128} + 5 \times 10^{-13}\right)
+  \;<\; \frac{1.008}{\sqrt{4\pi t}}.
+\] Factoring out the unit phase $e^{iy}$ and taking the real part via $\cos(y(1 - \cos v)) \ge 1 - \frac{1}{2} y^2(1 - \cos v)^2$ gives
+\[
+  |\widehat{q}(u)| \;\ge\; e^{x - 2t}\Bigl(1 - \frac{y^2}{x^2}\Bigr)
+  \;\ge\; e^{-1.4/1.97}\Bigl(1 - \frac{0.7}{15.3}\Bigr) \;>\; 0.46,
+\]
+using $x - 2t = -\frac{2t\sin^2(u/2)}{1 + \cos(u/2)} = -\frac{1.4}{1 + \sqrt{1 - 0.7/t}} \ge -\frac{1.4}{1.97}$ and $y^2/x^2 \le \frac{\sin^2(u/2)}{\cos^2(u/2)} = \frac{0.7}{t - 0.7} \le \frac{0.7}{15.3}$. Since $|\phi(u)| = e^{-2t\sin^2(u/2)} = e^{-1.4} < 0.25$, we conclude
+\[
+  \Psi(a, b) \;\ge\; \frac{1}{2}\ln(4\pi) - \ln(1.008) + \frac{1}{2}(0.21)^2 \;>\; 1.279 \;>\; 1.275 \;>\; g(s).
+\]
+
+\smallskip
+\noindent\emph{Step 3 (Compact triangle $T := \{a \ge b \ge 0 : \frac{16}{25} \le a + b \le 16\}$).}
+On any axis-aligned rectangle $\mathcal{R} = [a_0, a_1] \times [b_0, b_1] \subset [0, \infty)^2$ with $a_1 + b_1 > 0$, adding independent Poisson increments cannot decrease discrete entropy, so $H(P_a - P'_b) \ge H(P_{a_0} - P'_{b_0})$, while $-\frac{1}{2}\ln(a + b) \ge -\frac{1}{2}\ln(a_1 + b_1)$. Hence every $(a, b) \in \mathcal{R}$ satisfies
+\begin{equation}
+\label{eq:rect-lb}
+  \Psi(a, b) \;\ge\; H(P_{a_0} - P'_{b_0}) - \frac{1}{2}\ln(a_1 + b_1).
+\end{equation}
+In outward-rounded pure-integer fixed-point arithmetic at scale $2^{64}$ (specified completely in Appendix~\ref{app:interval}), adaptive quadtree subdivision of $[0, 16]^2$ covers $T$ by $501$ accepted squares (maximum depth $13$) on each of which the right-hand side of~\eqref{eq:rect-lb} is at least $1.275 > g(s)$ throughout $\mathcal{R}$. Combining Steps~1--3 completes the proof.
+\end{proof}
+
+\subsection{Numerical profile and constant comparison}
+
+Table~\ref{tab:skellam-profile} compares the one-sided Poisson entropy $H(P_t)$ and the symmetric Skellam entropy $H(P_{t/2} - P'_{t/2})$, along with their normalized excesses $\Psi(t, 0)$ and $\Psi(t/2, t/2)$, from $t = 0.05$ through the minimizer $s \approx 0.488186$ up to the Gaussian limit $\frac{1}{2}\ln(2\pi e) \approx 1.418939$. Throughout the tabulated range, the one-sided Poisson distribution has strictly smaller entropy than the symmetric Skellam distribution, with the largest gap occurring near $t \approx 0.5$.
+
+\begin{table}[htb]
+\centering
+\caption{Comparison of one-sided Poisson entropy $H(P_t)$ and symmetric Skellam entropy $H(P_{t/2} - P'_{t/2})$, together with their normalized excesses $\Psi(t, 0) = H(P_t) - \frac{1}{2}\ln t$ and $\Psi(t/2, t/2) = H(P_{t/2} - P'_{t/2}) - \frac{1}{2}\ln t$ (all values in nats).}
+\label{tab:skellam-profile}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} r c c c c @{}}
+\toprule
+$t$ & $H(P_t)$ & $H(P_{t/2} - P'_{t/2})$ & $\Psi(t, 0)$ & $\Psi(t/2, t/2)$ \\
+\midrule
+$0.05$ & $0.200647$ & $0.229757$ & $1.698513$ & $1.727623$ \\
+$0.10$ & $0.333677$ & $0.384570$ & $1.484970$ & $1.535863$ \\
+$0.25$ & $0.617512$ & $0.707758$ & $1.310659$ & $1.400905$ \\
+$s \approx 0.488186$ & $0.915639$ & $1.026243$ & $\mathbf{1.274169}$ & $1.384772$ \\
+$0.50$ & $0.927637$ & $1.038505$ & $1.274211$ & $1.385079$ \\
+$0.64$ & $1.056102$ & $1.167037$ & $1.279246$ & $1.390180$ \\
+$1.00$ & $1.304842$ & $1.402705$ & $1.304842$ & $1.402705$ \\
+$2.00$ & $1.704883$ & $1.761181$ & $1.358309$ & $1.414608$ \\
+$5.00$ & $2.204395$ & $2.222928$ & $1.399676$ & $1.418209$ \\
+$10.00$ & $2.561410$ & $2.570039$ & $1.410117$ & $1.418746$ \\
+$\infty$ & $\sim \frac{1}{2}\ln(2\pi e t)$ & $\sim \frac{1}{2}\ln(2\pi e t)$ & $1.418939$ & $1.418939$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+\label{rem:constant-breakdown}
+Comparing the explicit non-asymptotic loss $c_\delta$ in Theorem~\ref{thm:finite-amp} with the optimal small-$\delta$ expansion $c_\delta^{\mathrm{opt}}(G) = \frac{1}{2}\ln(1/\delta) + \frac{1}{2}\ln\ln(1/\delta) - C_* + o(1)$ ($G \in \{F, F_{\mathrm{iid}}\}$) from Theorems~\ref{thm:small-delta-limit} and~\ref{thm:skellam-min}, both share the exact leading $\frac{1}{2}\ln(1/\delta) + \frac{1}{2}\ln\ln(1/\delta)$ divergence and differ in the constant term by
+\[
+  \lim_{\delta \downarrow 0}\bigl(c_\delta - c_\delta^{\mathrm{opt}}(G)\bigr)
+  \;=\; \frac{1}{2}\ln\frac{24}{5\ln 2} + C_* \;\approx\; 0.9676 + 1.2742 \;=\; 2.2417\text{ nats}.
+\]
+Relative to the Gaussian asymptote $\frac{1}{2}\ln(2\pi e) \approx 1.4189$, the discrepancy $\frac{1}{2}\ln\frac{48\pi e}{5\ln 2} \approx 2.3865$ nats splits algebraically into three parts matching the three non-tight steps of Theorem~\ref{thm:finite-amp}:
+\[
+  \frac{1}{2}\ln\frac{48\pi e}{5\ln 2}
+  \;=\; \frac{1}{2}\ln\frac{16}{5} + \frac{1}{2}\ln(\pi e) + \frac{1}{2}\ln\frac{3}{\ln 2},
+\]
+namely: (i) the zeta-tail lower bound $b_\delta$ in Lemma~\ref{lem:layer-cake}(iii) loses $\frac{1}{2}\ln\frac{16}{5} \approx 0.5816$ nats relative to $\E[\ln K] = 2p\ln 2$; (ii) replacing Shannon entropy by $-\ln Q$ and applying $(1 + 2\Var)^{-1/2}$ instead of $(2\pi e\Var)^{-1/2}$ accounts for $\frac{1}{2}\ln(\pi e) \approx 1.0724$ nats; and (iii) passing from $\frac{1}{6}(e^{2\E[\ln K]} - 1) \sim \frac{2\ln 2}{3}\,p$ to $2\Var = 2p$ accounts for $\frac{1}{2}\ln\frac{3}{\ln 2} \approx 0.7326$ nats. Subtracting $\frac{1}{2}\ln(2\pi e) - C_* \approx 0.1448$ nats gives the exact gap $2.2417$ nats against $c_\delta^{\mathrm{opt}}(G)$.
+\end{remark}
+
+\section{Open problems}
+\label{sec:open}
+
+\begin{openproblem}
+Theorem~\ref{thm:skellam-min} proves that $a \mapsto H(P_a - P'_{t - a})$ is strictly minimized at the one-sided boundary $a \in \{0, t\}$ for every $0 < t \le \frac{16}{25}$, and that the global minimum of $\Psi(a, b)$ is attained exclusively at $(s, 0)$ and $(0, s)$. Does $\Phi(t) = H(P_t)$ hold for every $t > 0$? More strongly, is $a \mapsto H(P_a - P'_{t - a})$ strictly increasing on $[0, t/2]$ for all $t > 0$?
+\end{openproblem}
+
+\begin{openproblem}
+Theorem~\ref{thm:finite-amp} provides an explicit bound $H(S_n \mid B^n) \ge \frac{1}{2}\ln n - c_\delta$ whose small-$\delta$ constant differs from the sharp limit $c_\delta^{\mathrm{opt}}(G)$ ($G \in \{F, F_{\mathrm{iid}}\}$) of Theorems~\ref{thm:small-delta-limit} and~\ref{thm:skellam-min} by $\frac{1}{2}\ln\frac{24}{5\ln 2} + C_* \approx 2.2417$ nats. Can one obtain a non-asymptotic lower bound valid for all $(n, \delta)$ whose additive error relative to $\Phi(np)$ vanishes as $\delta \downarrow 0$?
+\end{openproblem}
+
+\begin{openproblem}
+Corollary~\ref{cor:zp-ext} gives a coordinatewise bound on $\Z^d$ via the chain rule under sequential conditional entropy lower bounds $\delta_1, \dots, \delta_d$. What is the exact uniform small-$\delta$ amplification profile on $\Z^d$ under a single joint entropy lower bound $H(D_i \mid B_i) \ge \delta$ together with an affine non-degeneracy hypothesis ruling out concentration on proper hyperplanes?
+\end{openproblem}
+
+\appendix
+
+\section{Fixed-point interval verification for Theorem~\ref{thm:skellam-min}}
+\label{app:interval}
+
+This appendix specifies the pure-integer outward-rounded interval arithmetic used to certify the $12$-digit root bracket and value enclosure for $C_*$ in Step~1 and the compact-domain lower bound in Step~3 of Theorem~\ref{thm:skellam-min}. No floating-point operations appear anywhere in the verification; every step is implemented in the standalone standard-library Python script \texttt{verify\_skellam\_minimum.py}, distributed as an ancillary file alongside this manuscript. For ancillary-file verification, its SHA-256 digest is
+\[
+  \text{\footnotesize\texttt{8d9d95c8588c0e485342d62d7f8b74ff8bb2e8e038ef1e0e579141d0cb993535}}.
+\]
+
+\subsection{Fixed-point representation and enclosure invariance}
+
+Fix the binary scale $S_{\mathrm{fp}} := 2^{64}$. A real number $x \in \R$ is enclosed by an integer pair $[L, U] \in \Z^2$ with $L \le U$ whenever $L / S_{\mathrm{fp}} \le x \le U / S_{\mathrm{fp}}$. For any integers $m \in \Z$ and $d \in \Z_{>0}$, exact integer floor and ceiling division are given by
+\[
+  \lfloor m / d \rfloor, \qquad \lceil m / d \rceil \;=\; \lfloor (m + d - 1) / d \rfloor.
+\]
+From these two operations we define exact outward-rounded arithmetic operations:
+\begin{itemize}
+  \item \emph{Rational conversion:} for $p \in \Z$, $q \in \Z_{>0}$, the pair $[\lfloor p S_{\mathrm{fp}}/q \rfloor, \lceil p S_{\mathrm{fp}}/q \rceil]$ encloses $p/q$.
+  \item \emph{Addition and subtraction:} $[L_1 + L_2, U_1 + U_2]$ encloses $x_1 + x_2$, and $[L_1 - U_2, U_1 - L_2]$ encloses $x_1 - x_2$.
+  \item \emph{Signed multiplication:} given $[L_1, U_1]$ and $[L_2, U_2]$ in $\Z^2$, set $\Pi := \{L_1 L_2, L_1 U_2, U_1 L_2, U_1 U_2\}$; then $[\lfloor (\min \Pi)/S_{\mathrm{fp}} \rfloor, \lceil (\max \Pi)/S_{\mathrm{fp}} \rceil]$ encloses $x_1 x_2$. In particular, for nonnegative intervals this reduces to $[\lfloor L_1 L_2 / S_{\mathrm{fp}} \rfloor, \lceil U_1 U_2 / S_{\mathrm{fp}} \rceil]$; when $U_1 \le 0$ and $L_2 \ge 0$ it gives $[\lfloor L_1 U_2 / S_{\mathrm{fp}} \rfloor, \lceil U_1 L_2 / S_{\mathrm{fp}} \rceil]$; and multiplication by an exact integer $k \in \Z$ yields $[kL, kU]$ for $k \ge 0$ and $[kU, kL]$ for $k < 0$.
+  \item \emph{Positive division:} when $0 \le L_1 \le U_1$ and $0 < L_2 \le U_2$, $[\lfloor L_1 S_{\mathrm{fp}} / U_2 \rfloor, \lceil U_1 S_{\mathrm{fp}} / L_2 \rceil]$ encloses $x_1 / x_2$.
+\end{itemize}
+
+\begin{lemma}
+\label{lem:enclosure}
+Every composition of the outward-rounded arithmetic operations above and the elementary transcendental enclosures of Section~\ref{subsec:app-transc} below preserves the invariant $L/S_{\mathrm{fp}} \le x \le U/S_{\mathrm{fp}}$. Consequently, cumulative rounding error is automatically absorbed into the final integer endpoints $[L, U]$, and verifying $L \ge \lceil \theta S_{\mathrm{fp}} \rceil$ (respectively $U < \lfloor \theta S_{\mathrm{fp}} \rfloor$) implies $x \ge \theta$ (respectively $x < \theta$).
+\end{lemma}
+
+\begin{proof}
+For rational conversion, $\lfloor p S_{\mathrm{fp}}/q \rfloor / S_{\mathrm{fp}} \le p/q \le \lceil p S_{\mathrm{fp}}/q \rceil / S_{\mathrm{fp}}$ by definition of floor and ceiling. Monotonicity of addition, subtraction, multiplication (which attains its extrema on $[L_1/S_{\mathrm{fp}}, U_1/S_{\mathrm{fp}}] \times [L_2/S_{\mathrm{fp}}, U_2/S_{\mathrm{fp}}]$ at the four corners $\Pi/S_{\mathrm{fp}}^2$), and positive division ensures that each exact real result lies between the unrounded endpoints, and outward integer rounding ($\lfloor \cdot \rfloor$ below, $\lceil \cdot \rceil$ above) preserves this containment. Since every transcendental routine in Section~\ref{subsec:app-transc} adds a valid analytic tail bound before outward rounding, induction on expression depth preserves $L/S_{\mathrm{fp}} \le x \le U/S_{\mathrm{fp}}$, from which the threshold implications follow directly.
+\end{proof}
+
+\subsection{Elementary transcendental enclosures}
+\label{subsec:app-transc}
+
+\begin{enumerate}
+  \item \emph{Enclosing $\ln 2$.} Writing $\ln 2 = 2\operatorname{atanh}(1/3) = 2\sum_{j=0}^\infty \frac{1}{(2j+1) 3^{2j+1}}$ and truncating at $N_0 = 28$ terms leaves a positive remainder
+  \[
+    0 \;<\; 2\sum_{j=N_0}^\infty \frac{1}{(2j+1) 3^{2j+1}}
+    \;\le\; \frac{2}{(2N_0+1) 3^{2N_0+1}} \sum_{m=0}^\infty 9^{-m}
+    \;<\; \frac{3}{(2N_0+1) 3^{2N_0+1}}.
+  \]
+  Summing $\lfloor 2 S_{\mathrm{fp}} / ((2j+1)3^{2j+1}) \rfloor$ for the lower bound and $\lceil 2 S_{\mathrm{fp}} / ((2j+1)3^{2j+1}) \rceil$ plus $\lceil 3 S_{\mathrm{fp}} / ((2N_0+1)3^{2N_0+1}) \rceil$ for the upper bound produces exact integers $[\underline{\ln 2}, \overline{\ln 2}]$ enclosing $\ln 2$.
+  \item \emph{Binary range reduction for $\ln(p/q)$.} Given positive integers $p, q > 0$, exact bit-shifts find the unique integer $k \in \Z$ such that $m := (p/q) 2^{-k} = p'/q'$ satisfies $(q')^2 \le 2(p')^2 \le 4(q')^2$, i.e.\ $m \in [1/\sqrt{2}, \sqrt{2}]$. Then $z := \frac{m - 1}{m + 1} = \frac{p' - q'}{p' + q'}$ satisfies $|z| \le \frac{\sqrt{2} - 1}{\sqrt{2} + 1} = 3 - 2\sqrt{2} < \frac{1}{5}$, and $\ln(p/q) = k\ln 2 + 2\operatorname{atanh}(z)$. Setting $w := |z| \in [0, \frac{1}{5})$ and truncating $\operatorname{atanh}(w) = \sum_{j=0}^\infty \frac{w^{2j+1}}{2j+1}$ at $M_0 = 15$ terms leaves a remainder bounded by
+  \[
+    0 \;\le\; \sum_{j=M_0}^\infty \frac{w^{2j+1}}{2j+1}
+    \;\le\; \frac{w^{2M_0+1}}{(2M_0+1)(1 - w^2)}
+    \;<\; \frac{2 w^{2M_0+1}}{2M_0+1}
+  \]
+  (since $1 - w^2 > \frac{24}{25} > \frac{1}{2}$). Enclosing $w = |z| = |p' - q'|/(p' + q')$ by $[w_L, w_U]$ via rational conversion, evaluating odd powers $w^{2j+1}$ ($0 \le j \le M_0$) iteratively via outward multiplication, evaluating the remainder bound $\frac{2 w^{2M_0+1}}{2M_0+1}$ outward at the upper endpoint $w_U$ (specifically via the upper endpoint of the outward enclosure for $w^{2M_0+1}$ built from $w_U$, divided upward by $2M_0 + 1$ and multiplied by $2$) and adding it to the upper endpoint of the $M_0$-term partial sum, then doubling, negating if $p' < q'$, and adding the signed product $k[\underline{\ln 2}, \overline{\ln 2}]$ yields an exact enclosure for $\ln(p/q)$.
+  \item \emph{Enclosing $e^x$ and $e^{-x}$ on $[0, 16]$.} Given $[x_L, x_U]$ with $0 \le x_L \le x_U \le 16 S_{\mathrm{fp}}$, the Taylor series $e^x = \sum_{k=0}^\infty x^k / k!$ truncated at degree $N_{\exp} = 80$ (retaining $81$ terms) has positive remainder bounded for $x \in [0, 16]$ by
+  \[
+    0 \;\le\; \sum_{k=N_{\exp}+1}^\infty \frac{x^k}{k!}
+    \;\le\; \frac{x^{N_{\exp}+1}}{(N_{\exp}+1)!}\sum_{m=0}^\infty \left(\frac{16}{82}\right)^m
+    \;<\; 2\,\frac{x^{N_{\exp}+1}}{(N_{\exp}+1)!}.
+  \]
+  Iterating $t_k = t_{k-1} x / k$ outward gives an exact enclosure $[E_L, E_U]$ for $e^x$, and reciprocal division $[S_{\mathrm{fp}}, S_{\mathrm{fp}}] / [E_L, E_U]$ encloses $e^{-x}$.
+\end{enumerate}
+
+\subsection{Verification of Steps 1 and 3}
+
+\begin{proposition}
+\label{prop:app-step1}
+Set $s_- := \frac{419348389849}{858993459200}$ and $s_+ := \frac{8386967797}{17179869184}$, which satisfy $0.488185777618 < s_- < s_+ < 0.488185777620$. Using the fixed-point enclosures above:
+\begin{enumerate}
+  \item Truncating $g'(t) = e^{-t}\sum_{k=0}^\infty \frac{t^k}{k!}\ln(k+1) - \ln t - \frac{1}{2t}$ at $N_1 = 20$ and bounding the omitted series tail via $\ln(k+1) \le k$ and $t \le \frac{16}{25} < 1$,
+  \[
+    \sum_{k=N_1+1}^\infty \frac{t^k}{k!}\ln(k+1)
+    \;\le\; t\sum_{j=N_1}^\infty \frac{t^j}{j!}
+    \;\le\; 2(N_1+1)\,\frac{t^{N_1+1}}{(N_1+1)!},
+  \]
+  yields $g'(s_-) \le -12695372 \cdot 2^{-64} < 0$ and $g'(s_+) \ge 628564 \cdot 2^{-64} > 0$.
+  \item Truncating $g(\frac{1}{2}) = \frac{1}{2} + \ln 2 + e^{-1/2}\sum_{k=2}^\infty \frac{\ln(k!)}{2^k k!}$ at $N_2 = 15$ and bounding the omitted tail via $\ln(k!) \le k(k - 1)$,
+  \[
+    \sum_{k=N_2+1}^\infty \frac{\ln(k!)}{2^k k!}
+    \;\le\; \frac{1}{4}\sum_{j=N_2-1}^\infty \frac{1}{2^j j!}
+    \;\le\; \frac{1}{2^{N_2} (N_2 - 1)!},
+  \]
+  yields $g(\frac{1}{2}) \le 23505045278680368544 \cdot 2^{-64} < \lfloor 1.275 \cdot 2^{64} \rfloor \cdot 2^{-64} \le 1.275$, independently confirming the hand estimate of Step~1.
+  \item Writing $g(t) = t + (t + \frac{1}{2})(-\ln t) + e^{-t}\sum_{k=2}^\infty \frac{t^k}{k!}\ln(k!)$ for $t \in (0, \frac{16}{25}]$, where both factors $t + \frac{1}{2}$ and $-\ln t$ are positive, truncating the series at $N_1 = 20$, and bounding the omitted tail via $\ln(k!) \le k(k - 1)$ and $t < 1$ (so $t/N_1 < \frac{1}{2}$),
+  \[
+    \sum_{k=N_1+1}^\infty \frac{t^k}{k!}\ln(k!)
+    \;\le\; t^2\sum_{j=N_1-1}^\infty \frac{t^j}{j!}
+    \;\le\; 2\,\frac{t^{N_1+1}}{(N_1 - 1)!}
+    \;=\; 2N_1(N_1 + 1)\,\frac{t^{N_1+1}}{(N_1 + 1)!},
+  \]
+  yields an outward enclosure for $g(s_-)$. By convexity of $g$ on $(0, \frac{16}{25}]$ with $s \in (s_-, s_+)$ and $g'(s_-) < 0$, we have $g(s_-) + g'(s_-)(s_+ - s_-) \le g(s) \le g(s_-)$, where the negative product $g'(s_-)(s_+ - s_-)$ is bounded below by signed multiplication; this encloses $C_* = g(s)$ as
+  \begin{align*}
+    C_* &\;\in\; \bigl[23504269412640120841,\, 23504269412640121666\bigr]\cdot 2^{-64} \\
+    &\;\subset\; (1.274168997993,\, 1.274168997994).
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+For Step~3, let $\mathcal{R} = [a_0, a_1] \times [b_0, b_1] \subseteq [0, 16]^2$ be a dyadic square. For any exact rational $\lambda \in (0, 16]$, write $\underline{\lambda} := \lfloor \lambda S_{\mathrm{fp}} \rfloor$ and let $\underline{e}^{-\lambda}$ be the lower endpoint for $e^{-\lambda}$ from Section~\ref{subsec:app-transc}(iii); the downward-rounded recursion
+\[
+  \underline{p}_0(\lambda) \;:=\; \underline{e}^{-\lambda},
+  \qquad
+  \underline{p}_k(\lambda) \;:=\; \left\lfloor \frac{\underline{p}_{k-1}(\lambda)\,\underline{\lambda}}{k S_{\mathrm{fp}}} \right\rfloor
+  \qquad (1 \le k \le 64)
+\]
+(with $\underline{p}_0(0) := S_{\mathrm{fp}}$ and $\underline{p}_k(0) := 0$ for $1 \le k \le 64$) yields integers $0 \le \underline{p}_k(\lambda) \le S_{\mathrm{fp}} \cdot \PP(P_\lambda = k)$ for $0 \le k \le 64$. Downward-rounded discrete convolution then defines
+\[
+  u_n \;:=\; \sum_{\substack{0 \le i, j \le 64 \\ i - j = n}} \left\lfloor \frac{\underline{p}_i(a_0)\,\underline{p}_j(b_0)}{S_{\mathrm{fp}}} \right\rfloor
+  \qquad (-64 \le n \le 64),
+\]
+producing integers $0 \le u_n \le S_{\mathrm{fp}} \cdot p_n(a_0, b_0)$, where $p_n(a_0, b_0) := \PP(P_{a_0} - P'_{b_0} = n)$. Because $x \mapsto x(1 - \ln x)$ has derivative $-\ln x \ge 0$ on $(0, 1]$ and $\sum_{n \in \Z} p_n(a_0, b_0) = 1$, we obtain the valid lower bound without tail-truncation error
+\[
+  H(P_{a_0} - P'_{b_0})
+  \;=\; -1 + \sum_{n \in \Z} p_n(a_0, b_0)\bigl(1 - \ln p_n(a_0, b_0)\bigr)
+  \;\ge\; -1 + \sum_{u_n > 0} \frac{u_n}{S_{\mathrm{fp}}}\Bigl(1 - \ln\frac{u_n}{S_{\mathrm{fp}}}\Bigr).
+\]
+For every $1 \le u_n \le S_{\mathrm{fp}}$, the upper bound $\overline{\ln}(u_n/S_{\mathrm{fp}})$ produced by Section~\ref{subsec:app-transc}(ii) satisfies $\overline{\ln}(u_n/S_{\mathrm{fp}}) \le 0$: if $u_n = S_{\mathrm{fp}}$ then $k = 0$ and $z = 0$ give $\overline{\ln}(1) = 0$; if $u_n < S_{\mathrm{fp}}$ with $k = 0$ then $p' < q'$ negates a nonnegative lower bound on $2\operatorname{atanh}(|z|)$; and if $k \le -1$ then $k\underline{\ln 2} + 2\overline{\operatorname{atanh}}(|z|) < (-0.69 + 0.41)\, S_{\mathrm{fp}} < 0$ (since $\underline{\ln 2}$ and $\overline{\operatorname{atanh}}(|z|)$ are integers scaled by $S_{\mathrm{fp}} = 2^{64}$). (In any event, clamping to $\min(0, \overline{\ln}(u_n/S_{\mathrm{fp}}))$ remains a valid upper bound since $u_n/S_{\mathrm{fp}} \le 1$.) Thus $S_{\mathrm{fp}} - \min(0, \overline{\ln}(u_n/S_{\mathrm{fp}})) \ge S_{\mathrm{fp}} > 0$, so
+\[
+  H_L(a_0, b_0) \;:=\; -S_{\mathrm{fp}} + \sum_{\substack{-64 \le n \le 64 \\ u_n > 0}}
+  \left\lfloor \frac{u_n\bigl(S_{\mathrm{fp}} - \min\bigl(0,\, \overline{\ln}(u_n/S_{\mathrm{fp}})\bigr)\bigr)}{S_{\mathrm{fp}}} \right\rfloor
+\]
+is a valid integer lower bound $H_L(a_0, b_0) \le S_{\mathrm{fp}} \cdot H(P_{a_0} - P'_{b_0})$, and $\Psi_L(\mathcal{R}) := H_L(a_0, b_0) - \lceil \overline{\ln}(a_1 + b_1) / 2 \rceil$ is a valid integer lower bound for $S_{\mathrm{fp}}$ times the right-hand side of~\eqref{eq:rect-lb} throughout the entire square $\mathcal{R}$.
+
+Starting from $[0, 16]^2$, the adaptive quadtree partitions each dyadic square $\mathcal{R} = [a_0, a_1] \times [b_0, b_1]$ into three cases:
+\begin{enumerate}
+  \item \emph{Disjoint squares:} if $a_1 < b_0$, or $a_1 + b_1 < \frac{16}{25}$, or $a_0 + b_0 > 16$ (checked in exact rational arithmetic), then $\mathcal{R} \cap T = \emptyset$ and $\mathcal{R}$ is discarded.
+  \item \emph{Accepted squares:} otherwise ($\mathcal{R} \cap T \neq \emptyset$), if $\Psi_L(\mathcal{R}) \ge \lceil \frac{1275}{1000} S_{\mathrm{fp}} \rceil$, then $\Psi(a, b) \ge 1.275$ holds on all of $\mathcal{R}$ (hence in particular on $\mathcal{R} \cap T$, whether or not $\mathcal{R}$ crosses the boundary of $T$) and $\mathcal{R}$ is accepted.
+  \item \emph{Subdivided squares:} otherwise $\mathcal{R}$ is split into its four congruent subsquares.
+\end{enumerate}
+Executing \texttt{verify\_skellam\_minimum.py} terminates with $501$ accepted squares, $82$ discarded squares, maximum subdivision depth $13$ (smallest side length $16 \cdot 2^{-13} = 2^{-9}$), and minimum margin $183021699068307 \cdot 2^{-64} > 9.9 \times 10^{-6}$ above $1.275$, proving $\Psi(a, b) \ge 1.275 > g(s)$ throughout $T$.
+
+\begin{thebibliography}{30}
+
+\bibitem{AdellLY10}
+J.~A.~Adell, A.~Lekuona, and Y.~Yu,
+\emph{Sharp bounds on the entropy of the Poisson law and related quantities},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~5, 2299--2306.
+
+\bibitem{Aravinda24}
+H.~Aravinda,
+\emph{Entropy-variance inequalities for discrete log-concave random variables via degree of freedom},
+Discrete Math.\ \jvol{347} (2024), no.~1, 113683.
+
+\bibitem{BCG13}
+S.~G.~Bobkov, G.~P.~Chistyakov, and F.~G\"otze,
+\emph{Rate of convergence and Edgeworth-type expansion in the entropic central limit theorem},
+Ann.\ Probab.\ \jvol{41} (2013), no.~4, 2479--2512.
+
+\bibitem{BCG14}
+S.~G.~Bobkov, G.~P.~Chistyakov, and F.~G\"otze,
+\emph{Berry--Esseen bounds in the entropic central limit theorem},
+Probab.\ Theory Related Fields \jvol{159} (2014), no.~3--4, 435--478.
+
+\bibitem{BMM22}
+S.~G.~Bobkov, A.~Marsiglietti, and J.~Melbourne,
+\emph{Concentration functions and entropy bounds for discrete log-concave distributions},
+Combin.\ Probab.\ Comput.\ \jvol{31} (2022), no.~1, 54--72.
+
+\bibitem{dBTK51}
+N.~G.~de~Bruijn, Ca.~van~Ebbenhorst~Tengbergen, and D.~Kruyswijk,
+\emph{On the set of divisors of a number},
+Nieuw Arch.\ Wiskd.\ (2) \jvol{23} (1951), 191--193.
+
+\bibitem{Erdos45}
+P.~Erd\H{o}s,
+\emph{On a lemma of Littlewood and Offord},
+Bull.\ Amer.\ Math.\ Soc.\ \jvol{51} (1945), no.~12, 898--902.
+
+\bibitem{Esseen68}
+C.-G.~Esseen,
+\emph{On the concentration function of a sum of independent random variables},
+Z.\ Wahrscheinlichkeitstheorie Verw.\ Gebiete \jvol{9} (1968), 290--308.
+
+\bibitem{GK24}
+L.~Gavalakis and I.~Kontoyiannis,
+\emph{Entropy and the discrete central limit theorem},
+Stochastic Process.\ Appl.\ \jvol{170} (2024), 104294, arXiv:2106.00514.
+
+\bibitem{GK76}
+C.~Greene and D.~J.~Kleitman,
+\emph{Strong versions of Sperner's theorem},
+J.\ Combin.\ Theory Ser.\ A \jvol{20} (1976), no.~1, 80--88.
+
+\bibitem{HAT14}
+S.~Haghighatshoar, E.~Abbe, and E.~Telatar,
+\emph{A new entropy power inequality for integer-valued random variables},
+IEEE Trans.\ Inform.\ Theory \jvol{60} (2014), no.~7, 3787--3796, arXiv:1301.4185.
+
+\bibitem{Harremoes01}
+P.~Harremo\"es,
+\emph{Binomial and Poisson distributions as maximum entropy distributions},
+IEEE Trans.\ Inform.\ Theory \jvol{47} (2001), no.~5, 2039--2041.
+
+\bibitem{Hoggar74}
+S.~G.~Hoggar,
+\emph{Chromatic polynomials and logarithmic concavity},
+J.\ Combin.\ Theory Ser.\ B \jvol{16} (1974), no.~3, 248--254.
+
+\bibitem{Johnson04}
+O.~Johnson,
+\emph{Information Theory and the Central Limit Theorem},
+Imperial College Press, London, 2004.
+
+\bibitem{JohnsonY10}
+O.~Johnson and Y.~Yu,
+\emph{Monotonicity, thinning, and discrete versions of the entropy power inequality},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~11, 5387--5395.
+
+\bibitem{Juskevicius24}
+T.~Ju\v{s}kevi\v{c}ius,
+\emph{The sharp form of the Kolmogorov--Rogozin inequality and a conjecture of Leader--Radcliffe},
+Bull.\ Lond.\ Math.\ Soc.\ \jvol{56} (2024), no.~11, 3289--3299.
+
+\bibitem{Karlin68}
+S.~Karlin,
+\emph{Total Positivity, Vol.~I},
+Stanford University Press, Stanford, CA, 1968.
+
+\bibitem{KHJ05}
+I.~Kontoyiannis, P.~Harremo\"es, and O.~Johnson,
+\emph{Entropy and the law of small numbers},
+IEEE Trans.\ Inform.\ Theory \jvol{51} (2005), no.~2, 466--472.
+
+\bibitem{KM14}
+I.~Kontoyiannis and M.~Madiman,
+\emph{Sumset and inverse sumset inequalities for differential entropy and mutual information},
+IEEE Trans.\ Inform.\ Theory \jvol{60} (2014), no.~8, 4503--4514.
+
+\bibitem{LR94}
+I.~Leader and A.~J.~Radcliffe,
+\emph{Littlewood--Offord inequalities for random variables},
+SIAM J.\ Discrete Math.\ \jvol{7} (1994), no.~1, 90--101.
+
+\bibitem{Madiman08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in \emph{Proc.\ IEEE Information Theory Workshop (ITW)}, Porto, 2008, pp.~303--307.
+
+\bibitem{MMR23}
+M.~Madiman, J.~Melbourne, and C.~Roberto,
+\emph{Bernoulli sums and R\'enyi entropy inequalities},
+Bernoulli \jvol{29} (2023), no.~2, 1578--1599, arXiv:2103.00896.
+
+\bibitem{MadimanT10}
+M.~Madiman and P.~Tetali,
+\emph{Information inequalities for joint distributions, with interpretations and applications},
+IEEE Trans.\ Inform.\ Theory \jvol{56} (2010), no.~6, 2699--2713.
+
+\bibitem{MWW19}
+M.~Madiman, L.~Wang, and J.~O.~Woo,
+\emph{Majorization and R\'enyi entropy inequalities via Sperner theory},
+Discrete Math.\ \jvol{342} (2019), no.~10, 2911--2923, arXiv:1712.00913.
+
+\bibitem{Rogozin61}
+B.~A.~Rogozin,
+\emph{On an estimate of concentration functions},
+Theory Probab.\ Appl.\ \jvol{6} (1961), no.~1, 94--97.
+
+\bibitem{Sason13}
+I.~Sason,
+\emph{Entropy bounds for discrete random variables via maximal coupling},
+IEEE Trans.\ Inform.\ Theory \jvol{59} (2013), no.~11, 7118--7131, arXiv:1207.0436.
+
+\bibitem{SheppO81}
+L.~A.~Shepp and I.~Olkin,
+\emph{Entropy of the sum of independent Bernoulli random variables and of the multinomial distribution},
+in \emph{Contributions to Probability: A Collection of Papers Dedicated to Eugene Lukacs},
+Academic Press, New York, 1981, pp.~201--206.
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theory for Shannon entropy},
+Combin.\ Probab.\ Comput.\ \jvol{19} (2010), no.~4, 603--639.
+
+\end{thebibliography}
+
+\end{document}
